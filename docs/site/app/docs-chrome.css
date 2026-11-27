@@ -138,7 +138,8 @@
 .docs-nav a[aria-current='page'] {
   color: var(--salmon-color-primary-text);
   font-weight: var(--salmon-font-weight-semibold);
-  background: color-mix(in srgb, var(--salmon-color-primary) 12%, transparent);
+  /* A light tint keeps the accent text at 4.5:1 or more (12% gave 4.3:1). */
+  background: color-mix(in srgb, var(--salmon-color-primary) 6%, transparent);
 }
 
 .docs-nav a[aria-current='page']::before {
@@ -264,8 +265,11 @@
   padding-inline-start: var(--salmon-space-4);
 }
 
+/* At least 24px tall: the WCAG 2.2 target size of adjacent links. */
 .docs-toc a {
   display: block;
+  min-block-size: 24px;
+  box-sizing: border-box;
   padding-block: var(--salmon-space-1);
   text-decoration: none;
 }

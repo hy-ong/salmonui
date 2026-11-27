@@ -1,6 +1,6 @@
 ---
 title: Nested accordion
-description: A single-mode Accordion with icons, level-4 headings and a nested Accordion whose arrow keys stay inside it.
+description: A single-mode Accordion with icons and a nested Accordion one heading level deeper (headingLevel 4) whose arrow keys stay inside it.
 category: navigation
 ---
 

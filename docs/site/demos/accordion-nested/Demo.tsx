@@ -11,9 +11,9 @@ const BILLING = glyph('M1.75 3.5h12.5v9H1.75zM1.75 6.5h12.5M4.5 10h2.5');
 
 export default function AccordionNestedDemo() {
   return (
-    <Accordion type="single" defaultValue={['account']} headingLevel={4} style={{ maxWidth: 560 }}>
+    <Accordion type="single" defaultValue={['account']} style={{ maxWidth: 560 }}>
       <AccordionItem value="account" header="Account" icon={ACCOUNT}>
-        <Accordion defaultValue={[]}>
+        <Accordion defaultValue={[]} headingLevel={4}>
           <AccordionItem value="profile" header="Profile">
             Name, avatar and time zone.
           </AccordionItem>
