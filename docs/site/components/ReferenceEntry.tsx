@@ -18,7 +18,7 @@ import {
   summaryText,
 } from '../lib/api-reference';
 import { lastModifiedOf, packageSources } from '../lib/page-sources';
-import { pageMetadata } from '../lib/seo';
+import { DESCRIPTION_LENGTH, fitDescription, pageMetadata } from '../lib/seo';
 import { articlePageJsonLd } from '../lib/structured-data';
 import { Breadcrumbs, MarkdownLink } from './DocChrome';
 import { JsonLd } from './JsonLd';
@@ -27,9 +27,12 @@ import { JsonLd } from './JsonLd';
 function entryText(pkg: ApiPackage, entry: ApiEntry) {
   const specifier = entrySpecifier(pkg, entry);
   const count = entry.symbols.length;
+  const lead = `${count} exported ${count === 1 ? 'symbol' : 'symbols'} of ${specifier}: ${describeKinds(entry.symbols)}`;
+  const full = `${lead}, with signatures, docs and members.`;
   return {
     title: `${specifier} API reference`,
-    description: `${count} exported ${count === 1 ? 'symbol' : 'symbols'} of ${specifier}: ${describeKinds(entry.symbols)}, with signatures, docs and members.`,
+    titles: [`${specifier} API reference`, `${specifier} API`],
+    description: fitDescription(full.length <= DESCRIPTION_LENGTH.max ? full : `${lead}.`, [`Part of the Salmon UI API reference for React 19.`]),
   };
 }
 
@@ -43,7 +46,8 @@ function reexportSentence(own: number, entries: number): string {
 
 /** Metadata of an entry page. */
 export function referenceEntryMetadata(pkg: ApiPackage, entry: ApiEntry) {
-  return pageMetadata({ ...entryText(pkg, entry), path: entryHref(pkg, entry), kind: 'reference', markdownPath: `${entryHref(pkg, entry)}.md` });
+  const { titles, description } = entryText(pkg, entry);
+  return pageMetadata({ title: titles, description, path: entryHref(pkg, entry), kind: 'reference', markdownPath: `${entryHref(pkg, entry)}.md` });
 }
 
 /** Breadcrumbs of an entry; `current` false links the entry crumb (symbol pages). */

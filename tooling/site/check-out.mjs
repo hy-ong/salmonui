@@ -23,7 +23,8 @@
 //            404 page is not listed; every indexable page is listed; every
 //            URL has a W3C `<lastmod>` and the dates are not all one value.
 // - seo:     `lang` on <html>, exactly one <h1>, a <title> and meta
-//            description unique across pages, a canonical link equal to
+//            description unique across pages (a description of 50-170
+//            characters), a canonical link equal to
 //            `<SITE_URL><path>`, JSON-LD that parses with `@context` and
 //            `@type`, and `noindex` and no canonical on the 404 page.
 // - budgets: landing first-load JavaScript, the search manifest and each
@@ -71,6 +72,9 @@ export const MiB = 1024 * 1024;
 export const LIMITS = {
   /** Cloudflare Pages: a deployment holds fewer than 20,000 files. */
   pagesMaxFiles: 20_000,
+  /** Meta description length on indexable pages (lib/seo.ts fits them to 70-160). */
+  descriptionMin: 50,
+  descriptionMax: 170,
   /** Fail from this many files: 2,000 files of headroom under the Pages limit. */
   maxFiles: 18_000,
   /** Cloudflare Pages: one file is at most 25 MiB. */
@@ -624,6 +628,10 @@ export function checkOut(dirArg, options = {}) {
     } else {
       if (page.title) (titles.get(page.title) ?? titles.set(page.title, []).get(page.title)).push(page.file);
       if (page.description) (descriptions.get(page.description) ?? descriptions.set(page.description, []).get(page.description)).push(page.file);
+      const length = page.description?.length ?? 0;
+      if (page.description && (length < LIMITS.descriptionMin || length > LIMITS.descriptionMax)) {
+        fail('seo', page.file, `meta description is ${length} characters; ${LIMITS.descriptionMin}-${LIMITS.descriptionMax} expected`);
+      }
       const expected = page.path === '/' ? `${siteUrl}/` : `${siteUrl}${page.path}`;
       if (page.canonical.length === 0) fail('seo', page.file, 'has no <link rel="canonical">');
       else if (page.canonical.length > 1) fail('seo', page.file, `has ${page.canonical.length} canonical links`);

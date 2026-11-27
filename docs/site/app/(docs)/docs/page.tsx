@@ -5,8 +5,8 @@ import { pageMetadata } from '../../../lib/seo';
 import { countComponents, familyAnchor, getComponentFamilies } from '../../../lib/site';
 
 export const metadata = pageMetadata({
-  title: 'Documentation',
-  description: 'Salmon UI documentation: the components with their guides and live demos, the generated API reference and the demo browser.',
+  title: 'React 19 component docs and API reference',
+  description: 'Salmon UI documentation: every React component with its guides and live demos, the generated API reference and the demo browser.',
   path: '/docs',
   kind: 'docs',
   markdownPath: '/docs.md',

@@ -26,7 +26,16 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
   const found = find(await params);
   if (!found) return {};
   const path = docHref(found.doc);
-  return pageMetadata({ title: `${found.doc.title} · ${found.section.title}`, description: found.doc.description, path, kind: 'docs', markdownPath: `${path}.md` });
+  const { doc, section } = found;
+  return pageMetadata({
+    // A one-word component name gets the library context: `React Tabs component · Navigation`.
+    title: [`${doc.title} · ${section.title}`, `React ${doc.title} component · ${section.title}`],
+    description: doc.description,
+    descriptionContext: [`Salmon UI ${section.title} docs for React 19, with live demos and API reference links.`],
+    path,
+    kind: 'docs',
+    markdownPath: `${path}.md`,
+  });
 }
 
 export default async function SectionDocPage({ params }: { params: Promise<Params> }) {

@@ -127,13 +127,26 @@ export function demoHref(demo: string | DemoMeta): string {
 }
 
 /**
- * Page title of a demo: `<title> demo`, followed by ` · <Section>` outside Data Grid like
- * the docs pages, so demos of different sections never share a `<title>`
- * (the catalog rejects two demos of one section with the same title).
+ * Page title candidates of a demo (for `pageMetadata`, which takes the first
+ * of a good length): `<title> demo · <Section>` like the docs pages, so demos
+ * of different sections never share a `<title>` (the catalog rejects two
+ * demos of one section with the same title); Data Grid demos read
+ * `<title> demo · React Data Grid`, shortened when that is too long.
  */
-export function demoPageTitle(demo: Pick<DemoMeta, 'title' | 'category'>): string {
+export function demoPageTitles(demo: Pick<DemoMeta, 'title' | 'category'>): string[] {
   const section = demo.category ?? 'data-grid';
-  return section === 'data-grid' ? `${demo.title} demo` : `${demo.title} demo · ${sectionTitle(section)}`;
+  if (section === 'data-grid') return [`${demo.title} demo · React Data Grid`, `${demo.title} demo · Data Grid`, `${demo.title} demo`];
+  // Without the section only when no other demo has the title.
+  demoTitleCounts ??= getDemos().reduce((counts, other) => counts.set(other.title.toLowerCase(), (counts.get(other.title.toLowerCase()) ?? 0) + 1), new Map<string, number>());
+  const unique = (demoTitleCounts.get(demo.title.toLowerCase()) ?? 0) <= 1;
+  return [`${demo.title} demo · ${sectionTitle(section)}`, ...(unique ? [`${demo.title} demo`] : [])];
+}
+
+let demoTitleCounts: Map<string, number> | undefined;
+
+/** Sentences that lengthen a short demo description (`pageMetadata`'s `descriptionContext`). */
+export function demoDescriptionContext(demo: Pick<DemoMeta, 'category'>): string[] {
+  return [`A live, server-rendered Salmon UI ${sectionTitle(demo.category ?? 'data-grid')} demo for React, with its source code.`];
 }
 
 /** Anchor of a category section on the `/demos/data-grid` browser. */

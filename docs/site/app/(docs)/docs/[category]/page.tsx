@@ -18,8 +18,8 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   if (!section) return {};
   const path = `/docs/${section.section}`;
   return pageMetadata({
-    title: `${section.title} documentation`,
-    description: `Every Salmon UI ${section.title} docs page by component, with its live demos.`,
+    title: [`${section.title} documentation for React`, `${section.title} documentation`],
+    description: `Every Salmon UI ${section.title} docs page by component: usage guides, live server-rendered demos and links to the API reference.`,
     path,
     kind: 'docs',
     markdownPath: `${path}.md`,

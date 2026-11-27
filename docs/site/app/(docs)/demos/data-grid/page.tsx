@@ -6,7 +6,7 @@ import { breadcrumbJsonLd } from '../../../../lib/structured-data';
 import { DATA_GRID_DEMOS_PATH, DATA_GRID_TITLE, DEMOS_PATH, demoCategoryAnchor, demoHref, getDemoGroups } from '../../../../lib/site';
 
 export const metadata = pageMetadata({
-  title: 'Data Grid demos',
+  title: 'React Data Grid demos and examples',
   description: 'Every live Salmon UI Data Grid demo, grouped by the docs category that embeds it and filterable by title.',
   path: DATA_GRID_DEMOS_PATH,
   kind: 'demo',

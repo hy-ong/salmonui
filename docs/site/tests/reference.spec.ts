@@ -12,6 +12,7 @@ import { isDocumentOnlyPath } from '../lib/document-only.mjs';
 // (the first and last page of every entry, plus the collision slugs), and
 // `site:check` resolves every link to all of them in the export.
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const reference = JSON.parse(readFileSync(new URL('../generated/api.json', import.meta.url), 'utf8')) as ApiReference;
 const symbols = buildSymbolPages(reference);
 
@@ -91,7 +92,8 @@ for (const pkg of reference.packages) {
       await openHydrated(page, path);
       const name = specifier(pkg.name, entry.subpath);
       await expect(page.locator('h1')).toHaveText(name);
-      await expect(page).toHaveTitle(`${name} API reference | Salmon UI`);
+      // `API` alone when the full title would run past 60 characters.
+      await expect(page).toHaveTitle(new RegExp(`^${escapeRegExp(name)} API( reference)? \\| Salmon UI$`));
       const { own, reexports } = entryListing(pkg, entry, symbols);
       const rows = page.locator('.api-entry__list li');
       await expect(rows).toHaveCount(own.length);
@@ -131,7 +133,8 @@ for (const symbolPage of samplePages()) {
     const name = specifier(pkg.name, entry.subpath);
     await expect(page.locator('h1 code')).toHaveText(symbol.name);
     await expect(page.locator('h1 .api-kind')).toHaveText(symbol.kind);
-    await expect(page).toHaveTitle(new RegExp(`^${symbol.name} \\w+: ${name.replace(/[/.]/g, '\\$&')} API reference \\| Salmon UI$`));
+    // `<name> – <specifier>`, or `– <package>` when that is too long; the kind only to tell two pages apart.
+    await expect(page).toHaveTitle(new RegExp(`^${symbol.name}( \\w+)? – (${escapeRegExp(name)}|${escapeRegExp(pkg.name)}) \\| Salmon UI$`));
     await expect(page.locator('.api-symbol__signature pre')).toBeAttached();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`${href}$`));
     const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });

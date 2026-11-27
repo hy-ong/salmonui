@@ -3,7 +3,7 @@ import { pageMetadata } from '../../../lib/seo';
 import { DATA_GRID_DEMOS_PATH, DATA_GRID_TITLE, DEMOS_PATH, getDemoGroups, getSections } from '../../../lib/site';
 
 export const metadata = pageMetadata({
-  title: 'Demos',
+  title: 'React component demos and examples',
   description: 'Live Salmon UI demos, one section per component, each with a standalone page showing its preview, source and notes.',
   path: DEMOS_PATH,
   kind: 'demo',

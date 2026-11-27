@@ -13,7 +13,8 @@ import {
   DEMOS_PATH,
   demoCategoryAnchor,
   demoHref,
-  demoPageTitle,
+  demoDescriptionContext,
+  demoPageTitles,
   getDemo,
   getDemoNotes,
   getDataGridDemos,
@@ -33,7 +34,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const demo = getDemo((await params).id);
   if (!demo) return {};
-  return pageMetadata({ title: demoPageTitle(demo), description: demo.description, path: demoHref(demo), kind: 'demo' });
+  return pageMetadata({ title: demoPageTitles(demo), description: demo.description, descriptionContext: demoDescriptionContext(demo), path: demoHref(demo), kind: 'demo' });
 }
 
 export default async function DemoPage({ params }: { params: Promise<{ id: string }> }) {

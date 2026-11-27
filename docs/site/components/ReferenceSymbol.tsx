@@ -10,31 +10,64 @@ import {
   kindLabel,
   summaryText,
   type SymbolPage,
+  type SymbolPages,
 } from '../lib/api-reference';
 import { lastModifiedOf, packageSources } from '../lib/page-sources';
-import { pageMetadata } from '../lib/seo';
+import { fitDescription, pageMetadata } from '../lib/seo';
 import { articlePageJsonLd } from '../lib/structured-data';
 import { ApiSymbol, KindBadge } from './ApiSymbol';
 import { Breadcrumbs, MarkdownLink } from './DocChrome';
 import { JsonLd } from './JsonLd';
 import { entryCrumbs } from './ReferenceEntry';
 
-/** `<name> <kind>: <specifier> API reference` and a description from the summary. */
+/** How many symbol pages share a name per specifier and per package, for `symbolTitles`. */
+const nameCounts = new WeakMap<SymbolPages, { bySpecifier: Map<string, number>; byPackage: Map<string, number> }>();
+
+function countsOf(pages: SymbolPages) {
+  let counts = nameCounts.get(pages);
+  if (!counts) {
+    counts = { bySpecifier: new Map(), byPackage: new Map() };
+    for (const page of pages.pages) {
+      const specifier = `${entrySpecifier(page.pkg, page.entry)}\u0000${page.symbol.name}`;
+      const pkg = `${page.pkg.name}\u0000${page.symbol.name}`;
+      counts.bySpecifier.set(specifier, (counts.bySpecifier.get(specifier) ?? 0) + 1);
+      counts.byPackage.set(pkg, (counts.byPackage.get(pkg) ?? 0) + 1);
+    }
+    nameCounts.set(pages, counts);
+  }
+  return counts;
+}
+
+/**
+ * Title candidates of a symbol page, for `pickTitle`: `<name> – <specifier>`,
+ * then `<name> – <package>` when no other page of the package has the name.
+ * The kind is added only when one specifier exports two pages of that name
+ * (a component and a type, say).
+ */
+export function symbolTitles({ pkg, entry, symbol }: Pick<SymbolPage, 'pkg' | 'entry' | 'symbol'>, pages: SymbolPages = getSymbolPages()): string[] {
+  const specifier = entrySpecifier(pkg, entry);
+  const counts = countsOf(pages);
+  const name = (counts.bySpecifier.get(`${specifier}\u0000${symbol.name}`) ?? 0) > 1 ? `${symbol.name} ${kindLabel(symbol.kind)}` : symbol.name;
+  const titles = [`${name} – ${specifier}`];
+  if (specifier !== pkg.name && (counts.byPackage.get(`${pkg.name}\u0000${symbol.name}`) ?? 0) <= 1) titles.push(`${name} – ${pkg.name}`);
+  return titles;
+}
+
+/** The page headline (`<name> <kind>: <specifier>`) and a description from the summary. */
 export function symbolText({ pkg, entry, symbol }: Pick<SymbolPage, 'pkg' | 'entry' | 'symbol'>) {
   const specifier = entrySpecifier(pkg, entry);
   const kind = kindLabel(symbol.kind);
   const summary = summaryText(symbol, 1000);
   const lead = `The ${symbol.name} ${kind} of ${specifier}`;
-  const rest = summary === '' ? `its signature${symbol.members?.length ? ', members' : ''} and docs.` : summary;
-  const description = `${lead}: ${rest}`;
+  const rest = summary === '' ? `its TypeScript signature${symbol.members?.length ? ', members' : ''}, docs and import line.` : summary;
   return {
-    title: `${symbol.name} ${kind}: ${specifier} API reference`,
-    description: description.length <= 200 ? description : `${description.slice(0, 199).trimEnd()}…`,
+    title: `${symbol.name} ${kind}: ${specifier}`,
+    description: fitDescription(`${lead}: ${rest}`, [`Part of the Salmon UI API reference for React 19.`]),
   };
 }
 
 export function referenceSymbolMetadata(page: SymbolPage) {
-  return pageMetadata({ ...symbolText(page), path: page.href, kind: 'reference', markdownPath: `${page.href}.md` });
+  return pageMetadata({ title: symbolTitles(page), description: symbolText(page).description, path: page.href, kind: 'reference', markdownPath: `${page.href}.md` });
 }
 
 /** Previous and next symbol pages in the home entry's index order. */

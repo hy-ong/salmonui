@@ -7,7 +7,7 @@ import { JsonLd } from '../../../../../components/JsonLd';
 import { renderCodeBlock } from '../../../../../lib/markdown';
 import { pageMetadata } from '../../../../../lib/seo';
 import { breadcrumbJsonLd } from '../../../../../lib/structured-data';
-import { DEMOS_PATH, demoCategoryAnchor, demoHref, demoPageTitle, docHref, getDemo, getDemoNotes, getDemos, getDemoSource, getDocForDemo, getSection, getSections } from '../../../../../lib/site';
+import { DEMOS_PATH, demoCategoryAnchor, demoDescriptionContext, demoHref, demoPageTitles, docHref, getDemo, getDemoNotes, getDemos, getDemoSource, getDocForDemo, getSection, getSections } from '../../../../../lib/site';
 
 // `/demos/<category>/<id>`: one demo of a non-grid category with Preview /
 // Source / Notes, the standalone fixture of the site specs.
@@ -31,7 +31,8 @@ function find(params: Params) {
 export async function generateMetadata({ params }: { params: Promise<Params> }) {
   const found = find(await params);
   if (!found) return {};
-  return pageMetadata({ title: demoPageTitle(found.demo), description: found.demo.description, path: demoHref(found.demo), kind: 'demo' });
+  const { demo } = found;
+  return pageMetadata({ title: demoPageTitles(demo), description: demo.description, descriptionContext: demoDescriptionContext(demo), path: demoHref(demo), kind: 'demo' });
 }
 
 export default async function SectionDemoPage({ params }: { params: Promise<Params> }) {

@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   const section = getSection((await params).category);
   if (!section) return {};
   return pageMetadata({
-    title: `${section.title} demos`,
+    title: [`React ${section.title} demos and examples`, `${section.title} demos`],
     description: `Every live Salmon UI ${section.title} demo, grouped by the docs page category that embeds it and filterable by title.`,
     path: `${DEMOS_PATH}/${section.section}`,
     kind: 'demo',

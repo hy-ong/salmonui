@@ -16,7 +16,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const doc = getDoc((await params).slug);
   if (!doc) return {};
-  return pageMetadata({ title: doc.title, description: doc.description, path: `/docs/data-grid/${doc.slug}`, kind: 'docs', markdownPath: `/docs/data-grid/${doc.slug}.md` });
+  return pageMetadata({
+    title: [`${doc.title} · React Data Grid`, `${doc.title} · Data Grid`, doc.title],
+    description: doc.description,
+    descriptionContext: ['Salmon UI React Data Grid docs, with live demos and API reference links.'],
+    path: `/docs/data-grid/${doc.slug}`,
+    kind: 'docs',
+    markdownPath: `/docs/data-grid/${doc.slug}.md`,
+  });
 }
 
 export default async function DocPage({ params }: { params: Promise<{ slug: string }> }) {

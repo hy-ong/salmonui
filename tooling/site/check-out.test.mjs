@@ -33,6 +33,8 @@ import {
 } from './check-out.mjs';
 
 const SITE = 'https://salmonui.dev';
+/** Makes fixture descriptions long enough for the 50-170 character rule. */
+const DESCRIPTION_TAIL = ', long enough for search results and unique to this page.';
 let lastmods = 0;
 /** A sitemap `<lastmod>`; consecutive calls give different days. */
 const lm = () => `<lastmod>2026-11-${10 + (lastmods++ % 9)}T08:15:00Z</lastmod>`;
@@ -52,7 +54,7 @@ function fixture(files) {
   return dir;
 }
 
-function page({ path, title, description = `${title} description`, h1 = title, body = '', head = '', robots = '', canonical }) {
+function page({ path, title, description = `${title} description${DESCRIPTION_TAIL}`, h1 = title, body = '', head = '', robots = '', canonical }) {
   const href = canonical ?? (path === '/' ? `${SITE}/` : `${SITE}${path}`);
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>
 <meta name="description" content="${description}">${robots ? `<meta name="robots" content="${robots}">` : ''}
@@ -285,7 +287,7 @@ describe('checkOut', () => {
     const result = checkOut(
       fixture(
         validFiles({
-          'docs.html': page({ path: '/docs', title: 'Sorting | Salmon UI', description: 'Sorting | Salmon UI description', h1: '', canonical: '/docs' }).replace(' lang="en"', ''),
+          'docs.html': page({ path: '/docs', title: 'Sorting | Salmon UI', description: `Sorting | Salmon UI description${DESCRIPTION_TAIL}`, h1: '', canonical: '/docs' }).replace(' lang="en"', ''),
           'docs/sorting.html': page({
             path: '/docs/sorting',
             title: 'Sorting | Salmon UI',
@@ -439,6 +441,18 @@ describe('checkOut', () => {
     const files = validFiles();
     files['sitemap.xml'] = files['sitemap.xml'].replace(/<lastmod>[^<]*<\/lastmod>/g, '<lastmod>2026-11-26T08:15:00Z</lastmod>');
     assert.ok(messages(checkOut(fixture(files), { siteUrl: SITE }), 'sitemap').some((m) => m.includes('distinct value')));
+  });
+
+  test('meta descriptions of 50-170 characters on indexable pages', () => {
+    const files = validFiles({
+      'docs.html': page({ path: '/docs', title: 'Docs | Salmon UI', description: 'Too short.', body: '<a href="/docs/sorting">Sorting</a>' }),
+      'docs/sorting.html': page({ path: '/docs/sorting', title: 'Sorting | Salmon UI', description: 'x'.repeat(171), body: '<a href="/">Home</a>' }),
+    });
+    const seo = messages(checkOut(fixture(files), { siteUrl: SITE }), 'seo');
+    assert.deepEqual(seo, [
+      'docs.html: meta description is 10 characters; 50-170 expected',
+      'docs/sorting.html: meta description is 171 characters; 50-170 expected',
+    ]);
   });
 
   test('CDN-rewritten /cdn-cgi/ URLs in HTML fail', () => {

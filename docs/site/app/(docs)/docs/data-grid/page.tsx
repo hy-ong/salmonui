@@ -5,8 +5,8 @@ import { pageMetadata } from '../../../../lib/seo';
 import { categoryAnchor, DATA_GRID_DEMOS_PATH, DATA_GRID_PATH, getDocsTrail, getNavigation } from '../../../../lib/site';
 
 export const metadata = pageMetadata({
-  title: 'Data Grid documentation',
-  description: 'Every Salmon UI Data Grid docs page by category, with its live demos.',
+  title: 'React Data Grid documentation',
+  description: 'Every Salmon UI React Data Grid docs page by category: data sources, columns, sorting, filtering, editing, grouping and more, with live demos.',
   path: DATA_GRID_PATH,
   kind: 'docs',
   markdownPath: `${DATA_GRID_PATH}.md`,

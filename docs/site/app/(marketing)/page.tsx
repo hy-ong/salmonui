@@ -18,7 +18,7 @@ const TAGLINE = 'the React 19 component library';
 export const metadata = pageMetadata({
   title: TAGLINE,
   description:
-    'Salmon UI is a React 19 component library: a virtualized data grid, charts, scheduler and Gantt, pivot table, editors, inputs, navigation and more, server-rendered, themed with five colors and measured against performance budgets.',
+    'Salmon UI is a React 19 component library: a virtualized data grid, charts, scheduler, Gantt, pivot table, editors and more, server-rendered and fast.',
   path: '/',
   kind: 'landing',
 });

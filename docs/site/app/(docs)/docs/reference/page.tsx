@@ -10,7 +10,7 @@ const TITLE = 'API reference';
 const DESCRIPTION = 'Generated API reference for the Salmon UI packages: every exported symbol of every entry point with its signature.';
 const PATH = '/docs/reference';
 
-export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH, kind: 'reference', markdownPath: `${PATH}.md` });
+export const metadata = pageMetadata({ title: 'API reference: every @salmonui package', description: DESCRIPTION, path: PATH, kind: 'reference', markdownPath: `${PATH}.md` });
 
 /** Reference index: every package and its entry points with their symbol counts. */
 export default function ReferenceIndexPage() {

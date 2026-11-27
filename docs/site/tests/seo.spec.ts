@@ -55,7 +55,10 @@ test('every page type has a unique title and description, canonical, social tags
     const title = await page.title();
     const description = await meta(page, 'name', 'description');
     expect(title, `${item.name} title`).toMatch(item.name === 'landing' ? /^Salmon UI: .+/ : /.+ \| Salmon UI$/);
+    expect(title.length, `${item.name} title length`).toBeGreaterThanOrEqual(30);
     expect(description, `${item.name} description`).toBeTruthy();
+    expect(description!.length, `${item.name} description length`).toBeGreaterThanOrEqual(70);
+    expect(description!.length, `${item.name} description length`).toBeLessThanOrEqual(160);
     expect(titles.has(title), `${item.name}: title "${title}" is unique`).toBe(false);
     expect(descriptions.has(description!), `${item.name}: description is unique`).toBe(false);
     titles.add(title);
