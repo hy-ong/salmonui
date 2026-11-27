@@ -19,7 +19,8 @@
 //            on its target page, and page links use the canonical form
 //            (no `.html`, no trailing slash, no redirect).
 // - sitemap: every `<loc>` starts with SITE_URL and resolves to a page; the
-//            404 page is not listed; every indexable page is listed.
+//            404 page is not listed; every indexable page is listed; every
+//            URL has a W3C `<lastmod>` and the dates are not all one value.
 // - seo:     `lang` on <html>, exactly one <h1>, a <title> and meta
 //            description unique across pages, a canonical link equal to
 //            `<SITE_URL><path>`, JSON-LD that parses with `@context` and
@@ -417,6 +418,31 @@ export function planningHits(text) {
 }
 
 /** Runs every check; returns `{ ok, errors, warnings, stats }` and never exits. */
+/** A W3C date or datetime to the second at most: `2026-11-26` or `2026-11-26T08:15:00Z` (any offset). */
+export const W3C_DATE = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2}))?$/;
+
+/**
+ * Sitemap `<lastmod>` problems: every `<url>` needs one in W3C form, and a
+ * sitemap of two or more URLs needs at least two distinct dates (one date
+ * on every page is the build clock, not the git history of each page).
+ */
+export function lastmodProblems(xml) {
+  const problems = [];
+  const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => ({
+    loc: decodeEntities(/<loc>\s*([\s\S]*?)\s*<\/loc>/.exec(m[1])?.[1] ?? ''),
+    lastmod: /<lastmod>\s*([\s\S]*?)\s*<\/lastmod>/.exec(m[1])?.[1],
+  }));
+  for (const { loc, lastmod } of urls) {
+    if (lastmod === undefined) problems.push(`${loc} has no <lastmod>`);
+    else if (!W3C_DATE.test(lastmod)) problems.push(`${loc} <lastmod> "${lastmod}" is not a W3C date or datetime without fractional seconds`);
+  }
+  const distinct = new Set(urls.map((url) => url.lastmod).filter(Boolean));
+  if (urls.length >= 2 && distinct.size < 2) {
+    problems.push(`<lastmod> has ${distinct.size} distinct value(s) over ${urls.length} URLs; each page should date from its last commit (docs/site/lib/lastmod.ts), so build from a full git clone, not a shallow one or a copy without .git`);
+  }
+  return problems;
+}
+
 /** Icon and manifest files every export carries. */
 export const SITE_ICONS = ['favicon.ico', 'icon.svg', 'icon.png', 'apple-icon.png', 'manifest.webmanifest'];
 
@@ -566,6 +592,7 @@ export function checkOut(dirArg, options = {}) {
     for (const page of indexable) {
       if (!listed.has(page.file)) fail('sitemap', page.file, 'indexable page is missing from sitemap.xml');
     }
+    for (const problem of lastmodProblems(xml)) fail('sitemap', 'sitemap.xml', problem);
   }
 
   // seo

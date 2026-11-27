@@ -137,7 +137,10 @@ test('sitemap lists every indexable route in canonical form with a lastmod', asy
     expect(loc.startsWith(`${SITE_URL}/`), loc).toBe(true);
     if (loc !== `${SITE_URL}/`) expect(loc.endsWith('/'), `${loc}: no trailing slash`).toBe(false);
     expect(Number.isNaN(Date.parse(lastmod)), `${loc} lastmod`).toBe(false);
+    expect(lastmod, `${loc} lastmod: UTC to the second`).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
   }
+  // Dated by each page's last commit, not one build time for all.
+  expect(new Set(urls.map((url) => url.lastmod)).size).toBeGreaterThan(1);
   const expected = [
     '/',
     '/docs',

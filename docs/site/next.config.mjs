@@ -13,11 +13,6 @@ const workspaceRoot = fileURLToPath(new URL('../..', import.meta.url));
 // `pageExtensions`, so the export contains no `/api/*`.
 const staticExport = process.env.SITE_EXPORT === '1';
 
-// One build time per `next dev` / `next build` run (lib/lastmod.ts): a page
-// and the sitemap render in different modules or workers, and outside a git
-// checkout both fall back to this instant, so their dates must agree.
-process.env.SALMON_SITE_BUILD_TIME ??= new Date().toISOString();
-
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,

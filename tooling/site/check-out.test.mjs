@@ -17,6 +17,7 @@ import {
   isDocsPage,
   isReferencePage,
   jsonLdProblems,
+  lastmodProblems,
   KB,
   landingLimit,
   LIMITS,
@@ -32,6 +33,9 @@ import {
 } from './check-out.mjs';
 
 const SITE = 'https://salmonui.dev';
+let lastmods = 0;
+/** A sitemap `<lastmod>`; consecutive calls give different days. */
+const lm = () => `<lastmod>2026-11-${10 + (lastmods++ % 9)}T08:15:00Z</lastmod>`;
 const script = fileURLToPath(new URL('./check-out.mjs', import.meta.url));
 const temp = mkdtempSync(join(tmpdir(), 'salmon-check-out-'));
 after(() => rmSync(temp, { recursive: true, force: true }));
@@ -82,7 +86,7 @@ function validFiles(overrides = {}) {
     'icon.png': 'png',
     'apple-icon.png': 'png',
     'manifest.webmanifest': '{"name":"Salmon UI"}',
-    'sitemap.xml': `<?xml version="1.0"?><urlset><url><loc>${SITE}/</loc></url><url><loc>${SITE}/docs</loc></url><url><loc>${SITE}/docs/sorting</loc></url></urlset>`,
+    'sitemap.xml': `<?xml version="1.0"?><urlset><url><loc>${SITE}/</loc>${lm()}</url><url><loc>${SITE}/docs</loc>${lm()}</url><url><loc>${SITE}/docs/sorting</loc>${lm()}</url></urlset>`,
     'search/manifest.json': searchManifest(),
     'search/grid.json': searchShard(),
     'llms.txt': `# Salmon UI\n\n> A grid.\n\n## Docs\n\n- [Docs](${SITE}/docs.md): home\n- [Sorting](${SITE}/docs/sorting.md): sort\n- [Full](${SITE}/llms-full.txt)\n`,
@@ -258,7 +262,7 @@ describe('checkOut', () => {
     const result = checkOut(
       fixture(
         validFiles({
-          'sitemap.xml': `<urlset><url><loc>https://other.dev/docs</loc></url><url><loc>${SITE}/</loc></url><url><loc>${SITE}/docs/gone</loc></url><url><loc>${SITE}/404</loc></url></urlset>`,
+          'sitemap.xml': `<urlset><url><loc>https://other.dev/docs</loc>${lm()}</url><url><loc>${SITE}/</loc>${lm()}</url><url><loc>${SITE}/docs/gone</loc>${lm()}</url><url><loc>${SITE}/404</loc>${lm()}</url></urlset>`,
         }),
       ),
       { siteUrl: SITE },
@@ -356,7 +360,7 @@ describe('checkOut', () => {
           'docs/reference/big.md': `# b\n`,
           'docs/reference/big/Noisy.html': ref('/docs/reference/big/Noisy', noisy),
           'docs/reference/big/Noisy.md': `# n\n`,
-          'sitemap.xml': `<urlset>${['/', '/docs', '/docs/sorting', '/docs/reference', '/docs/reference/big', '/docs/reference/big/Noisy'].map((p) => `<url><loc>${SITE}${p === '/' ? '/' : p}</loc></url>`).join('')}</urlset>`,
+          'sitemap.xml': `<urlset>${['/', '/docs', '/docs/sorting', '/docs/reference', '/docs/reference/big', '/docs/reference/big/Noisy'].map((p) => `<url><loc>${SITE}${p === '/' ? '/' : p}</loc>${lm()}</url>`).join('')}</urlset>`,
         }),
       ),
       { siteUrl: SITE },
@@ -419,6 +423,21 @@ describe('checkOut', () => {
     assert.ok(all.includes('null: search/manifest.json is missing'));
     assert.ok(all.includes('null: sitemap.xml is missing'));
     assert.ok(all.includes('null: 404.html is missing'));
+  });
+
+  test('sitemap lastmod: W3C form, present on every URL, more than one distinct date', () => {
+    const url = (loc, lastmod) => `<url><loc>${SITE}${loc}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`;
+    assert.deepEqual(lastmodProblems(`<urlset>${url('/', '2026-11-26')}${url('/a', '2026-11-20T08:15:00+08:00')}</urlset>`), []);
+    const same = lastmodProblems(`<urlset>${url('/', '2026-11-26T08:15:00Z')}${url('/a', '2026-11-26T08:15:00Z')}</urlset>`);
+    assert.equal(same.length, 1);
+    assert.match(same[0], /1 distinct value/);
+    assert.deepEqual(lastmodProblems(`<urlset>${url('/', '2026-11-26T08:15:00.123Z')}${url('/a')}${url('/b', '2026-11-25')}</urlset>`), [
+      `${SITE}/ <lastmod> "2026-11-26T08:15:00.123Z" is not a W3C date or datetime without fractional seconds`,
+      `${SITE}/a has no <lastmod>`,
+    ]);
+    const files = validFiles();
+    files['sitemap.xml'] = files['sitemap.xml'].replace(/<lastmod>[^<]*<\/lastmod>/g, '<lastmod>2026-11-26T08:15:00Z</lastmod>');
+    assert.ok(messages(checkOut(fixture(files), { siteUrl: SITE }), 'sitemap').some((m) => m.includes('distinct value')));
   });
 
   test('a missing favicon or web manifest fails', () => {
@@ -493,7 +512,7 @@ describe('checkOut', () => {
           'docs/reference/react/x/Y.txt': '0:{}',
           'docs/reference/react/x/Y/__next._tree.txt': '0:{}',
           'docs.txt': '0:{}',
-          'sitemap.xml': `<urlset><url><loc>${SITE}/</loc></url><url><loc>${SITE}/docs</loc></url><url><loc>${SITE}/docs/sorting</loc></url><url><loc>${SITE}/docs/reference/react/x/Y</loc></url></urlset>`,
+          'sitemap.xml': `<urlset><url><loc>${SITE}/</loc>${lm()}</url><url><loc>${SITE}/docs</loc>${lm()}</url><url><loc>${SITE}/docs/sorting</loc>${lm()}</url><url><loc>${SITE}/docs/reference/react/x/Y</loc>${lm()}</url></urlset>`,
         }),
       ),
       { siteUrl: SITE },
@@ -513,7 +532,7 @@ describe('checkOut', () => {
       fixture(
         validFiles({
           'orphan.html': page({ path: '/orphan', title: 'Orphan | Salmon UI', body: '<a href="/">Home</a>' }),
-          'sitemap.xml': `<urlset><url><loc>${SITE}/</loc></url><url><loc>${SITE}/docs</loc></url><url><loc>${SITE}/docs/sorting</loc></url><url><loc>${SITE}/orphan</loc></url></urlset>`,
+          'sitemap.xml': `<urlset><url><loc>${SITE}/</loc>${lm()}</url><url><loc>${SITE}/docs</loc>${lm()}</url><url><loc>${SITE}/docs/sorting</loc>${lm()}</url><url><loc>${SITE}/orphan</loc>${lm()}</url></urlset>`,
         }),
       ),
       { siteUrl: SITE },
