@@ -40,15 +40,19 @@ export function pageMetadata({ title, description, path, kind, markdownPath }: P
   const fullTitle = pageTitle(title, kind);
   const url = absoluteUrl(path);
   const image = { url: absoluteUrl(OG_IMAGE.path), width: OG_IMAGE.width, height: OG_IMAGE.height, alt: OG_IMAGE.alt, type: 'image/png' };
+  // The 404 page is served at every missing URL: a canonical (or og:url)
+  // would point all of them at `/404`.
+  const notFound = kind === 'not-found';
+  const alternates = { ...(notFound ? {} : { canonical: url }), ...(markdownPath ? { types: { 'text/markdown': absoluteUrl(markdownPath) } } : {}) };
   return {
     title: { absolute: fullTitle },
     description,
-    alternates: { canonical: url, ...(markdownPath ? { types: { 'text/markdown': absoluteUrl(markdownPath) } } : {}) },
-    ...(kind === 'not-found' || !siteIndexable ? { robots: { index: false } } : {}),
+    ...(Object.keys(alternates).length > 0 ? { alternates } : {}),
+    ...(notFound || !siteIndexable ? { robots: { index: false } } : {}),
     openGraph: {
       title: fullTitle,
       description,
-      url,
+      ...(notFound ? {} : { url }),
       siteName: SITE_NAME,
       type: kind === 'landing' ? 'website' : 'article',
       locale: 'en_US',

@@ -121,6 +121,9 @@ test('the 404 page is noindex with links to the docs', async ({ page }) => {
   const response = await page.goto('/no-such-page-for-seo');
   expect(response?.status()).toBe(404);
   await expect(page.locator('head meta[name="robots"][content="noindex"]').first()).toBeAttached();
+  // Served at every missing URL: no canonical or og:url pointing them all at /404.
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveText('Page not found');
   await expect(page.locator('main').getByRole('link', { name: 'Browse the documentation' })).toHaveAttribute('href', '/docs');

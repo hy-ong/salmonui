@@ -25,7 +25,7 @@
 // - seo:     `lang` on <html>, exactly one <h1>, a <title> and meta
 //            description unique across pages, a canonical link equal to
 //            `<SITE_URL><path>`, JSON-LD that parses with `@context` and
-//            `@type`, and `noindex` on the 404 page.
+//            `@type`, and `noindex` and no canonical on the 404 page.
 // - budgets: landing first-load JavaScript, the search manifest and each
 //            search shard (gzip; the manifest lists exactly the
 //            `search/*.json` shards present), and every API reference page
@@ -620,6 +620,7 @@ export function checkOut(dirArg, options = {}) {
     if (!page.description) fail('seo', page.file, 'has no <meta name="description">');
     if (notFound) {
       if (!noindex(page)) fail('seo', page.file, 'the 404 page needs <meta name="robots" content="noindex">');
+      if (page.canonical.length > 0) fail('seo', page.file, `the 404 page must not have a canonical link (it is served at every missing URL): "${page.canonical[0]}"`);
     } else {
       if (page.title) (titles.get(page.title) ?? titles.set(page.title, []).get(page.title)).push(page.file);
       if (page.description) (descriptions.get(page.description) ?? descriptions.set(page.description, []).get(page.description)).push(page.file);

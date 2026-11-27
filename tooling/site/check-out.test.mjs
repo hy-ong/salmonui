@@ -292,7 +292,7 @@ describe('checkOut', () => {
             body: '<h1>Second</h1><a href="/">Home</a> <a href="/docs">Docs</a>',
             head: '<script type="application/ld+json">{not json}</script><script type="application/ld+json">{"@type":"TechArticle"}</script>',
           }),
-          '404.html': page({ path: '/404', title: 'Not found', description: '', canonical: '' }),
+          '404.html': page({ path: '/404', title: 'Not found', description: '', canonical: `${SITE}/404` }),
         }),
       ),
       { siteUrl: SITE },
@@ -307,6 +307,7 @@ describe('checkOut', () => {
       'docs/sorting.html: JSON-LD block 2: has no @context',
       '404.html: has no <meta name="description">',
       '404.html: the 404 page needs',
+      '404.html: the 404 page must not have a canonical link',
       'docs.html, docs/sorting.html: share the <title> "Sorting | Salmon UI"',
       'docs.html, docs/sorting.html: share the meta description',
     ];
