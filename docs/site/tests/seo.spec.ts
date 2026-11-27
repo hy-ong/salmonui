@@ -215,7 +215,10 @@ test('SITE_URL and SITE_INDEXABLE overrides change canonicals, social URLs, JSON
     expect(metadata.openGraph?.url).toBe('https://preview.example.com/docs/data-grid/sorting');
     expect(JSON.stringify(metadata.openGraph?.images)).toContain('https://preview.example.com/og.png');
     expect(metadata.robots).toEqual({ index: false });
-    expect(pageMetadata({ title: 't', description: 'd', path: '/', kind: 'landing' }).alternates?.canonical).toBe('https://preview.example.com/');
+    // The landing page renders its own canonical and og:url (`absoluteUrl('/')`, with the slash).
+    expect(pageMetadata({ title: 't', description: 'd', path: '/', kind: 'landing' }).alternates?.canonical).toBeUndefined();
+    const { absoluteUrl } = await import('../lib/site-url');
+    expect(absoluteUrl('/')).toBe('https://preview.example.com/');
     expect(techArticleJsonLd({ headline: 'h', description: 'd', path: '/docs/x', dateModified: '2026-01-01' }).url).toBe(
       'https://preview.example.com/docs/x',
     );
