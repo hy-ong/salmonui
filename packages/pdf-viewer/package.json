@@ -2,6 +2,18 @@
   "name": "@salmonui/pdf-viewer",
   "version": "0.4.2",
   "description": "PdfViewer for Salmon UI: view, search, thumbnails, bookmarks, print, text markup and form filling on pdf.js, loaded lazily on the client.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "pdf-viewer",
+    "pdf",
+    "pdfjs",
+    "document-viewer",
+    "annotations"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

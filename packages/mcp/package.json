@@ -2,6 +2,19 @@
   "name": "@salmonui/mcp",
   "version": "0.4.2",
   "description": "Model Context Protocol server for Salmon UI: lets coding agents list components, search the docs, read component APIs and demos, and check @salmonui imports, from an offline index of the same version.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "coding-agent",
+    "llm",
+    "docs"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

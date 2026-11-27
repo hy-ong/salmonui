@@ -2,6 +2,20 @@
   "name": "@salmonui/scheduler",
   "version": "0.4.2",
   "description": "Scheduler for Salmon UI: day, week, month, agenda and timeline views with recurrence, resources and iCalendar data.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "scheduler",
+    "calendar",
+    "event-calendar",
+    "appointments",
+    "recurrence",
+    "icalendar",
+    "timeline"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

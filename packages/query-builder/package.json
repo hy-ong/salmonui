@@ -2,6 +2,18 @@
   "name": "@salmonui/query-builder",
   "version": "0.4.2",
   "description": "QueryBuilder for Salmon UI with SQL and MongoDB import and export.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "query-builder",
+    "filter-builder",
+    "sql",
+    "mongodb",
+    "rules"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

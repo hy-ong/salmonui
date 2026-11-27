@@ -2,6 +2,22 @@
   "name": "@salmonui/data-grid",
   "version": "0.4.2",
   "description": "Virtualized React Data Grid for Salmon UI on a framework-agnostic engine: sorting, filtering, grouping, editing, tree, detail rows, export and server helpers.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "data-grid",
+    "datagrid",
+    "grid",
+    "table",
+    "data-table",
+    "virtualized",
+    "virtual-scroll",
+    "spreadsheet",
+    "tree-grid"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

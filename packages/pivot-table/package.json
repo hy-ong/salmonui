@@ -2,6 +2,19 @@
   "name": "@salmonui/pivot-table",
   "version": "0.4.2",
   "description": "PivotTable and PivotFieldList for Salmon UI on a framework-agnostic pivot engine with formulas and a worker runner.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "pivot-table",
+    "pivot",
+    "pivot-grid",
+    "olap",
+    "analytics",
+    "data-grid"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

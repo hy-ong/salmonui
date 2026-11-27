@@ -2,6 +2,21 @@
   "name": "@salmonui/rich-text",
   "version": "0.4.2",
   "description": "RichTextEditor, BlockEditor and RichTextContent for Salmon UI on one ProseMirror engine, with an opt-in Yjs collaboration subpath.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "rich-text-editor",
+    "rich-text",
+    "wysiwyg",
+    "editor",
+    "block-editor",
+    "prosemirror",
+    "yjs",
+    "collaboration"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

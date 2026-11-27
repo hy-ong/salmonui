@@ -2,6 +2,20 @@
   "name": "@salmonui/dropdowns",
   "version": "0.4.2",
   "description": "ListBox, Select, Combobox, TreeSelect and Mention for Salmon UI.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "select",
+    "combobox",
+    "autocomplete",
+    "listbox",
+    "tree-select",
+    "mention",
+    "dropdown"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

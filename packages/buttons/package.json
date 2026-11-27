@@ -2,6 +2,22 @@
   "name": "@salmonui/buttons",
   "version": "0.4.2",
   "description": "Button, ToggleButton, button groups, Menu, MenuButton, SplitButton, ContextMenu, Menubar and TagGroup for Salmon UI.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "button",
+    "toggle-button",
+    "button-group",
+    "menu",
+    "menu-button",
+    "split-button",
+    "context-menu",
+    "menubar",
+    "chips"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

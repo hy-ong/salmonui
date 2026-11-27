@@ -2,6 +2,18 @@
   "name": "@salmonui/kanban",
   "version": "0.4.2",
   "description": "Kanban board for Salmon UI with swimlanes, virtualized columns, keyboard and pointer card moves.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "kanban",
+    "kanban-board",
+    "board",
+    "drag-and-drop",
+    "swimlanes"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

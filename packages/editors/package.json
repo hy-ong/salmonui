@@ -2,6 +2,17 @@
   "name": "@salmonui/editors",
   "version": "0.4.2",
   "description": "InlineEdit, MarkdownEditor and ImageEditor for Salmon UI.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "inline-edit",
+    "markdown-editor",
+    "markdown",
+    "image-editor"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

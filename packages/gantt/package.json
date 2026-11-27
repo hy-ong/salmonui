@@ -2,6 +2,19 @@
   "name": "@salmonui/gantt",
   "version": "0.4.2",
   "description": "Gantt chart for Salmon UI on the Data Grid: dependencies, critical path, baselines, resources and undo history.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "gantt",
+    "gantt-chart",
+    "project-management",
+    "timeline",
+    "critical-path",
+    "scheduling"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

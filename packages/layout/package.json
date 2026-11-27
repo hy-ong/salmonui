@@ -2,6 +2,20 @@
   "name": "@salmonui/layout",
   "version": "0.4.2",
   "description": "Splitter, Card, Avatar, Timeline, List and DashboardLayout for Salmon UI.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "layout",
+    "splitter",
+    "card",
+    "avatar",
+    "timeline",
+    "list",
+    "dashboard"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

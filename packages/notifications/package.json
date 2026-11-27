@@ -2,6 +2,20 @@
   "name": "@salmonui/notifications",
   "version": "0.4.2",
   "description": "Message, Toast, Badge, Progress, Spinner and Skeleton for Salmon UI.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "toast",
+    "notification",
+    "badge",
+    "progress",
+    "spinner",
+    "skeleton",
+    "message"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

@@ -2,6 +2,18 @@
   "name": "@salmonui/data",
   "version": "0.4.2",
   "description": "Data sources for Salmon UI components over the Salmon UI JSON protocol: remote, live, offline, cursor and infinite paging, cache, dedupe, retry, optimistic writes and state storage.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "data-source",
+    "remote-data",
+    "odata",
+    "infinite-scroll",
+    "offline"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

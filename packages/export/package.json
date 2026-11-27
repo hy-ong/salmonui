@@ -2,6 +2,19 @@
   "name": "@salmonui/export",
   "version": "0.4.2",
   "description": "Zero-dependency XLSX, PDF, image and iCalendar writers for Salmon UI exports, built on the @salmonui/core export model.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "export",
+    "xlsx",
+    "excel",
+    "pdf",
+    "icalendar",
+    "ics"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

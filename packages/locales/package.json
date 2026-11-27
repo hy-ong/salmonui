@@ -2,6 +2,19 @@
   "name": "@salmonui/locales",
   "version": "0.4.2",
   "description": "Locale packs for Salmon UI: the text of every component family, one tree-shakable entry per CLDR locale.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "i18n",
+    "l10n",
+    "localization",
+    "locales",
+    "cldr",
+    "translations"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

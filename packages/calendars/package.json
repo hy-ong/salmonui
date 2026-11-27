@@ -2,6 +2,19 @@
   "name": "@salmonui/calendars",
   "version": "0.4.2",
   "description": "Calendar, DateField, TimeField, DatePicker, DateRangePicker and TimePicker for Salmon UI.",
+  "keywords": [
+    "react",
+    "react19",
+    "ui",
+    "components",
+    "salmonui",
+    "calendar",
+    "date-picker",
+    "datepicker",
+    "date-range-picker",
+    "time-picker",
+    "date-field"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
