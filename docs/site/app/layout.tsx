@@ -5,8 +5,8 @@ import { getThemeHash, ThemeStyle } from '@salmonui/core/server';
 // the demos use, as an app that renders all of them would (each package's
 // styles.css is its family stylesheets; a family stylesheet carries every
 // family it renders, and the production minifier merges the modules several
-// of them repeat). The lazy rich-text and pdf-viewer demos import their own
-// stylesheets.
+// of them repeat). The rich-text and pdf-viewer stylesheets load only on
+// pages with such a demo (lib/demo-styles.ts).
 import '@salmonui/core/styles.css';
 import '@salmonui/buttons/styles.css';
 import '@salmonui/notifications/styles.css';

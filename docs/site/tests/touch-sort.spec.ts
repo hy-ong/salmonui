@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { demosSettled } from './hydrated';
 
 // Sorting demo on a touch screen: a header tap shows the
 // Multi-sort toggle; while it is pressed, taps add columns to the sort.
@@ -15,7 +16,7 @@ test('sorting demo: touch Multi-sort toggle adds tapped columns to the sort', as
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await page.goto('/demos/data-grid/sorting');
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   await header(page, 'customer').tap();
   await expect(header(page, 'customer')).toHaveAttribute('aria-sort', 'ascending');
   await expect(header(page, 'priority')).toHaveAttribute('aria-sort', 'none');

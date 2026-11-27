@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { buildSymbolPages, entryHref, entryListing, packageIndexHref, symbolSlugs, type ApiReference, type SymbolPage } from '../lib/api-reference';
 import { isDocumentOnlyPath } from '../lib/document-only.mjs';
+import { demosHydrated, demosSettled } from './hydrated';
 
 // API reference pages: the index lists every
 // package entry point; every entry page is a compact index whose rows keep
@@ -34,7 +35,7 @@ function collectProblems(page: Page): string[] {
 async function openHydrated(page: Page, path: string): Promise<void> {
   const response = await page.goto(path);
   expect(response?.status(), `${path} status`).toBe(200);
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   await page.waitForLoadState('networkidle');
 }
 
@@ -208,7 +209,7 @@ test('document-only reference pages are reached by full loads, with no payload r
     const target = url.pathname.replace(/\/__next\.[^/]*\.txt$/, '').replace(/\.txt$/, '');
     if (rsc && isDocumentOnlyPath(target)) payloads.push(url.pathname);
   });
-  const hydrated = () => page.waitForFunction(() => window.__hydrated === true);
+  const hydrated = () => page.waitForFunction(demosHydrated);
   await openHydrated(page, '/docs/reference');
   await page.locator('a[href="/docs/reference/data-grid"]').first().click();
   await expect(page).toHaveURL(/\/docs\/reference\/data-grid$/);

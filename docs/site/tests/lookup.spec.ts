@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { demosSettled } from './hydrated';
 
 // Lookup columns demo: sorting and grouping by a lookup
 // column follow the display text, not the stored key (the department keys
@@ -11,7 +12,7 @@ async function open(page: Page): Promise<string[]> {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await page.goto('/demos/data-grid/lookup-columns');
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   return problems;
 }
 

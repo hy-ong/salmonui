@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { demosSettled } from './hydrated';
 
 // Behavior of the column demos: resize and drag events, keyboard resize and
 // clamping, reactive widths and `moveColumn`, column reading
@@ -14,7 +15,7 @@ async function open(page: Page, path: string): Promise<string[]> {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await page.goto(path);
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(250);
   return problems;

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { demosSettled } from './hydrated';
 
 // Copy and paste demo: range copy as TSV, with headers,
 // paste into batch drafts skipping read-only cells, raw
@@ -14,7 +15,7 @@ async function open(page: Page): Promise<string[]> {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await page.goto('/demos/data-grid/clipboard');
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   return problems;
 }
 

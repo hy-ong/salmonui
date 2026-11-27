@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { demosSettled } from './hydrated';
 
 // Infinite Scroll demo over the 50,000-order endpoint: seeded first blocks
 // rendered on the server (initialResult), loading rows for unloaded rows of a
@@ -12,7 +13,7 @@ async function open(page: Page): Promise<string[]> {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await page.goto('/demos/data-grid/infinite-scroll');
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   return problems;
 }
 

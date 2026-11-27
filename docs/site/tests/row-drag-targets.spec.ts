@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { demosSettled } from './hydrated';
 
 // Drop targets and persisted order: a drop onto a custom element hands the
 // rows to `onRowDrop`; a reorder writes new `orderField` values
@@ -11,7 +12,7 @@ async function open(page: Page): Promise<string[]> {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await page.goto('/demos/data-grid/row-drag-targets');
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   return problems;
 }
 

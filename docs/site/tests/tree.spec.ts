@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { demosSettled } from './hydrated';
 
 // Tree Grid demos (docs/site/content/tree.md): the controls of each tree-*
 // demo drive DataGrid tree mode without console problems.
@@ -10,7 +11,7 @@ async function open(page: Page, id: string): Promise<string[]> {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await page.goto(`/demos/data-grid/${id}`);
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   return problems;
 }
 

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { loadDemos, loadDocs, sitePaths } from '../lib/catalog.mjs';
+import { demosHydrated } from './hydrated';
 
 // Pivot Table section: /docs/pivot-table,
 // /docs/pivot-table/<slug>, /demos/pivot-table and /demos/pivot-table/<id>
@@ -26,7 +27,7 @@ function collectProblems(page: Page): string[] {
 async function openHydrated(page: Page, path: string): Promise<void> {
   const response = await page.goto(path);
   expect(response?.status(), `${path} status`).toBe(200);
-  await page.waitForFunction(() => window.__hydrated === true);
+  await page.waitForFunction(demosHydrated);
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(250);
 }

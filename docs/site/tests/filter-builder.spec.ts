@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { demosSettled } from './hydrated';
 
 // Filter builder demo: the advanced filter builder dialog opened
 // from the toolbar item and `api.openFilterBuilder()`, editing nested AND/OR
@@ -18,7 +19,7 @@ async function open(page: Page): Promise<string[]> {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await page.goto('/demos/data-grid/filter-builder');
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   return problems;
 }
 

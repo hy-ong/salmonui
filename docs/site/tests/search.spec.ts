@@ -2,6 +2,7 @@ import { gzipSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
 import { planningTokenHits } from '../../../tooling/checks/planning-tokens.mjs';
 import { prepareRecords, searchIndex, SEARCH_MANIFEST_URL, SEARCH_TEXT_LIMIT, searchShardUrl, SHARD_ID, type PreparedRecord, type SearchManifest, type SearchRecord, type SearchShard } from '../lib/search';
+import { demosHydrated, demosSettled } from './hydrated';
 
 // Search: the build-time manifest and shards and their
 // budgets, the Cmd/Ctrl-K dialog (lazy manifest fetch, shards on the first
@@ -39,7 +40,7 @@ function collectProblems(page: Page): string[] {
 async function openHydrated(page: Page, path: string): Promise<void> {
   const response = await page.goto(path);
   expect(response?.status(), `${path} status`).toBe(200);
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   await page.waitForLoadState('networkidle');
 }
 
@@ -186,7 +187,7 @@ test('finds API symbols', async ({ page }) => {
   await (await search(page, 'createDataGridEngine')).click();
   await expect(page).toHaveURL(/\/docs\/reference\/data-grid\/engine\/createDataGridEngine$/);
   await expect(page.locator('h1 code')).toHaveText('createDataGridEngine');
-  await page.waitForFunction(() => window.__hydrated === true);
+  await page.waitForFunction(demosHydrated);
 
   await page.getByRole('button', { name: /^Search/ }).click();
   await input(page).fill('zzzz-no-such-thing');

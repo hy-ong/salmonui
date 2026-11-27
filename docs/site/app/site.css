@@ -252,6 +252,18 @@ body {
   margin-block-start: var(--salmon-space-5);
 }
 
+/* LazyDemo's wrapper: the box its gate observes; it adds no layout of its own. */
+.demo__lazy {
+  min-inline-size: 0;
+}
+
+/* Shown only when a demo renders in the browser (after a client-side navigation) until its chunk loads. */
+.demo__loading {
+  margin: 0;
+  min-block-size: 120px;
+  color: var(--salmon-text-secondary);
+}
+
 /* Demo controls (shared by every demo) */
 
 .demo-toolbar {

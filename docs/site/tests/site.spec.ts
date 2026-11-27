@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { VENDOR_PATTERN } from '../../../tooling/checks/planning-tokens.mjs';
 import { checkCatalog, loadDemos, loadDocs, sitePaths, type DocPage } from '../lib/catalog.mjs';
+import { demosSettled } from './hydrated';
 
 // Site chrome: top bar and
 // sidebar navigation, table of contents anchors, previous/next links in
@@ -38,7 +39,7 @@ function collectProblems(page: Page): string[] {
 async function openHydrated(page: Page, path: string): Promise<void> {
   const response = await page.goto(path);
   expect(response?.status(), `${path} status`).toBe(200);
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   await page.waitForLoadState('networkidle');
 }
 

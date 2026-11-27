@@ -1,15 +1,31 @@
 'use client';
 
-import { createContext, use, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import type { SalmonColorScheme } from '@salmonui/core/theme';
 
 /** localStorage key of an explicit scheme choice. */
 export const SCHEME_STORAGE_KEY = 'salmonui-site-scheme';
 
-const SchemeContext = createContext<{ scheme: SalmonColorScheme; setScheme: (scheme: SalmonColorScheme) => void }>({
-  scheme: 'auto',
-  setScheme: () => {},
-});
+// The scheme lives in a module store, not a context: a context value change
+// would reach every demo boundary still waiting to hydrate (LazyDemo) and
+// make React render it afresh instead of hydrating it.
+let currentScheme: SalmonColorScheme = 'auto';
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+const getScheme = (): SalmonColorScheme => currentScheme;
+const getServerScheme = (): SalmonColorScheme => 'auto';
+
+function setScheme(scheme: SalmonColorScheme): void {
+  currentScheme = scheme;
+  for (const listener of listeners) listener();
+}
+
+const useScheme = (): SalmonColorScheme => useSyncExternalStore(subscribe, getScheme, getServerScheme);
 
 function readStoredScheme(): SalmonColorScheme {
   try {
@@ -42,30 +58,31 @@ function storeScheme(scheme: SalmonColorScheme): void {
  * to the stored scheme on load is accepted.
  */
 export function SiteTheme({ themeHash, children }: { themeHash: string; children: ReactNode }) {
-  const [scheme, setSchemeState] = useState<SalmonColorScheme>('auto');
+  const scheme = useScheme();
   useEffect(() => {
     const stored = readStoredScheme();
-    if (stored !== 'auto') setSchemeState(stored);
-  }, []);
-  const setScheme = useCallback((next: SalmonColorScheme) => {
-    setSchemeState(next);
-    storeScheme(next);
+    if (stored !== 'auto') setScheme(stored);
   }, []);
   return (
-    <SchemeContext value={{ scheme, setScheme }}>
-      <div className="salmon-theme-scope site" data-salmon-theme={themeHash} data-salmon-color-scheme={scheme === 'auto' ? undefined : scheme}>
-        {children}
-      </div>
-    </SchemeContext>
+    <div className="salmon-theme-scope site" data-salmon-theme={themeHash} data-salmon-color-scheme={scheme === 'auto' ? undefined : scheme}>
+      {children}
+    </div>
   );
 }
 
 export function SchemeSelect() {
-  const { scheme, setScheme } = use(SchemeContext);
+  const scheme = useScheme();
   return (
     <label className="site-scheme">
       <span>Color scheme</span>
-      <select value={scheme} onChange={(event) => setScheme(event.target.value as SalmonColorScheme)}>
+      <select
+        value={scheme}
+        onChange={(event) => {
+          const next = event.target.value as SalmonColorScheme;
+          setScheme(next);
+          storeScheme(next);
+        }}
+      >
         <option value="auto">Auto</option>
         <option value="light">Light</option>
         <option value="dark">Dark</option>

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { demosSettled } from './hydrated';
 
 // Custom icons: the server renders the `icons` nodes, hydration keeps
 // them without warnings, and switching back shows the built-in SVG masks.
@@ -12,7 +13,7 @@ async function open(page: Page, path: string): Promise<string[]> {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await page.goto(path);
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(250);
   return problems;
@@ -48,7 +49,7 @@ test('named saved views save, apply and delete a layout', async ({ page }) => {
   const problems = await open(page, '/demos/data-grid/saved-views');
   await page.evaluate(() => localStorage.removeItem('salmonui:grid-views:docs-saved-views'));
   await page.reload();
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   const views = page.getByRole('group', { name: 'Saved views' });
   await expect(views).toContainText('No saved views yet.');
 

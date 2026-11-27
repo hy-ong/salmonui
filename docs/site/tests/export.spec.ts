@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { inflateRawSync, inflateSync } from 'node:zlib';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { buildTestFont } from '../../../packages/export/tests/font-fixture';
+import { demosSettled } from './hydrated';
 
 // Export options of the export-print demo, checked in the downloaded files:
 // selected rows, hidden columns, several grids per
@@ -17,7 +18,7 @@ async function open(page: Page): Promise<string[]> {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await page.goto('/demos/data-grid/export-print');
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   await page.waitForLoadState('networkidle');
   return problems;
 }

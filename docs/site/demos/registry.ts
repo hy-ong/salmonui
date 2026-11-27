@@ -1,851 +1,436 @@
-// Demo id -> component. Every folder under demos/ with a demo.md must be
-// registered here; `npm run docs:coverage` fails on a missing entry.
-import GaugeBasic from './gauge-basic/Demo';
-import GaugeLinear from './gauge-linear/Demo';
-import BarcodeTypes from './barcode-types/Demo';
-import QRCodeBasic from './qr-code-basic/Demo';
-import Pdf417Basic from './pdf417-basic/Demo';
-import Gs1DataBarVariants from './gs1-databar-variants/Demo';
-import DotCodeBasic from './dotcode-basic/Demo';
-import GeoMapChoropleth from './geo-map-choropleth/Demo';
-import GeoMapMarkers from './geo-map-markers/Demo';
+// Demo id -> loader of its module. Every folder under demos/ with a demo.md
+// must be registered here; `npm run docs:coverage` fails on a missing entry.
+// Each demo is its own chunk: a page loads only the demos it shows, when
+// they near the viewport (components/LazyDemo.tsx), never all of them.
 import type { ComponentType } from 'react';
-import SparklineBasicDemo from './sparkline-basic/Demo';
-import SparklineGridDemo from './sparkline-grid/Demo';
-import PieChartBasicDemo from './pie-chart-basic/Demo';
-import PieChartVariantsDemo from './pie-chart-variants/Demo';
-import FunnelChartDemo from './funnel-chart/Demo';
-import HeatMapBasicDemo from './heat-map-basic/Demo';
-import HeatMapLargeDemo from './heat-map-large/Demo';
-import TreeMapDrillDemo from './tree-map-drill/Demo';
-import SankeyChartBasicDemo from './sankey-chart-basic/Demo';
-import BarcodeEncoderDemo from './barcode-encoder/Demo';
-import BulletChartKpisDemo from './bullet-chart-kpis/Demo';
-import GaugeThermostatDemo from './gauge-thermostat/Demo';
-import GeoMapTilesDragDemo from './geo-map-tiles-drag/Demo';
-import HeatMapBubblesDemo from './heat-map-bubbles/Demo';
-import SankeyChartBudgetDemo from './sankey-chart-budget/Demo';
-import SparklineAxisEventsDemo from './sparkline-axis-events/Demo';
-import TreeMapPortfolioDemo from './tree-map-portfolio/Demo';
-// Chart, StockChart and RangeSelector (category: data-visualization).
-import ChartLineAreaDemo from './chart-line-area/Demo';
-import ChartColumnsStacksDemo from './chart-columns-stacks/Demo';
-import ChartScatterBubbleDemo from './chart-scatter-bubble/Demo';
-import ChartFinancialDemo from './chart-financial/Demo';
-import ChartStatisticalDemo from './chart-statistical/Demo';
-import ChartPolarDemo from './chart-polar/Demo';
-import ChartLiveDemo from './chart-live/Demo';
-import ChartAxisScalesDemo from './chart-axis-scales/Demo';
-import ChartAxisLayoutDemo from './chart-axis-layout/Demo';
-import ChartAxisLabelsDemo from './chart-axis-labels/Demo';
-import ChartTooltipCrosshairDemo from './chart-tooltip-crosshair/Demo';
-import ChartZoomDemo from './chart-zoom/Demo';
-import ChartSelectionDemo from './chart-selection/Demo';
-import ChartSyncDemo from './chart-sync/Demo';
-import ChartLegendDemo from './chart-legend/Demo';
-import ChartLabelsMarkersDemo from './chart-labels-markers/Demo';
-import ChartTrendlinesDemo from './chart-trendlines/Demo';
-import ChartIndicatorsDemo from './chart-indicators/Demo';
-import ChartRenderingDemo from './chart-rendering/Demo';
-import ChartExportDemo from './chart-export/Demo';
-import ChartSizeRtlDemo from './chart-size-rtl/Demo';
-import StockChartBasicDemo from './stock-chart-basic/Demo';
-import StockChartEventsDemo from './stock-chart-events/Demo';
-import RangeSelectorNavigatorDemo from './range-selector-navigator/Demo';
-import RangeSelectorOptionsDemo from './range-selector-options/Demo';
-import ButtonBasics from './button-basics/Demo';
-import ButtonRepeat from './button-repeat/Demo';
-import ToggleButton from './toggle-button/Demo';
-import ButtonGroup from './button-group/Demo';
-import ToggleButtonGroup from './toggle-button-group/Demo';
-import ProgressButton from './progress-button/Demo';
-import FloatingActionButton from './floating-action-button/Demo';
-import Mention from './mention/Demo';
-import RichTextEditorDemo from './rich-text-editor/Demo';
-import MentionRemote from './mention-remote/Demo';
-import DdListboxOptions from './listbox-options/Demo';
-import DdListboxRemote from './listbox-remote/Demo';
-import DdSelectEvents from './select-events/Demo';
-import DdDropdownPopup from './dropdown-popup/Demo';
-import DdDropdownTemplates from './dropdown-templates/Demo';
-import DdDropdownForms from './dropdown-forms/Demo';
-import DdSelectLabels from './select-labels/Demo';
-import DdComboboxOptions from './combobox-options/Demo';
-import DdAutocompleteRemote from './autocomplete-remote/Demo';
-import DdSelectMultipleOptions from './select-multiple-options/Demo';
-import DdComboboxTags from './combobox-tags/Demo';
-import DdMentionOptions from './mention-options/Demo';
-import DdMentionEditor from './mention-editor/Demo';
-import DdMulticolumnTemplates from './multicolumn-templates/Demo';
-import DdDropdownLargeLists from './dropdown-large-lists/Demo';
-import DdDropdownAccessibility from './dropdown-accessibility/Demo';
-import ConversationBasic from './conversation-basic/Demo';
-import ConversationActions from './conversation-actions/Demo';
-import ConversationHistory from './conversation-history/Demo';
-import ConversationAssistant from './conversation-assistant/Demo';
-import InlineAssistBasic from './inline-assist-basic/Demo';
-import InlineAssistModes from './inline-assist-modes/Demo';
-import ConversationMentions from './conversation-mentions/Demo';
-import InlineEditDemo from './inline-edit/Demo';
-import MarkdownEditorDemo from './markdown-editor/Demo';
-import ImageEditorDemo from './image-editor/Demo';
-import BlockEditorDemo from './block-editor/Demo';
-import RichTextContentDemo from './rich-text-content/Demo';
-import PdfViewerDemo from './pdf-viewer/Demo';
-import InlineEditApiDemo from './inline-edit-api/Demo';
-import InlineEditOptionsDemo from './inline-edit-options/Demo';
-import InlineEditRichTextDemo from './inline-edit-rich-text/Demo';
-import MarkdownEditorCommandsDemo from './markdown-editor-commands/Demo';
-import MarkdownEditorFormDemo from './markdown-editor-form/Demo';
-import ImageEditorControlledDemo from './image-editor-controlled/Demo';
-import RichTextEditorInlineDemo from './rich-text-editor-inline/Demo';
-import RichTextEditorInsertDemo from './rich-text-editor-insert/Demo';
-import RichTextEditorApiDemo from './rich-text-editor-api/Demo';
-import RichTextPasteDemo from './rich-text-paste/Demo';
-import RichTextExtensionsDemo from './rich-text-extensions/Demo';
-import BlockEditorApiDemo from './block-editor-api/Demo';
-import BlockEditorCollabDemo from './block-editor-collab/Demo';
-import PdfViewerPasswordDemo from './pdf-viewer-password/Demo';
-import PdfViewerApiDemo from './pdf-viewer-api/Demo';
-import Chips from './chips/Demo';
-import TagGroupDemo from './tag-group/Demo';
-import ControlSizes from './control-sizes/Demo';
-import SelectBasics from './select-basics/Demo';
-import SelectMultiple from './select-multiple/Demo';
-import ComboboxBasics from './combobox-basics/Demo';
-import Autocomplete from './autocomplete/Demo';
-import MulticolumnCombobox from './multicolumn-combobox/Demo';
-import TreeSelectBasics from './tree-select-basics/Demo';
-import TreeSelectCheckboxes from './tree-select-checkboxes/Demo';
-import TreeSelectLazy from './tree-select-lazy/Demo';
-import Accessibility from './accessibility/Demo';
-import Adaptive from './adaptive/Demo';
-import MenuButtonDemo from './menu-button/Demo';
-import CarouselAutoplay from './carousel-autoplay/Demo';
-import CarouselBasics from './carousel-basics/Demo';
-import MenuCheckable from './menu-checkable/Demo';
-import ButtonAttributes from './button-attributes/Demo';
-import ButtonGroupMenus from './button-group-menus/Demo';
-import MenuItemsData from './menu-items-data/Demo';
-import MenuOpenState from './menu-open-state/Demo';
-import MenuStandaloneRtl from './menu-standalone-rtl/Demo';
-import MenuLong from './menu-long/Demo';
-import ChipsMapping from './chips-mapping/Demo';
-import ButtonSsrCost from './button-ssr-cost/Demo';
-import CarouselTemplates from './carousel-templates/Demo';
-import ContextMenuControlled from './context-menu-controlled/Demo';
-import ContextMenuEvents from './context-menu-events/Demo';
-import NavigationCommon from './navigation-common/Demo';
-import SidebarLayoutModes from './sidebar-layout-modes/Demo';
-import StepperEvents from './stepper-events/Demo';
-import TabsOptions from './tabs-options/Demo';
-import ToolbarStates from './toolbar-states/Demo';
-import TreeViewFlatData from './tree-view-flat-data/Demo';
-import TreeViewInteraction from './tree-view-interaction/Demo';
-import SpeedDial from './speed-dial/Demo';
-import SplitButtonDemo from './split-button/Demo';
-import PopoverDemo from './popover/Demo';
-import TooltipDemo from './tooltip/Demo';
-import SplitterPanesDemo from './splitter-panes/Demo';
-import DialogOptionsDemo from './dialog-options/Demo';
-import TooltipOptionsDemo from './tooltip-options/Demo';
-import ListViewRemoteDemo from './listview-remote/Demo';
-import ListViewOptionsDemo from './listview-options/Demo';
-import ToastOptionsDemo from './toast-options/Demo';
-import ProgressLinearDemo from './progress-linear/Demo';
-import ProgressCircularDemo from './progress-circular/Demo';
-import SkeletonCardDemo from './skeleton-card/Demo';
-import SpinnerOverlayDemo from './spinner-overlay/Demo';
-import SplitterDemo from './splitter/Demo';
-import DrawerDemo from './drawer/Demo';
-import AlertDialogDemo from './alert-dialog/Demo';
-import DialogDraggableDemo from './dialog-draggable/Demo';
-import DialogDemo from './dialog/Demo';
-import ListDemo from './list/Demo';
-import ListViewDemo from './listview/Demo';
-import TimelineDemo from './timeline/Demo';
-import AvatarDemo from './avatar/Demo';
-import CardDemo from './card/Demo';
-import DashboardLayoutDemo from './dashboard-layout/Demo';
-import Aggregates from './aggregates/Demo';
-import Appearance from './appearance/Demo';
-import BatchVirtual from './batch-virtual/Demo';
-import CellSpans from './cell-spans/Demo';
-import CellTemplates from './cell-templates/Demo';
-import CellUpdates from './cell-updates/Demo';
-import ChildGrids from './child-grids/Demo';
-import Clipboard from './clipboard/Demo';
-import ColumnApi from './column-api/Demo';
-import ColumnCapabilities from './column-capabilities/Demo';
-import ColumnChooser from './column-chooser/Demo';
-import ColumnChooserTemplates from './column-chooser-templates/Demo';
-import ColumnFit from './column-fit/Demo';
-import ColumnLayout from './column-layout/Demo';
-import ColumnMenu from './column-menu/Demo';
-import ColumnVirtualization from './column-virtualization/Demo';
-import ColumnsBasics from './columns-basics/Demo';
-import ContextMenu from './context-menu/Demo';
-import ControlledData from './controlled-data/Demo';
-import CursorPaging from './cursor-paging/Demo';
-import ControlledState from './controlled-state/Demo';
-import DetailRows from './detail-rows/Demo';
-import CalendarDatePicker from './calendar-date-picker/Demo';
-import CalendarDateTimePicker from './calendar-date-time-picker/Demo';
-import CalendarDateRangePicker from './calendar-date-range-picker/Demo';
-import CalendarTimePicker from './calendar-time-picker/Demo';
-import CalendarPickerForms from './calendar-picker-forms/Demo';
-import DatePicker from './date-picker/Demo';
-import Editing from './editing/Demo';
-import EditingApi from './editing-api/Demo';
-import EditingServer from './editing-server/Demo';
-import EmptyState from './empty-state/Demo';
-import FillRange from './fill-range/Demo';
-import FormatPatterns from './format-patterns/Demo';
-import DataGridApi from './grid-api/Demo';
-import ExportPrint from './export-print/Demo';
-import FilterBuilder from './filter-builder/Demo';
-import FilterMenus from './filter-menus/Demo';
-import FilterRow from './filter-row/Demo';
-import FilterStatus from './filter-status/Demo';
-import DataGridEvents from './grid-events/Demo';
-import DataGridInternals from './grid-internals/Demo';
-import Grouping from './grouping/Demo';
-import HierarchyOutput from './hierarchy-output/Demo';
-import GroupingWide from './grouping-wide/Demo';
-import InfiniteScroll from './infinite-scroll/Demo';
-import LazyGrouping from './lazy-grouping/Demo';
-import LiveData from './live-data/Demo';
-import ListboxBasic from './listbox-basic/Demo';
-import ListboxGrid from './listbox-grid/Demo';
-import ListboxDualList from './listbox-dual-list/Demo';
-import ListboxSearch from './listbox-search/Demo';
-import Icons from './icons/Demo';
-import LoadingIndicator from './loading-indicator/Demo';
-import Localization from './localization/Demo';
-import LocaleZhHant from './locale-zh-hant/Demo';
-import LookupColumns from './lookup-columns/Demo';
-import LookupRemote from './lookup-remote/Demo';
-import MillionRows from './million-rows/Demo';
-import NewRow from './new-row/Demo';
-import OdataBridge from './odata-bridge/Demo';
-import OfflineData from './offline-data/Demo';
-import PagedGroups from './paged-groups/Demo';
-import Paging from './paging/Demo';
-import PinnedColumns from './pinned-columns/Demo';
-import PinnedRows from './pinned-rows/Demo';
-import RemoteEditing from './remote-editing/Demo';
-import RemoteJson from './remote-json/Demo';
-import RemoteQuery from './remote-query/Demo';
-import RenderCounts from './render-counts/Demo';
-import RowDrag from './row-drag/Demo';
-import RowEvents from './row-events/Demo';
-import RowDragTargets from './row-drag-targets/Demo';
-import RowNumber from './row-number/Demo';
-import RowTemplate from './row-template/Demo';
-import Rtl from './rtl/Demo';
-import Search from './search/Demo';
-import SelectionCells from './selection-cells/Demo';
-import SelectionRows from './selection-rows/Demo';
-import SavedViews from './saved-views/Demo';
-import StatePersistence from './state-persistence/Demo';
-import SkeletonRows from './skeleton-rows/Demo';
-import SlotTemplates from './slot-templates/Demo';
-import Sorting from './sorting/Demo';
-import ThemeColors from './theme-colors/Demo';
-import ThemeDensity from './theme-density/Demo';
-import ThemeSurfaces from './theme-surfaces/Demo';
-import StackedHeaders from './stacked-headers/Demo';
-import TextMatching from './text-matching/Demo';
-import Toolbar from './toolbar/Demo';
-import TreeBasic from './tree-basic/Demo';
-import TreeCheckbox from './tree-checkbox/Demo';
-import TreeFlatFilter from './tree-flat-filter/Demo';
-import TreeIndent from './tree-indent/Demo';
-import TreeRemote from './tree-remote/Demo';
-import TreeTemplates from './tree-templates/Demo';
-import TreeAggregates from './tree-aggregates/Demo';
-import TreeExportPrint from './tree-export-print/Demo';
-import TreeState from './tree-state/Demo';
-import TreeLarge from './tree-large/Demo';
-import TreePerformance from './tree-performance/Demo';
-import TreeDataSources from './tree-data-sources/Demo';
-import TreeDragTargets from './tree-drag-targets/Demo';
-import TreeRtlLocale from './tree-rtl-locale/Demo';
-import UrlPaging from './url-paging/Demo';
-import Validation from './validation/Demo';
-import VariableRowHeight from './variable-row-height/Demo';
-import VirtualInteractions from './virtual-interactions/Demo';
-import Virtualization from './virtualization/Demo';
-import CalendarBasic from './calendar-basic/Demo';
-import CalendarRecurrenceEditor from './calendar-recurrence-editor/Demo';
-import SchedulerBasic from './scheduler-basic/Demo';
-import SchedulerTimeline from './scheduler-timeline/Demo';
-import CalendarDisabledDays from './calendar-disabled-days/Demo';
-import CalendarMultiple from './calendar-multiple/Demo';
-import DateField from './date-field/Demo';
-import RangeCalendar from './range-calendar/Demo';
-import TimeField from './time-field/Demo';
-// Calendars: Scheduler, pickers and Recurrence Editor demos (imports).
-import CalCalendarPickerFormats from './calendar-picker-formats/Demo';
-import CalCalendarPickerBehavior from './calendar-picker-behavior/Demo';
-import CalCalendarPickerValidation from './calendar-picker-validation/Demo';
-import CalDateRangePickerOptions from './date-range-picker-options/Demo';
-import CalCalendarPickersPlatform from './calendar-pickers-platform/Demo';
-import CalDatePickerDataGrid from './date-picker-data-grid/Demo';
-import CalRecurrenceEditorOptions from './recurrence-editor-options/Demo';
-import CalSchedulerViewsNavigation from './scheduler-views-navigation/Demo';
-import CalSchedulerGlobalization from './scheduler-globalization/Demo';
-import CalSchedulerEventLayout from './scheduler-event-layout/Demo';
-import CalSchedulerLarge from './scheduler-large/Demo';
-import CalSchedulerRemote from './scheduler-remote/Demo';
-import CalSchedulerEditing from './scheduler-editing/Demo';
-import CalSchedulerRecurrence from './scheduler-recurrence/Demo';
-import CalSchedulerTemplates from './scheduler-templates/Demo';
-import CalSchedulerDragDrop from './scheduler-drag-drop/Demo';
-import CalSchedulerSelectionKeyboard from './scheduler-selection-keyboard/Demo';
-import CalSchedulerResources from './scheduler-resources/Demo';
-import CalSchedulerExportPrint from './scheduler-export-print/Demo';
-import CalSchedulerAdaptiveTheming from './scheduler-adaptive-theming/Demo';
-// Calendars: Gantt demos (imports).
-import CalGanttEditing from './gantt-editing/Demo';
-import CalGanttScheduling from './gantt-scheduling/Demo';
-import CalGanttCalendars from './gantt-calendars/Demo';
-import CalGanttTimeline from './gantt-timeline/Demo';
-import CalGanttAppearance from './gantt-appearance/Demo';
-import CalGanttResources from './gantt-resources/Demo';
-import CalGanttGridPane from './gantt-grid-pane/Demo';
-import CalGanttRemote from './gantt-remote/Demo';
-import CalGanttLarge from './gantt-large/Demo';
-import CalGanttExportAccessibility from './gantt-export-accessibility/Demo';
-import PivotTableOverview from './pivot-table-overview/Demo';
-import PivotTableLayouts from './pivot-table-layouts/Demo';
-import PivotTableFieldList from './pivot-table-field-list/Demo';
-import PivotTableDrillThrough from './pivot-table-drill-through/Demo';
-import PivotTableTemplates from './pivot-table-templates/Demo';
-import PivotTableChartData from './pivot-table-chart-data/Demo';
-import PivotTableDataBinding from './pivot-table-data-binding/Demo';
-import PivotTableTotals from './pivot-table-totals/Demo';
-import PivotTableAggregation from './pivot-table-aggregation/Demo';
-import PivotTableAxisBar from './pivot-table-axis-bar/Demo';
-import PivotTableFiltering from './pivot-table-filtering/Demo';
-import PivotTableSortingGrouping from './pivot-table-sorting-grouping/Demo';
-import PivotTableEditors from './pivot-table-editors/Demo';
-import PivotTableToolbarExport from './pivot-table-toolbar-export/Demo';
-import PivotTablePerformance from './pivot-table-performance/Demo';
-import PivotTableAccessibility from './pivot-table-accessibility/Demo';
-import PivotTableRemote from './pivot-table-remote/Demo';
-// Inputs and Forms.
-import FieldCustom from './field-custom/Demo';
-import FormValidation from './form-validation/Demo';
-import FormStateDrawer from './form-state-drawer/Demo';
-import MaskedFieldBasics from './masked-field-basics/Demo';
-import NumberFieldBasics from './number-field-basics/Demo';
-import TextFieldBasics from './text-field-basics/Demo';
-import TextAreaSuggest from './text-area-suggest/Demo';
-import TextAreaSuggestFilter from './text-area-suggest-filter/Demo';
-import SmartPaste from './smart-paste/Demo';
-import FileUploadBasics from './file-upload-basics/Demo';
-import FileUploadQueue from './file-upload-queue/Demo';
-import FileUploadCustom from './file-upload-custom/Demo';
-import FileUploadEvents from './file-upload-events/Demo';
-import FileUploadLarge from './file-upload-large/Demo';
-import CheckboxBasics from './checkbox-basics/Demo';
-import RadioGroupBasics from './radio-group-basics/Demo';
-import SwitchBasics from './switch-basics/Demo';
-import RatingBasics from './rating-basics/Demo';
-import OtpFieldBasics from './otp-field-basics/Demo';
-import SliderBasics from './slider-basics/Demo';
-import SignaturePadBasics from './signature-pad-basics/Demo';
-import ColorPickerBasics from './color-picker-basics/Demo';
-import ColorPickerParts from './color-picker-parts/Demo';
-import ColorPickerPopover from './color-picker-popover/Demo';
-import ColorPickerSwatches from './color-picker-swatches/Demo';
-import SpeechToTextBasics from './speech-to-text-basics/Demo';
-import FormRendererBasics from './form-renderer-basics/Demo';
-import FieldStates from './field-states/Demo';
-import FieldForms from './field-forms/Demo';
-import InputsKeyboard from './inputs-keyboard/Demo';
-import TextFieldNative from './text-field-native/Demo';
-import MaskedFieldTokens from './masked-field-tokens/Demo';
-import NumberFieldPrecision from './number-field-precision/Demo';
-import ChoiceEvents from './choice-events/Demo';
-import SliderLimits from './slider-limits/Demo';
-import SignaturePadExport from './signature-pad-export/Demo';
-import RatingCustom from './rating-custom/Demo';
-import OtpFieldOptions from './otp-field-options/Demo';
-import FormRules from './form-rules/Demo';
-import FormServerErrors from './form-server-errors/Demo';
-import FormSharedRules from './form-shared-rules/Demo';
-import InputsPerformance from './inputs-performance/Demo';
-import QueryBuilderBasics from './query-builder-basics/Demo';
-import QueryBuilderConverters from './query-builder-converters/Demo';
-import QueryBuilderFields from './query-builder-fields/Demo';
-import QueryBuilderApiDemo from './query-builder-api/Demo';
-import QueryBuilderSql from './query-builder-sql/Demo';
-import QueryBuilderLarge from './query-builder-large/Demo';
-import QueryBuilderGrid from './query-builder-grid/Demo';
-import BadgeBasic from './badge-basic/Demo';
-import BadgeStatus from './badge-status/Demo';
-import MessageBasic from './message-basic/Demo';
-import ToastBasic from './toast-basic/Demo';
-import ContextMenuBasics from './context-menu-basics/Demo';
-import MenubarBasics from './menubar-basics/Demo';
-import AccordionBasics from './accordion-basics/Demo';
-import AccordionNested from './accordion-nested/Demo';
-import StepperBasics from './stepper-basics/Demo';
-import StepperVertical from './stepper-vertical/Demo';
-import PagerBasics from './pager-basics/Demo';
-import PagerRouter from './pager-router/Demo';
-import SidebarLayoutBasics from './sidebar-layout-basics/Demo';
-import SidebarMenuAdmin from './sidebar-menu-admin/Demo';
-import SidebarMenuRail from './sidebar-menu-rail/Demo';
-import SidebarMenuDark from './sidebar-menu-dark/Demo';
-import SidebarMenuNested from './sidebar-menu-nested/Demo';
-import ToolbarBasics from './toolbar-basics/Demo';
-import ToolbarOverflow from './toolbar-overflow/Demo';
-import AppBarRecipe from './app-bar-recipe/Demo';
-import RibbonRecipe from './ribbon-recipe/Demo';
-import FileBrowserRecipe from './file-browser-recipe/Demo';
-import TabsBasics from './tabs-basics/Demo';
-import TabsEditor from './tabs-editor/Demo';
-import TreeViewBasics from './tree-view-basics/Demo';
-import TreeViewLarge from './tree-view-large/Demo';
-import TreeViewTemplates from './tree-view-templates/Demo';
-import TreeViewCheckboxes from './tree-view-checkboxes/Demo';
-import TreeViewLazy from './tree-view-lazy/Demo';
-import TreeViewDragDrop from './tree-view-drag-drop/Demo';
-import BreadcrumbsBasics from './breadcrumbs-basics/Demo';
-import BreadcrumbsOverflow from './breadcrumbs-overflow/Demo';
-import KanbanBasics from './kanban-basics/Demo';
-import KanbanSwimlanes from './kanban-swimlanes/Demo';
-import KanbanEditing from './kanban-editing/Demo';
-import KanbanVirtualization from './kanban-virtualization/Demo';
 
-export const demoComponents: Readonly<Record<string, ComponentType>> = {
-  'button-basics': ButtonBasics,
-  'field-custom': FieldCustom,
-  'form-validation': FormValidation,
-  'form-state-drawer': FormStateDrawer,
-  'masked-field-basics': MaskedFieldBasics,
-  'number-field-basics': NumberFieldBasics,
-  'text-field-basics': TextFieldBasics,
-  'text-area-suggest': TextAreaSuggest,
-  'text-area-suggest-filter': TextAreaSuggestFilter,
-  'smart-paste': SmartPaste,
-  'file-upload-basics': FileUploadBasics,
-  'file-upload-queue': FileUploadQueue,
-  'file-upload-custom': FileUploadCustom,
-  'file-upload-events': FileUploadEvents,
-  'file-upload-large': FileUploadLarge,
-  'checkbox-basics': CheckboxBasics,
-  'radio-group-basics': RadioGroupBasics,
-  'switch-basics': SwitchBasics,
-  'rating-basics': RatingBasics,
-  'otp-field-basics': OtpFieldBasics,
-  'slider-basics': SliderBasics,
-  'signature-pad-basics': SignaturePadBasics,
-  'color-picker-basics': ColorPickerBasics,
-  'color-picker-parts': ColorPickerParts,
-  'color-picker-popover': ColorPickerPopover,
-  'color-picker-swatches': ColorPickerSwatches,
-  'speech-to-text-basics': SpeechToTextBasics,
-  'form-renderer-basics': FormRendererBasics,
-  'field-states': FieldStates,
-  'field-forms': FieldForms,
-  'inputs-keyboard': InputsKeyboard,
-  'text-field-native': TextFieldNative,
-  'masked-field-tokens': MaskedFieldTokens,
-  'number-field-precision': NumberFieldPrecision,
-  'choice-events': ChoiceEvents,
-  'slider-limits': SliderLimits,
-  'signature-pad-export': SignaturePadExport,
-  'rating-custom': RatingCustom,
-  'otp-field-options': OtpFieldOptions,
-  'form-rules': FormRules,
-  'form-server-errors': FormServerErrors,
-  'form-shared-rules': FormSharedRules,
-  'inputs-performance': InputsPerformance,
-  'query-builder-basics': QueryBuilderBasics,
-  'query-builder-converters': QueryBuilderConverters,
-  'query-builder-fields': QueryBuilderFields,
-  'query-builder-api': QueryBuilderApiDemo,
-  'query-builder-sql': QueryBuilderSql,
-  'query-builder-large': QueryBuilderLarge,
-  'query-builder-grid': QueryBuilderGrid,
-  'select-basics': SelectBasics,
-  'control-sizes': ControlSizes,
-  'select-multiple': SelectMultiple,
-  'combobox-basics': ComboboxBasics,
-  'autocomplete': Autocomplete,
-  'multicolumn-combobox': MulticolumnCombobox,
-  'tree-select-basics': TreeSelectBasics,
-  'tree-select-checkboxes': TreeSelectCheckboxes,
-  'tree-select-lazy': TreeSelectLazy,
-  'button-repeat': ButtonRepeat,
-  'toggle-button': ToggleButton,
-  'button-group': ButtonGroup,
-  'toggle-button-group': ToggleButtonGroup,
-  'progress-button': ProgressButton,
-  'floating-action-button': FloatingActionButton,
-  'mention': Mention,
-  'rich-text-editor': RichTextEditorDemo,
-  'mention-remote': MentionRemote,
-  'listbox-options': DdListboxOptions,
-  'listbox-remote': DdListboxRemote,
-  'select-events': DdSelectEvents,
-  'dropdown-popup': DdDropdownPopup,
-  'dropdown-templates': DdDropdownTemplates,
-  'dropdown-forms': DdDropdownForms,
-  'select-labels': DdSelectLabels,
-  'combobox-options': DdComboboxOptions,
-  'autocomplete-remote': DdAutocompleteRemote,
-  'select-multiple-options': DdSelectMultipleOptions,
-  'combobox-tags': DdComboboxTags,
-  'mention-options': DdMentionOptions,
-  'mention-editor': DdMentionEditor,
-  'multicolumn-templates': DdMulticolumnTemplates,
-  'dropdown-large-lists': DdDropdownLargeLists,
-  'dropdown-accessibility': DdDropdownAccessibility,
-  'conversation-basic': ConversationBasic,
-  'conversation-actions': ConversationActions,
-  'conversation-history': ConversationHistory,
-  'conversation-assistant': ConversationAssistant,
-  'inline-assist-basic': InlineAssistBasic,
-  'inline-assist-modes': InlineAssistModes,
-  'conversation-mentions': ConversationMentions,
-  'inline-edit': InlineEditDemo,
-  'markdown-editor': MarkdownEditorDemo,
-  'image-editor': ImageEditorDemo,
-  'block-editor': BlockEditorDemo,
-  'rich-text-content': RichTextContentDemo,
-  'pdf-viewer': PdfViewerDemo,
-  'inline-edit-api': InlineEditApiDemo,
-  'inline-edit-options': InlineEditOptionsDemo,
-  'inline-edit-rich-text': InlineEditRichTextDemo,
-  'markdown-editor-commands': MarkdownEditorCommandsDemo,
-  'markdown-editor-form': MarkdownEditorFormDemo,
-  'image-editor-controlled': ImageEditorControlledDemo,
-  'rich-text-editor-inline': RichTextEditorInlineDemo,
-  'rich-text-editor-insert': RichTextEditorInsertDemo,
-  'rich-text-editor-api': RichTextEditorApiDemo,
-  'rich-text-paste': RichTextPasteDemo,
-  'rich-text-extensions': RichTextExtensionsDemo,
-  'block-editor-api': BlockEditorApiDemo,
-  'block-editor-collab': BlockEditorCollabDemo,
-  'pdf-viewer-password': PdfViewerPasswordDemo,
-  'pdf-viewer-api': PdfViewerApiDemo,
-  'chips': Chips,
-  'tag-group': TagGroupDemo,
-  'button-attributes': ButtonAttributes,
-  'button-group-menus': ButtonGroupMenus,
-  'menu-items-data': MenuItemsData,
-  'menu-open-state': MenuOpenState,
-  'menu-standalone-rtl': MenuStandaloneRtl,
-  'menu-long': MenuLong,
-  'chips-mapping': ChipsMapping,
-  'button-ssr-cost': ButtonSsrCost,
-  'carousel-templates': CarouselTemplates,
-  'context-menu-controlled': ContextMenuControlled,
-  'context-menu-events': ContextMenuEvents,
-  'navigation-common': NavigationCommon,
-  'sidebar-layout-modes': SidebarLayoutModes,
-  'stepper-events': StepperEvents,
-  'tabs-options': TabsOptions,
-  'toolbar-states': ToolbarStates,
-  'tree-view-flat-data': TreeViewFlatData,
-  'tree-view-interaction': TreeViewInteraction,
-  'accessibility': Accessibility,
-  'adaptive': Adaptive,
-  'aggregates': Aggregates,
-  'appearance': Appearance,
-  'batch-virtual': BatchVirtual,
-  'cell-spans': CellSpans,
-  'cell-templates': CellTemplates,
-  'cell-updates': CellUpdates,
-  'child-grids': ChildGrids,
-  'clipboard': Clipboard,
-  'column-api': ColumnApi,
-  'column-capabilities': ColumnCapabilities,
-  'column-chooser': ColumnChooser,
-  'column-chooser-templates': ColumnChooserTemplates,
-  'column-fit': ColumnFit,
-  'column-layout': ColumnLayout,
-  'column-menu': ColumnMenu,
-  'column-virtualization': ColumnVirtualization,
-  'columns-basics': ColumnsBasics,
-  'context-menu': ContextMenu,
-  'controlled-data': ControlledData,
-  'cursor-paging': CursorPaging,
-  'controlled-state': ControlledState,
-  'detail-rows': DetailRows,
-  'calendar-date-picker': CalendarDatePicker,
-  'calendar-date-time-picker': CalendarDateTimePicker,
-  'calendar-date-range-picker': CalendarDateRangePicker,
-  'calendar-time-picker': CalendarTimePicker,
-  'calendar-picker-forms': CalendarPickerForms,
-  'date-picker': DatePicker,
-  'editing': Editing,
-  'editing-api': EditingApi,
-  'editing-server': EditingServer,
-  'empty-state': EmptyState,
-  'export-print': ExportPrint,
-  'filter-builder': FilterBuilder,
-  'filter-menus': FilterMenus,
-  'filter-row': FilterRow,
-  'filter-status': FilterStatus,
-  'fill-range': FillRange,
-  'format-patterns': FormatPatterns,
-  'grid-api': DataGridApi,
-  'grid-events': DataGridEvents,
-  'grid-internals': DataGridInternals,
-  'grouping': Grouping,
-  'hierarchy-output': HierarchyOutput,
-  'grouping-wide': GroupingWide,
-  'infinite-scroll': InfiniteScroll,
-  'lazy-grouping': LazyGrouping,
-  'live-data': LiveData,
-  'listbox-basic': ListboxBasic,
-  'listbox-grid': ListboxGrid,
-  'listbox-dual-list': ListboxDualList,
-  'listbox-search': ListboxSearch,
-  'icons': Icons,
-  'loading-indicator': LoadingIndicator,
-  'localization': Localization,
-  'locale-zh-hant': LocaleZhHant,
-  'lookup-columns': LookupColumns,
-  'lookup-remote': LookupRemote,
-  'million-rows': MillionRows,
-  'new-row': NewRow,
-  'odata-bridge': OdataBridge,
-  'offline-data': OfflineData,
-  'paged-groups': PagedGroups,
-  'paging': Paging,
-  'pinned-columns': PinnedColumns,
-  'pinned-rows': PinnedRows,
-  'remote-editing': RemoteEditing,
-  'remote-json': RemoteJson,
-  'remote-query': RemoteQuery,
-  'render-counts': RenderCounts,
-  'row-drag': RowDrag,
-  'row-events': RowEvents,
-  'row-drag-targets': RowDragTargets,
-  'row-number': RowNumber,
-  'row-template': RowTemplate,
-  'rtl': Rtl,
-  'search': Search,
-  'selection-cells': SelectionCells,
-  'selection-rows': SelectionRows,
-  'skeleton-rows': SkeletonRows,
-  'sorting': Sorting,
-  'stacked-headers': StackedHeaders,
-  'saved-views': SavedViews,
-  'state-persistence': StatePersistence,
-  'slot-templates': SlotTemplates,
-  'text-matching': TextMatching,
-  'theme-colors': ThemeColors,
-  'theme-density': ThemeDensity,
-  'theme-surfaces': ThemeSurfaces,
-  'toolbar': Toolbar,
-  'tree-basic': TreeBasic,
-  'tree-checkbox': TreeCheckbox,
-  'tree-flat-filter': TreeFlatFilter,
-  'tree-indent': TreeIndent,
-  'tree-remote': TreeRemote,
-  'tree-templates': TreeTemplates,
-  'tree-aggregates': TreeAggregates,
-  'tree-export-print': TreeExportPrint,
-  'tree-state': TreeState,
-  'tree-large': TreeLarge,
-  'tree-performance': TreePerformance,
-  'tree-data-sources': TreeDataSources,
-  'tree-drag-targets': TreeDragTargets,
-  'tree-rtl-locale': TreeRtlLocale,
-  'url-paging': UrlPaging,
-  'validation': Validation,
-  'variable-row-height': VariableRowHeight,
-  'virtual-interactions': VirtualInteractions,
-  'virtualization': Virtualization,
+export type DemoLoader = () => Promise<{ default: ComponentType }>;
+
+export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
+  'button-basics': () => import('./button-basics/Demo'),
+  'field-custom': () => import('./field-custom/Demo'),
+  'form-validation': () => import('./form-validation/Demo'),
+  'form-state-drawer': () => import('./form-state-drawer/Demo'),
+  'masked-field-basics': () => import('./masked-field-basics/Demo'),
+  'number-field-basics': () => import('./number-field-basics/Demo'),
+  'text-field-basics': () => import('./text-field-basics/Demo'),
+  'text-area-suggest': () => import('./text-area-suggest/Demo'),
+  'text-area-suggest-filter': () => import('./text-area-suggest-filter/Demo'),
+  'smart-paste': () => import('./smart-paste/Demo'),
+  'file-upload-basics': () => import('./file-upload-basics/Demo'),
+  'file-upload-queue': () => import('./file-upload-queue/Demo'),
+  'file-upload-custom': () => import('./file-upload-custom/Demo'),
+  'file-upload-events': () => import('./file-upload-events/Demo'),
+  'file-upload-large': () => import('./file-upload-large/Demo'),
+  'checkbox-basics': () => import('./checkbox-basics/Demo'),
+  'radio-group-basics': () => import('./radio-group-basics/Demo'),
+  'switch-basics': () => import('./switch-basics/Demo'),
+  'rating-basics': () => import('./rating-basics/Demo'),
+  'otp-field-basics': () => import('./otp-field-basics/Demo'),
+  'slider-basics': () => import('./slider-basics/Demo'),
+  'signature-pad-basics': () => import('./signature-pad-basics/Demo'),
+  'color-picker-basics': () => import('./color-picker-basics/Demo'),
+  'color-picker-parts': () => import('./color-picker-parts/Demo'),
+  'color-picker-popover': () => import('./color-picker-popover/Demo'),
+  'color-picker-swatches': () => import('./color-picker-swatches/Demo'),
+  'speech-to-text-basics': () => import('./speech-to-text-basics/Demo'),
+  'form-renderer-basics': () => import('./form-renderer-basics/Demo'),
+  'field-states': () => import('./field-states/Demo'),
+  'field-forms': () => import('./field-forms/Demo'),
+  'inputs-keyboard': () => import('./inputs-keyboard/Demo'),
+  'text-field-native': () => import('./text-field-native/Demo'),
+  'masked-field-tokens': () => import('./masked-field-tokens/Demo'),
+  'number-field-precision': () => import('./number-field-precision/Demo'),
+  'choice-events': () => import('./choice-events/Demo'),
+  'slider-limits': () => import('./slider-limits/Demo'),
+  'signature-pad-export': () => import('./signature-pad-export/Demo'),
+  'rating-custom': () => import('./rating-custom/Demo'),
+  'otp-field-options': () => import('./otp-field-options/Demo'),
+  'form-rules': () => import('./form-rules/Demo'),
+  'form-server-errors': () => import('./form-server-errors/Demo'),
+  'form-shared-rules': () => import('./form-shared-rules/Demo'),
+  'inputs-performance': () => import('./inputs-performance/Demo'),
+  'query-builder-basics': () => import('./query-builder-basics/Demo'),
+  'query-builder-converters': () => import('./query-builder-converters/Demo'),
+  'query-builder-fields': () => import('./query-builder-fields/Demo'),
+  'query-builder-api': () => import('./query-builder-api/Demo'),
+  'query-builder-sql': () => import('./query-builder-sql/Demo'),
+  'query-builder-large': () => import('./query-builder-large/Demo'),
+  'query-builder-grid': () => import('./query-builder-grid/Demo'),
+  'select-basics': () => import('./select-basics/Demo'),
+  'control-sizes': () => import('./control-sizes/Demo'),
+  'select-multiple': () => import('./select-multiple/Demo'),
+  'combobox-basics': () => import('./combobox-basics/Demo'),
+  'autocomplete': () => import('./autocomplete/Demo'),
+  'multicolumn-combobox': () => import('./multicolumn-combobox/Demo'),
+  'tree-select-basics': () => import('./tree-select-basics/Demo'),
+  'tree-select-checkboxes': () => import('./tree-select-checkboxes/Demo'),
+  'tree-select-lazy': () => import('./tree-select-lazy/Demo'),
+  'button-repeat': () => import('./button-repeat/Demo'),
+  'toggle-button': () => import('./toggle-button/Demo'),
+  'button-group': () => import('./button-group/Demo'),
+  'toggle-button-group': () => import('./toggle-button-group/Demo'),
+  'progress-button': () => import('./progress-button/Demo'),
+  'floating-action-button': () => import('./floating-action-button/Demo'),
+  'mention': () => import('./mention/Demo'),
+  'rich-text-editor': () => import('./rich-text-editor/Demo'),
+  'mention-remote': () => import('./mention-remote/Demo'),
+  'listbox-options': () => import('./listbox-options/Demo'),
+  'listbox-remote': () => import('./listbox-remote/Demo'),
+  'select-events': () => import('./select-events/Demo'),
+  'dropdown-popup': () => import('./dropdown-popup/Demo'),
+  'dropdown-templates': () => import('./dropdown-templates/Demo'),
+  'dropdown-forms': () => import('./dropdown-forms/Demo'),
+  'select-labels': () => import('./select-labels/Demo'),
+  'combobox-options': () => import('./combobox-options/Demo'),
+  'autocomplete-remote': () => import('./autocomplete-remote/Demo'),
+  'select-multiple-options': () => import('./select-multiple-options/Demo'),
+  'combobox-tags': () => import('./combobox-tags/Demo'),
+  'mention-options': () => import('./mention-options/Demo'),
+  'mention-editor': () => import('./mention-editor/Demo'),
+  'multicolumn-templates': () => import('./multicolumn-templates/Demo'),
+  'dropdown-large-lists': () => import('./dropdown-large-lists/Demo'),
+  'dropdown-accessibility': () => import('./dropdown-accessibility/Demo'),
+  'conversation-basic': () => import('./conversation-basic/Demo'),
+  'conversation-actions': () => import('./conversation-actions/Demo'),
+  'conversation-history': () => import('./conversation-history/Demo'),
+  'conversation-assistant': () => import('./conversation-assistant/Demo'),
+  'inline-assist-basic': () => import('./inline-assist-basic/Demo'),
+  'inline-assist-modes': () => import('./inline-assist-modes/Demo'),
+  'conversation-mentions': () => import('./conversation-mentions/Demo'),
+  'inline-edit': () => import('./inline-edit/Demo'),
+  'markdown-editor': () => import('./markdown-editor/Demo'),
+  'image-editor': () => import('./image-editor/Demo'),
+  'block-editor': () => import('./block-editor/Demo'),
+  'rich-text-content': () => import('./rich-text-content/Demo'),
+  'pdf-viewer': () => import('./pdf-viewer/Demo'),
+  'inline-edit-api': () => import('./inline-edit-api/Demo'),
+  'inline-edit-options': () => import('./inline-edit-options/Demo'),
+  'inline-edit-rich-text': () => import('./inline-edit-rich-text/Demo'),
+  'markdown-editor-commands': () => import('./markdown-editor-commands/Demo'),
+  'markdown-editor-form': () => import('./markdown-editor-form/Demo'),
+  'image-editor-controlled': () => import('./image-editor-controlled/Demo'),
+  'rich-text-editor-inline': () => import('./rich-text-editor-inline/Demo'),
+  'rich-text-editor-insert': () => import('./rich-text-editor-insert/Demo'),
+  'rich-text-editor-api': () => import('./rich-text-editor-api/Demo'),
+  'rich-text-paste': () => import('./rich-text-paste/Demo'),
+  'rich-text-extensions': () => import('./rich-text-extensions/Demo'),
+  'block-editor-api': () => import('./block-editor-api/Demo'),
+  'block-editor-collab': () => import('./block-editor-collab/Demo'),
+  'pdf-viewer-password': () => import('./pdf-viewer-password/Demo'),
+  'pdf-viewer-api': () => import('./pdf-viewer-api/Demo'),
+  'chips': () => import('./chips/Demo'),
+  'tag-group': () => import('./tag-group/Demo'),
+  'button-attributes': () => import('./button-attributes/Demo'),
+  'button-group-menus': () => import('./button-group-menus/Demo'),
+  'menu-items-data': () => import('./menu-items-data/Demo'),
+  'menu-open-state': () => import('./menu-open-state/Demo'),
+  'menu-standalone-rtl': () => import('./menu-standalone-rtl/Demo'),
+  'menu-long': () => import('./menu-long/Demo'),
+  'chips-mapping': () => import('./chips-mapping/Demo'),
+  'button-ssr-cost': () => import('./button-ssr-cost/Demo'),
+  'carousel-templates': () => import('./carousel-templates/Demo'),
+  'context-menu-controlled': () => import('./context-menu-controlled/Demo'),
+  'context-menu-events': () => import('./context-menu-events/Demo'),
+  'navigation-common': () => import('./navigation-common/Demo'),
+  'sidebar-layout-modes': () => import('./sidebar-layout-modes/Demo'),
+  'stepper-events': () => import('./stepper-events/Demo'),
+  'tabs-options': () => import('./tabs-options/Demo'),
+  'toolbar-states': () => import('./toolbar-states/Demo'),
+  'tree-view-flat-data': () => import('./tree-view-flat-data/Demo'),
+  'tree-view-interaction': () => import('./tree-view-interaction/Demo'),
+  'accessibility': () => import('./accessibility/Demo'),
+  'adaptive': () => import('./adaptive/Demo'),
+  'aggregates': () => import('./aggregates/Demo'),
+  'appearance': () => import('./appearance/Demo'),
+  'batch-virtual': () => import('./batch-virtual/Demo'),
+  'cell-spans': () => import('./cell-spans/Demo'),
+  'cell-templates': () => import('./cell-templates/Demo'),
+  'cell-updates': () => import('./cell-updates/Demo'),
+  'child-grids': () => import('./child-grids/Demo'),
+  'clipboard': () => import('./clipboard/Demo'),
+  'column-api': () => import('./column-api/Demo'),
+  'column-capabilities': () => import('./column-capabilities/Demo'),
+  'column-chooser': () => import('./column-chooser/Demo'),
+  'column-chooser-templates': () => import('./column-chooser-templates/Demo'),
+  'column-fit': () => import('./column-fit/Demo'),
+  'column-layout': () => import('./column-layout/Demo'),
+  'column-menu': () => import('./column-menu/Demo'),
+  'column-virtualization': () => import('./column-virtualization/Demo'),
+  'columns-basics': () => import('./columns-basics/Demo'),
+  'context-menu': () => import('./context-menu/Demo'),
+  'controlled-data': () => import('./controlled-data/Demo'),
+  'cursor-paging': () => import('./cursor-paging/Demo'),
+  'controlled-state': () => import('./controlled-state/Demo'),
+  'detail-rows': () => import('./detail-rows/Demo'),
+  'calendar-date-picker': () => import('./calendar-date-picker/Demo'),
+  'calendar-date-time-picker': () => import('./calendar-date-time-picker/Demo'),
+  'calendar-date-range-picker': () => import('./calendar-date-range-picker/Demo'),
+  'calendar-time-picker': () => import('./calendar-time-picker/Demo'),
+  'calendar-picker-forms': () => import('./calendar-picker-forms/Demo'),
+  'date-picker': () => import('./date-picker/Demo'),
+  'editing': () => import('./editing/Demo'),
+  'editing-api': () => import('./editing-api/Demo'),
+  'editing-server': () => import('./editing-server/Demo'),
+  'empty-state': () => import('./empty-state/Demo'),
+  'export-print': () => import('./export-print/Demo'),
+  'filter-builder': () => import('./filter-builder/Demo'),
+  'filter-menus': () => import('./filter-menus/Demo'),
+  'filter-row': () => import('./filter-row/Demo'),
+  'filter-status': () => import('./filter-status/Demo'),
+  'fill-range': () => import('./fill-range/Demo'),
+  'format-patterns': () => import('./format-patterns/Demo'),
+  'grid-api': () => import('./grid-api/Demo'),
+  'grid-events': () => import('./grid-events/Demo'),
+  'grid-internals': () => import('./grid-internals/Demo'),
+  'grouping': () => import('./grouping/Demo'),
+  'hierarchy-output': () => import('./hierarchy-output/Demo'),
+  'grouping-wide': () => import('./grouping-wide/Demo'),
+  'infinite-scroll': () => import('./infinite-scroll/Demo'),
+  'lazy-grouping': () => import('./lazy-grouping/Demo'),
+  'live-data': () => import('./live-data/Demo'),
+  'listbox-basic': () => import('./listbox-basic/Demo'),
+  'listbox-grid': () => import('./listbox-grid/Demo'),
+  'listbox-dual-list': () => import('./listbox-dual-list/Demo'),
+  'listbox-search': () => import('./listbox-search/Demo'),
+  'icons': () => import('./icons/Demo'),
+  'loading-indicator': () => import('./loading-indicator/Demo'),
+  'localization': () => import('./localization/Demo'),
+  'locale-zh-hant': () => import('./locale-zh-hant/Demo'),
+  'lookup-columns': () => import('./lookup-columns/Demo'),
+  'lookup-remote': () => import('./lookup-remote/Demo'),
+  'million-rows': () => import('./million-rows/Demo'),
+  'new-row': () => import('./new-row/Demo'),
+  'odata-bridge': () => import('./odata-bridge/Demo'),
+  'offline-data': () => import('./offline-data/Demo'),
+  'paged-groups': () => import('./paged-groups/Demo'),
+  'paging': () => import('./paging/Demo'),
+  'pinned-columns': () => import('./pinned-columns/Demo'),
+  'pinned-rows': () => import('./pinned-rows/Demo'),
+  'remote-editing': () => import('./remote-editing/Demo'),
+  'remote-json': () => import('./remote-json/Demo'),
+  'remote-query': () => import('./remote-query/Demo'),
+  'render-counts': () => import('./render-counts/Demo'),
+  'row-drag': () => import('./row-drag/Demo'),
+  'row-events': () => import('./row-events/Demo'),
+  'row-drag-targets': () => import('./row-drag-targets/Demo'),
+  'row-number': () => import('./row-number/Demo'),
+  'row-template': () => import('./row-template/Demo'),
+  'rtl': () => import('./rtl/Demo'),
+  'search': () => import('./search/Demo'),
+  'selection-cells': () => import('./selection-cells/Demo'),
+  'selection-rows': () => import('./selection-rows/Demo'),
+  'skeleton-rows': () => import('./skeleton-rows/Demo'),
+  'sorting': () => import('./sorting/Demo'),
+  'stacked-headers': () => import('./stacked-headers/Demo'),
+  'saved-views': () => import('./saved-views/Demo'),
+  'state-persistence': () => import('./state-persistence/Demo'),
+  'slot-templates': () => import('./slot-templates/Demo'),
+  'text-matching': () => import('./text-matching/Demo'),
+  'theme-colors': () => import('./theme-colors/Demo'),
+  'theme-density': () => import('./theme-density/Demo'),
+  'theme-surfaces': () => import('./theme-surfaces/Demo'),
+  'toolbar': () => import('./toolbar/Demo'),
+  'tree-basic': () => import('./tree-basic/Demo'),
+  'tree-checkbox': () => import('./tree-checkbox/Demo'),
+  'tree-flat-filter': () => import('./tree-flat-filter/Demo'),
+  'tree-indent': () => import('./tree-indent/Demo'),
+  'tree-remote': () => import('./tree-remote/Demo'),
+  'tree-templates': () => import('./tree-templates/Demo'),
+  'tree-aggregates': () => import('./tree-aggregates/Demo'),
+  'tree-export-print': () => import('./tree-export-print/Demo'),
+  'tree-state': () => import('./tree-state/Demo'),
+  'tree-large': () => import('./tree-large/Demo'),
+  'tree-performance': () => import('./tree-performance/Demo'),
+  'tree-data-sources': () => import('./tree-data-sources/Demo'),
+  'tree-drag-targets': () => import('./tree-drag-targets/Demo'),
+  'tree-rtl-locale': () => import('./tree-rtl-locale/Demo'),
+  'url-paging': () => import('./url-paging/Demo'),
+  'validation': () => import('./validation/Demo'),
+  'variable-row-height': () => import('./variable-row-height/Demo'),
+  'virtual-interactions': () => import('./virtual-interactions/Demo'),
+  'virtualization': () => import('./virtualization/Demo'),
   // Buttons category.
-  'menu-button': MenuButtonDemo,
-  'menu-checkable': MenuCheckable,
-  'speed-dial': SpeedDial,
-  'split-button': SplitButtonDemo,
+  'menu-button': () => import('./menu-button/Demo'),
+  'menu-checkable': () => import('./menu-checkable/Demo'),
+  'speed-dial': () => import('./speed-dial/Demo'),
+  'split-button': () => import('./split-button/Demo'),
   // Calendars (category: calendars).
-  'calendar-basic': CalendarBasic,
-  'calendar-recurrence-editor': CalendarRecurrenceEditor,
-  'scheduler-basic': SchedulerBasic,
-  'scheduler-timeline': SchedulerTimeline,
-  'sparkline-basic': SparklineBasicDemo,
-  'sparkline-grid': SparklineGridDemo,
-  'pie-chart-basic': PieChartBasicDemo,
-  'pie-chart-variants': PieChartVariantsDemo,
-  'funnel-chart': FunnelChartDemo,
-  'heat-map-basic': HeatMapBasicDemo,
-  'heat-map-large': HeatMapLargeDemo,
-  'tree-map-drill': TreeMapDrillDemo,
-  'sankey-chart-basic': SankeyChartBasicDemo,
-  'barcode-encoder': BarcodeEncoderDemo,
-  'bullet-chart-kpis': BulletChartKpisDemo,
-  'gauge-thermostat': GaugeThermostatDemo,
-  'geo-map-tiles-drag': GeoMapTilesDragDemo,
-  'heat-map-bubbles': HeatMapBubblesDemo,
-  'sankey-chart-budget': SankeyChartBudgetDemo,
-  'sparkline-axis-events': SparklineAxisEventsDemo,
-  'tree-map-portfolio': TreeMapPortfolioDemo,
-  'chart-line-area': ChartLineAreaDemo,
-  'chart-columns-stacks': ChartColumnsStacksDemo,
-  'chart-scatter-bubble': ChartScatterBubbleDemo,
-  'chart-financial': ChartFinancialDemo,
-  'chart-statistical': ChartStatisticalDemo,
-  'chart-polar': ChartPolarDemo,
-  'chart-live': ChartLiveDemo,
-  'chart-axis-scales': ChartAxisScalesDemo,
-  'chart-axis-layout': ChartAxisLayoutDemo,
-  'chart-axis-labels': ChartAxisLabelsDemo,
-  'chart-tooltip-crosshair': ChartTooltipCrosshairDemo,
-  'chart-zoom': ChartZoomDemo,
-  'chart-selection': ChartSelectionDemo,
-  'chart-sync': ChartSyncDemo,
-  'chart-legend': ChartLegendDemo,
-  'chart-labels-markers': ChartLabelsMarkersDemo,
-  'chart-trendlines': ChartTrendlinesDemo,
-  'chart-indicators': ChartIndicatorsDemo,
-  'chart-rendering': ChartRenderingDemo,
-  'chart-export': ChartExportDemo,
-  'chart-size-rtl': ChartSizeRtlDemo,
-  'stock-chart-basic': StockChartBasicDemo,
-  'stock-chart-events': StockChartEventsDemo,
-  'range-selector-navigator': RangeSelectorNavigatorDemo,
-  'range-selector-options': RangeSelectorOptionsDemo,
-  'calendar-disabled-days': CalendarDisabledDays,
-  'calendar-multiple': CalendarMultiple,
-  'date-field': DateField,
-  'range-calendar': RangeCalendar,
-  'time-field': TimeField,
+  'calendar-basic': () => import('./calendar-basic/Demo'),
+  'calendar-recurrence-editor': () => import('./calendar-recurrence-editor/Demo'),
+  'scheduler-basic': () => import('./scheduler-basic/Demo'),
+  'scheduler-timeline': () => import('./scheduler-timeline/Demo'),
+  'sparkline-basic': () => import('./sparkline-basic/Demo'),
+  'sparkline-grid': () => import('./sparkline-grid/Demo'),
+  'pie-chart-basic': () => import('./pie-chart-basic/Demo'),
+  'pie-chart-variants': () => import('./pie-chart-variants/Demo'),
+  'funnel-chart': () => import('./funnel-chart/Demo'),
+  'heat-map-basic': () => import('./heat-map-basic/Demo'),
+  'heat-map-large': () => import('./heat-map-large/Demo'),
+  'tree-map-drill': () => import('./tree-map-drill/Demo'),
+  'sankey-chart-basic': () => import('./sankey-chart-basic/Demo'),
+  'barcode-encoder': () => import('./barcode-encoder/Demo'),
+  'bullet-chart-kpis': () => import('./bullet-chart-kpis/Demo'),
+  'gauge-thermostat': () => import('./gauge-thermostat/Demo'),
+  'geo-map-tiles-drag': () => import('./geo-map-tiles-drag/Demo'),
+  'heat-map-bubbles': () => import('./heat-map-bubbles/Demo'),
+  'sankey-chart-budget': () => import('./sankey-chart-budget/Demo'),
+  'sparkline-axis-events': () => import('./sparkline-axis-events/Demo'),
+  'tree-map-portfolio': () => import('./tree-map-portfolio/Demo'),
+  'chart-line-area': () => import('./chart-line-area/Demo'),
+  'chart-columns-stacks': () => import('./chart-columns-stacks/Demo'),
+  'chart-scatter-bubble': () => import('./chart-scatter-bubble/Demo'),
+  'chart-financial': () => import('./chart-financial/Demo'),
+  'chart-statistical': () => import('./chart-statistical/Demo'),
+  'chart-polar': () => import('./chart-polar/Demo'),
+  'chart-live': () => import('./chart-live/Demo'),
+  'chart-axis-scales': () => import('./chart-axis-scales/Demo'),
+  'chart-axis-layout': () => import('./chart-axis-layout/Demo'),
+  'chart-axis-labels': () => import('./chart-axis-labels/Demo'),
+  'chart-tooltip-crosshair': () => import('./chart-tooltip-crosshair/Demo'),
+  'chart-zoom': () => import('./chart-zoom/Demo'),
+  'chart-selection': () => import('./chart-selection/Demo'),
+  'chart-sync': () => import('./chart-sync/Demo'),
+  'chart-legend': () => import('./chart-legend/Demo'),
+  'chart-labels-markers': () => import('./chart-labels-markers/Demo'),
+  'chart-trendlines': () => import('./chart-trendlines/Demo'),
+  'chart-indicators': () => import('./chart-indicators/Demo'),
+  'chart-rendering': () => import('./chart-rendering/Demo'),
+  'chart-export': () => import('./chart-export/Demo'),
+  'chart-size-rtl': () => import('./chart-size-rtl/Demo'),
+  'stock-chart-basic': () => import('./stock-chart-basic/Demo'),
+  'stock-chart-events': () => import('./stock-chart-events/Demo'),
+  'range-selector-navigator': () => import('./range-selector-navigator/Demo'),
+  'range-selector-options': () => import('./range-selector-options/Demo'),
+  'calendar-disabled-days': () => import('./calendar-disabled-days/Demo'),
+  'calendar-multiple': () => import('./calendar-multiple/Demo'),
+  'date-field': () => import('./date-field/Demo'),
+  'range-calendar': () => import('./range-calendar/Demo'),
+  'time-field': () => import('./time-field/Demo'),
   // Calendars: Scheduler, pickers and Recurrence Editor demos.
-  'calendar-picker-formats': CalCalendarPickerFormats,
-  'calendar-picker-behavior': CalCalendarPickerBehavior,
-  'calendar-picker-validation': CalCalendarPickerValidation,
-  'date-range-picker-options': CalDateRangePickerOptions,
-  'calendar-pickers-platform': CalCalendarPickersPlatform,
-  'date-picker-data-grid': CalDatePickerDataGrid,
-  'recurrence-editor-options': CalRecurrenceEditorOptions,
-  'scheduler-views-navigation': CalSchedulerViewsNavigation,
-  'scheduler-globalization': CalSchedulerGlobalization,
-  'scheduler-event-layout': CalSchedulerEventLayout,
-  'scheduler-large': CalSchedulerLarge,
-  'scheduler-remote': CalSchedulerRemote,
-  'scheduler-editing': CalSchedulerEditing,
-  'scheduler-recurrence': CalSchedulerRecurrence,
-  'scheduler-templates': CalSchedulerTemplates,
-  'scheduler-drag-drop': CalSchedulerDragDrop,
-  'scheduler-selection-keyboard': CalSchedulerSelectionKeyboard,
-  'scheduler-resources': CalSchedulerResources,
-  'scheduler-export-print': CalSchedulerExportPrint,
-  'scheduler-adaptive-theming': CalSchedulerAdaptiveTheming,
+  'calendar-picker-formats': () => import('./calendar-picker-formats/Demo'),
+  'calendar-picker-behavior': () => import('./calendar-picker-behavior/Demo'),
+  'calendar-picker-validation': () => import('./calendar-picker-validation/Demo'),
+  'date-range-picker-options': () => import('./date-range-picker-options/Demo'),
+  'calendar-pickers-platform': () => import('./calendar-pickers-platform/Demo'),
+  'date-picker-data-grid': () => import('./date-picker-data-grid/Demo'),
+  'recurrence-editor-options': () => import('./recurrence-editor-options/Demo'),
+  'scheduler-views-navigation': () => import('./scheduler-views-navigation/Demo'),
+  'scheduler-globalization': () => import('./scheduler-globalization/Demo'),
+  'scheduler-event-layout': () => import('./scheduler-event-layout/Demo'),
+  'scheduler-large': () => import('./scheduler-large/Demo'),
+  'scheduler-remote': () => import('./scheduler-remote/Demo'),
+  'scheduler-editing': () => import('./scheduler-editing/Demo'),
+  'scheduler-recurrence': () => import('./scheduler-recurrence/Demo'),
+  'scheduler-templates': () => import('./scheduler-templates/Demo'),
+  'scheduler-drag-drop': () => import('./scheduler-drag-drop/Demo'),
+  'scheduler-selection-keyboard': () => import('./scheduler-selection-keyboard/Demo'),
+  'scheduler-resources': () => import('./scheduler-resources/Demo'),
+  'scheduler-export-print': () => import('./scheduler-export-print/Demo'),
+  'scheduler-adaptive-theming': () => import('./scheduler-adaptive-theming/Demo'),
   // Calendars: Gantt demos.
-  'gantt-editing': CalGanttEditing,
-  'gantt-scheduling': CalGanttScheduling,
-  'gantt-calendars': CalGanttCalendars,
-  'gantt-timeline': CalGanttTimeline,
-  'gantt-appearance': CalGanttAppearance,
-  'gantt-resources': CalGanttResources,
-  'gantt-grid-pane': CalGanttGridPane,
-  'gantt-remote': CalGanttRemote,
-  'gantt-large': CalGanttLarge,
-  'gantt-export-accessibility': CalGanttExportAccessibility,
+  'gantt-editing': () => import('./gantt-editing/Demo'),
+  'gantt-scheduling': () => import('./gantt-scheduling/Demo'),
+  'gantt-calendars': () => import('./gantt-calendars/Demo'),
+  'gantt-timeline': () => import('./gantt-timeline/Demo'),
+  'gantt-appearance': () => import('./gantt-appearance/Demo'),
+  'gantt-resources': () => import('./gantt-resources/Demo'),
+  'gantt-grid-pane': () => import('./gantt-grid-pane/Demo'),
+  'gantt-remote': () => import('./gantt-remote/Demo'),
+  'gantt-large': () => import('./gantt-large/Demo'),
+  'gantt-export-accessibility': () => import('./gantt-export-accessibility/Demo'),
   // Pivot Table (category: pivot-table).
-  'pivot-table-overview': PivotTableOverview,
-  'pivot-table-layouts': PivotTableLayouts,
-  'pivot-table-field-list': PivotTableFieldList,
-  'pivot-table-drill-through': PivotTableDrillThrough,
-  'pivot-table-templates': PivotTableTemplates,
-  'pivot-table-chart-data': PivotTableChartData,
-  'pivot-table-data-binding': PivotTableDataBinding,
-  'pivot-table-totals': PivotTableTotals,
-  'pivot-table-aggregation': PivotTableAggregation,
-  'pivot-table-axis-bar': PivotTableAxisBar,
-  'pivot-table-filtering': PivotTableFiltering,
-  'pivot-table-sorting-grouping': PivotTableSortingGrouping,
-  'pivot-table-editors': PivotTableEditors,
-  'pivot-table-toolbar-export': PivotTableToolbarExport,
-  'pivot-table-performance': PivotTablePerformance,
-  'pivot-table-accessibility': PivotTableAccessibility,
-  'pivot-table-remote': PivotTableRemote,
+  'pivot-table-overview': () => import('./pivot-table-overview/Demo'),
+  'pivot-table-layouts': () => import('./pivot-table-layouts/Demo'),
+  'pivot-table-field-list': () => import('./pivot-table-field-list/Demo'),
+  'pivot-table-drill-through': () => import('./pivot-table-drill-through/Demo'),
+  'pivot-table-templates': () => import('./pivot-table-templates/Demo'),
+  'pivot-table-chart-data': () => import('./pivot-table-chart-data/Demo'),
+  'pivot-table-data-binding': () => import('./pivot-table-data-binding/Demo'),
+  'pivot-table-totals': () => import('./pivot-table-totals/Demo'),
+  'pivot-table-aggregation': () => import('./pivot-table-aggregation/Demo'),
+  'pivot-table-axis-bar': () => import('./pivot-table-axis-bar/Demo'),
+  'pivot-table-filtering': () => import('./pivot-table-filtering/Demo'),
+  'pivot-table-sorting-grouping': () => import('./pivot-table-sorting-grouping/Demo'),
+  'pivot-table-editors': () => import('./pivot-table-editors/Demo'),
+  'pivot-table-toolbar-export': () => import('./pivot-table-toolbar-export/Demo'),
+  'pivot-table-performance': () => import('./pivot-table-performance/Demo'),
+  'pivot-table-accessibility': () => import('./pivot-table-accessibility/Demo'),
+  'pivot-table-remote': () => import('./pivot-table-remote/Demo'),
   // Notifications (category: notifications): Badge and Message.
-  'badge-basic': BadgeBasic,
-  'badge-status': BadgeStatus,
-  'message-basic': MessageBasic,
+  'badge-basic': () => import('./badge-basic/Demo'),
+  'badge-status': () => import('./badge-status/Demo'),
+  'message-basic': () => import('./message-basic/Demo'),
   // Toaster and the toast queue.
-  'toast-basic': ToastBasic,
+  'toast-basic': () => import('./toast-basic/Demo'),
   // Navigation category.
-  'context-menu-basics': ContextMenuBasics,
-  'menubar-basics': MenubarBasics,
-  'accordion-basics': AccordionBasics,
-  'accordion-nested': AccordionNested,
-  'stepper-basics': StepperBasics,
-  'stepper-vertical': StepperVertical,
-  'carousel-autoplay': CarouselAutoplay,
-  'carousel-basics': CarouselBasics,
-  'pager-basics': PagerBasics,
-  'pager-router': PagerRouter,
-  'sidebar-layout-basics': SidebarLayoutBasics,
-  'sidebar-menu-admin': SidebarMenuAdmin,
-  'sidebar-menu-rail': SidebarMenuRail,
-  'sidebar-menu-dark': SidebarMenuDark,
-  'sidebar-menu-nested': SidebarMenuNested,
-  'toolbar-basics': ToolbarBasics,
-  'toolbar-overflow': ToolbarOverflow,
-  'app-bar-recipe': AppBarRecipe,
-  'ribbon-recipe': RibbonRecipe,
-  'file-browser-recipe': FileBrowserRecipe,
+  'context-menu-basics': () => import('./context-menu-basics/Demo'),
+  'menubar-basics': () => import('./menubar-basics/Demo'),
+  'accordion-basics': () => import('./accordion-basics/Demo'),
+  'accordion-nested': () => import('./accordion-nested/Demo'),
+  'stepper-basics': () => import('./stepper-basics/Demo'),
+  'stepper-vertical': () => import('./stepper-vertical/Demo'),
+  'carousel-autoplay': () => import('./carousel-autoplay/Demo'),
+  'carousel-basics': () => import('./carousel-basics/Demo'),
+  'pager-basics': () => import('./pager-basics/Demo'),
+  'pager-router': () => import('./pager-router/Demo'),
+  'sidebar-layout-basics': () => import('./sidebar-layout-basics/Demo'),
+  'sidebar-menu-admin': () => import('./sidebar-menu-admin/Demo'),
+  'sidebar-menu-rail': () => import('./sidebar-menu-rail/Demo'),
+  'sidebar-menu-dark': () => import('./sidebar-menu-dark/Demo'),
+  'sidebar-menu-nested': () => import('./sidebar-menu-nested/Demo'),
+  'toolbar-basics': () => import('./toolbar-basics/Demo'),
+  'toolbar-overflow': () => import('./toolbar-overflow/Demo'),
+  'app-bar-recipe': () => import('./app-bar-recipe/Demo'),
+  'ribbon-recipe': () => import('./ribbon-recipe/Demo'),
+  'file-browser-recipe': () => import('./file-browser-recipe/Demo'),
   // Data Visualization (category: data-visualization): Gauge, Barcode, QRCode, GeoMap.
-  'gauge-basic': GaugeBasic,
-  'gauge-linear': GaugeLinear,
-  'barcode-types': BarcodeTypes,
-  'qr-code-basic': QRCodeBasic,
-  'pdf417-basic': Pdf417Basic,
-  'gs1-databar-variants': Gs1DataBarVariants,
-  'dotcode-basic': DotCodeBasic,
-  'geo-map-choropleth': GeoMapChoropleth,
-  'geo-map-markers': GeoMapMarkers,
-  'tabs-basics': TabsBasics,
-  'tabs-editor': TabsEditor,
-  'tree-view-basics': TreeViewBasics,
-  'tree-view-large': TreeViewLarge,
-  'tree-view-templates': TreeViewTemplates,
-  'tree-view-checkboxes': TreeViewCheckboxes,
-  'tree-view-lazy': TreeViewLazy,
-  'tree-view-drag-drop': TreeViewDragDrop,
-  'breadcrumbs-basics': BreadcrumbsBasics,
-  'breadcrumbs-overflow': BreadcrumbsOverflow,
+  'gauge-basic': () => import('./gauge-basic/Demo'),
+  'gauge-linear': () => import('./gauge-linear/Demo'),
+  'barcode-types': () => import('./barcode-types/Demo'),
+  'qr-code-basic': () => import('./qr-code-basic/Demo'),
+  'pdf417-basic': () => import('./pdf417-basic/Demo'),
+  'gs1-databar-variants': () => import('./gs1-databar-variants/Demo'),
+  'dotcode-basic': () => import('./dotcode-basic/Demo'),
+  'geo-map-choropleth': () => import('./geo-map-choropleth/Demo'),
+  'geo-map-markers': () => import('./geo-map-markers/Demo'),
+  'tabs-basics': () => import('./tabs-basics/Demo'),
+  'tabs-editor': () => import('./tabs-editor/Demo'),
+  'tree-view-basics': () => import('./tree-view-basics/Demo'),
+  'tree-view-large': () => import('./tree-view-large/Demo'),
+  'tree-view-templates': () => import('./tree-view-templates/Demo'),
+  'tree-view-checkboxes': () => import('./tree-view-checkboxes/Demo'),
+  'tree-view-lazy': () => import('./tree-view-lazy/Demo'),
+  'tree-view-drag-drop': () => import('./tree-view-drag-drop/Demo'),
+  'breadcrumbs-basics': () => import('./breadcrumbs-basics/Demo'),
+  'breadcrumbs-overflow': () => import('./breadcrumbs-overflow/Demo'),
   // Layout (category: layout).
-  'popover': PopoverDemo,
-  'tooltip': TooltipDemo,
-  'splitter-panes': SplitterPanesDemo,
-  'dialog-options': DialogOptionsDemo,
-  'tooltip-options': TooltipOptionsDemo,
-  'listview-remote': ListViewRemoteDemo,
-  'listview-options': ListViewOptionsDemo,
-  'toast-options': ToastOptionsDemo,
-  'progress-linear': ProgressLinearDemo,
-  'progress-circular': ProgressCircularDemo,
-  'skeleton-card': SkeletonCardDemo,
-  'spinner-overlay': SpinnerOverlayDemo,
-  'splitter': SplitterDemo,
-  'drawer': DrawerDemo,
-  'alert-dialog': AlertDialogDemo,
-  'dialog-draggable': DialogDraggableDemo,
-  'dialog': DialogDemo,
-  'list': ListDemo,
-  'listview': ListViewDemo,
-  'timeline': TimelineDemo,
-  'avatar': AvatarDemo,
-  'card': CardDemo,
-  'dashboard-layout': DashboardLayoutDemo,
+  'popover': () => import('./popover/Demo'),
+  'tooltip': () => import('./tooltip/Demo'),
+  'splitter-panes': () => import('./splitter-panes/Demo'),
+  'dialog-options': () => import('./dialog-options/Demo'),
+  'tooltip-options': () => import('./tooltip-options/Demo'),
+  'listview-remote': () => import('./listview-remote/Demo'),
+  'listview-options': () => import('./listview-options/Demo'),
+  'toast-options': () => import('./toast-options/Demo'),
+  'progress-linear': () => import('./progress-linear/Demo'),
+  'progress-circular': () => import('./progress-circular/Demo'),
+  'skeleton-card': () => import('./skeleton-card/Demo'),
+  'spinner-overlay': () => import('./spinner-overlay/Demo'),
+  'splitter': () => import('./splitter/Demo'),
+  'drawer': () => import('./drawer/Demo'),
+  'alert-dialog': () => import('./alert-dialog/Demo'),
+  'dialog-draggable': () => import('./dialog-draggable/Demo'),
+  'dialog': () => import('./dialog/Demo'),
+  'list': () => import('./list/Demo'),
+  'listview': () => import('./listview/Demo'),
+  'timeline': () => import('./timeline/Demo'),
+  'avatar': () => import('./avatar/Demo'),
+  'card': () => import('./card/Demo'),
+  'dashboard-layout': () => import('./dashboard-layout/Demo'),
   // Data Visualization category: Kanban.
-  'kanban-basics': KanbanBasics,
-  'kanban-swimlanes': KanbanSwimlanes,
-  'kanban-editing': KanbanEditing,
-  'kanban-virtualization': KanbanVirtualization,
+  'kanban-basics': () => import('./kanban-basics/Demo'),
+  'kanban-swimlanes': () => import('./kanban-swimlanes/Demo'),
+  'kanban-editing': () => import('./kanban-editing/Demo'),
+  'kanban-virtualization': () => import('./kanban-virtualization/Demo'),
 };

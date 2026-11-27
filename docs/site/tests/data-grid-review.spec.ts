@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { demosSettled } from './hydrated';
 
 // Regressions from the Data Grid demo review (2026-11-26), checked on the
 // demos where they were found: row templates with row spans in tree mode,
@@ -16,7 +17,7 @@ async function open(page: Page, path: string): Promise<string[]> {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await page.goto(path);
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(250);
   return problems;

@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
 import { loadDemos, sitePaths } from '../lib/catalog.mjs';
+import { demosHydrated } from './hydrated';
 
 // Dropdowns demos: every demo
 // server-renders without a popup and hydrates with zero console errors, the
@@ -25,7 +26,7 @@ function collectProblems(page: Page): string[] {
 async function openHydrated(page: Page, id: string): Promise<void> {
   const response = await page.goto(`/demos/dropdowns/${id}`);
   expect(response?.status(), `${id} status`).toBe(200);
-  await page.waitForFunction(() => window.__hydrated === true);
+  await page.waitForFunction(demosHydrated);
   await page.waitForLoadState('networkidle');
 }
 

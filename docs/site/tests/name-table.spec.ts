@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { demosSettled } from './hydrated';
 
 // Behavior of the demos for the name-table features added after the code
 // rename: the column chooser options and templates, URL-synced remote paging with `paging.totalRowCount`,
@@ -12,7 +13,7 @@ async function open(page: Page, path: string): Promise<string[]> {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await page.goto(path);
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   // Let deferred effects and data loads settle (dev compiles on demand).
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(250);

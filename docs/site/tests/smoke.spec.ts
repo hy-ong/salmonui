@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { loadDemos, loadDocs, loadSectionDocs, sitePaths } from '../lib/catalog.mjs';
+import { demosSettled } from './hydrated';
 
 // SSR and hydration: zero hydration warnings and zero
 // console errors for every demo page. The page list comes from the catalog,
@@ -30,7 +31,7 @@ function collectProblems(page: Page): string[] {
 async function openHydrated(page: Page, path: string): Promise<void> {
   const response = await page.goto(path);
   expect(response?.status(), `${path} status`).toBe(200);
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   // Let deferred effects, data loads and late recoverable errors surface.
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(250);

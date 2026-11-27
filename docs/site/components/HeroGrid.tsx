@@ -5,8 +5,8 @@ import { DataGrid, type DataGridColumn } from '@salmonui/data-grid';
 import { createHeroRows, type HeroRow } from '../lib/hero-data';
 
 // The landing page's live grid. It must not import
-// demos/registry.ts or any demo module: the registry statically imports every
-// demo and would put all of them in the landing page's first-load JavaScript.
+// demos/registry.ts or any demo module: the registry and LazyDemo would add
+// the demo machinery to the landing page's first-load JavaScript.
 
 const seedRows = createHeroRows(10_000);
 

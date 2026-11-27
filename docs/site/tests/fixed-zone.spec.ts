@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { demosSettled } from './hydrated';
 
 // The pinned-columns demo's fixed column (`pinned: 'center'`): Product
 // scrolls with its slot, then stays after the start-pinned Order column; the
@@ -11,7 +12,7 @@ async function open(page: Page, path: string): Promise<string[]> {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await page.goto(path);
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(250);
   return problems;

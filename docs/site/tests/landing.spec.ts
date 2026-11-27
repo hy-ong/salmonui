@@ -3,6 +3,7 @@ import { VENDOR_PATTERN } from '../../../tooling/checks/planning-tokens.mjs';
 import { expect, test, type Page } from '@playwright/test';
 import { loadSectionDocs, sitePaths } from '../lib/catalog.mjs';
 import { LANDING_ENVIRONMENT, LANDING_METRICS } from '../lib/landing-metrics';
+import { demosSettled } from './hydrated';
 const repoLinks = (process.env.SITE_REPO_URL ?? 'https://github.com/hy-ong/salmonui').trim() !== '';
 
 // Landing page: the hero grid
@@ -60,7 +61,7 @@ async function observeLayoutShift(page: Page): Promise<void> {
 async function openLanding(page: Page): Promise<void> {
   const response = await page.goto('/');
   expect(response?.status()).toBe(200);
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   await page.waitForLoadState('networkidle');
 }
 

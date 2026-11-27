@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { demosSettled } from './hydrated';
 
 // RTL through the docs site CSS pipeline: Next.js
 // compiles the @salmonui/* stylesheets with Lightning CSS for the
@@ -15,7 +16,7 @@ async function open(page: Page, path: string): Promise<string[]> {
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   const response = await page.goto(path);
   expect(response?.status(), `${path} status`).toBe(200);
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
   await page.waitForLoadState('networkidle');
   return problems;
 }

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { loadSectionDocs, sitePaths } from '../lib/catalog.mjs';
+import { demosSettled } from './hydrated';
 const repoLinks = (process.env.SITE_REPO_URL ?? 'https://github.com/hy-ong/salmonui').trim() !== '';
 
 // Docs sidebar and breadcrumbs:
@@ -40,7 +41,7 @@ function collectProblems(page: Page): string[] {
 async function openHydrated(page: Page, path: string): Promise<void> {
   const response = await page.goto(path);
   expect(response?.status(), `${path} status`).toBe(200);
-  await page.waitForFunction(() => window.__hydrated === true && document.querySelector('[data-salmon-pending]') === null);
+  await page.waitForFunction(demosSettled);
 }
 
 const sidebar = (page: Page) => page.getByRole('navigation', { name: 'Documentation' });
