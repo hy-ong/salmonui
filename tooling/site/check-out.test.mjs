@@ -77,6 +77,11 @@ function validFiles(overrides = {}) {
     '404.html': page({ path: '/404', title: 'Not found | Salmon UI', robots: 'noindex', canonical: '' }),
     '_next/static/chunks/main.js': 'console.log("hello");'.repeat(10),
     'logo.svg': '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
+    'favicon.ico': 'ico',
+    'icon.svg': '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
+    'icon.png': 'png',
+    'apple-icon.png': 'png',
+    'manifest.webmanifest': '{"name":"Salmon UI"}',
     'sitemap.xml': `<?xml version="1.0"?><urlset><url><loc>${SITE}/</loc></url><url><loc>${SITE}/docs</loc></url><url><loc>${SITE}/docs/sorting</loc></url></urlset>`,
     'search/manifest.json': searchManifest(),
     'search/grid.json': searchShard(),
@@ -414,6 +419,15 @@ describe('checkOut', () => {
     assert.ok(all.includes('null: search/manifest.json is missing'));
     assert.ok(all.includes('null: sitemap.xml is missing'));
     assert.ok(all.includes('null: 404.html is missing'));
+  });
+
+  test('a missing favicon or web manifest fails', () => {
+    const files = validFiles();
+    delete files['favicon.ico'];
+    delete files['manifest.webmanifest'];
+    const all = messages(checkOut(fixture(files), { siteUrl: SITE }), 'files');
+    assert.ok(all.some((m) => m.startsWith('null: favicon.ico is missing')), all.join('\n'));
+    assert.ok(all.some((m) => m.startsWith('null: manifest.webmanifest is missing')), all.join('\n'));
   });
 
   test('file limits and /api/ files', () => {

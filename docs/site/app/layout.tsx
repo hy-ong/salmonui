@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { getThemeHash, ThemeStyle } from '@salmonui/core/server';
 // The theme stylesheet once, then the package stylesheet of every category
@@ -50,6 +50,15 @@ import './reference.css';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
+};
+
+// The browser chrome color follows the page surface (`--salmon-surface-base`
+// of the light and dark site theme).
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#100e0d' },
+  ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

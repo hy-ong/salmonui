@@ -11,7 +11,8 @@
 //            Cloudflare Pages limit), none above 25 MiB, no `/api/` file in
 //            the export, no two files whose paths differ only by case (a
 //            case-insensitive file system keeps one of them), and no RSC
-//            payload for a document-only page (docs/site/lib/document-only.mjs).
+//            payload for a document-only page (docs/site/lib/document-only.mjs),
+//            and the icon files and web manifest (SITE_ICONS) are present.
 //            The report counts files by kind and projects the headroom.
 // - links:   every internal `href` / `src` resolves under Pages clean-URL
 //            rules (the resolver of serve-static.mjs), every `#anchor` exists
@@ -416,6 +417,9 @@ export function planningHits(text) {
 }
 
 /** Runs every check; returns `{ ok, errors, warnings, stats }` and never exits. */
+/** Icon and manifest files every export carries. */
+export const SITE_ICONS = ['favicon.ico', 'icon.svg', 'icon.png', 'apple-icon.png', 'manifest.webmanifest'];
+
 export function checkOut(dirArg, options = {}) {
   const dir = resolve(dirArg);
   const siteUrl = normalizeSiteUrl(options.siteUrl ?? 'https://salmonui.dev');
@@ -472,6 +476,8 @@ export function checkOut(dirArg, options = {}) {
   stats.pages = pages.size;
   if (!pages.has('index.html')) fail('files', null, 'index.html (the landing page) is missing');
   if (!pages.has('404.html')) fail('files', null, '404.html is missing');
+  // Browsers request /favicon.ico on their own, whatever the page links.
+  for (const icon of SITE_ICONS) if (!fileSet.has(icon)) fail('files', null, `${icon} is missing (docs/site/app icon files and manifest.ts)`);
 
   /** Resolves a site path to an exported file under Pages rules, following one redirect. */
   const resolvePath = (pathname) => {
