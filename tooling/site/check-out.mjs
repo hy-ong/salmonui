@@ -17,7 +17,8 @@
 // - links:   every internal `href` / `src` resolves under Pages clean-URL
 //            rules (the resolver of serve-static.mjs), every `#anchor` exists
 //            on its target page, and page links use the canonical form
-//            (no `.html`, no trailing slash, no redirect).
+//            (no `.html`, no trailing slash, no redirect); no HTML carries a
+//            `/cdn-cgi/` URL (a CDN rewrite such as Email Obfuscation).
 // - sitemap: every `<loc>` starts with SITE_URL and resolves to a page; the
 //            404 page is not listed; every indexable page is listed; every
 //            URL has a W3C `<lastmod>` and the dates are not all one value.
@@ -443,6 +444,17 @@ export function lastmodProblems(xml) {
   return problems;
 }
 
+/**
+ * `/cdn-cgi/` URLs in exported HTML. The CDN injects them (Email
+ * Obfuscation turns `name@host` into `/cdn-cgi/l/email-protection` links);
+ * the build itself never writes one, so a hit means the HTML was rewritten.
+ */
+export function cdnCgiHits(text) {
+  const hits = [];
+  for (const match of text.matchAll(/\/cdn-cgi\/[^\s"'<>)]*/g)) hits.push({ line: text.slice(0, match.index).split('\n').length, match: match[0] });
+  return hits;
+}
+
 /** Icon and manifest files every export carries. */
 export const SITE_ICONS = ['favicon.ico', 'icon.svg', 'icon.png', 'apple-icon.png', 'manifest.webmanifest'];
 
@@ -497,7 +509,9 @@ export function checkOut(dirArg, options = {}) {
   // parse pages
   const pages = new Map();
   for (const file of files.filter((f) => f.endsWith('.html'))) {
-    pages.set(file, { file, path: pagePath(file), ...parseHtml(readFileSync(join(dir, file), 'utf8')) });
+    const html = readFileSync(join(dir, file), 'utf8');
+    pages.set(file, { file, path: pagePath(file), ...parseHtml(html) });
+    for (const hit of cdnCgiHits(html)) fail('links', file, `line ${hit.line}: "${hit.match}" is a CDN-rewritten URL (e.g. Cloudflare Email Obfuscation); the export must serve its own markup`);
   }
   stats.pages = pages.size;
   if (!pages.has('index.html')) fail('files', null, 'index.html (the landing page) is missing');

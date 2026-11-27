@@ -440,6 +440,17 @@ describe('checkOut', () => {
     assert.ok(messages(checkOut(fixture(files), { siteUrl: SITE }), 'sitemap').some((m) => m.includes('distinct value')));
   });
 
+  test('CDN-rewritten /cdn-cgi/ URLs in HTML fail', () => {
+    const files = validFiles();
+    files['docs.html'] = files['docs.html'].replace(
+      '<a href="#top">Top</a>',
+      '<a href="/cdn-cgi/l/email-protection#1e71">[email&#160;protected]</a><script src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>',
+    );
+    const links = messages(checkOut(fixture(files), { siteUrl: SITE }), 'links').filter((m) => m.includes('CDN-rewritten'));
+    assert.equal(links.length, 2, links.join('\n'));
+    assert.ok(links[0].startsWith('docs.html: line 3: "/cdn-cgi/l/email-protection#1e71"'), links[0]);
+  });
+
   test('a missing favicon or web manifest fails', () => {
     const files = validFiles();
     delete files['favicon.ico'];
