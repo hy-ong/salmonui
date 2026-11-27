@@ -2,7 +2,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { InlineCode } from '../../../../components/InlineCode';
 import { Breadcrumbs, MarkdownLink } from '../../../../components/DocChrome';
+import { JsonLd } from '../../../../components/JsonLd';
 import { pageMetadata } from '../../../../lib/seo';
+import { breadcrumbJsonLd } from '../../../../lib/structured-data';
 import { categoryAnchor, DEMOS_PATH, docHref, getDocsTrail, getSection, getSections, groupDocs } from '../../../../lib/site';
 
 // `/docs/<category>` for the non-grid component categories;
@@ -30,9 +32,11 @@ export default async function SectionIndexPage({ params }: { params: Promise<{ c
   const section = getSection((await params).category);
   if (!section) notFound();
   const path = `/docs/${section.section}`;
+  const crumbs = getDocsTrail(path);
   return (
     <article className="doc">
-      <Breadcrumbs items={getDocsTrail(path)} />
+      <JsonLd data={breadcrumbJsonLd(crumbs, path)} />
+      <Breadcrumbs items={crumbs} />
       <MarkdownLink path={path} />
       <h1>Salmon UI {section.title} documentation</h1>
       <p className="doc__lede">

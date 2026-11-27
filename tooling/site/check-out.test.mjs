@@ -225,11 +225,26 @@ describe('checkOut', () => {
     assert.equal(result.stats.firstLoadJs['/'].scripts, 1);
   });
 
-  test('the root canonical and sitemap URL may omit the slash', () => {
+  test('the root canonical, og:url and sitemap URL keep the slash', () => {
     const files = validFiles();
-    files['index.html'] = files['index.html'].replace(`href="${SITE}/"`, `href="${SITE}"`);
+    files['index.html'] = files['index.html'].replace(`href="${SITE}/"`, `href="${SITE}"`).replace('</head>', `<meta property="og:url" content="${SITE}"></head>`);
     files['sitemap.xml'] = files['sitemap.xml'].replace(`<loc>${SITE}/</loc>`, `<loc>${SITE}</loc>`);
-    assert.deepEqual(messages(checkOut(fixture(files), { siteUrl: SITE })), []);
+    const all = messages(checkOut(fixture(files), { siteUrl: SITE }));
+    assert.deepEqual(all, [
+      `sitemap.xml: ${SITE} should be ${SITE}/ like the landing page canonical`,
+      `index.html: canonical "${SITE}" should be "${SITE}/"`,
+      `index.html: og:url "${SITE}" should be "${SITE}/"`,
+    ]);
+  });
+
+  test('JSON-LD: breadcrumb items are pages, WebSite only on the landing page', () => {
+    const crumbs = '{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Docs","item":"https://salmonui.dev/docs#top"}]}';
+    const files = validFiles();
+    files['docs.html'] = files['docs.html'].replace('</head>', `<script type="application/ld+json">${crumbs}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite"}</script></head>`);
+    assert.deepEqual(messages(checkOut(fixture(files), { siteUrl: SITE }), 'seo'), [
+      'docs.html: JSON-LD block 1: BreadcrumbList item "Docs" links a page section (https://salmonui.dev/docs#top), not a page',
+      'docs.html: JSON-LD block 2: a WebSite block belongs on the landing page only',
+    ]);
   });
 
   test('a missing directory fails', () => {

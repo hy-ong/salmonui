@@ -25,8 +25,11 @@
 // - seo:     `lang` on <html>, exactly one <h1>, a <title> and meta
 //            description unique across pages (a description of 50-170
 //            characters), a canonical link equal to
-//            `<SITE_URL><path>`, JSON-LD that parses with `@context` and
-//            `@type`, and `noindex` and no canonical on the 404 page.
+//            `<SITE_URL><path>` (`<SITE_URL>/` for the root, also as og:url
+//            and in the sitemap), JSON-LD that parses with `@context` and
+//            `@type`, BreadcrumbList items that are pages (no `#anchor`),
+//            WebSite JSON-LD on the landing page only, and `noindex` and no
+//            canonical on the 404 page.
 // - budgets: landing first-load JavaScript, the search manifest and each
 //            search shard (gzip; the manifest lists exactly the
 //            `search/*.json` shards present), and every API reference page
@@ -256,6 +259,7 @@ export function parseHtml(html) {
     lang: null,
     title: null,
     description: null,
+    ogUrl: null,
     canonical: [],
     robots: [],
     h1: 0,
@@ -295,6 +299,7 @@ export function parseHtml(html) {
       const name = (attrs.name ?? '').toLowerCase();
       if (name === 'description' && page.description == null) page.description = (attrs.content ?? '').trim();
       if (name === 'robots') page.robots.push((attrs.content ?? '').toLowerCase());
+      if ((attrs.property ?? '').toLowerCase() === 'og:url' && page.ogUrl == null) page.ogUrl = (attrs.content ?? '').trim();
     }
     const rel = (attrs.rel ?? '').toLowerCase().split(/\s+/);
     if (tag === 'link' && rel.includes('canonical')) page.canonical.push(attrs.href ?? '');
@@ -593,6 +598,7 @@ export function checkOut(dirArg, options = {}) {
     for (const loc of locs) {
       if (seen.has(loc)) fail('sitemap', 'sitemap.xml', `${loc} is listed twice`);
       seen.add(loc);
+      if (loc === siteUrl) fail('sitemap', 'sitemap.xml', `${loc} should be ${siteUrl}/ like the landing page canonical`);
       if (loc !== siteUrl && loc !== `${siteUrl}/` && !loc.startsWith(`${siteUrl}/`)) {
         fail('sitemap', 'sitemap.xml', `${loc} does not start with SITE_URL ${siteUrl}`);
         continue;
@@ -632,13 +638,13 @@ export function checkOut(dirArg, options = {}) {
       if (page.description && (length < LIMITS.descriptionMin || length > LIMITS.descriptionMax)) {
         fail('seo', page.file, `meta description is ${length} characters; ${LIMITS.descriptionMin}-${LIMITS.descriptionMax} expected`);
       }
+      // The root is `https://salmonui.dev/` everywhere: canonical, og:url and sitemap.
       const expected = page.path === '/' ? `${siteUrl}/` : `${siteUrl}${page.path}`;
       if (page.canonical.length === 0) fail('seo', page.file, 'has no <link rel="canonical">');
       else if (page.canonical.length > 1) fail('seo', page.file, `has ${page.canonical.length} canonical links`);
       else if (!/^https?:\/\//.test(page.canonical[0])) fail('seo', page.file, `canonical "${page.canonical[0]}" is not absolute`);
-      // `https://salmonui.dev` and `https://salmonui.dev/` are the same URL
-      // (an empty path is `/`), and Next.js prints the root without the slash.
-      else if (page.canonical[0] !== expected && !(page.path === '/' && page.canonical[0] === siteUrl)) fail('seo', page.file, `canonical "${page.canonical[0]}" should be "${expected}"`);
+      else if (page.canonical[0] !== expected) fail('seo', page.file, `canonical "${page.canonical[0]}" should be "${expected}"`);
+      if (page.ogUrl && page.ogUrl !== expected) fail('seo', page.file, `og:url "${page.ogUrl}" should be "${expected}"`);
     }
     page.jsonLd.forEach((text, index) => {
       let data;
@@ -649,6 +655,7 @@ export function checkOut(dirArg, options = {}) {
         return;
       }
       for (const problem of jsonLdProblems(data)) fail('seo', page.file, `JSON-LD block ${index + 1}: ${problem}`);
+      if (page.file !== 'index.html' && jsonLdTypes(data).includes('WebSite')) fail('seo', page.file, `JSON-LD block ${index + 1}: a WebSite block belongs on the landing page only`);
     });
   }
   for (const [title, where] of titles) if (where.length > 1) fail('seo', where.join(', '), `share the <title> "${title}"`);
@@ -912,9 +919,18 @@ export function jsonLdProblems(data) {
     } else if (!node['@type']) {
       problems.push('has no @type');
     }
+    if (node['@type'] === 'BreadcrumbList' && Array.isArray(node.itemListElement)) {
+      for (const item of node.itemListElement) {
+        const url = typeof item?.item === 'string' ? item.item : item?.item?.['@id'];
+        if (typeof url === 'string' && url.includes('#')) problems.push(`BreadcrumbList item "${item.name}" links a page section (${url}), not a page`);
+      }
+    }
   }
   return problems;
 }
+
+/** The `@type`s of a parsed JSON-LD block (and of its `@graph` nodes). */
+const jsonLdTypes = (data) => (Array.isArray(data) ? data : [data]).flatMap((node) => [node?.['@type'], ...(Array.isArray(node?.['@graph']) ? node['@graph'].map((item) => item?.['@type']) : [])]);
 
 const GROUPS = ['files', 'vendor', 'planning', 'links', 'sitemap', 'seo', 'budgets', 'ai', 'inbound'];
 

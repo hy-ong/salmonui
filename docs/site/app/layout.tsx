@@ -28,12 +28,10 @@ import '@salmonui/pivot-table/styles.css';
 import '@salmonui/scheduler/styles.css';
 import '@salmonui/gantt/styles.css';
 import { HydrationMarker } from '../components/HydrationMarker';
-import { JsonLd } from '../components/JsonLd';
 import { SiteTheme } from '../components/SiteTheme';
 import { TopBar } from '../components/TopBar';
 import { SITE_NAME } from '../lib/seo';
 import { SITE_URL } from '../lib/site-url';
-import { websiteJsonLd } from '../lib/structured-data';
 import { siteTheme } from '../lib/theme';
 import './site.css';
 import './docs-chrome.css';
@@ -65,8 +63,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        {/* Site-wide WebSite + SearchAction. */}
-        <JsonLd data={websiteJsonLd()} />
         <ThemeStyle theme={siteTheme} />
         <SiteTheme themeHash={getThemeHash(siteTheme)}>
           <TopBar />

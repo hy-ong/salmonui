@@ -7,7 +7,8 @@ import { renderCodeBlock } from '../../lib/markdown';
 import { pageMetadata } from '../../lib/seo';
 import { countComponents, DEMOS_PATH, getComponentFamilies } from '../../lib/site';
 import { prerelease, siteRepoUrl } from '../../lib/site-config';
-import { softwareSourceCodeJsonLd } from '../../lib/structured-data';
+import { absoluteUrl } from '../../lib/site-url';
+import { softwareSourceCodeJsonLd, websiteJsonLd } from '../../lib/structured-data';
 
 // The landing page of the whole library. The hero
 // grid is the only client island; every other section is server markup read
@@ -88,6 +89,12 @@ export default function LandingPage() {
   const baseline = loadLandingBaseline();
   return (
     <>
+      {/* Next.js prints a root canonical and og:url as the bare origin; the
+          sitemap and JSON-LD use `https://salmonui.dev/`, so the landing page
+          renders both itself (React hoists them into <head>). */}
+      <link rel="canonical" href={absoluteUrl('/')} />
+      <meta property="og:url" content={absoluteUrl('/')} />
+      <JsonLd data={websiteJsonLd()} />
       <JsonLd data={softwareSourceCodeJsonLd()} />
       <main className="lp">
         <section className="lp-hero" aria-labelledby="lp-title">

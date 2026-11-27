@@ -14,26 +14,24 @@ const demos = loadDemos(paths.demos).filter((demo) => demo.category === 'data-gr
 // below imports it fresh with another SITE_URL.
 const SITE_URL = (process.env.SITE_URL?.trim() || 'https://salmonui.dev').replace(/\/+$/, '');
 const canonical = (path: string) => `${SITE_URL}${path === '/' ? '/' : path}`;
-// Next.js prints the root's canonical and og:url as the bare origin
-// (`https://salmonui.dev`), which is the same URL as `https://salmonui.dev/`;
-// every other page must match the canonical form exactly.
-const sameUrl = (actual: string | null) => (actual === null ? null : new URL(actual).href);
 
 type PageCase = { name: string; path: string; ogType: 'website' | 'article'; jsonLd: string[] };
 
 const doc = docs[0]!;
 const demo = demos[0]!;
+// WebSite JSON-LD is on the landing page only; every other page has a BreadcrumbList.
 const cases: PageCase[] = [
   { name: 'landing', path: '/', ogType: 'website', jsonLd: ['WebSite', 'SoftwareSourceCode'] },
-  { name: 'docs home', path: '/docs', ogType: 'article', jsonLd: ['WebSite'] },
-  { name: 'data grid docs index', path: '/docs/data-grid', ogType: 'article', jsonLd: ['WebSite'] },
-  { name: 'docs page', path: `/docs/data-grid/${doc.slug}`, ogType: 'article', jsonLd: ['WebSite', 'TechArticle', 'BreadcrumbList'] },
-  { name: 'reference index', path: '/docs/reference', ogType: 'article', jsonLd: ['WebSite', 'TechArticle', 'BreadcrumbList'] },
-  { name: 'reference entry', path: '/docs/reference/data-grid', ogType: 'article', jsonLd: ['WebSite', 'TechArticle', 'BreadcrumbList'] },
-  { name: 'reference symbol', path: '/docs/reference/data-grid/DataGrid', ogType: 'article', jsonLd: ['WebSite', 'TechArticle', 'BreadcrumbList'] },
-  { name: 'demos index', path: '/demos', ogType: 'article', jsonLd: ['WebSite'] },
-  { name: 'Data Grid demos', path: '/demos/data-grid', ogType: 'article', jsonLd: ['WebSite', 'BreadcrumbList'] },
-  { name: 'demo page', path: `/demos/data-grid/${demo.id}`, ogType: 'article', jsonLd: ['WebSite', 'BreadcrumbList'] },
+  { name: 'docs home', path: '/docs', ogType: 'article', jsonLd: ['BreadcrumbList'] },
+  { name: 'data grid docs index', path: '/docs/data-grid', ogType: 'article', jsonLd: ['BreadcrumbList'] },
+  { name: 'section docs index', path: '/docs/buttons', ogType: 'article', jsonLd: ['BreadcrumbList'] },
+  { name: 'docs page', path: `/docs/data-grid/${doc.slug}`, ogType: 'article', jsonLd: ['TechArticle', 'BreadcrumbList'] },
+  { name: 'reference index', path: '/docs/reference', ogType: 'article', jsonLd: ['TechArticle', 'BreadcrumbList'] },
+  { name: 'reference entry', path: '/docs/reference/data-grid', ogType: 'article', jsonLd: ['TechArticle', 'BreadcrumbList'] },
+  { name: 'reference symbol', path: '/docs/reference/data-grid/DataGrid', ogType: 'article', jsonLd: ['TechArticle', 'BreadcrumbList'] },
+  { name: 'demos index', path: '/demos', ogType: 'article', jsonLd: ['BreadcrumbList'] },
+  { name: 'Data Grid demos', path: '/demos/data-grid', ogType: 'article', jsonLd: ['BreadcrumbList'] },
+  { name: 'demo page', path: `/demos/data-grid/${demo.id}`, ogType: 'article', jsonLd: ['BreadcrumbList'] },
 ];
 
 const meta = (page: Page, attr: 'name' | 'property', key: string) => page.locator(`head meta[${attr}="${key}"]`).first().getAttribute('content');
@@ -67,12 +65,12 @@ test('every page type has a unique title and description, canonical, social tags
     const links = page.locator('head link[rel="canonical"]');
     await expect(links, `${item.name}: one canonical`).toHaveCount(1);
     const href = await links.getAttribute('href');
-    expect(sameUrl(href), `${item.name} canonical`).toBe(canonical(item.path));
-    if (item.path !== '/') expect(href, `${item.name} canonical form`).toBe(canonical(item.path));
+    // The root keeps its slash (`https://salmonui.dev/`), as in the sitemap.
+    expect(href, `${item.name} canonical`).toBe(canonical(item.path));
 
     expect(await meta(page, 'property', 'og:title')).toBe(title);
     expect(await meta(page, 'property', 'og:description')).toBe(description);
-    expect(sameUrl(await meta(page, 'property', 'og:url'))).toBe(canonical(item.path));
+    expect(await meta(page, 'property', 'og:url')).toBe(canonical(item.path));
     expect(await meta(page, 'property', 'og:type')).toBe(item.ogType);
     expect(await meta(page, 'property', 'og:site_name')).toBe('Salmon UI');
     expect(await meta(page, 'property', 'og:image')).toBe(`${SITE_URL}/og.png`);
@@ -97,11 +95,19 @@ test('docs page JSON-LD matches the page: headline, canonical url, dateModified 
   expect(article.description).toBe(doc.description);
   expect(article.url).toBe(canonical(`/docs/data-grid/${doc.slug}`));
   expect(Number.isNaN(Date.parse(String(article.dateModified)))).toBe(false);
+  const organization = { '@type': 'Organization', name: 'Salmon UI', url: `${SITE_URL}/` };
+  expect(article.author).toMatchObject(organization);
+  expect(article.publisher).toMatchObject({ ...organization, logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png` } });
 
+  // The visible breadcrumbs that are pages of their own; a crumb linking a
+  // section of a page (`#anchor`) is left out of the BreadcrumbList.
   const crumbs = blocks.find((block) => block['@type'] === 'BreadcrumbList')!.itemListElement as { position: number; name: string; item: string }[];
-  const visible = await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('listitem').allTextContents();
-  expect(crumbs.map((crumb) => crumb.name)).toEqual(visible);
-  expect(crumbs.map((crumb) => crumb.position)).toEqual(visible.map((_, index) => index + 1));
+  const items = page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('listitem');
+  const visible = await items.evaluateAll((lis) => lis.map((li) => ({ name: li.textContent ?? '', href: li.querySelector('a')?.getAttribute('href') ?? null })));
+  const pages = visible.filter((crumb, index) => index === visible.length - 1 || (crumb.href !== null && !crumb.href.includes('#')));
+  expect(crumbs.map((crumb) => crumb.name)).toEqual(pages.map((crumb) => crumb.name));
+  expect(crumbs.map((crumb) => crumb.position)).toEqual(pages.map((_, index) => index + 1));
+  for (const crumb of crumbs) expect(crumb.item, crumb.name).not.toContain('#');
   expect(crumbs.at(-1)!.item).toBe(canonical(`/docs/data-grid/${doc.slug}`));
 
   // dateModified is the sitemap lastmod of the same page.
@@ -118,6 +124,11 @@ test('the site-wide WebSite block carries the docs SearchAction', async ({ page 
   expect(action['@type']).toBe('SearchAction');
   expect(action.target.urlTemplate).toBe(`${SITE_URL}/docs?q={search_term_string}`);
   expect(action['query-input']).toBe('required name=search_term_string');
+
+  const code = (await jsonLdBlocks(page)).find((block) => block['@type'] === 'SoftwareSourceCode')!;
+  expect(code.url).toBe(`${SITE_URL}/`);
+  expect(code.version).toMatch(/^\d+\.\d+\.\d+/);
+  expect(code.sameAs).toEqual(expect.arrayContaining(['https://www.npmjs.com/org/salmonui']));
 });
 
 test('the 404 page is noindex with links to the docs', async ({ page }) => {

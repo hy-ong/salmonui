@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { InlineCode } from '../../../../components/InlineCode';
 import { Breadcrumbs, MarkdownLink } from '../../../../components/DocChrome';
+import { JsonLd } from '../../../../components/JsonLd';
 import { pageMetadata } from '../../../../lib/seo';
+import { breadcrumbJsonLd } from '../../../../lib/structured-data';
 import { categoryAnchor, DATA_GRID_DEMOS_PATH, DATA_GRID_PATH, getDocsTrail, getNavigation } from '../../../../lib/site';
 
 export const metadata = pageMetadata({
@@ -15,9 +17,11 @@ export const metadata = pageMetadata({
 /** The Data Grid docs index: every docs page by category (`/docs` lists the components). */
 export default function DataGridDocsIndexPage() {
   const navigation = getNavigation();
+  const crumbs = getDocsTrail(DATA_GRID_PATH);
   return (
     <article className="doc">
-      <Breadcrumbs items={getDocsTrail(DATA_GRID_PATH)} />
+      <JsonLd data={breadcrumbJsonLd(crumbs, DATA_GRID_PATH)} />
+      <Breadcrumbs items={crumbs} />
       <MarkdownLink path={DATA_GRID_PATH} />
       <h1>Salmon UI Data Grid documentation</h1>
       <p className="doc__lede">

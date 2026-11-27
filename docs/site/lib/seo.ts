@@ -120,9 +120,11 @@ export function pageMetadata({ title: titles, description: rawDescription, descr
   const url = absoluteUrl(path);
   const image = { url: absoluteUrl(OG_IMAGE.path), width: OG_IMAGE.width, height: OG_IMAGE.height, alt: OG_IMAGE.alt, type: 'image/png' };
   // The 404 page is served at every missing URL: a canonical (or og:url)
-  // would point all of them at `/404`.
+  // would point all of them at `/404`. The landing page renders its own
+  // (`https://salmonui.dev/`): Next.js would print the root without its slash.
   const notFound = kind === 'not-found';
-  const alternates = { ...(notFound ? {} : { canonical: url }), ...(markdownPath ? { types: { 'text/markdown': absoluteUrl(markdownPath) } } : {}) };
+  const ownUrl = notFound || kind === 'landing';
+  const alternates = { ...(ownUrl ? {} : { canonical: url }), ...(markdownPath ? { types: { 'text/markdown': absoluteUrl(markdownPath) } } : {}) };
   return {
     title: { absolute: fullTitle },
     description,
@@ -131,7 +133,7 @@ export function pageMetadata({ title: titles, description: rawDescription, descr
     openGraph: {
       title: fullTitle,
       description,
-      ...(notFound ? {} : { url }),
+      ...(ownUrl ? {} : { url }),
       siteName: SITE_NAME,
       type: kind === 'landing' ? 'website' : 'article',
       locale: 'en_US',

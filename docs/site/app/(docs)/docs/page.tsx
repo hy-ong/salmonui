@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { Fragment } from 'react';
 import { MarkdownLink } from '../../../components/DocChrome';
+import { JsonLd } from '../../../components/JsonLd';
 import { pageMetadata } from '../../../lib/seo';
+import { breadcrumbJsonLd } from '../../../lib/structured-data';
 import { countComponents, familyAnchor, getComponentFamilies } from '../../../lib/site';
 
 export const metadata = pageMetadata({
@@ -22,6 +24,7 @@ export default function DocsHomePage() {
   const families = getComponentFamilies();
   return (
     <article className="doc">
+      <JsonLd data={breadcrumbJsonLd([{ title: 'Salmon UI', href: '/' }, { title: 'Docs' }], '/docs')} />
       <MarkdownLink path="/docs" />
       <h1>Salmon UI documentation</h1>
       <p className="doc__lede">
