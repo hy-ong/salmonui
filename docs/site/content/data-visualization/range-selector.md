@@ -58,7 +58,8 @@ dragging or focused, `tooltip="always"` keeps them.
 ## Periods
 
 `periods: [{ id, unit, count, label }]` renders a `PeriodSelector` (an APG
-radio group) above or below (`periodSelector={{ position: 'bottom' }}`);
+radio group named by `text.period`) above or below
+(`periodSelector={{ position: 'bottom' }}`);
 `unit` is a calendar unit, `'ytd'` or `'all'`, and the range ends at the
 data end. `PeriodSelector` is usable alone, and `periodRange()`
 computes a period's range.

@@ -3,6 +3,7 @@
 // import change.
 
 import type { CSSProperties, DOMAttributes, MouseEvent, PointerEvent, ReactNode, Ref } from 'react';
+import type { LocaleMessage } from '../internal/message.js';
 import type { VizExportWriters } from '../internal/viz/instance.js';
 
 export type ChartSeriesType =
@@ -458,12 +459,54 @@ export interface ChartApi {
   appendPoints(seriesId: string, points: readonly ChartDatum[], options?: { readonly maxPoints?: number }): void;
 }
 
-export interface ChartText {
+/**
+ * Built-in text of a Chart (`text` prop; the `chart` entry of a `LocaleProvider` catalog).
+ * The series type keys name the kind of chart in the summary (`line`: `"Line chart"`, the type
+ * of the first visible series), the trendline kinds (`linear`, default the kind itself) and the
+ * indicator kinds (`sma`: `"SMA"`) name their generated series.
+ */
+export interface ChartText extends Partial<Readonly<Record<ChartSeriesType | ChartTrendline['kind'] | ChartIndicator['kind'], string>>> {
+  /** The kind without a visible series. */
   readonly chart: string;
   readonly noData: string;
   readonly legend: string;
   readonly table: string;
-  readonly moreRows: (count: number) => string;
+  /** Row of a capped data table; `plural` is the plural category of `count` in the chart's locale. */
+  moreRows(count: number, plural?: Intl.LDMLPluralRule): string;
+  /** `{chart}` (the kind, and the title if any), `{count}`: first sentence of the summary, `count` series. */
+  readonly summary?: LocaleMessage;
+  /** The same with the x axis extent: `{axis}`, `{from}`, `{to}`. */
+  readonly summaryRange?: LocaleMessage;
+  /** `{chart}`, `{noData}`: the summary without data. */
+  readonly summaryEmpty?: string;
+  /** `{series}`, `{count}`, `{min}`, `{max}`, `{trend}`: the summary sentence of a series with `count` points. */
+  readonly seriesSummary?: LocaleMessage;
+  /** `{trend}` of a series. */
+  readonly up?: string;
+  readonly down?: string;
+  readonly flat?: string;
+  /** Name of an x axis without a title: the summary and the first data table header. Default `"x"`. */
+  readonly xAxis?: string;
+  /** `{series}`, `{x}`, `{value}`, `{index}`, `{count}`: announced on keyboard moves between points. */
+  readonly point?: LocaleMessage;
+  /** `{value}`: the parts of a price point (tooltip, data table, announcements). Default `"O {value}"`, ... */
+  readonly open?: string;
+  readonly high?: string;
+  readonly low?: string;
+  readonly close?: string;
+  readonly volume?: string;
+  /** `{min}`, `{q1}`, `{median}`, `{q3}`, `{max}`: the value of a box plot point. */
+  readonly box?: string;
+  /** `{series}`, `{kind}`: name of a trendline without a `name`. Default `"{series} {kind}"`. */
+  readonly trendline?: string;
+  /** `{name}`, `{period}`: name of a moving average or the Bollinger middle line. Default `"{name} {period}"`. */
+  readonly indicatorPeriod?: string;
+  /** `{name}`: names of the other series an indicator generates. Default `"{name} band"`, ... */
+  readonly indicatorBand?: string;
+  readonly indicatorHistogram?: string;
+  readonly indicatorSignal?: string;
+  readonly indicatorK?: string;
+  readonly indicatorD?: string;
   /** Zoom toolbar names. */
   readonly zoomToolbar: string;
   readonly zoomTool: string;

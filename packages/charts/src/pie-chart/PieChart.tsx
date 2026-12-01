@@ -9,7 +9,7 @@ import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { changeEvent, type Frame } from '../internal/viz/frame.js';
 import { useVizSelector } from '../internal/viz/store.js';
-import { AccumulationFigure, place, sizeOf, type AccLabel, type AccMark, type AccRing } from './Accumulation.js';
+import { ACC_TEXT, AccumulationFigure, place, sizeOf, type AccLabel, type AccMark, type AccRing } from './Accumulation.js';
 import type { AccumulationPoint, PieChartProps } from './types.js';
 
 const EMPTY: readonly number[] = [];
@@ -23,15 +23,14 @@ export function PieChart(props: PieChartProps): ReactNode {
   const labelsOn = labelsOpt !== false;
   const labelCfg = typeof labelsOpt === 'object' ? labelsOpt : {};
   const group = props.groupSmall;
-  const text = useLocaleText('pieChart', props.text);
+  const text = { ...ACC_TEXT, pieChart: 'Pie chart', doughnutChart: 'Doughnut chart', others: 'Others', summary: '{chart}, {count} slices.', ...useLocaleText('pieChart', props.text) };
   return (
     <AccumulationFigure
       base={props}
       series={props.series}
       family="salmon-pie-chart"
-      kind={props.innerRadius ? (text?.doughnutChart ?? 'Doughnut chart') : (text?.pieChart ?? 'Pie chart')}
-      legend={text?.legend ?? 'Legend'}
-      noun="slices"
+      kind={props.innerRadius ? text.doughnutChart : text.pieChart}
+      text={text}
       small={small}
       labels={labelsOn}
       prepare={
@@ -43,7 +42,7 @@ export function PieChart(props: PieChartProps): ReactNode {
                   group,
                 );
                 if (!g.grouped.length) return ring;
-                return { ...ring, items: [...g.kept.map((i) => ring.items[i] as AccRing['items'][number]), { index: ring.items.length, label: group.label ?? text?.others ?? 'Others', value: g.other, datum: null, color: 'var(--salmon-text-secondary)' }] };
+                return { ...ring, items: [...g.kept.map((i) => ring.items[i] as AccRing['items'][number]), { index: ring.items.length, label: group.label ?? text.others, value: g.other, datum: null, color: 'var(--salmon-text-secondary)' }] };
               })
           : undefined
       }

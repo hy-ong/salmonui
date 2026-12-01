@@ -63,6 +63,11 @@ describe('inputs families under LocaleProvider', () => {
   it('rating', () => {
     assert.match(zh(h(Rating, { label: 'R', count: 3 })), /aria-label="1 顆星，共 3 顆"/);
     assert.match(zh(h(Rating, { label: 'R', count: 3, localeText: { item: '{0}/{1}' } })), /aria-label="1\/3"/);
+    // Plural forms follow {1}, the count.
+    const item = { few: '{0} из {1} звёзд (few)', many: '{0} из {1} звёзд', other: 'other' };
+    const ru = (count: number) => renderToString(h(LocaleProvider, { locale: 'ru', localeText: { rating: { item } } }, h(Rating, { label: 'R', count })));
+    assert.match(ru(3), /aria-label="1 из 3 звёзд \(few\)"/);
+    assert.match(ru(5), /aria-label="1 из 5 звёзд"/);
   });
 
   it('slider', () => {

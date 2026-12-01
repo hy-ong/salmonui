@@ -5,7 +5,7 @@
 // first pointer enter or focus.
 
 import { lazy, Suspense, useState, type ReactElement, type ReactNode } from 'react';
-import { useLocale } from '@salmonui/core/internal/locale';
+import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { n2, polylineAreaPath, polylinePath } from '#viz';
 import { warnLowContrastDataColors } from '../internal/data-colors.js';
 import { sparkModel, sparkSummary, type SparkPoint } from './model.js';
@@ -29,7 +29,9 @@ const ORDER: readonly SparklinePointKind[] = ['negative', 'first', 'last', 'low'
 export function Sparkline(props: SparklineProps): ReactNode {
   const { className, style, ref, id, tooltip } = props;
   const type = props.type ?? 'line';
-  const m = sparkModel(props, useLocale(props.locale));
+  const locale = useLocale(props.locale);
+  const text = useLocaleText('sparkline', props.text);
+  const m = sparkModel(props, locale);
   // Null at rest; the pointer x that armed the lazy chunk (null when armed by focus).
   const [armed, setArmed] = useState<{ readonly x: number | null } | null>(null);
   const color = props.color ?? 'var(--salmon-color-primary)';
@@ -43,7 +45,7 @@ export function Sparkline(props: SparklineProps): ReactNode {
   };
   const pick = (sel: SparklineProps['markers'], p: SparkPoint) => sel === 'all' || (Array.isArray(sel) && p.kinds.some((k) => (sel as readonly SparklinePointKind[]).includes(k)));
   const styleOf = (p: SparkPoint) => props.getPointStyle?.(p);
-  const label = props.label ?? sparkSummary(m);
+  const label = props.label ?? sparkSummary(m, text, locale);
   const { width: W, height: H } = m;
 
   const marks: ReactElement[] = [];
