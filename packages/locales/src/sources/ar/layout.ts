@@ -1,0 +1,17 @@
+// ar text of the @salmonui/layout families (see ../ar.ts).
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
+  resizePane: 'تغيير الحجم',
+});
+
+export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
+  panel: 'لوحة',
+  instructions: 'يمكن التقاط اللوحة بالضغط على Enter أو مفتاح المسافة. مفاتيح الأسهم لتحريكها، وShift مع مفاتيح الأسهم لتغيير حجمها، وEnter أو مفتاح المسافة لإفلاتها، وEscape للإلغاء.',
+  grabbed: 'تم التقاط {label}: الصف {row}، العمود {column}.',
+  moved: 'تم نقل {label}: الصف {row}، العمود {column}.',
+  resized: 'تم تغيير حجم {label}: {width} في {height}.',
+  dropped: 'تم إفلات {label}: الصف {row}، العمود {column}.',
+  cancelled: 'تمت إعادة {label}: الصف {row}، العمود {column}.',
+});

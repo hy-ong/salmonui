@@ -1,0 +1,80 @@
+// he text of the @salmonui/calendars families (see ../he.ts).
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
+  previousMonth: 'החודש הקודם',
+  nextMonth: 'החודש הבא',
+  previousYear: 'השנה הקודמת',
+  nextYear: 'השנה הבאה',
+  previousDecade: 'העשור הקודם',
+  nextDecade: 'העשור הבא',
+  today: 'היום',
+  weekNumber: 'שב׳',
+  weekNumberHeader: 'שבוע',
+  weekNumberLabel: 'שבוע {week}',
+  rangeStartSelected: 'תאריך ההתחלה שנבחר: {date}',
+  selectedRange: {
+    one: '{start} עד {end}, יום אחד ({count})',
+    two: '{start} עד {end}, יומיים ({count})',
+    other: '{start} עד {end}, {count} ימים',
+  },
+});
+
+export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
+  yearPlaceholder: 'שנה',
+  monthPlaceholder: 'חודש',
+  dayPlaceholder: 'יום',
+  hourPlaceholder: '––',
+  minutePlaceholder: '––',
+  secondPlaceholder: '––',
+  // `Intl.DateTimeFormat` writes the Hebrew day period as AM / PM.
+  dayPeriodPlaceholder: 'AM',
+  yearLabel: 'שנה',
+  monthLabel: 'חודש',
+  dayLabel: 'יום',
+  hourLabel: 'שעה',
+  minuteLabel: 'דקה',
+  secondLabel: 'שנייה',
+  dayPeriodLabel: 'AM/PM',
+  empty: 'ריק',
+});
+
+export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseDate: 'בחירת תאריך',
+  chooseDateTime: 'בחירת תאריך ושעה',
+  clear: 'ניקוי',
+  close: 'סגירה',
+  time: 'שעה',
+  timeList: 'שעות',
+  rangeUnderflow: 'יש לבחור {min} או מועד מאוחר יותר.',
+  rangeOverflow: 'יש לבחור {max} או מועד מוקדם יותר.',
+  unavailable: 'התאריך הזה אינו זמין.',
+});
+
+export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'בחירת טווח תאריכים',
+  startDate: 'תאריך התחלה',
+  endDate: 'תאריך סיום',
+  presets: 'טווחים מוגדרים מראש',
+  apply: 'החלה',
+  cancel: 'ביטול',
+  clear: 'ניקוי',
+  selectedDays: { one: 'יום אחד ({count})', two: 'יומיים ({count})', other: '{count} ימים' },
+  noRange: 'לא נבחר טווח',
+  rangeUnderflow: 'יש לבחור {min} או מועד מאוחר יותר.',
+  rangeOverflow: 'יש לבחור {max} או מועד מוקדם יותר.',
+  tooShort: 'מספר הימים המינימלי: {min}.',
+  tooLong: 'מספר הימים המקסימלי: {max}.',
+  reversed: 'תאריך הסיום קודם לתאריך ההתחלה.',
+  unavailable: 'הטווח כולל תאריך שאינו זמין.',
+});
+
+export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freeze({
+  openTimeList: 'בחירת שעה',
+  clear: 'ניקוי',
+  timeList: 'שעות',
+  rangeUnderflow: 'יש לבחור {min} או שעה מאוחרת יותר.',
+  rangeOverflow: 'יש לבחור {max} או שעה מוקדמת יותר.',
+  unavailable: 'השעה הזו אינה זמינה.',
+});
