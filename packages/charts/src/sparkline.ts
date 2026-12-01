@@ -15,6 +15,7 @@ export type {
   SparklinePointKind,
   SparklinePointStyle,
   SparklineProps,
+  SparklineText,
   SparklineTooltipOptions,
   SparklineType,
 } from './sparkline/types.js';

@@ -8,6 +8,7 @@ import { useMemo, type CSSProperties, type ReactNode, type Ref, type SVGProps } 
 import { encodeBarcode, type BarcodeType } from './encode/index.js';
 import type { DataMatrixEncoding } from './encode/datamatrix.js';
 import { layoutLinear, layoutMatrix, type BearerBar, type TextAlign, type TextPosition } from './render.js';
+import { useSymbolName, type SymbolTextProps } from './props.js';
 import { SymbolSvg, type BarcodeApi, type BarcodeInvalidEvent } from './SymbolSvg.js';
 
 export type { BarcodeType };
@@ -15,7 +16,7 @@ export type BarcodeDataMatrixEncoding = DataMatrixEncoding;
 
 type SvgPassthrough = Omit<SVGProps<SVGSVGElement>, 'ref' | 'width' | 'height' | 'color' | 'type' | 'children' | 'className' | 'style' | 'role' | 'aria-label' | 'onInvalid'>;
 
-export interface BarcodeProps extends SvgPassthrough {
+export interface BarcodeProps extends SvgPassthrough, SymbolTextProps {
   readonly type: BarcodeType;
   /** The data to encode. GS1 types take element strings: `(01)09501101530003(10)ABC`. */
   readonly value: string;
@@ -47,10 +48,6 @@ export interface BarcodeProps extends SvgPassthrough {
   readonly background?: string | undefined;
   /** ITF-14 bearer bars (default `'frame'` for `itf14`, `'none'` otherwise). */
   readonly bearerBar?: BearerBar | undefined;
-  /** Accessible name; default the encoded value. */
-  readonly label?: string | undefined;
-  /** Accessible name when the value cannot be encoded (`{reason}` is replaced). Default `Invalid barcode: {reason}`. */
-  readonly invalidLabel?: string | undefined;
   readonly onInvalid?: ((event: BarcodeInvalidEvent) => void) | undefined;
   readonly ref?: Ref<BarcodeApi> | undefined;
   readonly className?: string | undefined;
@@ -60,7 +57,7 @@ export interface BarcodeProps extends SvgPassthrough {
 export function Barcode(props: BarcodeProps): ReactNode {
   const {
     type, value, checksum, codeSet, encoding, size, gs1, text, textPosition, textAlign, moduleSize, width, height, quietZone,
-    color = '#000000', background = '#ffffff', bearerBar, label, invalidLabel, onInvalid, ref, className, style, ...rest
+    color = '#000000', background = '#ffffff', bearerBar, label: _label, invalidLabel: _invalidLabel, locale: _locale, localeText: _localeText, onInvalid, ref, className, style, ...rest
   } = props;
   const result = useMemo(() => encodeBarcode(type, value, { checksum, codeSet, encoding, size, gs1 }), [type, value, checksum, codeSet, encoding, size, gs1]);
   const drawing = useMemo(() => {
@@ -76,7 +73,7 @@ export function Barcode(props: BarcodeProps): ReactNode {
     });
   }, [result, moduleSize, width, height, quietZone, text, value, textPosition, textAlign, bearerBar, type]);
   const reason = result.ok ? null : result.reason;
-  const name = reason !== null ? (invalidLabel ?? 'Invalid barcode: {reason}').replace('{reason}', reason) : (label ?? value);
+  const name = useSymbolName(result, value, props);
   return (
     <SymbolSvg
       family="salmon-barcode"

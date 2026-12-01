@@ -52,7 +52,7 @@ export interface RangeSelectorProps extends Omit<RangeModelInput, 'min' | 'max'>
   readonly name?: string | undefined;
   readonly disabled?: boolean | undefined;
   readonly 'aria-label'?: string | undefined;
-  readonly text?: Partial<{ readonly start: string; readonly end: string; readonly band: string; readonly range: (from: string, to: string) => string }> | undefined;
+  readonly text?: Partial<{ readonly start: string; readonly end: string; readonly band: string; readonly range: (from: string, to: string) => string; readonly period: string }> | undefined;
   readonly width?: number | undefined;
   /**
    * Drawing height in px. Without it the height comes from CSS: the
@@ -97,7 +97,7 @@ export function RangeSelector(props: RangeSelectorProps): ReactNode {
   const initial: RangeValue = props.defaultValue ?? [model.domain[0], model.domain[1]];
   const [committed, setCommitted] = useControllableState<RangeValue, [RangeChangeEvent]>(props.value, initial, props.onValueCommit, 'RangeSelector value');
   const value = clampRange(model, live ?? committed);
-  const text = { start: 'Start', end: 'End', band: 'Selected range', range: (a: string, b: string) => `${a} to ${b}`, ...useLocaleText('rangeSelector', props.text) };
+  const text = { start: 'Start', end: 'End', band: 'Selected range', range: (a: string, b: string) => `${a} to ${b}`, period: 'Period', ...useLocaleText('rangeSelector', props.text) };
   const tipFormat = typeof props.tooltip === 'object' ? props.tooltip.format : undefined;
   const fmt = typeof tipFormat === 'function' ? tipFormat : model.format;
 
@@ -242,6 +242,7 @@ export function RangeSelector(props: RangeSelectorProps): ReactNode {
   const periodBar =
     periods.length && props.periodSelector !== false ? (
       <PeriodSelector
+        aria-label={text.period}
         periods={periods}
         value={periodId}
         disabled={props.disabled}

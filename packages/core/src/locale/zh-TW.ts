@@ -10,7 +10,7 @@
 
 import { button, splitButton, contextMenu, menubar, tagGroup } from './zh-TW/buttons.js';
 import { calendar, dateField, datePicker, dateRangePicker, timePicker } from './zh-TW/calendars.js';
-import { chart, bulletChart, stockChart, rangeSelector, heatMap, treeMap, sankeyChart, pieChart, funnelChart, gauge, geoMap } from './zh-TW/charts.js';
+import { chart, bulletChart, stockChart, rangeSelector, heatMap, treeMap, sankeyChart, pieChart, funnelChart, gauge, geoMap, sparkline, barcode } from './zh-TW/charts.js';
 import { conversation, inlineAssist, textSuggest } from './zh-TW/chat.js';
 import { validation, dialog } from './zh-TW/core.js';
 import { dataGrid } from './zh-TW/data-grid.js';
@@ -31,7 +31,7 @@ import { scheduler, recurrenceEditor } from './zh-TW/scheduler.js';
 
 export { button, splitButton, contextMenu, menubar, tagGroup } from './zh-TW/buttons.js';
 export { calendar, dateField, datePicker, dateRangePicker, timePicker } from './zh-TW/calendars.js';
-export { chart, bulletChart, stockChart, rangeSelector, heatMap, treeMap, sankeyChart, pieChart, funnelChart, gauge, geoMap } from './zh-TW/charts.js';
+export { chart, bulletChart, stockChart, rangeSelector, heatMap, treeMap, sankeyChart, pieChart, funnelChart, gauge, geoMap, sparkline, barcode } from './zh-TW/charts.js';
 export { conversation, inlineAssist, textSuggest } from './zh-TW/chat.js';
 export { validation, dialog } from './zh-TW/core.js';
 export { dataGrid } from './zh-TW/data-grid.js';
@@ -57,7 +57,7 @@ export const locale = 'zh-TW';
 export const zhTW = /* @__PURE__ */ Object.freeze({
   button, splitButton, contextMenu, menubar, tagGroup,
   calendar, dateField, datePicker, dateRangePicker, timePicker,
-  chart, bulletChart, stockChart, rangeSelector, heatMap, treeMap, sankeyChart, pieChart, funnelChart, gauge, geoMap,
+  chart, bulletChart, stockChart, rangeSelector, heatMap, treeMap, sankeyChart, pieChart, funnelChart, gauge, geoMap, sparkline, barcode,
   conversation, inlineAssist, textSuggest,
   validation, dialog,
   dataGrid,

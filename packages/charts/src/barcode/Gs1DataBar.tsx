@@ -8,7 +8,7 @@
 
 import { useMemo, type ReactNode } from 'react';
 import { encodeDataBar, type DataBarVariant } from './encode/databar.js';
-import { symbolName, type SymbolBaseProps } from './props.js';
+import { useSymbolName, type SymbolBaseProps } from './props.js';
 import { layoutRows } from './rows.js';
 import { SymbolSvg } from './SymbolSvg.js';
 
@@ -28,7 +28,7 @@ export interface Gs1DataBarProps extends SymbolBaseProps {
 export function Gs1DataBar(props: Gs1DataBarProps): ReactNode {
   const {
     value, variant, segmentsPerRow, text, moduleSize, width, height, quietZone,
-    color = '#000000', background = '#ffffff', label, invalidLabel, onInvalid, ref, className, style, ...rest
+    color = '#000000', background = '#ffffff', label: _label, invalidLabel: _invalidLabel, locale: _locale, localeText: _localeText, onInvalid, ref, className, style, ...rest
   } = props;
   const result = useMemo(() => encodeDataBar(value, { variant, segmentsPerRow }), [value, variant, segmentsPerRow]);
   const drawing = useMemo(() => {
@@ -38,11 +38,12 @@ export function Gs1DataBar(props: Gs1DataBarProps): ReactNode {
     return layoutRows(result.symbol, { moduleSize, width, height, quietZone, text: shown });
   }, [result, moduleSize, width, height, quietZone, text]);
   const reason = result.ok ? null : result.reason;
+  const name = useSymbolName(result, value, props);
   return (
     <SymbolSvg
       family="salmon-barcode"
       drawing={drawing}
-      label={symbolName(reason, value, label, invalidLabel)}
+      label={name}
       invalidReason={reason}
       color={color}
       background={background}
