@@ -211,6 +211,13 @@ describe('fields', () => {
     const label = (op: string) => text(`operator${op[0]?.toUpperCase()}${op.slice(1)}`);
     const s = summaryText({ logic: 'or', filters: [{ field: 'tier', operator: 'equal', value: 'g' }, { field: 'joined', operator: 'greaterThan', value: '2026-02-03' }, { field: 'age', operator: 'in', value: [1, 2] }] }, (p) => flat.get(p), text, 'en-US', label);
     assert.equal(s, 'Tier equal Gold OR Joined greater than 03/02/2026 OR Age in 1.0, 2.0');
+    // Case follows the locale (Turkish dotted and dotless i); `{operatorLabel}` keeps the label's case (German nouns).
+    const tr = textOf({ and: 've', filterNot: 'Değil ki', operatorContains: 'İçerir', operatorLike: 'Işık' });
+    const trLabel = (op: string) => tr(`operator${op[0]?.toUpperCase()}${op.slice(1)}`);
+    const trValue = { logic: 'and', not: true, filters: [{ field: 'name', operator: 'contains', value: 'a' }, { field: 'name', operator: 'like', value: 'b' }] } as const;
+    assert.equal(summaryText(trValue, () => undefined, tr, 'tr', trLabel), 'DEĞİL Kİ (name içerir a VE name ışık b)');
+    const de = textOf({ summaryRule: '{field} {operatorLabel} {value}' });
+    assert.equal(summaryText({ logic: 'and', filters: [{ field: 'name', operator: 'wildcard', value: 'a' }] }, () => undefined, de, 'de', () => 'Platzhalter'), 'name Platzhalter a');
     assert.equal(formatWith(1234.5, 'C2', 'number', 'en-US'), '$1,234.50');
     assert.equal(formatWith('2026-02-03', 'yMMMd', 'date', 'en-US'), 'Feb 3, 2026');
     assert.equal(summaryText({ logic: 'and', filters: [] }, () => undefined, text, 'en-US', label), 'No conditions');
@@ -244,6 +251,12 @@ describe('validation', () => {
     assert.match(errors.get(ids[1] as string)?.[0] ?? '', /150/);
     const de = validateQuery(tree, fieldOf, textOf({ validationMax: 'Höchstens {0}', incomplete: 'Unvollständig' }), () => false);
     assert.equal(de.get(ids[1] as string)?.[0], 'Höchstens 150');
+    // Plural forms of the length messages, by the locale.
+    const named = new Map(flattenFields([{ field: 'code', validation: { minLength: 3 } }], '.', null, undefined).map((f) => [f.path, f]));
+    const rule = withIds({ logic: 'and', filters: [{ field: 'code', operator: 'equal', value: 'a' }] }, idSource('p'));
+    const message = (t: ReturnType<typeof textOf>, locale?: string) => [...validateQuery(rule, (p) => named.get(p), t, () => false, locale).values()][0]?.[0];
+    assert.equal(message(text), 'Please enter at least 3 characters.');
+    assert.equal(message(textOf({ validationMinLength: { one: '{0} символ', few: '{0} символа', many: '{0} символов', other: '{0} символа' } }), 'ru'), '3 символа');
   });
   it('the valid value drops incomplete rules and empty groups', () => {
     const v = validValue(tree, fieldOf, () => false);

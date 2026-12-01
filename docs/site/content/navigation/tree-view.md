@@ -200,7 +200,11 @@ initially expanded items start after mount, never on the server.
 ## Localization
 
 `localeText` overrides `TREE_VIEW_DEFAULT_LOCALE_TEXT` (`loading`,
-`loadError`, `retry`, `rename`, `moved`).
+`loadError`, `retry`, `rename`, `moved`). `moved` may be plural forms, chosen
+by the number of moved items (`{count}`); `{label}` is the item's label, or
+that number when several items move. Use the `'=1'` form for the label and
+the other forms for the count:
+`{ '=1': '{label} moved', other: '{count} items moved' }`.
 
 ## Performance
 

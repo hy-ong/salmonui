@@ -153,11 +153,20 @@ the project range.
 `'end'`, `'duration'`, `'progress'`, `'predecessors'`, `'resources'`,
 `'work'`, `'taskType'`, `'notes'`, `'baselineStart'`, `'baselineEnd'`,
 `'wbs'`, `'wbsPredecessors'`, `'serialNumber'` and `'id'`. Durations are
-edited as text (`'3 days'`, `'2h'`, localized through `localeText`),
-predecessors in the string form. `dateFormat` sets the date format: `Intl`
+edited as text (`'3 days'`, `'2h'`, localized through `localeText`; numbers
+show the locale's digits and decimal separator, and Latin digits with `.` or
+`,` are always accepted), predecessors in the string form. Dates are
+Gregorian unless the `-u-ca-` extension of `locale` or
+`dateFormat.calendar` names another calendar. `dateFormat` sets the date format: `Intl`
 options or a skeleton (`'yMMMd'`) or style (`'short'`) format the columns,
 labels and tooltips; a pattern (`'dd.MM.yyyy'`) formats the columns.
 `treeColumn` picks the expander column.
+
+In `localeText`, `conflictMessage` may add an `'=1'` form with `{task}` and
+`{predecessor}`, used for a single conflict in every language.
+`dependentLabel` (`{label}`, `{dependsOn}` or `{list}`) and `criticalLabel`
+(`{label}`, `{critical}`) build the name of a taskbar, `tooltipLine`
+(`{label}: {value}`) the tooltip lines and the baseline title.
 
 <!-- demo: gantt-grid-pane -->
 

@@ -239,6 +239,13 @@ Grid `localeText` keys and English defaults, so one localized bundle
 serves both; `groupLabel` (`'{connector} group'`), `ruleLabel`,
 `summaryRule` and `validation*` messages are QueryBuilder keys.
 
+`validationMinLength`, `validationMaxLength` and `validationRangeLength` may
+be plural forms; the last number of the rule picks the form. The summary
+writes the connectors and NOT in upper case and `{operator}` in lower case
+by the rules of `locale`. Use `{operatorLabel}` in `summaryRule` to keep
+the case of the label (German nouns):
+`summaryRule: '{field} {operatorLabel} {value}'`.
+
 ## Performance
 
 A 200-rule builder mounts in about 8 ms (budget 50 ms) and a rule edit

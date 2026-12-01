@@ -1,3 +1,5 @@
+import { formatMessage, type LocaleMessage } from '@salmonui/core/internal/dates/index';
+
 /** Static texts of `TreeView`; `{param}` templates. Plain JSON, safe to pass from a server component. */
 export interface TreeViewLocaleText {
   readonly loading: string;
@@ -5,8 +7,11 @@ export interface TreeViewLocaleText {
   readonly retry: string;
   /** `{label}`: the inline editor's accessible name. */
   readonly rename: string;
-  /** `{label}`, `{target}`: announced after a move. */
-  readonly moved: string;
+  /**
+   * Announced after a move: `{label}` (the item, or the number of items when several move), `{target}`, `{count}`
+   * (the number of items, which picks the plural form).
+   */
+  readonly moved: LocaleMessage;
 }
 
 export type {} from '@salmonui/core/locale';
@@ -24,7 +29,5 @@ export const TREE_VIEW_DEFAULT_LOCALE_TEXT: TreeViewLocaleText = Object.freeze({
   moved: '{label} moved',
 });
 
-/** `{param}` substitution. */
-export function formatTreeViewText(template: string, params: Readonly<Record<string, string | number>>): string {
-  return template.replace(/\{(\w+)\}/g, (all, key: string) => (key in params ? String(params[key]) : all));
-}
+/** Plural form by `count`, then `{param}` substitution. */
+export const formatTreeViewText = formatMessage;

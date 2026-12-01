@@ -27,6 +27,18 @@ describe('scheduler families under LocaleProvider', () => {
     assert.match(own, /Nov 22 – 28, 2026/);
   });
 
+  it('titles are Gregorian by default in th and fa; calendar and -u-ca- apply to every title', () => {
+    const html = (props: Record<string, unknown>): string => renderToString(h(Scheduler, { data, date: '2026-11-23', timeZone: 'UTC', ...props } as never));
+    for (const view of ['day', 'week', 'month', 'timelineMonth', 'year']) {
+      assert.match(html({ view, locale: 'th-TH' }), /2026/, view);
+      assert.doesNotMatch(html({ view, locale: 'th-TH' }), /2569/, view);
+      assert.doesNotMatch(html({ view, locale: 'fa-IR' }), /۱۴۰۵/, view);
+    }
+    assert.match(html({ view: 'day', locale: 'th-TH', calendar: 'buddhist' }), /2569/);
+    assert.match(html({ view: 'week', locale: 'th-TH-u-ca-buddhist' }), /2569/);
+    assert.match(html({ view: 'week', locale: 'th-TH', dateFormat: { dateStyle: 'medium', calendar: 'buddhist' } }), /2569/);
+  });
+
   it('recurrenceEditor: editor and summary text; own localeText wins', () => {
     const props = { defaultValue: 'FREQ=WEEKLY;BYDAY=MO', start: '2026-11-23' } as const;
     const html = zh(h(RecurrenceEditor, props));

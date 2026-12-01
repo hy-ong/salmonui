@@ -102,6 +102,8 @@ export const gantt = /* @__PURE__ */ Object.freeze({
   unscheduledLabel: '{title}，尚未排程',
   dependsOn: '相依於 {list}',
   critical: '關鍵',
+  dependentLabel: '{label}，{dependsOn}',
+  criticalLabel: '{label}，{critical}',
   overAllocated: '過度配置',
   unassigned: '未指派',
   resourceLabel: '{title}，{count} 個任務',
@@ -123,5 +125,6 @@ export const gantt = /* @__PURE__ */ Object.freeze({
   tooltipDuration: '工期',
   tooltipProgress: '進度',
   tooltipLag: '延隔時間',
+  tooltipLine: '{label}：{value}',
   editAnnouncement: '{title} 已移至 {start} 至 {end}',
 });

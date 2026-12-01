@@ -17,6 +17,7 @@ export function DatePopup(props: {
   readonly min: number | null;
   readonly max: number | null;
   readonly locale: string;
+  readonly calendar: string | undefined;
   readonly firstDayOfWeek: number;
   readonly label: string;
   readonly onClose: () => void;
@@ -31,6 +32,7 @@ export function DatePopup(props: {
         defaultFocusedValue={String(value)}
         granularity={props.month ? 'month' : 'day'}
         locale={props.locale}
+        {...(props.calendar ? { calendar: props.calendar } : {})}
         firstDayOfWeek={props.firstDayOfWeek}
         {...(props.min === null ? {} : { min: String(fromDays(props.min)) })}
         {...(props.max === null ? {} : { max: String(fromDays(props.max)) })}
