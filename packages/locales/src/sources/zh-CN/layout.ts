@@ -1,0 +1,17 @@
+// zh-CN text of the @salmonui/layout families (see ../zh-CN.ts).
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
+  resizePane: '调整大小',
+});
+
+export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
+  panel: '面板',
+  instructions: '按 Enter 或空格键拿起面板。方向键移动面板，Shift 加方向键调整大小，Enter 或空格键放下，Esc 键取消。',
+  grabbed: '已拿起 {label}，位于第 {row} 行、第 {column} 列。',
+  moved: '{label} 已移至第 {row} 行、第 {column} 列。',
+  resized: '{label} 已调整为 {width} × {height}。',
+  dropped: '{label} 已放置在第 {row} 行、第 {column} 列。',
+  cancelled: '{label} 已返回第 {row} 行、第 {column} 列。',
+});

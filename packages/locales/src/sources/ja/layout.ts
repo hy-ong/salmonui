@@ -1,0 +1,17 @@
+// ja text of the @salmonui/layout families (see ../ja.ts).
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
+  resizePane: 'サイズを変更',
+});
+
+export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
+  panel: 'パネル',
+  instructions: 'Enter またはスペースキーでパネルをつかみます。矢印キーで移動、Shift + 矢印キーでサイズ変更、Enter またはスペースキーでドロップ、Esc キーでキャンセルします。',
+  grabbed: '{label} をつかみました。{row} 行目、{column} 列目です。',
+  moved: '{label} を {row} 行目、{column} 列目に移動しました。',
+  resized: '{label} のサイズを {width} × {height} に変更しました。',
+  dropped: '{label} を {row} 行目、{column} 列目にドロップしました。',
+  cancelled: '{label} を {row} 行目、{column} 列目に戻しました。',
+});
