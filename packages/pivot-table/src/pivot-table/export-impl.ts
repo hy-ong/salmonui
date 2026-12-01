@@ -2,18 +2,17 @@
 // Excel, PDF and CSV call `exportPivot()` of the writer module the app
 // passes; without it CSV is built here; print is built here from the result.
 
-import type { PivotHeaderNode, PivotResult } from '@salmonui/pivot-table/engine';
+import { ENGINE_LABELS, headerText, type PivotHeaderNode, type PivotModel, type PivotResult } from '@salmonui/pivot-table/engine';
 import { escapeCsvFormula } from '@salmonui/core/export-model';
 import { gridEvent } from '@salmonui/core/internal/events';
 import type { PivotController } from './controller.js';
 import type { PivotExportFile, PivotExportOptions, PivotExportWriters } from './export.js';
-import { displayLabel, ENGINE_LABELS } from './labels.js';
 import type { PivotText } from './locale.js';
 import type { PivotExportEvent } from './types.js';
 
 type Format = 'xlsx' | 'csv' | 'pdf' | 'print';
 
-const label = (node: PivotHeaderNode, text: PivotText): string => (node.kind === 'grandTotal' ? text('grandTotal') : displayLabel(node, text));
+const label = (node: PivotHeaderNode, model: PivotModel, text: PivotText): string => (node.kind === 'grandTotal' ? text('grandTotal') : headerText(node, model, text));
 
 /** The result with translated header labels for the writers (keys, paths and cells are the engine's); the result itself when nothing is translated. */
 function displayResult(result: PivotResult, text: PivotText): PivotResult {
@@ -23,7 +22,7 @@ function displayResult(result: PivotResult, text: PivotText): PivotResult {
     let out = shown.get(node);
     if (!out) {
       const { children, ...rest } = node;
-      out = { ...rest, label: displayLabel(node, text), ...(children ? { children: children.map(show) } : {}) };
+      out = { ...rest, label: headerText(node, result.model, text), ...(children ? { children: children.map(show) } : {}) };
       shown.set(node, out);
     }
     return out;
@@ -42,7 +41,7 @@ function columnPath(result: PivotResult, c: number, text: PivotText): string {
   for (;;) {
     const node = nodes.find((n) => c >= n.position && c < n.position + n.span);
     if (!node) break;
-    parts.push(label(node, text));
+    parts.push(label(node, result.model, text));
     if (!node.children?.length) break;
     nodes = node.children;
   }
@@ -60,7 +59,7 @@ export function pivotCsv(result: PivotResult, text: PivotText, escapeFormulas = 
   lines.push(header.map(csvField).join(','));
   for (let r = 0; r < result.rowCount; r++) {
     const node = result.memberAt('rows', r);
-    const cells = [csvField(`${'  '.repeat(Math.max(0, node.kind === 'grandTotal' ? 0 : node.depth))}${label(node, text)}`)];
+    const cells = [csvField(`${'  '.repeat(Math.max(0, node.kind === 'grandTotal' ? 0 : node.depth))}${label(node, result.model, text)}`)];
     for (let c = 0; c < result.columnCount; c++) {
       const v = result.valueAt(r, c);
       cells.push(v === null ? '' : String(v));
@@ -120,7 +119,7 @@ function printResult(result: PivotResult, text: PivotText): void {
     const th = doc.createElement('th');
     th.scope = 'row';
     th.style.paddingInlineStart = `${6 + 16 * Math.max(0, node.kind === 'grandTotal' ? 0 : node.depth)}px`;
-    th.textContent = label(node, text);
+    th.textContent = label(node, result.model, text);
     row.append(th);
     for (let c = 0; c < result.columnCount; c++) {
       const td = doc.createElement('td');

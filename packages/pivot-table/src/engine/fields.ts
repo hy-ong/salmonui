@@ -6,7 +6,7 @@
 import type { Json, PivotDatePart, PivotFieldDefinition, PivotFieldType, PivotFormat, PivotGrouping, PivotMemberSort } from './types.js';
 
 export const BLANK_LABEL = '(Blank)';
-const OUT_OF_RANGE = '(Out of Range)';
+export const OUT_OF_RANGE = '(Out of Range)';
 
 export type Getter = (row: unknown) => unknown;
 
