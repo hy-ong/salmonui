@@ -8,12 +8,13 @@ import { useId, type KeyboardEvent, type MouseEvent, type PointerEvent, type Rea
 import { fillEmpty, layoutFrame, n2, numberFormatter, readField, seriesColor, tableModel, toNumber, type FrameLayout, type Rect } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale } from '@salmonui/core/internal/locale';
+import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { VizFigure } from '../internal/viz/figure.js';
 import { changeEvent, FrameTitles, pointerSource, surfaceStyle, toDrawing, toggleIn, useFrame, useVizInstance, type Frame, type VizChangeSource } from '../internal/viz/frame.js';
 import { LegendButtons, LegendSvg, type VizLegendItem } from '../internal/viz/legend.js';
 import { useVizSelector } from '../internal/viz/store.js';
 import { VizTooltip } from '../internal/viz/tooltip.js';
-import type { AccumulationBaseProps, AccumulationPoint, AccumulationPointRef, AccumulationSeries } from './types.js';
+import type { AccumulationBaseProps, AccumulationPoint, AccumulationPointRef, AccumulationSeries, PieChartText } from './types.js';
 
 export interface AccItem {
   readonly index: number;
@@ -75,11 +76,9 @@ export interface AccumulationFigureProps {
   readonly series?: readonly AccumulationSeries[] | undefined;
   /** Root class (`salmon-pie-chart`). */
   readonly family: string;
-  /** Localized kind and point noun for the summary and roledescription. */
+  /** Localized kind for the summary and roledescription. */
   readonly kind: string;
-  readonly noun: string;
-  /** Legend name without `legend.title`. */
-  readonly legend: string;
+  readonly text: AccText;
   readonly small?: boolean | undefined;
   /** Rewrites the read rings (small-slice grouping). */
   readonly prepare?: ((rings: AccRing[]) => AccRing[]) | undefined;
@@ -90,12 +89,29 @@ export interface AccumulationFigureProps {
   readonly labels: boolean;
 }
 
+/** The text both chart kinds share, and the multi-ring text of PieChart. */
+export type AccText = Required<Pick<PieChartText, keyof typeof ACC_TEXT | 'summary' | 'legend'>>;
+export const ACC_TEXT = {
+  legend: 'Legend',
+  summaryEmpty: '{chart}. No data.',
+  noData: 'No data',
+  label: 'Label',
+  value: 'Value',
+  percent: 'Percent',
+  noValue: 'No value',
+  moreRows: '{count} more rows not shown' as LocaleMessage,
+  series: 'Series',
+  seriesName: 'Series {index}',
+  seriesSummary: '{chart}, {count} slices, {series}.' as LocaleMessage,
+  seriesCount: '{count} series' as LocaleMessage,
+};
+
 /** System fill patterns, one per slot: two diagonals, horizontal, vertical, dots, cross-hatch. */
 const PATTERNS = ['M0,0V6', 'M0,0V6', 'M0,3H6', 'M3,0V6', 'M2,2h2v2h-2Z', 'M0,3H6M3,0V6'];
 const sameRef = (a: AccumulationPointRef, b: AccumulationPointRef) => a.series === b.series && a.index === b.index;
 const EMPTY: readonly never[] = [];
 
-function readRings(base: AccumulationBaseProps, series: readonly AccumulationSeries[] | undefined): AccRing[] {
+function readRings(base: AccumulationBaseProps, series: readonly AccumulationSeries[] | undefined, seriesName: string): AccRing[] {
   const list: readonly AccumulationSeries[] = series && series.length ? series : [{ data: base.data, valueField: base.valueField, labelField: base.labelField }];
   return list.map((s, r) => {
     const data = s.data ?? base.data ?? [];
@@ -112,12 +128,12 @@ function readRings(base: AccumulationBaseProps, series: readonly AccumulationSer
         color: typeof own === 'string' ? own : seriesColor(i, base.palette),
       };
     });
-    return { name: s.name ?? `Series ${r + 1}`, items };
+    return { name: s.name ?? formatMessage(seriesName, { index: r + 1 }), items };
   });
 }
 
 export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
-  const { base, small } = props;
+  const { base, small, text } = props;
   const locale = useLocale(base.locale);
   const idBase = useId();
   const frame = useFrame({ ...base, nominalHeight: small ? 120 : undefined });
@@ -131,7 +147,7 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
 
   const format = typeof base.format === 'function' ? base.format : numberFormatter(locale, 1, base.format ?? { maximumFractionDigits: 2 });
   const pct = numberFormatter(locale, 1, { style: 'percent', maximumFractionDigits: 1 });
-  let rings = readRings(base, props.series);
+  let rings = readRings(base, props.series, text.seriesName);
   if (props.prepare) rings = props.prepare(rings);
   if (base.getPointStyle) {
     rings = rings.map((ring, r) => ({
@@ -248,27 +264,28 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
   const total = (ring: number) => (rings[ring]?.items ?? []).reduce((s, it) => s + (hidden.has(it.index) || !(it.value > 0) ? 0 : it.value), 0);
   const describe = (p: AccumulationPoint) => `${p.label}: ${format(p.value)}, ${pct(p.fraction)}`;
   const visibleCount = outer.items.filter((it) => it.value > 0 && !hidden.has(it.index)).length;
+  const multi = rings.length > 1;
   const summary =
     base.description ??
     (visibleCount === 0
-      ? `${props.kind}. No data.`
-      : `${props.kind}, ${visibleCount} ${props.noun}${rings.length > 1 ? `, ${rings.length} series` : ''}. ` +
+      ? formatMessage(text.summaryEmpty, { chart: props.kind })
+      : formatMessage(multi ? text.seriesSummary : text.summary, { chart: props.kind, count: visibleCount, series: formatMessage(text.seriesCount, { count: rings.length }, locale) }, locale) +
+        ' ' +
         marks
           .filter((m) => m.point.series === rings.length - 1)
           .slice(0, 10)
           .map((m) => describe(m.point))
           .join('; ') +
         '.');
-  const multi = rings.length > 1;
   const allItems = rings.flatMap((ring, r) => ring.items.map((it) => ({ ring: r, it })));
   const table = tableModel(
     base.title ?? props.kind,
-    multi ? ['Label', 'Series', 'Value', 'Percent'] : ['Label', 'Value', 'Percent'],
+    [text.label, ...(multi ? [text.series] : []), text.value, text.percent],
     allItems.length,
     (row, col) => {
       const { ring, it } = allItems[row] as { ring: number; it: AccItem };
       const t = total(ring);
-      const cells = [it.label, ...(multi ? [rings[ring]?.name ?? ''] : []), Number.isFinite(it.value) ? format(it.value) : 'No value', hidden.has(it.index) || !(it.value > 0) || !t ? '' : pct(it.value / t)];
+      const cells = [it.label, ...(multi ? [rings[ring]?.name ?? ''] : []), Number.isFinite(it.value) ? format(it.value) : text.noValue, hidden.has(it.index) || !(it.value > 0) || !t ? '' : pct(it.value / t)];
       return cells[col] ?? '';
     },
   );
@@ -295,6 +312,7 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
       summary={summary}
       table={base.accessibleTable === false ? null : table}
       showTable={base.showDataTable}
+      tableSummary={(count) => formatMessage(text.moreRows, { count }, locale)}
       announcement={focused ? describe(focused.point) : null}
       extra={base.id ? { id: base.id, 'data-size': small ? 'small' : undefined } : small ? { 'data-size': 'small' } : undefined}
     >
@@ -345,7 +363,7 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
         ) : null}
         {visibleCount === 0 ? (
           <text className="salmon-viz-empty" x={n2(layout.plot.x + layout.plot.width / 2)} y={n2(layout.plot.y + layout.plot.height / 2)} textAnchor="middle">
-            No data
+            {text.noData}
           </text>
         ) : null}
         {layout.legend ? <LegendSvg layout={layout.legend} items={legendItems} page={0} /> : null}
@@ -379,7 +397,7 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
           width={size.width}
           height={size.height}
           page={0}
-          label={legendOptions.title ?? props.legend}
+          label={legendOptions.title ?? text.legend}
           toggle={legendOptions.toggle !== false}
           onToggle={legendOptions.toggle === false ? undefined : (id, event) => setHidden(toggleIn(hiddenList, Number(id)), changeEvent(event.type === 'click' && (event as MouseEvent).detail === 0 ? 'keyboard' : 'pointer', 'legend'))}
           onHighlight={(id) => store.set({ legendHover: id === null ? -1 : Number(id) })}

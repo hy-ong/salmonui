@@ -8,6 +8,7 @@
 import { useId, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { layoutFrame, lineHeight, n2, numberFormatter, rectAt, sankeyLayout, sankeyLinkAt, seriesColor, tableModel, textWidth, truncateText, type SankeyLayout } from '#viz';
+import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { VizFigure } from '../internal/viz/figure.js';
 import { FocusAnnouncement, FrameTitles, pointerSource, surfaceStyle, toDrawing, useFrame, useVizInstance, type Frame } from '../internal/viz/frame.js';
 import { LegendButtons, LegendSvg, type VizLegendItem } from '../internal/viz/legend.js';
@@ -28,7 +29,7 @@ interface Model {
 
 export function SankeyChart(props: SankeyChartProps): ReactNode {
   const locale = useLocale(props.locale);
-  const text = { sankeyChart: 'Sankey chart', legend: 'Legend', source: 'Source', target: 'Target', value: 'Value', ...useLocaleText('sankeyChart', props.text) };
+  const text = { sankeyChart: 'Sankey chart', legend: 'Legend', source: 'Source', target: 'Target', value: 'Value', summary: '{chart}, {nodes}, {links}, {columns}.', summaryEmpty: '{chart}. No data.', nodes: '{count} nodes' as LocaleMessage, links: '{count} flows' as LocaleMessage, columns: '{count} columns' as LocaleMessage, node: '{node}: {value}, {incoming}, {outgoing}', incoming: '{count} incoming' as LocaleMessage, outgoing: '{count} outgoing' as LocaleMessage, link: '{source} to {target}: {value}', moreRows: '{count} more rows not shown' as LocaleMessage, ...useLocaleText('sankeyChart', props.text) };
   const idBase = useId();
   const frame = useFrame(props);
   const { store, size } = frame;
@@ -206,19 +207,22 @@ export function SankeyChart(props: SankeyChartProps): ReactNode {
     emitHover(next);
   };
 
+  const counted = (message: LocaleMessage, count: number) => formatMessage(message, { count }, locale);
+  const describeLink = (l: SankeyLinkInfo) => formatMessage(text.link, { source: l.source.label, target: l.target.label, value: format(l.value) });
   const describe = (t: number): string => {
     if (t < 0) return '';
     if (t < N) {
       const n = nodes[t] as SankeyNodeInfo;
       const b = layout.nodes[t];
-      return `${n.label}: ${format(n.value)}, ${b?.targetLinks.length ?? 0} incoming, ${b?.sourceLinks.length ?? 0} outgoing`;
+      return formatMessage(text.node, { node: n.label, value: format(n.value), incoming: counted(text.incoming, b?.targetLinks.length ?? 0), outgoing: counted(text.outgoing, b?.sourceLinks.length ?? 0) });
     }
-    const l = links[t - N] as SankeyLinkInfo;
-    return `${l.source.label} to ${l.target.label}: ${format(l.value)}`;
+    return describeLink(links[t - N] as SankeyLinkInfo);
   };
   const summary =
     props.description ??
-    (N === 0 ? 'Sankey chart. No data.' : `Sankey chart, ${N} nodes, ${links.length} flows, ${layout.columns} columns. ` + links.slice(0, 8).map((l) => `${l.source.label} to ${l.target.label}: ${format(l.value)}`).join('; ') + '.');
+    (N === 0
+      ? formatMessage(text.summaryEmpty, { chart: text.sankeyChart })
+      : formatMessage(text.summary, { chart: text.sankeyChart, nodes: counted(text.nodes, N), links: counted(text.links, links.length), columns: counted(text.columns, layout.columns) }) + ' ' + links.slice(0, 8).map(describeLink).join('; ') + '.');
   const table = tableModel(props.title ?? text.sankeyChart, [text.source, text.target, text.value], links.length, (r, c) => {
     const l = links[r] as SankeyLinkInfo;
     return c === 0 ? l.source.label : c === 1 ? l.target.label : format(l.value);
@@ -240,6 +244,7 @@ export function SankeyChart(props: SankeyChartProps): ReactNode {
       summary={summary}
       table={table}
       showTable={props.showDataTable}
+      tableSummary={(n) => counted(text.moreRows, n)}
       announcement={<FocusAnnouncement frame={frame} describe={describe} />}
       extra={props.id ? { id: props.id, 'data-orientation': vertical ? 'vertical' : 'horizontal' } : { 'data-orientation': vertical ? 'vertical' : 'horizontal' }}
     >

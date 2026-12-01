@@ -30,6 +30,9 @@ export interface VizFigureProps {
   readonly dir?: string | undefined;
 }
 
+/** Ends the first sentence of a summary, the name without a title (localized summaries use the full stop of their script). */
+export const SENTENCE_END = /[.。।۔]/;
+
 export function VizFigure(props: VizFigureProps): ReactNode {
   const titleId = `${props.idBase}-title`;
   const summaryId = `${props.idBase}-summary`;
@@ -43,7 +46,7 @@ export function VizFigure(props: VizFigureProps): ReactNode {
       style={props.style}
       dir={props.dir}
       aria-labelledby={hasTitle ? titleId : undefined}
-      aria-label={hasTitle ? undefined : props.summary.split('.')[0]}
+      aria-label={hasTitle ? undefined : props.summary.split(SENTENCE_END)[0]}
       aria-describedby={summaryId}
     >
       {hasTitle ? (
@@ -78,6 +81,7 @@ export function NamedVizFigure({ naming, ...props }: VizFigureProps & { readonly
 export interface VizDataTableProps {
   readonly model: TableModel;
   readonly visible: boolean;
+  /** Text of the row that stands for the omitted ones. */
   readonly summary?: ((omitted: number) => string) | undefined;
 }
 
@@ -111,7 +115,7 @@ export function VizDataTable({ model, visible, summary }: VizDataTableProps): Re
         ))}
         {model.omitted > 0 ? (
           <tr>
-            <td colSpan={model.columns.length}>{summary ? summary(model.omitted) : `${model.omitted} more rows not shown`}</td>
+            <td colSpan={model.columns.length}>{summary?.(model.omitted)}</td>
           </tr>
         ) : null}
       </tbody>

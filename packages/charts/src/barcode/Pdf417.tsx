@@ -8,7 +8,7 @@
 
 import { useMemo, type ReactNode } from 'react';
 import { encodePdf417, type Pdf417Compaction, type Pdf417ErrorCorrection } from './encode/pdf417.js';
-import { symbolName, type SymbolBaseProps } from './props.js';
+import { useSymbolName, type SymbolBaseProps } from './props.js';
 import { layoutRows } from './rows.js';
 import { SymbolSvg } from './SymbolSvg.js';
 
@@ -36,7 +36,7 @@ export interface Pdf417Props extends SymbolBaseProps {
 export function Pdf417(props: Pdf417Props): ReactNode {
   const {
     value, compaction, errorCorrection, columns, rows, compact, rowHeightRatio, text, moduleSize, width, height, quietZone,
-    color = '#000000', background = '#ffffff', label, invalidLabel, onInvalid, ref, className, style, ...rest
+    color = '#000000', background = '#ffffff', label: _label, invalidLabel: _invalidLabel, locale: _locale, localeText: _localeText, onInvalid, ref, className, style, ...rest
   } = props;
   const result = useMemo(
     () => encodePdf417(value, { compaction, errorCorrection, columns, rows, compact, rowHeightRatio }),
@@ -47,11 +47,12 @@ export function Pdf417(props: Pdf417Props): ReactNode {
     [result, moduleSize, width, height, quietZone, text, value],
   );
   const reason = result.ok ? null : result.reason;
+  const name = useSymbolName(result, value, props);
   return (
     <SymbolSvg
       family="salmon-barcode"
       drawing={drawing}
-      label={symbolName(reason, value, label, invalidLabel)}
+      label={name}
       invalidReason={reason}
       color={color}
       background={background}

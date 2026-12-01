@@ -63,6 +63,13 @@ log a warning instead.
 <Barcode type="ean13" value={input} onInvalid={({ reason }) => setError(reason)} />
 ```
 
+`localeText` (the `barcode` entry of a `LocaleProvider`, shared by every
+barcode component) translates the name (`invalidBarcode`, `invalidQRCode`)
+and each reason in it (`numericOnly: '{type} must be digits'`, see
+`BarcodeText` in the API reference); `locale` picks its plural forms.
+`invalidLabel` wins over `invalidBarcode` and `invalidQRCode`. The `reason`
+of `onInvalid` is always the English one.
+
 <!-- demo: barcode-encoder -->
 
 ## Accessibility, RTL and output

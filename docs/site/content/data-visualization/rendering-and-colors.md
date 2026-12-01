@@ -30,6 +30,40 @@ localized `text.noData`, or `renderEmpty()` on `Chart`, `StockChart` and
 
 <!-- demo: chart-rendering -->
 
+## Text and languages
+
+Every built-in word, the automatic summary, the keyboard announcements and
+the data table and CSV headers come from the component's `text` prop
+(`stockText` on `StockChart`, `localeText` on the barcode components) over
+its entry of the nearest [`LocaleProvider`](/docs/locale-provider), then
+English. Each sentence is one message with `{param}` placeholders, so a
+translation can reorder it. Messages with a `{count}` also take plural
+forms, chosen by `Intl.PluralRules` for the component's `locale` (or the
+provider's):
+
+```tsx
+<PieChart
+  data={orders}
+  locale="ru"
+  text={{
+    pieChart: 'Круговая диаграмма',
+    summary: {
+      one: '{chart}, {count} сектор.',
+      few: '{chart}, {count} сектора.',
+      other: '{chart}, {count} секторов.',
+    },
+  }}
+/>
+```
+
+A sentence with several counts takes the others as messages of their own
+(`rows` and `columns` of the HeatMap `summary`). `ChartText.moreRows` is a
+function: its second argument is the plural category. `description`
+replaces the whole summary; it does not change announcements or headers.
+Without a title, the first sentence of the summary, up to its full stop
+(`.`, `。`, `।` or `۔`), names the figure. The keys and their parameters are
+listed on each `...Text` type in the API reference.
+
 ## Animation
 
 `animated` (default `true`) plays one entrance and transitions later

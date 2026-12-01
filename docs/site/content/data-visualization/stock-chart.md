@@ -36,6 +36,10 @@ import '@salmonui/charts/stock-chart/styles.css';
   range as UTC calendar days between the first and last data date, and a
   picked range calls `onRangeChange` with `reason: 'customRange'`;
   `stockText.customRange` names it.
+- `stockText` also holds the default period labels, the series type and
+  indicator menu items, and the names of the price, volume and indicator
+  series. The trendline menu and the trendline names use the `Chart`
+  `text` (`linear`, `movingAverage`, ...).
 - `navigator={false}` hides the range selector; an object passes
   `RangeSelector` props.
 - `seriesType` / `defaultSeriesType` / `onSeriesTypeChange` with

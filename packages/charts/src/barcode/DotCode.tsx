@@ -8,7 +8,7 @@
 
 import { useMemo, type ReactNode } from 'react';
 import { encodeDotCode } from './encode/dotcode.js';
-import { symbolName, type SymbolBaseProps } from './props.js';
+import { useSymbolName, type SymbolBaseProps } from './props.js';
 import { layoutMatrix } from './render.js';
 import { SymbolSvg } from './SymbolSvg.js';
 
@@ -22,18 +22,19 @@ export interface DotCodeProps extends SymbolBaseProps {
 }
 
 export function DotCode(props: DotCodeProps): ReactNode {
-  const { value, columns, gs1, text, moduleSize, width, quietZone, color = '#000000', background = '#ffffff', label, invalidLabel, onInvalid, ref, className, style, ...rest } = props;
+  const { value, columns, gs1, text, moduleSize, width, quietZone, color = '#000000', background = '#ffffff', label: _label, invalidLabel: _invalidLabel, locale: _locale, localeText: _localeText, onInvalid, ref, className, style, ...rest } = props;
   const result = useMemo(() => encodeDotCode(value, { columns, gs1 }), [value, columns, gs1]);
   const drawing = useMemo(
     () => (result.ok ? layoutMatrix(result.symbol, { moduleSize, width, quietZone, text: typeof text === 'string' ? text : text === true ? value : null }) : null),
     [result, moduleSize, width, quietZone, text, value],
   );
   const reason = result.ok ? null : result.reason;
+  const name = useSymbolName(result, value, props);
   return (
     <SymbolSvg
       family="salmon-barcode"
       drawing={drawing}
-      label={symbolName(reason, value, label, invalidLabel)}
+      label={name}
       invalidReason={reason}
       color={color}
       background={background}

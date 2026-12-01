@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode, Ref } from 'react';
+import type { LocaleMessage } from '../internal/message.js';
 import type { VizInstance } from '../internal/viz/instance.js';
 
 export type SankeyChartApi = VizInstance;
@@ -48,6 +49,23 @@ export interface SankeyChartText {
   readonly source: string;
   readonly target: string;
   readonly value: string;
+  /** `{chart}`, `{nodes}`, `{links}`, `{columns}`: first sentence of the summary; the last three are the texts below. */
+  readonly summary?: string;
+  /** `{chart}`: the summary without data. */
+  readonly summaryEmpty?: string;
+  /** `{count}` nodes, links and columns in the summary. */
+  readonly nodes?: LocaleMessage;
+  readonly links?: LocaleMessage;
+  readonly columns?: LocaleMessage;
+  /** `{node}`, `{value}`, `{incoming}`, `{outgoing}`: announced on a node; the last two are the texts below. */
+  readonly node?: string;
+  /** `{count}` incoming and outgoing links of a node. */
+  readonly incoming?: LocaleMessage;
+  readonly outgoing?: LocaleMessage;
+  /** `{source}`, `{target}`, `{value}`: a link, in the summary and announced. */
+  readonly link?: string;
+  /** `{count}`: last row of a capped data table. */
+  readonly moreRows?: LocaleMessage;
 }
 
 export interface SankeyChartProps {

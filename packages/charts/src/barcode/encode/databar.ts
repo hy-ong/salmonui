@@ -5,6 +5,7 @@
 // are the powers of 3 modulo 79, 89 and 211 (Tables 5, 7 and 14). Pure and
 // deterministic.
 
+import { fail, type EncodeFailure } from './fail.js';
 import { gs1Codes, gs1Problem, mod10Check, parseGs1, type EncodeResult } from './linear.js';
 import type { RowsSymbol } from '../rows.js';
 
@@ -15,8 +16,6 @@ export interface DataBarOptions {
   /** Expanded Stacked: symbol characters (segments) per row, even, 2 to 22 (default 4). */
   readonly segmentsPerRow?: number | undefined;
 }
-
-const fail = (reason: string): { ok: false; reason: string } => ({ ok: false, reason });
 
 function combins(n: number, r: number): number {
   let v = 1;
@@ -73,10 +72,10 @@ const pow3 = (i: number, mod: number): number => {
 const digit = (s: string, i: number): boolean => s.charCodeAt(i) >= 48 && s.charCodeAt(i) <= 57;
 
 /** The 13 digits of a GTIN (without check digit) from `0950110153001`, `09501101530003` or `(01)09501101530003`. */
-function gtin13(value: string): string | { reason: string } {
+function gtin13(value: string): string | EncodeFailure {
   const v = value.startsWith('(01)') ? value.slice(4) : value;
-  if (!/^\d{13,14}$/.test(v)) return { reason: 'GS1 DataBar encodes a GTIN: 13 or 14 digits, optionally after (01)' };
-  if (v.length === 14 && mod10Check(v.slice(0, 13)) !== Number(v[13])) return { reason: 'invalid GTIN check digit' };
+  if (!/^\d{13,14}$/.test(v)) return fail('gtin', 'GS1 DataBar encodes a GTIN: 13 or 14 digits, optionally after (01)');
+  if (v.length === 14 && mod10Check(v.slice(0, 13)) !== Number(v[13])) return fail('invalidCheckDigit', 'invalid {type} check digit', { type: 'GTIN' });
   return v.slice(0, 13);
 }
 
@@ -131,7 +130,7 @@ function omnSeparator(row: string, finderStart: number, value3: boolean): string
 
 function encodeOmni(value: string, variant: DataBarVariant): EncodeResult<RowsSymbol> {
   const d13 = gtin13(value);
-  if (typeof d13 !== 'string') return fail(d13.reason);
+  if (typeof d13 !== 'string') return d13;
   const text = gtinText(d13);
   const { widths, right } = omnElements(d13);
   if (variant === 'omnidirectional' || variant === 'truncated') {
@@ -178,8 +177,8 @@ const LTD_CHECK =
 
 function encodeLimited(value: string): EncodeResult<RowsSymbol> {
   const d13 = gtin13(value);
-  if (typeof d13 !== 'string') return fail(d13.reason);
-  if (d13 > '1999999999999') return fail('GS1 DataBar Limited encodes GTINs below 2000000000000 (leading 0 or 1)');
+  if (typeof d13 !== 'string') return d13;
+  if (d13 > '1999999999999') return fail('limitedGtin', 'GS1 DataBar Limited encodes GTINs below 2000000000000 (leading 0 or 1)');
   const val = Number(d13);
   const pairs = [Math.floor(val / 2013571), val % 2013571].map((v) => {
     let g = 6;
@@ -227,7 +226,7 @@ const gfNext = (s: string, i: number, n: number, a: number, b = -1): boolean => 
 };
 
 /** The binary string of an Expanded symbol and its symbol character count (ISO/IEC 24724 7.2.5). */
-export function dataBarExpandedBits(src: string, segmentsPerRow = 0): { bits: string; chars: number } | string {
+export function dataBarExpandedBits(src: string, segmentsPerRow = 0): { bits: string; chars: number } | EncodeFailure {
   let bits = '0';
   const add = (v: number, n: number) => (bits += v.toString(2).padStart(n, '0'));
   const int = (i: number, n: number): number => (/^\d+$/.test(src.slice(i, i + n)) && i + n <= src.length ? Number(src.slice(i, i + n)) : -1);
@@ -236,7 +235,7 @@ export function dataBarExpandedBits(src: string, segmentsPerRow = 0): { bits: st
     return y < 0 || m <= 0 || m > 12 || d < 0 || d > 31 ? -1 : y * 384 + (m - 1) * 32 + d;
   };
   const len = src.length;
-  if (len > 77) return 'GS1 DataBar Expanded holds at most 77 characters';
+  if (len > 77) return fail('characterCount', 'GS1 DataBar Expanded holds at most 77 characters');
   let method = len >= 16 && src.startsWith('01') ? 1 : 2;
   if (len >= 20 && method === 1 && src[2] === '9' && src[16] === '3') {
     const weight = int(20, 6);
@@ -260,7 +259,7 @@ export function dataBarExpandedBits(src: string, segmentsPerRow = 0): { bits: st
   else if (method === 5) add(0x30, 7), (read = 20);
   else if (method === 6) add(0x34, 7), (read = 23);
   else add(56 + method - 7, 7), (read = len);
-  for (let i = 0; i < read; i++) if (!digit(src, i) && src[i] !== '\x1d') return 'the compressed field of GS1 DataBar Expanded is numeric';
+  for (let i = 0; i < read; i++) if (!digit(src, i) && src[i] !== '\x1d') return fail('compressedField', 'the compressed field of GS1 DataBar Expanded is numeric');
   const item = () => {
     for (let i = 3; i < 15; i += 3) add(int(i, 3), 10);
   };
@@ -281,7 +280,7 @@ export function dataBarExpandedBits(src: string, segmentsPerRow = 0): { bits: st
   let last = '';
   for (let i = 0; i < gf.length; ) {
     const t = gfType(gf, i);
-    if (!t) return `GS1 DataBar Expanded cannot encode "${gf[i]}"`;
+    if (!t) return fail('cannotEncode', 'GS1 DataBar Expanded cannot encode "{character}"', { character: gf[i]! });
     const c = gf[i]!;
     if (mode === NUM) {
       if (i < gf.length - 1) {
@@ -323,7 +322,7 @@ export function dataBarExpandedBits(src: string, segmentsPerRow = 0): { bits: st
     else add(Number(last) * 11 + 10 + 8, 7);
     chars = count();
   }
-  if (bits.length > 252) return 'GS1 DataBar Expanded holds at most 21 data characters';
+  if (bits.length > 252) return fail('dataCharacterCount', 'GS1 DataBar Expanded holds at most 21 data characters');
   let pad = 12 * (chars - 1) - bits.length;
   if (mode === NUM && pad > 0) add(0, 4), (pad -= 4);
   for (; pad > 0; pad -= 5) add(4, 5);
@@ -364,16 +363,16 @@ function expSeparator(row: string, cols: number, special: number, leftToRight: b
 
 function encodeExpanded(value: string, stacked: boolean, segmentsPerRow: number): EncodeResult<RowsSymbol> {
   const elements = parseGs1(value);
-  if (!elements) return fail('GS1 DataBar Expanded needs application identifiers written as (AI)data');
+  if (!elements) return fail('gs1Syntax', '{type} needs application identifiers written as (AI)data', { type: 'GS1 DataBar Expanded' });
   const problem = gs1Problem(elements);
-  if (problem) return fail(problem);
+  if (problem) return problem;
   const text = elements.map((e) => `(${e.ai})${e.data}`).join('');
   const src = String.fromCharCode(...gs1Codes(elements, 29));
   if (stacked && (!Number.isInteger(segmentsPerRow) || segmentsPerRow < 2 || segmentsPerRow > 22 || segmentsPerRow % 2)) {
-    return fail('GS1 DataBar Expanded Stacked segmentsPerRow must be an even number from 2 to 22');
+    return fail('segmentsPerRow', 'GS1 DataBar Expanded Stacked segmentsPerRow must be an even number from 2 to 22');
   }
   const encoded = dataBarExpandedBits(src, stacked ? segmentsPerRow : 0);
-  if (typeof encoded === 'string') return fail(encoded);
+  if ('ok' in encoded) return encoded;
   const { bits, chars } = encoded;
   const data = chars - 1;
   const widths: number[][] = [];
@@ -443,5 +442,5 @@ export function encodeDataBar(value: string, options: DataBarOptions = {}): Enco
   if (variant === 'limited') return encodeLimited(value);
   if (variant === 'expanded' || variant === 'expandedStacked') return encodeExpanded(value, variant === 'expandedStacked', options.segmentsPerRow ?? 4);
   if (variant === 'omnidirectional' || variant === 'truncated' || variant === 'stacked' || variant === 'stackedOmnidirectional') return encodeOmni(value, variant);
-  return fail(`unknown GS1 DataBar variant ${String(variant)}`);
+  return fail('unknownType', 'unknown GS1 DataBar variant {type}', { type: String(variant) });
 }

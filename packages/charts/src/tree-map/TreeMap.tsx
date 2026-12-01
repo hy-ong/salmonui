@@ -10,6 +10,7 @@ import { useId, useMemo, type KeyboardEvent, type MouseEvent, type PointerEvent,
 import { findNode, hierarchy, layoutFrame, lineHeight, n2, numberFormatter, pct as vizPct, r2, readField, rectAt, seriesColor, textWidth, toNumber, treemapLayout, truncateText, wrapText, type TreemapRect, type TreeNode } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
+import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { VizFigure } from '../internal/viz/figure.js';
 import { changeEvent, FocusAnnouncement, FrameTitles, pointerSource, surfaceStyle, toDrawing, toggleIn, useFrame, useVizInstance, type Frame, type VizChangeSource } from '../internal/viz/frame.js';
 import { LegendButtons, LegendSvg, type VizLegendItem } from '../internal/viz/legend.js';
@@ -47,7 +48,7 @@ function scaleOf(scale: TreeMapColorScale, node: TreeNode<unknown>): { color?: s
 
 export function TreeMap(props: TreeMapProps): ReactNode {
   const locale = useLocale(props.locale);
-  const text = { treeMap: 'Tree map', path: 'Tree map path', all: 'All', legend: 'Legend', ...useLocaleText('treeMap', props.text) };
+  const text = { treeMap: 'Tree map', path: 'Tree map path', all: 'All', legend: 'Legend', summaryEmpty: '{chart}. No data.', node: '{label}: {value}, {count} items' as LocaleMessage, pathColumn: 'Path', label: 'Label', value: 'Value', ...useLocaleText('treeMap', props.text) };
   const idBase = useId();
   const frame = useFrame(props);
   const { store, size } = frame;
@@ -202,8 +203,9 @@ export function TreeMap(props: TreeMapProps): ReactNode {
   const summary =
     props.description ??
     (current.children.length === 0
-      ? 'Tree map. No data.'
-      : `Tree map${currentPath.length ? ` of ${currentPath.join(' / ')}` : ''}, ${current.children.length} ${current.children.length === 1 ? 'item' : 'items'}, total ${valueFmt(current.value)}. ` +
+      ? formatMessage(text.summaryEmpty, { chart: text.treeMap })
+      : formatMessage((currentPath.length ? text.summaryPath : text.summary) ?? `{chart}${currentPath.length ? ' of {path}' : ''}, {count} item${current.children.length === 1 ? '' : 's'}, total {total}.`, { chart: text.treeMap, path: currentPath.join(' / '), count: current.children.length, total: valueFmt(current.value) }, locale) +
+        ' ' +
         current.children
           .slice(0, 8)
           .map((c) => `${c.key}: ${valueFmt(c.value)}`)
@@ -218,10 +220,10 @@ export function TreeMap(props: TreeMapProps): ReactNode {
         n.children.forEach(walk);
       };
       walk(current);
-      return { columns: ['Path', 'Label', 'Value'], rows };
+      return { columns: [text.pathColumn, text.label, text.value], rows };
     },
   });
-  const describeNode = (n: TreeNode<unknown>) => `${n.key}: ${valueFmt(n.value)}${n.children.length ? `, ${n.children.length} items` : ''}`;
+  const describeNode = (n: TreeNode<unknown>) => formatMessage(n.children.length ? text.node : '{label}: {value}', { label: n.key, value: valueFmt(n.value), count: n.children.length }, locale);
   const pct = (v: number, t: number) => vizPct(v, t || 1);
   const crumbs = [props.rootLabel ?? text.all, ...currentPath];
 

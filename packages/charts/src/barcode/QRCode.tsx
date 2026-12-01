@@ -7,13 +7,14 @@
 import { useMemo, type CSSProperties, type ReactNode, type Ref, type SVGProps } from 'react';
 import { encodeQR, type QRErrorCorrection, type QRMode } from './encode/qr.js';
 import { layoutMatrix } from './render.js';
+import { useSymbolName, type SymbolTextProps } from './props.js';
 import { SymbolSvg, type BarcodeInvalidEvent, type QRCodeApi } from './SymbolSvg.js';
 
 export type { QRErrorCorrection, QRMode };
 
 type SvgPassthrough = Omit<SVGProps<SVGSVGElement>, 'ref' | 'width' | 'height' | 'color' | 'mode' | 'version' | 'mask' | 'children' | 'className' | 'style' | 'role' | 'aria-label' | 'onInvalid'>;
 
-export interface QRCodeProps extends SvgPassthrough {
+export interface QRCodeProps extends SvgPassthrough, SymbolTextProps {
   readonly value: string;
   /** Default `'m'`, or `'h'` with a `logo`. */
   readonly errorCorrection?: QRErrorCorrection | undefined;
@@ -37,9 +38,6 @@ export interface QRCodeProps extends SvgPassthrough {
   /** Module color: a data color, default `#000000`. */
   readonly color?: string | undefined;
   readonly background?: string | undefined;
-  /** Accessible name; default the encoded value. */
-  readonly label?: string | undefined;
-  readonly invalidLabel?: string | undefined;
   readonly onInvalid?: ((event: BarcodeInvalidEvent) => void) | undefined;
   readonly ref?: Ref<QRCodeApi> | undefined;
   readonly className?: string | undefined;
@@ -50,7 +48,7 @@ export interface QRCodeProps extends SvgPassthrough {
 export const QR_LOGO_FRACTION = 0.22;
 
 export function QRCode(props: QRCodeProps): ReactNode {
-  const { value, errorCorrection, version, mode, gs1, mask, logo, moduleSize, width, quietZone, text, color = '#000000', background = '#ffffff', label, invalidLabel, onInvalid, ref, className, style, ...rest } = props;
+  const { value, errorCorrection, version, mode, gs1, mask, logo, moduleSize, width, quietZone, text, color = '#000000', background = '#ffffff', label: _label, invalidLabel: _invalidLabel, locale: _locale, localeText: _localeText, onInvalid, ref, className, style, ...rest } = props;
   const hasLogo = logo !== undefined && logo !== null && logo !== false;
   const ecl = errorCorrection ?? (hasLogo ? 'h' : 'm');
   const result = useMemo(() => encodeQR(value, { errorCorrection: ecl, version, mode, gs1, mask }), [value, ecl, version, mode, gs1, mask]);
@@ -59,7 +57,7 @@ export function QRCode(props: QRCodeProps): ReactNode {
     [result, moduleSize, width, quietZone, hasLogo, text, value],
   );
   const reason = result.ok ? null : result.reason;
-  const name = reason !== null ? (invalidLabel ?? 'Invalid QR code: {reason}').replace('{reason}', reason) : (label ?? value);
+  const name = useSymbolName(result, value, props, true);
   const extra = result.ok ? { ...rest, 'data-version': result.symbol.version, 'data-error-correction': result.symbol.errorCorrection } : rest;
   return (
     <SymbolSvg
