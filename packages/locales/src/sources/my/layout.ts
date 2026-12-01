@@ -1,0 +1,17 @@
+// Burmese text of the @salmonui/layout families.
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
+  resizePane: 'အရွယ်အစား ပြောင်းရန်',
+});
+
+export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
+  panel: 'အကန့်',
+  instructions: 'အကန့်ကို ကောက်ယူရန် Enter သို့မဟုတ် Space ကို နှိပ်ပါ။ ရွှေ့ရန် မြားခလုတ်များ၊ အရွယ်အစား ပြောင်းရန် Shift နှင့် မြားခလုတ်များ၊ ချရန် Enter သို့မဟုတ် Space၊ မလုပ်တော့ရန် Escape ကို နှိပ်ပါ။',
+  grabbed: '{label} ကို အတန်း {row}၊ ကော်လံ {column} မှ ကောက်ယူပြီးပါပြီ။',
+  moved: '{label} ကို အတန်း {row}၊ ကော်လံ {column} သို့ ရွှေ့ပြီးပါပြီ။',
+  resized: '{label} ၏ အရွယ်အစားကို {width} × {height} သို့ ပြောင်းပြီးပါပြီ။',
+  dropped: '{label} ကို အတန်း {row}၊ ကော်လံ {column} တွင် ချပြီးပါပြီ။',
+  cancelled: '{label} ကို အတန်း {row}၊ ကော်လံ {column} သို့ ပြန်ထားပြီးပါပြီ။',
+});
