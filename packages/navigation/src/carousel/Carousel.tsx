@@ -63,6 +63,13 @@ export interface CarouselLocaleText {
   readonly fraction: (index: number, total: number) => string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly carousel?: Partial<CarouselLocaleText> | undefined;
+  }
+}
+
 export const CAROUSEL_DEFAULT_LOCALE_TEXT: CarouselLocaleText = Object.freeze({
   carousel: 'carousel',
   slide: 'slide',

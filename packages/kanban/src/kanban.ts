@@ -5,7 +5,7 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 // controllable state); drag and drop and the card editor are lazy chunks.
 export { Kanban, KanbanColumn } from './kanban/Kanban.js';
 export { KANBAN_DEFAULT_LOCALE_TEXT } from './kanban/locale.js';
-export type { KanbanLocaleText, KanbanPositionText } from './kanban/locale.js';
+export type { KanbanLocaleText, KanbanLaneText } from './kanban/locale.js';
 export type {
   KanbanApi,
   KanbanCancelableEvent,

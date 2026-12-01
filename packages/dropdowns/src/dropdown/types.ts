@@ -90,6 +90,14 @@ export interface DropdownLocaleText {
   readonly create: (text: string) => string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly select?: Partial<DropdownLocaleText> | undefined;
+    readonly combobox?: Partial<DropdownLocaleText> | undefined;
+  }
+}
+
 /** Props shared by `Select` and `Combobox`. */
 export interface DropdownCommonProps<Item> {
   /** Items (objects or primitives) or an `@salmonui/data` source. */

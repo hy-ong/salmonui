@@ -5,7 +5,7 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 // ToggleButton, ButtonGroup, ToggleButtonGroup. Never imports menu, overlay
 // or positioning code.
 export { Button } from './button/Button.js';
-export type { ButtonAccessibleName, ButtonBaseProps, ButtonFloatingPosition, ButtonProps, ButtonRenderProps } from './button/Button.js';
+export type { ButtonAccessibleName, ButtonBaseProps, ButtonFloatingPosition, ButtonLocaleText, ButtonProps, ButtonRenderProps } from './button/Button.js';
 export type { ButtonRepeatEvent, ButtonRepeatOptions } from './button/context.js';
 export type { ButtonSize, ButtonTone, ButtonVariant } from './button/context.js';
 export type { ChangeSource as ButtonChangeSource } from './button/context.js';

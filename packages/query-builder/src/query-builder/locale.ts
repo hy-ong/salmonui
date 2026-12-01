@@ -7,6 +7,7 @@
 // placeholders are replaced.
 
 import { formatMessage, type LocaleMessage } from '@salmonui/core/internal/dates/index';
+import type { ValidationMessageText } from '@salmonui/core/validation';
 
 export const QUERY_BUILDER_DEFAULT_LOCALE_TEXT = Object.freeze({
   and: 'And',
@@ -73,6 +74,14 @@ export type QueryBuilderLocaleKey = keyof typeof QUERY_BUILDER_DEFAULT_LOCALE_TE
 
 /** Every key, plus `operator<Name>` labels of custom operators and `validation<Rule>` messages (the length messages may be plural forms). */
 export type QueryBuilderLocaleText = { readonly [K in QueryBuilderLocaleKey]: string } & { readonly [key: string]: LocaleMessage };
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    /** The built-in keys and the `validation<Rule>` messages. */
+    readonly queryBuilder?: (Partial<QueryBuilderLocaleText> & { readonly [K in keyof ValidationMessageText as `validation${Capitalize<K>}`]?: ValidationMessageText[K] }) | undefined;
+  }
+}
 
 /** `operator<Name>`. */
 export const operatorKey = (op: string): string => `operator${op.charAt(0).toUpperCase()}${op.slice(1)}`;

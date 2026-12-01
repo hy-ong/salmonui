@@ -51,6 +51,13 @@ export interface DatePickerLocaleText {
   readonly unavailable: PickerMessage;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly datePicker?: Partial<DatePickerLocaleText> | undefined;
+  }
+}
+
 export const DATE_PICKER_DEFAULT_LOCALE_TEXT: DatePickerLocaleText = Object.freeze({
   chooseDate: 'Choose date',
   chooseDateTime: 'Choose date and time',

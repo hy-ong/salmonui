@@ -17,6 +17,13 @@ export interface TextChangeDetails {
 /** User-visible strings: `clear` names the clear button; `validation*` keys override rule messages. */
 export type TextFieldLocaleText = FieldValidationText & { readonly clear?: string };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly textField?: TextFieldLocaleText | undefined;
+  }
+}
+
 interface TextBaseProps extends FieldCommonProps {
   readonly value?: string | undefined;
   readonly defaultValue?: string | undefined;

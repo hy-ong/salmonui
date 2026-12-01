@@ -143,11 +143,11 @@ describe('PDF417 encoder', () => {
     const bytes = (s: string) => [...s].map((c) => c.charCodeAt(0));
     // Text: "PD" = P(15) * 30 + D(3); F, Mixed latch (28); 4, 1; 7 and the pad (29).
     assert.deepEqual(pdf417DataCodewords(bytes('PDF417'), 'text'), [453, 178, 121, 239]);
-    assert.equal(pdf417DataCodewords(bytes('abcdef'), 'byte')[0], 924, 'a multiple of 6 bytes latches 924');
-    assert.equal(pdf417DataCodewords(bytes('abcdefg'), 'byte')[0], 901);
+    assert.equal((pdf417DataCodewords(bytes('abcdef'), 'byte') as number[])[0], 924, 'a multiple of 6 bytes latches 924');
+    assert.equal((pdf417DataCodewords(bytes('abcdefg'), 'byte') as number[])[0], 901);
     assert.equal((pdf417DataCodewords(bytes('abcdefg'), 'byte') as number[]).length, 1 + 5 + 1, '6 bytes in 5 codewords, then 1');
-    assert.equal(typeof pdf417DataCodewords(bytes('12a'), 'numeric'), 'string', 'numeric compaction rejects letters');
-    assert.equal(typeof pdf417DataCodewords([0x80], 'text'), 'string', 'text compaction rejects non-text bytes');
+    assert.ok('reason' in pdf417DataCodewords(bytes('12a'), 'numeric'), 'numeric compaction rejects letters');
+    assert.ok('reason' in pdf417DataCodewords([0x80], 'text'), 'text compaction rejects non-text bytes');
     // Automatic: 13 digits switch to Numeric (902), a lone binary byte shifts (913), text resumes after a latch (900).
     const auto = pdf417DataCodewords(bytes('ABCDEF1234567890123VWXYZ')) as number[];
     assert.ok(auto.includes(902) && auto.includes(900));

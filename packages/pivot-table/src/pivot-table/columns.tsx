@@ -5,11 +5,10 @@
 // the definitions depend on the column tree shape only.
 
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type RefCallback } from 'react';
-import { measureId, type PivotCell, type PivotHeaderNode, type PivotResult } from '@salmonui/pivot-table/engine';
+import { headerText, isDateLevel, measureId, memberText, type PivotCell, type PivotHeaderNode, type PivotModel, type PivotResult } from '@salmonui/pivot-table/engine';
 import type { DataGridCellContext, DataGridColumn, DataGridHeaderContext } from '@salmonui/data-grid';
 import type { PivotController } from './controller.js';
 import { conditionalStyle, memberLabel, ROW_FIELD_PREFIX, ROW_HEADER_ID, safeId, startsBlock, type PivotRowStub, type PivotView } from './grid-model.js';
-import { blankLabel, displayLabel } from './labels.js';
 import type { PivotText } from './locale.js';
 import type { PivotCellContext, PivotEventSource, PivotHeaderContext, PivotTableLayout, PivotTooltipContext } from './types.js';
 import { usePivotState } from './usePivot.js';
@@ -18,6 +17,8 @@ export interface ColumnOptions<Row> {
   readonly pivot: PivotController<Row>;
   readonly layout: PivotTableLayout;
   readonly text: PivotText;
+  /** Model of the result the columns are built from. */
+  readonly model: PivotModel;
   readonly rowFieldCaptions: readonly string[];
   readonly columnWidth: number;
   readonly rowHeaderWidth: number | undefined;
@@ -59,20 +60,20 @@ export function DrillToggle<Row>({ node, pivot, text, label }: { node: PivotHead
 }
 
 /** Display label of the row member at `level` of `path`. */
-const levelLabel = (view: PivotView, path: PivotHeaderNode['path'], level: number, text: PivotText): string => blankLabel(path[level], memberLabel(view, path, level), text);
+const levelLabel = (view: PivotView, path: PivotHeaderNode['path'], level: number, text: PivotText): string => memberText(path[level], memberLabel(view, path, level), () => isDateLevel(view.result.model, 'rows', level), text);
 
 /** Text of a row header node: grand total and subtotal captions come from the catalog. */
 export function rowLabel(view: PivotView, node: PivotHeaderNode, text: PivotText): string {
   if (node.kind === 'grandTotal') return text('grandTotal');
   if (node.kind === 'subtotal') return text('subtotal', { label: node.path.length ? levelLabel(view, node.path, node.path.length - 1, text) : node.label });
-  return displayLabel(node, text);
+  return headerText(node, view.result.model, text);
 }
 
 /** Column header text: grand total columns from the catalog. */
-export function columnLabel(node: PivotHeaderNode, text: PivotText): string {
+export function columnLabel(node: PivotHeaderNode, { text, model }: Pick<ColumnOptions<never>, 'text' | 'model'>): string {
   if (node.kind === 'grandTotal') return text('grandTotal');
-  if (node.kind === 'subtotal') return text('subtotal', { label: displayLabel(node, text) });
-  return displayLabel(node, text);
+  if (node.kind === 'subtotal') return text('subtotal', { label: headerText(node, model, text) });
+  return headerText(node, model, text);
 }
 
 /**
@@ -186,7 +187,7 @@ function ValueSortButton<Row>({ node, options, label, multipleAxis }: { node: Pi
 
 function ColumnHeader<Row>({ node, options }: { node: PivotHeaderNode; options: ColumnOptions<Row> }) {
   const { pivot, text, renderHeader } = options;
-  const label = columnLabel(node, text);
+  const label = columnLabel(node, options);
   const content = (
     <span className="salmon-pivot-table-column-header">
       {node.expandable && node.kind === 'member' ? <DrillToggle node={node} pivot={pivot} text={text} label={label} /> : null}
@@ -231,7 +232,7 @@ function valueColumn<Row>(node: PivotHeaderNode, options: ColumnOptions<Row>): D
   const id = safeId(node.key);
   return {
     id,
-    header: columnLabel(node, options.text),
+    header: columnLabel(node, options),
     width: options.columnWidth,
     align: 'end',
     headerAlign: 'end',
@@ -270,7 +271,7 @@ function valueColumn<Row>(node: PivotHeaderNode, options: ColumnOptions<Row>): D
 function groupColumn<Row>(node: PivotHeaderNode, children: DataGridColumn<PivotRowStub>[], options: ColumnOptions<Row>): DataGridColumn<PivotRowStub> {
   return {
     id: safeId(node.key, 'g'),
-    header: columnLabel(node, options.text),
+    header: columnLabel(node, options),
     headerAlign: 'center',
     renderHeader: (_ctx: DataGridHeaderContext<PivotRowStub>) => <ColumnHeader node={node} options={options} />,
     columns: children,

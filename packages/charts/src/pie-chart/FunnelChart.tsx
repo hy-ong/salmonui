@@ -5,21 +5,20 @@
 import type { ReactNode } from 'react';
 import { funnelLayout, lineHeight, n2, pointInPolygon, textWidth, truncateText } from '#viz';
 import { useLocaleText } from '@salmonui/core/internal/locale';
-import { AccumulationFigure, sizeOf, type AccLabel, type AccMark } from './Accumulation.js';
+import { ACC_TEXT, AccumulationFigure, sizeOf, type AccLabel, type AccMark } from './Accumulation.js';
 import type { AccumulationPoint, FunnelChartProps } from './types.js';
 
 export function FunnelChart(props: FunnelChartProps): ReactNode {
   const shape = props.shape ?? 'funnel';
   const labelsOpt = props.labels;
-  const text = useLocaleText('funnelChart', props.text);
+  const text = { ...ACC_TEXT, funnelChart: 'Funnel chart', pyramidChart: 'Pyramid chart', summary: '{chart}, {count} segments.', ...useLocaleText('funnelChart', props.text) };
   const outside = typeof labelsOpt === 'object' && labelsOpt.position === 'outside';
   return (
     <AccumulationFigure
       base={props}
       family="salmon-funnel-chart"
-      kind={shape === 'pyramid' ? (text?.pyramidChart ?? 'Pyramid chart') : (text?.funnelChart ?? 'Funnel chart')}
-      legend={text?.legend ?? 'Legend'}
-      noun="segments"
+      kind={shape === 'pyramid' ? text.pyramidChart : text.funnelChart}
+      text={text}
       labels={labelsOpt !== false}
       geometry={(input) => {
         const { plot } = input;

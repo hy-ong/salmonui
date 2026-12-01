@@ -3,9 +3,11 @@
 // has a `{count}`), overridable with `localeText`.
 
 import { formatMessage, type LocaleMessage } from '@salmonui/core/internal/dates/text';
-import { ENGINE_LABELS } from './labels.js';
+import { ENGINE_LABELS } from '@salmonui/pivot-table/engine';
+import type { PIVOT_DEFAULT_LOCALE_TEXT } from './default-text.js';
 
-export const PIVOT_DEFAULT_LOCALE_TEXT = {
+/** English text of the table, its parts and the export; `default-text.ts` adds the text of the dialogs, which load lazily. */
+export const PIVOT_TABLE_TEXT = {
   rowLabels: 'Row labels',
   grandTotal: 'Grand total',
   subtotal: '{label} total',
@@ -71,7 +73,6 @@ export const PIVOT_DEFAULT_LOCALE_TEXT = {
   value2: 'and',
   tone: 'Style',
   grouping: 'Grouping',
-  groupingTitle: '{grouping}: {field}',
   group: 'Group',
   ungroup: 'Ungroup',
   groupStart: 'Starting at',
@@ -118,53 +119,6 @@ export const PIVOT_DEFAULT_LOCALE_TEXT = {
   aggregatePopulationVar: 'Population Var',
   aggregateSampleVar: 'Sample Var',
   aggregateCustom: 'Custom',
-  operatorEqual: 'equal',
-  operatorNotEqual: 'not equal',
-  operatorContains: 'contains',
-  operatorDoesNotContain: 'does not contain',
-  operatorStartsWith: 'starts with',
-  operatorDoesNotStartWith: 'does not start with',
-  operatorEndsWith: 'ends with',
-  operatorDoesNotEndWith: 'does not end with',
-  operatorGreaterThan: 'greater than',
-  operatorGreaterThanOrEqual: 'greater than or equal',
-  operatorLessThan: 'less than',
-  operatorLessThanOrEqual: 'less than or equal',
-  operatorBetween: 'between',
-  operatorNotBetween: 'not between',
-  operatorTop: 'top',
-  operatorBottom: 'bottom',
-  formatStyleDecimal: 'Number',
-  formatStyleCurrency: 'Currency',
-  formatStylePercent: 'Percent',
-  toneAccent: 'accent',
-  toneSuccess: 'success',
-  toneWarning: 'warning',
-  toneDanger: 'danger',
-  toneNeutral: 'neutral',
-  datePartYears: 'years',
-  datePartQuarters: 'quarters',
-  datePartQuarterYear: 'quarter year',
-  datePartMonths: 'months',
-  datePartDays: 'days',
-  datePartHours: 'hours',
-  datePartMinutes: 'minutes',
-  datePartSeconds: 'seconds',
-  formulaUnterminated: 'Unterminated quoted reference at position {position} ({column})',
-  formulaUnexpectedCharacter: 'Unexpected character "{token}" at position {position} ({column})',
-  formulaExpected: 'Expected "{token}" at position {position} ({column})',
-  formulaExpectedBeforeEnd: 'Expected "{token}" before the end at position {position} ({column})',
-  formulaUnknownAggregate: 'Unknown aggregate "{token}" at position {position} ({column})',
-  formulaMissingField: 'Missing field name at position {position} ({column})',
-  formulaUnknownField: 'Unknown field "{token}" at position {position} ({column})',
-  formulaExpectedReference: 'Expected a reference like "Sum(Field)", found "{token}" at position {position} ({column})',
-  formulaUnknownName: 'Unknown name "{token}" at position {position} ({column})',
-  formulaUnknownFunction: 'Unknown function "{token}" at position {position} ({column})',
-  formulaIfArguments: 'IF expects 2 or 3 arguments at position {position} ({column})',
-  formulaArguments: '{token} expects {count} arguments at position {position} ({column})',
-  formulaArgumentRange: '{token} expects {min} to {max} arguments at position {position} ({column})',
-  formulaUnexpectedEnd: 'Unexpected end of formula at position {position} ({column})',
-  formulaUnexpected: 'Unexpected "{token}" at position {position} ({column})',
 } as const;
 
 export type PivotLocaleTextKey = keyof typeof PIVOT_DEFAULT_LOCALE_TEXT;
@@ -174,11 +128,18 @@ type PivotCountKey = 'members' | 'drillRows' | 'drillTruncated' | 'columnPage' |
 
 export type PivotLocaleText = { [K in PivotLocaleTextKey]?: K extends PivotCountKey ? LocaleMessage : string };
 
-/** Text lookup with plural forms (by `count`) and `{param}` substitution. */
-export type PivotText = (key: PivotLocaleTextKey, params?: Readonly<Record<string, string | number>>) => string;
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly pivotTable?: PivotLocaleText | undefined;
+  }
+}
 
-export function createText(overrides: PivotLocaleText | undefined, locale?: string): PivotText {
-  return (key, params) => formatMessage(overrides?.[key] ?? PIVOT_DEFAULT_LOCALE_TEXT[key], params, locale);
+/** Text lookup with plural forms (by `count`) and `{param}` substitution. */
+export type PivotText<K extends PivotLocaleTextKey = keyof typeof PIVOT_TABLE_TEXT> = (key: K, params?: Readonly<Record<string, string | number>>) => string;
+
+export function createText<K extends PivotLocaleTextKey = keyof typeof PIVOT_TABLE_TEXT>(overrides: PivotLocaleText | undefined, locale?: string, defaults: Readonly<Record<K, string>> = PIVOT_TABLE_TEXT as never): PivotText<K> {
+  return (key, params) => formatMessage(overrides?.[key] ?? defaults[key], params, locale);
 }
 
 /** Suffix of an option key: ``text(`operator${keySuffix(op)}`)`` reads `operatorNotEqual`. */

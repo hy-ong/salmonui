@@ -31,6 +31,7 @@ import {
 } from './fields.js';
 import { createPairMap, type PairMap } from './hash.js';
 import { normalizePivotModel } from './model.js';
+import { ENGINE_LABELS } from './labels.js';
 import type {
   Json,
   PivotAggregate,
@@ -1374,9 +1375,9 @@ export function createPivotCore<Row>(options: PivotEngineOptions<Row>): PivotCor
         kind === 3
           ? vals[L.dm[d]!]!.caption
           : kind === 2
-            ? text2(text.grandTotal, '', 'Grand Total')
+            ? text2(text.grandTotal, '', ENGINE_LABELS.grandTotalLabel)
             : kind === 1
-              ? text2(text.total, memberLabel, '{label} Total')
+              ? text2(text.total, memberLabel, ENGINE_LABELS.subtotalLabel)
               : memberLabel === BLANK_LABEL && text.blank
                 ? text.blank
                 : memberLabel;

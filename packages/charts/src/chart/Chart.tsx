@@ -14,7 +14,7 @@ import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { warnOnce } from '@salmonui/core/internal/dev';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { VizCanvas, type CanvasMark } from '../internal/viz/canvas.js';
-import { NamedVizFigure } from '../internal/viz/figure.js';
+import { NamedVizFigure, SENTENCE_END } from '../internal/viz/figure.js';
 import { movePointFocus, plotKeyAction, type PointTarget } from '../internal/viz/keyboard.js';
 import { LegendButtons, LegendPager, type VizLegendItem } from '../internal/viz/legend.js';
 import { svgMarkup } from '../internal/viz/instance.js';
@@ -26,6 +26,7 @@ import type { IndicatorLayout } from './indicators.js';
 import type { buildPolarModel } from './polar.js';
 import type { InteractContext, Interactions, ZoomReason } from './interact.js';
 import type { OverlayTools } from './overlay.js';
+import { pluralOf } from '../internal/message.js';
 import { buildModel, compileSpec, currentZoom, DEFAULT_TEXT, hideAxes, readField, seriesId, type ChartModel, type SeriesModel } from './model.js';
 import { ChartSvg } from './render.js';
 import type { ChartApi, ChartAxisOptions, ChartCrosshairOptions, ChartDatum, ChartPointContext, ChartPointRef, ChartProps, ChartSeriesOptions, ChartTooltipContext, ChartTooltipOptions, ChartZoomRange } from './types.js';
@@ -543,7 +544,7 @@ export function Chart(props: ChartProps): ReactNode {
       summary={model.summary}
       table={model.table}
       showTable={props.showDataTable}
-      tableSummary={text.moreRows}
+      tableSummary={(n) => text.moreRows(n, pluralOf(n, locale))}
       announcement={<ChartAnnouncer store={store} model={model} />}
       naming={labelledBy || label ? { 'aria-labelledby': labelledBy, 'aria-label': label } : undefined}
       extra={{ onClick: props.onClick, onDoubleClick: props.onDoubleClick, onContextMenu: props.onContextMenu, onPointerDown: props.onPointerDown, onPointerUp: props.onPointerUp, onPointerMove: props.onPointerMove, onPointerLeave: props.onPointerLeave }}
@@ -572,7 +573,7 @@ export function Chart(props: ChartProps): ReactNode {
         role="group"
         aria-roledescription={text.chart.toLowerCase()}
         aria-labelledby={labelledBy}
-        aria-label={labelledBy ? undefined : (label ?? props.title ?? model.summary.split('.')[0])}
+        aria-label={labelledBy ? undefined : (label ?? props.title ?? model.summary.split(SENTENCE_END)[0])}
         aria-describedby={`${uid}-summary`}
         tabIndex={0}
         style={{ left: pct(plot.x, model.width), top: pct(plot.y, model.height), width: pct(plot.width, model.width), height: pct(plot.height, model.height), touchAction: interactive ? 'none' : 'pan-y', cursor: zoomOpt || dragSel ? 'crosshair' : undefined }}
@@ -659,7 +660,7 @@ function ChartAnnouncer({ store, model }: { store: VizStore<ChartState>; model: 
   if (!active) return null;
   const s = model.series[active.series];
   if (!s) return null;
-  return `${s.name}, ${s.xText(active.index)}: ${s.yText(active.index)}. ${active.index + 1} of ${s.count}.`;
+  return model.pointText(s, active.index);
 }
 
 function ChartAnnotationView({ model, annotation }: { model: ChartModel; annotation: NonNullable<ChartProps['annotations']>[number] }): ReactNode {

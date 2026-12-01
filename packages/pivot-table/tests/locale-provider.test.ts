@@ -8,7 +8,7 @@ import { PIVOT_DEFAULT_LOCALE_TEXT, PivotController, PivotFieldList, PivotTable,
 import { compileFormula, createPivotEngine, createPivotWorkerEngine, PivotFormulaError, type WorkerLike } from '@salmonui/pivot-table/engine';
 import { attachPivotWorker } from '@salmonui/pivot-table/engine/worker';
 import { exportPivotTable, pivotCsv } from '../dist/pivot-table/export-impl.js';
-import { createText, keySuffix, type PivotText } from '../dist/pivot-table/locale.js';
+import { createText, keySuffix, type PivotLocaleTextKey, type PivotText } from '../dist/pivot-table/locale.js';
 
 // LocaleProvider: the pivot parts read the
 // provider's `pivotTable` catalog under their own `localeText`.
@@ -71,14 +71,14 @@ describe('pivot option labels, formula errors and plural forms', () => {
       }
       throw new Error(`${formula} compiled`);
     };
-    const show = (text: PivotText, e: PivotFormulaError): string => text(`formula${keySuffix(e.code!)}`, { ...e.params, position: e.position, column: e.position + 1 });
+    const show = (text: PivotText<PivotLocaleTextKey>, e: PivotFormulaError): string => text(`formula${keySuffix(e.code!)}`, { ...e.params, position: e.position, column: e.position + 1 });
     for (const formula of formulas) {
       const e = errorOf(formula);
       codes.add(e.code!);
-      assert.equal(show(createText(undefined), e), `${e.message} (${e.position + 1})`);
+      assert.equal(show(createText(undefined, undefined, PIVOT_DEFAULT_LOCALE_TEXT), e), `${e.message} (${e.position + 1})`);
     }
     assert.equal(codes.size, formulas.length);
-    assert.equal(show(createText(zhTW['pivotTable'] as PivotLocaleText, 'zh-TW'), errorOf('Sum(Price)')), '第 1 個字元：不明的欄位「Price」');
+    assert.equal(show(createText(zhTW['pivotTable'] as PivotLocaleText, 'zh-TW', PIVOT_DEFAULT_LOCALE_TEXT), errorOf('Sum(Price)')), '第 1 個字元：不明的欄位「Price」');
   });
 
   it('chooses plural forms for the locale and still takes a plain string', () => {
@@ -170,5 +170,58 @@ describe('labels written by the pivot engine', () => {
     const { result } = new PivotController<Row>({ data: rows, defaultPivotModel: { ...model, rows: [{ field: 'region' }] } });
     assert.deepEqual(pivotToSeries(result).categories, ['(Blank)', '(Blank)', 'Asia']);
     assert.deepEqual(pivotToSeries(result, { localeText: { blank: '(空白)' } }).categories, ['(空白)', '(Blank)', 'Asia']);
+  });
+
+  // Quarter 3 of 2023 is out of range; `code` holds data that only looks like the engine's labels.
+  const dated = [
+    { date: '2023-07-01', code: '(Out of Range)', qty: 1, amount: 1 },
+    { date: '2024-02-01', code: 'Q1', qty: 1, amount: 2 },
+    { date: '2024-05-01', code: 'Q1', qty: 2, amount: 4 },
+  ];
+  const datedFields = [{ field: 'date', type: 'date' as const }, { field: 'code' }, { field: 'qty' }, { field: 'amount' }];
+  const datedModel = (field: string, part: 'quarters' | 'quarterYear', extra: PivotModelInput = {}): PivotModelInput => ({
+    rows: [{ field }],
+    values: [{ field: 'amount', aggregate: 'sum' }],
+    groups: { date: { kind: 'date', parts: [part], start: '2024-01-01' } },
+    ...extra,
+  });
+
+  it('translates only the display of out of range and quarter members, for local, Worker and custom engines', async () => {
+    const model = datedModel('date', 'quarters', { rows: [{ field: 'date' }, { field: 'qty' }], expanded: 'all' });
+    const engines = {
+      local: { data: dated, fields: datedFields, defaultPivotModel: model },
+      worker: { data: dated, fields: datedFields, defaultPivotModel: model, worker: inProcessWorker() as never },
+      custom: { defaultPivotModel: model, createEngine: (o: { model: unknown }) => createPivotWorkerEngine(inProcessWorker(), { data: dated, fields: datedFields, model: o.model as PivotModelInput }) },
+    };
+    for (const [name, options] of Object.entries(engines)) {
+      const { pivot, unmount } = await mounted(options as never);
+      const before = JSON.stringify(pivot.getState());
+      for (const layout of ['compact', 'tabular'] as const) {
+        const html = inProvider(createElement(PivotTable<Row>, { pivot, layout }));
+        for (const label of ['(超出範圍)', '第 1 季', '第 2 季']) assert.ok(html.includes(`>${label}<`), `${name} ${layout} ${label}`);
+        assert.doesNotMatch(html, />(Q[12]|\(Out of Range\))</, `${name} ${layout}`);
+        assert.match(renderToString(createElement(PivotTable<Row>, { pivot, layout })), />Q1<[^]*>\(Out of Range\)</);
+      }
+      assert.deepEqual((await pivot.getMembersAsync('date')).map((m) => [m.key, m.label]), [[1, 'Q1'], [2, 'Q2'], ['(Out of Range)', '(Out of Range)']], name);
+      assert.equal(JSON.stringify(pivot.getState()), before, name);
+      unmount();
+    }
+  });
+
+  it('puts the quarter and the year of a quarterYear part where the text says', () => {
+    const pivot = new PivotController({ data: dated, fields: datedFields, defaultPivotModel: datedModel('date', 'quarterYear') });
+    assert.match(pivotCsv(pivot.result!, zhText), /\r\n2024 年第 1 季,2\r\n2024 年第 2 季,4\r\n/);
+    assert.match(pivotCsv(pivot.result!, createText(undefined)), /\r\nQ1 2024,2\r\nQ2 2024,4\r\n/);
+  });
+
+  it('keeps data with the same text as an engine label', () => {
+    const groups = datedModel('code', 'quarters');
+    assert.match(pivotCsv(new PivotController({ data: dated, fields: datedFields, defaultPivotModel: groups }).result!, zhText), /\(Out of Range\),1\r\nQ1,6\r\n/);
+  });
+
+  it('chart totals use the catalog with includeTotals', () => {
+    const { result } = new PivotController<Row>({ data: rows, defaultPivotModel: { ...model, rows: [{ field: 'region' }] } });
+    assert.equal(pivotToSeries(result, { includeTotals: true }).categories.at(-1), 'Grand Total');
+    assert.equal(pivotToSeries(result, { includeTotals: true, localeText: zhTW['pivotTable'] as PivotLocaleText }).categories.at(-1), '總計');
   });
 });

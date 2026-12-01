@@ -21,6 +21,13 @@ export interface MaskedChangeDetails {
 /** User-visible strings: `incomplete` is the constraint message. */
 export type MaskedFieldLocaleText = FieldValidationText & { readonly clear?: string; readonly incomplete?: string };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly maskedField?: MaskedFieldLocaleText | undefined;
+  }
+}
+
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'size' | 'type' | 'className' | 'style' | 'children' | 'placeholder'>;
 
 export interface MaskedFieldProps extends FieldCommonProps, NativeInput {

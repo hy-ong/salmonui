@@ -1,10 +1,10 @@
 import { formatMessage, type LocaleMessage } from '@salmonui/core/internal/dates/text';
 
-/** A `position` message as one sentence per board kind; `{lane}` is the swimlane label alone. */
-export interface KanbanPositionText {
-  /** `{column}`, `{lane}`, `{index}`, `{count}`: boards with swimlanes. */
+/** One sentence per board kind (`position`, `addCard`); `{column}` and `{lane}` are the labels alone. */
+export interface KanbanLaneText {
+  /** Boards with swimlanes. */
   readonly withLane: LocaleMessage;
-  /** `{column}`, `{index}`, `{count}` */
+  /** Boards without swimlanes: no `{lane}`. */
   readonly withoutLane: LocaleMessage;
 }
 
@@ -28,8 +28,19 @@ export interface KanbanLocaleText {
   readonly collapse: string;
   /** `{column}` */
   readonly expand: string;
-  /** `{column}`: accessible name of an add button. */
-  readonly addCard: string;
+  /**
+   * Accessible name of an add button. In a single message `{column}` is the column (with swimlanes: the column,
+   * `, ` and the swimlane label); pass `{ withLane, withoutLane }` to word both sentences yourself (`{column}`, `{lane}`).
+   */
+  readonly addCard: LocaleMessage | KanbanLaneText;
+  /** Visually hidden row header of a column's card list. `{column}`, `{cards}` (the `count` text), `{count}`. */
+  readonly cellLabel: LocaleMessage;
+  /** The same in a swimlane: also `{lane}`. */
+  readonly cellLabelLane: LocaleMessage;
+  /** The same under a stacked header: also `{group}`. */
+  readonly cellLabelGroup: LocaleMessage;
+  /** The same with both: also `{group}`, `{lane}`. */
+  readonly cellLabelGroupLane: LocaleMessage;
   /** Visible text of an add button. */
   readonly add: string;
   readonly unassigned: string;
@@ -45,7 +56,7 @@ export interface KanbanLocaleText {
    * `{column}`, `{lane}`, `{index}`, `{count}`. In a single message `{lane}` is `, ` and the swimlane label
    * (empty without swimlanes); pass `{ withLane, withoutLane }` to word both sentences yourself.
    */
-  readonly position: LocaleMessage | KanbanPositionText;
+  readonly position: LocaleMessage | KanbanLaneText;
   /** `{card}`, `{position}` */
   readonly dropped: string;
   /** `{card}` */
@@ -70,6 +81,13 @@ export interface KanbanLocaleText {
   readonly fieldSwimlane: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly kanban?: Partial<KanbanLocaleText> | undefined;
+  }
+}
+
 export const KANBAN_DEFAULT_LOCALE_TEXT: Readonly<Record<keyof KanbanLocaleText, string>> = Object.freeze({
   board: 'board',
   card: 'card',
@@ -81,6 +99,10 @@ export const KANBAN_DEFAULT_LOCALE_TEXT: Readonly<Record<keyof KanbanLocaleText,
   collapse: 'Collapse {column}',
   expand: 'Expand {column}',
   addCard: 'Add card to {column}',
+  cellLabel: '{column}, {cards}',
+  cellLabelLane: '{column}, {lane}, {cards}',
+  cellLabelGroup: '{group}: {column}, {cards}',
+  cellLabelGroupLane: '{group}: {column}, {lane}, {cards}',
   add: 'Add card',
   unassigned: 'Unassigned',
   empty: 'No cards',
@@ -110,8 +132,17 @@ export const KANBAN_DEFAULT_LOCALE_TEXT: Readonly<Record<keyof KanbanLocaleText,
 /** Plural form (by `count`, for `locale`) and `{param}` substitution. */
 export const formatKanbanText: typeof formatMessage = formatMessage;
 
-/** The `position` text; `lane` is null on a board without swimlanes. */
-export function formatKanbanPosition(position: KanbanLocaleText['position'], lane: string | null, params: Readonly<Record<string, string | number>>, locale?: string): string {
-  if (typeof position === 'object' && 'withLane' in position) return lane === null ? formatMessage(position.withoutLane, params, locale) : formatMessage(position.withLane, { ...params, lane }, locale);
-  return formatMessage(position, { ...params, lane: lane === null ? '' : `, ${lane}` }, locale);
+type Params = Readonly<Record<string, string | number>>;
+
+/** A message that may have a sentence with and one without a swimlane (`lane` null); a single message gets `single` over `params`. */
+export function formatKanbanLane(message: LocaleMessage | KanbanLaneText, lane: string | null, params: Params, single: Params, locale?: string): string {
+  if (typeof message === 'object' && 'withLane' in message) return lane === null ? formatMessage(message.withoutLane, params, locale) : formatMessage(message.withLane, { ...params, lane }, locale);
+  return formatMessage(message, { ...params, ...single }, locale);
+}
+
+/** The row header text of a cell; an empty `group` or `lane` is left out, like an empty column or count text. */
+export function formatKanbanCell(text: KanbanLocaleText, group: string, column: string, lane: string, count: number, locale?: string): string {
+  const cards = formatMessage(text.count, { count }, locale);
+  if (!cards || (!column && !group)) return [group ? `${group}: ${column}` : column, lane, cards].filter(Boolean).join(', ');
+  return formatMessage(text[`cellLabel${group ? 'Group' : ''}${lane ? 'Lane' : ''}`], { group, column, lane, cards, count }, locale);
 }

@@ -36,6 +36,13 @@ export interface BulletChartText extends ChartText {
   readonly band: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly bulletChart?: Partial<BulletChartText> | undefined;
+  }
+}
+
 export interface BulletChartProps extends Pick<ChartProps, 'title' | 'subtitle' | 'description' | 'locale' | 'timeZone' | 'width' | 'height' | 'className' | 'style' | 'accessibleTable' | 'showDataTable' | 'animated' | 'onPointClick' | 'exportWriters'> {
   readonly data: readonly ChartDatum[];
   readonly valueField: string;

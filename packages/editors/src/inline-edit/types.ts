@@ -107,6 +107,13 @@ export interface InlineEditLocaleText {
   readonly saveFailed: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly inlineEdit?: Partial<InlineEditLocaleText> | undefined;
+  }
+}
+
 /** Ref handle: the Data Grid edit method names. */
 export interface InlineEditApi {
   /** The root element. */

@@ -5,6 +5,7 @@ export * from './types.js';
 export { DEFAULT_PIVOT_MODEL, normalizePivotModel, stableStringifyModel } from './model.js';
 export { parseCsv, type ParseCsvOptions } from './csv.js';
 export { compileFormula, PivotFormulaError, type CompiledFormula, type PivotFormulaErrorCode, type PivotFormulaReference } from './formula.js';
+export { createLabelText, ENGINE_LABELS, headerText, isDateLevel, memberText, type LabelText } from './labels.js';
 export {
   computePivot,
   createPivotEngine,

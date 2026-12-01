@@ -43,7 +43,7 @@ import { DEV } from '@salmonui/core/internal/dev';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { buildBoard, canDropInto, fieldOf, keyOf, limitOf, moveRows, navigate, withField, type BoardModel, type CardEntry, type CardPlace, type ColumnInfo, type LaneInfo } from './model.js';
 import { createCardWindow } from './window.js';
-import { formatKanbanPosition, formatKanbanText, KANBAN_DEFAULT_LOCALE_TEXT, type KanbanLocaleText } from './locale.js';
+import { formatKanbanCell, formatKanbanLane, formatKanbanText, KANBAN_DEFAULT_LOCALE_TEXT, type KanbanLocaleText } from './locale.js';
 import type { KanbanDragController, KanbanDragModule, KeyboardDrag } from './drag.js';
 import type {
   KanbanApi,
@@ -839,7 +839,8 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
     },
     describe(lane, col, index, count) {
       const { model: m, text: t, locale: l } = latest.current;
-      return formatKanbanPosition(t.position, m.hasLanes ? (m.lanes[lane]?.label ?? '') : null, { column: m.columns[col]?.def.header ?? '', index: index + 1, count }, l);
+      const label = m.hasLanes ? (m.lanes[lane]?.label ?? '') : null;
+      return formatKanbanLane(t.position, label, { column: m.columns[col]?.def.header ?? '', index: index + 1, count }, { lane: label === null ? '' : `, ${label}` }, l);
     },
     label: (key) => cardLabel(entryOf(key)),
     announce: say,
@@ -1191,8 +1192,8 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
                     const isC = collapsedSet.has(String(c.id));
                     const entries = (laneCells[ci] ?? EMPTY) as readonly CardEntry<unknown>[];
                     const limit = limitScope === 'swimlane' && model.hasLanes ? (limitOf(entries.length, c.def) ?? undefined) : columnLimit(ci);
-                    const g = groupLabel(ci);
-                    const label = [g ? `${g}: ${c.def.header}` : c.def.header, model.hasLanes ? lane.label : '', formatKanbanText(text.count, { count: entries.length }, locale)].filter(Boolean).join(', ');
+                    const column = c.def.header;
+                    const label = formatKanbanCell(text, groupLabel(ci), column, model.hasLanes ? lane.label : '', entries.length, locale);
                     return (
                       <Cell
                         key={keyOf(c.id)}
@@ -1206,7 +1207,7 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
                         limit={limit}
                         label={label}
                         selected={selectedSet}
-                        addLabel={c.def.addButton ? formatKanbanText(text.addCard, { column: model.hasLanes ? `${c.def.header}, ${lane.label}` : c.def.header }) : null}
+                        addLabel={c.def.addButton ? formatKanbanLane(text.addCard, model.hasLanes ? lane.label : null, { column }, model.hasLanes ? { column: `${column}, ${lane.label}` } : {}, locale) : null}
                       />
                     );
                   })}

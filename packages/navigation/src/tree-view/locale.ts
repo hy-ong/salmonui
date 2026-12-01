@@ -14,6 +14,13 @@ export interface TreeViewLocaleText {
   readonly moved: LocaleMessage;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly treeView?: Partial<TreeViewLocaleText> | undefined;
+  }
+}
+
 export const TREE_VIEW_DEFAULT_LOCALE_TEXT: TreeViewLocaleText = Object.freeze({
   loading: 'Loading…',
   loadError: 'Failed to load',

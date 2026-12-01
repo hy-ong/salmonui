@@ -16,15 +16,15 @@ export type {
   ColorPickerProps,
 } from './color-picker/ColorPicker.js';
 export { ColorArea } from './color-picker/ColorArea.js';
-export type { ColorAreaProps } from './color-picker/ColorArea.js';
+export type { ColorAreaLocaleText, ColorAreaProps } from './color-picker/ColorArea.js';
 export { ColorSlider } from './color-picker/ColorSlider.js';
 export type { ColorSliderProps } from './color-picker/ColorSlider.js';
 export { ColorField } from './color-picker/ColorField.js';
-export type { ColorFieldChangeDetails, ColorFieldProps } from './color-picker/ColorField.js';
+export type { ColorFieldChangeDetails, ColorFieldLocaleText, ColorFieldProps } from './color-picker/ColorField.js';
 export { ColorSwatch } from './color-picker/ColorSwatch.js';
 export type { ColorSwatchLocaleText, ColorSwatchProps } from './color-picker/ColorSwatch.js';
 export { ColorSwatchPicker } from './color-picker/ColorSwatchPicker.js';
-export type { ColorSwatchGroup, ColorSwatchItem, ColorSwatchPickerProps, SwatchChangeDetails, SwatchRenderContext } from './color-picker/ColorSwatchPicker.js';
+export type { ColorSwatchGroup, ColorSwatchItem, ColorSwatchPickerLocaleText, ColorSwatchPickerProps, SwatchChangeDetails, SwatchRenderContext } from './color-picker/ColorSwatchPicker.js';
 export { colorName, hslColor, hsvColor, parseColor, rgbColor } from './color-picker/color.js';
 export type { Color, ColorFormat, ColorInput } from './color-picker/color.js';
 export type { ColorChangeDetails, ColorChangeSource, ColorPartLocaleText, ColorPartProps } from './color-picker/control.js';

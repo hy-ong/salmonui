@@ -5,6 +5,7 @@
 // `columns`-driven symbol size, and the dot placement of 5.2.3. Pure and
 // deterministic.
 
+import { fail } from './fail.js';
 import { gs1Codes, gs1Problem, parseGs1, type EncodeResult } from './linear.js';
 
 export interface DotCodeOptions {
@@ -331,25 +332,25 @@ export function encodeDotCode(value: string, options: DotCodeOptions = {}): Enco
   let src: number[];
   if (options.gs1) {
     const elements = parseGs1(value);
-    if (!elements) return { ok: false, reason: 'GS1 DotCode needs application identifiers written as (AI)data' };
+    if (!elements) return fail('gs1Syntax', '{type} needs application identifiers written as (AI)data', { type: 'GS1 DotCode' });
     const problem = gs1Problem(elements);
-    if (problem) return { ok: false, reason: problem };
+    if (problem) return problem;
     src = gs1Codes(elements, 29);
   } else {
     src = [];
     for (let i = 0; i < value.length; i++) {
       const c = value.charCodeAt(i);
-      if (c > 255) return { ok: false, reason: 'DotCode encodes ISO 8859-1 characters only' };
+      if (c > 255) return fail('latin1Only', '{type} encodes ISO 8859-1 characters only', { type: 'DotCode' });
       src.push(c);
     }
   }
-  if (!src.length) return { ok: false, reason: 'DotCode needs a value' };
+  if (!src.length) return fail('emptyValue', 'DotCode needs a value');
   const cols = options.columns;
-  if (cols !== undefined && (!Number.isInteger(cols) || cols < 5 || cols > 200)) return { ok: false, reason: 'DotCode columns must be 5 to 200' };
+  if (cols !== undefined && (!Number.isInteger(cols) || cols < 5 || cols > 200)) return fail('dotCodeColumns', 'DotCode columns must be 5 to 200');
   const { cw, mode } = dotCodeCodewords(src, options.gs1 === true);
   let data = cw.length;
   const [h, w] = dotCodeSize(2 * (9 * (data + 3 + Math.floor(data / 2)) + 2), cols);
-  if (h > 200 || w > 200) return { ok: false, reason: 'DotCode data does not fit 200 x 200 dots' };
+  if (h > 200 || w > 200) return fail('dotCapacity', 'DotCode data does not fit 200 x 200 dots');
   const dots = Math.floor((h * w) / 2);
   // Pad (5.2.1.4): latches that fill the dots the size leaves over.
   let i = data;
@@ -376,7 +377,7 @@ export function encodeDotCode(value: string, options: DotCodeOptions = {}): Enco
     return fold(stream, h, w, mask >= 4);
   };
   let best = options.mask;
-  if (best !== undefined && (!Number.isInteger(best) || best < 0 || best > 7)) return { ok: false, reason: 'DotCode mask must be 0 to 7' };
+  if (best !== undefined && (!Number.isInteger(best) || best < 0 || best > 7)) return fail('maskRange', 'DotCode mask must be 0 to 7');
   if (best === undefined) {
     let high = -Infinity;
     for (let k = 0; k < 4; k++) {

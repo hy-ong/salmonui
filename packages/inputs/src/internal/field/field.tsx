@@ -56,6 +56,13 @@ export type FieldSize = 'sm' | 'md' | 'lg';
  */
 export type FieldValidationText = { readonly [K in keyof ValidationMessageText as `validation${Capitalize<K & string>}`]?: ValidationMessageText[K] };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly validation?: FieldValidationText | undefined;
+  }
+}
+
 type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
 export interface FieldOptions {

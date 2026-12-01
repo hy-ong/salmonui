@@ -152,5 +152,12 @@ export type GanttLocaleText = Partial<Readonly<Record<GanttLocaleKey, LocaleMess
   readonly grid?: DataGridLocaleText;
 };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly gantt?: GanttLocaleText | undefined;
+  }
+}
+
 /** English defaults. */
 export const GANTT_DEFAULT_LOCALE_TEXT: Readonly<Record<GanttLocaleKey, LocaleMessage>> = Object.freeze(DEFAULTS);

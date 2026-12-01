@@ -14,6 +14,7 @@ import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { applyRovingMove, rovingMove } from '@salmonui/core/internal/roving';
+import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { warnLowContrastDataColors } from '../internal/data-colors.js';
 import { childProps } from '../internal/viz/children.js';
 import { VizFigure } from '../internal/viz/figure.js';
@@ -127,6 +128,29 @@ export interface GeoMapText {
   readonly zoomOut: string;
   readonly resetZoom: string;
   readonly legend: string;
+  /** `{name}`, `{count}`: the automatic summary, `count` shapes; `{name}` is the title or `map`. */
+  readonly summary?: LocaleMessage;
+  /** The same with markers; `{markers}` is the `markers` text. */
+  readonly summaryMarkers?: LocaleMessage;
+  /** `{count}` markers, in the summary and the cluster tooltip. */
+  readonly markers?: LocaleMessage;
+  /** `{index}` (from 1): a marker group without a label or id in the legend. */
+  readonly markerGroup?: string;
+  /** `{index}` (from 1): a marker without a label field in the data table. */
+  readonly marker?: string;
+  /** Data table caption without a `title`, and its headers. */
+  readonly table?: string;
+  readonly name?: string;
+  readonly value?: string;
+  /** `{count}`: last row of a capped data table. */
+  readonly moreRows?: LocaleMessage;
+}
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly geoMap?: Partial<GeoMapText> | undefined;
+  }
 }
 
 export interface GeoMapProps<T = unknown> {
@@ -200,7 +224,7 @@ const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
 
 export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
   const locale = useLocale(props.locale);
-  const text = { map: 'Map', movableMarker: 'movable marker', zoom: 'Zoom', zoomIn: 'Zoom in', zoomOut: 'Zoom out', resetZoom: 'Reset zoom', legend: 'Legend', ...useLocaleText('geoMap', props.text) };
+  const text = { map: 'Map', movableMarker: 'movable marker', zoom: 'Zoom', zoomIn: 'Zoom in', zoomOut: 'Zoom out', resetZoom: 'Reset zoom', legend: 'Legend', summary: '{name}, {count} shapes.' as LocaleMessage, summaryMarkers: '{name}, {count} shapes, {markers}.' as LocaleMessage, markers: '{count} markers' as LocaleMessage, markerGroup: 'Markers {index}', marker: 'Marker {index}', table: 'Map data', name: 'Name', value: 'Value', moreRows: '{count} more rows not shown' as LocaleMessage, ...useLocaleText('geoMap', props.text) };
   const width = props.width ?? 600;
   const height = props.height ?? 400;
   const idBase = useId().replace(/:/g, '');
@@ -244,7 +268,7 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
     } else if (legendSource === 'markers') {
       let gi = 0;
       for (const l of layers) for (const g of markersOf(l)) {
-        legendItems.push({ id: String(gi), label: g.label ?? g.id ?? `Markers ${gi + 1}`, color: g.color ?? 'var(--salmon-chart-1)', shape: 'circle', hidden: hiddenItems.includes(gi) });
+        legendItems.push({ id: String(gi), label: g.label ?? g.id ?? formatMessage(text.markerGroup, { index: gi + 1 }), color: g.color ?? 'var(--salmon-chart-1)', shape: 'circle', hidden: hiddenItems.includes(gi) });
         gi++;
       }
     } else if (legendSource === 'bubbles' && baseLayer?.bubbles) {
@@ -634,11 +658,12 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
       const v = baseLayer ? valueOfShape(baseLayer, s) : undefined;
       return [s.name, v === undefined ? '' : valueText(v)];
     }),
-    ...markerGroups.flatMap((g) => g.group.data.map((d, i) => [g.group.labelField ? String(fieldOf(d, g.group.labelField) ?? '') : `Marker ${i + 1}`, `${fieldOf(d, g.group.latitudeField ?? 'latitude')}, ${fieldOf(d, g.group.longitudeField ?? 'longitude')}`])),
+    ...markerGroups.flatMap((g) => g.group.data.map((d, i) => [g.group.labelField ? String(fieldOf(d, g.group.labelField) ?? '') : formatMessage(text.marker, { index: i + 1 }), `${fieldOf(d, g.group.latitudeField ?? 'latitude')}, ${fieldOf(d, g.group.longitudeField ?? 'longitude')}`])),
   ];
-  const valueHeader = baseLayer?.colorScale?.field ?? baseLayer?.bubbles?.valueField ?? 'Value';
-  const table = tableModel(props.title ?? 'Map data', ['Name', valueHeader], rows.length, (r, c) => rows[r]![c]!);
-  const summary = props.description ?? `${props.title ?? 'Map'}, ${shapesOfActive.length} shapes${markerGroups.length ? `, ${markerGroups.reduce((s, g) => s + g.group.data.length, 0)} markers` : ''}.`;
+  const valueHeader = baseLayer?.colorScale?.field ?? baseLayer?.bubbles?.valueField ?? text.value;
+  const table = tableModel(props.title ?? text.table, [text.name, valueHeader], rows.length, (r, c) => rows[r]![c]!);
+  const markerText = (count: number) => formatMessage(text.markers, { count }, locale);
+  const summary = props.description ?? formatMessage(markerGroups.length ? text.summaryMarkers : text.summary, { name: props.title ?? text.map, count: shapesOfActive.length, markers: markerText(markerGroups.reduce((s, g) => s + g.group.data.length, 0)) }, locale);
 
   const tileLayer = layers.find((l, i) => l.tiles && ((l.kind ?? 'base') === 'overlay' || i === active))?.tiles;
   let tip: ReactNode = null;
@@ -650,12 +675,12 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
         <VizTooltip x={h.x} y={h.y} width={width} height={height}>
           {tooltipOpts.render ? tooltipOpts.render(h.ctx) : (
             <span className="salmon-viz-tooltip-row">
-              {h.ctx.name}
-              {h.ctx.value !== undefined && h.ctx.target !== 'cluster' ? (
+              {h.c ? markerText(h.c.count) : h.ctx.name}
+              {h.ctx.value !== undefined && !h.c ? (
                 <>
                   : <span className="salmon-viz-tooltip-value">{valueText(h.ctx.value)}</span>
                 </>
-              ) : h.ctx.target === 'cluster' ? ' markers' : null}
+              ) : null}
             </span>
           )}
         </VizTooltip>
@@ -680,6 +705,7 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
       summary={summary}
       table={table}
       showTable={props.showDataTable}
+      tableSummary={(count) => formatMessage(text.moreRows, { count }, locale)}
       announcement={announcement}
       // the entrance transition keys on `data-animate`, present after hydration only (never in server markup).
       extra={{ id: props.id, 'data-testid': props['data-testid'], 'data-projection': frame.projection, 'data-animate': hydrated && props.animated !== false ? '' : undefined }}

@@ -13,14 +13,8 @@
 // Data Grid compiles its catalog once per object) do not recompute.
 
 import { use, useMemo, type ReactNode } from 'react';
+import type { LocaleCatalog } from '../locale.js';
 import { LocaleContext, type LocaleScope } from './locale.js';
-
-/**
- * Text catalog of a `LocaleProvider`: per component family, the keys of that
- * component's `localeText` prop. A locale pack (`@salmonui/core/locale/zh-TW`)
- * is one; applications may also pass their own or spread a pack and override.
- */
-export type LocaleCatalog = { readonly [family: string]: object | undefined };
 
 export interface LocaleProviderProps {
   /** BCP 47 locale for dates, numbers and plural rules of every component below. Default: the outer provider's. */

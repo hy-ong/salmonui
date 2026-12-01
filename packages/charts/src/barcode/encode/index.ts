@@ -7,6 +7,7 @@
 
 import { encodeCodabar, encodeCode11, encodeCode128, encodeCode32, encodeCode39, encodeCode93, encodeEan13, encodeEan8, encodeGs1Code128, encodeItf14, encodeUpcA, encodeUpcE } from './linear.js';
 import type { EncodeResult, LinearSymbol } from './linear.js';
+import { fail } from './fail.js';
 import { encodeDataMatrix } from './datamatrix.js';
 import type { DataMatrixEncoding, DataMatrixSymbol } from './datamatrix.js';
 
@@ -43,7 +44,7 @@ export function encodeBarcode(type: BarcodeType, value: string, options: Barcode
     case 'upcE': return encodeUpcE(value);
     case 'itf14': return encodeItf14(value);
     case 'dataMatrix': return encodeDataMatrix(value, { encoding: options.encoding, size: options.size, gs1: options.gs1 });
-    default: return { ok: false, reason: `unknown barcode type ${String(type)}` };
+    default: return fail('unknownType', 'unknown barcode type {type}', { type: String(type) });
   }
 }
 

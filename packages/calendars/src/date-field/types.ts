@@ -19,6 +19,13 @@ export type FieldLocaleText = {
   readonly empty: LocaleMessage;
 };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly dateField?: Partial<FieldLocaleText> | undefined;
+  }
+}
+
 type GroupProps = Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange' | 'children' | 'onFocus' | 'onBlur' | 'placeholder'>;
 
 /** Props shared by `DateField` and `TimeField`. */

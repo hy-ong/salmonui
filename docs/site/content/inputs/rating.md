@@ -7,7 +7,8 @@ demos: [rating-basics, rating-custom, field-forms]
 ---
 
 `Rating` is a star rating input. Each step is a transparent native
-radio over its item, named by `localeText.item` ("3 of 5 stars"), inside a
+radio over its item, named by `localeText.item` ("3 of 5 stars"; it also takes plural forms,
+chosen for `{1}`, the count, in the `LocaleProvider` locale), inside a
 `<fieldset role="radiogroup">` named by `label`. Keyboard, focus, form
 submission and screen reader output are the browser's radio group; the
 stars are CSS.

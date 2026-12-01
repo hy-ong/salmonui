@@ -19,6 +19,13 @@ export interface SpeechToTextLocaleText {
   readonly unsupported?: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly speechToText?: SpeechToTextLocaleText | undefined;
+  }
+}
+
 export const SPEECH_TO_TEXT_DEFAULT_LOCALE_TEXT: Required<SpeechToTextLocaleText> = Object.freeze({
   label: 'Speech to text',
   start: 'Start listening',

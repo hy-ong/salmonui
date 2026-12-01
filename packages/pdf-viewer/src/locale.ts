@@ -48,6 +48,13 @@ export interface PdfViewerLocaleText {
   readonly more: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly pdfViewer?: Partial<PdfViewerLocaleText> | undefined;
+  }
+}
+
 export const PDF_VIEWER_DEFAULT_LOCALE_TEXT: PdfViewerLocaleText = Object.freeze({
   label: 'PDF document',
   toolbar: 'PDF tools',
