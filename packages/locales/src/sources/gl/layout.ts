@@ -1,0 +1,17 @@
+// Galician text of the @salmonui/layout families.
+import type { LocalePack } from '../../locale-pack.js';
+
+export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
+  resizePane: 'Cambiar o tamaño',
+});
+
+export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
+  panel: 'panel',
+  instructions:
+    'Prema Intro ou Espazo para coller o panel. As teclas de frecha móveno, Maiús coas teclas de frecha cambia o seu tamaño, Intro ou Espazo sóltao e Esc cancela a acción.',
+  grabbed: '{label}: panel collido na fila {row}, columna {column}.',
+  moved: '{label}: panel movido á fila {row}, columna {column}.',
+  resized: '{label}: novo tamaño do panel, {width} × {height}.',
+  dropped: '{label}: panel solto na fila {row}, columna {column}.',
+  cancelled: '{label}: panel devolto á fila {row}, columna {column}.',
+});
