@@ -58,11 +58,14 @@ function contextOf<Row>(g: GanttInstance<Row>, id: string): GanttTaskbarContext<
   return { task: row, info, start: s.start === null ? null : g.date(s.start), end: s.end === null ? null : g.date(s.end), progress: s.progress, width, critical: !!g.critical?.has(id), selected: g.selectedId() === id };
 }
 
-function Line({ label, value }: { label: string; value: string }) {
+/** One `tooltipLine`; `{value}` stays in the formatted text and marks where the value goes. */
+function Line({ g, label, value }: { g: { text(key: 'tooltipLine', params: { label: string }): string }; label: string; value: string }) {
+  const [before, after] = g.text('tooltipLine', { label }).split('{value}');
   return (
     <span className="salmon-gantt__tooltip-line">
-      <span className="salmon-gantt__tooltip-label">{label}: </span>
+      <span className="salmon-gantt__tooltip-label">{before}</span>
       {value}
+      {after}
     </span>
   );
 }
@@ -81,7 +84,7 @@ function contentOf<Row>(g: GanttInstance<Row>, el: Element, kind: Kind, f: Forma
     return (
       <span className="salmon-gantt__tooltip" style={GRID}>
         <strong>{g.text('connectorLabel', { from: title(a), to: title(b), type: g.text(dep.type) })}</strong>
-        {dep.lag ? <Line label={g.text('tooltipLag')} value={`${dep.lag} ${dep.lagUnit}`} /> : null}
+        {dep.lag ? <Line g={g} label={g.text('tooltipLag')} value={`${dep.lag} ${dep.lagUnit}`} /> : null}
       </span>
     );
   }
@@ -97,9 +100,9 @@ function contentOf<Row>(g: GanttInstance<Row>, el: Element, kind: Kind, f: Forma
     if (bs === null || be === null) return null;
     return (
       <span className="salmon-gantt__tooltip" style={GRID}>
-        <strong>{`${g.text('baseline')}: ${title}`}</strong>
-        <Line label={g.text('tooltipStart')} value={f.date(bs)} />
-        <Line label={g.text('tooltipEnd')} value={f.date(be)} />
+        <strong>{g.text('tooltipLine', { label: g.text('baseline'), value: title })}</strong>
+        <Line g={g} label={g.text('tooltipStart')} value={f.date(bs)} />
+        <Line g={g} label={g.text('tooltipEnd')} value={f.date(be)} />
       </span>
     );
   }
@@ -109,10 +112,10 @@ function contentOf<Row>(g: GanttInstance<Row>, el: Element, kind: Kind, f: Forma
   return (
     <span className="salmon-gantt__tooltip" style={GRID}>
       <strong>{title}</strong>
-      <Line label={g.text('tooltipStart')} value={f.date(s.start)} />
-      {s.milestone ? null : <Line label={g.text('tooltipEnd')} value={f.date(s.end)} />}
-      {s.milestone ? null : <Line label={g.text('tooltipDuration')} value={g.formatDuration(id)} />}
-      {s.milestone ? null : <Line label={g.text('tooltipProgress')} value={`${Math.round(s.progress)}%`} />}
+      <Line g={g} label={g.text('tooltipStart')} value={f.date(s.start)} />
+      {s.milestone ? null : <Line g={g} label={g.text('tooltipEnd')} value={f.date(s.end)} />}
+      {s.milestone ? null : <Line g={g} label={g.text('tooltipDuration')} value={g.formatDuration(id)} />}
+      {s.milestone ? null : <Line g={g} label={g.text('tooltipProgress')} value={`${Math.round(s.progress)}%`} />}
     </span>
   );
 }

@@ -11,7 +11,7 @@
 
 import { Suspense, use, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { peekViews, preloadViews, readViews } from '#scheduler-views';
-import { formatMessage, fromDays, intlSpaces as n, toPlainDate, type DateInput, type PlainDate } from '@salmonui/core/internal/dates/index';
+import { formatMessage, fromDays, intlSpaces as n, pinCalendar, toPlainDate, type DateInput, type PlainDate } from '@salmonui/core/internal/dates/index';
 import { holdInput, PRESS_EVENTS, replayInput } from '@salmonui/core/internal/held-input';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
@@ -137,7 +137,9 @@ function defaultCreateId(ids: readonly EventId[]): EventId {
 }
 
 export function Scheduler<Row = Record<string, unknown>>(props: SchedulerProps<Row>) {
-  const locale = useLocale(props.locale) ?? 'en-US';
+  const ownLocale = useLocale(props.locale) ?? 'en-US';
+  // Gregorian unless `calendar` or `-u-ca-` names another one, like the date popup and the editor.
+  const locale = useMemo(() => pinCalendar(ownLocale), [ownLocale]);
   const text: SchedulerLocaleText = { ...SCHEDULER_DEFAULT_LOCALE_TEXT, ...useLocaleText('scheduler', props.localeText) };
   const t = (key: keyof SchedulerLocaleText, params?: Record<string, string | number>): string => formatMessage(text[key], params, locale);
   const hydrated = useHydrated();
@@ -288,7 +290,7 @@ export function Scheduler<Row = Record<string, unknown>>(props: SchedulerProps<R
         return months === 1 ? f.format(anchor * DAY_MS) : f.formatRange(anchor * DAY_MS, addMonthsDay(anchor, months - 1) * DAY_MS);
       }
       const f = new Intl.DateTimeFormat(locale, { ...(props.dateFormat ?? { month: 'short', day: 'numeric', year: 'numeric' }), timeZone: 'UTC', ...(props.calendar ? { calendar: props.calendar } : {}) });
-      return first === last ? new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' }).format(first * DAY_MS) : f.formatRange(first * DAY_MS, last * DAY_MS);
+      return first === last ? new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC', calendar: props.calendar } as Intl.DateTimeFormatOptions).format(first * DAY_MS) : f.formatRange(first * DAY_MS, last * DAY_MS);
     } catch {
       return `${fromDays(first)} – ${fromDays(last)}`;
     }
@@ -1183,6 +1185,7 @@ export function Scheduler<Row = Record<string, unknown>>(props: SchedulerProps<R
             min={minDay}
             max={maxDay}
             locale={locale}
+            calendar={props.calendar}
             firstDayOfWeek={opts.view.firstDayOfWeek}
             label={t('chooseDate')}
             onClose={() => setDatePopupOpen(false)}

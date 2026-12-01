@@ -16,6 +16,8 @@
 // - Without a time zone, wall times map to instants through UTC (floating).
 
 import { fromDays, isValidDate, plainDate, plainDateTime, toDays, toPlainDateTime, utc, type DateTimeInput, type PlainDate, type PlainDateTime } from './plain.js';
+import { resolveCalendar } from './default-calendar.js';
+import { dateFormat, intlSpaces } from './format.js';
 import { toEpoch, wallAt } from './zone.js';
 import { formatMessage, type LocaleMessage } from './text.js';
 
@@ -508,8 +510,9 @@ export function getRecurrenceDates(input: RecurrenceRule | string, options: Recu
 
 /**
  * Messages of `getRecurrenceSummary` (Data Grid message format; `{interval}`, `{days}`, `{day}`, `{ordinal}`,
- * `{weekday}`, `{month}`, `{date}`, `{count}`). The `one` form is used for an interval or count of exactly 1
- * in every locale, also where the plural rules have no `one` category.
+ * `{weekday}`, `{month}`, `{date}`, `{count}`). An interval or count of exactly 1 uses the `'=1'` form, else the
+ * `one` form (in every locale, also where the plural rules have no `one` category). A language whose `one` covers
+ * other numbers (Russian 21, Persian 0) gives both forms.
  */
 export interface RecurrenceSummaryText {
   readonly never: LocaleMessage;
@@ -532,6 +535,26 @@ export interface RecurrenceSummaryText {
   readonly ordinalLast: LocaleMessage;
   readonly ordinalOther: LocaleMessage;
   readonly lastDay: LocaleMessage;
+  /** A whole sentence for the last day of the month (`{interval}`); empty uses `monthlyOnDay` with `lastDay` as `{day}`. */
+  readonly monthlyOnLastDay?: LocaleMessage;
+  /** The yearly sentence for the last day of `{month}` (`{interval}`); empty uses `yearlyOnDay`. */
+  readonly yearlyOnLastDay?: LocaleMessage;
+  /**
+   * The yearly sentence for one day of one month (`{interval}`, `{date}`: the month and day in the locale's own
+   * format, "25 декабря", "12月25日"); empty uses `yearlyOnDay`.
+   */
+  readonly yearlyOnDate?: LocaleMessage;
+  /**
+   * `{ordinalWeekday}` of `monthlyOnWeekday` and `yearlyOnWeekday` for a weekday, for languages whose ordinal agrees
+   * with it: six phrases separated by `|` (first to fifth, last). Empty uses `{ordinal} {weekday}`.
+   */
+  readonly ordinalSunday?: LocaleMessage;
+  readonly ordinalMonday?: LocaleMessage;
+  readonly ordinalTuesday?: LocaleMessage;
+  readonly ordinalWednesday?: LocaleMessage;
+  readonly ordinalThursday?: LocaleMessage;
+  readonly ordinalFriday?: LocaleMessage;
+  readonly ordinalSaturday?: LocaleMessage;
 }
 
 export const RECURRENCE_SUMMARY_DEFAULT_TEXT: RecurrenceSummaryText = Object.freeze({
@@ -555,28 +578,40 @@ export const RECURRENCE_SUMMARY_DEFAULT_TEXT: RecurrenceSummaryText = Object.fre
   ordinalLast: 'last',
   ordinalOther: '#{n}',
   lastDay: 'last day',
+  monthlyOnLastDay: '',
+  yearlyOnLastDay: '',
+  yearlyOnDate: '',
+  ordinalSunday: '',
+  ordinalMonday: '',
+  ordinalTuesday: '',
+  ordinalWednesday: '',
+  ordinalThursday: '',
+  ordinalFriday: '',
+  ordinalSaturday: '',
 });
+
+const WEEKDAY_KEYS = ['ordinalSunday', 'ordinalMonday', 'ordinalTuesday', 'ordinalWednesday', 'ordinalThursday', 'ordinalFriday', 'ordinalSaturday'] as const;
 
 export interface RecurrenceSummaryOptions {
   readonly locale?: string;
   readonly localeText?: Partial<RecurrenceSummaryText>;
   /** First occurrence: supplies the default weekday, month day and month of rules that do not name them. */
   readonly start?: DateTimeInput;
-  /** `Intl` calendar id for the until date and month names (values stay ISO). */
+  /** `Intl` calendar id for the until date (default: the `-u-ca-` extension, else Gregorian). Rule months are ISO months, so their names stay Gregorian. */
   readonly calendar?: string;
   /** Options for the until date (default `{ dateStyle: 'medium' }`). */
   readonly dateFormat?: Intl.DateTimeFormatOptions;
 }
 
 const nameCache = new Map<string, string[]>();
-function names(locale: string, kind: 'weekday' | 'month', calendar: string | undefined): string[] {
-  const key = `${locale}|${kind}|${calendar ?? ''}`;
+function names(locale: string, kind: 'weekday' | 'month'): string[] {
+  const key = `${locale}|${kind}`;
   let list = nameCache.get(key);
   if (!list) {
     list = [];
     let f: Intl.DateTimeFormat;
     try {
-      f = new Intl.DateTimeFormat(locale, kind === 'weekday' ? { weekday: 'long', timeZone: 'UTC' } : { month: 'long', timeZone: 'UTC', ...(calendar ? { calendar } : {}) });
+      f = new Intl.DateTimeFormat(locale, kind === 'weekday' ? { weekday: 'long', timeZone: 'UTC' } : { month: 'long', timeZone: 'UTC', calendar: 'gregory' });
     } catch {
       f = new Intl.DateTimeFormat('en-US', kind === 'weekday' ? { weekday: 'long', timeZone: 'UTC' } : { month: 'long', timeZone: 'UTC' });
     }
@@ -598,9 +633,9 @@ function listOf(locale: string, items: string[]): string {
 }
 
 /** Weekday names of the locale, Sunday first (`long` width). */
-export const recurrenceWeekdayNames = (locale = 'en-US'): readonly string[] => names(locale, 'weekday', undefined);
-/** Month names of the locale, January first (`long` width). */
-export const recurrenceMonthNames = (locale = 'en-US', calendar?: string): readonly string[] => names(locale, 'month', calendar);
+export const recurrenceWeekdayNames = (locale = 'en-US'): readonly string[] => names(locale, 'weekday');
+/** Gregorian month names of the locale (rule months are ISO months), January first (`long` width). */
+export const recurrenceMonthNames = (locale = 'en-US'): readonly string[] => names(locale, 'month');
 
 /**
  * A localized one-line summary of a rule:
@@ -610,18 +645,18 @@ export const recurrenceMonthNames = (locale = 'en-US', calendar?: string): reado
 export function getRecurrenceSummary(input: RecurrenceRule | string | null, options: RecurrenceSummaryOptions = {}): string {
   const locale = options.locale ?? 'en-US';
   const text = { ...RECURRENCE_SUMMARY_DEFAULT_TEXT, ...options.localeText };
-  // A `one` form matches an interval or count of exactly 1 in every language, so a language with a single
+  // Without `'=1'`, a `one` form matches an interval or count of exactly 1 in every language, so a language with a single
   // plural category (Chinese) can still word it ("every week", not "every 1 week").
   const t = (key: keyof RecurrenceSummaryText, params: Record<string, string | number>): string => {
     const m = text[key];
-    return formatMessage(params['count'] === 1 && typeof m === 'object' && m.one ? m.one : m, params, locale);
+    return formatMessage(params['count'] === 1 && typeof m === 'object' ? (m['=1'] ?? m.one ?? m) : m, params, locale);
   };
   if (input === null || (typeof input === 'string' && !input.trim())) return t('never', {});
   const rule = resolveRule(input);
   if (!rule) return '';
   const start = options.start === undefined ? null : toPlainDateTime(options.start, undefined);
-  const weekdays = names(locale, 'weekday', undefined);
-  const months = names(locale, 'month', options.calendar);
+  const weekdays = names(locale, 'weekday');
+  const months = names(locale, 'month');
   const ordinal = (n: number): string => {
     const keys = ['ordinalFirst', 'ordinalSecond', 'ordinalThird', 'ordinalFourth', 'ordinalFifth'] as const;
     if (n === -1) return t('ordinalLast', {});
@@ -635,6 +670,13 @@ export function getRecurrenceSummary(input: RecurrenceRule | string | null, opti
   const dayOf = (): string => (rule.byMonthDay?.length ? listOf(locale, rule.byMonthDay.map((d) => (d === -1 ? t('lastDay', {}) : String(d)))) : start ? String(start.day) : '');
   const ordinalDay = rule.byDay?.length === 1 && (rule.byDay[0]?.ordinal !== undefined || rule.bySetPos?.length === 1) ? rule.byDay[0] : undefined;
   const ord = ordinalDay ? (ordinalDay.ordinal ?? rule.bySetPos?.[0] ?? 1) : undefined;
+  // Parameters of the "on the first Monday" sentences.
+  const onWeekday = (weekday: number, n: number): Record<string, string | number> => {
+    const o = ordinal(n);
+    const name = weekdays[weekday] ?? '';
+    return { count, interval, ordinal: o, weekday: name, ordinalWeekday: t(WEEKDAY_KEYS[weekday]!, {}).split('|')[n === -1 ? 5 : n - 1] || `${o} ${name}`, month: monthName };
+  };
+  const lastDay = rule.byMonthDay?.length === 1 && rule.byMonthDay[0] === -1;
   switch (rule.frequency) {
     case 'daily':
       summary = t('daily', { count, interval });
@@ -645,23 +687,29 @@ export function getRecurrenceSummary(input: RecurrenceRule | string | null, opti
       break;
     }
     case 'monthly':
-      if (ordinalDay && ord !== undefined) summary = t('monthlyOnWeekday', { count, interval, ordinal: ordinal(ord), weekday: weekdays[ordinalDay.weekday] ?? '' });
+      if (ordinalDay && ord !== undefined) summary = t('monthlyOnWeekday', onWeekday(ordinalDay.weekday, ord));
       else {
         const day = dayOf();
-        summary = day ? t('monthlyOnDay', { count, interval, day }) : t('monthly', { count, interval });
+        summary = day ? t(lastDay && text.monthlyOnLastDay ? 'monthlyOnLastDay' : 'monthlyOnDay', { count, interval, day }) : t('monthly', { count, interval });
       }
       break;
     default:
-      if (ordinalDay && ord !== undefined) summary = t('yearlyOnWeekday', { count, interval, ordinal: ordinal(ord), weekday: weekdays[ordinalDay.weekday] ?? '', month: monthName });
+      if (ordinalDay && ord !== undefined) summary = t('yearlyOnWeekday', onWeekday(ordinalDay.weekday, ord));
       else {
         const day = dayOf();
-        summary = day && monthName ? t('yearlyOnDay', { count, interval, day, month: monthName }) : t('yearly', { count, interval });
+        // One day of one month, when the month has it (not February 30).
+        const [m, m2] = rule.byMonth ?? [start?.month];
+        const [d, d2] = rule.byMonthDay ?? [start?.day];
+        const ms = utc(2024, m ?? 0, d ?? 0);
+        const date = text.yearlyOnDate && m && !m2 && !d2 && new Date(ms).getUTCDate() === d ? intlSpaces(dateFormat(locale, { calendar: 'gregory', month: 'long', day: 'numeric' }).format(ms)) : '';
+        const key = lastDay && text.yearlyOnLastDay ? 'yearlyOnLastDay' : date ? 'yearlyOnDate' : 'yearlyOnDay';
+        summary = day && monthName ? t(key, { count, interval, day, month: monthName, date }) : t('yearly', { count, interval });
       }
   }
   if (rule.count !== undefined) summary = t('countSuffix', { summary, count: rule.count });
   else if (rule.until) {
     let f: Intl.DateTimeFormat;
-    const fo: Intl.DateTimeFormatOptions = { ...(options.dateFormat ?? { dateStyle: 'medium' }), timeZone: 'UTC', ...(options.calendar ? { calendar: options.calendar } : {}) };
+    const fo: Intl.DateTimeFormatOptions = { ...(options.dateFormat ?? { dateStyle: 'medium' }), timeZone: 'UTC', calendar: resolveCalendar(locale, options.calendar ?? options.dateFormat?.calendar) };
     try {
       f = new Intl.DateTimeFormat(locale, fo);
     } catch {

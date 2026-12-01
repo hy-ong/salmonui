@@ -420,13 +420,15 @@ const ChartRow = memo(function ChartRow<Row>({ g, view, scale, selected, critica
   };
   const extra = p.getTaskbarProps?.(ctx);
   const deps = g.engine.getTask(view.id)?.predecessors ?? [];
-  const label =
+  let aria =
     s.unscheduled || !box
       ? g.text('unscheduledLabel', { title })
       : s.milestone
         ? g.text('milestoneLabel', { title, start: startText })
         : g.text(s.parent ? 'parentLabel' : 'taskbarLabel', { title, start: startText, end: endText, progress: Math.round(s.progress) });
-  const aria = deps.length ? `${label}, ${g.text('dependsOn', { list: formatDeps(deps) })}${critical ? `, ${g.text('critical')}` : ''}` : critical ? `${label}, ${g.text('critical')}` : label;
+  const list = formatDeps(deps);
+  if (deps.length) aria = g.text('dependentLabel', { label: aria, dependsOn: g.text('dependsOn', { list }), list });
+  if (critical) aria = g.text('criticalLabel', { label: aria, critical: g.text('critical') });
   const userClass = typeof r[f.className] === 'string' ? (r[f.className] as string) : '';
   const cls = (base: string): string => [base, userClass, extra?.className].filter(Boolean).join(' ');
   const dataAttrs: Record<string, unknown> = {};

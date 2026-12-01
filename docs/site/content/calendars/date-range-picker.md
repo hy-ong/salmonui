@@ -41,7 +41,8 @@ day count.
   evaluated when the popup opens, so "last 7 days" never freezes at server
   render time. Choosing a preset commits and closes.
 - `minDays` / `maxDays` disable the days that would make the span too short
-  or too long once a start is chosen.
+  or too long once a start is chosen. `localeText.tooShort` (`{min}`) and
+  `tooLong` (`{max}`) may be plural forms, chosen by that number.
 - `isDateDisabled`, `renderDay` and `getDayProps` work as in `DatePicker`;
   `rangeOverDisabled: 'block' | 'allow'` (default `'block'`) decides whether a
   range may span disabled days; with `'block'` the days past the next

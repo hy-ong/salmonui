@@ -2,7 +2,7 @@
 // the field's rules in the Form vocabulary (`compileValidationRules` from
 // `@salmonui/core/validation`) on each value. No React.
 
-import { compileValidationRules, DEFAULT_VALIDATION_MESSAGES, type CompiledValidator, type ValidationMessages } from '@salmonui/core/validation';
+import { compileValidationRules, DEFAULT_VALIDATION_MESSAGES, type CompiledValidator, type ValidationMessages, type ValidationMessageText } from '@salmonui/core/validation';
 import { LIST_OPERATORS, NO_VALUE_OPERATORS } from '@salmonui/core/internal/query/operators';
 import { isQueryGroup, type QueryGroup, type QueryNode, type QueryRule } from '@salmonui/core/internal/query/types';
 import type { FlatField } from './fields.js';
@@ -25,14 +25,12 @@ export function ruleComplete(rule: QueryRule, field: FlatField | undefined, valu
 }
 
 /** Errors per rule id; an empty map when valid. */
-export function validateQuery(value: QueryGroup, fieldOf: (path: string) => FlatField | undefined, text: QueryText, valueless: (op: string) => boolean): Map<string, readonly string[]> {
+export function validateQuery(value: QueryGroup, fieldOf: (path: string) => FlatField | undefined, text: QueryText, valueless: (op: string) => boolean, locale?: string): Map<string, readonly string[]> {
   const errors = new Map<string, readonly string[]>();
   const compiled = new Map<object, CompiledValidator>();
-  const messages = Object.fromEntries(Object.keys(DEFAULT_VALIDATION_MESSAGES).map((k) => {
-    const key = `validation${k.charAt(0).toUpperCase()}${k.slice(1)}`;
-    const t = text(key);
-    return [k, t === key ? DEFAULT_VALIDATION_MESSAGES[k as keyof ValidationMessages] : t];
-  })) as unknown as ValidationMessages;
+  const messages = Object.fromEntries(Object.keys(DEFAULT_VALIDATION_MESSAGES).map((k) =>
+    [k, text.table[`validation${k.charAt(0).toUpperCase()}${k.slice(1)}`] ?? DEFAULT_VALIDATION_MESSAGES[k as keyof ValidationMessages]],
+  )) as unknown as ValidationMessageText;
   const walk = (node: QueryNode): void => {
     if (isQueryGroup(node)) {
       node.filters.forEach(walk);
@@ -47,7 +45,7 @@ export function validateQuery(value: QueryGroup, fieldOf: (path: string) => Flat
     const rules = field?.def.validation;
     if (!rules || NO_VALUE_OPERATORS.has(node.operator)) return;
     let v = compiled.get(rules);
-    if (!v) compiled.set(rules, (v = compileValidationRules(rules, messages)));
+    if (!v) compiled.set(rules, (v = compileValidationRules(rules, messages, false, locale)));
     for (const x of valuesOf(node)) {
       const e = v.validate(x, null);
       if (e.length) {

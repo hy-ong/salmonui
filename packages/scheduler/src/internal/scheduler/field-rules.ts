@@ -12,8 +12,9 @@ export interface FieldValidation {
 
 export interface ValidationMessages {
   readonly required: string;
-  readonly minLength: string;
-  readonly maxLength: string;
+  /** Messages of a length limit (its number picks the plural form). */
+  readonly minLength: (min: number) => string;
+  readonly maxLength: (max: number) => string;
   readonly pattern: string;
 }
 
@@ -25,8 +26,8 @@ export function validateFields(values: Readonly<Record<string, unknown>>, rules:
     const v = values[role];
     const text = v == null ? '' : String(v);
     if (rule.required && !text.trim()) errors[role] = typeof rule.required === 'string' ? rule.required : messages.required;
-    else if (rule.minLength !== undefined && text.length < rule.minLength) errors[role] = messages.minLength.replace('{min}', String(rule.minLength));
-    else if (rule.maxLength !== undefined && text.length > rule.maxLength) errors[role] = messages.maxLength.replace('{max}', String(rule.maxLength));
+    else if (rule.minLength !== undefined && text.length < rule.minLength) errors[role] = messages.minLength(rule.minLength);
+    else if (rule.maxLength !== undefined && text.length > rule.maxLength) errors[role] = messages.maxLength(rule.maxLength);
     else if (rule.pattern !== undefined && text && !(typeof rule.pattern === 'string' ? new RegExp(rule.pattern) : rule.pattern).test(text)) errors[role] = messages.pattern;
     else {
       const custom = rule.validate?.(v, values);

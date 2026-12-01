@@ -6,6 +6,7 @@ import { describe, it } from 'node:test';
 import { createElement, type ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { TreeView, TREE_VIEW_DEFAULT_LOCALE_TEXT, moveTreeItems, type TreeViewProps } from '@salmonui/navigation/tree-view';
+import { formatTreeViewText } from '../dist/tree-view/locale.js';
 
 interface Folder {
   id: string;
@@ -195,5 +196,17 @@ describe('moveTreeItems', () => {
   it('inserts items from another tree (dragGroup)', () => {
     const out = moveTreeItems(folders, { ids: ['x'], items: [{ id: 'x', name: 'X' }], targetId: 'pics', position: 'into' }, opts);
     assert.deepEqual(ids(out), [{ docs: ['cv', { tax: ['t1', 't2'] }] }, { pics: ['x'] }, 'music']);
+  });
+});
+
+describe('TreeView messages', () => {
+  it('moved picks a plural form; a plain string still works', () => {
+    const ru = { '=1': 'Перемещено: {label}', one: 'Перемещён {count} элемент', few: 'Перемещено {count} элемента', many: 'Перемещено {count} элементов', other: 'Перемещено {count} элемента' };
+    assert.equal(formatTreeViewText(TREE_VIEW_DEFAULT_LOCALE_TEXT.moved, { label: 'Notes', count: 1 }), 'Notes moved');
+    assert.equal(formatTreeViewText(TREE_VIEW_DEFAULT_LOCALE_TEXT.moved, { label: '3', count: 3 }), '3 moved');
+    assert.deepEqual(
+      [1, 21, 5].map((count) => formatTreeViewText(ru, { label: count === 1 ? 'Notes' : String(count), count }, 'ru')),
+      ['Перемещено: Notes', 'Перемещён 21 элемент', 'Перемещено 5 элементов'],
+    );
   });
 });

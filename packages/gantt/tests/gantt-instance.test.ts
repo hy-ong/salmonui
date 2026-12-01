@@ -33,6 +33,15 @@ describe('GanttInstance', () => {
     assert.equal(g.engine.getTask('2')!.parentId, '4');
   });
 
+  it('durations show the locale decimals and digits and parse back', () => {
+    const data = [{ id: 1, title: 'A', start: '2027-03-01', duration: 1.5 }];
+    for (const [locale, text] of [['en-US', '1.5 days'], ['de', '1,5 days'], ['fa', '۱٫۵ days'], ['ar-EG', '١٫٥ days']] as const) {
+      const g = make({ data, locale });
+      assert.equal(g.formatDuration('1'), text);
+      for (const typed of [text, '1.5 days', '1,5d']) assert.deepEqual(g.parseDuration(typed), { value: 1.5, unit: 'day' }, `${locale} ${typed}`);
+    }
+  });
+
   it('a new timeline object with the same tiers keeps the zoom; other tiers reset it', () => {
     const g = make({ timeline: { mode: 'week', unitWidth: 33 } });
     const initial = g.zoomIndex;

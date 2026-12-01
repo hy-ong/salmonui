@@ -190,7 +190,7 @@ describe('availability and validation', () => {
   });
 
   it('field rules, series duration and occurrence moves', () => {
-    const msg = { required: 'req', minLength: 'min {min}', maxLength: 'max {max}', pattern: 'pat' };
+    const msg = { required: 'req', minLength: (n: number) => `min ${n}`, maxLength: (n: number) => `max ${n}`, pattern: 'pat' };
     assert.deepEqual(validateFields({ title: '', location: 'ab' }, { title: { required: true }, location: { minLength: 3 } }, msg), { title: 'req', location: 'min 3' });
     assert.deepEqual(validateFields({ title: 'x' }, { title: { validate: (v) => (v === 'x' ? 'no x' : null) } }, msg), { title: 'no x' });
     assert.equal(validateSeries('FREQ=DAILY', 0, 2 * DAY_MS), 'durationTooLong');
