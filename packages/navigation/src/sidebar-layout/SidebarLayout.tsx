@@ -50,6 +50,13 @@ export interface SidebarLayoutLocaleText {
   readonly collapse: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly sidebarLayout?: Partial<SidebarLayoutLocaleText> | undefined;
+  }
+}
+
 export const SIDEBAR_LAYOUT_DEFAULT_LOCALE_TEXT: SidebarLayoutLocaleText = Object.freeze({
   panel: 'Sidebar',
   toggle: 'Toggle sidebar',

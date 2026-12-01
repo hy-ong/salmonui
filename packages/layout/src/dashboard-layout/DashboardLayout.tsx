@@ -50,6 +50,13 @@ export interface DashboardLayoutLocaleText {
   readonly cancelled?: string | undefined;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly dashboardLayout?: DashboardLayoutLocaleText | undefined;
+  }
+}
+
 export interface DashboardLayoutProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onChange'> {
   /** `DashboardLayout.Panel` children. */
   readonly children?: ReactNode;

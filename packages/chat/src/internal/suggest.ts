@@ -33,6 +33,13 @@ export interface SuggestLocaleText {
   readonly acceptHint?: string | undefined;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly textSuggest?: SuggestLocaleText | undefined;
+  }
+}
+
 export interface SuggestOptions {
   readonly suggest: SuggestFunction;
   readonly suggestionDisplay?: SuggestionDisplay | undefined;

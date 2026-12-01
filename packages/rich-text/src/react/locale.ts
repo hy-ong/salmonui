@@ -145,3 +145,10 @@ export const RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT = Object.freeze({
 type CountKey = 'matches' | 'characters' | 'charactersOf';
 
 export type RichTextEditorLocaleText = { readonly [K in keyof typeof RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT]: K extends CountKey ? LocaleMessage : string };
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly richTextEditor?: Partial<RichTextEditorLocaleText> | undefined;
+  }
+}

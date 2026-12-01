@@ -186,6 +186,13 @@ export interface InlineAssistLocaleText {
   readonly dictation?: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly inlineAssist?: InlineAssistLocaleText | undefined;
+  }
+}
+
 export interface InlineAssistProps {
   /** Element, text range, viewport point or element ref the popover is placed next to. */
   readonly anchor?: InlineAssistAnchor | null | undefined;

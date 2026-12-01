@@ -56,6 +56,13 @@ export interface TabsLocaleText {
   readonly close: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly tabs?: Partial<TabsLocaleText> | undefined;
+  }
+}
+
 /** Where a `Tab` icon sits relative to the label. */
 export type TabIconPlacement = 'start' | 'end' | 'top' | 'bottom';
 

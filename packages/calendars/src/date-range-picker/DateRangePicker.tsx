@@ -53,6 +53,13 @@ export interface DateRangePickerLocaleText {
   readonly unavailable: PickerMessage;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly dateRangePicker?: Partial<DateRangePickerLocaleText> | undefined;
+  }
+}
+
 export const DATE_RANGE_PICKER_DEFAULT_LOCALE_TEXT: DateRangePickerLocaleText = Object.freeze({
   chooseRange: 'Choose date range',
   startDate: 'Start date',

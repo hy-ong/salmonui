@@ -121,6 +121,58 @@ Components, so they read no context: set their own `locale` and
 toolbar and breadcrumb names. The automatic chart summary sentences stay
 English; pass `description` to replace them.
 
+### Type checking and completion
+
+`LocaleCatalog` knows the families of the components your project uses:
+once TypeScript loads a component's types (any import of its subpath), its
+family has completion, and an object literal passed to the provider is
+checked for misspelled keys and wrong values. Families of packages you do
+not install are accepted unchecked, so a whole pack always fits. The chart
+families are not typed yet.
+
+`LocaleCatalog` also accepts families it does not know, so it cannot find a
+misspelled family name. Check an override object with
+`StrictLocaleCatalog`, which has only the known families and their built-in
+keys. A nested provider then merges it over the pack, key by key:
+
+```tsx
+import { LocaleProvider, type StrictLocaleCatalog } from '@salmonui/core/locale';
+import { zhTW } from '@salmonui/locales/zh-TW';
+
+const overrides = {
+  pager: { pageSize: '每頁顯示' },
+} satisfies StrictLocaleCatalog;
+
+<LocaleProvider locale="zh-TW" localeText={zhTW}>
+  <LocaleProvider localeText={overrides}>…</LocaleProvider>
+</LocaleProvider>;
+```
+
+- `dataGrid` and `queryBuilder` accept extra keys (such as a custom
+  operator's `operator<Name>`). Use `LocaleCatalog` for those;
+  `StrictLocaleCatalog` rejects them. The strict check does not reach into
+  `gantt.grid`, which accepts extra keys too.
+- TypeScript checks unknown keys only where an object literal is written.
+  Put `satisfies` on the literal itself: in an object first stored in a
+  variable without a type, a misspelled key next to a correct one is not
+  found.
+- With `exactOptionalPropertyTypes`, most keys cannot be `undefined`: an
+  `undefined` value would hide the outer provider's text. A whole family
+  can be.
+
+Your own components can have a typed family too. Add it in any module of
+the application:
+
+```ts
+import type {} from '@salmonui/core/locale';
+
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly appHeader?: { readonly title?: string } | undefined;
+  }
+}
+```
+
 ## Precedence
 
 From strongest to weakest, for each key:
@@ -258,9 +310,10 @@ A pack is an object with the same families and keys as `zhTW`:
 2. Pass it to the provider: `<LocaleProvider locale="ja-JP" localeText={jaJP}>`.
 
 A partial pack is fine too: a family or key it leaves out falls back to
-English. Type it as `LocaleCatalog` (from `@salmonui/core/locale`) and give
-each family the type of its component's `localeText` prop
-(`DataGridLocaleText`, ...) to have TypeScript check the keys.
+English. Write it with `satisfies StrictLocaleCatalog` (from
+`@salmonui/core/locale`) to have TypeScript check the families and keys of
+the components you use (see
+[Type checking and completion](#type-checking-and-completion)).
 
 Packs shipped with Salmon UI live under `packages/core/src/locale/<tag>/`
 and are checked by a coverage test

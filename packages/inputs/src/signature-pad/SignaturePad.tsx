@@ -69,6 +69,13 @@ export type SignaturePadLocaleText = FieldValidationText & {
   readonly clear?: string;
 };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly signaturePad?: SignaturePadLocaleText | undefined;
+  }
+}
+
 export interface SignaturePadProps extends FieldCommonProps {
   /** Controlled signature as a data URL (`null` empty). */
   readonly value?: string | null | undefined;

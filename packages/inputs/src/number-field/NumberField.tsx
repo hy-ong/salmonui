@@ -21,6 +21,13 @@ export interface NumberChangeDetails {
 /** User-visible strings of NumberField. */
 export type NumberFieldLocaleText = FieldValidationText & { readonly increment?: string; readonly decrement?: string; readonly clear?: string };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly numberField?: NumberFieldLocaleText | undefined;
+  }
+}
+
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'size' | 'type' | 'className' | 'style' | 'children' | 'min' | 'max' | 'step'>;
 
 export interface NumberFieldProps extends FieldCommonProps, NativeInput {

@@ -15,6 +15,13 @@ export interface OtpChangeDetails {
 /** User-visible strings: `incomplete` (`{0}` the length) is the error while the code is partly filled. */
 export type OtpFieldLocaleText = FieldValidationText & { readonly incomplete?: string };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly otpField?: OtpFieldLocaleText | undefined;
+  }
+}
+
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'size' | 'type' | 'className' | 'style' | 'children' | 'placeholder' | 'maxLength' | 'minLength' | 'pattern' | 'inputMode'>;
 
 export interface OtpFieldProps extends FieldCommonProps, NativeInput {

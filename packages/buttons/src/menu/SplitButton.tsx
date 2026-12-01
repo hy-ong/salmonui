@@ -15,6 +15,13 @@ export interface SplitButtonLocaleText {
   readonly menuLabel?: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly splitButton?: SplitButtonLocaleText | undefined;
+  }
+}
+
 export interface SplitButtonProps extends MenuButtonMenuProps, Omit<ButtonBaseProps, 'children' | 'ref' | 'className' | 'style' | 'render' | 'repeat' | 'onRepeat' | 'iconOnly' | 'floating' | 'floatingScope'> {
   /** Primary button content (also the group's accessible name). */
   readonly children?: ReactNode;

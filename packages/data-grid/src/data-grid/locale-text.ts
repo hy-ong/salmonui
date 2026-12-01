@@ -31,6 +31,16 @@ export type DataGridLocaleTextKey = LocaleTextKey;
  */
 export type DataGridLocaleText = { readonly [K in LocaleTextKey]?: LocaleMessage } & { readonly [key: string]: LocaleMessage | undefined };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    /** The grid catalog and the tree keys, whose English text is in the tree chunk. */
+    readonly dataGrid?:
+      | (DataGridLocaleText & { readonly [K in 'treeExpand' | 'treeCollapse' | 'treeLoading' | 'treeLoadError' | 'treeLevel' | 'treeExpanded' | 'treeCollapsed' | 'treeRetry']?: LocaleMessage })
+      | undefined;
+  }
+}
+
 /** Formats catalog messages in the grid locale. A new function per (catalog, locale) pair. */
 export interface DataGridText {
   (key: DataGridLocaleTextKey, params?: LocaleTextParams): string;

@@ -13,6 +13,13 @@ export interface ColorSwatchLocaleText {
   readonly colorName?: (color: Color) => string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly colorSwatch?: ColorSwatchLocaleText | undefined;
+  }
+}
+
 export interface ColorSwatchProps {
   /** The color; `null` draws the "no color" swatch. */
   readonly color: ColorInput | null;

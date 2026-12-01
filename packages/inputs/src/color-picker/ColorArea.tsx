@@ -8,11 +8,21 @@ import { fraction2D, keyMove } from '@salmonui/core/internal/pointer-drag';
 import { isRtl, type Color } from './color.js';
 import { describe, styleOf, useColorControl, type ColorPaint, type ColorPartLocaleText, type ColorPartProps } from './control.js';
 
+/** User-visible strings of ColorArea. */
+export type ColorAreaLocaleText = ColorPartLocaleText & { readonly label?: string };
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly colorArea?: ColorAreaLocaleText | undefined;
+  }
+}
+
 export interface ColorAreaProps extends ColorPartProps {
   /** Step of the arrow keys in percent; Shift and Page keys use ten times it. Default 1. */
   readonly step?: number | undefined;
   /** `label` is the group's name without `aria-label` / `aria-labelledby` (default `'Color'`). */
-  readonly localeText?: (ColorPartLocaleText & { readonly label?: string }) | undefined;
+  readonly localeText?: ColorAreaLocaleText | undefined;
   /** The root element. */
   readonly ref?: Ref<HTMLDivElement> | undefined;
 }

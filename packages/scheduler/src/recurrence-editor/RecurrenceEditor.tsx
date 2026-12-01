@@ -71,6 +71,13 @@ export interface RecurrenceEditorLocaleText extends RecurrenceSummaryText {
   readonly summary: LocaleMessage;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly recurrenceEditor?: Partial<RecurrenceEditorLocaleText> | undefined;
+  }
+}
+
 export const RECURRENCE_EDITOR_DEFAULT_LOCALE_TEXT: RecurrenceEditorLocaleText = Object.freeze({
   ...RECURRENCE_SUMMARY_DEFAULT_TEXT,
   label: 'Recurrence',

@@ -6,6 +6,8 @@
 // the Data Grid catalog), so one localized bundle serves both. `{name}`
 // placeholders are replaced.
 
+import type { ValidationMessages } from '@salmonui/core/validation';
+
 export const QUERY_BUILDER_DEFAULT_LOCALE_TEXT = Object.freeze({
   and: 'And',
   or: 'Or',
@@ -71,6 +73,14 @@ export type QueryBuilderLocaleKey = keyof typeof QUERY_BUILDER_DEFAULT_LOCALE_TE
 
 /** Every key, plus `operator<Name>` labels of custom operators and `validation<Rule>` messages. */
 export type QueryBuilderLocaleText = { readonly [K in QueryBuilderLocaleKey]: string } & { readonly [key: string]: string };
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    /** The built-in keys and the `validation<Rule>` messages. */
+    readonly queryBuilder?: (Partial<QueryBuilderLocaleText> & { readonly [K in keyof ValidationMessages as `validation${Capitalize<K>}`]?: string }) | undefined;
+  }
+}
 
 /** `operator<Name>`. */
 export const operatorKey = (op: string): string => `operator${op.charAt(0).toUpperCase()}${op.slice(1)}`;

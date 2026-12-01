@@ -23,6 +23,13 @@ export interface AlertDialogLocaleText {
   readonly error?: string | undefined;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly alertDialog?: AlertDialogLocaleText | undefined;
+  }
+}
+
 export interface AlertDialogProps extends Omit<DialogProps, 'title' | 'dismissible' | 'trigger' | 'children' | 'localeText'> {
   readonly title: ReactNode;
   readonly description?: ReactNode;

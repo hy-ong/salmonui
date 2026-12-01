@@ -15,6 +15,13 @@ export interface MessageLocaleText {
   dismiss: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly message?: Partial<MessageLocaleText> | undefined;
+  }
+}
+
 export interface MessageProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** The message content. */
   children?: ReactNode;

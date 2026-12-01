@@ -48,6 +48,13 @@ export interface TimePickerLocaleText {
   readonly unavailable: PickerMessage;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly timePicker?: Partial<TimePickerLocaleText> | undefined;
+  }
+}
+
 export const TIME_PICKER_DEFAULT_LOCALE_TEXT: TimePickerLocaleText = Object.freeze({
   openTimeList: 'Choose time',
   clear: 'Clear',

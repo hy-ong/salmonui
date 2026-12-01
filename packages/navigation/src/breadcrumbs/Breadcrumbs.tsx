@@ -42,6 +42,13 @@ export interface BreadcrumbsLocaleText {
   readonly ellipsis: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly breadcrumbs?: Partial<BreadcrumbsLocaleText> | undefined;
+  }
+}
+
 export const BREADCRUMBS_DEFAULT_LOCALE_TEXT: BreadcrumbsLocaleText = Object.freeze({
   label: 'Breadcrumb',
   ellipsis: 'Show hidden breadcrumbs',

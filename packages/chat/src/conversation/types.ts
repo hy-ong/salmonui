@@ -258,6 +258,13 @@ export interface ConversationLocaleText {
   readonly responding?: LocaleMessage;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly conversation?: Partial<ConversationLocaleText> | undefined;
+  }
+}
+
 export interface ConversationItemRenderContext {
   readonly message: ConversationMessage;
   readonly index: number;

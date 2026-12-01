@@ -25,6 +25,13 @@ export interface ToasterLocaleText {
   dismiss: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly toaster?: Partial<ToasterLocaleText> | undefined;
+  }
+}
+
 export interface ToasterProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'popover'> {
   /** The queue to render. Default: a queue the `Toaster` creates, reached with `useToast()`. */
   queue?: ToastQueue | undefined;

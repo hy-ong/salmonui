@@ -26,6 +26,13 @@ type TextKey = 'browse' | 'uploadAll' | 'clearAll' | 'removeFile' | 'cancelFile'
  */
 export type FileUploadLocaleText = FieldValidationText & { readonly [K in TextKey]?: K extends CountKey ? LocaleMessage : string };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly fileUpload?: FileUploadLocaleText | undefined;
+  }
+}
+
 /** @internal English defaults (read by the locale coverage test). */
 export const FILE_UPLOAD_DEFAULT_LOCALE_TEXT: { readonly [K in TextKey]: string } = {
   browse: 'Browse or drop files',
