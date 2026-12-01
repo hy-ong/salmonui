@@ -7,12 +7,33 @@ import { escapeCsvFormula } from '@salmonui/core/export-model';
 import { gridEvent } from '@salmonui/core/internal/events';
 import type { PivotController } from './controller.js';
 import type { PivotExportFile, PivotExportOptions, PivotExportWriters } from './export.js';
+import { displayLabel, ENGINE_LABELS } from './labels.js';
 import type { PivotText } from './locale.js';
 import type { PivotExportEvent } from './types.js';
 
 type Format = 'xlsx' | 'csv' | 'pdf' | 'print';
 
-const label = (node: PivotHeaderNode, text: PivotText): string => (node.kind === 'grandTotal' ? text('grandTotal') : node.label);
+const label = (node: PivotHeaderNode, text: PivotText): string => (node.kind === 'grandTotal' ? text('grandTotal') : displayLabel(node, text));
+
+/** The result with translated header labels for the writers (keys, paths and cells are the engine's); the result itself when nothing is translated. */
+function displayResult(result: PivotResult, text: PivotText): PivotResult {
+  if ((Object.keys(ENGINE_LABELS) as (keyof typeof ENGINE_LABELS)[]).every((key) => text(key) === ENGINE_LABELS[key])) return result;
+  const shown = new WeakMap<PivotHeaderNode, PivotHeaderNode>();
+  const show = (node: PivotHeaderNode): PivotHeaderNode => {
+    let out = shown.get(node);
+    if (!out) {
+      const { children, ...rest } = node;
+      out = { ...rest, label: displayLabel(node, text), ...(children ? { children: children.map(show) } : {}) };
+      shown.set(node, out);
+    }
+    return out;
+  };
+  return Object.create(result, {
+    rowTree: { get: () => result.rowTree.map(show) },
+    columnTree: { get: () => result.columnTree.map(show) },
+    memberAt: { value: (axis: 'rows' | 'columns', index: number) => show(result.memberAt(axis, index)) },
+  }) as PivotResult;
+}
 
 /** Column header label of a leaf position: its ancestors' labels joined (`2026 / Q1 / Sum of Amount`). */
 function columnPath(result: PivotResult, c: number, text: PivotText): string {
@@ -138,7 +159,7 @@ export async function exportPivotTable(pivot: PivotController<unknown>, format: 
       const module = await loader();
       const { download: shouldDownload, escapeFormulas, ...rest } = options;
       const csv = format === 'csv' && escapeFormulas !== undefined ? { csv: { ...(rest.csv as object | undefined), escapeFormulas } } : {};
-      const file = await module.exportPivot(result, { ...rest, ...csv, format, fileName });
+      const file = await module.exportPivot(displayResult(result, text), { ...rest, ...csv, format, fileName });
       out = file;
       if (file && shouldDownload !== false) download(file.data, file.fileName, file.mimeType);
     }

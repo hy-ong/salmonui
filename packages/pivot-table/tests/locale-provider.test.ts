@@ -4,7 +4,11 @@ import { createElement, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
 import { zhTW } from '@salmonui/core/locale/zh-TW';
-import { PivotController, PivotFieldList, PivotTable, type PivotModelInput } from '@salmonui/pivot-table';
+import { PIVOT_DEFAULT_LOCALE_TEXT, PivotController, PivotFieldList, PivotTable, pivotToSeries, type PivotLocaleText, type PivotModelInput } from '@salmonui/pivot-table';
+import { compileFormula, createPivotEngine, createPivotWorkerEngine, PivotFormulaError, type WorkerLike } from '@salmonui/pivot-table/engine';
+import { attachPivotWorker } from '@salmonui/pivot-table/engine/worker';
+import { exportPivotTable, pivotCsv } from '../dist/pivot-table/export-impl.js';
+import { createText, keySuffix, type PivotText } from '../dist/pivot-table/locale.js';
 
 // LocaleProvider: the pivot parts read the
 // provider's `pivotTable` catalog under their own `localeText`.
@@ -38,5 +42,133 @@ describe('PivotTable in a LocaleProvider', () => {
     assert.match(html, /aria-label="Sales pivot"/);
     assert.match(html, /樞紐分析表工具列/);
     assert.doesNotMatch(renderToString(createElement(PivotTable<Sale>, { pivot })), /樞紐分析表/);
+  });
+});
+
+describe('pivot option labels, formula errors and plural forms', () => {
+  it('names aggregates from the provider, under the own localeText', () => {
+    const pivot = new PivotController<Sale>({ data, defaultPivotModel: MODEL });
+    assert.match(inProvider(createElement(PivotFieldList<Sale>, { pivot })), /amount 的加總/);
+    assert.match(inProvider(createElement(PivotFieldList<Sale>, { pivot, localeText: { aggregateSum: '總和' } })), /amount 的總和/);
+    assert.match(renderToString(createElement(PivotFieldList<Sale>, { pivot })), /Sum of amount/);
+  });
+
+  it('keeps the English option labels made from the codes', () => {
+    for (const [key, label] of Object.entries(PIVOT_DEFAULT_LOCALE_TEXT)) {
+      const code = /^(?:operator|datePart)([A-Z]\w*)$/.exec(key)?.[1];
+      if (code) assert.equal(label, code.replace(/(?!^)([A-Z])/g, ' $1').toLowerCase());
+    }
+  });
+
+  it('formula errors have a translatable text equal to the English message by default', () => {
+    const formulas = ['"Sum(Amount)', '1 # 2', '(1 2', '(1 + 2', '"Total(Amount)"', '"Sum()"', 'Sum(Price)', '"Amount"', 'x + 1', 'FOO(1)', 'IF(1)', 'ABS(1, 2)', 'ROUND(1, 2, 3)', '1 +', '1 2'];
+    const codes = new Set<string>();
+    const errorOf = (formula: string): PivotFormulaError => {
+      try {
+        compileFormula(formula, ['Amount']);
+      } catch (e) {
+        if (e instanceof PivotFormulaError) return e;
+      }
+      throw new Error(`${formula} compiled`);
+    };
+    const show = (text: PivotText, e: PivotFormulaError): string => text(`formula${keySuffix(e.code!)}`, { ...e.params, position: e.position, column: e.position + 1 });
+    for (const formula of formulas) {
+      const e = errorOf(formula);
+      codes.add(e.code!);
+      assert.equal(show(createText(undefined), e), `${e.message} (${e.position + 1})`);
+    }
+    assert.equal(codes.size, formulas.length);
+    assert.equal(show(createText(zhTW['pivotTable'] as PivotLocaleText, 'zh-TW'), errorOf('Sum(Price)')), '第 1 個字元：不明的欄位「Price」');
+  });
+
+  it('chooses plural forms for the locale and still takes a plain string', () => {
+    const text = createText({ members: { one: '{count} элемент', few: '{count} элемента', many: '{count} элементов', other: '{count} элемента' }, drillRows: 'строк: {count}' }, 'ru');
+    assert.deepEqual([1, 2, 5, 21].map((count) => text('members', { count })), ['1 элемент', '2 элемента', '5 элементов', '21 элемент']);
+    assert.equal(text('drillRows', { count: 2 }), 'строк: 2');
+    assert.equal(createText(undefined)('members', { count: 1 }), '1 members');
+  });
+});
+
+describe('labels written by the pivot engine', () => {
+  interface Row {
+    region: string | null;
+    city: string;
+    amount: number;
+  }
+  const rows: Row[] = [
+    { region: null, city: 'Oslo', amount: 1 },
+    { region: '(Blank)', city: 'Rome', amount: 2 },
+    { region: 'Asia', city: 'Tokyo', amount: 4 },
+  ];
+  const model: PivotModelInput = { rows: [{ field: 'region' }, { field: 'city' }], values: [{ field: 'amount', aggregate: 'sum' }], expanded: 'all', totals: { grand: 'both', grandPosition: 'end', sub: true, subPosition: 'end' } };
+  const zhText = createText(zhTW['pivotTable'] as PivotLocaleText, 'zh-TW');
+
+  function inProcessWorker(): WorkerLike {
+    const toWorker: ((e: { data: unknown }) => void)[] = [];
+    const toHost: ((e: { data: unknown }) => void)[] = [];
+    const deliver = (list: typeof toHost, m: unknown) => queueMicrotask(() => list.forEach((l) => l({ data: structuredClone(m) })));
+    attachPivotWorker({ postMessage: (m) => deliver(toHost, m), addEventListener: (_t, l) => toWorker.push(l) });
+    return { postMessage: (m) => deliver(toWorker, m), addEventListener: (_t, l) => toHost.push(l) };
+  }
+
+  async function mounted(options: ConstructorParameters<typeof PivotController<Row>>[0]): Promise<{ pivot: PivotController<Row>; unmount: () => void }> {
+    const pivot = new PivotController<Row>(options);
+    const unmount = pivot.mount();
+    const ready = () => pivot.status === 'ready' && pivot.result!.rowCount > 0 && pivot.result!.memberAt('rows', 0).label !== '';
+    for (let i = 0; i < 200 && !ready(); i++) await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.ok(ready(), 'the engine is not ready');
+    return { pivot, unmount };
+  }
+
+  it('translates only the display of the blank member, for local, Worker and custom engines', async () => {
+    const engines = {
+      local: { data: rows, defaultPivotModel: model },
+      worker: { data: rows, defaultPivotModel: model, worker: inProcessWorker() as never },
+      custom: { defaultPivotModel: model, createEngine: (o: { model: unknown }) => createPivotWorkerEngine(inProcessWorker(), { data: rows, model: o.model as PivotModelInput }) },
+    };
+    for (const [name, options] of Object.entries(engines)) {
+      const { pivot, unmount } = await mounted(options);
+      const before = JSON.stringify(pivot.getState());
+      for (const layout of ['compact', 'tabular'] as const) {
+        const html = inProvider(createElement(PivotTable<Row>, { pivot, layout }));
+        assert.match(html, />\(空白\)</, `${name} ${layout}`);
+        // The member whose value is the text "(Blank)" is data.
+        assert.match(html, />\(Blank\)</, `${name} ${layout}`);
+        assert.doesNotMatch(renderToString(createElement(PivotTable<Row>, { pivot, layout })), /空白/);
+      }
+      assert.match(inProvider(createElement(PivotTable<Row>, { pivot, localeText: { blank: '無地區' } })), />無地區</);
+      assert.equal(pivot.result!.memberAt('rows', 0).label, '(Blank)', name);
+      assert.deepEqual((await pivot.getMembersAsync('region')).map((m) => [m.key, m.label]), [[null, '(Blank)'], ['(Blank)', '(Blank)'], ['Asia', 'Asia']], name);
+      assert.equal(JSON.stringify(pivot.getState()), before, name);
+      unmount();
+    }
+  });
+
+  it('keeps the labels a custom engine sets itself', async () => {
+    const { pivot, unmount } = await mounted({ defaultPivotModel: model, createEngine: (o) => createPivotEngine({ data: rows, model: o.model as PivotModelInput, text: { blank: 'n/a' } }) });
+    const html = inProvider(createElement(PivotTable<Row>, { pivot }));
+    assert.match(html, />n\/a</);
+    assert.doesNotMatch(html, />\(空白\)</);
+    unmount();
+  });
+
+  it('exports translated blank, subtotal and grand total labels; English stays the engine text', async () => {
+    const pivot = new PivotController<Row>({ data: rows, defaultPivotModel: model });
+    const english = pivotCsv(pivot.result!, createText(undefined));
+    assert.match(english, /^ *\(Blank\) Total,1\r$/m);
+    assert.match(english, /^ *Asia Total,4\r$/m);
+    assert.match(pivotCsv(pivot.result!, zhText), /^ *\(空白\) 合計,1\r$/m);
+    const writers = { pivot: () => import('@salmonui/export/pivot') as never };
+    const write = async (text: PivotText) => String((await exportPivotTable(pivot as never, 'csv', { download: false, rowLayout: 'tabular' }, writers, text))?.data);
+    assert.match(await write(createText(undefined)), /Asia Total[^]*Grand Total/);
+    const zh = await write(zhText);
+    for (const label of ['(空白)', '(Blank)', '(空白) 合計', 'Asia 合計', '總計']) assert.ok(zh.includes(label), `${label} in ${zh}`);
+    assert.doesNotMatch(zh, / Total/);
+  });
+
+  it('chart categories use the blank label', () => {
+    const { result } = new PivotController<Row>({ data: rows, defaultPivotModel: { ...model, rows: [{ field: 'region' }] } });
+    assert.deepEqual(pivotToSeries(result).categories, ['(Blank)', '(Blank)', 'Asia']);
+    assert.deepEqual(pivotToSeries(result, { localeText: { blank: '(空白)' } }).categories, ['(空白)', '(Blank)', 'Asia']);
   });
 });

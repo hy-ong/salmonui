@@ -334,6 +334,8 @@ export interface KanbanProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   readonly onCardDoubleClick?: ((event: KanbanCardClickEvent<T>) => void) | undefined;
   /** Read and write failures of a source (`writeError` reverts the optimistic change). */
   readonly onDataError?: ((error: unknown, kind: 'read' | 'write') => void) | undefined;
+  /** BCP 47 locale of the plural rules. Default: the nearest `LocaleProvider`'s, else `en-US`. */
+  readonly locale?: string | undefined;
   readonly localeText?: Partial<KanbanLocaleText> | undefined;
   readonly ref?: Ref<KanbanApi> | undefined;
 }

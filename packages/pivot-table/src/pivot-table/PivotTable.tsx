@@ -173,7 +173,7 @@ export function PivotTable<Row = unknown>(own: PivotTableProps<Row>): ReactNode 
   const status = usePivotState(pivot, (s) => s.status);
   const fields = usePivotState(pivot, (s) => s.fields);
   const dialog = usePivotState(pivot, (s) => s.dialog);
-  const text = useMemo(() => createText(props.localeText), [props.localeText]);
+  const text = useMemo(() => createText(props.localeText, locale), [props.localeText, locale]);
   const layout = props.layout ?? 'compact';
   const gridRef = useRef<DataGridApi<PivotRowStub> | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
