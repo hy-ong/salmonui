@@ -1,0 +1,46 @@
+// Somali text of the @salmonui/kanban families. Names stand apart from the
+// sentence: they take no article and no focus particle. "Kaar" keeps one form
+// after every number.
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const kanban: LocalePack['kanban'] = /* @__PURE__ */ Object.freeze({
+  board: 'sabuurad',
+  card: 'kaar',
+  count: '{count} kaar',
+  limitMin: 'Ugu yaraan {min}',
+  limitMax: 'Ugu badnaan {max}',
+  overLimit: '{column}: waxaa la dhaafay xadka {max} ({count} kaar)',
+  underLimit: '{column}: waxaa laga hooseeyaa ugu yaraanta {min} ({count} kaar)',
+  collapse: 'Laab: {column}',
+  expand: 'Fidi: {column}',
+  addCard: { withLane: 'Ku dar kaar: {column}, {lane}', withoutLane: 'Ku dar kaar: {column}' },
+  cellLabel: '{column}, {cards}',
+  cellLabelLane: '{column}, {lane}, {cards}',
+  cellLabelGroup: '{group}: {column}, {cards}',
+  cellLabelGroupLane: '{group}: {column}, {lane}, {cards}',
+  add: 'Ku dar kaar',
+  unassigned: 'Aan cidna loo xilsaarin',
+  empty: 'Kaarar ma jiraan',
+  loading: 'Waa la soo rarayaa…',
+  loadError: 'Kaararka waa la soo rari waayay',
+  writeError: 'Isbeddelka waa la kaydin waayay',
+  dragInstructions: 'Riix Space si aad u qaaddo. Ku dhaqaaji furayaasha fallaaraha, ku dhig Space, ku baaji Escape.',
+  lifted: 'La qaaday: {card}. {position}',
+  position: { withLane: '{column}, {lane}, booska {index} ee {count}', withoutLane: '{column}, booska {index} ee {count}' },
+  dropped: 'La dhigay: {card}. {position}',
+  cancelled: 'Dhaqaajintii waa la baajiyay. Lagu celiyay booskii hore: {card}',
+  columnPicker: 'Tiir',
+  moveColumn: 'Dhaqaaji tiirka: {column}',
+  columnMoved: '{column}: booska cusub waa {index} ee {count}',
+  editTitle: 'Wax ka beddel kaarka',
+  newTitle: 'Kaar cusub',
+  save: 'Kaydi',
+  cancel: 'Baaji',
+  delete: 'Tirtir',
+  required: 'Waa in la buuxiyaa: {label}',
+  fieldHeader: 'Cinwaan',
+  fieldContent: 'Faahfaahin',
+  fieldColumn: 'Tiir',
+  fieldSwimlane: 'Dariiq',
+});
