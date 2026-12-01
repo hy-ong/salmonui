@@ -83,6 +83,13 @@ export interface SchedulerLocaleText {
   readonly newRecurringEvent: LocaleMessage;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly scheduler?: Partial<SchedulerLocaleText> | undefined;
+  }
+}
+
 export const SCHEDULER_DEFAULT_LOCALE_TEXT: SchedulerLocaleText = Object.freeze({
   label: 'Scheduler',
   previous: 'Previous',

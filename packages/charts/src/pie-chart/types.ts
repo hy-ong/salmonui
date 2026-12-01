@@ -151,6 +151,14 @@ export interface PieChartText {
   readonly moreRows?: LocaleMessage;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly pieChart?: Partial<PieChartText> | undefined;
+    readonly funnelChart?: Partial<FunnelChartText> | undefined;
+  }
+}
+
 export interface PieChartProps extends AccumulationBaseProps {
   /** Built-in text (over the nearest `LocaleProvider`'s `pieChart` entry). */
   readonly text?: Partial<PieChartText> | undefined;

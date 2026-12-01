@@ -33,6 +33,13 @@ export interface PagerLocaleText {
   readonly allItems: PagerLocaleMessage;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly pager?: Partial<PagerLocaleText> | undefined;
+  }
+}
+
 export const PAGER_DEFAULT_LOCALE_TEXT: PagerLocaleText = Object.freeze({
   label: 'Pagination',
   firstPage: 'First page',

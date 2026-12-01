@@ -32,6 +32,22 @@ export interface RangeSelectorApi {
   focus(): void;
 }
 
+/** User-visible strings of RangeSelector. */
+export interface RangeSelectorText {
+  readonly start: string;
+  readonly end: string;
+  readonly band: string;
+  readonly range: (from: string, to: string) => string;
+  readonly period: string;
+}
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly rangeSelector?: Partial<RangeSelectorText> | undefined;
+  }
+}
+
 export interface RangeSelectorProps extends Omit<RangeModelInput, 'min' | 'max'> {
   readonly data?: readonly ChartDatum[] | undefined;
   readonly series?: readonly RangeSeries[] | undefined;
@@ -52,7 +68,7 @@ export interface RangeSelectorProps extends Omit<RangeModelInput, 'min' | 'max'>
   readonly name?: string | undefined;
   readonly disabled?: boolean | undefined;
   readonly 'aria-label'?: string | undefined;
-  readonly text?: Partial<{ readonly start: string; readonly end: string; readonly band: string; readonly range: (from: string, to: string) => string; readonly period: string }> | undefined;
+  readonly text?: Partial<RangeSelectorText> | undefined;
   readonly width?: number | undefined;
   /**
    * Drawing height in px. Without it the height comes from CSS: the

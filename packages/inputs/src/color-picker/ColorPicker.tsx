@@ -65,6 +65,13 @@ export type ColorPickerLocaleText = FieldValidationText &
     readonly switchToArea?: string;
   };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly colorPicker?: ColorPickerLocaleText | undefined;
+  }
+}
+
 export interface ColorPickerProps extends FieldCommonProps {
   /** The color in `valueFormat`, or null for no color. */
   readonly value?: string | null | undefined;

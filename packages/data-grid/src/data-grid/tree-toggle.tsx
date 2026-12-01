@@ -36,7 +36,7 @@ export function treeOf(instance: DataGridInstance<unknown>): TreeFacade | undefi
 }
 
 /** English text of the tree keys; `localeText` overrides them. */
-const TREE_TEXT: Readonly<Record<string, string>> = {
+const TREE_TEXT = {
   treeExpand: 'Expand {row}',
   treeCollapse: 'Collapse {row}',
   treeLoading: 'Loading children',
@@ -47,12 +47,15 @@ const TREE_TEXT: Readonly<Record<string, string>> = {
   treeRetry: 'Retry loading children of {row}',
   indent: 'Indent',
   outdent: 'Outdent',
-};
+} as const satisfies Readonly<Record<string, string>>;
+
+/** Keys of the tree texts. */
+export type TreeTextKey = keyof typeof TREE_TEXT;
 
 /** A tree text: the catalog's message for `key`, else the English default. */
 export function treeText(text: DataGridText, key: string, params?: Readonly<Record<string, string | number>>): string {
   if (text.has(key)) return text(key as never, params);
-  return (TREE_TEXT[key] ?? key).replace(/\{(\w+)\}/g, (m, name: string) => (params && name in params ? String(params[name]) : m));
+  return ((TREE_TEXT as Readonly<Record<string, string>>)[key] ?? key).replace(/\{(\w+)\}/g, (m, name: string) => (params && name in params ? String(params[name]) : m));
 }
 
 const columnCache = new WeakMap<object, ColumnId | null>();

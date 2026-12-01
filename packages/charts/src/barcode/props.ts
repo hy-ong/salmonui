@@ -22,6 +22,13 @@ export interface BarcodeText extends Readonly<Record<BarcodeReason, LocaleMessag
   readonly invalidQRCode: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly barcode?: Partial<BarcodeText> | undefined;
+  }
+}
+
 export interface SymbolTextProps {
   /** Accessible name; default the encoded value. */
   readonly label?: string | undefined;

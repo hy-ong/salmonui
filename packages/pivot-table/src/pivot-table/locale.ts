@@ -128,6 +128,13 @@ type PivotCountKey = 'members' | 'drillRows' | 'drillTruncated' | 'columnPage' |
 
 export type PivotLocaleText = { [K in PivotLocaleTextKey]?: K extends PivotCountKey ? LocaleMessage : string };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly pivotTable?: PivotLocaleText | undefined;
+  }
+}
+
 /** Text lookup with plural forms (by `count`) and `{param}` substitution. */
 export type PivotText<K extends PivotLocaleTextKey = keyof typeof PIVOT_TABLE_TEXT> = (key: K, params?: Readonly<Record<string, string | number>>) => string;
 

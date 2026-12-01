@@ -388,6 +388,13 @@ export interface ImageEditorLocaleText {
   readonly announce: (operation: ImageEditorOperation, detail?: string) => string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly imageEditor?: Partial<ImageEditorLocaleText> | undefined;
+  }
+}
+
 export type ImageEditorPart = 'toolbar' | 'panel' | 'stage' | 'canvas' | 'quickToolbar';
 
 export interface ImageEditorProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onLoad' | 'onSelect' | 'defaultValue' | 'onChange' | 'children'> {
