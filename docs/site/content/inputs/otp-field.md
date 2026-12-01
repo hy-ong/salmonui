@@ -57,7 +57,8 @@ the input directly. Both fire `onComplete` when the code is full.
 ## Validation
 
 A partly filled code is invalid with `localeText.incomplete` ("Enter all {0}
-characters"), shown after blur like every field; `required` and the
+characters", or plural forms chosen for `{0}` in the `LocaleProvider`
+locale), shown after blur like every field; `required` and the
 [Form](/docs/inputs/form) rules apply as usual. `autoFocus` is native.
 
 <!-- demo: otp-field-options -->

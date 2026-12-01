@@ -11,6 +11,7 @@ import { lazy, Suspense, useEffect, useId, useImperativeHandle, useRef, type CSS
 import { layoutLegend, layoutTitles, numberFormatter, pct, tableModel, type LegendLayout } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
+import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { warnLowContrastDataColors } from '../internal/data-colors.js';
 import { childProps } from '../internal/viz/children.js';
 import { VizFigure } from '../internal/viz/figure.js';
@@ -96,6 +97,25 @@ export interface GaugeText {
   readonly pointer: (gauge: string, n: number) => string;
   /** Legend name without `legend.title`. */
   readonly ranges: string;
+  /** The gauge without a `title` in the summary. */
+  readonly circularGauge?: string;
+  readonly linearGauge?: string;
+  /** `{name}`, `{min}`, `{max}`: first sentence of the summary. */
+  readonly summary?: string;
+  /** `{index}` (from 1): an unlabelled pointer in the summary (with several pointers) and the data table. */
+  readonly pointerLabel?: string;
+  /** The only unlabelled pointer in the summary, and the data table header of the values. */
+  readonly value?: string;
+  /** `{name}`: a range in the data table. */
+  readonly range?: string;
+  /** `{name}`: names of the handles of a draggable range. */
+  readonly rangeStart?: string;
+  readonly rangeEnd?: string;
+  /** Data table caption without a `title`, and the header of the pointers and ranges. */
+  readonly table?: string;
+  readonly item?: string;
+  /** `{count}`: last row of a capped data table. */
+  readonly moreRows?: LocaleMessage;
 }
 
 export interface GaugeProps extends GaugeDomProps {
@@ -180,7 +200,7 @@ const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
 
 export function Gauge(props: GaugeProps): ReactNode {
   const locale = useLocale(props.locale);
-  const text = { gauge: 'Gauge', pointer: (gauge: string, n: number) => `${gauge} pointer ${n}`, ranges: 'Ranges', ...useLocaleText('gauge', props.text) };
+  const text = { gauge: 'Gauge', pointer: (gauge: string, n: number) => `${gauge} pointer ${n}`, ranges: 'Ranges', circularGauge: 'Circular gauge', linearGauge: 'Linear gauge', table: 'Gauge values', value: 'Value', item: 'Item', range: 'Range {name}', rangeStart: '{name} start', rangeEnd: '{name} end', summary: '{name}, {min} to {max}.', pointerLabel: 'Pointer {index}', moreRows: '{count} more rows not shown' as LocaleMessage, ...useLocaleText('gauge', props.text) };
   // DOM props for the root: handlers, data-* and aria-* (component callbacks are not DOM props).
   const dom: Record<string, unknown> = {};
   for (const key in props) if (/^(id$|data-|aria-|on(?!PointerValue|HiddenRanges|RangeChange)[A-Z])/.test(key)) dom[key] = props[key as keyof GaugeProps];
@@ -276,7 +296,7 @@ export function Gauge(props: GaugeProps): ReactNode {
         const value = end ? r.to : r.from;
         thumbs.push({
           key: `${end}${r.id}`, axis: a.index, value, lo: end ? r.from : a.min, hi: end ? a.max : r.to, step,
-          label: `${r.label} ${end ? 'end' : 'start'}`, text: fmt(value), x: r.ends[end * 2]!, y: r.ends[end * 2 + 1]!,
+          label: formatMessage(end ? text.rangeEnd : text.rangeStart, { name: r.label }), text: fmt(value), x: r.ends[end * 2]!, y: r.ends[end * 2 + 1]!,
           set: (v, e) => props.onRangeChange?.(Object.freeze({ rangeId: r.id, from: end ? r.from : v, to: end ? v : r.to }), e),
         });
       }
@@ -364,15 +384,16 @@ export function Gauge(props: GaugeProps): ReactNode {
     };
   });
 
-  const { min: amin, max: amax } = axisRange(axes[0]!);
+  const { min, max } = axisRange(axes[0]!);
+  const pointerLabel = (i: number) => formatMessage(text.pointerLabel, { index: i + 1 });
   const summary =
     props.description ??
-    `${props.title ?? `${shape === 'circular' ? 'Circular' : 'Linear'} gauge`}, ${fmt(amin)} to ${fmt(amax)}.${pointers.length ? ` ${pointers.map((p, i) => `${p.label ?? (pointers.length > 1 ? `Pointer ${i + 1}` : 'Value')}: ${textOf(p, values[i]!)}`).join('; ')}.` : ''}`;
+    `${formatMessage(text.summary, { name: props.title ?? text[`${shape}Gauge`], min: fmt(min), max: fmt(max) })}${pointers.length ? ` ${pointers.map((p, i) => `${p.label ?? (pointers.length > 1 ? pointerLabel(i) : text.value)}: ${textOf(p, values[i]!)}`).join('; ')}.` : ''}`;
   const rows: string[][] = [
-    ...pointers.map((p, i) => [p.label ?? `Pointer ${i + 1}`, textOf(p, values[i]!)]),
-    ...model.axes.flatMap((a) => a.ranges.filter((r) => !r.hidden).map((r) => [`Range ${r.label}`, `${fmt(r.from)}–${fmt(r.to)}`])),
+    ...pointers.map((p, i) => [p.label ?? pointerLabel(i), textOf(p, values[i]!)]),
+    ...model.axes.flatMap((a) => a.ranges.filter((r) => !r.hidden).map((r) => [formatMessage(text.range, { name: r.label }), `${fmt(r.from)}–${fmt(r.to)}`])),
   ];
-  const table = tableModel(props.title ?? 'Gauge values', ['Item', 'Value'], rows.length, (r, c) => rows[r]![c]!);
+  const table = tableModel(props.title ?? text.table, [text.item, text.value], rows.length, (r, c) => rows[r]![c]!);
 
   const hoverOn = (kind: GaugeTooltipTarget, id: string) => (tooltipOpts && targets.includes(kind) ? () => store.set({ hover: { kind, id } }) : undefined);
   const hoverOff = tooltipOpts ? () => store.set({ hover: null }) : undefined;
@@ -407,6 +428,7 @@ export function Gauge(props: GaugeProps): ReactNode {
       summary={summary}
       table={table}
       showTable={props.showDataTable}
+      tableSummary={(count) => formatMessage(text.moreRows, { count }, locale)}
       extra={{ ...dom, 'data-shape': shape, 'data-orientation': shape === 'linear' ? orientation : undefined }}
     >
       <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} width={width} height={height} aria-hidden="true" focusable="false">

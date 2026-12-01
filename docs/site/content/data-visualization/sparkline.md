@@ -63,7 +63,11 @@ has no listener and no state at all.
 
 The root is `<svg role="img">` with an automatic summary as its name
 ("Sparkline, 12 points, minimum 3, maximum 9, first 4, last 8, trending
-up"); pass `label` to replace it. `ref` receives the `<svg>`. The sparkline has
+up"); pass `label` to replace it, or translate it with `text` (`summary`
+with plural forms for `{count}`, `noData`, and the trends `up`, `down` and
+`flat`; see
+[Text and languages](/docs/data-visualization/rendering-and-colors)). `ref`
+receives the `<svg>`. The sparkline has
 no controlled state; it is a tab stop only when `tooltip` is set.
 
 <!-- demo: sparkline-axis-events -->

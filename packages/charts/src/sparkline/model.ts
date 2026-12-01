@@ -3,7 +3,8 @@
 // component renders it as a static SVG (no store, no observer).
 
 import { numberFormatter, r2, readField as read, seriesStats, toNumber, trendOf, type SeriesStats } from '#viz';
-import type { SparklinePoint, SparklinePointKind, SparklineProps } from './types.js';
+import { formatMessage, type LocaleMessage } from '../internal/message.js';
+import type { SparklinePoint, SparklinePointKind, SparklineProps, SparklineText } from './types.js';
 
 export interface SparkPoint extends SparklinePoint {
   readonly px: number;
@@ -111,11 +112,15 @@ export function sparkModel(props: SparklineProps, locale: string | undefined): S
   return { points, stats, base: base === null ? null : r2(base), yOf, format: formatterOf(props.format, locale), width, height };
 }
 
-/** "12 points, minimum 3, maximum 9, first 4, last 8, trending up." */
-export function sparkSummary(m: SparkModel): string {
-  const s = m.stats;
-  if (!s.count) return 'Sparkline, no data';
-  const f = m.format;
-  const trend = { up: 'trending up', down: 'trending down', flat: 'flat' }[trendOf(s)];
-  return `Sparkline, ${s.count} ${s.count === 1 ? 'point' : 'points'}, minimum ${f(s.min)}, maximum ${f(s.max)}, first ${f(s.first)}, last ${f(s.last)}, ${trend}`;
+/** "Sparkline, 12 points, minimum 3, maximum 9, first 4, last 8, trending up" */
+export function sparkSummary({ stats: s, format: f }: SparkModel, own: Partial<SparklineText> | undefined, locale: string | undefined): string {
+  const text = {
+    summary: `Sparkline, {count} point${s.count === 1 ? '' : 's'}, minimum {min}, maximum {max}, first {first}, last {last}, {trend}` as LocaleMessage,
+    noData: 'Sparkline, no data',
+    up: 'trending up',
+    down: 'trending down',
+    flat: 'flat',
+    ...own,
+  };
+  return s.count ? formatMessage(text.summary, { count: s.count, min: f(s.min), max: f(s.max), first: f(s.first), last: f(s.last), trend: text[trendOf(s)] }, locale) : text.noData;
 }

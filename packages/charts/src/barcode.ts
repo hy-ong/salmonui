@@ -9,6 +9,7 @@ export { Barcode } from './barcode/Barcode.js';
 export type { BarcodeDataMatrixEncoding, BarcodeProps, BarcodeType } from './barcode/Barcode.js';
 export { QRCode, QR_LOGO_FRACTION } from './barcode/QRCode.js';
 export type { QRCodeProps, QRErrorCorrection, QRMode } from './barcode/QRCode.js';
+export type { BarcodeText } from './barcode/props.js';
 export type { BarcodeApi, BarcodeExportOptions, BarcodeImageFormat, BarcodeInvalidEvent, QRCodeApi } from './barcode/SymbolSvg.js';
 export type { BearerBar as BarcodeBearerBar, TextAlign as BarcodeTextAlign, TextPosition as BarcodeTextPosition } from './barcode/render.js';
 // Several visualizations as one image or PDF page; the combine code is a lazy chunk.

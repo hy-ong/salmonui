@@ -11,12 +11,12 @@ import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef
 import { NO_ERRORS } from '@salmonui/core/validation';
 import { Button } from '@salmonui/buttons/button';
 import { useControllableState } from '@salmonui/core/internal/controllable';
-import { useLocaleText } from '@salmonui/core/internal/locale';
+import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { focusFirst } from '@salmonui/core/internal/focus-scope';
 import { portalScopeOf } from '@salmonui/core/internal/modal-host';
 import { Overlay } from '@salmonui/core/internal/overlay';
 import { pressSource } from '@salmonui/core/internal/press';
-import { compileInlineValidation, runValidation } from './validate.js';
+import { compileInlineValidation, runValidation, type ValidationFamilyText } from './validate.js';
 import type {
   InlineEditApi,
   InlineEditCancellable,
@@ -119,7 +119,10 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>): ReactElement 
       setPending(false);
     }
   }
-  const validator = useMemo(() => compileInlineValidation(validation as never), [validation]);
+  // The rule messages and their plural forms follow the nearest LocaleProvider.
+  const validationText = useLocaleText<ValidationFamilyText>('validation', undefined);
+  const pluralLocale = useLocale(undefined);
+  const validator = useMemo(() => compileInlineValidation(validation as never, validationText, pluralLocale), [validation, validationText, pluralLocale]);
   const current = draft ? draft.v : saved;
 
   const id = useId();

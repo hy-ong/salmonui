@@ -12,7 +12,6 @@ import {
   boxPlotStats,
   createScale,
   decimateLine,
-  describeChart,
   errorBarExtents,
   fillEmpty,
   histogramBins,
@@ -35,6 +34,7 @@ import {
   symbolPath,
   tableModel,
   textWidth,
+  trendOf,
   trendlinePoints,
   truncateText,
   visibleRange,
@@ -56,6 +56,7 @@ import {
   TICK_SIZE,
   LABEL_GAP,
 } from '#viz';
+import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { readField } from '../internal/viz/fields.js';
 import { makeNumberFormat, makeTimeFormat } from '../internal/viz/format.js';
 
@@ -73,12 +74,12 @@ import type {
   ChartZoomRange,
 } from './types.js';
 
-export const DEFAULT_TEXT: ChartText = {
+export const DEFAULT_TEXT = {
   chart: 'Chart',
   noData: 'No data',
   legend: 'Legend',
   table: 'Chart data',
-  moreRows: (n) => `${n} more rows not shown`,
+  moreRows: ((n) => `${n} more rows not shown`) as ChartText['moreRows'],
   zoomToolbar: 'Zoom',
   zoomTool: 'Select to zoom',
   zoomIn: 'Zoom in',
@@ -87,28 +88,42 @@ export const DEFAULT_TEXT: ChartText = {
   resetZoom: 'Reset zoom',
   previousLegendPage: 'Previous legend page',
   nextLegendPage: 'Next legend page',
-};
-
-const KIND_NAMES: Readonly<Record<ChartSeriesType, string>> = {
-  line: 'Line',
-  area: 'Area',
-  column: 'Column',
-  bar: 'Bar',
-  scatter: 'Scatter',
-  bubble: 'Bubble',
-  hilo: 'High-low',
-  ohlc: 'Open-high-low-close',
-  candle: 'Candlestick',
-  waterfall: 'Waterfall',
-  histogram: 'Histogram',
-  boxPlot: 'Box plot',
-  pareto: 'Pareto',
-  bullet: 'Bullet',
-};
+  line: 'Line chart',
+  area: 'Area chart',
+  column: 'Column chart',
+  bar: 'Bar chart',
+  scatter: 'Scatter chart',
+  bubble: 'Bubble chart',
+  hilo: 'High-low chart',
+  ohlc: 'Open-high-low-close chart',
+  candle: 'Candlestick chart',
+  waterfall: 'Waterfall chart',
+  histogram: 'Histogram chart',
+  boxPlot: 'Box plot chart',
+  pareto: 'Pareto chart',
+  bullet: 'Bullet chart',
+  summary: '{chart}, {count} series.' as LocaleMessage,
+  summaryRange: '{chart}, {count} series, {axis} from {from} to {to}.' as LocaleMessage,
+  summaryEmpty: '{chart}. {noData}.',
+  up: 'trending up',
+  down: 'trending down',
+  flat: 'flat',
+  xAxis: 'x',
+  point: '{series}, {x}: {value}. {index} of {count}.' as LocaleMessage,
+  open: 'O {value}',
+  high: 'H {value}',
+  low: 'L {value}',
+  close: 'C {value}',
+  volume: 'V {value}',
+  box: 'min {min}, Q1 {q1}, median {median}, Q3 {q3}, max {max}',
+  trendline: '{series} {kind}',
+} satisfies ChartText;
 
 // ---------------------------------------------------------------------------
 // Field access
 // ---------------------------------------------------------------------------
+
+const PRICES = ['open', 'high', 'low', 'close'] as const;
 
 const toNumber = (v: unknown): number => {
   if (typeof v === 'number') return v;
@@ -381,6 +396,8 @@ export interface ChartModel {
   readonly horizontal: boolean;
   readonly empty: boolean;
   readonly summary: string;
+  /** Announcement of a keyboard-focused point. */
+  readonly pointText: (series: SeriesModel, index: number) => string;
   readonly table: TableModel | null;
   /** Total drawn points after decimation (renderer: 'auto'). */
   readonly drawnPoints: number;
@@ -451,6 +468,7 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
   const width = Math.max(1, view.width);
   const height = Math.max(1, view.height);
   const text = { ...DEFAULT_TEXT, ...props.text };
+  const say = (message: LocaleMessage, params: Parameters<typeof formatMessage>[1]) => formatMessage(message, params, props.locale);
   const fmtCtx = { locale: props.locale, timeZone: props.timeZone };
   // Data values (labels, tooltips, the table): up to two decimals.
   const valueFmt = (f?: Parameters<typeof makeNumberFormat>[0]) => makeNumberFormat(f, fmtCtx, 0);
@@ -485,7 +503,7 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
     // Trendlines as generated line series on the same axes.
     for (const [k, t] of (s.options.trendlines ?? []).entries()) {
       const pts = trendlinePoints(s.x, s.y, { kind: t.kind, order: t.order, period: t.period, intercept: t.intercept, forecast: t.forecast, samples: t.markers ? Math.min(s.x.length, 256) : undefined });
-      allSeries.push({ ...s, id: `${s.id}-trend-${k}`, name: t.name ?? `${s.name} ${t.kind}`, type: 'line', x: pts.xs, y: pts.ys, color: t.color ?? s.color, generated: true, options: { ...s.options, type: 'line', curve: 'linear', lineStyle: 'dashed', markers: t.markers ?? false, tooltip: t.tooltip ?? s.options.tooltip, tooltipField: undefined, getPointStyle: undefined, labels: false, trendlines: undefined, data: undefined } });
+      allSeries.push({ ...s, id: `${s.id}-trend-${k}`, name: t.name ?? say(text.trendline, { series: s.name, kind: text[t.kind] ?? t.kind }), type: 'line', x: pts.xs, y: pts.ys, color: t.color ?? s.color, generated: true, options: { ...s.options, type: 'line', curve: 'linear', lineStyle: 'dashed', markers: t.markers ?? false, tooltip: t.tooltip ?? s.options.tooltip, tooltipField: undefined, getPointStyle: undefined, labels: false, trendlines: undefined, data: undefined } });
     }
   }
   // Indicators (the opt-in `chart/indicators.ts` feature) come after every series.
@@ -854,16 +872,16 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
       }
       if (isPrice(s.type)) {
         const vf = s.options.volumeField;
-        const parts = [s.open ? `O ${yFmt(s.open[i] as number)}` : '', s.high ? `H ${yFmt(s.high[i] as number)}` : '', s.low ? `L ${yFmt(s.low[i] as number)}` : '', s.close ? `C ${yFmt(s.close[i] as number)}` : '', vf ? `V ${yFmt(toNumber(readField(s.data[i], vf)))}` : ''];
-        return parts.filter(Boolean).join(' ');
+        const parts = PRICES.flatMap((k) => (s[k] ? [say(text[k], { value: yFmt(s[k][i] as number) })] : []));
+        if (vf) parts.push(say(text.volume, { value: yFmt(toNumber(readField(s.data[i], vf))) }));
+        return parts.join(' ');
       }
       if (p.boxes) {
         const b = p.boxes[i];
-        return b ? `min ${yFmt(b.min)}, Q1 ${yFmt(b.q1)}, median ${yFmt(b.median)}, Q3 ${yFmt(b.q3)}, max ${yFmt(b.max)}` : '';
+        return b ? say(text.box, { min: yFmt(b.min), q1: yFmt(b.q1), median: yFmt(b.median), q3: yFmt(b.q3), max: yFmt(b.max) }) : '';
       }
       const v = valueAt(i);
       if (!Number.isFinite(v)) return '';
-      if (s.low && s.high && !Number.isFinite(v)) return `${yFmt(s.low[i] as number)} – ${yFmt(s.high[i] as number)}`;
       return yvFmt(v);
     };
     const pointColor = (i: number): string => {
@@ -1231,7 +1249,7 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
   }
 
   // Summary and table.
-  const kindName = visible.length ? `${KIND_NAMES[visible[0]?.type ?? 'line']} chart` : text.chart;
+  const kindName = text[visible[0]?.type ?? 'chart'];
   const xAxisModel = axisModels.find((a) => a.id === 'x');
   const tableSeries = seriesModels.filter((m) => m.inTable && !m.hidden);
   const firstX = xAxisModel?.ticks.find((t) => !t.hidden);
@@ -1241,20 +1259,22 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
     const d = allSeries.find((s) => s.id === m.id)?.options.description;
     return d ? [`${m.name}: ${d}.`] : [];
   }).join(' ');
-  const summaryText =
-    props.description ??
-    describeChart({
-      kind: props.title ? `${kindName}: ${props.title}` : kindName,
-      series: tableSeries.map((m) => ({ name: m.name, stats: seriesStats(yColumn(m)) })),
-      x: firstX && lastX ? { label: xAxisModel?.title ?? 'x', from: firstX.text.join(' '), to: lastX.text.join(' ') } : undefined,
-      format: yFmt,
-      text: { series: (n) => `${n} series`, points: (n) => `${n} ${n === 1 ? 'point' : 'points'}`, range: (a, f, t) => `${a} from ${f} to ${t}`, minMax: (a, b) => `minimum ${a}, maximum ${b}`, trend: { up: 'trending up', down: 'trending down', flat: 'flat' }, noData: text.noData },
-    });
+  const axis = xAxisModel?.title ?? text.xAxis;
+  // "Line chart, 2 series, x from Jan to Dec. Sales: 12 points, minimum 3, maximum 9, trending up."
+  const describe = (): string => {
+    const stats = tableSeries.map((m) => seriesStats(yColumn(m)));
+    return [
+      say(!stats.some((s) => s.count) ? text.summaryEmpty : firstX ? text.summaryRange : text.summary, { chart: props.title ? `${kindName}: ${props.title}` : kindName, noData: text.noData, count: stats.length, axis, from: `${firstX?.text.join(' ')}`, to: `${lastX?.text.join(' ')}` }),
+      // Detail of the first five series.
+      ...stats.slice(0, 5).flatMap((s, i) => (s.count ? [say(text.seriesSummary ?? `{series}: {count} point${s.count === 1 ? '' : 's'}, minimum {min}, maximum {max}, {trend}.`, { series: (tableSeries[i] as SeriesModel).name, count: s.count, min: yFmt(s.min), max: yFmt(s.max), trend: text[trendOf(s)] })] : [])),
+    ].join(' ');
+  };
+  const summaryText = props.description ?? describe();
   const summary = seriesText ? `${summaryText} ${seriesText}` : summaryText;
   let table: TableModel | null = null;
   if (props.accessibleTable !== false && tableSeries.length > 0) {
     const longest = tableSeries.reduce((a, b) => (b.count > a.count ? b : a));
-    table = tableModel(seriesText ? `${props.title ?? text.table}. ${seriesText}` : (props.title ?? text.table), [xAxisModel?.title ?? 'x', ...tableSeries.map((m) => m.name)], longest.count, (r, c) => (c === 0 ? longest.xText(r) : (tableSeries[c - 1]?.yText(r) ?? '')));
+    table = tableModel(seriesText ? `${props.title ?? text.table}. ${seriesText}` : (props.title ?? text.table), [axis, ...tableSeries.map((m) => m.name)], longest.count, (r, c) => (c === 0 ? longest.xText(r) : (tableSeries[c - 1]?.yText(r) ?? '')));
   }
   const legend = props.legend === false ? [] : legendItems(props, allSeries, seriesModels);
   return {
@@ -1269,6 +1289,7 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
     empty,
     summary,
     table,
+    pointText: (s, i) => say(text.point, { series: s.name, x: s.xText(i), value: s.yText(i), index: i + 1, count: s.count }),
     drawnPoints: drawn,
     stackLabels,
     xAxisId: 'x',

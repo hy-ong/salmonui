@@ -4,7 +4,9 @@ import { useRef, useState, type ChangeEvent, type ClipboardEvent, type CSSProper
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
 import { assignRef, useFormReset } from '@salmonui/core/internal/form';
-import { useLocaleText } from '@salmonui/core/internal/locale';
+import type { LocaleMessage } from '@salmonui/core/format';
+import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
+import { formatValidationMessage as fill } from '@salmonui/core/validation';
 
 /** Second argument of `onValueChange`: `'input'` typing or autofill, `'paste'`, `'reset'` form reset. */
 export interface OtpChangeDetails {
@@ -12,8 +14,8 @@ export interface OtpChangeDetails {
   readonly reason: 'input' | 'paste' | 'reset';
 }
 
-/** User-visible strings: `incomplete` (`{0}` the length) is the error while the code is partly filled. */
-export type OtpFieldLocaleText = FieldValidationText & { readonly incomplete?: string };
+/** User-visible strings: `incomplete` (`{0}` the length, which also chooses a plural form) is the error while the code is partly filled. */
+export type OtpFieldLocaleText = FieldValidationText & { readonly incomplete?: LocaleMessage };
 
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'size' | 'type' | 'className' | 'style' | 'children' | 'placeholder' | 'maxLength' | 'minLength' | 'pattern' | 'inputMode'>;
 
@@ -79,7 +81,8 @@ export function OtpField(props: OtpFieldProps): ReactNode {
   const cellsRef = useRef<HTMLDivElement | null>(null);
   const [caret, setCaret] = useState(() => initial.current.length);
   const localeText = useLocaleText('otpField', props.localeText);
-  const incomplete = value.length > 0 && value.length < length ? (localeText?.incomplete ?? 'Enter all {0} characters').replace('{0}', String(length)) : null;
+  const locale = useLocale(undefined);
+  const incomplete = value.length > 0 && value.length < length ? fill(localeText?.incomplete ?? 'Enter all {0} characters', length, undefined, locale) : null;
   const field = useField({ ...props, localeText, value, inputRef, extraError: incomplete });
   useFormReset(inputRef, () => setValue(initial.current, { source: 'api', reason: 'reset' }));
 

@@ -88,6 +88,41 @@ test.describe('LocaleProvider with the zh-TW pack', () => {
     await expect(form).not.toContainText('This field is required.');
   });
 
+  test('Form validation: the plural form of a shown message follows the provider locale, also after a switch', async ({ page }) => {
+    const problems = await open(page);
+    // A field under its own provider, from the modules of this page.
+    await page.evaluate(async () => {
+      const source = await (await fetch('/src/locale-zh-tw.tsx')).text();
+      const urls = [...source.matchAll(/from "([^"]+)"/g)].map((m) => m[1]!);
+      const load = async (specifier: RegExp) => {
+        const url = urls.find((u) => specifier.test(u));
+        if (!url) throw new Error(`${specifier} is not imported by the page`);
+        const mod = (await import(/* @vite-ignore */ url)) as Record<string, any>;
+        return (mod['default'] ?? mod) as Record<string, any>;
+      };
+      const React = await load(/\/deps\/react\.js/);
+      const { createRoot } = await load(/\/deps\/react-dom_client\.js/);
+      const { LocaleProvider } = await load(/core\/dist\/locale\.js/);
+      const { TextField } = await load(/inputs\/dist\/text-field\.js/);
+      const localeText = { validation: { validationMaxLength: { many: 'до {0} символов', other: 'other {0}' } } };
+      const validation = { maxLength: 5 };
+      const App = () => {
+        const [locale, setLocale] = React['useState']('ru');
+        (window as unknown as { __setLocale: (locale: string) => void }).__setLocale = setLocale;
+        return React['createElement'](LocaleProvider, { locale, localeText }, React['createElement'](TextField, { label: 'Код', id: 'plural', validation }));
+      };
+      const root = document.body.appendChild(document.createElement('div'));
+      root.id = 'plural-root';
+      createRoot(root).render(React['createElement'](App));
+    });
+    await page.locator('#plural').fill('abcdef');
+    await page.locator('#plural').blur();
+    await expect(page.locator('#plural-root')).toContainText('до 5 символов');
+    await page.evaluate(() => (window as unknown as { __setLocale: (locale: string) => void }).__setLocale('en-US'));
+    await expect(page.locator('#plural-root')).toContainText('other 5');
+    expect(problems).toEqual([]);
+  });
+
   test('FileUpload: the drop zone and browse button are Traditional Chinese', async ({ page }) => {
     await open(page);
     const upload = page.locator('.salmon-file-upload').first();

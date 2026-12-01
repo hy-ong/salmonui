@@ -9,6 +9,7 @@ import { useEffect, useId, useMemo, useRef, type KeyboardEvent, type MouseEvent,
 import { arcPath, lineHeight, n2, numberFormatter, pct, rotatedBox, tableModel, textWidth, type HeatMatrix } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
+import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { VizFigure } from '../internal/viz/figure.js';
 import { changeEvent, FocusAnnouncement, FrameTitles, pointerSource, surfaceStyle, toDrawing, toggleIn, useFrame, useVizInstance, type Frame, type VizChangeSource } from '../internal/viz/frame.js';
 import { LegendButtons, LegendSvg, type VizLegendItem } from '../internal/viz/legend.js';
@@ -25,7 +26,7 @@ export const HEAT_MAP_CANVAS_THRESHOLD = 10_000;
 
 export function HeatMap(props: HeatMapProps): ReactNode {
   const locale = useLocale(props.locale);
-  const text = { heatMap: 'Heat map', legend: 'Legend', column: 'Column', row: 'Row', value: 'Value', noValue: 'No value', ...useLocaleText('heatMap', props.text) };
+  const text = { heatMap: 'Heat map', legend: 'Legend', column: 'Column', row: 'Row', value: 'Value', noValue: 'No value', summary: '{chart}, {rows} by {columns}, values from {from} to {to}.', summaryEmpty: '{chart}. No data.', rows: '{count} rows' as LocaleMessage, columns: '{count} columns' as LocaleMessage, moreCells: '{count} more cells not shown' as LocaleMessage, ...useLocaleText('heatMap', props.text) };
   const idBase = useId();
   const frame = useFrame(props);
   const { store, size } = frame;
@@ -69,7 +70,7 @@ export function HeatMap(props: HeatMapProps): ReactNode {
   const [lo, hi] = colors.extent;
   const summary =
     props.description ??
-    (total === 0 ? 'Heat map. No data.' : `Heat map, ${m.rows} rows by ${m.columns} columns, values from ${valueFmt(lo)} to ${valueFmt(hi)}.`);
+    formatMessage(total === 0 ? text.summaryEmpty : text.summary, { chart: text.heatMap, rows: formatMessage(text.rows, { count: m.rows }, locale), columns: formatMessage(text.columns, { count: m.columns }, locale), from: valueFmt(lo), to: valueFmt(hi) });
   const table = tableModel(props.title ?? text.heatMap, [yTitle, xTitle, text.value], total, (r, c) => {
     const cell = cellOf(m, colors, r);
     return c === 0 ? (layout.yLabels[cell.y] as string) : c === 1 ? (layout.xLabels[cell.x] as string) : Number.isFinite(cell.value) ? labelOf(cell) || valueFmt(cell.value) : text.noValue;
@@ -156,7 +157,7 @@ export function HeatMap(props: HeatMapProps): ReactNode {
       summary={summary}
       table={table}
       showTable={props.showDataTable}
-      tableSummary={(n) => `${n} more cells not shown`}
+      tableSummary={(count) => formatMessage(text.moreCells, { count }, locale)}
       announcement={<FocusAnnouncement frame={frame} describe={(i) => (i < total ? describeCell(cellOf(m, colors, i)) : '')} />}
       extra={{ id: props.id, 'data-renderer': canvas ? 'canvas' : 'svg' }}
     >
