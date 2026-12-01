@@ -51,7 +51,8 @@ export interface ColorSwatchPickerProps {
   readonly name?: string | undefined;
   readonly form?: string | undefined;
   readonly disabled?: boolean | undefined;
-  readonly localeText?: { readonly noColor?: string; readonly colorName?: (color: Color) => string } | undefined;
+  /** `label` is the listbox's name without `aria-label` / `aria-labelledby` (default `'Colors'`). */
+  readonly localeText?: { readonly label?: string; readonly noColor?: string; readonly colorName?: (color: Color) => string } | undefined;
   readonly className?: string | undefined;
   readonly style?: CSSProperties | undefined;
   readonly id?: string | undefined;
@@ -198,7 +199,7 @@ export function ColorSwatchPicker(props: ColorSwatchPickerProps): ReactNode {
       }}
       id={props.id}
       role="listbox"
-      aria-label={props['aria-labelledby'] ? undefined : (props['aria-label'] ?? 'Colors')}
+      aria-label={props['aria-labelledby'] ? undefined : (props['aria-label'] ?? t?.label ?? 'Colors')}
       aria-labelledby={props['aria-labelledby']}
       aria-disabled={props.disabled || undefined}
       className={cx('salmon-color-swatch-picker', props.className)}

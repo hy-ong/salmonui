@@ -109,7 +109,9 @@ toolbar buttons (`uploadAll`, `clearAll`), the per-file button names
 (`filesAdded`), one per status (`queued`, `uploading`, `uploaded`,
 `error`, `canceled`) and one per error code (`type`, `tooSmall`,
 `tooLarge`, `tooMany`, `upload`, `remove`); `{0}` is the file name, the
-limit or the count.
+limit or the count. `filesAdded` and `tooMany` also take plural forms
+(`{ one: '{0} file added', other: '{0} files added' }`), chosen for `{0}`
+in the component's `locale`.
 
 <!-- demo: file-upload-custom -->
 

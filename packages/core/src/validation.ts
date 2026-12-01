@@ -8,6 +8,8 @@
 // array).
 
 import type { RowId } from './data.js';
+import type { LocaleMessage } from './format.js';
+import { formatMessage } from './internal/dates/text.js';
 
 /** A rule argument, or `[argument, message]` to override the message. */
 export type RuleValue<T> = T | readonly [T, string];
@@ -75,7 +77,7 @@ export interface ColumnValidation<Row = unknown, Ctx = ValidatorContext<Row>> {
   /** One custom validator, `[validator, message]`, or several. */
   readonly validate?: CustomValidator<Row, Ctx> | readonly [CustomValidator<Row, Ctx>, string] | readonly CustomValidator<Row, Ctx>[];
   /** Message overrides of this column, keyed by rule name; they win over `edit.messages`. */
-  readonly messages?: Partial<ValidationMessages>;
+  readonly messages?: Partial<ValidationMessageText>;
 }
 
 /** Rules of a form field: the column vocabulary with the field context. */
@@ -101,6 +103,14 @@ export interface ValidationMessages {
   readonly pattern: string;
   readonly validate: string;
 }
+
+/**
+ * Message overrides: `ValidationMessages` whose length messages may also be
+ * plural forms. The form is chosen for the last rule argument, the number
+ * next to the counted noun: `{0}` of `minLength` and `maxLength`, `{1}` (the
+ * upper bound) of `rangeLength`.
+ */
+export type ValidationMessageText = { readonly [K in keyof ValidationMessages]: K extends 'minLength' | 'maxLength' | 'rangeLength' ? LocaleMessage : string };
 
 /** English defaults. Override with `edit.messages` / `editing.messages`. */
 export const DEFAULT_VALIDATION_MESSAGES: ValidationMessages = Object.freeze({
@@ -155,8 +165,12 @@ function argOf<T>(rule: RuleValue<T>, pair: boolean): { arg: T; message: string 
   return { arg: rule[0] as T, message: typeof rule[1] === 'string' ? rule[1] : null };
 }
 
-/** @internal Fills `{0}` and `{1}` of a message template (form fields reuse it). */
-export function formatValidationMessage(template: string, a?: unknown, b?: unknown): string {
+/**
+ * @internal Fills `{0}` and `{1}` of a message template (form fields reuse
+ * it). Plural forms are chosen for the last argument in `locale` (default `en-US`).
+ */
+export function formatValidationMessage(message: LocaleMessage, a?: unknown, b?: unknown, locale?: string): string {
+  const template = typeof message === 'string' ? message : formatMessage(message, { count: Number(b ?? a) }, locale);
   return template.replace('{0}', String(a)).replace('{1}', String(b));
 }
 
@@ -204,14 +218,16 @@ function toPattern(pattern: string | RegExp): RegExp {
 
 /**
  * Compiles `rules` into one validator. `implicitRequired` adds a required
- * check without a rule (primary keys of new rows).
+ * check without a rule (primary keys of new rows). `locale` (default
+ * `en-US`) chooses the plural forms of the length messages.
  */
 export function compileValidationRules<Row = unknown, Ctx = ValidatorContext<Row>>(
   rules: ColumnValidation<Row, Ctx> | undefined,
-  baseMessages: ValidationMessages = DEFAULT_VALIDATION_MESSAGES,
+  baseMessages: ValidationMessageText = DEFAULT_VALIDATION_MESSAGES,
   implicitRequired = false,
+  locale?: string,
 ): CompiledValidator {
-  const messages: ValidationMessages = rules?.messages ? { ...baseMessages, ...rules.messages } : baseMessages;
+  const messages: ValidationMessageText = rules?.messages ? { ...baseMessages, ...rules.messages } : baseMessages;
   const checks: Check[] = [];
   let required = implicitRequired;
   let requiredMessage = messages.required;
@@ -244,11 +260,11 @@ export function compileValidationRules<Row = unknown, Ctx = ValidatorContext<Row
       const n = asNumber(v);
       return n >= boundOf(lo, v) && n <= boundOf(hi, v) ? null : formatValidationMessage(message ?? messages.range, lo, hi);
     });
-    add(rules.minLength, false, (min: number, message) => (v) => (lengthOf(v) >= min ? null : formatValidationMessage(message ?? messages.minLength, min)));
-    add(rules.maxLength, false, (max: number, message) => (v) => (lengthOf(v) <= max ? null : formatValidationMessage(message ?? messages.maxLength, max)));
+    add(rules.minLength, false, (min: number, message) => (v) => (lengthOf(v) >= min ? null : formatValidationMessage(message ?? messages.minLength, min, undefined, locale)));
+    add(rules.maxLength, false, (max: number, message) => (v) => (lengthOf(v) <= max ? null : formatValidationMessage(message ?? messages.maxLength, max, undefined, locale)));
     add<readonly [number, number]>(rules.rangeLength, true, ([lo, hi], message) => (v) => {
       const n = lengthOf(v);
-      return n >= lo && n <= hi ? null : formatValidationMessage(message ?? messages.rangeLength, lo, hi);
+      return n >= lo && n <= hi ? null : formatValidationMessage(message ?? messages.rangeLength, lo, hi, locale);
     });
     add(rules.pattern, false, (pattern: string | RegExp, message) => {
       const re = toPattern(pattern);

@@ -275,7 +275,7 @@ function DataGridLoadingRowImpl({ rowId, rowIndex }: DataGridLoadingRowProps) {
     </>
   ) : status === 'error' ? (
     <>
-      {errorMessage(error)}
+      {errorMessage(error, render.text)}
       <button type="button" className="salmon-data-grid-button" onClick={retry}>
         {render.text('retry')}
       </button>

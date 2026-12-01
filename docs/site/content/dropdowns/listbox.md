@@ -259,7 +259,9 @@ Static texts come from `localeText`, a partial `ListboxLocaleText` merged
 over `LISTBOX_DEFAULT_LOCALE_TEXT`: `noData`, `noResults`, `loading`,
 `loadError`, `retry`, `searchLabel`, `selectAll`, `resultCount` (`{count}`,
 plural forms by `Intl.PluralRules`), `selectionLimit` (`{max}`) and `moved`
-(`{label}`, `{position}`, `{count}`). It is plain JSON, safe to pass from a
+(`{label}`, `{position}`, `{count}`). Plural forms follow `{count}` (`{max}`
+in `selectionLimit`) in the locale of the nearest `LocaleProvider`, else the
+runtime's. It is plain JSON, safe to pass from a
 server component:
 
 ```tsx

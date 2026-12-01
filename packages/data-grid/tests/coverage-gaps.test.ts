@@ -305,6 +305,14 @@ describe('localized validation messages', () => {
     assert.deepEqual(m.editing.errors('p1', 'name'), ['Max 4']);
     m.editing.setValue('p1', 'name', '');
     assert.deepEqual(m.editing.errors('p1', 'name'), ['This field is required.'], 'keys left out fall back to English');
+    // Plural forms follow the rule argument (4) in the grid locale, and a locale change.
+    const plural = { validationMaxLength: { few: 'few {0}', other: 'other {0}' } };
+    m.syncProps({ ...m.props, locale: 'ru', localeText: plural } as never);
+    m.editing.setValue('p1', 'name', 'Too long');
+    assert.deepEqual(m.editing.errors('p1', 'name'), ['few 4']);
+    m.syncProps({ ...m.props, locale: 'en-US' } as never);
+    m.editing.setValue('p1', 'name', 'Too long again');
+    assert.deepEqual(m.editing.errors('p1', 'name'), ['other 4']);
     unmount();
   });
 

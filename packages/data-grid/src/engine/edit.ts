@@ -30,7 +30,7 @@ import { spanResolverOf, type CellSpanResolver } from './cell-spans.js';
 import { spanAnchorOf, visibleColumnIndex } from './focus.js';
 import { GROUP_FOOTER_ID_PREFIX, GROUP_ID_PREFIX } from './group-tree.js';
 import { treeOf } from './tree-of.js';
-import { compileValidationRules, DEFAULT_VALIDATION_MESSAGES, NO_ERRORS, type CompiledValidator, type ValidationMessages } from '@salmonui/core/validation';
+import { compileValidationRules, DEFAULT_VALIDATION_MESSAGES, NO_ERRORS, type CompiledValidator, type ValidationMessages, type ValidationMessageText } from '@salmonui/core/validation';
 import type {
   CellRef,
   ColumnId,
@@ -103,7 +103,7 @@ export interface EditOptions<Row = unknown> {
   /** Row-level validation before a row (or batch) commits; may be async. */
   readonly validateRow?: RowValidator<Row>;
   /** Validation and save / conflict message overrides (`EditMessages`). */
-  readonly messages?: Partial<EditMessageTable>;
+  readonly messages?: Partial<EditMessageInput>;
   /** Initial values of an added row, merged over the columns' `defaultValue`. */
   readonly newRow?: () => Partial<Row>;
   /** Records an undo history. Default false: nothing is recorded. */
@@ -132,6 +132,9 @@ export interface EditMessages {
 
 /** Every message key the edit module reads (`EditOptions.messages`). */
 export type EditMessageTable = ValidationMessages & EditMessages;
+
+/** `EditMessageTable` whose length messages may be plural forms (`ValidationMessageText`). */
+export type EditMessageInput = ValidationMessageText & EditMessages;
 
 export const DEFAULT_EDIT_MESSAGES: EditMessages = Object.freeze({
   saveFailed: 'Save failed',
@@ -328,7 +331,7 @@ export type EditRestoreRecordsCommand = { type: 'edit.restoreRecords'; rowIds: R
 /** `messages` (merged over the defaults) replaces the message overrides at runtime (locale text changes). */
 export type EditSetOptionsCommand = {
   type: 'edit.setOptions';
-  options: { [K in keyof ResolvedEditOptions]?: ResolvedEditOptions[K] } & { messages?: { [K in keyof EditMessageTable]?: string } };
+  options: { [K in keyof ResolvedEditOptions]?: ResolvedEditOptions[K] } & { messages?: Partial<EditMessageInput> };
 };
 /**
  * Validates every pending change without writing: built-in rules on
@@ -441,7 +444,7 @@ function messageOf(error: unknown, fallback: string): string {
   return fallback;
 }
 
-function mergeMessages(overrides: Partial<EditMessageTable> | undefined): EditMessageTable {
+function mergeMessages(overrides: Partial<EditMessageInput> | undefined): EditMessageInput {
   return Object.freeze({ ...DEFAULT_VALIDATION_MESSAGES, ...DEFAULT_EDIT_MESSAGES, ...overrides });
 }
 
@@ -566,8 +569,8 @@ export function createEditModule<Row>(): EditModule<Row> {
   let submittedWrite = 0;
   let getRowId: (row: Row, index: number) => RowId = () => '';
   let userOptions: EditOptions<Row> = {};
-  let messages: EditMessageTable = mergeMessages(undefined);
-  let messageOverrides: Partial<EditMessageTable> = {};
+  let messages: EditMessageInput = mergeMessages(undefined);
+  let messageOverrides: Partial<EditMessageInput> = {};
   /** Draft of the active batch/cell editor before it opened (Escape restores it). */
   let sessionBackup: { rowId: RowId; columnId: ColumnId; draft: Draft | null } | null = null;
   /** Command re-dispatched after async validation finished, while the same row stays active. */
@@ -604,13 +607,13 @@ export function createEditModule<Row>(): EditModule<Row> {
 
   const draftOf = (rowId: RowId, columnId: ColumnId): Draft | undefined => drafts.get(rowId)?.get(columnId);
 
-  const validatorOf = (column: CompiledColumn<Row>, isNew: boolean): CompiledValidator => {
+  const validatorOf = (ctx: ModuleContext<Row>, column: CompiledColumn<Row>, isNew: boolean): CompiledValidator => {
     let entry = validators.get(column);
     if (!entry) {
       const rules = column.def.validation;
-      const normal = compileValidationRules(rules, messages, false);
+      const normal = compileValidationRules(rules, messages, false, ctx.locale);
       // Primary keys of added rows are required unless the server assigns them.
-      const key = column.flags.isPrimaryKey && !column.flags.isIdentity ? compileValidationRules(rules, messages, true) : normal;
+      const key = column.flags.isPrimaryKey && !column.flags.isIdentity ? compileValidationRules(rules, messages, true, ctx.locale) : normal;
       entry = { normal, key };
       validators.set(column, entry);
     }
@@ -742,7 +745,7 @@ export function createEditModule<Row>(): EditModule<Row> {
     const value = column.parser(input, row);
     const initial = prev ? prev.initial : rawOf(column, row);
     const isNew = added.has(rowId);
-    const errors = validatorOf(column, isNew).validate(value, row);
+    const errors = validatorOf(ctx, column, isNew).validate(value, row);
     if (prev && sameValue(prev.value, value)) {
       // Server and row-validation errors stay until the value really changes.
       if (prev.external.length) return;
@@ -776,7 +779,7 @@ export function createEditModule<Row>(): EditModule<Row> {
       if (!column) continue;
       const d = draftOf(rowId, columnId);
       const value = d ? d.value : rawOf(column, row);
-      const errors = validatorOf(column, isNew).validate(value, row);
+      const errors = validatorOf(ctx, column, isNew).validate(value, row);
       if (errors.length) {
         ok = false;
         if (d) {
@@ -814,7 +817,7 @@ export function createEditModule<Row>(): EditModule<Row> {
     for (const { rowId, columnId } of cells) {
       const column = columnOf(ctx, columnId);
       if (!column) continue;
-      const check = validatorOf(column, added.has(rowId)).custom;
+      const check = validatorOf(ctx, column, added.has(rowId)).custom;
       if (!check) continue;
       let d = draftOf(rowId, columnId);
       const value = d ? d.value : valueOf(ctx, rowId, columnId);
@@ -1591,7 +1594,7 @@ export function createEditModule<Row>(): EditModule<Row> {
       const column = columnOf(ctx, columnId) as CompiledColumn<Row>;
       const d = draftOf(rowId, columnId);
       if (d?.errors.length) return null;
-      if (validatorOf(column, true).validate(d ? d.value : rawOf(column, row), row).length) return null;
+      if (validatorOf(ctx, column, true).validate(d ? d.value : rawOf(column, row), row).length) return null;
     }
     const r = runCustom(ctx, columns.map((columnId) => ({ rowId, columnId })), [rowId], c);
     // Async results are cached; the next commit on the row submits it.
@@ -2047,7 +2050,7 @@ export function createEditModule<Row>(): EditModule<Row> {
     },
     isRequired(ctx, rowId, columnId) {
       const column = columnOf(ctx, columnId);
-      return column ? validatorOf(column, added.has(rowId)).required : false;
+      return column ? validatorOf(ctx, column, added.has(rowId)).required : false;
     },
     getBatchChanges(ctx) {
       const addedRecords: Row[] = [];
@@ -2370,7 +2373,7 @@ export function createEditModule<Row>(): EditModule<Row> {
               const keys = new Set([...Object.keys(incoming), ...Object.keys(messageOverrides)]);
               const differs = [...keys].some((k) => (incoming as Record<string, unknown>)[k] !== (messageOverrides as Record<string, unknown>)[k]);
               if (differs) {
-                messageOverrides = { ...(incoming as Partial<EditMessageTable>) };
+                messageOverrides = { ...(incoming as Partial<EditMessageInput>) };
                 messages = mergeMessages(messageOverrides);
                 // Rules recompile with the new texts on their next run.
                 validators = new WeakMap();

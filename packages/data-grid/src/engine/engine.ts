@@ -1324,6 +1324,9 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
     // View-aware: group captions and footers are rows of the visible order (focus walks them).
     getRowIndex: (rowId: RowId) => engine.getRowIndex(rowId),
     getRowIdAt: (index: number) => engine.getRowIdAt(index),
+    get locale() {
+      return locale;
+    },
     get timeZone() {
       return formatEnv.timeZone;
     },

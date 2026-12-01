@@ -22,7 +22,7 @@ export type { ColorSliderProps } from './color-picker/ColorSlider.js';
 export { ColorField } from './color-picker/ColorField.js';
 export type { ColorFieldChangeDetails, ColorFieldProps } from './color-picker/ColorField.js';
 export { ColorSwatch } from './color-picker/ColorSwatch.js';
-export type { ColorSwatchProps } from './color-picker/ColorSwatch.js';
+export type { ColorSwatchLocaleText, ColorSwatchProps } from './color-picker/ColorSwatch.js';
 export { ColorSwatchPicker } from './color-picker/ColorSwatchPicker.js';
 export type { ColorSwatchGroup, ColorSwatchItem, ColorSwatchPickerProps, SwatchChangeDetails, SwatchRenderContext } from './color-picker/ColorSwatchPicker.js';
 export { colorName, hslColor, hsvColor, parseColor, rgbColor } from './color-picker/color.js';

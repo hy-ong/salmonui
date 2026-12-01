@@ -7,6 +7,7 @@
 // attribute, never React state.
 
 import { memo, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react';
+import type { LocaleMessage } from '@salmonui/core/format';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { formatValidationMessage as fill } from '@salmonui/core/validation';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
@@ -15,13 +16,15 @@ import { droppedFiles } from './drop.js';
 import { formatFileSize } from './format.js';
 import { counted, createFileStore, toEntry, type BeforeClearEvent, type BeforeFileEvent, type BeforeFilesAddEvent, type FileEntry, type FileErrorCode, type FilePreload, type FilesChangeDetails, type FileStatus, type FileStore, type RemoveTransport, type UploadTransport } from './store.js';
 
+type CountKey = 'filesAdded' | 'tooMany';
 type TextKey = 'browse' | 'uploadAll' | 'clearAll' | 'removeFile' | 'cancelFile' | 'retryFile' | 'filesAdded' | Exclude<FileStatus, 'invalid'> | FileErrorCode;
 
 /**
  * Strings: the trigger and buttons, one per status and one
  * per error code; `{0}` is the file name, the limit or the count.
+ * `filesAdded` and `tooMany` may be plural forms, chosen for `{0}`.
  */
-export type FileUploadLocaleText = FieldValidationText & { readonly [K in TextKey]?: string };
+export type FileUploadLocaleText = FieldValidationText & { readonly [K in TextKey]?: K extends CountKey ? LocaleMessage : string };
 
 /** @internal English defaults (read by the locale coverage test). */
 export const FILE_UPLOAD_DEFAULT_LOCALE_TEXT: { readonly [K in TextKey]: string } = {
@@ -44,7 +47,7 @@ export const FILE_UPLOAD_DEFAULT_LOCALE_TEXT: { readonly [K in TextKey]: string 
   upload: 'Upload failed',
   remove: 'Remove failed',
 };
-type Text = typeof FILE_UPLOAD_DEFAULT_LOCALE_TEXT;
+type Text = { readonly [K in TextKey]: K extends CountKey ? LocaleMessage : string };
 
 /** Argument of `renderFile`. */
 export interface FileRenderContext {
@@ -154,7 +157,7 @@ interface Shared {
 /** Status or error text of an entry. */
 function describe(e: FileEntry, { text, locale, props }: Shared): string {
   const key = e.error ?? e.status;
-  return fill(text[key === 'invalid' ? 'type' : key], key === 'tooMany' ? (props.maxFiles ?? 1) : formatFileSize((key === 'tooSmall' ? props.minSize : props.maxSize) ?? 0, locale));
+  return fill(text[key === 'invalid' ? 'type' : key], key === 'tooMany' ? (props.maxFiles ?? 1) : formatFileSize((key === 'tooSmall' ? props.minSize : props.maxSize) ?? 0, locale), undefined, locale);
 }
 
 /** One list item; memoized so a progress update re-renders only its file. */
@@ -360,7 +363,7 @@ export function FileUpload(props: FileUploadProps): ReactNode {
           </ul>
         ) : null}
         <div className="salmon-visually-hidden" role="status" aria-live="polite">
-          {say === null ? '' : typeof say === 'number' ? fill(text.filesAdded, say) : `${say.name}: ${describe(say, shared)}`}
+          {say === null ? '' : typeof say === 'number' ? fill(text.filesAdded, say, undefined, locale) : `${say.name}: ${describe(say, shared)}`}
         </div>
         <FieldHelp field={field} description={props.description} classNames={classNames} />
       </div>
