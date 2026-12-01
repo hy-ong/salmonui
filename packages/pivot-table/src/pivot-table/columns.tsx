@@ -9,6 +9,7 @@ import { measureId, type PivotCell, type PivotHeaderNode, type PivotResult } fro
 import type { DataGridCellContext, DataGridColumn, DataGridHeaderContext } from '@salmonui/data-grid';
 import type { PivotController } from './controller.js';
 import { conditionalStyle, memberLabel, ROW_FIELD_PREFIX, ROW_HEADER_ID, safeId, startsBlock, type PivotRowStub, type PivotView } from './grid-model.js';
+import { blankLabel, displayLabel } from './labels.js';
 import type { PivotText } from './locale.js';
 import type { PivotCellContext, PivotEventSource, PivotHeaderContext, PivotTableLayout, PivotTooltipContext } from './types.js';
 import { usePivotState } from './usePivot.js';
@@ -57,18 +58,21 @@ export function DrillToggle<Row>({ node, pivot, text, label }: { node: PivotHead
   );
 }
 
+/** Display label of the row member at `level` of `path`. */
+const levelLabel = (view: PivotView, path: PivotHeaderNode['path'], level: number, text: PivotText): string => blankLabel(path[level], memberLabel(view, path, level), text);
+
 /** Text of a row header node: grand total and subtotal captions come from the catalog. */
 export function rowLabel(view: PivotView, node: PivotHeaderNode, text: PivotText): string {
   if (node.kind === 'grandTotal') return text('grandTotal');
-  if (node.kind === 'subtotal') return text('subtotal', { label: node.path.length ? memberLabel(view, node.path, node.path.length - 1) : node.label });
-  return node.label;
+  if (node.kind === 'subtotal') return text('subtotal', { label: node.path.length ? levelLabel(view, node.path, node.path.length - 1, text) : node.label });
+  return displayLabel(node, text);
 }
 
 /** Column header text: grand total columns from the catalog. */
 export function columnLabel(node: PivotHeaderNode, text: PivotText): string {
   if (node.kind === 'grandTotal') return text('grandTotal');
-  if (node.kind === 'subtotal') return text('subtotal', { label: node.label });
-  return node.label;
+  if (node.kind === 'subtotal') return text('subtotal', { label: displayLabel(node, text) });
+  return displayLabel(node, text);
 }
 
 /**
@@ -119,7 +123,7 @@ function TabularRowHeader<Row>({ stub, level, options }: { stub: PivotRowStub; l
     const repeat = !startsBlock(view, stub.i, level);
     return (
       <span className="salmon-pivot-table-member" data-repeat={repeat ? '' : undefined} ref={ariaRef(null, null)}>
-        {memberLabel(view, node.path, level)}
+        {levelLabel(view, node.path, level, text)}
       </span>
     );
   }
@@ -292,7 +296,7 @@ function treeColumns<Row>(nodes: readonly PivotHeaderNode[], options: ColumnOpti
 // separator; the formatter drops it from the displayed and copied text.
 const STATE_SEP = '\u0000';
 const drillState = (node: PivotHeaderNode): string => (node.expandable ? `${STATE_SEP}${node.expanded ? 'e' : 'c'}` : '');
-const displayLabel = (value: unknown): string => String(value ?? '').split(STATE_SEP)[0] ?? '';
+const stripState = (value: unknown): string => String(value ?? '').split(STATE_SEP)[0] ?? '';
 
 /** Every Data Grid column of a result: the row header column(s), pinned at the start, then the value columns. */
 export function buildColumns<Row>(result: PivotResult, options: ColumnOptions<Row>): DataGridColumn<PivotRowStub>[] {
@@ -309,7 +313,7 @@ export function buildColumns<Row>(result: PivotResult, options: ColumnOptions<Ro
         const node = stub.v.result.memberAt('rows', stub.i);
         return rowLabel(stub.v, node, text) + drillState(node);
       },
-      valueFormatter: displayLabel,
+      valueFormatter: stripState,
       renderCell: (ctx) => <CompactRowHeader stub={ctx.row} options={options} />,
       cellClassName: (ctx) => KIND_CLASS[ctx.row.v.result.memberAt('rows', ctx.row.i).kind],
     });
@@ -325,9 +329,9 @@ export function buildColumns<Row>(result: PivotResult, options: ColumnOptions<Ro
           const node = stub.v.result.memberAt('rows', stub.i);
           if (node.kind === 'grandTotal') return level === 0 ? text('grandTotal') : '';
           const own = node.path.length - 1;
-          return level < own ? memberLabel(stub.v, node.path, level) + (startsBlock(stub.v, stub.i, level) ? '' : `${STATE_SEP}r`) : level === own ? rowLabel(stub.v, node, text) + drillState(node) : '';
+          return level < own ? levelLabel(stub.v, node.path, level, text) + (startsBlock(stub.v, stub.i, level) ? '' : `${STATE_SEP}r`) : level === own ? rowLabel(stub.v, node, text) + drillState(node) : '';
         },
-        valueFormatter: displayLabel,
+        valueFormatter: stripState,
         renderCell: (ctx) => <TabularRowHeader stub={ctx.row} level={level} options={options} />,
         cellClassName: (ctx) => KIND_CLASS[ctx.row.v.result.memberAt('rows', ctx.row.i).kind],
         // The grand total row header spans every row field column.

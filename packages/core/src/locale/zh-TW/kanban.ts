@@ -19,7 +19,7 @@ export const kanban = /* @__PURE__ */ Object.freeze({
   writeError: '無法儲存變更',
   dragInstructions: '按空白鍵拿起卡片，以方向鍵移動，再按空白鍵放下，按 Escape 取消。',
   lifted: '已拿起 {card}。{position}',
-  position: '{column}{lane}，第 {index} 個，共 {count} 個',
+  position: { withLane: '{column}，{lane}，第 {index} 個，共 {count} 個', withoutLane: '{column}，第 {index} 個，共 {count} 個' },
   dropped: '已放下 {card}。{position}',
   cancelled: '已取消移動，{card} 已回到原位',
   columnPicker: '欄',

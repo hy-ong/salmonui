@@ -1,19 +1,29 @@
-/** Static texts of `Kanban`; `{param}` templates. Plain JSON, safe to pass from a server component. */
+import { formatMessage, type LocaleMessage } from '@salmonui/core/internal/dates/text';
+
+/** A `position` message as one sentence per board kind; `{lane}` is the swimlane label alone. */
+export interface KanbanPositionText {
+  /** `{column}`, `{lane}`, `{index}`, `{count}`: boards with swimlanes. */
+  readonly withLane: LocaleMessage;
+  /** `{column}`, `{index}`, `{count}` */
+  readonly withoutLane: LocaleMessage;
+}
+
+/** Static texts of `Kanban`; `{param}` templates, and plural forms where a message has a `{count}`. Plain JSON, safe to pass from a server component. */
 export interface KanbanLocaleText {
   /** `aria-roledescription` of the board grid. */
   readonly board: string;
   /** `aria-roledescription` of a card. */
   readonly card: string;
   /** `{count}`: accessible card count of a column or swimlane. */
-  readonly count: string;
+  readonly count: LocaleMessage;
   /** `{min}`: WIP minimum shown in the column header. */
   readonly limitMin: string;
   /** `{max}`: WIP maximum shown in the column header. */
   readonly limitMax: string;
   /** `{column}`, `{max}`, `{count}`: announced when a column goes over its maximum. */
-  readonly overLimit: string;
+  readonly overLimit: LocaleMessage;
   /** `{column}`, `{min}`, `{count}`: announced when a column goes under its minimum. */
-  readonly underLimit: string;
+  readonly underLimit: LocaleMessage;
   /** `{column}` */
   readonly collapse: string;
   /** `{column}` */
@@ -31,8 +41,11 @@ export interface KanbanLocaleText {
   readonly dragInstructions: string;
   /** `{card}`, `{position}` */
   readonly lifted: string;
-  /** `{column}`, `{lane}`, `{index}`, `{count}` (`{lane}` is empty without swimlanes). */
-  readonly position: string;
+  /**
+   * `{column}`, `{lane}`, `{index}`, `{count}`. In a single message `{lane}` is `, ` and the swimlane label
+   * (empty without swimlanes); pass `{ withLane, withoutLane }` to word both sentences yourself.
+   */
+  readonly position: LocaleMessage | KanbanPositionText;
   /** `{card}`, `{position}` */
   readonly dropped: string;
   /** `{card}` */
@@ -42,7 +55,7 @@ export interface KanbanLocaleText {
   /** `{column}`: the column grip button with `columnsReorderable`. */
   readonly moveColumn: string;
   /** `{column}`, `{index}`, `{count}` */
-  readonly columnMoved: string;
+  readonly columnMoved: LocaleMessage;
   readonly editTitle: string;
   readonly newTitle: string;
   readonly save: string;
@@ -57,7 +70,7 @@ export interface KanbanLocaleText {
   readonly fieldSwimlane: string;
 }
 
-export const KANBAN_DEFAULT_LOCALE_TEXT: KanbanLocaleText = Object.freeze({
+export const KANBAN_DEFAULT_LOCALE_TEXT: Readonly<Record<keyof KanbanLocaleText, string>> = Object.freeze({
   board: 'board',
   card: 'card',
   count: '{count} cards',
@@ -94,7 +107,11 @@ export const KANBAN_DEFAULT_LOCALE_TEXT: KanbanLocaleText = Object.freeze({
   fieldSwimlane: 'Swimlane',
 });
 
-/** `{param}` substitution. */
-export function formatKanbanText(template: string, params: Readonly<Record<string, string | number>>): string {
-  return template.replace(/\{(\w+)\}/g, (all, key: string) => (key in params ? String(params[key]) : all));
+/** Plural form (by `count`, for `locale`) and `{param}` substitution. */
+export const formatKanbanText: typeof formatMessage = formatMessage;
+
+/** The `position` text; `lane` is null on a board without swimlanes. */
+export function formatKanbanPosition(position: KanbanLocaleText['position'], lane: string | null, params: Readonly<Record<string, string | number>>, locale?: string): string {
+  if (typeof position === 'object' && 'withLane' in position) return lane === null ? formatMessage(position.withoutLane, params, locale) : formatMessage(position.withLane, { ...params, lane }, locale);
+  return formatMessage(position, { ...params, lane: lane === null ? '' : `, ${lane}` }, locale);
 }

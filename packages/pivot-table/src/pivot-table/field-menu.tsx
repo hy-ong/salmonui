@@ -10,8 +10,8 @@ import type { PivotAggregate } from '@salmonui/pivot-table/engine';
 import { useMenuPopup } from '@salmonui/buttons/internal/menu-popup';
 import type { MenuActionEvent, MenuItemData } from '@salmonui/buttons/menu';
 import type { PivotController } from './controller.js';
-import type { PivotText } from './locale.js';
-import { AGGREGATE_LABELS, axisItems, VALUES_FIELD } from './model-ops.js';
+import { keySuffix, type PivotText } from './locale.js';
+import { axisItems, VALUES_FIELD } from './model-ops.js';
 import type { PivotAxis } from './types.js';
 
 export interface FieldMenuProps {
@@ -46,7 +46,7 @@ export default function FieldMenu(props: FieldMenuProps) {
       items.push({
         id: 'aggregate',
         label: text('aggregate'),
-        items: offered.map((a) => ({ id: `aggregate:${a}`, label: `${a === current ? '✓ ' : ''}${AGGREGATE_LABELS[a]}` })),
+        items: offered.map((a) => ({ id: `aggregate:${a}`, label: `${a === current ? '✓ ' : ''}${text(`aggregate${keySuffix(a)}`)}` })),
       });
     }
     items.push({ id: 'numberFormat', label: `${text('numberFormat')}…` });

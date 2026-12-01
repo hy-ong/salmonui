@@ -106,23 +106,6 @@ export function captionOf(model: PivotModel, field: string, fields: readonly Piv
   return fields.find((f) => f.field === field)?.caption ?? field;
 }
 
-/** Display text of an aggregate (`Sum of Amount`). */
-export const AGGREGATE_LABELS: Readonly<Record<PivotAggregate, string>> = {
-  sum: 'Sum',
-  product: 'Product',
-  count: 'Count',
-  distinctCount: 'Distinct count',
-  min: 'Min',
-  max: 'Max',
-  average: 'Average',
-  median: 'Median',
-  populationStdev: 'Population StDev',
-  sampleStdev: 'Sample StDev',
-  populationVar: 'Population Var',
-  sampleVar: 'Sample Var',
-  custom: 'Custom',
-};
-
 /** Aggregates offered by default; non-numeric fields get `count` and `distinctCount` only. */
 export function aggregateOptionsFor(info: PivotFieldInfo | undefined, options?: readonly PivotAggregate[]): PivotAggregate[] {
   const all: PivotAggregate[] = options ? [...options] : ['sum', 'count', 'distinctCount', 'average', 'median', 'min', 'max', 'product', 'populationStdev', 'sampleStdev', 'populationVar', 'sampleVar'];
