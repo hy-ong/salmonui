@@ -8,7 +8,7 @@
 // (tooling/checks/tests/locale-coverage.test.mjs) fails when a family or a
 // key of a component is missing here.
 
-import { contextMenu, menubar, tagGroup } from './zh-TW/buttons.js';
+import { splitButton, contextMenu, menubar, tagGroup } from './zh-TW/buttons.js';
 import { calendar, dateField, datePicker, dateRangePicker, timePicker } from './zh-TW/calendars.js';
 import { chart, bulletChart, stockChart, rangeSelector, heatMap, treeMap, sankeyChart, pieChart, funnelChart, gauge, geoMap } from './zh-TW/charts.js';
 import { conversation, inlineAssist, textSuggest } from './zh-TW/chat.js';
@@ -17,7 +17,7 @@ import { dataGrid } from './zh-TW/data-grid.js';
 import { select, combobox, treeSelect, listbox, mention } from './zh-TW/dropdowns.js';
 import { inlineEdit, markdownEditor, imageEditor } from './zh-TW/editors.js';
 import { gantt } from './zh-TW/gantt.js';
-import { textField, maskedField, numberField, otpField, rating, slider, fileUpload, signaturePad, colorPicker, colorArea, colorSlider, colorField, colorSwatchPicker, speechToText, formRenderer } from './zh-TW/inputs.js';
+import { textField, maskedField, numberField, otpField, rating, slider, fileUpload, signaturePad, colorPicker, colorArea, colorSlider, colorField, colorSwatch, colorSwatchPicker, speechToText, formRenderer } from './zh-TW/inputs.js';
 import { kanban } from './zh-TW/kanban.js';
 import { splitter, dashboardLayout } from './zh-TW/layout.js';
 import { pager, breadcrumbs, carousel, sidebarLayout, stepper, tabs, toolbar, treeView, sidebarMenu } from './zh-TW/navigation.js';
@@ -29,7 +29,7 @@ import { queryBuilder } from './zh-TW/query-builder.js';
 import { richTextEditor, blockEditor } from './zh-TW/rich-text.js';
 import { scheduler, recurrenceEditor } from './zh-TW/scheduler.js';
 
-export { contextMenu, menubar, tagGroup } from './zh-TW/buttons.js';
+export { splitButton, contextMenu, menubar, tagGroup } from './zh-TW/buttons.js';
 export { calendar, dateField, datePicker, dateRangePicker, timePicker } from './zh-TW/calendars.js';
 export { chart, bulletChart, stockChart, rangeSelector, heatMap, treeMap, sankeyChart, pieChart, funnelChart, gauge, geoMap } from './zh-TW/charts.js';
 export { conversation, inlineAssist, textSuggest } from './zh-TW/chat.js';
@@ -38,7 +38,7 @@ export { dataGrid } from './zh-TW/data-grid.js';
 export { select, combobox, treeSelect, listbox, mention } from './zh-TW/dropdowns.js';
 export { inlineEdit, markdownEditor, imageEditor } from './zh-TW/editors.js';
 export { gantt } from './zh-TW/gantt.js';
-export { textField, maskedField, numberField, otpField, rating, slider, fileUpload, signaturePad, colorPicker, colorArea, colorSlider, colorField, colorSwatchPicker, speechToText, formRenderer } from './zh-TW/inputs.js';
+export { textField, maskedField, numberField, otpField, rating, slider, fileUpload, signaturePad, colorPicker, colorArea, colorSlider, colorField, colorSwatch, colorSwatchPicker, speechToText, formRenderer } from './zh-TW/inputs.js';
 export { kanban } from './zh-TW/kanban.js';
 export { splitter, dashboardLayout } from './zh-TW/layout.js';
 export { pager, breadcrumbs, carousel, sidebarLayout, stepper, tabs, toolbar, treeView, sidebarMenu } from './zh-TW/navigation.js';
@@ -55,7 +55,7 @@ export const locale = 'zh-TW';
 
 /** Every family of the pack: `<LocaleProvider locale="zh-TW" localeText={zhTW}>`. */
 export const zhTW = /* @__PURE__ */ Object.freeze({
-  contextMenu, menubar, tagGroup,
+  splitButton, contextMenu, menubar, tagGroup,
   calendar, dateField, datePicker, dateRangePicker, timePicker,
   chart, bulletChart, stockChart, rangeSelector, heatMap, treeMap, sankeyChart, pieChart, funnelChart, gauge, geoMap,
   conversation, inlineAssist, textSuggest,
@@ -64,7 +64,7 @@ export const zhTW = /* @__PURE__ */ Object.freeze({
   select, combobox, treeSelect, listbox, mention,
   inlineEdit, markdownEditor, imageEditor,
   gantt,
-  textField, maskedField, numberField, otpField, rating, slider, fileUpload, signaturePad, colorPicker, colorArea, colorSlider, colorField, colorSwatchPicker, speechToText, formRenderer,
+  textField, maskedField, numberField, otpField, rating, slider, fileUpload, signaturePad, colorPicker, colorArea, colorSlider, colorField, colorSwatch, colorSwatchPicker, speechToText, formRenderer,
   kanban,
   splitter, dashboardLayout,
   pager, breadcrumbs, carousel, sidebarLayout, stepper, tabs, toolbar, treeView, sidebarMenu,

@@ -13,10 +13,11 @@ export default {
   colorPicker: {
     keys: ['trigger', 'dialog', 'area', 'colors', 'recentColors', 'noColor', 'apply', 'cancel', 'current', 'previous', 'clear', 'hex', 'switchToSwatches', 'switchToArea', 'saturation', 'brightness', 'hue', 'alpha', 'colorName', 'hueName'],
   },
-  colorArea: { keys: ['saturation', 'brightness', 'colorName'] },
+  colorArea: { keys: ['label', 'saturation', 'brightness', 'colorName'] },
   colorSlider: { keys: ['hue', 'alpha', 'hueName'] },
   colorField: { keys: ['clear'] },
-  colorSwatchPicker: { keys: ['noColor', 'colorName'] },
+  colorSwatch: { keys: ['noColor', 'colorName'] },
+  colorSwatchPicker: { keys: ['label', 'noColor', 'colorName'] },
   speechToText: { defaults: [{ module: 'packages/inputs/dist/speech-to-text/SpeechToTextButton.js', export: 'SPEECH_TO_TEXT_DEFAULT_LOCALE_TEXT' }] },
   formRenderer: { keys: ['submit'] },
 };

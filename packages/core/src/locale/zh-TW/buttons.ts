@@ -1,5 +1,9 @@
 // zh-TW text of the @salmonui/buttons families (see ../zh-TW.ts).
 
+export const splitButton = /* @__PURE__ */ Object.freeze({
+  menuLabel: '更多選項',
+});
+
 export const contextMenu = /* @__PURE__ */ Object.freeze({
   label: '內容功能表',
 });

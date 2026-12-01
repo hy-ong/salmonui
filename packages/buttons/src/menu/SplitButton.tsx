@@ -1,6 +1,7 @@
 'use client';
 
 import { use, useId, useRef, type CSSProperties, type ReactElement, type ReactNode, type Ref } from 'react';
+import { LocaleContext } from '@salmonui/core/internal/locale';
 import { Button, type ButtonBaseProps } from '../button/Button.js';
 import { ButtonGroup } from '../button/ButtonGroup.js';
 import { ButtonGroupContext } from '../button/context.js';
@@ -9,10 +10,15 @@ import { CHEVRON, useMenuPopup, type MenuButtonMenuProps } from './MenuButton.js
 /** Parts that accept `classNames` / `styles`. */
 export type SplitButtonPart = 'primary' | 'trigger' | 'menu';
 
+/** Strings of `SplitButton`: the `splitButton` family of a `LocaleProvider`. The prop of the same name wins. */
+export interface SplitButtonLocaleText {
+  readonly menuLabel?: string;
+}
+
 export interface SplitButtonProps extends MenuButtonMenuProps, Omit<ButtonBaseProps, 'children' | 'ref' | 'className' | 'style' | 'render' | 'repeat' | 'onRepeat' | 'iconOnly' | 'floating' | 'floatingScope'> {
   /** Primary button content (also the group's accessible name). */
   readonly children?: ReactNode;
-  /** Accessible name of the menu trigger (default `"More options"`). */
+  /** Accessible name of the menu trigger (default the nearest `LocaleProvider`'s, else `"More options"`). */
   readonly menuLabel?: string;
   /** Trigger content (default chevron). */
   readonly indicator?: ReactNode;
@@ -32,7 +38,7 @@ export interface SplitButtonProps extends MenuButtonMenuProps, Omit<ButtonBasePr
  * both parts; other DOM props and `onClick` go to the primary button.
  */
 export function SplitButton(props: SplitButtonProps): ReactElement {
-  const { menu: _menu, items: _items, renderItem: _renderItem, open: _open, defaultOpen: _defaultOpen, onOpenChange: _onOpenChange, onAction: _onAction, placement: _placement, container: _container, submenuOpen: _submenuOpen, hoverDelay: _hoverDelay, menuLabel = 'More options', indicator, className, style, classNames, styles, ref, children, tone, variant, size, disabled, onKeyDown, id, ...primary } = props;
+  const { menu: _menu, items: _items, renderItem: _renderItem, open: _open, defaultOpen: _defaultOpen, onOpenChange: _onOpenChange, onAction: _onAction, placement: _placement, container: _container, submenuOpen: _submenuOpen, hoverDelay: _hoverDelay, menuLabel, indicator, className, style, classNames, styles, ref, children, tone, variant, size, disabled, onKeyDown, id, ...primary } = props;
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const autoId = useId();
   const primaryId = id ?? autoId;
@@ -73,7 +79,7 @@ export function SplitButton(props: SplitButtonProps): ReactElement {
         ref={triggerRef}
         id={triggerId}
         iconOnly
-        aria-label={menuLabel}
+        aria-label={menuLabel ?? use(LocaleContext)?.('splitButton', undefined as SplitButtonLocaleText | undefined)?.menuLabel ?? 'More options'}
         aria-haspopup="menu"
         aria-expanded={popup.open}
         aria-controls={popup.open ? popup.menuId : undefined}

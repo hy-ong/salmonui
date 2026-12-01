@@ -102,7 +102,8 @@ Holding the key repeats when `repeat` is set.
 There are no lifecycle events or teardown methods:
   use effects.
 - Built-in strings are props with English defaults: `loadingLabel` and
-  `progressLabel` here, `menuLabel` on the split button.
+  `progressLabel` here, `menuLabel` on the split button. Without the prop,
+  `menuLabel` comes from the `splitButton` entry of the nearest [LocaleProvider](/docs/locale-provider).
 - Motion is one fixed CSS transition, off under `prefers-reduced-motion`; there
   is no ripple and no animation API. Theming is one theme
   with five seeds and a color scheme.

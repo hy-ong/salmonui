@@ -6,11 +6,13 @@ import { assignRef } from '@salmonui/core/internal/form';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { fraction2D, keyMove } from '@salmonui/core/internal/pointer-drag';
 import { isRtl, type Color } from './color.js';
-import { describe, styleOf, useColorControl, type ColorPaint, type ColorPartProps } from './control.js';
+import { describe, styleOf, useColorControl, type ColorPaint, type ColorPartLocaleText, type ColorPartProps } from './control.js';
 
 export interface ColorAreaProps extends ColorPartProps {
   /** Step of the arrow keys in percent; Shift and Page keys use ten times it. Default 1. */
   readonly step?: number | undefined;
+  /** `label` is the group's name without `aria-label` / `aria-labelledby` (default `'Color'`). */
+  readonly localeText?: (ColorPartLocaleText & { readonly label?: string }) | undefined;
   /** The root element. */
   readonly ref?: Ref<HTMLDivElement> | undefined;
 }
@@ -85,7 +87,7 @@ export function ColorArea(props: ColorAreaProps): ReactNode {
       }}
       id={props.id}
       role="group"
-      aria-label={props['aria-labelledby'] ? undefined : (props['aria-label'] ?? 'Color')}
+      aria-label={props['aria-labelledby'] ? undefined : (props['aria-label'] ?? t?.label ?? 'Color')}
       aria-labelledby={props['aria-labelledby']}
       className={cx('salmon-color-area', props.className)}
       style={styleOf(p, props.style)}

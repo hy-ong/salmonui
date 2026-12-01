@@ -246,5 +246,8 @@ describe('Listbox locale text', () => {
     assert.equal(formatListboxText(LISTBOX_DEFAULT_LOCALE_TEXT.resultCount, { count: 12 }), '12 results');
     assert.equal(formatListboxText(LISTBOX_DEFAULT_LOCALE_TEXT.moved, { label: 'Apple', position: 2, count: 4 }), 'Apple moved to position 2 of 4');
     assert.ok(Object.isFrozen(LISTBOX_DEFAULT_LOCALE_TEXT));
+    const ru = { one: '{count} результат', few: '{count} результата', many: '{count} результатов', other: '{count} результата' };
+    assert.deepEqual([1, 2, 5, 21].map((count) => formatListboxText(ru, { count }, 'ru')), ['1 результат', '2 результата', '5 результатов', '21 результат']);
+    assert.equal(formatListboxText(ru, { count: 5 }, 'not a locale'), '5 результата', 'an invalid locale uses `other`');
   });
 });

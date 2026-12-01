@@ -130,6 +130,7 @@ export const colorPicker = /* @__PURE__ */ Object.freeze({
 });
 
 export const colorArea = /* @__PURE__ */ Object.freeze({
+  label: '色彩',
   saturation: '飽和度',
   brightness: '亮度',
   colorName,
@@ -145,7 +146,13 @@ export const colorField = /* @__PURE__ */ Object.freeze({
   clear: '清除',
 });
 
+export const colorSwatch = /* @__PURE__ */ Object.freeze({
+  noColor: '無色彩',
+  colorName,
+});
+
 export const colorSwatchPicker = /* @__PURE__ */ Object.freeze({
+  label: '色彩',
   noColor: '無色彩',
   colorName,
 });

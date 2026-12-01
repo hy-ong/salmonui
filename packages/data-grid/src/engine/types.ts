@@ -570,6 +570,8 @@ export interface ModuleContext<Row> {
   getRowIndex(rowId: RowId): number;
   /** Row id at a visible index. */
   getRowIdAt(index: number): RowId | undefined;
+  /** The grid `locale` (`setLocale` changes it). */
+  readonly locale?: string;
   /** The grid `timeZone` option (undefined: the runtime's local zone). */
   readonly timeZone: string | undefined;
   /** Rejects the command; `state`, when given, is still applied and notified (the command result stays `rejected`). */

@@ -17,6 +17,8 @@ export interface AlertDialogLocaleText {
   readonly ok?: string | undefined;
   /** Cancel label without `cancelLabel` (only used when `onCancel` or a cancel label exists). Default `"Cancel"`. */
   readonly cancel?: string | undefined;
+  /** Screen reader text of the confirm button while `onConfirm` is pending. Default the Button's (`"Loading"`). */
+  readonly loading?: string | undefined;
   /** Error text after a rejected `onConfirm` whose reason is not an `Error` with a message. Default `"Something went wrong. Try again."`. */
   readonly error?: string | undefined;
 }
@@ -86,7 +88,7 @@ export function AlertDialog(props: AlertDialogProps): ReactElement {
             {cancelLabel ?? localeText?.cancel ?? 'Cancel'}
           </Button>
         ) : null}
-        <Button tone={tone} type={children ? 'submit' : 'button'} iconStart={confirmIcon} loading={busy} data-autofocus={hasCancel ? undefined : ''} onClick={children ? undefined : () => confirm(undefined)}>
+        <Button tone={tone} type={children ? 'submit' : 'button'} iconStart={confirmIcon} loading={busy} loadingLabel={localeText?.loading} data-autofocus={hasCancel ? undefined : ''} onClick={children ? undefined : () => confirm(undefined)}>
           {confirmLabel ?? localeText?.ok ?? 'OK'}
         </Button>
       </DialogFooter>

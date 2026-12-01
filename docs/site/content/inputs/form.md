@@ -40,7 +40,9 @@ keystroke).
 
 - Messages: `[argument, message]` per rule, `validation.messages`, then
   `localeText` keys shared with the Data Grid (`validationRequired`,
-  `validationMin`, ...).
+  `validationMin`, ...). `validationMinLength`, `validationMaxLength` and
+  `validationRangeLength` also take plural forms, chosen in the field's
+  locale for the last argument (`{0}`, or `{1}` of `rangeLength`).
 - Custom rules: `validate(value, ctx)` returns a message, `null` / `true`
   (valid) or `false` (the `validate` message); `[fn, message]` or an array
   of functions; promises are allowed. `ctx` is `{ name, formData,

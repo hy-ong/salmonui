@@ -4,7 +4,7 @@ import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
 import { zhTW } from '@salmonui/core/locale/zh-TW';
-import { Menu, MenuItem, Menubar, MenubarItem, MenubarMenu } from '@salmonui/buttons/menu';
+import { Menu, MenuItem, Menubar, MenubarItem, MenubarMenu, SplitButton } from '@salmonui/buttons/menu';
 import { Tag, TagGroup } from '@salmonui/buttons/tag-group';
 
 // Every buttons family reads the nearest LocaleProvider:
@@ -15,6 +15,13 @@ import { Tag, TagGroup } from '@salmonui/buttons/tag-group';
 const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
 
 describe('buttons families under LocaleProvider', () => {
+  it('splitButton: provider text under the own props', () => {
+    const split = (props: Record<string, unknown>) => h(SplitButton, { items: [], ...props }, 'Save');
+    assert.match(renderToString(split({})), /aria-label="More options"/);
+    assert.match(zh(split({})), /aria-label="更多選項"/);
+    assert.match(zh(split({ menuLabel: 'Save as' })), /aria-label="Save as"/);
+  });
+
   it('menubar', () => {
     const bar = (props: Record<string, unknown>) => h(Menubar, { 'aria-label': 'Editor', overflow: 'scroll', ...props }, h(MenubarMenu, { value: 'file', label: 'File' }, h(Menu, null, h(MenuItem, { id: 'new' }, 'New'))), h(MenubarItem, { id: 'save' }, 'Save'));
     const html = zh(bar({}));

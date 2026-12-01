@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { DataGridColumn, DataGridProps } from '@salmonui/data-grid';
 import { DataGridInstance } from '../dist/data-grid/instance.js';
-import { ViewTracker } from '../dist/data-grid/view-events.js';
+import { propsText } from '../dist/data-grid/locale-text.js';
+import { errorMessage, ViewTracker } from '../dist/data-grid/view-events.js';
 import { people, type Person, newInstance } from './fixtures.ts';
 
 // `onViewChange` epochs without a DOM: the tracker the
@@ -104,5 +105,15 @@ describe('onViewChange epochs', () => {
     assert.equal(m.epoch(), first + 2);
     assert.equal(m.tracker.reason, 'data');
     unmount();
+  });
+});
+
+describe('errorMessage', () => {
+  it('uses the localized `error` text only when there is no error value', () => {
+    const text = propsText({ localeText: { error: 'Fehler' } });
+    assert.equal(errorMessage(null, text), 'Fehler');
+    assert.equal(errorMessage(undefined, propsText({})), 'Error');
+    assert.equal(errorMessage(new Error('HTTP 500'), text), 'HTTP 500');
+    assert.equal(errorMessage('offline', text), 'offline');
   });
 });

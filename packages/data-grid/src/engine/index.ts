@@ -206,6 +206,7 @@ export type {
   EditDisplay,
   EditDraft,
   EditMessages,
+  EditMessageInput,
   EditMessageTable,
   EditMethods,
   EditMode,
