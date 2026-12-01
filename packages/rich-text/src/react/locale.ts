@@ -144,17 +144,7 @@ export const RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT = Object.freeze({
 /** Messages with a `{count}`: a template, or plural forms chosen for the provider's `locale`. */
 type CountKey = 'matches' | 'characters' | 'charactersOf';
 
-/** Translation of one built-in emoji; a field left out stays English. */
-export interface RichTextEmojiText {
-  readonly name?: string;
-  /** Search words, next to the English ones. */
-  readonly keywords?: readonly string[];
-}
-
-export type RichTextEditorLocaleText = { readonly [K in keyof typeof RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT]: K extends CountKey ? LocaleMessage : string } & {
-  /** Translations of the built-in emoji list, by English name (`grinning`, `heart_eyes`, ...). Not used with `emojiList`. */
-  readonly emojiText?: Readonly<Record<string, RichTextEmojiText>>;
-};
+export type RichTextEditorLocaleText = { readonly [K in keyof typeof RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT]: K extends CountKey ? LocaleMessage : string };
 
 export type {} from '@salmonui/core/locale';
 declare module '@salmonui/core/locale' {

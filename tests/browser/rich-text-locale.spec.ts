@@ -22,10 +22,10 @@ declare global {
   }
 }
 
-async function mount(page: Page, name: Name, extra: Record<string, unknown> = {}): Promise<void> {
+async function mount(page: Page, name: Name): Promise<void> {
   await page.goto(`${DEV_URL}rich-text.html`);
   await page.waitForFunction(() => (window as unknown as { __rte?: { ready: boolean } }).__rte?.ready === true);
-  await page.evaluate(async ([component, own]) => {
+  await page.evaluate(async (component) => {
     // The exact module URLs the dev server gave the example pages (the same React instance).
     const load = async (source: string, specifier: RegExp) => {
       const url = [...(await (await fetch(source)).text()).matchAll(/from "([^"]+)"/g)].map((m) => m[1]!).find((u) => specifier.test(u));
@@ -51,7 +51,6 @@ async function mount(page: Page, name: Name, extra: Record<string, unknown> = {}
       ...(component === 'BlockEditor'
         ? { defaultValue: [{ id: 'a', type: 'paragraph', content: [{ type: 'text', text: 'Alpha' }] }, { id: 'c', type: 'code', props: { language: 'ts' }, content: [{ type: 'text', text: 'let x;' }] }] }
         : { defaultValue: '<p>Alpha</p><pre><code class="language-ts">let x;</code></pre>' }),
-      ...own,
     };
     const App = () => {
       const [scope, setScope] = React['useState']({ locale: 'en-US', text: { editor: 'Provider', content: 'Provider' } as Record<string, unknown> });
@@ -59,7 +58,7 @@ async function mount(page: Page, name: Name, extra: Record<string, unknown> = {}
       return React['createElement'](LocaleProvider, { locale: scope.locale, localeText: { [family]: scope.text } }, React['createElement'](editors[component], props));
     };
     createRoot(root).render(React['createElement'](App));
-  }, [name, extra] as const);
+  }, name);
   await expect(page.locator('#probe [contenteditable="true"]').first()).toBeVisible();
 }
 
@@ -131,53 +130,3 @@ for (const name of ['RichTextEditor', 'BlockEditor'] as const) {
     expect(problems).toEqual([]);
   });
 }
-
-test.describe('RichTextEditor emoji text', () => {
-  const picker = (page: Page) => page.locator('#probe .salmon-rich-text__emoji');
-  const names = (page: Page) => picker(page).locator('[role="option"] .salmon-rich-text__sr');
-  const search = (page: Page) => picker(page).getByRole('combobox');
-  const open = (page: Page) => page.locator('#probe [data-item-id="emoji"]').click();
-
-  test('translated names and keywords are shown and found next to the English ones; the inserted emoji is the same', async ({ page }) => {
-    await mount(page, 'RichTextEditor', { toolbar: ['emoji'], localeText: { emojiText: { rocket: { name: 'Eigene Rakete' } } } });
-    await page.locator('#probe p').first().click();
-    await open(page);
-    await expect(names(page)).toHaveCount(60);
-    await expect(names(page).first()).toHaveText('grinning');
-    await search(page).fill('lau');
-    await expect(names(page)).toHaveText(['laughing', 'joy', 'Eigene Rakete']);
-    // Own entries win per emoji and field; the provider's other entries and fields stay. The open picker follows the switch.
-    await page.evaluate(() => window.__probe.setLocale('de', { emojiText: { rocket: { name: 'Rakete', keywords: ['Weltraum'] }, tada: { name: 'Konfetti' } } }));
-    await search(page).fill('weltr');
-    await expect(names(page)).toHaveText(['Eigene Rakete']);
-    await search(page).fill('konf');
-    await expect(names(page)).toHaveText(['Konfetti']);
-    await search(page).fill('birth');
-    await expect(names(page)).toHaveText(['cake']);
-    await search(page).fill('celeb');
-    await expect(names(page)).toHaveText(['Konfetti']);
-    const emoji = (await picker(page).locator('[role="option"] [aria-hidden]').textContent())!;
-    // Enter that commits an IME composition is not a choice.
-    await search(page).evaluate((el) => el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })));
-    await expect(picker(page)).toBeVisible();
-    await page.keyboard.press('Enter');
-    expect(await page.evaluate(() => window.__probe.actions.current!.getHtml())).toContain(emoji);
-    expect(await page.evaluate(() => window.__probe.actions.current!.getHtml())).not.toContain('Konfetti');
-  });
-
-  test('the ":" trigger finds translated text with combining marks (Thai)', async ({ page }) => {
-    await mount(page, 'RichTextEditor', { toolbar: ['emoji'] });
-    await page.evaluate(() => window.__probe.setLocale('th', { emojiText: { grinning: { name: '\u0e22\u0e34\u0e49\u0e21' } } }));
-    await page.locator('#probe p').first().click();
-    await page.keyboard.press('End');
-    await page.keyboard.insertText(' :\u0e22\u0e34\u0e49');
-    await expect(page.locator('#probe [data-popup="emojiTrigger"] [role="option"]')).toContainText([':\u0e22\u0e34\u0e49\u0e21:']);
-  });
-
-  test('emojiList is shown as it is, without emojiText', async ({ page }) => {
-    await mount(page, 'RichTextEditor', { toolbar: ['emoji'], emojiList: [{ emoji: 'R', name: 'rocket' }], localeText: { emojiText: { rocket: { name: 'Rakete' } } } });
-    await page.locator('#probe p').first().click();
-    await open(page);
-    await expect(names(page)).toHaveText(['rocket']);
-  });
-});

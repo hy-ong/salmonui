@@ -159,13 +159,6 @@ renders PDF from that HTML; built-in DOCX interop is not included.
   your own items with `onSelect`).
 - The `'emoji'` item and `:` open the emoji picker (search, arrows, Enter);
   the built-in list is a lazy chunk, `emojiList` replaces it.
-  `localeText.emojiText` translates built-in entries by English name, for
-  example `{ rocket: { name: 'Rakete', keywords: ['Weltraum'] } }`. Entries
-  and fields left out stay English, English names and keywords are still
-  found, and the inserted emoji does not change. A component's `emojiText`
-  merges over the provider's per emoji and field; between nested providers
-  the inner `emojiText` replaces the outer one, so spread it to keep the
-  rest. It is not used with `emojiList`.
 - `mentions={{ trigger: '@', items | onSearch, renderItem }}` attaches
   [`Mention`](/docs/dropdowns/mention) to the editor and inserts mention
   nodes.
