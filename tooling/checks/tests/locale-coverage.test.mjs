@@ -99,6 +99,13 @@ test('the checks find wrong texts, placeholders, plural forms and review states'
   assert.deepEqual(check('ru', {}, undefined, { tagGroup: { remove: () => 'X' } }), ['tagGroup.remove("Blue"): "X" does not contain "Blue"']);
   assert.deepEqual(check('ru', {}, { status: 'reviewed', review: ['f.none'] }).length, 4);
 
+  // A sentence that English leaves empty may have placeholders, and plural forms when English marks them.
+  const optional = (text, spec) =>
+    sourceProblems({ tag: 'de', kind: 'full', meta: { review: [] }, catalog: { f: Object.freeze({ text }) }, english: { f: { text: { other: '' } } }, registry: new Map([['f', spec]]) });
+  assert.deepEqual(optional({ one: 'am {day}', other: '{count} {day}' }, { empty: ['text'] }), []);
+  assert.deepEqual(optional('', { empty: ['text'] }), []);
+  assert.deepEqual(optional('am {day}', {}), ['f.text: {day} is not a placeholder of this text']);
+
   const lanes = (position) =>
     sourceProblems({
       tag: 'ja',

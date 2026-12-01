@@ -50,7 +50,7 @@ const samplesOf = (id, categories) =>
 
 /**
  * Problems of one message (a string or plural forms). `names`: the
- * placeholders `other` needs; `allowed`: the ones any form may use.
+ * placeholders `other` needs; `allowed`: the ones any form may use (null: any).
  */
 function messageProblems(id, message, { names, allowed, plural, categories, empty }) {
   const problems = [];
@@ -76,7 +76,7 @@ function messageProblems(id, message, { names, allowed, plural, categories, empt
       continue;
     }
     if (!text.trim() && !empty) problems.push(`${label}: empty`);
-    for (const name of placeholders(text)) if (!allowed.includes(name)) problems.push(`${label}: {${name}} is not a placeholder of this text`);
+    for (const name of placeholders(text)) if (allowed && !allowed.includes(name)) problems.push(`${label}: {${name}} is not a placeholder of this text`);
     // A form that several numbers select says which one it is.
     if (repeated.has(form) && !exact) complete(label, text);
   }
@@ -122,7 +122,9 @@ function textProblems(id, value, english, categories, empty) {
   }
   if (typeof english !== 'string' && !(isObject(english) && typeof english.other === 'string')) return [`${id}: the English value is neither a text, plural forms nor a function`];
   const forms = formsOf(english);
-  return messageProblems(id, value, { names: placeholders(forms.other), allowed: Object.values(forms).flatMap(placeholders), plural: isObject(english), categories, empty });
+  // An optional sentence that English leaves empty (registry `empty`) shows no placeholders to compare.
+  const allowed = empty && !forms.other ? null : Object.values(forms).flatMap(placeholders);
+  return messageProblems(id, value, { names: placeholders(forms.other), allowed, plural: isObject(english), categories, empty });
 }
 
 /**
