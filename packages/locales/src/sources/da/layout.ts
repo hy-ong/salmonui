@@ -1,0 +1,17 @@
+// da text of the @salmonui/layout families (see ../da.ts).
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
+  resizePane: 'Tilpas størrelse',
+});
+
+export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
+  panel: 'panel',
+  instructions: 'Tryk på Enter eller mellemrumstasten for at tage fat i panelet. Piletasterne flytter det, Skift med piletasterne ændrer størrelsen, Enter eller mellemrumstasten slipper det, og Esc annullerer.',
+  grabbed: '{label}: panelet er taget fra række {row}, kolonne {column}.',
+  moved: '{label}: panelet er flyttet til række {row}, kolonne {column}.',
+  resized: '{label}: panelets størrelse er ændret til {width} × {height}.',
+  dropped: '{label}: panelet er placeret i række {row}, kolonne {column}.',
+  cancelled: '{label}: panelet er flyttet tilbage til række {row}, kolonne {column}.',
+});
