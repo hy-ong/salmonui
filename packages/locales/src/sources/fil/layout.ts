@@ -1,0 +1,17 @@
+// Filipino text of the @salmonui/layout families.
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
+  resizePane: 'Baguhin ang laki',
+});
+
+export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
+  panel: 'panel',
+  instructions: 'Pindutin ang Enter o Space para damputin ang panel. Inililipat ito ng mga arrow key, binabago ng Shift at mga arrow key ang laki nito, ibinababa ito ng Enter o Space, nagkakansela ang Escape.',
+  grabbed: 'Dinampot ang {label} sa row {row}, column {column}.',
+  moved: 'Inilipat ang {label} sa row {row}, column {column}.',
+  resized: 'Binago ang laki ng {label} sa {width} × {height}.',
+  dropped: 'Ibinaba ang {label} sa row {row}, column {column}.',
+  cancelled: 'Ibinalik ang {label} sa row {row}, column {column}.',
+});
