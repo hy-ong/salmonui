@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhTW } from '@salmonui/locales/zh-TW';
 import { Calendar, RangeCalendar } from '@salmonui/calendars/calendar';
 import { DateField, TimeField } from '@salmonui/calendars/date-field';
 import { DatePicker } from '@salmonui/calendars/date-picker';

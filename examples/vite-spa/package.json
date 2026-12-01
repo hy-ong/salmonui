@@ -23,6 +23,7 @@
     "@salmonui/inputs": "0.2.0",
     "@salmonui/kanban": "0.2.0",
     "@salmonui/layout": "0.2.0",
+    "@salmonui/locales": "0.2.0",
     "@salmonui/navigation": "0.2.0",
     "@salmonui/notifications": "0.2.0",
     "@salmonui/overlays": "0.2.0",

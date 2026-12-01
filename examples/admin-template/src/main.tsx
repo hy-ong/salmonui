@@ -25,7 +25,7 @@ import '@salmonui/overlays/drawer/styles.css';
 import './styles.css';
 import { ThemeStyle } from '@salmonui/core/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhTW } from '@salmonui/locales/zh-TW';
 import { ThemeProvider } from '@salmonui/core/theme';
 import { Toaster } from '@salmonui/notifications/toast';
 import { DialogProvider } from '@salmonui/overlays/dialog';

@@ -17,6 +17,7 @@
     "@salmonui/dropdowns": "0.2.0",
     "@salmonui/inputs": "0.2.0",
     "@salmonui/kanban": "0.2.0",
+    "@salmonui/locales": "0.2.0",
     "@salmonui/pivot-table": "0.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

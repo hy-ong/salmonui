@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { PACKAGES, PACKAGE_NAMES, VERSION } from '../packages.manifest.mjs';
-import { checkReleasePlan, PUBLISHED_PACKAGES, RELEASE_VERSION, versionedRelease } from '../release-plan.mjs';
+import { checkReleasePlan, PUBLISHED_PACKAGES, RELEASE_VERSION } from '../release-plan.mjs';
 
 const root = new URL('../../../', import.meta.url).pathname;
 const CHANGESET = '.changeset/salmon-ui-0-2-0.md';
@@ -15,9 +15,9 @@ test('the release version is the manifest version, 0.2.0', () => {
   assert.equal(RELEASE_VERSION, VERSION);
 });
 
-test('the published packages are the 23 manifest packages', () => {
+test('the published packages are the 24 manifest packages', () => {
   assert.deepEqual(PUBLISHED_PACKAGES, PACKAGE_NAMES);
-  assert.equal(PUBLISHED_PACKAGES.length, 23);
+  assert.equal(PUBLISHED_PACKAGES.length, 24);
   assert.ok(PUBLISHED_PACKAGES.includes('@salmonui/mcp'));
   for (const gone of ['@salmonui/react', '@salmonui/data-grid-core', '@salmonui/data-grid-export']) assert.ok(!PUBLISHED_PACKAGES.includes(gone), gone);
 });
@@ -80,7 +80,8 @@ test('the committed release changeset is a minor bump of every published package
   // Once `changeset version` has run, the changeset is consumed and every
   // published package carries 0.2.0 instead.
   if (!existsSync(join(root, CHANGESET))) {
-    assert.ok(versionedRelease(root), 'every published package is versioned 0.2.0 with no pending changeset');
+    // (changesets of the next release may already be pending).
+    for (const p of PACKAGES) assert.equal(JSON.parse(readFileSync(join(root, p.dir, 'package.json'), 'utf8')).version, VERSION, p.name);
     return;
   }
   for (const p of PACKAGES) assert.equal(JSON.parse(readFileSync(join(root, p.dir, 'package.json'), 'utf8')).version, '0.1.0', `${p.name} stays 0.1.0 in source until \`changeset version\``);

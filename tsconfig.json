@@ -5,6 +5,9 @@
       "path": "./packages/core"
     },
     {
+      "path": "./packages/locales"
+    },
+    {
       "path": "./packages/data"
     },
     {
@@ -78,6 +81,9 @@
     },
     {
       "path": "./packages/core/tests"
+    },
+    {
+      "path": "./packages/locales/tests"
     },
     {
       "path": "./packages/data/tests"

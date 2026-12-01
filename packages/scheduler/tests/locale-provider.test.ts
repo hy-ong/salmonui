@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhTW } from '@salmonui/locales/zh-TW';
 import { RecurrenceEditor, Scheduler } from '@salmonui/scheduler';
 
 // The scheduler families read the nearest LocaleProvider: the zh-TW pack and its locale reach the markup (the views read

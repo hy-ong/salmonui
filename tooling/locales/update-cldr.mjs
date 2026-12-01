@@ -42,11 +42,13 @@ function maximize(tag) {
 
 // Plural categories by language: `integers` are the ones a whole number can
 // select, `many` those of them that more than one whole number selects (so
-// their text cannot spell the number out), `all` every category.
+// their text cannot spell the number out), `manyAboveZero` the same without
+// 0, `all` every category.
 function pluralsOf(rules) {
   const all = [];
   const integers = [];
   const many = [];
+  const manyAboveZero = [];
   for (const [rule, text] of Object.entries(rules)) {
     const category = rule.replace('pluralRule-count-', '');
     all.push(category);
@@ -54,9 +56,15 @@ function pluralsOf(rules) {
     // `1c6` samples are compact notation, not whole numbers.
     const plain = samples?.split(/,\s*/).filter((s) => !s.includes('c') && s !== '…') ?? [];
     if (plain.length) integers.push(category);
-    if (plain.length > 1 || plain.some((s) => s.includes('~')) || (plain.length && /…/.test(samples))) many.push(category);
+    const endless = plain.length > 0 && samples.includes('…');
+    const values = plain.flatMap((s) => {
+      const [from, to = from] = s.split('~').map(Number);
+      return Array.from({ length: Math.min(to - from + 1, 3) }, (_, i) => from + i);
+    });
+    if (endless || values.length > 1) many.push(category);
+    if (endless || values.filter((n) => n > 0).length > 1) manyAboveZero.push(category);
   }
-  return { all, integers, many };
+  return { all, integers, many, manyAboveZero };
 }
 
 const major = version.split('.')[0];

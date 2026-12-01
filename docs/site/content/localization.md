@@ -29,12 +29,12 @@ const de: DataGridLocaleText = {
 To localize every grid (and every other Salmon UI component) at once, put
 them under a [`LocaleProvider`](/docs/data-grid/locale-provider): its
 catalog's `dataGrid` entry has the keys of this prop, the built-in
-`@salmonui/core/locale/zh-TW` pack translates all of them, and a grid's own
+`@salmonui/locales/zh-TW` pack translates all of them, and a grid's own
 `localeText` and `locale` still win over the provider's:
 
 ```tsx
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhTW } from '@salmonui/locales/zh-TW';
 
 <LocaleProvider locale="zh-TW" localeText={zhTW}>
   <DataGrid data={orders} columns={columns} paging />

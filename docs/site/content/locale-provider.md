@@ -1,6 +1,6 @@
 ---
 title: Locale provider
-description: Localize every Salmon UI component at once with LocaleProvider and the built-in Traditional Chinese pack, override single strings, nest providers, and add your own locale pack.
+description: Localize every Salmon UI component at once with LocaleProvider and a pack from @salmonui/locales, override single strings, nest providers, and write your own locale pack.
 category: Globalization and Localization
 order: 117
 demos: [locale-zh-tw]
@@ -16,12 +16,19 @@ provider.
 
 ## Setup
 
+The locale packs are in their own package, `@salmonui/locales`, at the same
+version as the other `@salmonui/*` packages:
+
+```sh
+npm install @salmonui/locales
+```
+
 Wrap the application (or the part of it to localize) in the provider and
 pass a locale pack:
 
 ```tsx
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhTW } from '@salmonui/locales/zh-TW';
 
 export function App() {
   return (
@@ -45,17 +52,34 @@ pays only a context read per component and imports no pack.
 
 <!-- demo: locale-zh-tw -->
 
-## The zh-TW pack
+## Locale packs
 
-`@salmonui/core/locale/zh-TW` is the built-in Traditional Chinese (Taiwan)
-pack. It is plain data with no React import, so it loads on the server and
-in the browser alike. It exports:
+Each pack is one entry, `@salmonui/locales/<tag>`, named after its BCP 47
+tag: `@salmonui/locales/zh-TW` is Traditional Chinese (Taiwan) and
+`@salmonui/locales/en` the built-in English, for example for an English
+section inside a translated application. The tags are the locales of
+Unicode CLDR 49, plus `zh-CN`, `zh-HK` and `zh-TW`; a locale has an entry
+once its translation, or the one it shares, is complete. A pack is plain
+data with no React import, so it loads on the server and in the browser
+alike. It exports:
 
-- `zhTW`: the whole catalog, every component family.
+- The whole catalog, every component family, under the tag without its
+  hyphens and with a capital after each: `zhTW`, `zhHant`, `enPH`.
 - One named export per family (`pager`, `dataGrid`, `datePicker`,
   `select`, `textField`, `validation`, `dialog`, `tabs`, `breadcrumbs`,
-  ...), the same objects `zhTW` holds.
-- `locale`: the string `'zh-TW'`.
+  ...), the same objects the catalog holds.
+- `locale`: the tag (`'zh-TW'`).
+
+A regional locale without wording of its own has the text of its CLDR
+parent: `zh-TW` is the `zh-Hant` text under another tag. A default region
+has no entry: import `pt` and set `locale="pt-BR"` on the provider. For a
+former tag such as `iw`, use the current one (`Intl.getCanonicalLocales('iw')`
+returns `['he']`). The comment on a pack's exports says when its
+translation has not been reviewed yet.
+
+`barcode.emptyValue` and `barcode.unknownType` are `undefined` in the
+English packs, because the barcode components word them differently: each
+component keeps its own English text.
 
 The family names are the component names in camelCase. Two families are
 shared: `validation` holds the field validation messages every input uses
@@ -69,7 +93,7 @@ just those and let the bundler drop the rest:
 
 ```tsx
 import { LocaleProvider } from '@salmonui/core/locale';
-import { dataGrid, datePicker, locale, pager, select, validation } from '@salmonui/core/locale/zh-TW';
+import { dataGrid, datePicker, locale, pager, select, validation } from '@salmonui/locales/zh-TW';
 
 const text = { dataGrid, datePicker, pager, select, validation };
 
@@ -82,13 +106,25 @@ Keep the catalog object stable: define it at module level (or memoize it)
 rather than building a new object on every render, so components that
 compile their text once per catalog do not recompute.
 
-## Overriding single strings
+## Your own text
+
+There are three ways to use your own text, from one instance to a whole
+language:
+
+- One instance: the component's `localeText` prop (see
+  [Precedence](#precedence)).
+- Some strings of a pack: a nested provider whose overrides are checked
+  with `StrictLocaleCatalog` (see
+  [Type checking and completion](#type-checking-and-completion)), or a
+  spread of the pack.
+- A complete pack for another language, checked with `LocalePack` (see
+  [Writing a locale pack](#writing-a-locale-pack)).
 
 A pack is a frozen object; spread it to change a few keys and keep the
 rest:
 
 ```tsx
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhTW } from '@salmonui/locales/zh-TW';
 
 const text = {
   ...zhTW,
@@ -109,17 +145,20 @@ for an interval of 1 and 「每 2 週」 for 2. A few families
 take functions for text that is built from a value, such as TagGroup's
 `remove(label)`, ColorPicker's `colorName(color)` and `hueName(hue)`, the
 dialog's `resizeEdge(edge)` and Gauge's `pointer(gauge, n)`; override them
-with a function too.
+with a function too. Kanban's `position` and `addCard` also take
+`{ withLane, withoutLane }`, one sentence for boards with swimlanes and one
+for boards without. `otpField.incomplete` chooses its plural form for `{0}`,
+and `rating.item` for `{1}`, the total.
 
 Badge, Progress, Spinner and Avatar are safe to render as Server
 Components, so they read no context: set their own `locale` and
-`localeText` props (AvatarGroup's `more(count)`). Charts have no
-`localeText` prop; the provider's `chart`, `bulletChart`, `stockChart`,
+`localeText` props (AvatarGroup's `more(count)`). Charts take their text
+from a `text` prop instead of `localeText` (`stockText` on StockChart): the
+provider's `chart`, `sparkline`, `bulletChart`, `stockChart`,
 `rangeSelector`, `heatMap`, `treeMap`, `sankeyChart`, `pieChart`,
-`funnelChart`, `gauge` and `geoMap` entries fill their `text` prop
-(`stockText` on StockChart): chart names and role descriptions, legend,
-toolbar and breadcrumb names. The automatic chart summary sentences stay
-English; pass `description` to replace them.
+`funnelChart`, `gauge` and `geoMap` entries fill it, the automatic summary
+sentences included. `description` still replaces a whole summary. The
+barcode components share the `barcode` entry and take a `localeText` prop.
 
 ### Type checking and completion
 
@@ -257,7 +296,7 @@ root layout:
 
 import type { ReactNode } from 'react';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhTW } from '@salmonui/locales/zh-TW';
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
@@ -300,29 +339,55 @@ in the browser; a locale chosen per request (from a cookie or the
 `Accept-Language` header) must reach the client as a prop, not be read
 from `navigator.language` during render.
 
-## Adding a locale pack
+## Writing a locale pack
 
-A pack is an object with the same families and keys as `zhTW`:
+For a language without a pack, or with your own wording throughout, write a
+complete pack and check it with `LocalePack`. It finds missing families and
+keys, texts that cannot have plural forms, and wrong function signatures:
 
-1. Copy the `zh-TW` pack and translate every value. Keep the keys exactly;
-   keep `{param}` placeholders, plural forms and function signatures.
-2. Pass it to the provider: `<LocaleProvider locale="ja-JP" localeText={jaJP}>`.
+```ts
+import type { LocalePack } from '@salmonui/locales/en';
 
-A partial pack is fine too: a family or key it leaves out falls back to
-English. Write it with `satisfies StrictLocaleCatalog` (from
-`@salmonui/core/locale`) to have TypeScript check the families and keys of
-the components you use (see
+export const myPack = {
+  pager: {
+    label: '...',
+    // ... every key of the family
+  },
+  // ... every family
+} satisfies LocalePack;
+```
+
+1. Start from the families of the `en` pack and translate every value.
+   Keep the keys, the `{param}` placeholders and the function signatures.
+   A text `LocalePack` types as a string or plural forms can have the
+   forms of your language (`one`, `few`, `many`, `other`, ...); `other` is
+   required.
+2. Pass it to the provider: `<LocaleProvider locale="eo" localeText={myPack}>`.
+
+`LocalePack` has the families of every package, so it suits a whole
+language. A partial pack is fine too: a family or key it leaves out falls
+back to the outer provider, then to English. Write that one with
+`satisfies StrictLocaleCatalog` (from `@salmonui/core/locale`), which has
+only the families of the components you use (see
 [Type checking and completion](#type-checking-and-completion)).
 
-Packs shipped with Salmon UI live under `packages/core/src/locale/<tag>/`
-and are checked by a coverage test
-(`tooling/checks/tests/locale-coverage.test.mjs`): it finds every family the
-components read and fails when a pack misses a family or a key, or has a key
-the English defaults do not. A new component string therefore cannot ship
-untranslated. To contribute a pack, add `packages/core/src/locale/<tag>.ts`
-with its per-package files, export it as the `@salmonui/core/locale/<tag>`
-subpath and list it in the test's packs, which then checks it like
-`zh-TW`.
+### Contributing a pack
+
+The packs of `@salmonui/locales` are generated from
+`packages/locales/src/sources/<tag>/`: one file per package, with the same
+families and keys as `en/`, and a `meta.json` with the translation's
+`status` (`draft`, `needs-review` or `reviewed`). Regional locales such as
+`en-CA` hold only the keys that differ, with their nested values and plural
+forms written out. Most others take no source at all and inherit. Run
+`npm run locales:check -- <tag>` to check a translation (no build needed).
+A `draft` has no public pack; a `reviewed` one names its reviewer.
+
+The coverage test (`tooling/checks/tests/locale-coverage.test.mjs`) finds
+every family the components read, compares the English source with the
+built-in text of the registered families, and checks keys, placeholders,
+plural forms and functions of every translation. A key added to a
+registered family therefore cannot ship untranslated; the test cannot find
+text that a component does not read from a family, nor judge a translation.
 
 ## Data Grid strings
 
@@ -334,4 +399,4 @@ the message format, number and date formats and the date editors.
 
 See [`LocaleProvider`](/docs/reference/core/locale/LocaleProvider),
 [`useLocale`](/docs/reference/core/locale/useLocale) and
-[`zhTW`](/docs/reference/core/locale-zh-TW/zhTW) in the API reference.
+[`zhTW`](/docs/reference/locales/zh-TW/zhTW) in the API reference.

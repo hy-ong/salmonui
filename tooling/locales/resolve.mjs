@@ -102,7 +102,8 @@ export const exportName = (tag) =>
 /**
  * Plural categories of a locale's integers, the union of CLDR and the
  * runtime's `Intl` (their versions differ): `required` ones, the `repeated`
- * ones that more than one integer selects, and every `valid` one.
+ * ones that more than one integer selects (`repeatedAboveZero`: not counting
+ * 0), and every `valid` one.
  */
 export function pluralCategories(tag) {
   const { plurals } = cldr();
@@ -110,21 +111,26 @@ export function pluralCategories(tag) {
   const rules = key && plurals[key];
   const required = new Set(['other', ...(rules?.integers ?? [])]);
   const repeated = new Set(['other', ...(rules?.many ?? [])]);
+  const repeatedAboveZero = new Set(['other', ...(rules?.manyAboveZero ?? [])]);
   const valid = new Set(['other', ...(rules?.all ?? [])]);
   if (Intl.PluralRules.supportedLocalesOf(tag).length) {
     const intl = new Intl.PluralRules(tag);
     for (const category of intl.resolvedOptions().pluralCategories) valid.add(category);
     const seen = new Set();
+    const seenAboveZero = new Set();
     for (const n of [...Array(201).keys(), 1e3, 1e4, 1e5, 1e6, 2e6]) {
       const category = intl.select(n);
       required.add(category);
       if (seen.has(category)) repeated.add(category);
       seen.add(category);
+      if (n === 0) continue;
+      if (seenAboveZero.has(category)) repeatedAboveZero.add(category);
+      seenAboveZero.add(category);
     }
   }
   // Components read `zero` for 0 in every language before the plural rules.
   valid.add('zero');
-  return { required, repeated, valid };
+  return { required, repeated, repeatedAboveZero, valid };
 }
 
 /**

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement, type ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhTW } from '@salmonui/locales/zh-TW';
 import { BreadcrumbItem, Breadcrumbs } from '@salmonui/navigation/breadcrumbs';
 import { Carousel, CarouselSlide } from '@salmonui/navigation/carousel';
 import { Pager } from '@salmonui/navigation/pager';

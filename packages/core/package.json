@@ -1,7 +1,7 @@
 {
   "name": "@salmonui/core",
   "version": "0.2.0",
-  "description": "Shared foundation of Salmon UI: theme and locale providers, server theme styles, locale packs, data and query types, virtual-scroll math, validation, formatting, the export model with CSV, and the theme stylesheet.",
+  "description": "Shared foundation of Salmon UI: theme and locale providers, server theme styles, data and query types, virtual-scroll math, validation, formatting, the export model with CSV, and the theme stylesheet.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -52,10 +52,6 @@
     "./locale": {
       "types": "./dist/locale.d.ts",
       "import": "./dist/locale.js"
-    },
-    "./locale/zh-TW": {
-      "types": "./dist/locale/zh-TW.d.ts",
-      "import": "./dist/locale/zh-TW.js"
     },
     "./styles.css": "./dist/styles.css",
     "./internal/*": {

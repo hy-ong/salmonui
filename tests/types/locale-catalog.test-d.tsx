@@ -2,7 +2,8 @@
 // (docs/site/content/locale-provider.md). Compiles against dist/*.d.ts with
 // every package loaded, so every family is known here.
 import { LocaleProvider, type LocaleCatalog, type StrictLocaleCatalog } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { en, type LocalePack } from '@salmonui/locales/en';
+import { zhTW } from '@salmonui/locales/zh-TW';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const expectType = <T extends true>(_: T): void => undefined;
@@ -35,6 +36,22 @@ export const element = (
     <LocaleProvider localeText={overrides} />
   </LocaleProvider>
 );
+
+// The English pack and the type of every complete pack fit the catalog too.
+expectType<Equal<Exclude<keyof LocalePack, keyof StrictLocaleCatalog>, never>>(true);
+export const englishPack: LocaleCatalog = en;
+export const anyPack = (complete: LocalePack): LocaleCatalog => complete;
+export const complete: LocalePack[] = [en, zhTW];
+// An application's own complete pack: plural forms, and one Kanban sentence per board kind.
+export const ownPack = {
+  ...en,
+  pager: { ...en.pager, pagerItems: { one: '{count} Eintrag', other: '{count} Einträge' } },
+  kanban: { ...en.kanban, position: { withLane: '{column}, {lane}: {index}/{count}', withoutLane: '{column}: {index}/{count}' } },
+} satisfies LocalePack;
+// @ts-expect-error a text without plural forms
+export const ownPlural = { ...en, pager: { ...en.pager, pageSize: { other: 'Zeilen' } } } satisfies LocalePack;
+// @ts-expect-error missing families
+export const ownIncomplete = { pager: en.pager } satisfies LocalePack;
 
 // Misspelled keys and wrong values of a known family.
 // @ts-expect-error misspelled key

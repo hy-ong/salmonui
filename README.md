@@ -22,7 +22,8 @@ Documentation, guides and live demos: **https://salmonui.dev**
 
 | Package | Contents |
 | --- | --- |
-| [`@salmonui/core`](packages/core) | Theme and locale providers, server theme styles, locale packs, formatting, validation, virtual-scroll math, the export model and the theme stylesheet |
+| [`@salmonui/core`](packages/core) | Theme and locale providers, server theme styles, formatting, validation, virtual-scroll math, the export model and the theme stylesheet |
+| [`@salmonui/locales`](packages/locales) | Locale packs: the text of every component, one entry per locale |
 | [`@salmonui/data`](packages/data) | Data sources: remote, live, offline, cursor and infinite paging, cache, retry, optimistic writes |
 | [`@salmonui/export`](packages/export) | XLSX, PDF, image and iCalendar writers |
 | [`@salmonui/data-grid`](packages/data-grid) | Data Grid: sorting, filtering, grouping, editing, tree, detail rows, export, server helpers |

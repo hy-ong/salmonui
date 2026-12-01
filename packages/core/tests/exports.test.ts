@@ -12,5 +12,4 @@ describeExportSurface('@salmonui/core', {
   './dates': ['toDate', 'toPlainDate', 'toPlainDateTime', 'toPlainTime'],
   './export-model': ['createExportModel', 'exportCsv', 'streamCsv', 'writeCsv', 'exportFileName', 'toExportModelOptions'],
   './locale': ['LocaleProvider', 'useLocale'],
-  './locale/zh-TW': ['zhTW', 'locale', 'pager', 'dataGrid', 'validation', 'dialog'],
 });

@@ -30,6 +30,7 @@ export interface ManifestPackage {
   css?: Record<string, string[]>;
   neutral?: string[];
   internal?: boolean;
+  localePacks?: boolean;
 }
 
 type ExportTarget = string | { types?: string; import?: string; default?: string };
@@ -64,6 +65,7 @@ export function expectedExportKeys(pkg: ManifestPackage): string[] {
   for (const key of Object.keys(pkg.css ?? {})) keys.add(key);
   for (const key of Object.keys(pkg.engine ?? {})) keys.add(key === '.' ? './engine' : `./engine${key.slice(1)}`);
   if (pkg.internal) keys.add('./internal/*');
+  if (pkg.localePacks) keys.add('./*');
   return [...keys].sort();
 }
 

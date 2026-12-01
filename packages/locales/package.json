@@ -1,0 +1,36 @@
+{
+  "name": "@salmonui/locales",
+  "version": "0.2.0",
+  "description": "Locale packs for Salmon UI: the text of every component family, one tree-shakable entry per CLDR locale.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hy-ong/salmonui.git",
+    "directory": "packages/locales"
+  },
+  "homepage": "https://salmonui.dev",
+  "bugs": {
+    "url": "https://github.com/hy-ong/salmonui/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./zh-TW": {
+      "types": "./dist/packs/zh-TW.d.ts",
+      "import": "./dist/packs/zh-TW.js"
+    },
+    "./*": {
+      "types": "./dist/packs/*.d.ts",
+      "import": "./dist/packs/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  }
+}

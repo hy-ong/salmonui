@@ -24,7 +24,7 @@ import { Button } from '@salmonui/buttons/button';
 import { DatePicker } from '@salmonui/calendars/date-picker';
 import { DateRangePicker } from '@salmonui/calendars/date-range-picker';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhTW } from '@salmonui/locales/zh-TW';
 import { ThemeProvider } from '@salmonui/core/theme';
 import { DataGrid, type DataGridColumn } from '@salmonui/data-grid';
 import { Combobox } from '@salmonui/dropdowns/combobox';

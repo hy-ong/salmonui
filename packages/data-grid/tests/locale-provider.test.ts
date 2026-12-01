@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhTW } from '@salmonui/locales/zh-TW';
 import { createPagingModule } from '@salmonui/data-grid/engine';
 import { DataGrid, type DataGridProps } from '@salmonui/data-grid';
 import { people, personColumns, type Person } from './fixtures.ts';

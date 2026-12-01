@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhTW } from '@salmonui/locales/zh-TW';
 import { PIVOT_DEFAULT_LOCALE_TEXT, PivotController, PivotFieldList, PivotTable, pivotToSeries, type PivotLocaleText, type PivotModelInput } from '@salmonui/pivot-table';
 import { compileFormula, createPivotEngine, createPivotWorkerEngine, PivotFormulaError, type WorkerLike } from '@salmonui/pivot-table/engine';
 import { attachPivotWorker } from '@salmonui/pivot-table/engine/worker';

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider, useLocale } from '@salmonui/core/locale';
-import { zhTW, pager, locale as zhLocale } from '@salmonui/core/locale/zh-TW';
+import { zhTW, pager, locale as zhLocale } from '@salmonui/locales/zh-TW';
 import { useLocale as useOwnLocale, useLocaleText } from '../dist/internal/locale.js';
 
 type Text = { readonly a?: string; readonly b?: string };

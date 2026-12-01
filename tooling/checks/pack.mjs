@@ -10,7 +10,8 @@
 //   whitelist, `types` + `import` on every JS subpath, no wildcard subpaths
 //   except `./internal/*` -> `./dist/internal/*.{d.ts,js}` on the packages
 //   `packages.manifest.mjs` marks `internal` (private to @salmonui packages,
-//   not semver), whose pattern must match files in the tarball;
+//   not semver) and `./*` -> `./dist/packs/*.{d.ts,js}` on the one it marks
+//   `localePacks`, whose patterns must match files in the tarball;
 // - `bin` matches the manifest `bin` (`./dist/<entry>.js`), each target is in
 //   the tarball, starts with a `#!/usr/bin/env node` line and counts as an
 //   entry for reachability;
@@ -31,10 +32,13 @@ requireBuild('pack:check');
 
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const ALLOWED_TOP = new Set(['package.json', 'README.md', 'LICENSE']);
-// The one wildcard export, allowed only on packages the manifest marks `internal`.
+// The private wildcard export, allowed only on packages the manifest marks `internal`.
 const INTERNAL_SUBPATH = './internal/*';
 const INTERNAL_EXPORT = { types: './dist/internal/*.d.ts', import: './dist/internal/*.js' };
 const internalPackages = new Set(PACKAGES.filter((m) => m.internal).map((m) => m.name));
+// The public pattern of the package the manifest marks `localePacks`.
+const PACKS_SUBPATH = './*';
+const PACKS_EXPORT = { types: './dist/packs/*.d.ts', import: './dist/packs/*.js' };
 
 /** `.d.ts` import graph: `./x.js` specifiers map to `./x.d.ts`. */
 function dtsGraph(entry) {
@@ -74,7 +78,8 @@ for (const p of workspacePackages()) {
   r.check(pkg.exports?.['./package.json'] === './package.json', `${name}: exports must include "./package.json"`);
   for (const [subpath, value] of Object.entries(pkg.exports ?? {})) {
     if (subpath.includes('*') || JSON.stringify(value).includes('*')) {
-      if (!internalPackages.has(name)) r.fail(`${name}: wildcard export ${subpath} exposes deep imports (only packages marked internal in packages.manifest.mjs may export ${INTERNAL_SUBPATH})`);
+      if (m.localePacks) r.check(subpath === PACKS_SUBPATH && JSON.stringify(value) === JSON.stringify(PACKS_EXPORT), `${name}: wildcard export ${subpath} must be exactly "${PACKS_SUBPATH}": ${JSON.stringify(PACKS_EXPORT)}`);
+      else if (!internalPackages.has(name)) r.fail(`${name}: wildcard export ${subpath} exposes deep imports (only packages marked internal in packages.manifest.mjs may export ${INTERNAL_SUBPATH})`);
       else r.check(subpath === INTERNAL_SUBPATH && JSON.stringify(value) === JSON.stringify(INTERNAL_EXPORT), `${name}: wildcard export ${subpath} must be exactly "${INTERNAL_SUBPATH}": ${JSON.stringify(INTERNAL_EXPORT)}`);
     }
     if (typeof value === 'string') {
@@ -191,11 +196,14 @@ for (const p of workspacePackages()) {
     const one = targets.find((t) => t.pattern === s && t.condition === 'import');
     return one ? [`${name}/${one.subpath.slice(2)}`] : [];
   });
-  const deep = [`${name}/dist/index.js`, `${name}/src/index.ts`];
+  const deep = [`${name}/dist/index.js`, `${name}/src/index.ts`, ...(m.localePacks ? [`${name}/sources/en/core`, `${name}/merge`] : [])];
+  // A pattern maps every subpath to a URL: a deep import must not reach a file.
   const probe = `
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const bad = [];
 for (const s of ${JSON.stringify(subpaths)}) { try { import.meta.resolve(s); } catch (e) { bad.push('does not resolve: ' + s + ' (' + e.code + ')'); } }
-for (const s of ${JSON.stringify(deep)}) { try { import.meta.resolve(s); bad.push('deep import resolves: ' + s); } catch {} }
+for (const s of ${JSON.stringify(deep)}) { try { if (existsSync(fileURLToPath(import.meta.resolve(s)))) bad.push('deep import resolves: ' + s); } catch {} }
 if (bad.length) { console.error(bad.join('\\n')); process.exit(1); }
 `;
   const child = spawnSync(process.execPath, ['--input-type=module', '-e', probe], { cwd: root, encoding: 'utf8' });

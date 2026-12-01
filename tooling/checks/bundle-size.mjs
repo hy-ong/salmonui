@@ -120,8 +120,8 @@ export const BUDGETS = [
   { name: '@salmonui/core/locale', exports: ['@salmonui/core/locale'], budget: 0.5 * KB, external: REACT },
   // The whole zh-TW pack (every family); an application that imports single families pays only those
   // (`pager` alone measured 0.26 KB, `dataGrid` 3.16 KB). Measured 14.18 KB (2026-11-26) + about 5 %.
-  { name: '@salmonui/core/locale/zh-TW (whole pack)', exports: ['@salmonui/core/locale/zh-TW'], budget: 14.9 * KB, external: [] },
-  { name: "import { pager } from '@salmonui/core/locale/zh-TW'", source: "export { pager } from '@salmonui/core/locale/zh-TW';\n", budget: 0.3 * KB, external: [] },
+  { name: '@salmonui/locales/zh-TW (whole pack)', exports: ['@salmonui/locales/zh-TW'], budget: 14.9 * KB, external: [] },
+  { name: "import { pager } from '@salmonui/locales/zh-TW'", source: "export { pager } from '@salmonui/locales/zh-TW';\n", budget: 0.3 * KB, external: [] },
   // Standalone SVG of server-rendered visualizations: the theme derivation and the chart palette in JS.
   // Measured 4.55 KB (2026-11-24; the /server theme code is 3.99 KB of it) plus about 5 %.
   { name: '@salmonui/charts/server', exports: ['@salmonui/charts/server'], budget: 4.8 * KB, external: REACT },

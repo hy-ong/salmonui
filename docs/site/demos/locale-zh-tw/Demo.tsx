@@ -5,7 +5,7 @@ import { Button, ToggleButton, ToggleButtonGroup } from '@salmonui/buttons/butto
 import { DatePicker } from '@salmonui/calendars/date-picker';
 import { DateRangePicker } from '@salmonui/calendars/date-range-picker';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhTW } from '@salmonui/locales/zh-TW';
 import { DataGrid, type DataGridColumn } from '@salmonui/data-grid';
 import { Combobox } from '@salmonui/dropdowns/combobox';
 import { Select, type SelectValue } from '@salmonui/dropdowns/select';

@@ -39,7 +39,7 @@ function graph(specifier: string): { files: string[]; packages: string[] } {
 
 describe('@salmonui/core boundary', () => {
   it('the manifest lists the neutral subpaths', () => {
-    assert.deepEqual(core?.neutral, ['./format', './validation', './data', './virtual', './dates', './export-model', './locale/zh-TW']);
+    assert.deepEqual(core?.neutral, ['./format', './validation', './data', './virtual', './dates', './export-model']);
   });
 
   for (const sub of core?.neutral ?? []) {

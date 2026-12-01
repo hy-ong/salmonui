@@ -6,6 +6,7 @@
   "fixed": [
     [
       "@salmonui/core",
+      "@salmonui/locales",
       "@salmonui/data",
       "@salmonui/export",
       "@salmonui/buttons",
