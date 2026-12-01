@@ -1,0 +1,46 @@
+// Sanskrit text of the @salmonui/kanban families. Sanskrit has only the
+// plural form "other" in CLDR; counts read as "पत्रकसंख्या: N", which fits
+// every number. Placeholders stand apart from sandhi.
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const kanban: LocalePack['kanban'] = /* @__PURE__ */ Object.freeze({
+  board: 'फलकम्',
+  card: 'पत्रकम्',
+  count: { other: 'पत्रकसंख्या: {count}' },
+  limitMin: 'न्यूनतमम् {min}',
+  limitMax: 'अधिकतमम् {max}',
+  overLimit: { other: 'स्तम्भः {column} अधिकतमसीमाम् ({max}) अतिक्रामति (पत्रकसंख्या: {count})' },
+  underLimit: { other: 'स्तम्भः {column} न्यूनतमसीमाम् ({min}) न प्राप्नोति (पत्रकसंख्या: {count})' },
+  collapse: 'संकोचनम्: {column}',
+  expand: 'प्रसारणम्: {column}',
+  addCard: { other: 'पत्रकयोजनम्: {column}' },
+  cellLabel: { other: '{column}, {cards}' },
+  cellLabelLane: { other: '{column}, {lane}, {cards}' },
+  cellLabelGroup: { other: '{group}: {column}, {cards}' },
+  cellLabelGroupLane: { other: '{group}: {column}, {lane}, {cards}' },
+  add: 'पत्रकयोजनम्',
+  unassigned: 'अनियुक्तम्',
+  empty: 'पत्रकाणि न सन्ति',
+  loading: 'आनीयते…',
+  loadError: 'पत्रकाणि नानीतानि',
+  writeError: 'परिवर्तनं न रक्षितम्',
+  dragInstructions: 'ग्रहणाय Space नुद्यताम्। बाणकुञ्चिकाः सारयन्ति, Space स्थापयति, Escape निरस्यति।',
+  lifted: 'गृहीतम्: {card}। {position}',
+  position: { other: '{column}{lane}, स्थानम् {index} / {count}' },
+  dropped: 'स्थापितम्: {card}। {position}',
+  cancelled: 'सारणं निरस्तम्; पूर्वस्थानं नीतम्: {card}',
+  columnPicker: 'स्तम्भः',
+  moveColumn: 'स्तम्भसारणम्: {column}',
+  columnMoved: { other: 'स्तम्भः {column} — नूतनं स्थानम् {index} / {count}' },
+  editTitle: 'पत्रकसम्पादनम्',
+  newTitle: 'नूतनं पत्रकम्',
+  save: 'रक्षणम्',
+  cancel: 'निरसनम्',
+  delete: 'विलोपनम्',
+  required: '{label}: अनिवार्यम्',
+  fieldHeader: 'शीर्षकम्',
+  fieldContent: 'विवरणम्',
+  fieldColumn: 'स्तम्भः',
+  fieldSwimlane: 'वीथिः',
+});
