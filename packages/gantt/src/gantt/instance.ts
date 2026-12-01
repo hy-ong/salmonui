@@ -58,6 +58,18 @@ function sameLevel(a: ZoomLevel, b: ZoomLevel): boolean {
   return a.level === b.level && a.unitWidth === b.unitWidth && a.bottom.unit === b.bottom.unit && a.bottom.count === b.bottom.count && (a.top === null ? b.top === null : b.top !== null && a.top.unit === b.top.unit && a.top.count === b.top.count);
 }
 
+// A pure memo of `Intl` objects, not render state: every duration cell formats a number.
+const numberFormats: Record<string, Intl.NumberFormat> = {};
+
+/** Numbers in the digits and decimal separator of `locale`; an invalid tag uses `en-US`. */
+function numbersOf(locale = 'en-US'): Intl.NumberFormat {
+  try {
+    return (numberFormats[locale] ??= new Intl.NumberFormat(locale, { useGrouping: false }));
+  } catch {
+    return numbersOf();
+  }
+}
+
 export class GanttInstance<Row> {
   props: GanttProps<Row>;
   fields: Fields;
@@ -414,18 +426,26 @@ export class GanttInstance<Row> {
     return formatMessage((lt?.[key] as never) ?? GANTT_DEFAULT_LOCALE_TEXT[key], params, this.props.locale ?? 'en-US');
   };
 
+  /** Duration and work text: the count in the locale's digits and decimal separator (`parseDuration` reads it back). */
+  private units(unit: GanttLocaleKey, value: number): string {
+    const count = Math.round(value * 100) / 100;
+    return this.text(unit, { count }).replace(String(count), numbersOf(this.props.locale).format(count));
+  }
+
   /** `'3 days'`. */
   formatDuration(id: RowId): string {
     const s = this.engine.getSchedule(String(id));
     if (!s) return '';
-    return this.text(s.durationUnit, { count: Math.round(s.duration * 100) / 100 });
+    return this.units(s.durationUnit, s.duration);
   }
 
-  /** Parses `'3 days'`, `'2h'`, `'1.5'` with the localized unit words; a bare number takes `durationUnit`. */
+  /** Parses `'3 days'`, `'2h'`, `'1.5'` with the localized unit words and the locale's digits; a bare number takes `durationUnit`. */
   parseDuration(text: string): { value: number; unit: 'minute' | 'hour' | 'day' } | null {
-    const m = /^\s*(-?\d+(?:[.,]\d+)?)\s*(\S*)\s*$/u.exec(text);
+    // The locale's digits (9 to 0, one character each) as Latin ones.
+    const digits = [...numbersOf(this.props.locale).format(9876543210)].reverse();
+    const m = /^\s*(-?\d+(?:[.,٫]\d+)?)\s*(\S*)\s*$/u.exec(text.replace(/./gu, (c) => String(digits.indexOf(c)).replace('-1', c)));
     if (!m) return null;
-    const value = Number.parseFloat((m[1] as string).replace(',', '.'));
+    const value = Number.parseFloat((m[1] as string).replace(/[,٫]/, '.'));
     const word = (m[2] ?? '').toLowerCase();
     if (!word) return { value, unit: this.props.durationUnit ?? 'day' };
     for (const unit of ['minute', 'hour', 'day'] as const) {
@@ -439,7 +459,7 @@ export class GanttInstance<Row> {
   formatWork(id: RowId): string {
     const s = this.engine.getSchedule(String(id));
     if (!s) return '';
-    return this.text(this.props.workUnit ?? 'hour', { count: Math.round(s.work * 100) / 100 });
+    return this.units(this.props.workUnit ?? 'hour', s.work);
   }
 
   // ------------------------------------------------------------------

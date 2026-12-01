@@ -6,7 +6,7 @@
 // granularities (the DateTimePicker fold). APG "Date Picker Dialog".
 
 import { useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type Ref } from 'react';
-import { compare, isInstant, offsetAt, plainDate, plainDateTime, plainTime, toEpoch, toPlainDate, toPlainDateTime, toPlainTime, wallOf, type DateFormat, type DateInput, type ParseFn, type PlainDate, type PlainDateTime, type PlainTime, type TimeInput, type WeekRule, type WeekdayFormat } from '@salmonui/core/internal/dates/index';
+import { compare, isInstant, offsetAt, plainDate, plainDateTime, plainTime, resolveCalendar, toEpoch, toPlainDate, toPlainDateTime, toPlainTime, wallOf, type DateFormat, type DateInput, type ParseFn, type PlainDate, type PlainDateTime, type PlainTime, type TimeInput, type WeekRule, type WeekdayFormat } from '@salmonui/core/internal/dates/index';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { isoOf, valueOf, type PickerCalendarProps, type PickerGranularity } from '../internal/picker-values.js';
 import { DateField, type DateFieldProps } from '../date-field/DateField.js';
@@ -146,8 +146,8 @@ export function DatePicker(props: DatePickerProps) {
 
   // Display labels for validity messages.
   const labelFormat = useMemo(
-    () => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...(granularity === 'year' ? { year: 'numeric' } : granularity === 'month' ? { year: 'numeric', month: 'long' } : { dateStyle: 'medium' }), ...(withTime ? { timeStyle: 'short' } : null) }),
-    [locale, granularity, withTime],
+    () => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', calendar: resolveCalendar(locale, props.calendar), ...(granularity === 'year' ? { year: 'numeric' } : granularity === 'month' ? { year: 'numeric', month: 'long' } : { dateStyle: 'medium' }), ...(withTime ? { timeStyle: 'short' } : null) }),
+    [locale, props.calendar, granularity, withTime],
   );
   const label = (v: PlainDate & Partial<PlainTime>): string => labelFormat.format(Date.UTC(v.year, v.month - 1, v.day, v.hour ?? 0, v.minute ?? 0, v.second ?? 0));
   const timeFormat = useMemo(() => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', ...(granularity === 'second' ? { second: '2-digit' } : null), timeZone: 'UTC', ...(props.hourCycle ? { hourCycle: props.hourCycle } : null) }), [locale, granularity, props.hourCycle]);

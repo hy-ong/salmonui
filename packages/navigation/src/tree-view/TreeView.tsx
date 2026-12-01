@@ -662,7 +662,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     const first = ids[0] as TreeKey;
     const n = store.nodeOf(first);
     const label = n >= 0 ? store.label(n) : items[0] !== undefined && p.getItemLabel ? p.getItemLabel(items[0]) : String(first);
-    announce(formatTreeViewText(text.moved, { label: ids.length === 1 ? label : String(ids.length), target: target === undefined ? '' : store.label(store.nodeOf(targetId)) }));
+    announce(formatTreeViewText(text.moved, { label: ids.length === 1 ? label : String(ids.length), count: ids.length, target: target === undefined ? '' : store.label(store.nodeOf(targetId)) }, locale));
     return true;
   }
   /** Ids a drag or keyboard move takes: the selection when it contains `id`. */

@@ -6,6 +6,8 @@
 // the Data Grid catalog), so one localized bundle serves both. `{name}`
 // placeholders are replaced.
 
+import { formatMessage, type LocaleMessage } from '@salmonui/core/internal/dates/index';
+
 export const QUERY_BUILDER_DEFAULT_LOCALE_TEXT = Object.freeze({
   and: 'And',
   or: 'Or',
@@ -41,7 +43,7 @@ export const QUERY_BUILDER_DEFAULT_LOCALE_TEXT = Object.freeze({
   selectOperator: 'Select an operator',
   /** Summary of an empty query. */
   summaryEmpty: 'No conditions',
-  /** {field} {operator} {value} */
+  /** {field}, {operator} (the label in lower case) or {operatorLabel} (as written: German nouns), {value} */
   summaryRule: '{field} {operator} {value}',
   incomplete: 'Complete this condition',
   operatorEqual: 'Equal',
@@ -69,20 +71,25 @@ export const QUERY_BUILDER_DEFAULT_LOCALE_TEXT = Object.freeze({
 
 export type QueryBuilderLocaleKey = keyof typeof QUERY_BUILDER_DEFAULT_LOCALE_TEXT;
 
-/** Every key, plus `operator<Name>` labels of custom operators and `validation<Rule>` messages. */
-export type QueryBuilderLocaleText = { readonly [K in QueryBuilderLocaleKey]: string } & { readonly [key: string]: string };
+/** Every key, plus `operator<Name>` labels of custom operators and `validation<Rule>` messages (the length messages may be plural forms). */
+export type QueryBuilderLocaleText = { readonly [K in QueryBuilderLocaleKey]: string } & { readonly [key: string]: LocaleMessage };
 
 /** `operator<Name>`. */
 export const operatorKey = (op: string): string => `operator${op.charAt(0).toUpperCase()}${op.slice(1)}`;
 
-export type QueryText = (key: string, params?: Readonly<Record<string, string | number>>) => string;
+export interface QueryText {
+  (key: string, params?: Readonly<Record<string, string | number>>): string;
+  /** The merged texts, plural forms included. */
+  readonly table: Readonly<Record<string, LocaleMessage | undefined>>;
+}
 
 /** A text function over the defaults and overrides. */
 export function textOf(overrides: Partial<QueryBuilderLocaleText> | undefined): QueryText {
-  const table = overrides ? { ...QUERY_BUILDER_DEFAULT_LOCALE_TEXT, ...overrides } : QUERY_BUILDER_DEFAULT_LOCALE_TEXT;
-  return (key, params) => {
-    const raw = (table as Record<string, string | undefined>)[key];
+  const table: QueryText['table'] = { ...QUERY_BUILDER_DEFAULT_LOCALE_TEXT, ...overrides };
+  const text = (key: string, params?: Readonly<Record<string, string | number>>): string => {
+    const raw = table[key];
     if (raw === undefined) return key.startsWith('operator') ? key.charAt(8).toLowerCase() + key.slice(9) : key;
-    return params ? raw.replace(/\{(\w+)\}/g, (m, name: string) => (params[name] !== undefined ? String(params[name]) : m)) : raw;
+    return formatMessage(raw, params);
   };
+  return Object.assign(text, { table });
 }

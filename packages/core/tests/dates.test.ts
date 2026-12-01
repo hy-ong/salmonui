@@ -20,6 +20,7 @@ import {
   parseFieldText,
   parseIso,
   plainDate,
+  pinCalendar,
   resolveCalendar,
   segmentText,
   skeletonOptions,
@@ -204,6 +205,8 @@ describe('grids and calendar systems', () => {
     assert.equal(resolveCalendar('ja-JP-u-ca-japanese'), 'japanese');
     assert.equal(resolveCalendar('en-US', 'buddhist'), 'buddhist');
     assert.equal(calendarSystem('nonsense').id, 'gregory');
+    // Only a locale that `Intl` formats in another calendar gets the extension.
+    assert.deepEqual(['en-US', 'th-TH', 'fa', 'th-TH-u-ca-buddhist'].map(pinCalendar), ['en-US', 'th-TH-u-ca-gregory', 'fa-u-ca-gregory', 'th-TH-u-ca-buddhist']);
   });
 
   it('era and year labels for Japanese, Buddhist and ROC calendars', () => {
@@ -242,6 +245,11 @@ describe('locale, digits and localeText', () => {
     assert.equal(formatMessage(msg, { count: 7 }), '7 days');
     assert.equal(formatMessage('Week {week}', { week: 4 }), 'Week 4');
     assert.equal(formatMessage({ zero: 'none', other: '{count}' }, { count: 0 }), 'none');
+    // `=1` is exactly 1 in every language; `one` is a category (21 in Russian, 0 and 1 in Persian, unused in Chinese).
+    const exact = { '=1': 'single', one: 'one {count}', other: 'other {count}' };
+    assert.deepEqual([1, 21, 5].map((count) => formatMessage(exact, { count }, 'ru')), ['single', 'one 21', 'other 5']);
+    assert.deepEqual([0, 1].map((count) => formatMessage(exact, { count }, 'fa')), ['one 0', 'single']);
+    assert.deepEqual([1, 2].map((count) => formatMessage(exact, { count }, 'zh-TW')), ['single', 'other 2']);
   });
 });
 

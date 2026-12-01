@@ -221,7 +221,8 @@ to pick a date.
   after hydration only.
 - The day views scroll to the work start; `scrollTime` and
   `api.scrollToTime(time, { date })` move it.
-- `calendar` relabels dates with an `Intl` calendar (including Islamic); `dateFormat` and `hourCycle` set the formats.
+- `calendar` relabels dates, the date popup and the editor with an `Intl` calendar (including Islamic; default the
+  `-u-ca-` extension of `locale`, else Gregorian); `dateFormat` and `hourCycle` set the formats.
 
 <!-- demo: scheduler-globalization -->
 
@@ -610,7 +611,8 @@ await apiRef.current.print({ width: '27cm' });
   (`onCellSelectionChange`, `api.getSelectedCells()`); `cellSelectionRows:
   false` keeps a drag in one day column (day views) or one row.
 - `locale` and `localeText` (`SCHEDULER_DEFAULT_LOCALE_TEXT`, Data Grid
-  message format) translate every string.
+  message format) translate every string. `minLength` (`{min}`) and
+  `maxLength` (`{max}`) may be plural forms, chosen by that number.
 - `height`, `width`, `className` and `style` size the root.
 
 <!-- demo: scheduler-templates -->

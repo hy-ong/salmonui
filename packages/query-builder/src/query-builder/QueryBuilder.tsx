@@ -399,7 +399,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
     clone: (nodeId, options) => clone(nodeId, 'api', options),
     lock: (nodeId, locked = true) => setLock(nodeId, locked, 'api'),
     validate: () => {
-      const found = validateQuery(treeOf(latest.current.value), latest.current.shared.fieldOf, text, valueless);
+      const found = validateQuery(treeOf(latest.current.value), latest.current.shared.fieldOf, text, valueless, locale);
       setErrors(found.size ? found : NO_ERRORS);
       const first = found.keys().next().value;
       if (first !== undefined) focus.current = `[data-node-id="${first}"] [aria-invalid="true"], ${firstControl(first)}`;

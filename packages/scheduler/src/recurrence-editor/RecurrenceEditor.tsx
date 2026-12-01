@@ -126,7 +126,7 @@ export interface RecurrenceEditorProps {
   readonly max?: DateInput | undefined;
   readonly locale?: string | undefined;
   readonly localeText?: Partial<RecurrenceEditorLocaleText> | undefined;
-  /** `Intl` calendar id for month names and the until picker. */
+  /** `Intl` calendar id for the until date and its picker (rule months are ISO months, so month names stay Gregorian). */
   readonly calendar?: string | undefined;
   /** Format of the until date (the DatePicker `format`). */
   readonly dateFormat?: Intl.DateTimeFormatOptions | string | undefined;
@@ -212,7 +212,7 @@ export function RecurrenceEditor(props: RecurrenceEditorProps): ReactElement {
     const f = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
     return Array.from({ length: 7 }, (_, i) => f.format(Date.UTC(2023, 0, 1 + i)));
   })();
-  const monthNames = recurrenceMonthNames(locale, props.calendar);
+  const monthNames = recurrenceMonthNames(locale);
   const order = Array.from({ length: 7 }, (_, i) => (firstDay + i) % 7);
   const unitKey = { never: 'unitDays', daily: 'unitDays', weekly: 'unitWeeks', monthly: 'unitMonths', yearly: 'unitYears' } as const;
   // `frequencyDaily`, `endUntil`, ...: the key is the prefix and the capitalized option.

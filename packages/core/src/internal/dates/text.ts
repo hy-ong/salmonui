@@ -4,30 +4,36 @@
 // module itself is not imported: its default catalog holds every grid
 // string, which would exceed the calendar bundle budget.
 
-import type { LocaleMessage } from '@salmonui/core/format';
+import type { LocaleMessage as PluralMessage } from '@salmonui/core/format';
 
-export type { LocaleMessage };
+/**
+ * The Data Grid `LocaleMessage`; plural forms may add `'=1'`, used for a count of exactly 1 in every language.
+ * `one` is a plural category instead: it covers 21 in Russian, 0 in Persian, and nothing in Chinese.
+ */
+export type LocaleMessage = string | (Exclude<PluralMessage, string> & { readonly '=1'?: string });
 
 const plurals = new Map<string, Intl.PluralRules>();
 
-/** Formats one message: plural form by `params.count`, then `{param}` placeholders. Never throws. */
+/** Formats one message: plural form by `params.count` (`'=1'` first when it is 1), then `{param}` placeholders. Never throws. */
 export function formatMessage(message: LocaleMessage | undefined, params: Readonly<Record<string, string | number>> = {}, locale = 'en-US'): string {
-  if (message === undefined) return '';
-  let template: string;
-  if (typeof message === 'string') template = message;
-  else {
+  let template = message ?? '';
+  if (typeof template !== 'string') {
     const n = params['count'];
-    let rules = plurals.get(locale);
-    if (!rules) {
-      try {
-        rules = new Intl.PluralRules(locale);
-      } catch {
-        rules = new Intl.PluralRules('en-US');
+    const forms = template as Readonly<Record<string, string | undefined>>;
+    let form: string | undefined;
+    if (typeof n === 'number') {
+      let rules = plurals.get(locale);
+      if (!rules) {
+        try {
+          rules = new Intl.PluralRules(locale);
+        } catch {
+          rules = new Intl.PluralRules('en-US');
+        }
+        plurals.set(locale, rules);
       }
-      plurals.set(locale, rules);
+      form = forms[['zero', '=1'][n] as string] ?? forms[rules.select(n)];
     }
-    const forms = message as Readonly<Record<string, string | undefined>>;
-    template = typeof n === 'number' ? ((n === 0 ? forms['zero'] : undefined) ?? forms[rules.select(n)] ?? message.other) : message.other;
+    template = form ?? template.other;
   }
   return template.replace(/\{(\w+)\}/g, (m, k: string) => (params[k] === undefined ? m : String(params[k])));
 }

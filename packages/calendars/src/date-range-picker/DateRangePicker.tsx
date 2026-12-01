@@ -6,7 +6,7 @@
 // Cancel (`confirm`, default true).
 
 import { useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type FocusEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
-import { compare, getRangeDays, intlSpaces, type DateInput, type DateRange, type PlainDate } from '@salmonui/core/internal/dates/index';
+import { compare, getRangeDays, intlSpaces, resolveCalendar, type DateInput, type DateRange, type PlainDate } from '@salmonui/core/internal/dates/index';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { DateField, type DateFieldProps } from '../date-field/DateField.js';
 import type { FieldChangeDetails } from '../date-field/types.js';
@@ -177,7 +177,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const min = dateOf(props.min, granularity, zone);
   const max = dateOf(props.max, granularity, zone);
 
-  const labelFormat = useMemo(() => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...(granularity === 'year' ? { year: 'numeric' } : granularity === 'month' ? { year: 'numeric', month: 'short' } : { dateStyle: 'medium' }) }), [locale, granularity]);
+  const labelFormat = useMemo(() => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', calendar: resolveCalendar(locale, props.calendar), ...(granularity === 'year' ? { year: 'numeric' } : granularity === 'month' ? { year: 'numeric', month: 'short' } : { dateStyle: 'medium' }) }), [locale, props.calendar, granularity]);
   const label = (d: PlainDate): string => labelFormat.format(Date.UTC(d.year, d.month - 1, d.day));
   const rangeLabel = (r: DateRange): string => {
     const f = labelFormat as Intl.DateTimeFormat & { formatRange?: (a: number, b: number) => string };
@@ -191,8 +191,8 @@ export function DateRangePicker(props: DateRangePickerProps) {
     if (min && compare(r.start, min) < 0) return formatText(text.rangeUnderflow, { min: label(min) }, locale);
     if (max && compare(r.end, max) > 0) return formatText(text.rangeOverflow, { max: label(max) }, locale);
     const days = getRangeDays(r);
-    if (granularity === 'day' && props.minDays !== undefined && days < props.minDays) return formatText(text.tooShort, { min: props.minDays }, locale);
-    if (granularity === 'day' && props.maxDays !== undefined && days > props.maxDays) return formatText(text.tooLong, { max: props.maxDays }, locale);
+    if (granularity === 'day' && props.minDays !== undefined && days < props.minDays) return formatText(text.tooShort, { min: props.minDays, count: props.minDays }, locale);
+    if (granularity === 'day' && props.maxDays !== undefined && days > props.maxDays) return formatText(text.tooLong, { max: props.maxDays, count: props.maxDays }, locale);
     if (props.isDateDisabled && (props.isDateDisabled(r.start) || props.isDateDisabled(r.end))) return formatText(text.unavailable, {}, locale);
     return '';
   };
