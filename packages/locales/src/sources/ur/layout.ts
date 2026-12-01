@@ -1,0 +1,16 @@
+// Urdu text of the @salmonui/layout families.
+import type { LocalePack } from '../../locale-pack.js';
+
+export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
+  resizePane: 'سائز تبدیل کریں',
+});
+
+export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
+  panel: 'پینل',
+  instructions: 'پینل اٹھانے کے لیے Enter یا Space دبائیں۔ تیر والی کلیدیں اسے منتقل کرتی ہیں، Shift کے ساتھ تیر والی کلیدیں اس کا سائز بدلتی ہیں، Enter یا Space اسے رکھ دیتی ہے، Escape منسوخ کرتی ہے۔',
+  grabbed: 'اٹھایا گیا پینل: {label}۔ قطار {row}، کالم {column}۔',
+  moved: '{label}: نیا مقام قطار {row}، کالم {column}۔',
+  resized: '{label}: نیا سائز، چوڑائی {width}، اونچائی {height}۔',
+  dropped: 'رکھا گیا پینل: {label}۔ قطار {row}، کالم {column}۔',
+  cancelled: '{label}: سابقہ مقام پر واپسی، قطار {row}، کالم {column}۔',
+});
