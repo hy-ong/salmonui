@@ -30,6 +30,7 @@ export function BlockEditor(props: BlockEditorProps): ReactElement {
   const latest = useRef(props);
   const [client, setClient] = useState<{ ui: UiModule; controller: BlockController } | null>(null);
   const locale: BlockEditorLocaleText = localeText ? { ...BLOCK_EDITOR_DEFAULT_LOCALE_TEXT, ...localeText } : BLOCK_EDITOR_DEFAULT_LOCALE_TEXT;
+  const text = useRef(locale);
   // UI callbacks the lazy UI registers (slash keys, menus, paste prompt).
   const uiHooks = useRef<{ suggestKey: (e: KeyboardEvent) => boolean; action: (id: string) => boolean; pastePrompt: () => Promise<'keep' | 'clean' | 'plainText' | null> }>({
     suggestKey: () => false,
@@ -39,6 +40,7 @@ export function BlockEditor(props: BlockEditorProps): ReactElement {
 
   useLayoutEffect(() => {
     latest.current = props;
+    text.current = locale;
   });
 
   useEffect(() => {
@@ -52,6 +54,7 @@ export function BlockEditor(props: BlockEditorProps): ReactElement {
       const blocks = p.value ?? initial;
       controller = await mod.createBlockController(element, blocks, {
         props: () => latest.current,
+        text: () => text.current,
         suggestKey: (event) => uiHooks.current.suggestKey(event),
         action: (actionId) => uiHooks.current.action(actionId),
         pastePrompt: () => uiHooks.current.pastePrompt(),
@@ -76,10 +79,10 @@ export function BlockEditor(props: BlockEditorProps): ReactElement {
     if (client && value) client.controller.syncValue(value);
   }, [client, value]);
 
-  // Editable and ARIA attributes follow the props.
+  // Editable, ARIA attributes and the engine's own text follow the props and the locale text.
   useEffect(() => {
     client?.controller.refresh();
-  }, [client, readOnly, props['aria-label'], props['aria-labelledby']]);
+  }, [client, readOnly, props['aria-label'], props['aria-labelledby'], locale.editor, locale.uploading, locale.codeLanguage, locale.codePlainText]);
 
   const [actions] = useState<BlockEditorActions>(() => {
     const c = () => controllerRef.current;

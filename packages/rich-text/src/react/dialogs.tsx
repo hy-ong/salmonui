@@ -3,8 +3,9 @@
 // with React.lazy the first time one opens; the emoji list is its own chunk.
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactElement } from 'react';
 import { Button } from '@salmonui/buttons/button';
+import { formatMessage } from '@salmonui/core/internal/dates/text';
 import { Dialog, Popover } from './overlay.js';
-import { format, type RichTextEditorLocaleText } from './locale.js';
+import type { RichTextEditorLocaleText } from './locale.js';
 import { plainTextToHtml } from '../html/index.js';
 import type { EditorStore } from './store.js';
 import type { RichTextAiAssistant, RichTextDialogId, RichTextEditorActions, RichTextEmoji } from './types.js';
@@ -21,6 +22,8 @@ export interface DialogsProps {
   /** The emoji picker (toolbar) or a trigger popup (`:` emoji, `/` slash). */
   readonly popup: 'emoji' | 'slash' | 'emojiTrigger' | null;
   readonly locale: RichTextEditorLocaleText;
+  /** The provider's BCP 47 locale (plural forms). */
+  readonly intlLocale: string | undefined;
   readonly actions: RichTextEditorActions;
   readonly store: EditorStore;
   readonly close: () => void;
@@ -241,12 +244,12 @@ function TableDialog({ locale, actions, close }: DialogsProps): ReactElement {
   );
 }
 
-function FindDialog({ locale, actions, close, store }: DialogsProps): ReactElement {
-  const [status, setStatus] = useState('');
+function FindDialog({ locale, intlLocale, actions, close, store }: DialogsProps): ReactElement {
+  const [found, setFound] = useState<{ index: number; count: number } | null>(null);
   const form = useRef<HTMLFormElement | null>(null);
   const refresh = () => {
     const s = store.get();
-    setStatus(s.findCount ? format(locale.matches, { index: s.findIndex + 1, count: s.findCount }) : locale.noMatches);
+    setFound({ index: s.findIndex + 1, count: s.findCount });
   };
   const search = () => {
     const f = form.current!;
@@ -276,7 +279,7 @@ function FindDialog({ locale, actions, close, store }: DialogsProps): ReactEleme
           <Check label={locale.wholeWord} name="word" />
         </div>
         <p className="salmon-rich-text__status-line" role="status">
-          {status}
+          {found ? (found.count ? formatMessage(locale.matches, found, intlLocale) : locale.noMatches) : ''}
         </p>
         <div className="salmon-rich-text__dialog-actions">
           <Button variant="ghost" onClick={() => (actions.commands.findPrevious(), refresh())}>

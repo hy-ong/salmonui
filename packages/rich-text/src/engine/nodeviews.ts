@@ -157,7 +157,21 @@ class FigureView implements NodeView {
   }
 }
 
+/** Text of the code language picker: its name and the option for no language. */
+export interface CodeLanguageText {
+  readonly label: string;
+  readonly plainText: string;
+}
+
+export const CODE_LANGUAGE_SELECT = 'salmon-rich-text__code-language-select';
+
+export function labelCodeLanguage(select: HTMLSelectElement, text: CodeLanguageText): void {
+  select.setAttribute('aria-label', text.label);
+  select.options[0]!.text = text.plainText;
+}
+
 interface CodeOptions {
+  codeLanguageText(): CodeLanguageText;
   codeLanguages(): readonly { readonly value: string; readonly label: string }[] | undefined;
   setLanguage(language: string | null): boolean;
 }
@@ -186,9 +200,9 @@ class CodeBlockView implements NodeView {
       picker.className = 'salmon-rich-text__code-language';
       picker.contentEditable = 'false';
       const select = document.createElement('select');
-      select.className = 'salmon-rich-text__code-language-select';
-      select.setAttribute('aria-label', 'Code language');
-      select.append(new Option('Plain text', ''), ...languages.map((l) => new Option(l.label, l.value)));
+      select.className = CODE_LANGUAGE_SELECT;
+      select.append(new Option('', ''), ...languages.map((l) => new Option(l.label, l.value)));
+      labelCodeLanguage(select, options.codeLanguageText());
       select.addEventListener('change', () => {
         const pos = getPos();
         if (pos === undefined) return;

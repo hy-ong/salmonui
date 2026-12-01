@@ -1,5 +1,7 @@
 // RichTextEditor UI strings (`localeText`). English defaults; every
 // key can be overridden through `localeText`.
+import type { LocaleMessage } from '@salmonui/core/format';
+
 export const RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT = Object.freeze({
   toolbar: 'Formatting',
   content: 'Rich text editor',
@@ -19,6 +21,17 @@ export const RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT = Object.freeze({
   backgroundColor: 'Background color',
   defaultFont: 'Default',
   removeColor: 'No color',
+  fontSansSerif: 'Sans serif',
+  fontSerif: 'Serif',
+  fontMonospace: 'Monospace',
+  colorBlack: 'Black',
+  colorGray: 'Gray',
+  colorRed: 'Red',
+  colorOrange: 'Orange',
+  colorYellow: 'Yellow',
+  colorGreen: 'Green',
+  colorBlue: 'Blue',
+  colorPurple: 'Purple',
   formats: 'Formats',
   paragraph: 'Paragraph',
   heading1: 'Heading 1',
@@ -28,6 +41,8 @@ export const RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT = Object.freeze({
   heading5: 'Heading 5',
   heading6: 'Heading 6',
   codeBlock: 'Code block',
+  codeLanguage: 'Code language',
+  codePlainText: 'Plain text',
   blockquote: 'Quote',
   alignments: 'Alignment',
   alignLeft: 'Align left',
@@ -126,8 +141,7 @@ export const RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT = Object.freeze({
   limitReached: 'Character limit reached',
 });
 
-export type RichTextEditorLocaleText = { readonly [K in keyof typeof RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT]: string };
+/** Messages with a `{count}`: a template, or plural forms chosen for the provider's `locale`. */
+type CountKey = 'matches' | 'characters' | 'charactersOf';
 
-export function format(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all));
-}
+export type RichTextEditorLocaleText = { readonly [K in keyof typeof RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT]: K extends CountKey ? LocaleMessage : string };
