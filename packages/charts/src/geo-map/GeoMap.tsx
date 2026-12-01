@@ -146,6 +146,13 @@ export interface GeoMapText {
   readonly moreRows?: LocaleMessage;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly geoMap?: Partial<GeoMapText> | undefined;
+  }
+}
+
 export interface GeoMapProps<T = unknown> {
   /** The layers; or `GeoMapLayer` children, read when `layers` is absent. */
   readonly layers?: readonly GeoMapLayer<T>[] | undefined;

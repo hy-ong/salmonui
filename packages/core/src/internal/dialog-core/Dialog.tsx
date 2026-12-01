@@ -69,6 +69,13 @@ export interface DialogLocaleText {
   readonly resizeEdge?: ((edge: DialogResizeEdge) => string) | undefined;
 }
 
+export type {} from '../../locale.js';
+declare module '../../locale.js' {
+  interface LocaleCatalog {
+    readonly dialog?: DialogLocaleText | undefined;
+  }
+}
+
 export type DialogPart = 'closeButton';
 
 export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open' | 'title' | 'onCancel' | 'onClose'> {

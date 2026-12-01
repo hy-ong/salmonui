@@ -84,6 +84,13 @@ export interface MentionLocaleText {
   readonly loadError: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly mention?: Partial<MentionLocaleText> | undefined;
+  }
+}
+
 export type MentionPart = 'root' | 'popup' | 'list' | 'option';
 
 /** What `Mention` asks an editor target to insert. */

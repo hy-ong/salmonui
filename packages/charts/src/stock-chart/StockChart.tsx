@@ -80,6 +80,13 @@ export interface StockChartText extends Readonly<Record<StockSeriesType | Indica
   readonly stochasticD: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly stockChart?: Partial<StockChartText> | undefined;
+  }
+}
+
 export interface StockChartProps extends Omit<ChartProps, 'series' | 'zoomRange' | 'defaultZoomRange' | 'onZoomRangeChange' | 'indicators'> {
   readonly data: NonNullable<ChartProps['data']>;
   readonly xField: string;

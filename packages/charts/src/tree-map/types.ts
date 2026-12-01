@@ -91,6 +91,13 @@ export interface TreeMapText {
   readonly value?: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly treeMap?: Partial<TreeMapText> | undefined;
+  }
+}
+
 export interface TreeMapProps extends TreeMapRootHandlers {
   readonly data: readonly unknown[];
   readonly weightField?: string | undefined;

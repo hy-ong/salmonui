@@ -6,7 +6,7 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 // (PeriodSelector also needs `@salmonui/buttons/button/styles.css`).
 
 export { RangeSelector } from './range-selector/RangeSelector.js';
-export type { RangeChangeEvent, RangeSelectorApi, RangeSelectorProps, RangeValue } from './range-selector/RangeSelector.js';
+export type { RangeChangeEvent, RangeSelectorApi, RangeSelectorProps, RangeSelectorText, RangeValue } from './range-selector/RangeSelector.js';
 export type { RangeSeries } from './range-selector/model.js';
 export { PeriodSelector } from './range-selector/PeriodSelector.js';
 export type { PeriodSelectorProps } from './range-selector/PeriodSelector.js';

@@ -155,3 +155,10 @@ export type RichTextEditorLocaleText = { readonly [K in keyof typeof RICH_TEXT_E
   /** Translations of the built-in emoji list, by English name (`grinning`, `heart_eyes`, ...). Not used with `emojiList`. */
   readonly emojiText?: Readonly<Record<string, RichTextEmojiText>>;
 };
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly richTextEditor?: Partial<RichTextEditorLocaleText> | undefined;
+  }
+}

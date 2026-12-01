@@ -18,6 +18,13 @@ export interface ListboxLocaleText {
   readonly moved: ListboxLocaleMessage;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly listbox?: Partial<ListboxLocaleText> | undefined;
+  }
+}
+
 export const LISTBOX_DEFAULT_LOCALE_TEXT: ListboxLocaleText = Object.freeze({
   noData: 'No items',
   noResults: 'No matches found',

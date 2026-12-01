@@ -81,6 +81,13 @@ export interface KanbanLocaleText {
   readonly fieldSwimlane: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly kanban?: Partial<KanbanLocaleText> | undefined;
+  }
+}
+
 export const KANBAN_DEFAULT_LOCALE_TEXT: Readonly<Record<keyof KanbanLocaleText, string>> = Object.freeze({
   board: 'board',
   card: 'card',

@@ -35,6 +35,20 @@ export interface SwatchRenderContext {
   readonly index: number;
 }
 
+/** User-visible strings of ColorSwatchPicker. */
+export interface ColorSwatchPickerLocaleText {
+  readonly label?: string;
+  readonly noColor?: string;
+  readonly colorName?: (color: Color) => string;
+}
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly colorSwatchPicker?: ColorSwatchPickerLocaleText | undefined;
+  }
+}
+
 export interface ColorSwatchPickerProps {
   /** Flat entries or labelled groups. Default: a 10-column palette of grays and 9 hues in 5 shades. */
   readonly colors?: readonly ColorSwatchItem[] | readonly ColorSwatchGroup[] | undefined;
@@ -52,7 +66,7 @@ export interface ColorSwatchPickerProps {
   readonly form?: string | undefined;
   readonly disabled?: boolean | undefined;
   /** `label` is the listbox's name without `aria-label` / `aria-labelledby` (default `'Colors'`). */
-  readonly localeText?: { readonly label?: string; readonly noColor?: string; readonly colorName?: (color: Color) => string } | undefined;
+  readonly localeText?: ColorSwatchPickerLocaleText | undefined;
   readonly className?: string | undefined;
   readonly style?: CSSProperties | undefined;
   readonly id?: string | undefined;

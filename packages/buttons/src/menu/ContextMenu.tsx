@@ -51,6 +51,13 @@ export interface ContextMenuLocaleText {
   readonly label: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly contextMenu?: Partial<ContextMenuLocaleText> | undefined;
+  }
+}
+
 export const CONTEXT_MENU_DEFAULT_LOCALE_TEXT: ContextMenuLocaleText = Object.freeze({ label: 'Context menu' });
 
 /** Popup parts that accept `classNames` / `styles`. */

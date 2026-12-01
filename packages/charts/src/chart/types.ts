@@ -519,6 +519,13 @@ export interface ChartText extends Partial<Readonly<Record<ChartSeriesType | Cha
   readonly nextLegendPage: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly chart?: Partial<ChartText> | undefined;
+  }
+}
+
 /** DOM handlers passed to the `<figure>` root. */
 export type ChartRootHandlers = Pick<DOMAttributes<HTMLElement>, 'onClick' | 'onDoubleClick' | 'onContextMenu' | 'onPointerDown' | 'onPointerUp' | 'onPointerMove' | 'onPointerLeave'>;
 

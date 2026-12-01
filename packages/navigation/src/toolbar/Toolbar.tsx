@@ -45,6 +45,13 @@ export interface ToolbarLocaleText {
   readonly scrollForward: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly toolbar?: Partial<ToolbarLocaleText> | undefined;
+  }
+}
+
 export const TOOLBAR_DEFAULT_LOCALE_TEXT: ToolbarLocaleText = Object.freeze({
   more: 'More',
   scrollBack: 'Scroll back',

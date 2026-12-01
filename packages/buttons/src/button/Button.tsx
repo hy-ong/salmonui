@@ -28,6 +28,13 @@ export interface ButtonLocaleText {
   readonly loadingLabel?: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly button?: ButtonLocaleText | undefined;
+  }
+}
+
 export interface ButtonBaseProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'color'> {
   children?: ReactNode;
   /** Visual weight. Default `'solid'` (or the group's). */

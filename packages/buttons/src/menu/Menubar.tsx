@@ -46,6 +46,13 @@ export interface MenubarLocaleText {
   readonly scrollForward: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly menubar?: Partial<MenubarLocaleText> | undefined;
+  }
+}
+
 export const MENUBAR_DEFAULT_LOCALE_TEXT: MenubarLocaleText = Object.freeze({ scrollBackward: 'Scroll backward', scrollForward: 'Scroll forward' });
 
 export interface MenubarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'defaultValue' | 'role' | 'onChange'> {

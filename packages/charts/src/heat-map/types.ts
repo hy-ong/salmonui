@@ -108,6 +108,13 @@ export interface HeatMapText {
   readonly moreCells?: LocaleMessage;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly heatMap?: Partial<HeatMapText> | undefined;
+  }
+}
+
 export interface HeatMapProps {
   /** A 2D table (`data[row][column]`) or records with `xField` / `yField` / `valueField`. */
   readonly data: readonly unknown[];

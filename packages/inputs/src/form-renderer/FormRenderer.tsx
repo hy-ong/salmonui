@@ -26,6 +26,13 @@ export interface FormRendererSubmitDetails {
 /** Validation strings (`validation*` keys, shared with every field) and the default submit label. */
 export type FormRendererLocaleText = FieldValidationText & { readonly submit?: string };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly formRenderer?: FormRendererLocaleText | undefined;
+  }
+}
+
 export interface FormRendererProps extends Omit<FormProps, 'onSubmit' | 'children'> {
   /** JSON Schema subset. */
   readonly schema: FormSchema;

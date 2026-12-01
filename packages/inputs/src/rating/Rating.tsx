@@ -24,6 +24,13 @@ export type RatingItemState = 'full' | 'half' | 'empty';
  */
 export type RatingLocaleText = FieldValidationText & { readonly item?: LocaleMessage; readonly clear?: string };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly rating?: RatingLocaleText | undefined;
+  }
+}
+
 export interface RatingProps extends FieldCommonProps {
   readonly value?: number | undefined;
   /** Default `min`. */

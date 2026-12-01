@@ -120,6 +120,13 @@ export interface MarkdownEditorLocaleText {
   readonly countAtLimit: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly markdownEditor?: Partial<MarkdownEditorLocaleText> | undefined;
+  }
+}
+
 export type MarkdownEditorPart = 'toolbar' | 'textarea' | 'preview' | 'count';
 
 type TextareaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'defaultValue' | 'onChange' | 'className' | 'style' | 'children'>;

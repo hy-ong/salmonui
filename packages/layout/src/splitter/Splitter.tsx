@@ -50,6 +50,13 @@ export interface SplitterLocaleText {
   readonly resizePane?: string | undefined;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly splitter?: SplitterLocaleText | undefined;
+  }
+}
+
 export interface SplitterProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onResize'> {
   /** `Splitter.Pane` children. */
   readonly children?: ReactNode;

@@ -21,6 +21,13 @@ export interface StepperLocaleText {
   readonly completed: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly stepper?: Partial<StepperLocaleText> | undefined;
+  }
+}
+
 export const STEPPER_DEFAULT_LOCALE_TEXT: StepperLocaleText = Object.freeze({ optional: 'Optional', invalid: 'Error', completed: 'Completed' });
 
 /** Second argument of `onValueChange` (frozen in development). */
