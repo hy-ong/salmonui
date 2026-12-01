@@ -142,24 +142,27 @@ export const ITEMS: Readonly<Record<string, Def>> = {
 };
 
 const DEFAULT_COLORS = [
-  { label: 'Black', value: '#000000' },
-  { label: 'Gray', value: '#6b7280' },
-  { label: 'Red', value: '#dc2626' },
-  { label: 'Orange', value: '#ea580c' },
-  { label: 'Yellow', value: '#ca8a04' },
-  { label: 'Green', value: '#16a34a' },
-  { label: 'Blue', value: '#2563eb' },
-  { label: 'Purple', value: '#9333ea' },
-];
-export const DEFAULTS = {
-  colors: DEFAULT_COLORS,
-  fontFamilies: [
-    { label: 'Sans serif', value: 'system-ui, sans-serif' },
-    { label: 'Serif', value: 'Georgia, serif' },
-    { label: 'Monospace', value: 'ui-monospace, monospace' },
-  ],
-  fontSizes: ['10pt', '12pt', '14pt', '18pt', '24pt', '36pt'],
-};
+  { key: 'colorBlack', value: '#000000' },
+  { key: 'colorGray', value: '#6b7280' },
+  { key: 'colorRed', value: '#dc2626' },
+  { key: 'colorOrange', value: '#ea580c' },
+  { key: 'colorYellow', value: '#ca8a04' },
+  { key: 'colorGreen', value: '#16a34a' },
+  { key: 'colorBlue', value: '#2563eb' },
+  { key: 'colorPurple', value: '#9333ea' },
+] as const;
+const DEFAULT_FONTS = [
+  { key: 'fontSansSerif', value: 'system-ui, sans-serif' },
+  { key: 'fontSerif', value: 'Georgia, serif' },
+  { key: 'fontMonospace', value: 'ui-monospace, monospace' },
+] as const;
+export const DEFAULT_FONT_SIZES = ['10pt', '12pt', '14pt', '18pt', '24pt', '36pt'];
+
+/** The default pickers: names from the locale text, values as written to the document. */
+export function defaultPickers(locale: RichTextEditorLocaleText): Pick<ToolbarContextValue, 'colors' | 'fontFamilies'> {
+  const named = (entries: typeof DEFAULT_COLORS | typeof DEFAULT_FONTS) => entries.map(({ key, value }) => ({ label: locale[key], value }));
+  return { colors: named(DEFAULT_COLORS), fontFamilies: named(DEFAULT_FONTS) };
+}
 
 function colorMenu(ctx: ToolbarContextValue, command: 'color' | 'backgroundColor') {
   return [{ id: 'none', label: ctx.locale.removeColor, args: [null], command }, ...ctx.colors.map((c) => ({ id: c.value, label: c.label, args: [c.value], command }))];

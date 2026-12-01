@@ -217,9 +217,19 @@ Events come in before/after pairs: `onBeforeCommand` / `onCommand`,
 
 ## Localization, RTL and styling
 
-`localeText` (defaults in `RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT`), inherited
-`dir` (the toolbar mirrors, the content follows), `className` and `style`
-on the root; set the size with CSS `width` and `height`. Colors
+`localeText` (defaults in `RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT`) replaces
+any string, including the names of the default colors and fonts
+(`colorRed`, `fontSerif`, ...; the values written to the document stay the
+same) and the code language picker (`codeLanguage`, `codePlainText`).
+`characters`, `charactersOf` and `matches` also take plural forms, chosen by
+`count` for the `locale` of the nearest
+[`LocaleProvider`](/docs/data-grid/locale-provider):
+`{ one: '{count} character', other: '{count} characters' }`. Changing the
+provider's text or locale updates a mounted editor in place: the document,
+selection and undo history stay.
+
+`dir` is inherited (the toolbar mirrors, the content follows); `className`
+and `style` go on the root; set the size with CSS `width` and `height`. Colors
 come from the theme seeds. There is no built-in persistence (see
 [Design notes](#design-notes)).
 

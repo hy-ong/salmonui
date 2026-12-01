@@ -20,6 +20,8 @@ export const BLOCK_EDITOR_DEFAULT_LOCALE_TEXT = Object.freeze({
   quote: 'Quote',
   callout: 'Callout',
   code: 'Code',
+  codeLanguage: 'Code language',
+  codePlainText: 'Plain text',
   toggle: 'Toggle',
   image: 'Image',
   table: 'Table',

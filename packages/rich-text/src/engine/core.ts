@@ -16,6 +16,7 @@ import { createCommands } from './commands.js';
 import { keymaps, rules } from './keymap.js';
 import {
   EXTERNAL,
+  UPLOADING,
   characterCount,
   findKey,
   findPlugin,
@@ -37,7 +38,7 @@ import {
   type SuggestState,
   type SuggestTrigger,
 } from './plugins.js';
-import { nodeViews } from './nodeviews.js';
+import { CODE_LANGUAGE_SELECT, labelCodeLanguage, nodeViews, type CodeLanguageText } from './nodeviews.js';
 import type { SanitizeHook } from '../html/index.js';
 import { paragraphsAsDiv, sanitizeFor } from './html-out.js';
 import type { RichTextCommandName, RichTextCommands, RichTextExtension, RichTextKeyBindings, RichTextSelection } from './types.js';
@@ -70,6 +71,8 @@ export interface EngineOptions {
   readonly maxLength?: (() => number | undefined) | undefined;
   readonly highlight?: (() => HighlightFn | undefined) | undefined;
   readonly codeLanguages?: (() => readonly { readonly value: string; readonly label: string }[] | undefined) | undefined;
+  /** Text of the `codeLanguages` picker. Default `Code language` and `Plain text`. */
+  readonly codeLanguageText?: (() => CodeLanguageText) | undefined;
   readonly suggestTriggers?: (() => readonly SuggestTrigger[]) | undefined;
   readonly onSuggestKey?: ((event: KeyboardEvent) => boolean) | undefined;
   /** UI actions (dialogs, fullscreen, source view) reached from key bindings and `run`. */
@@ -154,7 +157,7 @@ export class RichTextEngine {
       maxLengthPlugin(options.maxLength ?? (() => undefined)),
       findPlugin(),
       painterPlugin(() => this.run('applyFormat')),
-      uploadPlugin(options.uploadLabel ?? (() => 'Uploading')),
+      uploadPlugin(() => this.#uploadLabel()),
       highlightPlugin(options.highlight ?? (() => undefined)),
       interactionPlugin(),
       columnResizing({ cellMinWidth: 40 }),
@@ -163,6 +166,14 @@ export class RichTextEngine {
       gapCursor(),
     ];
     this.state = EditorState.create({ doc: this.parseHtml(options.html ?? ''), plugins });
+  }
+
+  #uploadLabel(): string {
+    return this.#options.uploadLabel?.() ?? 'Uploading';
+  }
+
+  #codeLanguageText(): CodeLanguageText {
+    return this.#options.codeLanguageText?.() ?? { label: 'Code language', plainText: 'Plain text' };
   }
 
   // -------------------------------------------------------------------------
@@ -359,7 +370,7 @@ export class RichTextEngine {
         dispatchTransaction: (tr) => this.#apply(tr),
         editable: () => options.editable?.() ?? true,
         attributes: () => options.attributes?.() ?? {},
-        nodeViews: nodeViews({ codeLanguages: options.codeLanguages ?? (() => undefined), setLanguage: (lang) => this.commands.setCodeLanguage(lang) }),
+        nodeViews: nodeViews({ codeLanguages: options.codeLanguages ?? (() => undefined), codeLanguageText: () => this.#codeLanguageText(), setLanguage: (lang) => this.commands.setCodeLanguage(lang) }),
         transformPastedHTML: (html) => {
           const mode = this.#pasteOverride ?? options.pasteMode?.() ?? 'clean';
           const clean = mode === 'keep' || mode === 'clean' ? (options.cleanPaste?.(html, mode) ?? html) : html;
@@ -456,9 +467,17 @@ export class RichTextEngine {
     this.view?.focus();
   }
 
-  /** Refreshes decorations and editable state after option changes. */
+  /** Refreshes decorations, editable state and the text the views wrote after option changes. */
   refresh(): void {
-    if (this.view) this.view.setProps({});
+    if (this.view) {
+      this.view.setProps({});
+      // In place: the views and their state stay. Both DOM parts ignore mutations.
+      const code = this.#codeLanguageText();
+      for (const el of this.view.dom.querySelectorAll<HTMLSelectElement>(`.${CODE_LANGUAGE_SELECT}`)) labelCodeLanguage(el, code);
+      const uploading = this.#uploadLabel();
+      // A status region: rewriting the same text could announce it again.
+      for (const el of this.view.dom.querySelectorAll(`.${UPLOADING}`)) if (el.textContent !== uploading) el.textContent = uploading;
+    }
     this.dispatch(this.state.tr.setMeta('salmonHighlight', true));
   }
 

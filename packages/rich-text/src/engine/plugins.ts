@@ -240,6 +240,7 @@ export function suggestPlugin(triggers: () => readonly SuggestTrigger[], onKey: 
 // Upload placeholders
 // ---------------------------------------------------------------------------
 
+export const UPLOADING = 'salmon-rich-text__uploading';
 export const uploadKey = new PluginKey<DecorationSet>('salmonUpload');
 
 export function uploadPlugin(label: () => string): Plugin<DecorationSet> {
@@ -254,7 +255,7 @@ export function uploadPlugin(label: () => string): Plugin<DecorationSet> {
           const id = meta.add.id;
           const widget = (): HTMLElement => {
             const el = document.createElement('span');
-            el.className = 'salmon-rich-text__uploading';
+            el.className = UPLOADING;
             el.setAttribute('role', 'status');
             el.textContent = label();
             return el;
