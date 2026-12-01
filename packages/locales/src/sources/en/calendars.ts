@@ -58,8 +58,8 @@ export const dateRangePicker = /* @__PURE__ */ Object.freeze({
   noRange: 'No range selected',
   rangeUnderflow: 'Choose {min} or later.',
   rangeOverflow: 'Choose {max} or earlier.',
-  tooShort: 'Choose at least {min} days.',
-  tooLong: 'Choose at most {max} days.',
+  tooShort: { other: 'Choose at least {min} days.' },
+  tooLong: { other: 'Choose at most {max} days.' },
   reversed: 'The end date is before the start date.',
   unavailable: 'The range includes an unavailable date.',
 });

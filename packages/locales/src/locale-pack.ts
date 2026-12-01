@@ -42,6 +42,8 @@ interface Alternatives {
   kanban: Record<'position' | 'addCard', { readonly withLane: Message; readonly withoutLane: Message }>;
   // The English pack leaves these to the components (see sources/en/charts.ts).
   barcode: Record<'emptyValue' | 'unknownType', Message>;
+  // Optional sentences that English leaves empty ('' composes the summary from the other texts).
+  recurrenceEditor: Record<'monthlyOnLastDay' | 'yearlyOnLastDay' | 'yearlyOnDate', Message>;
 }
 
 type TextOf<T> = T extends string ? string : T extends { readonly other: string } ? Message : T;

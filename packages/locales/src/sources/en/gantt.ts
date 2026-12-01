@@ -102,6 +102,8 @@ export const gantt = /* @__PURE__ */ Object.freeze({
   unscheduledLabel: '{title}, not scheduled',
   dependsOn: 'depends on {list}',
   critical: 'critical',
+  dependentLabel: '{label}, {dependsOn}',
+  criticalLabel: '{label}, {critical}',
   overAllocated: 'Over-allocated',
   unassigned: 'Unassigned',
   resourceLabel: { one: '{title}, {count} task', other: '{title}, {count} tasks' },
@@ -123,5 +125,6 @@ export const gantt = /* @__PURE__ */ Object.freeze({
   tooltipDuration: 'Duration',
   tooltipProgress: 'Progress',
   tooltipLag: 'Lag',
+  tooltipLine: '{label}: {value}',
   editAnnouncement: '{title} moved to {start} to {end}',
 });

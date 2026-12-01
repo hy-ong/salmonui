@@ -66,7 +66,7 @@ export const treeView = /* @__PURE__ */ Object.freeze({
   loadError: 'Failed to load',
   retry: 'Retry',
   rename: 'Rename {label}',
-  moved: '{label} moved',
+  moved: { other: '{label} moved' },
 });
 
 export const sidebarMenu = /* @__PURE__ */ Object.freeze({
