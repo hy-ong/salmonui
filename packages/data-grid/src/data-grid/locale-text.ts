@@ -19,6 +19,7 @@ import {
   type LocaleTextState,
 } from '@salmonui/data-grid/engine/locale';
 import type { DataGridEngine, DataGridModule, DataGridSnapshot } from '@salmonui/data-grid/engine';
+import type { TreeTextKey } from './tree-toggle.js';
 
 /** Keys of the built-in catalog (`DEFAULT_LOCALE_TEXT`). */
 export type DataGridLocaleTextKey = LocaleTextKey;
@@ -35,9 +36,7 @@ export type {} from '@salmonui/core/locale';
 declare module '@salmonui/core/locale' {
   interface LocaleCatalog {
     /** The grid catalog and the tree keys, whose English text is in the tree chunk. */
-    readonly dataGrid?:
-      | (DataGridLocaleText & { readonly [K in 'treeExpand' | 'treeCollapse' | 'treeLoading' | 'treeLoadError' | 'treeLevel' | 'treeExpanded' | 'treeCollapsed' | 'treeRetry']?: LocaleMessage })
-      | undefined;
+    readonly dataGrid?: (DataGridLocaleText & { readonly [K in TreeTextKey]?: LocaleMessage }) | undefined;
   }
 }
 

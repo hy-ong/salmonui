@@ -127,8 +127,7 @@ English; pass `description` to replace them.
 once TypeScript loads a component's types (any import of its subpath), its
 family has completion, and an object literal passed to the provider is
 checked for misspelled keys and wrong values. Families of packages you do
-not install are accepted unchecked, so a whole pack always fits. The chart
-families are not typed yet.
+not install are accepted unchecked, so a whole pack always fits.
 
 `LocaleCatalog` also accepts families it does not know, so it cannot find a
 misspelled family name. Check an override object with

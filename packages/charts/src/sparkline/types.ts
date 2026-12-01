@@ -59,6 +59,13 @@ export interface SparklineText {
   readonly flat: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly sparkline?: Partial<SparklineText> | undefined;
+  }
+}
+
 export interface SparklineProps {
   /** Numbers, or records read through `xField` / `yField`. */
   readonly data: readonly unknown[];

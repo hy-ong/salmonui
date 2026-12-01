@@ -14,11 +14,10 @@ declare module '@salmonui/core/locale' {
   }
 }
 
-// Every family of a pack is typed (the chart families are not yet).
-type ChartFamily = 'chart' | 'bulletChart' | 'stockChart' | 'rangeSelector' | 'heatMap' | 'treeMap' | 'sankeyChart' | 'pieChart' | 'funnelChart' | 'gauge' | 'geoMap';
-expectType<Equal<Exclude<keyof typeof zhTW, keyof StrictLocaleCatalog | ChartFamily>, never>>(true);
-// Every key of a typed family is a built-in key of the strict type.
-type UnknownKeys = { [F in keyof typeof zhTW & keyof StrictLocaleCatalog]: Exclude<keyof (typeof zhTW)[F], keyof NonNullable<StrictLocaleCatalog[F]>> };
+// Every family of a pack is typed.
+expectType<Equal<Exclude<keyof typeof zhTW, keyof StrictLocaleCatalog>, never>>(true);
+// Every key of a pack is a built-in key of the strict type.
+type UnknownKeys = { [F in keyof typeof zhTW]: Exclude<keyof (typeof zhTW)[F], keyof NonNullable<StrictLocaleCatalog[F]>> };
 expectType<Equal<UnknownKeys[keyof UnknownKeys], never>>(true);
 
 // A whole pack, a spread pack, partial overrides and untyped families.

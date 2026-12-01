@@ -68,6 +68,13 @@ export interface SankeyChartText {
   readonly moreRows?: LocaleMessage;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly sankeyChart?: Partial<SankeyChartText> | undefined;
+  }
+}
+
 export interface SankeyChartProps {
   readonly nodes: readonly SankeyNode[];
   readonly links: readonly SankeyLink[];

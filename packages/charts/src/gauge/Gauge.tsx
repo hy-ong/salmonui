@@ -118,6 +118,13 @@ export interface GaugeText {
   readonly moreRows?: LocaleMessage;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly gauge?: Partial<GaugeText> | undefined;
+  }
+}
+
 export interface GaugeProps extends GaugeDomProps {
   readonly shape?: GaugeShape | undefined;
   /** Linear gauges: default `'horizontal'`. */
