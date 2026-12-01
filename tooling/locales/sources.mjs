@@ -21,6 +21,20 @@ export function familiesOf(dir) {
   );
 }
 
+/** Files and families a source lacks or has in excess of the English source (a delta may leave them out). */
+export function fileProblems(source, english) {
+  const problems = [];
+  for (const [file, families] of Object.entries(source.families)) {
+    for (const family of families) if (!english.families[file]?.includes(family)) problems.push(`${file}.ts: ${family} is not a family of en/${file}.ts`);
+  }
+  if (source.kind !== 'full') return problems;
+  for (const [file, families] of Object.entries(english.families)) {
+    if (!source.families[file]) problems.push(`${file}.ts: the file is missing (${families.join(', ')})`);
+    else for (const family of families) if (!source.families[file].includes(family)) problems.push(`${file}.ts: ${family} is missing`);
+  }
+  return problems;
+}
+
 /** Every source, `{ dir, tag, kind, meta, families, problems }`; `problems` are about the directory and its meta.json. */
 export function readSources(root = sourcesRoot) {
   return readdirSync(root, { withFileTypes: true })

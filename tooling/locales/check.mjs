@@ -15,8 +15,23 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { pluralCategories } from './resolve.mjs';
-import { BUILT_FUNCTIONS, INLINE_CODE, INLINE_FILES, NEVER_ZERO, NO_COUNT, ONE_MEANS_ONE, OPTIONAL_PLACEHOLDERS, PER_COMPONENT, SAMPLES, SENTENCES } from './rules.mjs';
-import { readSources } from './sources.mjs';
+import {
+  BUILT_FUNCTIONS,
+  INLINE_CODE,
+  INLINE_FILES,
+  NEVER_ZERO,
+  NO_COUNT,
+  NO_EXACT_ONE,
+  ONE_MEANS_ONE,
+  OPTIONAL_PLACEHOLDERS,
+  OPTIONAL_SENTENCES,
+  ORDINAL_WEEKDAYS,
+  PER_COMPONENT,
+  REPLACEMENTS,
+  SAMPLES,
+  SENTENCES,
+} from './rules.mjs';
+import { fileProblems, readSources } from './sources.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const registryDir = join(root, 'tooling/checks/tests/locale-registry');
@@ -50,17 +65,20 @@ const samplesOf = (id, categories) =>
 
 /**
  * Problems of one message (a string or plural forms). `names`: the
- * placeholders `other` needs; `allowed`: the ones any form may use (null: any).
+ * placeholders `other` needs; `allowed`: the ones any form may use (null:
+ * any); `empty`: the text may be `''` (but not a plural form).
  */
-function messageProblems(id, message, { names, allowed, plural, categories, empty }) {
+function messageProblems(id, message, { names, allowed, plural, categories, empty, exactOne }) {
   const problems = [];
   if (typeof message !== 'string' && !(plural && isObject(message))) return [`${id}: must be a string${plural ? ' or plural forms' : ''}`];
   const optional = OPTIONAL_PLACEHOLDERS.filter((o) => o.key.test(id)).flatMap((o) => o.names);
   const oneMeansOne = ONE_MEANS_ONE.has(id.split('.')[0]);
+  const replacements = REPLACEMENTS[id] ?? {};
   const complete = (label, text) => {
-    for (const name of names) if (!optional.includes(name) && !placeholders(text).includes(name)) problems.push(`${label}: {${name}} is missing`);
+    const used = placeholders(text).flatMap((name) => [name, ...(replacements[name] ?? [])]);
+    for (const name of names) if (!optional.includes(name) && !used.includes(name)) problems.push(`${label}: {${name}} is missing`);
   };
-  const repeated = NEVER_ZERO.has(id) ? categories.repeatedAboveZero : categories.repeated;
+  const repeated = NEVER_ZERO.has(id) || oneMeansOne ? categories.repeatedAboveZero : categories.repeated;
   if (typeof message === 'object') {
     // `{ other }` alone marks an English text without plural forms that takes them in other languages.
     const required = NO_COUNT.has(id) || (categories.english && Object.keys(message).length === 1) ? ['other'] : categories.required;
@@ -68,17 +86,17 @@ function messageProblems(id, message, { names, allowed, plural, categories, empt
   }
   for (const [form, text] of Object.entries(formsOf(message))) {
     const label = typeof message === 'string' ? id : `${id} (${form})`;
-    // `=1` is always optional and used for exactly 1, so it may spell the number out.
-    const exact = form === '=1' || (form === 'one' && oneMeansOne);
+    if (form === '=1' && !exactOne) problems.push(`${label}: the component has its own plural formatter, which does not support "=1"`);
     if (form !== '=1' && !categories.valid.has(form) && !(form === 'one' && oneMeansOne)) problems.push(`${label}: not a plural category of the language`);
     if (typeof text !== 'string') {
       problems.push(`${label}: must be a string`);
       continue;
     }
-    if (!text.trim() && !empty) problems.push(`${label}: empty`);
-    for (const name of placeholders(text)) if (allowed && !allowed.includes(name)) problems.push(`${label}: {${name}} is not a placeholder of this text`);
-    // A form that several numbers select says which one it is.
-    if (repeated.has(form) && !exact) complete(label, text);
+    if (!text.trim() && !(empty && typeof message === 'string')) problems.push(`${label}: empty`);
+    for (const name of placeholders(text)) if (allowed && !allowed.includes(name) && !(name in replacements)) problems.push(`${label}: {${name}} is not a placeholder of this text`);
+    // A form that several numbers select says which one it is. `=1` is
+    // optional and used for exactly 1, so it may spell the number out.
+    if (repeated.has(form) && !(empty && !text.trim())) complete(label, text);
   }
   return problems;
 }
@@ -105,7 +123,7 @@ function functionProblems(id, fn, english, categories) {
 }
 
 /** Problems of one family text: `value` against the `english` value of the key. */
-function textProblems(id, value, english, categories, empty) {
+function textProblems(id, value, english, categories, { empty, exactOne }) {
   if (typeof english === 'function') return functionProblems(id, value, english, categories);
   if (id in PER_COMPONENT) {
     const names = PER_COMPONENT[id].placeholders;
@@ -116,15 +134,32 @@ function textProblems(id, value, english, categories, empty) {
     const problems = Object.keys(value).filter((key) => !(key in sentences)).map((key) => `${id}.${key}: not a sentence of this text`);
     for (const [key, names] of Object.entries(sentences)) {
       if (!(key in value)) problems.push(`${id}.${key}: missing`);
-      else problems.push(...messageProblems(id, value[key], { names, allowed: names, plural: true, categories }).map((p) => p.replace(id, `${id}.${key}`)));
+      else problems.push(...messageProblems(id, value[key], { names, allowed: names, plural: true, categories, exactOne }).map((p) => p.replace(id, `${id}.${key}`)));
     }
     return problems;
   }
   if (typeof english !== 'string' && !(isObject(english) && typeof english.other === 'string')) return [`${id}: the English value is neither a text, plural forms nor a function`];
+  if (OPTIONAL_SENTENCES[id]) {
+    const names = OPTIONAL_SENTENCES[id];
+    return messageProblems(id, value, { names, allowed: names, plural: true, categories, empty, exactOne });
+  }
   const forms = formsOf(english);
-  // An optional sentence that English leaves empty (registry `empty`) shows no placeholders to compare.
+  // A text that English leaves empty (registry `empty`) shows no placeholders to compare.
   const allowed = empty && !forms.other ? null : Object.values(forms).flatMap(placeholders);
-  return messageProblems(id, value, { names: placeholders(forms.other), allowed, plural: isObject(english), categories, empty });
+  return messageProblems(id, value, { names: placeholders(forms.other), allowed, plural: isObject(english), categories, empty, exactOne });
+}
+
+/** The ordinals by weekday: none, or all seven with six phrases each. */
+function ordinalProblems(own) {
+  const days = ORDINAL_WEEKDAYS.filter((key) => typeof own[key] === 'string');
+  const filled = days.filter((key) => own[key].trim());
+  if (!filled.length) return [];
+  return days.flatMap((key) => {
+    const phrases = own[key].split('|');
+    if (!filled.includes(key)) return [`recurrenceEditor.${key}: empty, but ${filled.join(', ')} ${filled.length > 1 ? 'are' : 'is'} not: fill all seven days or none`];
+    if (phrases.length !== 6 || phrases.some((phrase) => !phrase.trim())) return [`recurrenceEditor.${key}: needs six phrases separated by "|" (first to fifth, last), has ${phrases.filter((phrase) => phrase.trim()).length}`];
+    return [];
+  });
 }
 
 /**
@@ -139,18 +174,21 @@ export function sourceProblems({ tag, kind, meta, catalog, english, registry }) 
   for (const [family, texts] of Object.entries(english)) {
     const own = catalog[family];
     if (!own) {
-      if (kind === 'full') problems.push(`${family}: missing`);
+      if (kind === 'full') problems.push(`${family}: missing, with the keys ${Object.keys(texts).join(', ')}`);
       continue;
     }
     if (!Object.isFrozen(own)) problems.push(`${family}: not frozen`);
+    const spec = registry.get(family);
+    const exactOne = !NO_EXACT_ONE.families.includes(family) && !NO_EXACT_ONE.packages.includes(spec?.pkg);
     for (const key of Object.keys(own)) if (!(key in texts)) problems.push(`${family}.${key}: not an English key`);
     for (const [key, text] of Object.entries(texts)) {
       const id = `${family}.${key}`;
       if (!(key in own)) {
         if (kind === 'full') problems.push(`${id}: missing`);
-      } else if (tag !== 'en' || !(id in PER_COMPONENT)) problems.push(...textProblems(id, own[key], text, categories, registry.get(family)?.empty?.includes(key)));
+      } else if (tag !== 'en' || !(id in PER_COMPONENT)) problems.push(...textProblems(id, own[key], text, categories, { empty: spec?.empty?.includes(key), exactOne }));
       else if (own[key] !== undefined) problems.push(`${id}: the English pack leaves this text to the components`);
     }
+    if (family === 'recurrenceEditor') problems.push(...ordinalProblems(own));
   }
   // Review state.
   for (const id of meta.review ?? []) {
@@ -280,7 +318,8 @@ async function main(args) {
   const dirs = args.filter((a) => !a.startsWith('--')).map((a) => a.replace(/\/$/, '').split('/').pop());
   const sources = readSources();
   const registry = await loadRegistry();
-  const english = await loadSource(sources.find((s) => s.tag === 'en'));
+  const englishSource = sources.find((s) => s.tag === 'en');
+  const english = await loadSource(englishSource);
   const print = (name, problems) => {
     console.log(`${name}: ${problems.length ? `${problems.length} problems` : 'OK'}`);
     for (const p of problems) console.log(`  ${p}`);
@@ -291,7 +330,7 @@ async function main(args) {
   for (const source of sources) {
     if (dirs.length ? !dirs.includes(source.dir) : source.meta.status === 'draft') continue;
     const catalog = await loadSource(source);
-    print(source.dir, [...source.problems, ...sourceProblems({ ...source, catalog, english, registry })]);
+    print(source.dir, [...source.problems, ...fileProblems(source, englishSource), ...sourceProblems({ ...source, catalog, english, registry })]);
     if (args.includes('--same') && source.tag !== 'en') for (const same of sameTexts(catalog, english)) console.log(`  same as English: ${same}`);
   }
 }

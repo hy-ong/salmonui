@@ -99,12 +99,42 @@ test('the checks find wrong texts, placeholders, plural forms and review states'
   assert.deepEqual(check('ru', {}, undefined, { tagGroup: { remove: () => 'X' } }), ['tagGroup.remove("Blue"): "X" does not contain "Blue"']);
   assert.deepEqual(check('ru', {}, { status: 'reviewed', review: ['f.none'] }).length, 4);
 
-  // A sentence that English leaves empty may have placeholders, and plural forms when English marks them.
-  const optional = (text, spec) =>
-    sourceProblems({ tag: 'de', kind: 'full', meta: { review: [] }, catalog: { f: Object.freeze({ text }) }, english: { f: { text: { other: '' } } }, registry: new Map([['f', spec]]) });
-  assert.deepEqual(optional({ one: 'am {day}', other: '{count} {day}' }, { empty: ['text'] }), []);
-  assert.deepEqual(optional('', { empty: ['text'] }), []);
-  assert.deepEqual(optional('am {day}', {}), ['f.text: {day} is not a placeholder of this text']);
+  assert.deepEqual(sourceProblems({ tag: 'de', kind: 'full', meta: {}, catalog: {}, english: text, registry: new Map() }), ['f: missing, with the keys plain, many', 'tagGroup: missing, with the keys remove']);
+
+  // One text of a real family, against its English text.
+  const one = (tag, id, value) => {
+    const [family, key] = id.split('.');
+    return sourceProblems({ tag, kind: 'full', meta: {}, catalog: { [family]: Object.freeze({ [key]: value }) }, english: { [family]: { [key]: english[family][key] } }, registry });
+  };
+  // Families with their own formatter have no `=1`.
+  for (const id of ['dataGrid.selectedCount', 'pager.pagerItems', 'listbox.resultCount', 'heatMap.rows']) {
+    assert.deepEqual(one('ja', id, { '=1': 'x', other: '{count}' }), [`${id} (=1): the component has its own plural formatter, which does not support "=1"`]);
+  }
+  // Each form may use other placeholders of the text.
+  assert.deepEqual(one('ru', 'gantt.conflictMessage', { '=1': '{task} {predecessor}', one: '{count}', few: '{count}', many: '{count}', other: '{count}' }), []);
+  assert.deepEqual(one('ru', 'treeView.moved', { '=1': '{label}', one: '{count}', few: '{count}', many: '{count}', other: '{count}' }), []);
+  assert.deepEqual(one('fr', 'treeView.moved', { one: '{label}', many: '{count}', other: '{count}' }), []);
+  assert.deepEqual(one('de', 'queryBuilder.summaryRule', '{field} {operatorLabel} {value}'), []);
+  assert.deepEqual(one('de', 'queryBuilder.summaryRule', '{field} {value}'), ['queryBuilder.summaryRule: {operator} is missing']);
+  // Recurrence: `one` is exactly 1 only where it covers no other number above 0.
+  const days = (many) => ({ one: 'Every day', ...many, other: '{interval}' });
+  assert.deepEqual(['ja', 'fa'].flatMap((tag) => one(tag, 'recurrenceEditor.daily', days())), []);
+  assert.deepEqual(one('ru', 'recurrenceEditor.daily', days({ few: '{interval}', many: '{interval}' })), ['recurrenceEditor.daily (one): {interval} is missing']);
+  // Texts of the registry's `empty` list may be '', never an empty plural form.
+  for (const id of ['pager.pageLabel', 'recurrenceEditor.yearlyOnDate']) assert.deepEqual(one('zh', id, ''), []);
+  assert.deepEqual(one('zh', 'recurrenceEditor.yearlyOnDate', { '=1': '{date}', other: '{interval} {date}' }), []);
+  assert.deepEqual(one('zh', 'recurrenceEditor.yearlyOnDate', { other: '' }), ['recurrenceEditor.yearlyOnDate (other): empty']);
+  assert.deepEqual(one('zh', 'recurrenceEditor.yearlyOnDate', '{interval} {day}'), ['recurrenceEditor.yearlyOnDate: {day} is not a placeholder of this text', 'recurrenceEditor.yearlyOnDate: {date} is missing']);
+  assert.deepEqual(one('zh', 'pager.label', ''), ['pager.label: empty']);
+  // Ordinals by weekday: none, or six phrases for all seven days.
+  const ordinals = (monday, others = 'a|b|c|d|e|f') => {
+    const keys = Object.keys(english.recurrenceEditor).filter((key) => /^ordinal\w+day$/.test(key));
+    const own = Object.fromEntries(keys.map((key) => [key, key === 'ordinalMonday' ? monday : others]));
+    return sourceProblems({ tag: 'ru', kind: 'full', meta: {}, catalog: { recurrenceEditor: Object.freeze(own) }, english: { recurrenceEditor: Object.fromEntries(keys.map((key) => [key, ''])) }, registry });
+  };
+  assert.deepEqual([...ordinals('a|b|c|d|e|f'), ...ordinals('', '')], []);
+  assert.match(ordinals('').join(), /^recurrenceEditor\.ordinalMonday: empty, but .*: fill all seven days or none$/);
+  assert.deepEqual(ordinals('a|b|c|d||f'), ['recurrenceEditor.ordinalMonday: needs six phrases separated by "|" (first to fifth, last), has 5']);
 
   const lanes = (position) =>
     sourceProblems({
@@ -153,7 +183,9 @@ test('drafts and missing translations have no pack, nor does a locale that build
   assert.match(delta.get('en-GB'), /en001 as enGB \} from '\.\/en-001\.js';/);
 
   const { navigation: _, ...incomplete } = families;
-  assert.throws(() => build(source('de', 'needs-review', incomplete)), /navigation\.ts: pager is missing/);
+  assert.throws(() => build(source('de', 'needs-review', incomplete)), /de\/navigation\.ts: the file is missing \(pager, /);
+  const noPager = { ...families, navigation: families.navigation.filter((family) => family !== 'pager') };
+  assert.throws(() => build(source('de', 'needs-review', noPager)), /de\/navigation\.ts: pager is missing/);
   assert.throws(() => build(source('de', 'needs-review', { ...families, core: [...families.core, 'extra'] })), /extra is not a family/);
 });
 

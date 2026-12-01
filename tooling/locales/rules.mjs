@@ -9,22 +9,62 @@ export const OPTIONAL_PLACEHOLDERS = [
   { key: /^pivotTable\.formula/, names: ['position'] },
 ];
 
+/**
+ * Placeholders a translation may use in place of English ones, per form (one
+ * form may use them and another not): `{ new: [the ones it replaces] }`.
+ */
+export const REPLACEMENTS = {
+  // The whole sentence from the list of predecessors.
+  'gantt.dependentLabel': { list: ['dependsOn'] },
+  // The operator with its own capitals (German nouns).
+  'queryBuilder.summaryRule': { operatorLabel: ['operator'] },
+  // Ordinals that agree with the weekday (`ordinalSunday` ... `ordinalSaturday`).
+  'recurrenceEditor.monthlyOnWeekday': { ordinalWeekday: ['ordinal', 'weekday'] },
+  'recurrenceEditor.yearlyOnWeekday': { ordinalWeekday: ['ordinal', 'weekday'] },
+  // `{label}` is the number of items when several move: plural forms count them instead.
+  'treeView.moved': { count: ['label'] },
+};
+
+/**
+ * Sentences that English leaves empty but another language may fill, with
+ * plural forms, and their placeholders. The component takes any object as a
+ * sentence: an empty one is `''`, never `{ other: '' }`.
+ */
+export const OPTIONAL_SENTENCES = {
+  'recurrenceEditor.monthlyOnLastDay': ['interval'],
+  'recurrenceEditor.yearlyOnLastDay': ['interval', 'month'],
+  'recurrenceEditor.yearlyOnDate': ['interval', 'date'],
+};
+
+/** The recurrence ordinals by weekday: all empty, or six phrases (first to fifth, last) for each of the seven days. */
+export const ORDINAL_WEEKDAYS = ['ordinalSunday', 'ordinalMonday', 'ordinalTuesday', 'ordinalWednesday', 'ordinalThursday', 'ordinalFriday', 'ordinalSaturday'];
+
 /** Plural texts whose component passes no count: only `other` is ever used. */
 export const NO_COUNT = new Set(['kanban.addCard']);
 
 /**
- * Plural texts whose count is never 0 (there is a conflict or a selected
- * task): in a language whose `one` covers 0 and 1, such as Persian, it still
+ * Plural texts whose count is never 0 (there is a conflict, a selected
+ * task or a moved item): in a language whose `one` covers 0 and 1, such as Persian, it still
  * means exactly 1 here.
  */
-export const NEVER_ZERO = new Set(['gantt.conflictMessage', 'gantt.deleteConfirm']);
+export const NEVER_ZERO = new Set(['gantt.conflictMessage', 'gantt.deleteConfirm', 'treeView.moved']);
 
 /**
  * Families that use their `one` form for exactly 1 in every language
- * (`getRecurrenceSummary`, see docs/site/content/locale-provider.md): `one` is allowed without
- * such a plural category and may spell the number out.
+ * (`getRecurrenceSummary`, see docs/site/content/locale-provider.md): `one` is
+ * allowed without such a plural category. The numbers are never 0. Where
+ * `one` also covers 21, as in Russian, it needs the number like any other form.
  */
 export const ONE_MEANS_ONE = new Set(['recurrenceEditor']);
+
+/**
+ * Families without `=1`, because they have a plural formatter of their own:
+ * every family of these packages (data-grid: `formatLocaleText` in
+ * engine/locale.ts; charts: internal/message.ts) and the named ones
+ * (`formatPagerText`, `formatListboxText`). The others use `formatMessage` of
+ * packages/core/src/internal/dates/text.ts.
+ */
+export const NO_EXACT_ONE = { packages: ['charts', 'data-grid'], families: ['pager', 'listbox'] };
 
 /** Texts that may also be one sentence per board kind, with the placeholders of each. */
 export const SENTENCES = {
