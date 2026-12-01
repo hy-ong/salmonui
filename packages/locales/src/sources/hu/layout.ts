@@ -1,0 +1,16 @@
+// Hungarian text of the @salmonui/layout families.
+import type { LocalePack } from '../../locale-pack.js';
+
+export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
+  resizePane: 'Átméretezés',
+});
+
+export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
+  panel: 'panel',
+  instructions: 'A panel felvételéhez nyomja meg az Enter vagy a szóköz billentyűt. A nyílbillentyűkkel áthelyezheti, a Shift és a nyílbillentyűk együttes használatával átméretezheti, az Enter vagy a szóköz billentyűvel leteheti, az Escape billentyűvel pedig visszavonhatja a műveletet.',
+  grabbed: '{label} felvéve: {row}. sor, {column}. oszlop.',
+  moved: '{label} áthelyezve: {row}. sor, {column}. oszlop.',
+  resized: '{label} átméretezve: {width} × {height}.',
+  dropped: '{label} letéve: {row}. sor, {column}. oszlop.',
+  cancelled: '{label} visszakerült az eredeti helyére: {row}. sor, {column}. oszlop.',
+});
