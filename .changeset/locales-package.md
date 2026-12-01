@@ -2,16 +2,20 @@
 "@salmonui/locales": minor
 "@salmonui/core": minor
 "@salmonui/buttons": minor
+"@salmonui/calendars": minor
 "@salmonui/charts": minor
 "@salmonui/data-grid": minor
 "@salmonui/dropdowns": minor
 "@salmonui/editors": minor
+"@salmonui/gantt": minor
 "@salmonui/inputs": minor
 "@salmonui/kanban": minor
 "@salmonui/layout": minor
 "@salmonui/navigation": minor
 "@salmonui/pivot-table": minor
+"@salmonui/query-builder": minor
 "@salmonui/rich-text": minor
+"@salmonui/scheduler": minor
 ---
 
 Locale packs move to a new package, `@salmonui/locales`, with one entry per
@@ -61,9 +65,16 @@ locale.
 - These texts now also take plural forms, so code that reads their types as
   strings may need a change: three keys of `RichTextEditorLocaleText`
   (`matches`, `characters`, `charactersOf`), the count messages of Kanban,
-  PivotTable and FileUpload, `OtpFieldLocaleText.incomplete` and
-  `RatingLocaleText.item`. A complete `RichTextEditorLocaleText` or
-  `KanbanLocaleText` object needs the new keys.
+  PivotTable and FileUpload, `OtpFieldLocaleText.incomplete`,
+  `RatingLocaleText.item`, `TreeViewLocaleText.moved` and the length
+  validation messages. The keys of `QueryBuilderLocaleText` besides the
+  built-in ones are `LocaleMessage` too.
+- A complete `RichTextEditorLocaleText` or `KanbanLocaleText` object, or a
+  complete `Record<GanttLocaleKey, ...>` (`dependentLabel`,
+  `criticalLabel`, `tooltipLine`), needs the new keys. The new recurrence
+  keys are optional.
+- Other new API: the Kanban `locale` prop, `PivotToSeriesOptions.localeText`
+  and the `code` and `params` of `PivotFormulaError`.
 
 **Text**
 
@@ -73,9 +84,38 @@ locale.
   with new `localeText` and `locale` props), the Button loading text
   (`button`), and more of Kanban, PivotTable, the rich text editors and the
   inputs. The default English text does not change.
+- PivotTable text now includes aggregate names, operators, date parts,
+  formula errors, and the blank, out-of-range and total labels. Kanban count messages take plural forms, and `position` and
+  `addCard` also `{ withLane, withoutLane }`, a sentence each for boards
+  with and without swimlanes.
+- Plural forms can have an `'=1'` form for exactly 1 in every language
+  (`one` also covers 21 in Russian). The Data Grid, Pager, Listbox, charts
+  and barcodes do not support it.
+- DateRangePicker `tooShort` and `tooLong`, Scheduler `minLength` and
+  `maxLength`, the QueryBuilder length messages and TreeView `moved` (with
+  the new `{count}`) choose a plural form by their number.
+- Recurrence summaries can have whole sentences for the last day
+  (`monthlyOnLastDay`, `yearlyOnLastDay`) and a single date
+  (`yearlyOnDate`), and ordinals that agree with the weekday
+  (`ordinalSunday` ... `ordinalSaturday`, used as `{ordinalWeekday}`).
+  Empty ones compose the summary as before.
+- QueryBuilder summaries change case by the rules of the locale, so with
+  `locale="tr"` and English text `In` becomes `ın`. `{operatorLabel}` in
+  `summaryRule` keeps the case of the label.
+- Gantt durations show the digits and decimals of the locale. Durations
+  that could be typed before still can.
 - HeatMap, TreeMap, SankeyChart and GeoMap summaries now use the chart name
   from `text`. The automatic name of a chart also ends at `。`, `।` and `۔`,
   so a custom `description` in those scripts can give a shorter name.
+
+**Calendars**
+
+- The date pickers, Scheduler, RecurrenceEditor and Gantt use the Gregorian
+  calendar by default in every language, also in `th` and `fa`. `calendar`,
+  `dateFormat.calendar` and the `-u-ca-` extension still choose another one.
+- Month names of recurrence rules are always Gregorian, also with an
+  explicit `calendar`, because the rules use ISO months.
+- The Scheduler's single-day title, date popup and editor follow `calendar`.
 
 **Fixes**
 

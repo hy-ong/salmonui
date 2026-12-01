@@ -137,18 +137,14 @@ const text = {
 
 Message syntax is the same as on each component's `localeText` prop:
 `{param}` placeholders and, where a component documents them, plural forms
-(`one`, `other`, ...) chosen for the provider's `locale`. The recurrence
-summary messages (`recurrenceEditor`) also use their `one` form for an
-interval or count of exactly 1 in every language, so a language with a
-single plural category can still word it: the zh-TW summary reads 「每週」
-for an interval of 1 and 「每 2 週」 for 2. A few families
+(`one`, `other`, ...) chosen for the provider's `locale` (see
+[Plural forms](#plural-forms)). A few families
 take functions for text that is built from a value, such as TagGroup's
 `remove(label)`, ColorPicker's `colorName(color)` and `hueName(hue)`, the
 dialog's `resizeEdge(edge)` and Gauge's `pointer(gauge, n)`; override them
 with a function too. Kanban's `position` and `addCard` also take
 `{ withLane, withoutLane }`, one sentence for boards with swimlanes and one
-for boards without. `otpField.incomplete` chooses its plural form for `{0}`,
-and `rating.item` for `{1}`, the total.
+for boards without.
 
 Badge, Progress, Spinner and Avatar are safe to render as Server
 Components, so they read no context: set their own `locale` and
@@ -159,6 +155,57 @@ provider's `chart`, `sparkline`, `bulletChart`, `stockChart`,
 `funnelChart`, `gauge` and `geoMap` entries fill it, the automatic summary
 sentences included. `description` still replaces a whole summary. The
 barcode components share the `barcode` entry and take a `localeText` prop.
+
+### Plural forms
+
+A text with plural forms is an object keyed by the plural categories of the
+language; `other` is required. Most texts choose the form by `{count}`.
+Some use another number:
+
+| Text | Number |
+| --- | --- |
+| `validationMinLength`, `validationMaxLength` (`validation`, `dataGrid`, `queryBuilder`) | `{0}` |
+| `validationRangeLength` | `{1}`, the upper limit |
+| `otpField.incomplete`, `fileUpload.filesAdded`, `fileUpload.tooMany` | `{0}` |
+| `rating.item` | `{1}`, the total |
+| `listbox.selectionLimit` | `{max}` |
+| `dateRangePicker.tooShort`, `scheduler.minLength` | `{min}` |
+| `dateRangePicker.tooLong`, `scheduler.maxLength` | `{max}` |
+| `recurrenceEditor` summaries | `{interval}` |
+
+`one` is a plural category, not the number 1. In Russian and Ukrainian it
+also covers 21 and 31, in Persian and French 0, and Chinese, Japanese and
+Thai have no `one`. Keep the number in a form that several numbers use. The
+optional `'=1'` form is used for exactly 1 in every language:
+
+```ts
+const overrides = {
+  gantt: {
+    conflictMessage: {
+      '=1': 'Изменение нарушает зависимость «{task}» от «{predecessor}».',
+      one: 'Изменение нарушает {count} зависимость.',
+      few: 'Изменение нарушает {count} зависимости.',
+      many: 'Изменение нарушает {count} зависимостей.',
+      other: 'Изменение нарушает {count} зависимости.',
+    },
+  },
+} satisfies StrictLocaleCatalog;
+```
+
+- As above, each form can use different placeholders of the text. In
+  `treeView.moved`, `{label}` names a single item and `{count}` is the
+  number of items.
+- The Data Grid (`dataGrid`), Pager (`pager`), Listbox (`listbox`), charts
+  and barcodes do not support `'=1'`. The types of `conversation`,
+  `richTextEditor`, `fileUpload`, `otpField`, `rating` and the length
+  validation messages do not include it: use it there only in a complete
+  pack, whose `LocalePack` type accepts it.
+- Recurrence summaries (`recurrenceEditor`) use `'=1'` for an interval or
+  count of 1, then `one`, also in languages without that category: the
+  zh-TW summary reads 「每週」 for an interval of 1 and 「每 2 週」 for 2.
+  Languages such as Russian need both forms. See
+  [RecurrenceEditor](/docs/calendars/recurrence-editor) for the optional
+  whole sentences and the ordinals that agree with the weekday.
 
 ### Type checking and completion
 
@@ -266,6 +313,14 @@ the locale; pass them on the components that format money or instants
 server rendering so the server and the browser format instants the same
 way (see [Values, time zones and globalization](/docs/calendars/dates)).
 
+The date pickers, the Scheduler, the RecurrenceEditor and the Gantt use the
+Gregorian calendar in every language, also where `Intl` defaults to another
+one (`th`, `fa`). The Data Grid, PivotTable, charts and chat components can
+still use the default calendar of the locale. For one calendar on the whole
+page, name it in the provider's `locale`: `th-TH-u-ca-gregory` or
+`fa-IR-u-ca-gregory`, or `th-TH-u-ca-buddhist` to choose the Buddhist
+calendar.
+
 `useLocale()` returns the nearest provider's `locale` (or `undefined`
 outside one), for application code that formats its own text:
 
@@ -360,8 +415,8 @@ export const myPack = {
 1. Start from the families of the `en` pack and translate every value.
    Keep the keys, the `{param}` placeholders and the function signatures.
    A text `LocalePack` types as a string or plural forms can have the
-   forms of your language (`one`, `few`, `many`, `other`, ...); `other` is
-   required.
+   forms of your language (see [Plural forms](#plural-forms)). Optional
+   recurrence sentences can stay `''`, but not `{ other: '' }`.
 2. Pass it to the provider: `<LocaleProvider locale="eo" localeText={myPack}>`.
 
 `LocalePack` has the families of every package, so it suits a whole
@@ -379,7 +434,8 @@ families and keys as `en/`, and a `meta.json` with the translation's
 `status` (`draft`, `needs-review` or `reviewed`). Regional locales such as
 `en-CA` hold only the keys that differ, with their nested values and plural
 forms written out. Most others take no source at all and inherit. Run
-`npm run locales:check -- <tag>` to check a translation (no build needed).
+`npm run locales:check -- <tag>` to check a translation (no build needed);
+it lists missing files, families and keys.
 A `draft` has no public pack; a `reviewed` one names its reviewer.
 
 The coverage test (`tooling/checks/tests/locale-coverage.test.mjs`) finds
