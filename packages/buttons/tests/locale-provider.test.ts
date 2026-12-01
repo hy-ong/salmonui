@@ -4,6 +4,7 @@ import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
 import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { Button } from '@salmonui/buttons/button';
 import { Menu, MenuItem, Menubar, MenubarItem, MenubarMenu, SplitButton } from '@salmonui/buttons/menu';
 import { Tag, TagGroup } from '@salmonui/buttons/tag-group';
 
@@ -15,7 +16,11 @@ import { Tag, TagGroup } from '@salmonui/buttons/tag-group';
 const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
 
 describe('buttons families under LocaleProvider', () => {
-  it('splitButton: provider text under the own props', () => {
+  it('button and splitButton: provider text under the own props', () => {
+    const save = (props: Record<string, unknown>) => h(Button, { loading: true, ...props }, 'Save');
+    assert.match(renderToString(save({})), /> Loading</);
+    assert.match(zh(save({})), /> 載入中</);
+    assert.match(zh(save({ loadingLabel: 'Saving' })), /> Saving</);
     const split = (props: Record<string, unknown>) => h(SplitButton, { items: [], ...props }, 'Save');
     assert.match(renderToString(split({})), /aria-label="More options"/);
     assert.match(zh(split({})), /aria-label="更多選項"/);
