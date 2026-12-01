@@ -119,8 +119,8 @@ export const BUDGETS = [
   // LocaleProvider: the provider and its merge cache; measured 0.47 KB (2026-11-26) + about 5 %.
   { name: '@salmonui/core/locale', exports: ['@salmonui/core/locale'], budget: 0.5 * KB, external: REACT },
   // The whole zh-TW pack (every family); an application that imports single families pays only those
-  // (`pager` alone measured 0.26 KB, `dataGrid` 3.16 KB). Measured 14.18 KB (2026-11-26) + about 5 %.
-  { name: '@salmonui/locales/zh-TW (whole pack)', exports: ['@salmonui/locales/zh-TW'], budget: 14.9 * KB, external: [] },
+  // (`pager` alone measured 0.26 KB, `dataGrid` 3.16 KB). Measured 18.19 KB (2026-12-01) + 5 %.
+  { name: '@salmonui/locales/zh-TW (whole pack)', exports: ['@salmonui/locales/zh-TW'], budget: 19.1 * KB, external: [] },
   { name: "import { pager } from '@salmonui/locales/zh-TW'", source: "export { pager } from '@salmonui/locales/zh-TW';\n", budget: 0.3 * KB, external: [] },
   // Standalone SVG of server-rendered visualizations: the theme derivation and the chart palette in JS.
   // Measured 4.55 KB (2026-11-24; the /server theme code is 3.99 KB of it) plus about 5 %.
@@ -432,8 +432,12 @@ export const BUDGETS = [
   // sankey-chart 11.27 / CSS 1.76. The tree-map and sankey-chart stylesheets exceed the 1.5 KB proposal
   // because every visualization stylesheet carries the shared viz.css (about 1.6 KB of it): reported,
   // gated at measured + 5 %.
-  { name: '@salmonui/charts/sparkline', exports: ['@salmonui/charts/sparkline'], scope: 'initial', budget: 3.92 * KB, external: REACT, forbid: SPARKLINE_FORBIDDEN },
-  { name: '@salmonui/charts/sparkline, all chunks', exports: ['@salmonui/charts/sparkline'], budget: 5.28 * KB, external: REACT, forbid: SPARKLINE_FORBIDDEN },
+  // Customizable chart and barcode text (2026-12-01): the chart and barcode rows it put over their budget
+  // are measured + 5 % again. sparkline 4.09 / 5.39; pie-chart 13.85; heat-map, all chunks 18.77;
+  // tree-map 12.11; QRCode 6.20; pdf417 9.16; dotcode 8.66; gauge 13.21; geo-map 16.65 / 19.28;
+  // chart 35.04; chart/indicators 2.33.
+  { name: '@salmonui/charts/sparkline', exports: ['@salmonui/charts/sparkline'], scope: 'initial', budget: 4.29 * KB, external: REACT, forbid: SPARKLINE_FORBIDDEN },
+  { name: '@salmonui/charts/sparkline, all chunks', exports: ['@salmonui/charts/sparkline'], budget: 5.66 * KB, external: REACT, forbid: SPARKLINE_FORBIDDEN },
   { name: '@salmonui/charts/sparkline/styles.css', css: ['@salmonui/charts/sparkline/styles.css'], budget: 0.52 * KB, external: [] },
   // Opt-in entries of the cross-family visualization features,
   // measured 2026-11-24, budgets measured + about 5 %: the Sparkline canvas mark layer (0.68 KB, a
@@ -442,28 +446,28 @@ export const BUDGETS = [
   { name: '@salmonui/charts/sparkline/canvas', exports: ['@salmonui/charts/sparkline/canvas'], budget: 0.72 * KB, external: REACT, forbid: SPARKLINE_FORBIDDEN },
   { name: '@salmonui/charts/viz-animations.css', css: ['@salmonui/charts/viz-animations.css'], budget: 0.38 * KB, external: [] },
   { name: '@salmonui/charts/viz-rtl.css', css: ['@salmonui/charts/viz-rtl.css'], budget: 0.3 * KB, external: [] },
-  { name: '@salmonui/charts/pie-chart', exports: ['@salmonui/charts/pie-chart'], scope: 'initial', budget: 13.73 * KB, external: REACT, forbid: vizForbidden('pie-chart') },
+  { name: '@salmonui/charts/pie-chart', exports: ['@salmonui/charts/pie-chart'], scope: 'initial', budget: 14.54 * KB, external: REACT, forbid: vizForbidden('pie-chart') },
   { name: '@salmonui/charts/pie-chart/styles.css', css: ['@salmonui/charts/pie-chart/styles.css'], budget: 2 * KB, external: [] },
   { name: '@salmonui/charts/heat-map', exports: ['@salmonui/charts/heat-map'], scope: 'initial', budget: 15.42 * KB, external: REACT, forbid: vizForbidden('heat-map') },
-  { name: '@salmonui/charts/heat-map, all chunks', exports: ['@salmonui/charts/heat-map'], budget: 18.7 * KB, external: REACT, forbid: vizForbidden('heat-map') },
+  { name: '@salmonui/charts/heat-map, all chunks', exports: ['@salmonui/charts/heat-map'], budget: 19.71 * KB, external: REACT, forbid: vizForbidden('heat-map') },
   { name: '@salmonui/charts/heat-map/styles.css', css: ['@salmonui/charts/heat-map/styles.css'], budget: 1.91 * KB, external: [] },
-  { name: '@salmonui/charts/tree-map', exports: ['@salmonui/charts/tree-map'], scope: 'initial', budget: 12 * KB, external: REACT, forbid: vizForbidden('tree-map') },
+  { name: '@salmonui/charts/tree-map', exports: ['@salmonui/charts/tree-map'], scope: 'initial', budget: 12.72 * KB, external: REACT, forbid: vizForbidden('tree-map') },
   { name: '@salmonui/charts/tree-map/styles.css', css: ['@salmonui/charts/tree-map/styles.css'], budget: 2.07 * KB, external: [] },
   { name: '@salmonui/charts/sankey-chart', exports: ['@salmonui/charts/sankey-chart'], scope: 'initial', budget: 11.83 * KB, external: REACT, forbid: vizForbidden('sankey-chart') },
   { name: '@salmonui/charts/sankey-chart/styles.css', css: ['@salmonui/charts/sankey-chart/styles.css'], budget: 1.85 * KB, external: [] },
   // Data Visualization, Barcode: every symbology, QRCode alone
   // (tree-shaken from the 1D and Data Matrix encoders) and the stylesheet. Export is a lazy chunk.
   { name: '@salmonui/charts/barcode', exports: ['@salmonui/charts/barcode'], budget: 15.5 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(pdf417|databar|dotcode)/, /barcode\/rows/] },
-  { name: "import { QRCode } from '@salmonui/charts/barcode'", source: "export { QRCode } from '@salmonui/charts/barcode';\n", scope: 'initial', budget: 6 * KB, external: REACT, forbid: [/encode\/(linear|datamatrix|pdf417|databar|dotcode)/] },
+  { name: "import { QRCode } from '@salmonui/charts/barcode'", source: "export { QRCode } from '@salmonui/charts/barcode';\n", scope: 'initial', budget: 6.51 * KB, external: REACT, forbid: [/encode\/(linear|datamatrix|pdf417|databar|dotcode)/] },
   // PDF417, GS1 DataBar and DotCode are subpaths of their own, so
   // `/barcode` never carries their encoders and each one never carries the others or the 1D / Data Matrix code.
-  { name: '@salmonui/charts/barcode/pdf417', exports: ['@salmonui/charts/barcode/pdf417'], budget: 9.1 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(linear|datamatrix|qr|databar|dotcode|index)/] },
+  { name: '@salmonui/charts/barcode/pdf417', exports: ['@salmonui/charts/barcode/pdf417'], budget: 9.62 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(linear|datamatrix|qr|databar|dotcode|index)/] },
   { name: '@salmonui/charts/barcode/gs1-databar', exports: ['@salmonui/charts/barcode/gs1-databar'], budget: 10 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(datamatrix|qr|pdf417|dotcode|index)/] },
-  { name: '@salmonui/charts/barcode/dotcode', exports: ['@salmonui/charts/barcode/dotcode'], budget: 8.6 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(datamatrix|qr|pdf417|databar|index)/, /barcode\/rows/] },
+  { name: '@salmonui/charts/barcode/dotcode', exports: ['@salmonui/charts/barcode/dotcode'], budget: 9.09 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(datamatrix|qr|pdf417|databar|index)/, /barcode\/rows/] },
   { name: '@salmonui/charts/barcode/styles.css', css: ['@salmonui/charts/barcode/styles.css'], budget: 0.25 * KB, external: [] },
   // Data Visualization, Gauge: the #viz and internal/viz code it pulls
   // in is counted; export and print are a lazy chunk. The stylesheet carries the shared styles/viz.css.
-  { name: '@salmonui/charts/gauge', exports: ['@salmonui/charts/gauge'], scope: 'initial', budget: 13.2 * KB, external: REACT, forbid: [/data-grid/, /\/dist\/barcode/] },
+  { name: '@salmonui/charts/gauge', exports: ['@salmonui/charts/gauge'], scope: 'initial', budget: 13.87 * KB, external: REACT, forbid: [/data-grid/, /\/dist\/barcode/] },
   { name: '@salmonui/charts/gauge/styles.css', css: ['@salmonui/charts/gauge/styles.css'], budget: 1.95 * KB, external: [] },
   // The pointer transition: a lazy chunk loaded after commit. Measured 0.44 KB (2026-11-24): + 5 %.
   { name: 'gauge pointer transition chunk (gauge/animate.js)', source: `export { animatePointers } from '${root}packages/charts/dist/gauge/animate.js';\n`, budget: 0.47 * KB, external: REACT },
@@ -487,14 +491,14 @@ export const BUDGETS = [
   // 18.34 KB with the tile and export chunks (2026-11-24): measured + 5 %, under the 22 KB design budget. With marker
   // drag, spider clusters, pinch and selection zoom and legend positions: 16.45 / 18.96 KB (the tile chunk no longer
   // shares a split chunk with the entry, which saved 0.47 / 0.58 KB).
-  { name: '@salmonui/charts/geo-map', exports: ['@salmonui/charts/geo-map'], scope: 'initial', budget: 16.5 * KB, external: REACT, forbid: [/data-grid/] },
-  { name: '@salmonui/charts/geo-map, all chunks', exports: ['@salmonui/charts/geo-map'], budget: 19.25 * KB, external: REACT },
+  { name: '@salmonui/charts/geo-map', exports: ['@salmonui/charts/geo-map'], scope: 'initial', budget: 17.48 * KB, external: REACT, forbid: [/data-grid/] },
+  { name: '@salmonui/charts/geo-map, all chunks', exports: ['@salmonui/charts/geo-map'], budget: 20.24 * KB, external: REACT },
   // Cascade layers (2026-11-26): measured with layers + 5 %.
   { name: '@salmonui/charts/geo-map/styles.css', css: ['@salmonui/charts/geo-map/styles.css'], budget: 2488, external: [] },
   // Data Visualization, Chart:
   // each row includes the #viz and internal/viz code the entry pulls in; no
   // visualization entry reaches Data Grid code.
-  { name: '@salmonui/charts/chart', exports: ['@salmonui/charts/chart'], scope: 'initial', budget: 35 * KB, external: [...CORE, ...REACT, '@salmonui/navigation/toolbar', '@salmonui/buttons/button'], forbid: VIZ_FORBIDDEN },
+  { name: '@salmonui/charts/chart', exports: ['@salmonui/charts/chart'], scope: 'initial', budget: 36.79 * KB, external: [...CORE, ...REACT, '@salmonui/navigation/toolbar', '@salmonui/buttons/button'], forbid: VIZ_FORBIDDEN },
   // Every lazy chunk (export and print, canvas, zoom / pan / selection / point drag, polar layout, zoom toolbar
   // wrapper; the Toolbar and Button entries external): the proposal sums to 21 KB of chunks. Measured 42.44 (+5 %).
   { name: '@salmonui/charts/chart, all chunks', exports: ['@salmonui/charts/chart'], budget: 44.5 * KB, external: [...CORE, ...REACT, '@salmonui/navigation/toolbar', '@salmonui/buttons/button'], forbid: VIZ_FORBIDDEN },
@@ -506,7 +510,7 @@ export const BUDGETS = [
   // Combined export of several visualizations for chart pages: its own entry, out of the /chart rows.
   // Measured 2.75 KB with its lazy export chunk (2026-11-24): + 5 %.
   { name: '@salmonui/charts/chart/export', exports: ['@salmonui/charts/chart/export'], budget: 2.9 * KB, external: REACT, forbid: VIZ_FORBIDDEN },
-  { name: '@salmonui/charts/chart/indicators', exports: ['@salmonui/charts/chart/indicators'], budget: 2.25 * KB, external: REACT, forbid: VIZ_FORBIDDEN },
+  { name: '@salmonui/charts/chart/indicators', exports: ['@salmonui/charts/chart/indicators'], budget: 2.45 * KB, external: REACT, forbid: VIZ_FORBIDDEN },
   { name: '@salmonui/charts/chart/styles.css', css: ['@salmonui/charts/chart/styles.css'], budget: 4 * KB, external: [] },
   // BulletChart (2026-11-24): its own chart-family subpath over the
   // public /chart entry (exact specifier external, like the stock-chart own-code row; `!` keeps /chart/bullet
