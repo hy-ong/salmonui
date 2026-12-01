@@ -1,0 +1,17 @@
+// Hindi text of the @salmonui/layout families.
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
+  resizePane: 'आकार बदलें',
+});
+
+export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
+  panel: 'पैनल',
+  instructions: 'पैनल उठाने के लिए Enter या स्पेस दबाएँ। तीर कुंजियों से इसे खिसकाएँ, Shift के साथ तीर कुंजियों से आकार बदलें, Enter या स्पेस से छोड़ें, Escape से रद्द करें।',
+  grabbed: 'पैनल उठाया गया: {label}, पंक्ति {row}, कॉलम {column}।',
+  moved: 'पैनल खिसकाया गया: {label}, पंक्ति {row}, कॉलम {column}।',
+  resized: 'पैनल का आकार बदला गया: {label}, {width} × {height}।',
+  dropped: 'पैनल छोड़ा गया: {label}, पंक्ति {row}, कॉलम {column}।',
+  cancelled: 'पैनल वापस रखा गया: {label}, पंक्ति {row}, कॉलम {column}।',
+});
