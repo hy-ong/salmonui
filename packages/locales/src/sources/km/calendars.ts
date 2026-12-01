@@ -1,0 +1,74 @@
+// Khmer text of the @salmonui/calendars families.
+import type { LocalePack } from '../../locale-pack.js';
+
+export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
+  previousMonth: 'ខែមុន',
+  nextMonth: 'ខែបន្ទាប់',
+  previousYear: 'ឆ្នាំមុន',
+  nextYear: 'ឆ្នាំបន្ទាប់',
+  previousDecade: 'ទសវត្សរ៍មុន',
+  nextDecade: 'ទសវត្សរ៍បន្ទាប់',
+  today: 'ថ្ងៃនេះ',
+  weekNumber: 'ស.',
+  weekNumberHeader: 'សប្ដាហ៍',
+  weekNumberLabel: 'សប្ដាហ៍ទី {week}',
+  rangeStartSelected: 'បានជ្រើសរើស {date} ជាកាលបរិច្ឆេទចាប់ផ្ដើម',
+  selectedRange: '{start} ដល់ {end}, {count} ថ្ងៃ',
+});
+
+export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
+  yearPlaceholder: 'ឆឆឆឆ',
+  monthPlaceholder: 'ខខ',
+  dayPlaceholder: 'ថថ',
+  hourPlaceholder: '––',
+  minutePlaceholder: '––',
+  secondPlaceholder: '––',
+  dayPeriodPlaceholder: 'AM',
+  yearLabel: 'ឆ្នាំ',
+  monthLabel: 'ខែ',
+  dayLabel: 'ថ្ងៃ',
+  hourLabel: 'ម៉ោង',
+  minuteLabel: 'នាទី',
+  secondLabel: 'វិនាទី',
+  dayPeriodLabel: 'ព្រឹក/ល្ងាច',
+  empty: 'ទទេ',
+});
+
+export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseDate: 'ជ្រើសរើសកាលបរិច្ឆេទ',
+  chooseDateTime: 'ជ្រើសរើសកាលបរិច្ឆេទ និងម៉ោង',
+  clear: 'សម្អាត',
+  close: 'បិទ',
+  time: 'ម៉ោង',
+  timeList: 'បញ្ជីម៉ោង',
+  rangeUnderflow: 'សូមជ្រើសរើស {min} ឬក្រោយនេះ។',
+  rangeOverflow: 'សូមជ្រើសរើស {max} ឬមុននេះ។',
+  unavailable: 'មិនអាចជ្រើសរើសកាលបរិច្ឆេទនេះបានទេ។',
+});
+
+export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'ជ្រើសរើសចន្លោះកាលបរិច្ឆេទ',
+  startDate: 'កាលបរិច្ឆេទចាប់ផ្ដើម',
+  endDate: 'កាលបរិច្ឆេទបញ្ចប់',
+  presets: 'ជម្រើសកំណត់រួច',
+  apply: 'អនុវត្ត',
+  cancel: 'បោះបង់',
+  clear: 'សម្អាត',
+  selectedDays: '{count} ថ្ងៃ',
+  noRange: 'មិនទាន់ជ្រើសរើសចន្លោះកាលបរិច្ឆេទ',
+  rangeUnderflow: 'សូមជ្រើសរើស {min} ឬក្រោយនេះ។',
+  rangeOverflow: 'សូមជ្រើសរើស {max} ឬមុននេះ។',
+  tooShort: 'សូមជ្រើសរើសយ៉ាងតិច {min} ថ្ងៃ។',
+  tooLong: 'សូមជ្រើសរើសយ៉ាងច្រើន {max} ថ្ងៃ។',
+  reversed: 'កាលបរិច្ឆេទបញ្ចប់នៅមុនកាលបរិច្ឆេទចាប់ផ្ដើម។',
+  unavailable: 'ចន្លោះនេះមានកាលបរិច្ឆេទដែលមិនអាចជ្រើសរើសបាន។',
+});
+
+export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freeze({
+  openTimeList: 'ជ្រើសរើសម៉ោង',
+  clear: 'សម្អាត',
+  timeList: 'បញ្ជីម៉ោង',
+  rangeUnderflow: 'សូមជ្រើសរើស {min} ឬក្រោយនេះ។',
+  rangeOverflow: 'សូមជ្រើសរើស {max} ឬមុននេះ។',
+  unavailable: 'មិនអាចជ្រើសរើសម៉ោងនេះបានទេ។',
+});
