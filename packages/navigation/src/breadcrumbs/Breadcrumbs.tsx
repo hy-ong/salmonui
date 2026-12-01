@@ -29,7 +29,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
-import { useLocaleText } from '@salmonui/core/internal/locale';
+import { LocaleContext } from '@salmonui/core/internal/locale';
 import type { PressSource } from '@salmonui/core/internal/press';
 import type { BreadcrumbsMenuProps } from './ellipsis-menu.js';
 
@@ -122,7 +122,7 @@ interface ItemContextValue {
   readonly separator: ReactNode;
   readonly disabled: boolean;
   readonly currentNavigable: boolean;
-  readonly click: ((index: number, item: BreadcrumbItemProps, event: MouseEvent<HTMLElement>) => void) | undefined;
+  readonly onItemClick: BreadcrumbsProps['onItemClick'];
 }
 
 const ItemContext = createContext<ItemContextValue | null>(null);
@@ -135,6 +135,14 @@ const flag = (on: boolean): '' | undefined => (on ? '' : undefined);
 const NONE: ReadonlySet<number> = new Set();
 // internal/press.ts `pressSource`, inlined for the same reason.
 const sourceOf = (event: MouseEvent<HTMLElement>): PressSource => (event.detail === 0 ? 'keyboard' : (event.nativeEvent as PointerEvent).pointerType === 'touch' ? 'touch' : 'pointer');
+
+/** A decorative part (`aria-hidden`); nothing without content. */
+const decor = (name: string, content: ReactNode): ReactNode =>
+  content != null ? (
+    <span className={`salmon-breadcrumbs-${name}`} aria-hidden="true">
+      {content}
+    </span>
+  ) : null;
 
 // The ellipsis glyph; the button's name comes from `aria-label`.
 const DOTS = '\u2026';
@@ -178,7 +186,7 @@ function fire(handler: BreadcrumbsProps['onItemClick'], index: number, item: Bre
  */
 export function Breadcrumbs(props: BreadcrumbsProps): ReactElement {
   const { children, overflow = 'menu', maxItems, separator, currentNavigable = false, disabled = false, onItemClick, localeText, className, ref, ...rest } = props;
-  const text = { ...BREADCRUMBS_DEFAULT_LOCALE_TEXT, ...useLocaleText('breadcrumbs', localeText) };
+  const text = { ...BREADCRUMBS_DEFAULT_LOCALE_TEXT, ...(use(LocaleContext)?.('breadcrumbs', localeText) ?? localeText) };
   const items = flatten(children, []);
   const n = items.length;
   let currentIndex = items.findIndex((item) => item.props.current === true);
@@ -187,7 +195,7 @@ export function Breadcrumbs(props: BreadcrumbsProps): ReactElement {
 
   const collapsible = overflow === 'menu' || overflow === 'expand';
   const structural = collapsible && maxItems !== undefined;
-  const measuring = overflow === 'menu' && maxItems === undefined;
+  const measuring = overflow === 'menu' && !structural;
   const [expanded, setExpanded] = useState(false);
   const [measuredHidden, setMeasuredHidden] = useState<ReadonlySet<number>>(NONE);
   const [MenuComponent, setMenuComponent] = useState<ComponentType<BreadcrumbsMenuProps> | null>(null);
@@ -196,18 +204,11 @@ export function Breadcrumbs(props: BreadcrumbsProps): ReactElement {
   const focusRevealed = useRef(-1);
   const watcher = useRef<{ readonly measure: () => void; readonly stop: () => void } | null>(null);
 
-  // Structural collapse: the first item and the last `maxItems - 1` stay.
-  let hiddenFrom = 0;
-  let hiddenTo = 0;
-  if (structural && !expanded && n > Math.max(1, maxItems)) {
-    const keep = Math.max(1, Math.floor(maxItems));
-    hiddenFrom = keep >= 2 ? 1 : 0;
-    hiddenTo = n - (keep >= 2 ? keep - 1 : 1);
-  }
-  const isHidden = (i: number): boolean => (structural ? i >= hiddenFrom && i < hiddenTo : measuring && measuredHidden.has(i));
-  const hiddenIndexes: number[] = [];
-  for (let i = 0; i < n; i++) if (isHidden(i)) hiddenIndexes.push(i);
-  const collapsed = hiddenIndexes.length > 0;
+  // Structural collapse: the first item and the last `maxItems - 1` stay
+  // (only the last one when `maxItems` is below 2); the range is empty when they all fit.
+  const tail = Math.floor(maxItems as number) - 1;
+  const isHidden = (i: number): boolean => (structural ? !expanded && i >= Math.min(1, tail) && i < n - Math.max(1, tail) : measuring && measuredHidden.has(i));
+  const hiddenIndexes = [...items.keys()].filter(isHidden);
 
   useLayoutEffect(() => {
     if (!measuring) return;
@@ -244,12 +245,6 @@ export function Breadcrumbs(props: BreadcrumbsProps): ReactElement {
     const b = cur.getBoundingClientRect();
     list.scrollLeft += b.right > a.right ? b.right - a.right : Math.min(0, b.left - a.left);
   }, [overflow, currentIndex, n]);
-
-  const click =
-    onItemClick &&
-    ((index: number, item: BreadcrumbItemProps, event: MouseEvent<HTMLElement>): void => {
-      if (fire(onItemClick, index, item, sourceOf(event), false)) event.preventDefault();
-    });
 
   const loadMenu = () => import('./ellipsis-menu.js');
   const activate = (): void => {
@@ -293,7 +288,7 @@ export function Breadcrumbs(props: BreadcrumbsProps): ReactElement {
           onFocus={loadMenu}
           onClick={activate}
           onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
-            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            if (/^Arrow(Down|Up)$/.test(event.key)) {
               event.preventDefault();
               activate();
             }
@@ -306,20 +301,14 @@ export function Breadcrumbs(props: BreadcrumbsProps): ReactElement {
       );
     }
     ellipsis = (
-      <li key="salmon-ellipsis" className="salmon-breadcrumbs-item salmon-breadcrumbs-more" hidden={!collapsed} data-overflow-trigger={flag(measuring)}>
-        {separator != null ? (
-          <span className="salmon-breadcrumbs-separator" aria-hidden="true">
-            {separator}
-          </span>
-        ) : null}
+      <li key="salmon-ellipsis" className="salmon-breadcrumbs-item salmon-breadcrumbs-more" hidden={!hiddenIndexes.length} data-overflow-trigger={flag(measuring)}>
+        {decor('separator', separator)}
         {control}
       </li>
     );
   }
 
-  const rendered: ReactNode[] = [];
-  for (let i = 0; i < n; i++) {
-    const item = items[i] as ReactElement<BreadcrumbItemProps>;
+  const rendered: ReactNode[] = items.map((item, i) => {
     const value: ItemContextValue = {
       index: i,
       current: i === currentIndex,
@@ -328,15 +317,15 @@ export function Breadcrumbs(props: BreadcrumbsProps): ReactElement {
       separator,
       disabled,
       currentNavigable,
-      click,
+      onItemClick,
     };
-    rendered.push(
+    return (
       <ItemContext key={item.key ?? i} value={value}>
         {item}
-      </ItemContext>,
+      </ItemContext>
     );
-    if (i === 0 && ellipsis) rendered.push(ellipsis);
-  }
+  });
+  if (n && ellipsis) rendered.splice(1, 0, ellipsis);
 
   return (
     <nav
@@ -370,11 +359,7 @@ export function BreadcrumbItem(props: BreadcrumbItemProps): ReactElement {
   const link = href !== undefined && !disabled && (!current || ctx.currentNavigable);
   const content = (
     <>
-      {icon != null ? (
-        <span className="salmon-breadcrumbs-icon" aria-hidden="true">
-          {icon}
-        </span>
-      ) : null}
+      {decor('icon', icon)}
       {children}
     </>
   );
@@ -391,7 +376,7 @@ export function BreadcrumbItem(props: BreadcrumbItemProps): ReactElement {
     own.rel = rel;
     own.onClick = (event: MouseEvent<HTMLElement>) => {
       onClick?.(event);
-      if (!event.defaultPrevented) ctx.click?.(index, props, event);
+      if (!event.defaultPrevented && fire(ctx.onItemClick, index, props, sourceOf(event), false)) event.preventDefault();
     };
   } else if (render && disabled) {
     own.onClick = (event: MouseEvent<HTMLElement>) => event.preventDefault();
@@ -410,11 +395,7 @@ export function BreadcrumbItem(props: BreadcrumbItemProps): ReactElement {
       data-overflow-mode={measured && (index === 0 || current) ? 'never' : undefined}
       data-overflow-priority={measured ? index : undefined}
     >
-      {index > 0 && separator != null ? (
-        <span className="salmon-breadcrumbs-separator" aria-hidden="true">
-          {separator}
-        </span>
-      ) : null}
+      {index > 0 && decor('separator', separator)}
       {inner}
     </li>
   );

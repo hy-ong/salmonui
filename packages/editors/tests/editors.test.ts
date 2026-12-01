@@ -199,6 +199,12 @@ describe('InlineEdit validation', () => {
     assert.deepEqual(runValidation(n, 'x'), ['Please enter a valid number.']);
     assert.deepEqual(runValidation(n, 11), ['Please enter a value between 1 and 10.']);
     assert.deepEqual(runValidation(compileInlineValidation({ email: true }), 'a@b.co'), []);
+    // Provider text and locale; the rule's own message and `messages` still win.
+    const text = { validationRequired: 'Обязательно', validationMaxLength: { one: 'до {0} символа', many: 'до {0} символов', other: 'other' } };
+    assert.deepEqual(runValidation(compileInlineValidation({ required: true }, text, 'ru'), ''), ['Обязательно']);
+    assert.deepEqual(runValidation(compileInlineValidation({ maxLength: 5 }, text, 'ru'), 'toolong'), ['до 5 символов']);
+    assert.deepEqual(runValidation(compileInlineValidation({ maxLength: 5, messages: { maxLength: 'Max {0}' } }, text, 'ru'), 'toolong'), ['Max 5']);
+    assert.deepEqual(runValidation(compileInlineValidation({ maxLength: [5, 'At most 5'] }, text, 'ru'), 'toolong'), ['At most 5']);
   });
 
   it('custom validators take the value and may be async', async () => {

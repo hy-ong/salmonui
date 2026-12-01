@@ -2,7 +2,7 @@
 // Grid evaluator (`@salmonui/core/validation`); built-in rules run synchronously, custom `validate`
 // functions may be async. Pure: Node-testable.
 
-import { compileValidationRules, NO_ERRORS, type ColumnValidation, type ValidatorContext } from '@salmonui/core/validation';
+import { compileValidationRules, DEFAULT_VALIDATION_MESSAGES, NO_ERRORS, type ColumnValidation, type ValidationMessageText, type ValidatorContext } from '@salmonui/core/validation';
 import type { InlineEditValidation } from './types.js';
 
 export interface InlineEditValidator {
@@ -15,9 +15,15 @@ export interface InlineEditValidator {
 // Custom validators of InlineEdit take only the value; the grid context is a frozen stub.
 const CONTEXT = Object.freeze({ rowId: '', columnId: '', column: undefined, isNew: false }) as unknown as ValidatorContext<unknown>;
 
-export function compileInlineValidation(rules: InlineEditValidation<never> | undefined): InlineEditValidator | null {
+/** The shared `validation` family of a `LocaleProvider` (`validationRequired`, `validationMin`, ...). */
+export type ValidationFamilyText = { readonly [K in keyof ValidationMessageText as `validation${Capitalize<K>}`]?: ValidationMessageText[K] };
+
+/** Compiles `rules` with the messages of `text` over English; `locale` chooses their plural forms. `rules.messages` wins. */
+export function compileInlineValidation(rules: InlineEditValidation<never> | undefined, text?: ValidationFamilyText, locale?: string): InlineEditValidator | null {
   if (!rules) return null;
-  const compiled = compileValidationRules(rules as unknown as ColumnValidation);
+  const messages: Record<string, unknown> = { ...DEFAULT_VALIDATION_MESSAGES };
+  for (const key in messages) messages[key] = (text as Record<string, unknown> | undefined)?.[`validation${key[0]!.toUpperCase()}${key.slice(1)}`] ?? messages[key];
+  const compiled = compileValidationRules(rules as unknown as ColumnValidation, messages as unknown as ValidationMessageText, undefined, locale);
   const custom = compiled.custom;
   return {
     sync: (value) => compiled.validate(value, undefined),

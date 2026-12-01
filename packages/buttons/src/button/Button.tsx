@@ -2,6 +2,7 @@
 
 import { use, useEffect, useRef, type ButtonHTMLAttributes, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
+import { LocaleContext } from '@salmonui/core/internal/locale';
 import { usePressRepeat } from '@salmonui/core/internal/press';
 import { ButtonGroupContext, compose, type ButtonRepeatEvent, type ButtonRepeatOptions, type ButtonSize, type ButtonTone, type ButtonVariant } from './context.js';
 
@@ -22,6 +23,11 @@ export type ButtonRenderProps = HTMLAttributes<HTMLElement> & {
 /** An icon-only button needs an accessible name. */
 export type ButtonAccessibleName = { 'aria-label': string } | { 'aria-labelledby': string };
 
+/** Strings of every button: the `button` family of a `LocaleProvider`. The prop of the same name wins. */
+export interface ButtonLocaleText {
+  readonly loadingLabel?: string;
+}
+
 export interface ButtonBaseProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'color'> {
   children?: ReactNode;
   /** Visual weight. Default `'solid'` (or the group's). */
@@ -38,7 +44,7 @@ export interface ButtonBaseProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   iconOnly?: boolean | undefined;
   /** Shows a spinner, sets `aria-busy` and `aria-disabled` (focus is kept) and ignores activation. */
   loading?: boolean | undefined;
-  /** Visually hidden text appended to the name while `loading`. Default `"Loading"`. */
+  /** Visually hidden text appended to the name while `loading`. Default the nearest `LocaleProvider`'s, else `"Loading"`. */
   loadingLabel?: string | undefined;
   /** Replaces the built-in spinner graphic. */
   spinner?: ReactNode;
@@ -81,7 +87,7 @@ export function Button(props: ButtonProps): ReactElement {
     iconEnd,
     iconOnly,
     loading,
-    loadingLabel = 'Loading',
+    loadingLabel,
     spinner,
     progress,
     progressLabel,
@@ -170,7 +176,7 @@ export function Button(props: ButtonProps): ReactElement {
           {iconEnd}
         </span>
       ) : null}
-      {loading ? <span className="salmon-button__sr">{` ${loadingLabel}`}</span> : null}
+      {loading ? <span className="salmon-button__sr">{` ${loadingLabel ?? use(LocaleContext)?.('button', undefined as ButtonLocaleText | undefined)?.loadingLabel ?? 'Loading'}`}</span> : null}
       {value !== undefined ? <span className="salmon-button__sr">{` ${progressLabel ? progressLabel(value) : `${value}%`}`}</span> : null}
     </>
   );
