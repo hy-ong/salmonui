@@ -183,7 +183,7 @@ function ItemView(props: { readonly item: RichTextToolbarItem; readonly first: b
   const custom = def ? null : typeof item === 'object' ? (item as RichTextToolbarCustomItem) : (ctx.extensionItems[id] ?? null);
   const pressed = useEditorState(ctx.store, (s) => (def?.pressed ? def.pressed(s, ctx) : false));
   const off = useEditorState(ctx.store, (s) => (def?.disabled ? def.disabled(s, ctx) : false));
-  const label = (typeof item === 'object' && 'label' in item && item.label) || (ctx.locale as Record<string, string>)[id] || id;
+  const label = (typeof item === 'object' && 'label' in item && item.label) || ctx.locale[id as 'bold'] || id;
   const disabled = Boolean((typeof item === 'object' && item.disabled) || off || (ctx.locked && !def?.inSource) || (ctx.sourceMode && !def?.inSource));
   const common = {
     'data-salmon-toolbar-item': '',
@@ -237,7 +237,7 @@ function overflowEntries(items: readonly RichTextToolbarItem[], ctx: ToolbarCont
     const id = itemId(item);
     if (id === '|') continue;
     const def = ITEMS[id];
-    const label = (typeof item === 'object' && 'label' in item && item.label) || (ctx.locale as Record<string, string>)[id] || id;
+    const label = (typeof item === 'object' && 'label' in item && item.label) || ctx.locale[id as 'bold'] || id;
     if (def?.menu) {
       const sub = def.menu(ctx);
       data.push({ id, label, items: sub.map((e) => ({ id: `${id}:${e.id}`, label: e.label })) });

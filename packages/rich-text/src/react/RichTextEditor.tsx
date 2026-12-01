@@ -443,7 +443,7 @@ export function RichTextEditor<TMention = MentionItem>(props: RichTextEditorProp
 
   const slashItems: SuggestItem[] = (Array.isArray(props.slashMenu) ? props.slashMenu : SLASH_DEFAULT).map((item) =>
     typeof item === 'string'
-      ? { id: item, label: (locale as Record<string, string>)[item] ?? item, run: () => (item === 'emoji' ? setPicker(true) : perform(item)) }
+      ? { id: item, label: locale[item as 'bold'] ?? item, run: () => (item === 'emoji' ? setPicker(true) : perform(item)) }
       : { id: item.id, label: item.label, keywords: item.keywords, run: () => actions && item.onSelect(actions) },
   );
 

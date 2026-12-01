@@ -205,7 +205,7 @@ function detect(state: EditorState, triggers: readonly SuggestTrigger[]): Sugges
   if (before === null) return null;
   for (const trigger of triggers) {
     const char = escapeRegExp(trigger.char);
-    const m = new RegExp(`(?:^|\\s)${char}([\\p{L}\\p{N}_+-]{0,30})$`, 'u').exec(before);
+    const m = new RegExp(`(?:^|\\s)${char}([\\p{L}\\p{M}\\p{N}_+-]{0,30})$`, 'u').exec(before);
     if (m) {
       const to = state.selection.from;
       return { id: trigger.id, from: to - m[1]!.length - trigger.char.length, to, query: m[1]! };
