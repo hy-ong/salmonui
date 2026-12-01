@@ -99,7 +99,9 @@ const de: Partial<KanbanLocaleText> = {
 
 In a single `position` message `{lane}` is a comma, a space and the swimlane
 label, and empty without swimlanes. To choose the punctuation and the word
-order, pass a sentence for each case; there `{lane}` is the label alone:
+order, pass a sentence for each case; there `{lane}` is the label alone.
+`addCard` takes the same two forms; in a single message its `{column}` is
+the column, or the column, a comma and the swimlane label:
 
 ```tsx
 const ja: Partial<KanbanLocaleText> = {
@@ -109,6 +111,14 @@ const ja: Partial<KanbanLocaleText> = {
   },
 };
 ```
+
+The visually hidden row header of each column's card list is one of four
+sentences: `cellLabel`,
+`cellLabelLane` (swimlanes), `cellLabelGroup` (stacked headers) and
+`cellLabelGroupLane` (both). They take `{column}`, `{lane}`, `{group}`,
+`{cards}` (the `count` text) and `{count}`. When the column header and its
+group, or the `count` text, are empty, the remaining parts are joined with
+commas instead.
 
 | Keys | Used for |
 | --- | --- |

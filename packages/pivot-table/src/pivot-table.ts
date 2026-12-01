@@ -28,7 +28,7 @@ export type {
   PivotChartSeriesType,
   PivotToSeriesOptions,
 } from './pivot-table/chart.js';
-export { PIVOT_DEFAULT_LOCALE_TEXT } from './pivot-table/locale.js';
+export { PIVOT_DEFAULT_LOCALE_TEXT } from './pivot-table/default-text.js';
 export type { PivotLocaleText, PivotLocaleTextKey } from './pivot-table/locale.js';
 export type { PivotExportFile, PivotExportOptions, PivotExportWriters, PivotWriterModule } from './pivot-table/export.js';
 export type {

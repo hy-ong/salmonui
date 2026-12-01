@@ -4,6 +4,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactElement } from 'react';
 import { Button } from '@salmonui/buttons/button';
 import { formatMessage } from '@salmonui/core/internal/dates/text';
+import { useLocaleText } from '@salmonui/core/internal/locale';
 import { Dialog, Popover } from './overlay.js';
 import type { RichTextEditorLocaleText } from './locale.js';
 import { plainTextToHtml } from '../html/index.js';
@@ -381,7 +382,13 @@ function AiDialog({ locale, actions, close, aiAssistant }: DialogsProps): ReactE
 // Suggestion popups: slash menu, `:` emoji and the emoji picker
 // ---------------------------------------------------------------------------
 
-function useEmoji(list: readonly RichTextEmoji[] | undefined): readonly RichTextEmoji[] {
+/** An emoji to list: `label` is its shown name; `name` and `keywords` stay searchable. */
+interface EmojiEntry extends RichTextEmoji {
+  readonly label: string;
+  readonly words?: readonly string[] | undefined;
+}
+
+function useEmoji({ emojiList: list, locale }: DialogsProps): readonly EmojiEntry[] {
   const [loaded, setLoaded] = useState<readonly RichTextEmoji[] | null>(null);
   useEffect(() => {
     if (list) return;
@@ -391,13 +398,21 @@ function useEmoji(list: readonly RichTextEmoji[] | undefined): readonly RichText
       live = false;
     };
   }, [list]);
-  return list ?? loaded ?? [];
+  // `locale` holds the component's `emojiText` in place of the provider's: merge them per emoji.
+  const outer = useLocaleText<Partial<RichTextEditorLocaleText>>('richTextEditor', undefined)?.emojiText;
+  if (list) return list.map((e) => ({ ...e, label: e.name }));
+  return (loaded ?? []).map((e) => {
+    const text = { ...outer?.[e.name], ...locale.emojiText?.[e.name] };
+    return { ...e, label: text.name ?? e.name, words: text.keywords };
+  });
 }
 
 const matches = (query: string, label: string, keywords: readonly string[] = []) => {
   const q = query.toLowerCase();
   return !q || label.toLowerCase().includes(q) || keywords.some((k) => k.toLowerCase().startsWith(q));
 };
+
+const matchesEmoji = (query: string, e: EmojiEntry) => matches(query, e.name, e.keywords) || matches(query, e.label, e.words);
 
 function OptionList(props: {
   readonly id: string;
@@ -444,7 +459,7 @@ function OptionList(props: {
 /** Popup on a `/` or `:` trigger; keys arrive from the editor's key handler. */
 function SuggestPopup(props: DialogsProps): ReactElement {
   const { popup, query, locale, slashItems, suggestKeys, completeSuggest } = props;
-  const emoji = useEmoji(props.emojiList);
+  const emoji = useEmoji(props);
   const listId = useId();
   const [active, setActive] = useState(0);
   const options =
@@ -454,9 +469,9 @@ function SuggestPopup(props: DialogsProps): ReactElement {
           .slice(0, 8)
           .map((item) => ({ id: item.id, label: item.label, run: item.run }))
       : emoji
-          .filter((e) => matches(query, e.name, e.keywords))
+          .filter((e) => matchesEmoji(query, e))
           .slice(0, 8)
-          .map((e) => ({ id: e.name, label: e.name, display: `${e.emoji} :${e.name}:`, run: () => completeSuggest(e.emoji) }));
+          .map((e) => ({ id: e.name, label: e.label, display: `${e.emoji} :${e.label}:`, run: () => completeSuggest(e.emoji) }));
   const clamped = Math.min(active, Math.max(0, options.length - 1));
   const pick = (i: number) => {
     const option = options[i];
@@ -509,11 +524,11 @@ function SuggestPopup(props: DialogsProps): ReactElement {
 /** The toolbar emoji picker: search field, grid listbox, arrow keys. */
 function EmojiPicker(props: DialogsProps): ReactElement {
   const { locale, actions, closePopup } = props;
-  const emoji = useEmoji(props.emojiList);
+  const emoji = useEmoji(props);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const listId = useId();
-  const options = emoji.filter((e) => matches(query, e.name, e.keywords)).map((e) => ({ id: e.name, label: e.name, display: e.emoji, emoji: e.emoji }));
+  const options = emoji.filter((e) => matchesEmoji(query, e)).map((e) => ({ id: e.name, label: e.label, display: e.emoji, emoji: e.emoji }));
   const clamped = Math.min(active, Math.max(0, options.length - 1));
   const pick = (i: number) => {
     const option = options[i];
@@ -543,6 +558,8 @@ function EmojiPicker(props: DialogsProps): ReactElement {
           setActive(0);
         }}
         onKeyDown={(event) => {
+          // Keys of an input method (Enter commits its text) are not the picker's.
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: COLS, ArrowUp: -COLS }[event.key];
           if (step !== undefined && options.length) {
             event.preventDefault();
