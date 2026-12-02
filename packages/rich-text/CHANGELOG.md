@@ -1,5 +1,13 @@
 # @salmonui/rich-text
 
+## 0.4.2
+
+### Patch Changes
+
+- @salmonui/buttons@0.4.2
+  - @salmonui/core@0.4.2
+  - @salmonui/dropdowns@0.4.2
+
 ## 0.4.1
 
 ### Patch Changes

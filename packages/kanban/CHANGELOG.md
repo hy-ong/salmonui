@@ -1,5 +1,11 @@
 # @salmonui/kanban
 
+## 0.4.2
+
+### Patch Changes
+
+- @salmonui/core@0.4.2
+
 ## 0.4.1
 
 ### Patch Changes

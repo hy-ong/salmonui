@@ -1,5 +1,14 @@
 # @salmonui/pivot-table
 
+## 0.4.2
+
+### Patch Changes
+
+- @salmonui/charts@0.4.2
+  - @salmonui/buttons@0.4.2
+  - @salmonui/core@0.4.2
+  - @salmonui/data-grid@0.4.2
+
 ## 0.4.1
 
 ### Patch Changes

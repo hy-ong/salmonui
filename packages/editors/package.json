@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/editors",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "InlineEdit, MarkdownEditor and ImageEditor for Salmon UI.",
   "license": "MIT",
   "repository": {
@@ -41,9 +41,9 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.4.1",
-    "@salmonui/buttons": "0.4.1",
-    "@salmonui/navigation": "0.4.1"
+    "@salmonui/core": "0.4.2",
+    "@salmonui/buttons": "0.4.2",
+    "@salmonui/navigation": "0.4.2"
   },
   "peerDependencies": {
     "react": ">=19",

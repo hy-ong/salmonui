@@ -1,5 +1,17 @@
 # @salmonui/gantt
 
+## 0.4.2
+
+### Patch Changes
+
+- Updated dependencies [25bdcb8]
+  - @salmonui/calendars@0.4.2
+  - @salmonui/buttons@0.4.2
+  - @salmonui/core@0.4.2
+  - @salmonui/data-grid@0.4.2
+  - @salmonui/layout@0.4.2
+  - @salmonui/overlays@0.4.2
+
 ## 0.4.1
 
 ### Patch Changes

@@ -1,5 +1,18 @@
 # @salmonui/query-builder
 
+## 0.4.2
+
+### Patch Changes
+
+- 1b61673: QueryBuilder now runs a field's async `schema` and custom `validate` functions: the rule shows their error when they answer, the form submit waits for them, and the new `api.validateAsync()` resolves with the full verdict (`api.validate()` keeps returning the synchronous one).
+- Updated dependencies [18ba4f9]
+- Updated dependencies [25bdcb8]
+  - @salmonui/inputs@0.4.2
+  - @salmonui/calendars@0.4.2
+  - @salmonui/buttons@0.4.2
+  - @salmonui/core@0.4.2
+  - @salmonui/dropdowns@0.4.2
+
 ## 0.4.1
 
 ### Patch Changes
