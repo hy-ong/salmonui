@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, type ChangeEvent, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref, type TextareaHTMLAttributes } from 'react';
+import { useLayoutEffect, useRef, useState, type ChangeEvent, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref, type TextareaHTMLAttributes } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { assignRef, useFormReset } from '@salmonui/core/internal/form';
 import { useLocaleText } from '@salmonui/core/internal/locale';
@@ -14,8 +14,8 @@ export interface TextChangeDetails {
   readonly reason: 'input' | 'clear' | 'reset';
 }
 
-/** User-visible strings: `clear` names the clear button; `validation*` keys override rule messages. */
-export type TextFieldLocaleText = FieldValidationText & { readonly clear?: string };
+/** User-visible strings: `clear` names the clear button, `showPassword` the password reveal button; `validation*` keys override rule messages. */
+export type TextFieldLocaleText = FieldValidationText & { readonly clear?: string; readonly showPassword?: string };
 
 export type {} from '@salmonui/core/locale';
 declare module '@salmonui/core/locale' {
@@ -46,6 +46,8 @@ type NativeTextArea = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' 
 export interface TextFieldProps extends TextBaseProps, NativeInput {
   /** Input type; numbers use `NumberField`. Default `'text'`. */
   readonly type?: 'text' | 'password' | 'email' | 'tel' | 'url' | 'search' | undefined;
+  /** With `type="password"`, a button that shows and hides the characters. Default `true`; other types ignore it. */
+  readonly reveal?: boolean | undefined;
   /** The native `<input>`. */
   readonly ref?: Ref<HTMLInputElement> | undefined;
 }
@@ -97,7 +99,7 @@ function useTextField<E extends Control>(props: TextBaseProps & { readonly name?
   return { field, value, control, canClear, clear, inputRef, localeText };
 }
 
-const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'value', 'defaultValue', 'onValueChange', 'clearable', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onKeyDown', 'type', 'resize', 'autoResize'];
+const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'value', 'defaultValue', 'onValueChange', 'clearable', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onKeyDown', 'type', 'reveal', 'resize', 'autoResize'];
 
 /** Props that go to the native element: everything the component does not own. */
 function nativeOf(props: object): Record<string, unknown> {
@@ -106,13 +108,23 @@ function nativeOf(props: object): Record<string, unknown> {
   return out;
 }
 
-function Frame(props: TextBaseProps & { readonly state: ReturnType<typeof useTextField<Control>>; readonly children: ReactNode; readonly multiline?: boolean }): ReactNode {
+type RevealButton = { readonly pressed: boolean; readonly onToggle: () => void } | null;
+
+function Frame(props: TextBaseProps & { readonly state: ReturnType<typeof useTextField<Control>>; readonly children: ReactNode; readonly multiline?: boolean; readonly revealButton?: RevealButton }): ReactNode {
   const { state, classNames } = props;
   return (
     <FieldStateContext value={state.field}>
       <div className={cx('salmon-field salmon-text-field', props.className)} style={props.style} data-size={props.size ?? 'md'} {...state.field.rootProps}>
         <FieldLabel field={state.field} className={classNames?.label}>{props.label}</FieldLabel>
-        <InputGroup size={props.size} start={props.startAdornment} end={props.endAdornment} clear={state.canClear ? { label: state.localeText?.clear ?? 'Clear', onClear: state.clear } : null} multiline={props.multiline} className={classNames?.group}>
+        <InputGroup
+          size={props.size}
+          start={props.startAdornment}
+          end={props.endAdornment}
+          clear={state.canClear ? { label: state.localeText?.clear ?? 'Clear', onClear: state.clear } : null}
+          reveal={props.revealButton ? { ...props.revealButton, label: state.localeText?.showPassword ?? 'Show password', controls: state.field.inputId } : null}
+          multiline={props.multiline}
+          className={classNames?.group}
+        >
           {props.children}
         </InputGroup>
         <FieldHelp field={state.field} description={props.description} classNames={classNames} />
@@ -123,14 +135,18 @@ function Frame(props: TextBaseProps & { readonly state: ReturnType<typeof useTex
 
 /**
  * Single-line text input: a native `<input>` with label,
- * description, validation, adornments and an optional clear button. `ref` is
- * the input; unknown props go to the input, `className` / `style` to the root.
+ * description, validation, adornments, an optional clear button and, for
+ * passwords, a show / hide button. `ref` is the input; unknown props go to
+ * the input, `className` / `style` to the root.
  */
 export function TextField(props: TextFieldProps): ReactNode {
   const state = useTextField<HTMLInputElement>(props);
+  const [visible, setVisible] = useState(false);
+  // Hidden when disabled, like the clear button; read-only fields keep it (viewing changes nothing).
+  const revealButton = props.type === 'password' && props.reveal !== false && !props.disabled ? { pressed: visible, onToggle: () => setVisible((v) => !v) } : null;
   return (
-    <Frame {...props} state={state as never}>
-      <input {...nativeOf(props)} {...state.control} type={props.type ?? 'text'} className={cx('salmon-input', props.classNames?.input)} />
+    <Frame {...props} state={state as never} revealButton={revealButton}>
+      <input {...nativeOf(props)} {...state.control} type={revealButton && visible ? 'text' : (props.type ?? 'text')} className={cx('salmon-input', props.classNames?.input)} />
     </Frame>
   );
 }

@@ -43,6 +43,7 @@ function colorName(color: ColorLike): string {
 
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Kothongake',
+  showPassword: 'Tampilake sandhi',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({

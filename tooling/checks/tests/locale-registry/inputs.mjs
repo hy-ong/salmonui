@@ -2,7 +2,7 @@
 // The `validation*` keys of every field are the shared `validation` family
 // (core.mjs); these are the component-specific keys.
 export default {
-  textField: { keys: ['clear'] },
+  textField: { keys: ['clear', 'showPassword'] },
   maskedField: { keys: ['clear', 'incomplete'] },
   numberField: { keys: ['increment', 'decrement', 'clear'] },
   otpField: { keys: ['incomplete'] },
