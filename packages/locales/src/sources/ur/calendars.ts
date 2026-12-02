@@ -1,0 +1,75 @@
+// Urdu text of the @salmonui/calendars families.
+import type { LocalePack } from '../../locale-pack.js';
+
+export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
+  previousMonth: 'پچھلا مہینہ',
+  nextMonth: 'اگلا مہینہ',
+  previousYear: 'پچھلا سال',
+  nextYear: 'اگلا سال',
+  previousDecade: 'پچھلی دہائی',
+  nextDecade: 'اگلی دہائی',
+  today: 'آج',
+  weekNumber: 'ہفتہ',
+  weekNumberHeader: 'ہفتہ نمبر',
+  weekNumberLabel: 'ہفتہ نمبر {week}',
+  rangeStartSelected: 'منتخب تاریخِ آغاز: {date}',
+  selectedRange: '{start} تا {end}، {count} دن',
+});
+
+export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
+  yearPlaceholder: 'سال',
+  monthPlaceholder: 'ماہ',
+  dayPlaceholder: 'دن',
+  hourPlaceholder: '––',
+  minutePlaceholder: '––',
+  secondPlaceholder: '––',
+  // CLDR writes AM and PM in Latin letters in Urdu.
+  dayPeriodPlaceholder: 'AM',
+  yearLabel: 'سال',
+  monthLabel: 'مہینہ',
+  dayLabel: 'دن',
+  hourLabel: 'گھنٹہ',
+  minuteLabel: 'منٹ',
+  secondLabel: 'سیکنڈ',
+  dayPeriodLabel: 'AM/PM',
+  empty: 'خالی',
+});
+
+export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseDate: 'تاریخ منتخب کریں',
+  chooseDateTime: 'تاریخ اور وقت منتخب کریں',
+  clear: 'صاف کریں',
+  close: 'بند کریں',
+  time: 'وقت',
+  timeList: 'اوقات',
+  rangeUnderflow: '{min} یا اس کے بعد کی تاریخ منتخب کریں۔',
+  rangeOverflow: '{max} یا اس سے پہلے کی تاریخ منتخب کریں۔',
+  unavailable: 'یہ تاریخ دستیاب نہیں ہے۔',
+});
+
+export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'تاریخوں کی حد منتخب کریں',
+  startDate: 'تاریخِ آغاز',
+  endDate: 'تاریخِ اختتام',
+  presets: 'پہلے سے طے شدہ انتخاب',
+  apply: 'لاگو کریں',
+  cancel: 'منسوخ کریں',
+  clear: 'صاف کریں',
+  selectedDays: '{count} دن',
+  noRange: 'کوئی حد منتخب نہیں',
+  rangeUnderflow: '{min} یا اس کے بعد کی تاریخ منتخب کریں۔',
+  rangeOverflow: '{max} یا اس سے پہلے کی تاریخ منتخب کریں۔',
+  tooShort: 'کم از کم {min} دن منتخب کریں۔',
+  tooLong: 'زیادہ سے زیادہ {max} دن منتخب کریں۔',
+  reversed: 'تاریخِ اختتام، تاریخِ آغاز سے پہلے کی ہے۔',
+  unavailable: 'اس حد میں ایک غیر دستیاب تاریخ شامل ہے۔',
+});
+
+export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freeze({
+  openTimeList: 'وقت منتخب کریں',
+  clear: 'صاف کریں',
+  timeList: 'اوقات',
+  rangeUnderflow: '{min} یا اس کے بعد کا وقت منتخب کریں۔',
+  rangeOverflow: '{max} یا اس سے پہلے کا وقت منتخب کریں۔',
+  unavailable: 'یہ وقت دستیاب نہیں ہے۔',
+});

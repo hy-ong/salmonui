@@ -1,0 +1,76 @@
+// Nepali text of the @salmonui/calendars families. Nouns do not change after a
+// number, so most counts need no plural forms. Postpositions are written
+// together with their noun, so none follows a placeholder.
+import type { LocalePack } from '../../locale-pack.js';
+
+export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
+  previousMonth: 'अघिल्लो महिना',
+  nextMonth: 'अर्को महिना',
+  previousYear: 'अघिल्लो वर्ष',
+  nextYear: 'अर्को वर्ष',
+  previousDecade: 'अघिल्लो दशक',
+  nextDecade: 'अर्को दशक',
+  today: 'आज',
+  weekNumber: 'ह.',
+  weekNumberHeader: 'हप्ता',
+  weekNumberLabel: 'हप्ता {week}',
+  rangeStartSelected: 'सुरु मिति चयन गरियो: {date}',
+  selectedRange: '{start} – {end}, {count} दिन',
+});
+
+export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
+  yearPlaceholder: 'वर्ष',
+  monthPlaceholder: 'महिना',
+  dayPlaceholder: 'दिन',
+  hourPlaceholder: '––',
+  minutePlaceholder: '––',
+  secondPlaceholder: '––',
+  dayPeriodPlaceholder: 'पूर्वाह्न',
+  yearLabel: 'वर्ष',
+  monthLabel: 'महिना',
+  dayLabel: 'दिन',
+  hourLabel: 'घण्टा',
+  minuteLabel: 'मिनेट',
+  secondLabel: 'सेकेन्ड',
+  dayPeriodLabel: 'पूर्वाह्न/अपराह्न',
+  empty: 'खाली',
+});
+
+export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseDate: 'मिति छान्नुहोस्',
+  chooseDateTime: 'मिति र समय छान्नुहोस्',
+  clear: 'खाली गर्नुहोस्',
+  close: 'बन्द गर्नुहोस्',
+  time: 'समय',
+  timeList: 'समय सूची',
+  rangeUnderflow: '{min} वा त्यसपछिको मिति छान्नुहोस्।',
+  rangeOverflow: '{max} वा त्यसअघिको मिति छान्नुहोस्।',
+  unavailable: 'यो मिति उपलब्ध छैन।',
+});
+
+export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'मिति अवधि छान्नुहोस्',
+  startDate: 'सुरु मिति',
+  endDate: 'अन्त्य मिति',
+  presets: 'पूर्वनिर्धारित अवधिहरू',
+  apply: 'लागू गर्नुहोस्',
+  cancel: 'रद्द गर्नुहोस्',
+  clear: 'खाली गर्नुहोस्',
+  selectedDays: '{count} दिन',
+  noRange: 'कुनै अवधि चयन गरिएको छैन',
+  rangeUnderflow: '{min} वा त्यसपछिको मिति छान्नुहोस्।',
+  rangeOverflow: '{max} वा त्यसअघिको मिति छान्नुहोस्।',
+  tooShort: 'कम्तीमा {min} दिन छान्नुहोस्।',
+  tooLong: 'बढीमा {max} दिन छान्नुहोस्।',
+  reversed: 'अन्त्य मिति सुरु मितिभन्दा अघि छ।',
+  unavailable: 'यस अवधिमा उपलब्ध नभएको मिति पनि पर्छ।',
+});
+
+export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freeze({
+  openTimeList: 'समय छान्नुहोस्',
+  clear: 'खाली गर्नुहोस्',
+  timeList: 'समय सूची',
+  rangeUnderflow: '{min} वा त्यसपछिको समय छान्नुहोस्।',
+  rangeOverflow: '{max} वा त्यसअघिको समय छान्नुहोस्।',
+  unavailable: 'यो समय उपलब्ध छैन।',
+});

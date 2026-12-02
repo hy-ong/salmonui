@@ -1,0 +1,17 @@
+// Yoruba text of the @salmonui/layout families.
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
+  resizePane: 'Yí ìwọ̀n padà',
+});
+
+export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
+  panel: 'pánẹ́ẹ̀lì',
+  instructions: 'Tẹ Enter tàbí Space láti gbé pánẹ́ẹ̀lì náà. Àwọn bọ́tìnì ọfà ń sún un, Shift pẹ̀lú àwọn bọ́tìnì ọfà ń yí ìwọ̀n rẹ̀ padà, Enter tàbí Space ń gbé e kalẹ̀, Escape ń fagi lé e.',
+  grabbed: 'A gbé {label} láti ìlà {row}, òpó {column}.',
+  moved: 'A sún {label} sí ìlà {row}, òpó {column}.',
+  resized: 'Ìwọ̀n {label} ti di {width} × {height}.',
+  dropped: 'A gbé {label} kalẹ̀ sí ìlà {row}, òpó {column}.',
+  cancelled: '{label} ti padà sí ìlà {row}, òpó {column}.',
+});
