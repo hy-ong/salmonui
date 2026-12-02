@@ -35,7 +35,7 @@ localized `text.noData`, or `renderEmpty()` on `Chart`, `StockChart` and
 Every built-in word, the automatic summary, the keyboard announcements and
 the data table and CSV headers come from the component's `text` prop
 (`stockText` on `StockChart`, `localeText` on the barcode components) over
-its entry of the nearest [`LocaleProvider`](/docs/locale-provider), then
+its entry of the nearest [`LocaleProvider`](/docs/data-grid/locale-provider), then
 English. Each sentence is one message with `{param}` placeholders, so a
 translation can reorder it. Messages with a `{count}` also take plural
 forms, chosen by `Intl.PluralRules` for the component's `locale` (or the

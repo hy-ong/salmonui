@@ -104,7 +104,7 @@ There are no lifecycle events or teardown methods:
 - Built-in strings are props with English defaults: `loadingLabel` and
   `progressLabel` here, `menuLabel` on the split button. Without the prop,
   `loadingLabel` and `menuLabel` come from the `button` and `splitButton`
-  entries of the nearest [LocaleProvider](/docs/locale-provider).
+  entries of the nearest [LocaleProvider](/docs/data-grid/locale-provider).
 - Motion is one fixed CSS transition, off under `prefers-reduced-motion`; there
   is no ripple and no animation API. Theming is one theme
   with five seeds and a color scheme.

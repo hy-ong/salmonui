@@ -359,7 +359,7 @@ describe('checkOut', () => {
     const budgets = messages(result, 'budgets');
     assert.equal(budgets.length, 2, budgets.join('\n'));
     assert.match(budgets[0], /^docs\/reference\/big\.html: reference page is 400\.\d KB, over 400\.0 KB$/);
-    assert.match(budgets[1], /^docs\/reference\/big\/Noisy\.html: reference page is \d+\.\d KB gzip, over 60\.0 KB$/);
+    assert.match(budgets[1], /^docs\/reference\/big\/Noisy\.html: reference page is \d+\.\d KB gzip, over 61\.0 KB$/);
     assert.equal(result.stats.referencePages.pages, 3);
     assert.equal(result.stats.referencePages.largest.file, 'docs/reference/big.html');
     assert.equal(result.stats.referencePages.largestGzip.file, 'docs/reference/big/Noisy.html');
