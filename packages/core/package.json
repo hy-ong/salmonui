@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/core",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Shared foundation of Salmon UI: theme and locale providers, server theme styles, data and query types, virtual-scroll math, validation, formatting, the export model with CSV, and the theme stylesheet.",
   "license": "MIT",
   "repository": {

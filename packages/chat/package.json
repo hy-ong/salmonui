@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/chat",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Conversation, InlineAssist, TextSuggest and SmartPaste for Salmon UI with provider-agnostic AI adapters.",
   "license": "MIT",
   "repository": {
@@ -55,10 +55,10 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.4.0",
-    "@salmonui/buttons": "0.4.0",
-    "@salmonui/dropdowns": "0.4.0",
-    "@salmonui/inputs": "0.4.0"
+    "@salmonui/core": "0.4.1",
+    "@salmonui/buttons": "0.4.1",
+    "@salmonui/dropdowns": "0.4.1",
+    "@salmonui/inputs": "0.4.1"
   },
   "peerDependencies": {
     "react": ">=19",
