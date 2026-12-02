@@ -58,9 +58,9 @@
 //   them in the tarball.
 // - `bundle: false`: no browser bundle budget (bundle:check skips it).
 
-// The release version: source stays 0.1.0 until `changeset version` applies
-// .changeset/salmon-ui-0-2-0.md (release-plan.mjs).
-export const VERSION = '0.2.0';
+// The release version: source stays at the previous version (0.2.0) until
+// `changeset version` applies the pending changesets (release-plan.mjs).
+export const VERSION = '0.3.0';
 
 const family = (name, own, more = {}) => ({ name, entry: `${name}.ts`, styles: own, ...more });
 // Reasons shared by several `notCarried` entries.
