@@ -27,9 +27,21 @@ Pass `value` with `onValueChange` for a controlled field, or `defaultValue`
 (or nothing) for an uncontrolled one that a form reset restores. A form reset
 leaves a controlled value to its parent: no `onValueChange` fires.
 `value` / `defaultValue` / `onValueChange(value, details)` with
-`details.reason` `'input'`, `'clear'` or `'reset'` and `details.source`.
+`details.reason` `'input'`, `'clear'`, `'reset'` or `'trim'` and `details.source`.
 Native `onChange` still fires on every edit. A controlled
 value never moves the caret: React writes only the changed value.
+
+## Trim
+
+`trim` removes leading and trailing whitespace from the value for real: on
+blur, and before a `Form` validates on submit. A controlled field gets
+`onValueChange(trimmed, { reason: 'trim' })`; an uncontrolled one stores
+it. The rules, `FormData` and the submitted data then see the trimmed
+value. Default `false`.
+
+```tsx
+<TextField name="email" label="Email" trim validation={{ required: true, email: true }} />
+```
 
 ## Native attributes
 
@@ -113,6 +125,7 @@ is listed on [Field](/docs/inputs/field#design-notes).
 | `validation` | rule object ([Form](/docs/inputs/form)) | |
 | `validateOn` | `'blur' \| 'change' \| 'submit'` | Form's, else `'blur'` |
 | `clearable` | `boolean` | `false` |
+| `trim` | `boolean` | `false` |
 | `startAdornment`, `endAdornment` | `ReactNode` | |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
 | `localeText` | `{ clear, showPassword, validation* }` | English |

@@ -311,3 +311,37 @@ test.describe('Form fields beyond TextField', () => {
     expect(problems).toEqual([]);
   });
 });
+
+test.describe('Standard Schema and trim', () => {
+  test('a field schema shows its first issue and clears it once the value passes', async ({ page }) => {
+    await open(page, '?only=schema');
+    const input = page.locator('#s-code');
+    await input.fill('ab');
+    await expect.poll(() => errorOf(page, 's-code')).toBe('Three capital letters');
+    await input.fill('ABC');
+    await expect.poll(() => errorOf(page, 's-code')).toBe(null);
+  });
+
+  test('a Form schema issue lands on the field its path names and blocks the submit', async ({ page }) => {
+    await open(page, '?only=schema');
+    await page.locator('#s-password').fill('secret');
+    await page.locator('#s-confirm').fill('other');
+    await page.locator('#schema-submit').click();
+    await expect.poll(() => errorOf(page, 's-confirm')).toBe('Passwords do not match');
+    await expect.poll(() => errorOf(page, 's-password')).toBe(null);
+    await expect(page.locator('#s-confirm')).toBeFocused();
+    expect(await formData(page, 'schema-form')).toBe(null);
+  });
+
+  test('trim stores the trimmed value on blur and submits it', async ({ page }) => {
+    await open(page, '?only=schema');
+    await page.locator('#s-password').fill('same');
+    await page.locator('#s-confirm').fill('same');
+    const input = page.locator('#s-trim');
+    await input.fill('  Ada  ');
+    await input.blur();
+    await expect(input).toHaveValue('Ada');
+    await page.locator('#schema-submit').click();
+    expect(await formData(page, 'schema-form')).toEqual([['password', 'same'], ['confirm', 'same'], ['nick', 'Ada']]);
+  });
+});

@@ -33,7 +33,7 @@ declare module '@salmonui/core/locale' {
   }
 }
 
-export interface FormRendererProps extends Omit<FormProps, 'onSubmit' | 'children'> {
+export interface FormRendererProps extends Omit<FormProps, 'onSubmit' | 'children' | 'schema'> {
   /** JSON Schema subset. */
   readonly schema: FormSchema;
   /** Layout and widget choices. */

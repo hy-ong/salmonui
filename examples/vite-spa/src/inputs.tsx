@@ -27,6 +27,7 @@ import './app.css';
 import { Field, FieldError, Form } from '@salmonui/inputs/form';
 import { TextArea, TextField } from '@salmonui/inputs/text-field';
 import { ThemeProvider } from '@salmonui/core/theme';
+import type { StandardSchemaV1 } from '@salmonui/core/validation';
 import { sections } from './inputs-sections.tsx';
 import { entries, log, Section } from './inputs-shared.tsx';
 
@@ -80,6 +81,42 @@ function ActionForm() {
       <SubmitState />
       <output id="action-state">{JSON.stringify(state.errors)}</output>
     </Form>
+  );
+}
+
+// Minimal Standard Schemas (what Zod, Valibot or ArkType provide).
+const schemaOf = (check: (value: unknown) => readonly StandardSchemaV1.Issue[]): StandardSchemaV1 => ({
+  '~standard': { version: 1, vendor: 'example', validate: (value) => {
+    const issues = check(value);
+    return issues.length ? { issues } : { value };
+  } },
+});
+const codeSchema = schemaOf((v) => (typeof v === 'string' && /^[A-Z]{3}$/.test(v) ? [] : [{ message: 'Three capital letters' }]));
+const passwordsSchema = schemaOf((v) => {
+  const { password, confirm } = v as { password: string; confirm: string };
+  return password === confirm ? [] : [{ message: 'Passwords do not match', path: [{ key: 'confirm' }] }];
+});
+
+function SchemaSection() {
+  return (
+    <Section id="schema" title="Schemas and trim">
+      <TextField id="s-code" name="code" label="Code" validateOn="change" validation={{ schema: codeSchema }} />
+      <Form
+        id="schema-form"
+        schema={passwordsSchema}
+        onSubmit={(e) => {
+          e.preventDefault();
+          window.__inputForms!['schema-form'] = entries(e.currentTarget);
+        }}
+      >
+        <TextField id="s-password" name="password" label="Password" type="password" />
+        <TextField id="s-confirm" name="confirm" label="Confirm password" type="password" />
+        <TextField id="s-trim" name="nick" label="Nickname" trim />
+        <button type="submit" id="schema-submit">
+          Save
+        </button>
+      </Form>
+    </Section>
   );
 }
 
@@ -150,6 +187,7 @@ function FormsSection() {
         <ActionForm />
         <RulesToggle />
       </Section>
+      <SchemaSection />
     </>
   );
 }
