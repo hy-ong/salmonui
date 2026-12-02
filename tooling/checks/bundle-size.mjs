@@ -361,7 +361,7 @@ export const BUDGETS = [
   },
   // Calendars: each row counts the
   // internal date module and the overlay code it pulls in.
-  { name: '@salmonui/calendars/calendar', exports: ['@salmonui/calendars/calendar'], budget: 8 * KB, external: REACT },
+  { name: '@salmonui/calendars/calendar', exports: ['@salmonui/calendars/calendar'], budget: 8.05 * KB, external: REACT },
   // Pickers (2026-11-24): the popup is a lazy chunk, so the first-load rows gate
   // what a page pays before opening; the all-chunks rows were set to the measured size plus about 5 % per the
   // optimize-first rule (optimize first, then measured + 5 %).

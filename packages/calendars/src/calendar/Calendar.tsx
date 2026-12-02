@@ -81,6 +81,8 @@ interface RootProps extends CalendarBaseProps {
   readonly minDays?: number;
   readonly maxDays?: number;
   readonly rangeOverDisabled?: 'block' | 'allow';
+  /** Internal (DateRangePicker popup with `allowEmpty`): the first day of a range is chosen. */
+  readonly onRangeStart?: (date: PlainDate, source: Source) => void;
 }
 
 
@@ -121,6 +123,7 @@ function CalendarRoot(props: RootProps) {
     minDays,
     maxDays,
     rangeOverDisabled = 'block',
+    onRangeStart,
     className,
     ref,
     ...rest
@@ -261,6 +264,7 @@ function CalendarRoot(props: RootProps) {
       setAnchor(n);
       setPreview(n);
       setAnnouncement(text('rangeStartSelected', { date: labels.full(n) }));
+      onRangeStart?.(date, source);
     } else {
       const lo = Math.min(anchor, n);
       const hi = Math.max(anchor, n);

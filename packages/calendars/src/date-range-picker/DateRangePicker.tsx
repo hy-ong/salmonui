@@ -198,6 +198,9 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
   const endRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  // `allowEmpty` with `confirm={false}`: an open-ended range one click chose, committed on close.
+  const pending = useRef<OpenRange | null>(null);
+  const [openedFrom, setOpenedFrom] = useState<'start' | 'end'>('start');
   const baseId = useId();
   const labelId = `${baseId}label`;
   const descriptionId = `${baseId}description`;
@@ -267,10 +270,15 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
   const show = (source: ChangeSource, reason: 'trigger' | 'keyboard' | 'focus' | 'field' | 'api'): void => {
     const el = rootRef.current?.ownerDocument.activeElement as HTMLElement | null;
     returnFocus.current = el && controlRef.current?.contains(el) ? el : null;
+    pending.current = null;
+    setOpenedFrom(el && endRef.current?.contains(el) ? 'end' : 'start');
     setOpen(true, { source, reason });
   };
   const hide = (source: ChangeSource, reason: 'escape' | 'outside' | 'tab' | 'select' | 'apply' | 'cancel' | 'api' | 'trigger', refocus: boolean): void => {
     setOpen(false, { source, reason });
+    const half = pending.current;
+    pending.current = null;
+    if (half && reason !== 'select' && reason !== 'apply' && reason !== 'cancel') commit(half, reason === 'escape' || reason === 'tab' ? 'keyboard' : source, 'calendar');
     if (refocus) {
       const target = returnFocus.current;
       if (target?.isConnected) target.focus();
@@ -460,6 +468,10 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
           zone={zone}
           text={text}
           rangeLabel={rangeLabel}
+          side={openedFrom}
+          onPending={(range) => {
+            pending.current = range;
+          }}
           openLabel={(r) => (r.start ? `${label(r.start)} –` : r.end ? `– ${label(r.end)}` : '')}
           onCommit={(range, source, reason) => {
             commit(range, source, reason);

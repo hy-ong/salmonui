@@ -25,7 +25,11 @@ interface RangePopupProps extends Omit<DateRangePickerProps<DateRangeAllowEmpty>
   readonly rangeLabel: (r: DateRange) => string;
   /** An open-ended range: its one end and the en dash on the empty side. */
   readonly openLabel: (r: DateRange<PlainDate | null>) => string;
+  /** The field the popup opened from: the end one-click choices fill when both may stay empty. */
+  readonly side: 'start' | 'end';
   onCommit(range: DateRange<PlainDate | null>, source: ChangeSource, reason: 'calendar' | 'preset' | 'apply'): void;
+  /** `confirm={false}`: the open-ended range a single click chose, committed when the popup closes. */
+  onPending(range: DateRange<PlainDate | null>): void;
   onCancel(source: ChangeSource): void;
 }
 
@@ -35,7 +39,7 @@ function RangePopupContent(props: RangePopupProps) {
   const locale = props.locale ?? 'en-US';
   const confirm = props.confirm !== false;
   const [presets, setPresets] = useState<readonly { label: ReactNode; range: DateRange | null }[]>([]);
-  // An open-ended value (`allowEmpty`) stays the draft until two clicks choose a full range.
+  // With `allowEmpty`, the first click alone is an open-ended range; the second one makes it full.
   const [draft, setDraft] = useState<DateRange<PlainDate | null> | null>(props.value);
   const full = fullRange(draft);
   const [activePreset, setActivePreset] = useState(0);
@@ -57,6 +61,14 @@ function RangePopupContent(props: RangePopupProps) {
     setDraft(range);
     props.onRangeSelect?.(range);
     if (!confirm) props.onCommit(range, source, 'calendar');
+  };
+  const [emptyStart, emptyEnd] = props.allowEmpty ?? [false, false];
+  const halfSide = emptyStart && emptyEnd ? props.side : emptyEnd ? 'start' : emptyStart ? 'end' : null;
+  const chooseStart = (date: PlainDate): void => {
+    if (!halfSide) return;
+    const half = halfSide === 'start' ? { start: date, end: null } : { start: null, end: date };
+    setDraft(half);
+    if (!confirm) props.onPending(half);
   };
   const choosePreset = (range: DateRange | null, source: ChangeSource): void => {
     if (!range) return;
@@ -135,6 +147,7 @@ function RangePopupContent(props: RangePopupProps) {
             {...(defined({
               value: full,
               onValueChange: (r: DateRange | null, details: { source: 'pointer' | 'keyboard' | 'api' }) => r && chooseRange(r, details.source),
+              onRangeStart: chooseStart,
               visibleMonths: props.visibleMonths ?? 2,
               granularity,
               defaultFocusedValue: draft ? (draft.start ?? draft.end) : undefined,
