@@ -204,3 +204,16 @@ test.describe('Form validation', () => {
     expect(start!.x).toBeGreaterThan(input!.x);
   });
 });
+
+test.describe('Form fields beyond TextField', () => {
+  const openFields = (page: Page) => open(page, '?only=form-fields');
+
+  test('a Field around an element without setCustomValidity reports custom errors', async ({ page }) => {
+    const problems = collectProblems(page);
+    await openFields(page);
+    await page.locator('#ff-custom-submit').click();
+    expect(await errorOf(page, 'ff-custom')).toBe('Custom error');
+    await expect(page.locator('#ff-custom')).toBeFocused();
+    expect(problems).toEqual([]);
+  });
+});

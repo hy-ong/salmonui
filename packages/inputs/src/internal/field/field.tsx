@@ -166,7 +166,8 @@ export function useField(options: FieldOptions): FieldState {
     let errors = c ? c.validate(o.value, null) : NO_ERRORS;
     if (errors.length === 0 && o.extraError) errors = [o.extraError];
     const el = o.inputRef.current;
-    if (el && typeof el.setCustomValidity === 'function') {
+    // A custom control (`Field`) may be an element without constraint validation.
+    if (el?.setCustomValidity) {
       el.setCustomValidity('');
       if (errors.length === 0 && el.willValidate && !el.validity.valid) errors = [nativeMessage(el, m, locale)];
       el.setCustomValidity(errors[0] ?? '');
@@ -195,7 +196,7 @@ export function useField(options: FieldOptions): FieldState {
       const result = message ? [message] : NO_ERRORS;
       if (id === token.current) {
         setValidating(false);
-        el?.setCustomValidity(result[0] ?? '');
+        el?.setCustomValidity?.(result[0] ?? '');
         syncErrors.current = result;
         show(result);
       }
