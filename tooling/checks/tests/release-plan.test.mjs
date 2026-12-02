@@ -31,7 +31,7 @@ test('a patch plan from 0.4.1 to 0.4.2 for every published package passes', () =
 test('a major plan (1.0.0) fails for every published package', () => {
   const errors = checkReleasePlan(plan('1.0.0', 'major'));
   assert.equal(errors.length, PUBLISHED_PACKAGES.length);
-  assert.match(errors[0], /@salmonui\/core: release plan is 0\.4\.0 -> 1\.0\.0 \(major\); expected exactly 0\.4\.1/);
+  assert.match(errors[0], /@salmonui\/core: release plan is 0\.4\.1 -> 1\.0\.0 \(major\); expected exactly 0\.4\.2/);
 });
 
 test('a minor plan (0.5.0) or a second patch (0.4.3) fails', () => {
