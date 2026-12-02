@@ -11,7 +11,7 @@ export type { LocaleProviderProps } from './internal/locale-provider.js';
 
 /**
  * Text catalog of a `LocaleProvider`: per component family, the keys of that
- * component's `localeText` prop. A locale pack (`@salmonui/locales/zh-TW`) is
+ * component's `localeText` prop. A locale pack (`@salmonui/locales/zh-Hant`) is
  * one. Each package adds the types of its families, so a family is checked
  * once TypeScript has loaded its component's declarations. Any other family
  * is accepted unchecked; an application types its own by augmenting this

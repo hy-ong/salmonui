@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement, type ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { Kanban, KANBAN_DEFAULT_LOCALE_TEXT, type KanbanProps } from '@salmonui/kanban';
 import { formatKanbanCell, formatKanbanLane } from '../dist/kanban/locale.js';
 
@@ -26,7 +26,7 @@ const base: KanbanProps<Task> = {
   'aria-label': 'Tasks',
 };
 const board = (props: Partial<KanbanProps<Task>> = {}): ReactElement => h(Kanban as (p: KanbanProps<Task>) => ReactNode, { ...base, ...props } as KanbanProps<Task>);
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
 
 describe('kanban under LocaleProvider', () => {
   it('provider text; own localeText wins', () => {
@@ -58,8 +58,8 @@ describe('kanban under LocaleProvider', () => {
     assert.equal(format(KANBAN_DEFAULT_LOCALE_TEXT.position, 'Ann'), 'Done, Ann, position 2 of 3');
     assert.equal(format(KANBAN_DEFAULT_LOCALE_TEXT.position, null), 'Done, position 2 of 3');
     assert.equal(format('{index}/{count} {column}{lane}', 'Ann'), '2/3 Done, Ann');
-    assert.equal(format(zhTW.kanban.position, 'Ann'), 'Done，Ann，第 2 個，共 3 個');
-    assert.equal(format(zhTW.kanban.position, null), 'Done，第 2 個，共 3 個');
+    assert.equal(format(zhHant.kanban.position, 'Ann'), 'Done，Ann，第 2 個，共 3 個');
+    assert.equal(format(zhHant.kanban.position, null), 'Done，第 2 個，共 3 個');
   });
 
   it('cell and add button names: whole sentences, with custom count and addCard texts still used', () => {

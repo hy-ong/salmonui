@@ -5,11 +5,11 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { BlockEditor, RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT, RichTextEditor, type RichTextEditorLocaleText } from '@salmonui/rich-text';
 import { defaultPickers } from '../dist/react/items.js';
 
-const zh = (child: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, child));
+const zh = (child: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, child));
 
 describe('rich-text locale provider', () => {
   it('RichTextEditor shows the provider text; its own localeText wins', () => {
@@ -42,7 +42,7 @@ describe('rich-text locale provider', () => {
     const english = defaultPickers(RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT);
     assert.deepEqual(english.colors.map((c) => c.label), ['Black', 'Gray', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple']);
     assert.deepEqual(english.fontFamilies.map((f) => f.label), ['Sans serif', 'Serif', 'Monospace']);
-    const chinese = defaultPickers(zhTW.richTextEditor);
+    const chinese = defaultPickers(zhHant.richTextEditor);
     assert.deepEqual(chinese.colors[2], { label: '紅色', value: '#dc2626' });
     assert.deepEqual(chinese.fontFamilies[1], { label: '襯線', value: 'Georgia, serif' });
   });

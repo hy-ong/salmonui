@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement, type ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { BreadcrumbItem, Breadcrumbs } from '@salmonui/navigation/breadcrumbs';
 import { Carousel, CarouselSlide } from '@salmonui/navigation/carousel';
 import { Pager } from '@salmonui/navigation/pager';
@@ -17,7 +17,7 @@ import { TreeView, type TreeViewProps } from '@salmonui/navigation/tree-view';
 // Every navigation family reads the nearest LocaleProvider: the zh-TW pack reaches the markup, and a component's own
 // `localeText` still wins over the provider.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
 
 describe('navigation families under LocaleProvider', () => {
   it('pager: provider text and locale, own localeText wins', () => {

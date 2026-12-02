@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { AlertDialog, Dialog } from '@salmonui/overlays/dialog';
 import { Drawer } from '@salmonui/overlays/drawer';
 
@@ -11,7 +11,7 @@ import { Drawer } from '@salmonui/overlays/drawer';
 // `localeText` still wins over the provider. Dialog and Drawer share the
 // `dialog` family of the dialog core.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
 
 describe('overlays families under LocaleProvider', () => {
   it('dialog and drawer: the close button', () => {

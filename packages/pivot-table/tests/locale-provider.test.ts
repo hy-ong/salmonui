@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { PIVOT_DEFAULT_LOCALE_TEXT, PivotController, PivotFieldList, PivotTable, pivotToSeries, type PivotLocaleText, type PivotModelInput } from '@salmonui/pivot-table';
 import { compileFormula, createPivotEngine, createPivotWorkerEngine, PivotFormulaError, type WorkerLike } from '@salmonui/pivot-table/engine';
 import { attachPivotWorker } from '@salmonui/pivot-table/engine/worker';
@@ -25,7 +25,7 @@ const data: Sale[] = [
   { region: 'Europe', year: 2025, amount: 20 },
 ];
 
-const inProvider = (element: ReactElement): string => renderToString(createElement(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, element));
+const inProvider = (element: ReactElement): string => renderToString(createElement(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, element));
 
 describe('PivotTable in a LocaleProvider', () => {
   it('renders the zh-TW catalog in the table and the field list', () => {
@@ -78,7 +78,7 @@ describe('pivot option labels, formula errors and plural forms', () => {
       assert.equal(show(createText(undefined, undefined, PIVOT_DEFAULT_LOCALE_TEXT), e), `${e.message} (${e.position + 1})`);
     }
     assert.equal(codes.size, formulas.length);
-    assert.equal(show(createText(zhTW['pivotTable'] as PivotLocaleText, 'zh-TW', PIVOT_DEFAULT_LOCALE_TEXT), errorOf('Sum(Price)')), '第 1 個字元：不明的欄位「Price」');
+    assert.equal(show(createText(zhHant['pivotTable'] as PivotLocaleText, 'zh-TW', PIVOT_DEFAULT_LOCALE_TEXT), errorOf('Sum(Price)')), '第 1 個字元：不明的欄位「Price」');
   });
 
   it('chooses plural forms for the locale and still takes a plain string', () => {
@@ -101,7 +101,7 @@ describe('labels written by the pivot engine', () => {
     { region: 'Asia', city: 'Tokyo', amount: 4 },
   ];
   const model: PivotModelInput = { rows: [{ field: 'region' }, { field: 'city' }], values: [{ field: 'amount', aggregate: 'sum' }], expanded: 'all', totals: { grand: 'both', grandPosition: 'end', sub: true, subPosition: 'end' } };
-  const zhText = createText(zhTW['pivotTable'] as PivotLocaleText, 'zh-TW');
+  const zhText = createText(zhHant['pivotTable'] as PivotLocaleText, 'zh-TW');
 
   function inProcessWorker(): WorkerLike {
     const toWorker: ((e: { data: unknown }) => void)[] = [];
@@ -222,6 +222,6 @@ describe('labels written by the pivot engine', () => {
   it('chart totals use the catalog with includeTotals', () => {
     const { result } = new PivotController<Row>({ data: rows, defaultPivotModel: { ...model, rows: [{ field: 'region' }] } });
     assert.equal(pivotToSeries(result, { includeTotals: true }).categories.at(-1), 'Grand Total');
-    assert.equal(pivotToSeries(result, { includeTotals: true, localeText: zhTW['pivotTable'] as PivotLocaleText }).categories.at(-1), '總計');
+    assert.equal(pivotToSeries(result, { includeTotals: true, localeText: zhHant['pivotTable'] as PivotLocaleText }).categories.at(-1), '總計');
   });
 });

@@ -10,7 +10,6 @@
 import { createHash } from 'node:crypto';
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ALIAS_TAGS } from './resolve.mjs';
 
 const [dir, tarball] = process.argv.slice(2);
 if (!dir || !tarball) {
@@ -76,7 +75,7 @@ const snapshot = {
   coverage: sorted(available.map((tag) => [tag, coverage[tag] ?? 'undetermined'])),
   parents: sorted(Object.entries(parents)),
   // The tags with their likely script and region.
-  likely: sorted([...available.filter((tag) => tag !== 'und'), ...ALIAS_TAGS].map((tag) => [tag, maximize(tag)])),
+  likely: sorted(available.filter((tag) => tag !== 'und').map((tag) => [tag, maximize(tag)])),
   // Former codes of languages with a pack, for the documentation.
   aliases: sorted(['iw', 'in', 'tl', 'sh', 'mo', 'ji', 'jw'].map((tag) => [tag, languageAlias[tag]._replacement])),
   rtl: available.filter((tag) => tag !== 'und' && scriptMetadata[maximize(tag).split('-')[1]]?.rtl === 'YES'),

@@ -2167,8 +2167,6 @@
     "za": "za-Latn-CN",
     "zgh": "zgh-Tfng-MA",
     "zh": "zh-Hans-CN",
-    "zh-CN": "zh-Hans-CN",
-    "zh-HK": "zh-Hant-HK",
     "zh-Hans": "zh-Hans-CN",
     "zh-Hans-HK": "zh-Hans-HK",
     "zh-Hans-MO": "zh-Hans-MO",
@@ -2178,7 +2176,6 @@
     "zh-Hant-HK": "zh-Hant-HK",
     "zh-Hant-MO": "zh-Hant-MO",
     "zh-Hant-MY": "zh-Hant-MY",
-    "zh-TW": "zh-Hant-TW",
     "zu": "zu-Latn-ZA"
   },
   "aliases": {

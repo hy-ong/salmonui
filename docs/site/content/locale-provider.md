@@ -28,11 +28,11 @@ pass a locale pack:
 
 ```tsx
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 
 export function App() {
   return (
-    <LocaleProvider locale="zh-TW" localeText={zhTW}>
+    <LocaleProvider locale="zh-TW" localeText={zhHant}>
       <OrdersPage />
     </LocaleProvider>
   );
@@ -55,23 +55,23 @@ pays only a context read per component and imports no pack.
 ## Locale packs
 
 Each pack is one entry, `@salmonui/locales/<tag>`, named after its BCP 47
-tag: `@salmonui/locales/zh-TW` is Traditional Chinese (Taiwan) and
+tag: `@salmonui/locales/zh-Hant` is Traditional Chinese and
 `@salmonui/locales/en` the built-in English, for example for an English
 section inside a translated application. The tags are the locales of
-Unicode CLDR 49, plus `zh-CN`, `zh-HK` and `zh-TW`; a locale has an entry
+Unicode CLDR 49; a locale has an entry
 once its translation, or the one it shares, is complete. A pack is plain
 data with no React import, so it loads on the server and in the browser
 alike. It exports:
 
 - The whole catalog, every component family, under the tag without its
-  hyphens and with a capital after each: `zhTW`, `zhHant`, `enPH`.
+  hyphens and with a capital after each: `zhHant`, `zhHant`, `enPH`.
 - One named export per family (`pager`, `dataGrid`, `datePicker`,
   `select`, `textField`, `validation`, `dialog`, `tabs`, `breadcrumbs`,
   ...), the same objects the catalog holds.
-- `locale`: the tag (`'zh-TW'`).
+- `locale`: the tag (`'zh-Hant'`).
 
 A regional locale without wording of its own has the text of its CLDR
-parent: `zh-TW` is the `zh-Hant` text under another tag. A default region
+parent: `zh-Hant-MO` is the `zh-Hant-HK` text under another tag. A default region
 has no entry: import `pt` and set `locale="pt-BR"` on the provider. For a
 former tag such as `iw`, use the current one (`Intl.getCanonicalLocales('iw')`
 returns `['he']`). The comment on a pack's exports says when its
@@ -87,13 +87,13 @@ shared: `validation` holds the field validation messages every input uses
 
 ### Whole catalog or per family
 
-`zhTW` is the simplest choice and covers every component, including ones
+`zhHant` is the simplest choice and covers every component, including ones
 added later. An application that renders only a few families can import
 just those and let the bundler drop the rest:
 
 ```tsx
 import { LocaleProvider } from '@salmonui/core/locale';
-import { dataGrid, datePicker, locale, pager, select, validation } from '@salmonui/locales/zh-TW';
+import { dataGrid, datePicker, locale, pager, select, validation } from '@salmonui/locales/zh-Hant';
 
 const text = { dataGrid, datePicker, pager, select, validation };
 
@@ -124,12 +124,12 @@ A pack is a frozen object; spread it to change a few keys and keep the
 rest:
 
 ```tsx
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 
 const text = {
-  ...zhTW,
-  pager: { ...zhTW.pager, pageSize: '每頁顯示' },
-  validation: { ...zhTW.validation, validationRequired: '必填' },
+  ...zhHant,
+  pager: { ...zhHant.pager, pageSize: '每頁顯示' },
+  validation: { ...zhHant.validation, validationRequired: '必填' },
 };
 
 <LocaleProvider locale="zh-TW" localeText={text}>…</LocaleProvider>;
@@ -222,13 +222,13 @@ keys. A nested provider then merges it over the pack, key by key:
 
 ```tsx
 import { LocaleProvider, type StrictLocaleCatalog } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 
 const overrides = {
   pager: { pageSize: '每頁顯示' },
 } satisfies StrictLocaleCatalog;
 
-<LocaleProvider locale="zh-TW" localeText={zhTW}>
+<LocaleProvider locale="zh-TW" localeText={zhHant}>
   <LocaleProvider localeText={overrides}>…</LocaleProvider>
 </LocaleProvider>;
 ```
@@ -272,7 +272,7 @@ the nearest provider's. So a single instance can still differ from the
 rest of the page:
 
 ```tsx
-<LocaleProvider locale="zh-TW" localeText={zhTW}>
+<LocaleProvider locale="zh-TW" localeText={zhHant}>
   {/* Every pager reads 「每頁筆數」, this one reads 「每頁訂單」. */}
   <Pager totalCount={480} pageSizeOptions localeText={{ pageSize: '每頁訂單' }} />
   {/* Dates in this picker are formatted for Japan; its strings stay zh-TW. */}
@@ -286,7 +286,7 @@ Providers nest. An inner provider merges over the outer one per family,
 key by key, so it only has to name what changes:
 
 ```tsx
-<LocaleProvider locale="zh-TW" localeText={zhTW}>
+<LocaleProvider locale="zh-TW" localeText={zhHant}>
   <AppShell>
     {/* Same strings, Hong Kong formats. */}
     <LocaleProvider locale="zh-HK">
@@ -351,11 +351,11 @@ root layout:
 
 import type { ReactNode } from 'react';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <LocaleProvider locale="zh-TW" localeText={zhTW}>
+    <LocaleProvider locale="zh-TW" localeText={zhHant}>
       {children}
     </LocaleProvider>
   );
@@ -455,4 +455,4 @@ the message format, number and date formats and the date editors.
 
 See [`LocaleProvider`](/docs/reference/core/locale/LocaleProvider),
 [`useLocale`](/docs/reference/core/locale/useLocale) and
-[`zhTW`](/docs/reference/locales/zh-TW/zhTW) in the API reference.
+[`zhHant`](/docs/reference/locales/zh-Hant/zhHant) in the API reference.

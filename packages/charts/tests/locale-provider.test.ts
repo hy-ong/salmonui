@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { Chart } from '@salmonui/charts/chart';
 import { BulletChart } from '@salmonui/charts/chart/bullet';
 import { PeriodSelector, RangeSelector } from '@salmonui/charts/range-selector';
@@ -23,7 +23,7 @@ import { GeoMap } from '@salmonui/charts/geo-map';
 // The chart families read the nearest LocaleProvider: its text through `text`, its locale for number and date
 // formats; a chart's own `text` and `locale` still win.
 
-const zh = (el: ReactElement, locale = 'zh-TW'): string => renderToString(h(LocaleProvider, { locale, localeText: zhTW }, el));
+const zh = (el: ReactElement, locale = 'zh-TW'): string => renderToString(h(LocaleProvider, { locale, localeText: zhHant }, el));
 const empty = { data: [], series: [{ xField: 'x', yField: 'y' }] };
 
 describe('chart families under LocaleProvider', () => {
@@ -129,7 +129,7 @@ describe('chart families under LocaleProvider', () => {
     assert.equal(base.series[0]?.yText(0), 'O 1 H 2 L 0 C 1');
     assert.equal(base.pointText(base.series[0]!, 0), `P, ${base.series[0]?.xText(0)}: O 1 H 2 L 0 C 1. 1 of 40.`);
     assert.deepEqual(base.series.slice(1).map((s) => s.name), ['P linear', 'SMA 2', 'MACD histogram', 'MACD', 'MACD signal', 'S %K', 'S %D']);
-    const localized = model({ ...props, text: { ...zhTW.chart, sma: '均線' } });
+    const localized = model({ ...props, text: { ...zhHant.chart, sma: '均線' } });
     assert.equal(localized.series[0]?.yText(0), '開 1 高 2 低 0 收 1');
     assert.match(localized.pointText(localized.series[0]!, 0), /^P，.*：開 1 高 2 低 0 收 1。第 1 點，共 40 點。$/);
     assert.deepEqual(localized.series.slice(1).map((s) => s.name), ['P 線性趨勢線', '均線 2', 'MACD 柱狀圖', 'MACD', 'MACD 訊號線', 'S %K', 'S %D']);

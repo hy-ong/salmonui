@@ -6,7 +6,7 @@ import { describeExportSurface } from '../../core/tests/export-surface.ts';
 import { mergeFamily } from '../src/merge.ts';
 
 describeExportSurface('@salmonui/locales', {
-  './zh-TW': ['zhTW', 'locale', 'pager', 'dataGrid', 'validation', 'dialog'],
+  './zh-Hant': ['zhHant', 'locale', 'pager', 'dataGrid', 'validation', 'dialog'],
 });
 
 describe('@salmonui/locales packs', () => {
@@ -16,12 +16,6 @@ describe('@salmonui/locales packs', () => {
     assert.deepEqual(merged, { a: 'base a', forms: { other: '{count} rows' } });
     assert.ok(Object.isFrozen(merged));
     assert.deepEqual(base.forms, { one: '1', other: '{count}' });
-  });
-
-  it('zh-TW and zh-Hant share their text', async () => {
-    const [tw, hant] = await Promise.all([import('@salmonui/locales/zh-TW'), import('@salmonui/locales/zh-Hant')]);
-    assert.equal(tw.zhTW, hant.zhHant);
-    assert.deepEqual([tw.locale, hant.locale], ['zh-TW', 'zh-Hant']);
   });
 
   it('only packs are exported', async () => {

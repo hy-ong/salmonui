@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { Message } from '@salmonui/notifications/message';
 import { Toaster } from '@salmonui/notifications/toast';
 
@@ -12,7 +12,7 @@ import { Toaster } from '@salmonui/notifications/toast';
 // close button (the client island); Badge, Progress and Spinner are server
 // components and keep their own props.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
 
 describe('notifications families under LocaleProvider', () => {
   it('toaster', () => {

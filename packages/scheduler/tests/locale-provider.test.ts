@@ -3,14 +3,14 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { RecurrenceEditor, Scheduler } from '@salmonui/scheduler';
 
 // The scheduler families read the nearest LocaleProvider: the zh-TW pack and its locale reach the markup (the views read
 // the resolved locale), the RecurrenceEditor family carries the summary
 // text, and a component's own `localeText` / `locale` still win.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
 const data = [{ id: 1, title: 'Standup', start: '2026-11-23T09:00', end: '2026-11-23T09:30' }];
 
 describe('scheduler families under LocaleProvider', () => {

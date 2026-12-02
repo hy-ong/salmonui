@@ -4,11 +4,11 @@
 // Server Component to a Client Component as props.
 import type { ReactNode } from 'react';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <LocaleProvider locale="zh-TW" localeText={zhTW}>
+    <LocaleProvider locale="zh-TW" localeText={zhHant}>
       {children}
     </LocaleProvider>
   );

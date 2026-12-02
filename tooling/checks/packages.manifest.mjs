@@ -110,8 +110,8 @@ export const PACKAGES = [
     optionalPeers: [],
     react: 'none',
     families: [],
-    // Every other pack has the `./*` pattern only; zh-TW stands for them in the API reference.
-    extra: { './zh-TW': 'packs/zh-TW.ts' },
+    // Every other pack has the `./*` pattern only; zh-Hant stands for them in the API reference.
+    extra: { './zh-Hant': 'packs/zh-Hant.ts' },
     thirdParty: [],
     localePacks: true,
   },

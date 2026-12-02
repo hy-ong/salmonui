@@ -15,9 +15,9 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./zh-TW": {
-      "types": "./dist/packs/zh-TW.d.ts",
-      "import": "./dist/packs/zh-TW.js"
+    "./zh-Hant": {
+      "types": "./dist/packs/zh-Hant.d.ts",
+      "import": "./dist/packs/zh-Hant.js"
     },
     "./*": {
       "types": "./dist/packs/*.d.ts",

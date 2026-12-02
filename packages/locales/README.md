@@ -10,17 +10,17 @@ Pass a pack to the `LocaleProvider` of `@salmonui/core`:
 
 ```tsx
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 
-<LocaleProvider locale="zh-TW" localeText={zhTW}>
+<LocaleProvider locale="zh-TW" localeText={zhHant}>
   <App />
 </LocaleProvider>;
 ```
 
 - One entry per locale, `@salmonui/locales/<tag>`, with the BCP 47 tag of a
-  Unicode CLDR locale (or `zh-CN`, `zh-HK`, `zh-TW`). A locale has an entry
+  Unicode CLDR locale, such as `zh-Hans` or `zh-Hant`. A locale has an entry
   once its translation, or the one it shares, is complete.
-- Each entry exports the whole catalog (`zhTW`, `en`, `zhHant`, ...), every
+- Each entry exports the whole catalog (`zhHant`, `en`, `zhHant`, ...), every
   family by name (`pager`, `dataGrid`, ...) and its tag as `locale`.
   Bundlers keep only the families you import.
 - Plain data: no dependencies, no React, no DOM. ESM only,

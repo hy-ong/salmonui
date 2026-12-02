@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { createPagingModule } from '@salmonui/data-grid/engine';
 import { DataGrid, type DataGridProps } from '@salmonui/data-grid';
 import { people, personColumns, type Person } from './fixtures.ts';
@@ -22,7 +22,7 @@ const grid = (props: Partial<DataGridProps<Person>> = {}): ReactElement =>
     ...props,
   } as DataGridProps<Person>);
 
-const inProvider = (element: ReactElement): string => renderToString(createElement(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, element));
+const inProvider = (element: ReactElement): string => renderToString(createElement(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, element));
 
 describe('DataGrid in a LocaleProvider', () => {
   it('renders the zh-TW catalog', () => {

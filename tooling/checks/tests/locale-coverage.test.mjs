@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { englishProblems, loadRegistry, loadSource, sourceProblems } from '../../locales/check.mjs';
 import { generatePacks } from '../../locales/generate.mjs';
-import { ALIAS_TAGS, chainOf, cldr, exportName, kindOf, publicTags, resolvePacks } from '../../locales/resolve.mjs';
+import { chainOf, cldr, exportName, kindOf, publicTags, resolvePacks } from '../../locales/resolve.mjs';
 import { readSources } from '../../locales/sources.mjs';
 import { importGraph } from '../lib.mjs';
 
@@ -153,13 +153,13 @@ test('the checks find wrong texts, placeholders, plural forms and review states'
 });
 
 test('every CLDR locale has a pack kind and a translation to fall back to', () => {
-  const tags = publicTags().filter((tag) => !ALIAS_TAGS.includes(tag));
+  const tags = publicTags();
   const count = (kind) => tags.filter((tag) => kindOf(tag) === kind).length;
   assert.deepEqual([cldr().available.length, tags.length, count('full'), count('delta'), count('inherit')], [657, 656, 274, 14, 368], 'review DELTA_TAGS when these change');
   assert.equal(cldr().rtl.length, 64);
   for (const tag of publicTags()) assert.equal(kindOf(chainOf(tag).at(-1)), 'full', tag);
-  const chains = ['zh-TW', 'zh-CN', 'zh-HK', 'zh-Hant-MO', 'sr-Cyrl', 'sr-Latn', 'nb', 'nn', 'en-GB', 'ca-ES-valencia', 'hi-Latn'].map((tag) => chainOf(tag).join(' '));
-  assert.deepEqual(chains, ['zh-TW zh-Hant', 'zh-CN zh', 'zh-HK zh-Hant-HK zh-Hant', 'zh-Hant-MO zh-Hant-HK zh-Hant', 'sr-Cyrl sr', 'sr-Latn', 'nb no', 'nn', 'en-GB en-001 en', 'ca-ES-valencia ca', 'hi-Latn']);
+  const chains = ['zh-Hans', 'zh-Hant-MO', 'sr-Cyrl', 'sr-Latn', 'nb', 'nn', 'en-GB', 'ca-ES-valencia', 'hi-Latn'].map((tag) => chainOf(tag).join(' '));
+  assert.deepEqual(chains, ['zh-Hans zh', 'zh-Hant-MO zh-Hant-HK zh-Hant', 'sr-Cyrl sr', 'sr-Latn', 'nb no', 'nn', 'en-GB en-001 en', 'ca-ES-valencia ca', 'hi-Latn']);
   // Export names are unique and never hide a family.
   const names = [...publicTags().map(exportName), ...Object.keys(english), 'locale'];
   assert.equal(new Set(names).size, names.length);

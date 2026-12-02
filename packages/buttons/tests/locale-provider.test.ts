@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { Button } from '@salmonui/buttons/button';
 import { Menu, MenuItem, Menubar, MenubarItem, MenubarMenu, SplitButton } from '@salmonui/buttons/menu';
 import { Tag, TagGroup } from '@salmonui/buttons/tag-group';
@@ -13,7 +13,7 @@ import { Tag, TagGroup } from '@salmonui/buttons/tag-group';
 // `localeText` still wins over the provider. ContextMenu's label is on its
 // popup, which renders only after a right-click.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
 
 describe('buttons families under LocaleProvider', () => {
   it('button and splitButton: provider text under the own props', () => {

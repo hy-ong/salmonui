@@ -6,7 +6,7 @@
 import { Button } from '@salmonui/buttons/button';
 import { DatePicker } from '@salmonui/calendars/date-picker';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { calendar, dataGrid, dateField, datePicker, locale, numberField, select, textField, validation } from '@salmonui/locales/zh-TW';
+import { calendar, dataGrid, dateField, datePicker, locale, numberField, select, textField, validation } from '@salmonui/locales/zh-Hant';
 import { DataGrid, type DataGridColumn } from '@salmonui/data-grid';
 import { Select } from '@salmonui/dropdowns/select';
 import { Form } from '@salmonui/inputs/form';

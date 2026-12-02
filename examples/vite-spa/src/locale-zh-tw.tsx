@@ -1,5 +1,5 @@
 // LocaleProvider browser page (tests/browser/locale-zh-tw.spec.ts):
-// components of several families under one `<LocaleProvider locale="zh-TW" localeText={zhTW}>`.
+// components of several families under one `<LocaleProvider locale="zh-TW" localeText={zhHant}>`.
 //
 //   ?lang=en        the same page without the provider (built-in English)
 //   ?scheme=dark
@@ -24,7 +24,7 @@ import { Button } from '@salmonui/buttons/button';
 import { DatePicker } from '@salmonui/calendars/date-picker';
 import { DateRangePicker } from '@salmonui/calendars/date-range-picker';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { ThemeProvider } from '@salmonui/core/theme';
 import { DataGrid, type DataGridColumn } from '@salmonui/data-grid';
 import { Combobox } from '@salmonui/dropdowns/combobox';
@@ -151,7 +151,7 @@ function Locale({ children }: { children: ReactNode }) {
   return english ? (
     <>{children}</>
   ) : (
-    <LocaleProvider locale="zh-TW" localeText={zhTW}>
+    <LocaleProvider locale="zh-TW" localeText={zhHant}>
       {children}
     </LocaleProvider>
   );

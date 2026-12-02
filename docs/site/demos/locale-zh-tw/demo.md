@@ -6,7 +6,7 @@ description: An order admin page under one LocaleProvider with the built-in zh-T
 Every component string on this page (the pager and the grid's column
 menus, the picker buttons and calendars, the dropdown clear and empty
 texts, the required-field messages, the dialog close button, the toast
-dismiss button) comes from `zhTW`, and every date and number is formatted
+dismiss button) comes from `zhHant`, and every date and number is formatted
 for `zh-TW`. The page's own labels and data belong to the application.
 
 **English** renders the same tree without the provider, so each component

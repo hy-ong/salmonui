@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { Calendar, RangeCalendar } from '@salmonui/calendars/calendar';
 import { DateField, TimeField } from '@salmonui/calendars/date-field';
 import { DatePicker } from '@salmonui/calendars/date-picker';
@@ -15,7 +15,7 @@ import { TimePicker } from '@salmonui/calendars/time-picker';
 // DateField a picker composes read their own families, and a component's own
 // `localeText` / `locale` still win over the provider.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
 
 describe('calendars families under LocaleProvider', () => {
   it('calendar: provider text and locale; own localeText and locale win', () => {

@@ -5,7 +5,7 @@ import { Button, ToggleButton, ToggleButtonGroup } from '@salmonui/buttons/butto
 import { DatePicker } from '@salmonui/calendars/date-picker';
 import { DateRangePicker } from '@salmonui/calendars/date-range-picker';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { DataGrid, type DataGridColumn } from '@salmonui/data-grid';
 import { Combobox } from '@salmonui/dropdowns/combobox';
 import { Select, type SelectValue } from '@salmonui/dropdowns/select';
@@ -378,7 +378,7 @@ export default function LocaleZhTwDemo() {
   );
   // English: the same tree without a provider, so every component falls back to its built-in English text.
   return lang === 'zh' ? (
-    <LocaleProvider locale="zh-TW" localeText={zhTW}>
+    <LocaleProvider locale="zh-TW" localeText={zhHant}>
       {page}
     </LocaleProvider>
   ) : (

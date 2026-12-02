@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { Gantt } from '@salmonui/gantt';
 
 // The Gantt reads the nearest LocaleProvider: the
@@ -15,7 +15,7 @@ const tasks = [
   { id: 2, title: 'Design', start: '2026-03-02', duration: 3, progress: 50, parentId: 1 },
 ];
 const gantt = (props: Record<string, unknown> = {}): ReactElement => h(Gantt as never, { data: tasks, taskFields: { parentId: 'parentId' }, timeZone: 'UTC', id: 'g', ...props });
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
 
 describe('gantt under LocaleProvider', () => {
   it('provider text and locale; own localeText and locale win', () => {

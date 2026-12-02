@@ -3,7 +3,7 @@
 // every package loaded, so every family is known here.
 import { LocaleProvider, type LocaleCatalog, type StrictLocaleCatalog } from '@salmonui/core/locale';
 import { en, type LocalePack } from '@salmonui/locales/en';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const expectType = <T extends true>(_: T): void => undefined;
@@ -16,14 +16,14 @@ declare module '@salmonui/core/locale' {
 }
 
 // Every family of a pack is typed.
-expectType<Equal<Exclude<keyof typeof zhTW, keyof StrictLocaleCatalog>, never>>(true);
+expectType<Equal<Exclude<keyof typeof zhHant, keyof StrictLocaleCatalog>, never>>(true);
 // Every key of a pack is a built-in key of the strict type.
-type UnknownKeys = { [F in keyof typeof zhTW]: Exclude<keyof (typeof zhTW)[F], keyof NonNullable<StrictLocaleCatalog[F]>> };
+type UnknownKeys = { [F in keyof typeof zhHant]: Exclude<keyof (typeof zhHant)[F], keyof NonNullable<StrictLocaleCatalog[F]>> };
 expectType<Equal<UnknownKeys[keyof UnknownKeys], never>>(true);
 
 // A whole pack, a spread pack, partial overrides and untyped families.
-export const pack: LocaleCatalog = zhTW;
-export const spread: LocaleCatalog = { ...zhTW, pager: { ...zhTW.pager, pageSize: 'Rows' } };
+export const pack: LocaleCatalog = zhHant;
+export const spread: LocaleCatalog = { ...zhHant, pager: { ...zhHant.pager, pageSize: 'Rows' } };
 export const loose: LocaleCatalog = { pager: { pageSize: 'Rows' }, appHeader: { title: 'Orders' }, untyped: { anything: 1 } };
 const overrides = {
   pager: { pageSize: 'Rows', pagerItems: { one: '1 row', other: '{count} rows' } },
@@ -32,7 +32,7 @@ const overrides = {
   appHeader: { title: 'Orders' },
 } satisfies StrictLocaleCatalog;
 export const element = (
-  <LocaleProvider locale="zh-TW" localeText={zhTW}>
+  <LocaleProvider locale="zh-TW" localeText={zhHant}>
     <LocaleProvider localeText={overrides} />
   </LocaleProvider>
 );
@@ -41,7 +41,7 @@ export const element = (
 expectType<Equal<Exclude<keyof LocalePack, keyof StrictLocaleCatalog>, never>>(true);
 export const englishPack: LocaleCatalog = en;
 export const anyPack = (complete: LocalePack): LocaleCatalog => complete;
-export const complete: LocalePack[] = [en, zhTW];
+export const complete: LocalePack[] = [en, zhHant];
 // An application's own complete pack: plural forms, and one Kanban sentence per board kind.
 export const ownPack = {
   ...en,
@@ -57,7 +57,7 @@ export const ownIncomplete = { pager: en.pager } satisfies LocalePack;
 // @ts-expect-error misspelled key
 export const key: LocaleCatalog = { pager: { pageSze: 'Rows' } };
 // @ts-expect-error misspelled key next to a spread
-export const spreadKey: LocaleCatalog = { ...zhTW, pager: { ...zhTW.pager, pageSze: 'Rows' } };
+export const spreadKey: LocaleCatalog = { ...zhHant, pager: { ...zhHant.pager, pageSze: 'Rows' } };
 // @ts-expect-error misspelled key of an application family
 export const appKey: LocaleCatalog = { appHeader: { titel: 'Orders' } };
 // @ts-expect-error a message is a string or plural forms

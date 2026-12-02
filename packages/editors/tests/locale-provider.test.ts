@@ -5,12 +5,12 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { ImageEditor } from '@salmonui/editors/image-editor';
 import { InlineEdit } from '@salmonui/editors/inline-edit';
 import { MarkdownEditor } from '@salmonui/editors/markdown-editor';
 
-const zh = (child: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, child));
+const zh = (child: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, child));
 
 describe('editors locale provider', () => {
   it('InlineEdit shows the provider text; its own localeText wins', () => {

@@ -13,11 +13,8 @@ import { readFileSync } from 'node:fs';
 
 const SNAPSHOT = './cldr-49.json';
 
-/** Public tags besides the CLDR locales, for tags applications commonly use. */
-export const ALIAS_TAGS = ['zh-CN', 'zh-HK', 'zh-TW'];
-
 /** Source directories that are not named after their locale. */
-export const SOURCE_DIRS = { zh: 'zh-CN', 'zh-Hant': 'zh-TW' };
+export const SOURCE_DIRS = { zh: 'zh-Hans' };
 
 /** Locales whose spelling or wording differs too much from their base for a delta. */
 const FULL_VARIANTS = ['be-tarask', 'el-polyton', 'pt-PT'];
@@ -73,7 +70,7 @@ export function kindOf(tag) {
 }
 
 /** Every public tag: the CLDR locales and the alias tags. */
-export const publicTags = () => [...cldr().available.filter((tag) => tag !== UND), ...ALIAS_TAGS].sort();
+export const publicTags = () => cldr().available.filter((tag) => tag !== UND).sort();
 
 /** The source directory of a full or delta locale. */
 export const sourceDir = (tag) => SOURCE_DIRS[tag] ?? tag;

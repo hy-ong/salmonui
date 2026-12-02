@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement, type ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { Combobox, type ComboboxProps } from '@salmonui/dropdowns/combobox';
 import { Listbox, type ListboxProps } from '@salmonui/dropdowns/listbox';
 import { Mention } from '@salmonui/dropdowns/mention';
@@ -23,7 +23,7 @@ const FRUITS: Fruit[] = [
   { value: 'kiwi', label: 'Kiwi' },
 ];
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
 const select = (props: Partial<SelectProps<Fruit>>) => h(Select as (p: SelectProps<Fruit>) => ReactElement, { data: FRUITS, 'aria-label': 'F', ...props } as SelectProps<Fruit>);
 const combobox = (props: Partial<ComboboxProps<Fruit>>) => h(Combobox as (p: ComboboxProps<Fruit>) => ReactElement, { data: FRUITS, 'aria-label': 'F', ...props } as ComboboxProps<Fruit>);
 

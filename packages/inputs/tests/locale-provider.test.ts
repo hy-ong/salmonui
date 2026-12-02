@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/locales/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchPicker } from '@salmonui/inputs/color-picker';
 import { FileUpload } from '@salmonui/inputs/file-upload';
@@ -21,7 +21,7 @@ import { TextArea, TextField } from '@salmonui/inputs/text-field';
 // `incomplete` text) render only after a blur or submit, so the shared
 // `validation` family is checked through the hook the fields call.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
 
 describe('inputs families under LocaleProvider', () => {
   it('validation: the shared family under the own validation keys', () => {

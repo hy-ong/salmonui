@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider, useLocale } from '@salmonui/core/locale';
-import { zhTW, pager, locale as zhLocale } from '@salmonui/locales/zh-TW';
+import { zhHant, pager, locale as zhLocale } from '@salmonui/locales/zh-Hant';
 import { useLocale as useOwnLocale, useLocaleText } from '../dist/internal/locale.js';
 
 type Text = { readonly a?: string; readonly b?: string };
@@ -66,13 +66,13 @@ describe('LocaleProvider', () => {
   });
 
   it('renders no element of its own', () => {
-    assert.equal(renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, 'text')), 'text');
+    assert.equal(renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, 'text')), 'text');
   });
 
   it('the zh-TW pack is frozen data with named family exports', () => {
-    assert.equal(zhLocale, 'zh-TW');
-    assert.ok(Object.isFrozen(zhTW));
-    assert.equal(zhTW.pager, pager);
+    assert.equal(zhLocale, 'zh-Hant');
+    assert.ok(Object.isFrozen(zhHant));
+    assert.equal(zhHant.pager, pager);
     assert.ok(Object.isFrozen(pager));
   });
 });

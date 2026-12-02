@@ -22,12 +22,13 @@ Locale packs move to a new package, `@salmonui/locales`, with one entry per
 locale.
 
 **BREAKING CHANGE: `@salmonui/core/locale/zh-TW` is removed.** Install
-`@salmonui/locales` and change the import path. The exports (`zhTW`,
-`locale` and every family) keep their names:
+`@salmonui/locales` and change the import path. The pack is now
+named after its CLDR locale, `zh-Hant`, so its catalog export is `zhHant`;
+`locale` and the family exports keep their names:
 
 ```diff
 - import { zhTW } from '@salmonui/core/locale/zh-TW';
-+ import { zhTW } from '@salmonui/locales/zh-TW';
++ import { zhHant } from '@salmonui/locales/zh-Hant';
 ```
 
 `LocaleProvider`, `useLocale` and the types stay in `@salmonui/core/locale`.
@@ -40,8 +41,8 @@ locale.
   wording of their own share the text of their CLDR parent.
 - `LocalePack`, from `@salmonui/locales/en`, checks a complete pack of your
   own (`satisfies LocalePack`).
-- `zhTW` has the new keys below. `zhTW.kanban.position` and
-  `zhTW.kanban.addCard` are now `{ withLane, withoutLane }` objects instead
+- `zhHant` has the new keys below. `zhHant.kanban.position` and
+  `zhHant.kanban.addCard` are now `{ withLane, withoutLane }` objects instead
   of strings; code that reads them as strings must handle both.
 
 **Types**
