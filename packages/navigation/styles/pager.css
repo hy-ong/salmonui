@@ -1,7 +1,14 @@
 /* @salmonui/react/pager: the standalone Pager. Self-contained;
    colors-only theme: --salmon-* variables, logical properties only. */
 
+.salmon-pager,
+.salmon-pager-buttons {
+  display: flex;
+  align-items: center;
+}
+
 .salmon-pager {
+  flex-wrap: wrap;
   gap: var(--salmon-space-2) var(--salmon-space-4);
   padding: var(--salmon-space-2) var(--salmon-space-3);
   font: var(--salmon-font-size-md) var(--salmon-font-sans);

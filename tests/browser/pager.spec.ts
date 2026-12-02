@@ -129,6 +129,18 @@ test.describe('Pager', () => {
     expect((await select.boundingBox())!.height).toBe(32);
   });
 
+  test('layout: buttons, page size and info share a row, separated by the pager gap', async ({ page }) => {
+    await open(page);
+    const n = nav(page, 'basic');
+    const gap = await n.evaluate((el) => getComputedStyle(el).columnGap);
+    const buttons = (await n.locator('.salmon-pager-buttons').boundingBox())!;
+    const size = (await n.locator('.salmon-pager-size').boundingBox())!;
+    const text = (await info(page, 'basic').boundingBox())!;
+    expect(Math.round(size.y + size.height / 2)).toBe(Math.round(buttons.y + buttons.height / 2));
+    expect(Math.round(text.y + text.height / 2)).toBe(Math.round(buttons.y + buttons.height / 2));
+    expect(Math.round(size.x - (buttons.x + buttons.width))).toBe(parseFloat(gap));
+  });
+
   test('native page size select: drawn chevron at the same inset as the text, mirrored in RTL (Visual consistency 6)', async ({ page }) => {
     for (const dir of ['ltr', 'rtl']) {
       await open(page, dir === 'rtl' ? 'dir=rtl' : '');
