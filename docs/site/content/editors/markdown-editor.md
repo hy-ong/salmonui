@@ -39,7 +39,8 @@ menus render, so it is the only stylesheet besides
 
 `value` / `defaultValue` / `onValueChange(value, { source, reason })` follow
 the shared triad; `reason` is `'input'` (typing), `'command'` (a
-toolbar command) or `'reset'` (the owning form was reset). For a
+toolbar command) or `'reset'` (the owning form was reset; a controlled
+`value` is left to its parent and gets no call). For a
 change on blur, use `onBlur` on the component.
 
 The editing surface is a native `<textarea>`, so IME, spell check,

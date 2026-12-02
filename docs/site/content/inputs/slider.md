@@ -106,8 +106,8 @@ vertical sliders never mirror.
 `name` is submitted by each native input: a range submits `name`
 twice (`price=20&price=60`), as a multiple-value field. With `values` the
 entry is submitted. An uncontrolled slider restores `defaultValue` on the
-owning form's `reset`; a controlled one calls `onValueChange(default, {
-reason: 'reset' })`. `form` and `disabled` are forwarded.
+owning form's `reset`; a controlled one is left to its parent (no
+`onValueChange` fires). `form` and `disabled` are forwarded.
 
 <!-- demo: field-forms -->
 

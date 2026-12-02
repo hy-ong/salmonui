@@ -2,11 +2,14 @@
 // (tests/browser/inputs-form.spec.ts, "Form fields beyond TextField"):
 //   form-fields  fields and custom controls inside Form, one form per case
 import { useState, type ReactNode } from 'react';
+import { ToggleButton, ToggleButtonGroup } from '@salmonui/buttons/button';
+import { Tag, TagGroup } from '@salmonui/buttons/tag-group';
 import { DatePicker } from '@salmonui/calendars/date-picker';
 import { DateRangePicker } from '@salmonui/calendars/date-range-picker';
 import { TimePicker } from '@salmonui/calendars/time-picker';
 import { Combobox } from '@salmonui/dropdowns/combobox';
 import { Listbox } from '@salmonui/dropdowns/listbox';
+import { MarkdownEditor } from '@salmonui/editors/markdown-editor';
 import { Select } from '@salmonui/dropdowns/select';
 import { Checkbox, CheckboxGroup } from '@salmonui/inputs/checkbox';
 import { ColorPicker } from '@salmonui/inputs/color-picker';
@@ -19,6 +22,7 @@ import { Rating } from '@salmonui/inputs/rating';
 import { SignaturePad } from '@salmonui/inputs/signature-pad';
 import { Slider } from '@salmonui/inputs/slider';
 import { TextField } from '@salmonui/inputs/text-field';
+import { QueryBuilder, type QueryGroup } from '@salmonui/query-builder';
 import { log, Section, submitTo } from './inputs-shared.tsx';
 import '@salmonui/calendars/date-picker/styles.css';
 import '@salmonui/calendars/date-range-picker/styles.css';
@@ -96,6 +100,28 @@ export function FormFixesSection() {
         <Controlled id="combo" initial={'lemon' as string | null}>{(v, set) => <Combobox name="combo" label="Combo" data={FRUITS} value={v} onValueChange={(next, e) => set(next as string | null, e)} />}</Controlled>
         <Controlled id="listbox" initial={'apple' as string | null}>{(v, set) => <Listbox name="listbox" aria-label="Listbox" data={FRUITS} value={v} onValueChange={(next, e) => set(next as string | null, e)} />}</Controlled>
         <Controlled id="sign" initial={null as string | null}>{(v, set) => <SignaturePad name="sign" label="Signature" value={v} onValueChange={set} />}</Controlled>
+        <Controlled id="slider" initial={40}>{(v, set) => <Slider name="slider" label="Slider" value={v} onValueChange={set} />}</Controlled>
+        <Controlled id="toggle" initial={true}>{(v, set) => <ToggleButton name="toggle" value="on" pressed={v} onPressedChange={set}>Bold</ToggleButton>}</Controlled>
+        <Controlled id="toggles" initial={'right' as string | null}>
+          {(v, set) => (
+            <ToggleButtonGroup aria-label="Align" name="toggles" value={v} onValueChange={(next, e) => set(next as string | null, e)}>
+              <ToggleButton value="left">Left</ToggleButton>
+              <ToggleButton value="right">Right</ToggleButton>
+            </ToggleButtonGroup>
+          )}
+        </Controlled>
+        <Controlled id="tags" initial={['m'] as readonly string[]}>
+          {(v, set) => (
+            <TagGroup aria-label="Size" selectionMode="single" name="tags" value={v} onValueChange={set}>
+              <Tag value="s">Small</Tag>
+              <Tag value="m">Medium</Tag>
+            </TagGroup>
+          )}
+        </Controlled>
+        <Controlled id="markdown" initial="Hello">{(v, set) => <MarkdownEditor name="markdown" aria-label="Notes" value={v} onValueChange={set} />}</Controlled>
+        <Controlled id="query" initial={{ logic: 'and', filters: [{ id: 'r1', field: 'name', operator: 'equal', value: 'Ada' }] } as QueryGroup}>
+          {(v, set) => <QueryBuilder name="query" aria-label="Query" fields={[{ field: 'name', label: 'Name' }]} value={v} onValueChange={set} />}
+        </Controlled>
         <Controlled id="date" initial={'2026-01-02' as unknown}>{(v, set) => <DatePicker name="date" label="Date" value={v as string} onValueChange={(next, d) => set(next, d)} />}</Controlled>
         <Controlled id="time" initial={'08:15' as unknown}>{(v, set) => <TimePicker name="time" label="Time" value={v as string} onValueChange={(next, d) => set(next, d)} />}</Controlled>
         <Controlled id="range" initial={{ start: '2026-01-02', end: '2026-01-05' } as unknown}>{(v, set) => <DateRangePicker name="range" label="Range" value={v as { start: string; end: string }} onValueChange={(next, d) => set(next, d)} />}</Controlled>

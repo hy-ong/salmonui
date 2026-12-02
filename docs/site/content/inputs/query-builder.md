@@ -57,7 +57,8 @@ rows.
   nodeId, previousValue, value, source }`; `event.preventDefault()`
   cancels it.
 - `name` adds a hidden input with the valid value as JSON; a form `reset`
-  restores `defaultValue`.
+  restores `defaultValue` and leaves a controlled `value` to its parent
+  (`reset()` still proposes it).
 - Controlled or uncontrolled: pass `value` with `onValueChange` and store
   what it reports (the builder never edits a controlled value itself), or
   `defaultValue` and read the value through `onValueChange` or

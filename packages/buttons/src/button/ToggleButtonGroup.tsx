@@ -100,7 +100,7 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
     [ref],
   );
   const initial = defaultValue ?? (multiple ? NONE : null);
-  useFormReset(root, () => set(initial, 'api', 'reset'));
+  useFormReset(root, () => value === undefined && set(initial, 'api', 'reset'));
   // One tab stop: the focused item, else the (first) selected item, else the
   // first enabled item, found in the DOM after commit (no children traversal).
   useEffect(() => {

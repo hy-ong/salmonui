@@ -146,11 +146,11 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
     };
   }, []);
 
-  // Form reset: uncontrolled restores the default, controlled is told.
+  // Form reset: uncontrolled restores the default; a controlled value belongs to the parent.
   useEffect(() => {
     const form = taRef.current?.form;
     if (!form) return;
-    const onReset = (): void => setText(initial, Object.freeze({ source: 'api' as const, reason: 'reset' as const }));
+    const onReset = (): void => void (valueProp === undefined && setText(initial, Object.freeze({ source: 'api' as const, reason: 'reset' as const })));
     form.addEventListener('reset', onReset);
     return () => form.removeEventListener('reset', onReset);
   });

@@ -56,7 +56,7 @@ export function ToggleButton(props: ToggleButtonProps): ReactElement {
     [ref],
   );
   useFormReset(node, () => {
-    if (!group && isPressed !== defaultPressed) setPressed(defaultPressed, 'api', 'reset');
+    if (!group && pressed === undefined && isPressed !== defaultPressed) setPressed(defaultPressed, 'api', 'reset');
   });
   useEffect(() => {
     if (DEV && group && value === undefined) warnOnce('toggle-button-value', 'ToggleButton: an item of a ToggleButtonGroup needs a value.');

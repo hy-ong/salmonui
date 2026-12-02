@@ -62,8 +62,8 @@ are mirrored, and the layout uses logical CSS.
 With `name` the group renders one `<input type="hidden">` per selected value,
 so `FormData`, plain form posts and server actions see the selection;
 nothing is submitted while the group is `disabled`. The owning form's `reset`
-restores `defaultValue` (an uncontrolled group) or proposes it with
-`reason: 'reset'` (a controlled one).
+restores `defaultValue` (an uncontrolled group) and leaves a controlled
+`value` to its parent (no `onValueChange` fires).
 
 ## Tab order
 
