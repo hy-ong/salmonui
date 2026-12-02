@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Ἑβδομάδα',
   weekNumberLabel: 'Ἑβδομάδα {week}',
   rangeStartSelected: 'Ἐπιλέχθηκε ἡμερομηνία ἔναρξης: {date}',
+  rangeEndSelected: 'Ἐπιλέχθηκε ἡμερομηνία λήξης: {date}',
   selectedRange: { one: '{start} ἕως {end}, {count} ἡμέρα', other: '{start} ἕως {end}, {count} ἡμέρες' },
 });
 

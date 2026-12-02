@@ -13,6 +13,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'வாரம்',
   weekNumberLabel: 'வாரம் {week}',
   rangeStartSelected: 'தேர்ந்தெடுத்த தொடக்கத் தேதி: {date}',
+  rangeEndSelected: 'தேர்ந்தெடுத்த முடிவுத் தேதி: {date}',
   selectedRange: { one: '{start} முதல் {end} வரை, {count} நாள்', other: '{start} முதல் {end} வரை, {count} நாட்கள்' },
 });
 

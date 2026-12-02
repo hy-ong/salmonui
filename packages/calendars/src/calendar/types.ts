@@ -56,6 +56,8 @@ export interface CalendarLocaleText {
   readonly weekNumberLabel: LocaleMessage;
   /** Announced when a range start is chosen (`{date}`). */
   readonly rangeStartSelected: LocaleMessage;
+  /** Announced when a single day ends an open-ended range (`{date}`; DateRangePicker `allowEmpty`). */
+  readonly rangeEndSelected: LocaleMessage;
   /** Announced when a range is complete (`{start}`, `{end}`, `{count}`; plural forms). */
   readonly selectedRange: LocaleMessage;
 }

@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Week',
   weekNumberLabel: 'Week {week}',
   rangeStartSelected: '{date} as begindatum gekies',
+  rangeEndSelected: '{date} as einddatum gekies',
   selectedRange: { one: '{start} tot {end}, {count} dag', other: '{start} tot {end}, {count} dae' },
 });
 

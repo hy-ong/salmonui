@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Astea',
   weekNumberLabel: '{week}. astea',
   rangeStartSelected: 'Hautatutako hasiera-data: {date}',
+  rangeEndSelected: 'Hautatutako amaiera-data: {date}',
   selectedRange: { one: '{start} – {end}, egun bat', other: '{start} – {end}, {count} egun' },
 });
 

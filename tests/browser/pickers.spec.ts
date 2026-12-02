@@ -398,6 +398,24 @@ test.describe('DateRangePicker', () => {
     await expect(s.locator('input[name="openTo"]')).toHaveValue('');
   });
 
+  test('allowEmpty: one calendar click and Apply commit an open-ended range', async ({ page }) => {
+    await load(page);
+    const s = section(page, 'drp-open');
+    const popup = await openDate(page, 'drp-open');
+    // No value: the popup shows the current month; take its first day.
+    const first = popup.locator('[data-day]').first();
+    const iso = (await first.getAttribute('data-day')) as string;
+    await first.click();
+    await popup.getByRole('button', { name: 'Apply' }).click();
+    expect((await logOf(page, 'drp-open', 'value')).at(-1)).toMatchObject({ value: { start: iso, end: null }, details: { reason: 'apply', iso: `${iso}/` } });
+    await expect(s.locator('input[name="openFrom"]')).toHaveValue(iso);
+    await expect(s.locator('input[name="openTo"]')).toHaveValue('');
+    // Escape in the popup is a keyboard dismissal.
+    await openDate(page, 'drp-open');
+    await page.keyboard.press('Escape');
+    expect((await logOf(page, 'drp-open', 'open')).at(-1)).toMatchObject({ details: { reason: 'escape', source: 'keyboard' } });
+  });
+
   test('rangeOverDisabled="block" stops a range at the next disabled day', async ({ page }) => {
     await load(page);
     const popup = await openDate(page, 'drp-bounds');

@@ -41,7 +41,7 @@ interface PopupContentProps extends DatePickerCalendarProps {
   readonly formatTime: (t: PlainTime) => string;
   onDate(date: PlainDate, source: ChangeSource): void;
   onTime(time: PlainTime, source: ChangeSource, close: boolean): void;
-  onClose(): void;
+  onClose(source: ChangeSource): void;
 }
 
 /** Popup body: mounted only while open, so "today" is computed on the client after a user action. */
@@ -148,7 +148,7 @@ function DatePickerPopupContent(props: PopupContentProps) {
       ) : null}
       {props.mode === 'modal' ? (
         <div className="salmon-picker__actions">
-          <button type="button" className="salmon-picker__button" onClick={props.onClose}>
+          <button type="button" className="salmon-picker__button" onClick={(e) => props.onClose(sourceOf(e))}>
             {formatText(props.text.close, {}, locale)}
           </button>
         </div>

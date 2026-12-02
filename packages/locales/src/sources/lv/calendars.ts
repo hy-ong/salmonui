@@ -15,6 +15,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Nedēļa',
   weekNumberLabel: '{week}. nedēļa',
   rangeStartSelected: 'Atlasītais sākuma datums: {date}',
+  rangeEndSelected: 'Atlasītais beigu datums: {date}',
   selectedRange: {
     zero: '{start} – {end}, {count} dienu',
     one: '{start} – {end}, {count} diena',

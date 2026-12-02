@@ -76,8 +76,13 @@ empty, for ranges such as "from 2026-01-01 onward" or "until 2026-12-31":
   typed: with `allowEmpty={[false, true]}` the range is
   `{ start: PlainDate; end: PlainDate | null }` (`DateRangeValue`).
 - Typing only the allowed end, or clearing it, commits the open-ended range.
-- The popup keeps the two-click selection: it chooses a full range; the
-  summary shows an open-ended value with its one end.
+- In the popup the first click (or Enter / Space on a day) alone is an
+  open-ended range: the summary shows it with its one end, Apply commits
+  it, and a second click still makes a full range. `[false, true]` fills
+  the start, `[true, false]` the end; with `[true, true]` it fills the end
+  when the popup opened from the end field (Alt+Down there), else the
+  start. With `confirm={false}` it commits when the popup closes (Escape,
+  an outside press, Tab away or the trigger); Cancel discards it.
 - `required`, and a `validation.required` rule, ask only for the ends that
   may not stay empty; with `[true, true]` one end is enough. An empty range
   still fails.

@@ -13,6 +13,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Hafta raqami',
   weekNumberLabel: 'Hafta {week}',
   rangeStartSelected: 'Boshlanish sanasi tanlandi: {date}',
+  rangeEndSelected: 'Tugash sanasi tanlandi: {date}',
   selectedRange: '{start} – {end}, {count} kun',
 });
 

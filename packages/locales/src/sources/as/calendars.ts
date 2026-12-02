@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'সপ্তাহ',
   weekNumberLabel: 'সপ্তাহ {week}',
   rangeStartSelected: 'আৰম্ভণিৰ তাৰিখ হিচাপে {date} বাছনি কৰা হ’ল',
+  rangeEndSelected: 'সমাপ্তিৰ তাৰিখ হিচাপে {date} বাছনি কৰা হ’ল',
   selectedRange: '{start}ৰ পৰা {end}লৈ, {count} দিন',
 });
 
