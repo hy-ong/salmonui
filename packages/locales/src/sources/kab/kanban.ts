@@ -1,0 +1,46 @@
+// Kabyle text of the @salmonui/kanban families. Kabyle uses "one" for 0 and
+// 1, so that form keeps {count}. Column and card names come with a colon, as
+// the verb would otherwise have to agree with their gender.
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const kanban: LocalePack['kanban'] = /* @__PURE__ */ Object.freeze({
+  board: 'tafelwit',
+  card: 'takarḍa',
+  count: { one: '{count} n tkarḍa', other: '{count} n tkarḍiwin' },
+  limitMin: 'Ma drus {min}',
+  limitMax: 'Ma ugar {max}',
+  overLimit: { one: '{column}: ugar n tlisa n {max} ({count} n tkarḍa)', other: '{column}: ugar n tlisa n {max} ({count} n tkarḍiwin)' },
+  underLimit: { one: '{column}: ddaw tlisa taddayt n {min} ({count} n tkarḍa)', other: '{column}: ddaw tlisa taddayt n {min} ({count} n tkarḍiwin)' },
+  collapse: 'Ḍfes {column}',
+  expand: 'Snefli {column}',
+  addCard: { one: 'Rnu takarḍa ɣer {column}', other: 'Rnu takarḍa ɣer {column}' },
+  cellLabel: { one: '{column}, {cards}', other: '{column}, {cards}' },
+  cellLabelLane: { one: '{column}, {lane}, {cards}', other: '{column}, {lane}, {cards}' },
+  cellLabelGroup: { one: '{group}: {column}, {cards}', other: '{group}: {column}, {cards}' },
+  cellLabelGroupLane: { one: '{group}: {column}, {lane}, {cards}', other: '{group}: {column}, {lane}, {cards}' },
+  add: 'Rnu takarḍa',
+  unassigned: 'Ur yettwamudd ara',
+  empty: 'Ulac tikarḍiwin',
+  loading: 'Asali…',
+  loadError: 'Asali n tkarḍiwin ur yeddi ara',
+  writeError: 'Asnifel ur yettwasekles ara',
+  dragInstructions: 'Sit ɣef Space akken ad teṭṭfeḍ. Tisura n tnila ad smuttint, Space ad isers, Escape ad isefsex.',
+  lifted: 'Teṭṭfeḍ {card}. {position}',
+  position: { one: '{column}{lane}, adeg {index} seg {count}', other: '{column}{lane}, adeg {index} seg {count}' },
+  dropped: 'Tserseḍ {card}. {position}',
+  cancelled: 'Tasmutti tettwasefsex. {card}: deg wadeg aqbur',
+  columnPicker: 'Tagejdit',
+  moveColumn: 'Smutti tagejdit {column}',
+  columnMoved: { one: 'Asmutti: {column}, adeg {index} seg {count}', other: 'Asmutti: {column}, adeg {index} seg {count}' },
+  editTitle: 'Ẓreg takarḍa',
+  newTitle: 'Takarḍa tamaynut',
+  save: 'Sekles',
+  cancel: 'Sefsex',
+  delete: 'Kkes',
+  required: 'Ilaq ad teččareḍ: {label}',
+  fieldHeader: 'Azwel',
+  fieldContent: 'Aglam',
+  fieldColumn: 'Tagejdit',
+  fieldSwimlane: 'Abrid',
+});

@@ -1,0 +1,76 @@
+// Kabyle text of the @salmonui/chat families. Kabyle verbs show the gender of
+// their subject, so the texts about a named person use a noun phrase and a
+// colon (Tira tetteddu: {name}).
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const conversation: LocalePack['conversation'] = /* @__PURE__ */ Object.freeze({
+  feedLabel: 'Iznan',
+  composerLabel: 'Izen',
+  placeholder: 'Aru izen',
+  send: 'Azen',
+  stop: 'Seḥbes',
+  attach: 'Seddu ifuyla',
+  removeAttachment: 'Kkes {name}',
+  jumpToLatest: 'Ddu ɣer uneggaru',
+  unread: { one: '{count} n yizen amaynut', other: '{count} n yiznan imaynuten' },
+  typingOne: 'Tira tetteddu: {name}',
+  typingTwo: 'Tira tetteddu: {first} d {second}',
+  typingMany: { one: 'Tira tetteddu: {first} d {count} nniḍen', other: 'Tira tetteddu: {first} d {count} nniḍen' },
+  newMessage: '{author}: {text}',
+  responseComplete: '{author}: {text}',
+  messageActions: 'Tigawin n yizen',
+  copy: 'Nɣel',
+  reply: 'Err',
+  pin: 'Sentu',
+  unpin: 'Kkes asentu',
+  delete: 'Kkes',
+  replyingTo: 'Tiririt i {author}',
+  cancelReply: 'Sefsex tiririt',
+  pinned: 'Yettwasentu',
+  forwarded: 'Yettwaceyyeɛ',
+  status_sending: 'Tuzna',
+  status_sent: 'Yettwazen',
+  status_delivered: 'Yewweḍ',
+  status_read: 'Yettwaɣer',
+  status_error: 'Ur yettwazen ara',
+  retry: 'Ɛreḍ tikkelt-nniḍen',
+  loadingOlder: 'Asali n yiznan iqburen',
+  suggestionsLabel: 'Isumar',
+  clear: 'Sfeḍ',
+  dictate: 'Aru s taɣect',
+  dictationUnsupported: 'Ulac tira s taɣect deg yiminig-a',
+  edit: 'Ẓreg',
+  regenerate: 'Sirew tikkelt-nniḍen',
+  helpful: 'Yenfeɛ',
+  notHelpful: 'Ur yenfiɛ ara',
+  previousResponse: 'Tiririt yezrin',
+  nextResponse: 'Tiririt d-iteddun',
+  responseIndex: { one: '{index} seg {count}', other: '{index} seg {count}' },
+  reasoning: 'Axemmem',
+  tool: '{name}: {status}',
+  toolRunning: 'iteddu',
+  toolDone: 'yemmed',
+  toolError: 'yecceḍ',
+  responding: 'Asirew n tririt',
+});
+
+export const inlineAssist: LocalePack['inlineAssist'] = /* @__PURE__ */ Object.freeze({
+  label: 'Amallal AI',
+  prompt: 'Asuter',
+  placeholder: 'Steqsi AI, neɣ aru / i tiludna',
+  send: 'Azen',
+  stop: 'Seḥbes',
+  accept: 'Qbel',
+  discard: 'Ḍeggeṛ',
+  retry: 'Ɛreḍ tikkelt-nniḍen',
+  commands: 'Tiludna',
+  responseActions: 'Tigawin n tririt',
+  pending: 'Axemmem…',
+  error: 'Tiririt tecceḍ.',
+  dictation: 'Aru s taɣect',
+});
+
+export const textSuggest: LocalePack['textSuggest'] = /* @__PURE__ */ Object.freeze({
+  acceptHint: 'Tab akken ad tqebleḍ',
+});
