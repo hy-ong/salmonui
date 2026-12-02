@@ -24,8 +24,9 @@
 // - The `schema` rule, custom (`validate`) rules (skipped for empty values)
 //   and the `Form` `schema` run after the built-in rules pass, when errors
 //   are shown and on submit; async ones set `validating` (`data-validating`).
-//   A `Form` schema run started by another field updates the schema error of
-//   a field whose own rules passed (`schemaChanged`).
+//   A `Form` schema run started by another field (also when that field's own
+//   rules fail) updates the schema error of a field whose own rules passed
+//   (`schemaChanged`).
 // - Server errors from `Form validationErrors` are shown until the value
 //   changes.
 // - `extraError` is a component's own constraint (incomplete mask, number
@@ -212,8 +213,11 @@ export function useField(options: FieldOptions): FieldState {
             return f.schemaIssue(name);
           }),
         ]);
+    // A failing own rule keeps its error; the form schema still runs for the other fields.
+    const share = (): void => void (f && name && f.schemaIssue(name));
     if (out === null) {
       ownPassed.current = reached;
+      if (errors.length) share();
       setValidating(false);
       show(errors);
       return errors;
@@ -222,6 +226,7 @@ export function useField(options: FieldOptions): FieldState {
       const result = message ? [message] : NO_ERRORS;
       if (id === token.current) {
         ownPassed.current = reached;
+        if (message && !reached) share();
         setValidating(false);
         el?.setCustomValidity?.(result[0] ?? '');
         syncErrors.current = result;

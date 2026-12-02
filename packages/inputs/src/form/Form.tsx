@@ -143,7 +143,12 @@ export function Form(props: FormProps): ReactNode {
       const v = Array.isArray(value) && !value.length ? null : value;
       const compiled = rules ? compileValidationRules(rules, messages, false, locale) : null;
       const errors = compiled ? compiled.validate(v, null) : NO_ERRORS;
-      if (errors.length) return errors;
+      // A failing own rule keeps its error; the form schema still runs for the other fields.
+      if (errors.length) {
+        void schemaIssue(name);
+        return errors;
+      }
+      let reached = false;
       const schema = compiled?.schema;
       const custom = compiled?.custom;
       const out = firstMessage([
@@ -153,11 +158,15 @@ export function Form(props: FormProps): ReactNode {
           return custom(v, ctx, ctx) as string | null | PromiseLike<string | null>;
         }),
         () => {
+          reached = true;
           ownPassed();
           return schemaIssue(name);
         },
       ]);
-      const done = (message: string | null): readonly string[] => (message ? [message] : NO_ERRORS);
+      const done = (message: string | null): readonly string[] => {
+        if (message && !reached) void schemaIssue(name);
+        return message ? [message] : NO_ERRORS;
+      };
       return isPromise(out) ? out.then(done, () => [messages.validate]) : done(out);
     };
     const value: FormContextValue = {
