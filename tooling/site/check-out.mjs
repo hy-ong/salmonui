@@ -427,7 +427,6 @@ export function planningHits(text) {
   return planningTokenHits(text, { limit: VENDOR_HITS_PER_FILE, kinds: ['id', 'work package', 'document'] }).map(({ line, match, context }) => ({ line, match, context }));
 }
 
-/** Runs every check; returns `{ ok, errors, warnings, stats }` and never exits. */
 /** A W3C date or datetime to the second at most: `2026-11-26` or `2026-11-26T08:15:00Z` (any offset). */
 export const W3C_DATE = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2}))?$/;
 
@@ -467,6 +466,7 @@ export function cdnCgiHits(text) {
 /** Icon and manifest files every export carries. */
 export const SITE_ICONS = ['favicon.ico', 'icon.svg', 'icon.png', 'apple-icon.png', 'manifest.webmanifest'];
 
+/** Runs every check; returns `{ ok, errors, warnings, stats }` and never exits. */
 export function checkOut(dirArg, options = {}) {
   const dir = resolve(dirArg);
   const siteUrl = normalizeSiteUrl(options.siteUrl ?? 'https://salmonui.dev');
