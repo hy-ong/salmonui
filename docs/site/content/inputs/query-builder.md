@@ -132,6 +132,12 @@ the submit while one is invalid; `api.validate()` does the same on demand
 and returns a boolean. Incomplete rules (no field, operator or
 value) and values failing `field.validation` show an inline error that the
 rule references with `aria-describedby`; editing the rule clears it.
+Custom `validate` functions receive `{ name, formData, isNew: false }`
+as both `row` and `ctx`, with the rule's field path as `name`. An async
+`schema` or custom `validate` function shows its error when it answers (a result for a value edited since is dropped). The submit waits
+for it and goes ahead once every rule passes; `api.validate()` returns
+the verdict of the synchronous checks only, and `api.validateAsync()`
+resolves with the full one.
 `api.getValidValue()` drops incomplete rules and empty groups.
 
 ## API
@@ -147,7 +153,8 @@ rule references with `aria-describedby`; editing the rule clears it.
 | `remove(ids)` | Remove rules or groups (`onBeforeChange` action `removeGroup` or `removeCondition`, after the first id) |
 | `clone(id, { parentId, index }?)` | Copy a node; returns the copy's id |
 | `lock(id, locked = true)` | Lock or unlock |
-| `validate()` | Show errors, return validity |
+| `validate()` | Show errors, return validity (synchronous checks) |
+| `validateAsync()` | Show errors, resolve with validity once async checks answer |
 | `reset()`, `focus()` | Back to `defaultValue` (proposed through `onValueChange` when controlled); focus the first control |
 
 <!-- demo: query-builder-api -->

@@ -163,6 +163,22 @@ test.describe('QueryBuilder', () => {
     await expect.poll(async () => (await value(page)).logic).toBe('or');
   });
 
+  test('an async schema marks the rule invalid with its message and holds the submit', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => window.__qb!.addRules([{ id: 'old', field: 'joined', operator: 'equal', value: '1999-05-01' }]));
+    // The synchronous checks pass; the full verdict waits for the schema.
+    expect(await page.evaluate(() => window.__qb!.validate())).toBe(true);
+    expect(await page.evaluate(() => window.__qb!.validateAsync())).toBe(false);
+    await page.locator('#qb-submit').click();
+    await expect(rule(page, 'old').locator('.salmon-query-builder__error')).toHaveText('Records start in 2000');
+    expect(await events(page, 'qb-submit')).toEqual([]);
+    // A later date passes, and the held submit goes ahead.
+    await page.evaluate(() => window.__qb!.remove('old'));
+    await page.evaluate(() => window.__qb!.addRules([{ id: 'new', field: 'joined', operator: 'equal', value: '2024-05-01' }]));
+    await page.locator('#qb-submit').click();
+    await expect.poll(() => events(page, 'qb-submit').then((e) => e.length)).toBe(1);
+  });
+
   test('API reads see the API changes made before React commits them', async ({ page }) => {
     await open(page);
     // One script turn: no render task runs between the calls, as when a

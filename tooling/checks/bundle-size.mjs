@@ -272,7 +272,8 @@ export const BUDGETS = [
     exports: ['@salmonui/query-builder'],
     without: QB_COMPOSED,
     // + tree picker (a lazy chunk: TreeFieldPicker, plus Vite's dynamic import helper): measured 10.60 KB + ~5 %, under the 14 KB cap.
-    budget: 11.1 * KB,
+    // + async schema / custom validators (validateAsync, the held submit): measured 11.33 KB (2026-12-02).
+    budget: 11.35 * KB,
     external: REACT,
   },
   // The stylesheet contains the composed families' stylesheets verbatim (isolation:check); its own rules are gated.
