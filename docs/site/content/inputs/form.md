@@ -34,7 +34,7 @@ the same `compileValidationRules` from `@salmonui/core/validation`:
 `required`, `min`, `max`, `range`, `minLength`,
 `maxLength`, `rangeLength`, `number`, `digits`, `email`, `url`, `date`,
 `dateIso`, `creditcard`, `tel`, `pattern` (a regular expression; a partial
-match passes, so anchor it) and `validate`. Built-in rules are synchronous
+match passes, so anchor it), `validate` and `schema` (below). Built-in rules are synchronous
 and allocate nothing on success (well under 0.05 ms per field per
 keystroke).
 
@@ -52,6 +52,53 @@ keystroke).
   form while they are shallow-equal.
 - Native attributes (`required`, `minLength`, `maxLength`, `min`, `max`,
   `step`, `pattern`, `type`) are honored and reported with the same messages.
+
+## Schemas (Standard Schema)
+
+A field's `validation.schema` takes any [Standard Schema](https://standardschema.dev)
+(Zod 4, Valibot, ArkType, `@hy_ong/zod-kit`, ...), with no dependency added
+to Salmon UI. It runs after the built-in rules pass and before `validate`,
+on the field's value, and shows the first issue's message. Unlike
+`validate`, it also runs on empty values: the schema decides whether a value
+is optional (zod-kit's `email(true)` refuses `''`). A thrown error or
+rejected promise shows the `validate` message; async schemas show
+`data-validating` like async rules. The schema's output value is ignored:
+rules never transform values.
+
+```tsx
+import { z } from 'zod';
+import { email } from '@hy_ong/zod-kit';
+
+<TextField name="email" label="Email" validation={{ required: true, schema: email(true) }} />
+<TextField name="backup" label="Backup email" validation={{ schema: z.string().email().or(z.literal('')) }} />
+```
+
+Only `required` sets `aria-required` and the [required mark](#required-marks),
+so pass `{ required: true, schema }` when the field should show it.
+
+`Form schema` checks the whole form: an object schema of `{ [name]: value }`
+of the named fields (multi-value fields as arrays). It runs when a field
+validates, showing only that field's issues, and on submit, where an issue
+blocks the submit and the first invalid field takes focus. Each issue lands
+on the field named by the first segment of its `path`; issues without a
+path or for other names show on no field but still block the submit
+(`onValidate` lists them under their key, `''` without a path). It runs
+after the field's own rules pass, so cross-field rules need no custom code:
+
+```tsx
+const passwords = z
+  .object({ password: z.string().min(8), confirm: z.string() })
+  .refine((v) => v.password === v.confirm, { message: 'Passwords differ', path: ['confirm'] });
+
+<Form schema={passwords}>
+  <TextField name="password" label="Password" type="password" />
+  <TextField name="confirm" label="Confirm password" type="password" />
+</Form>
+```
+
+`TextField trim` removes leading and trailing whitespace on blur and before
+the form validates on submit, so the rules and the submitted data see the
+trimmed value.
 
 <!-- demo: form-rules -->
 
@@ -231,6 +278,7 @@ hydrated.
 | `onBeforeValidate` | `(event: { form, preventDefault() }) => void` | |
 | `onValidate` | `({ valid, errors }) => void` | |
 | `requiredMark` | `boolean` | `false` |
+| `schema` | Standard Schema of `{ [name]: value }` | |
 | `action`, `onSubmit`, `onReset`, native form props | | |
 
 `ref` is the `<form>`. Salmon sets `noValidate` so the browser's own bubbles

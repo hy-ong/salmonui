@@ -30,7 +30,7 @@ import { spanResolverOf, type CellSpanResolver } from './cell-spans.js';
 import { spanAnchorOf, visibleColumnIndex } from './focus.js';
 import { GROUP_FOOTER_ID_PREFIX, GROUP_ID_PREFIX } from './group-tree.js';
 import { treeOf } from './tree-of.js';
-import { compileValidationRules, DEFAULT_VALIDATION_MESSAGES, NO_ERRORS, type CompiledValidator, type ValidationMessages, type ValidationMessageText } from '@salmonui/core/validation';
+import { compileValidationRules, DEFAULT_VALIDATION_MESSAGES, firstMessage, NO_ERRORS, type CheckResult, type CompiledValidator, type ValidationMessages, type ValidationMessageText } from '@salmonui/core/validation';
 import type {
   CellRef,
   ColumnId,
@@ -806,7 +806,7 @@ export function createEditModule<Row>(): EditModule<Row> {
   // --- async validation ----------------------------------------------------
 
   /**
-   * Runs custom validators of `cells` and `validateRow` of `rows`. Returns
+   * Runs the schemas and custom validators of `cells` and `validateRow` of `rows`. Returns
    * true when every result is known (sync); false when at least one is
    * pending (the module re-dispatches `queued` when they settle).
    */
@@ -817,8 +817,9 @@ export function createEditModule<Row>(): EditModule<Row> {
     for (const { rowId, columnId } of cells) {
       const column = columnOf(ctx, columnId);
       if (!column) continue;
-      const check = validatorOf(ctx, column, added.has(rowId)).custom;
-      if (!check) continue;
+      // The column's `schema`, then its custom validators.
+      const { schema, custom: check } = validatorOf(ctx, column, added.has(rowId));
+      if (!schema && !check) continue;
       let d = draftOf(rowId, columnId);
       const value = d ? d.value : valueOf(ctx, rowId, columnId);
       if (d && d.asyncChecked && sameValue(d.asyncFor, value)) {
@@ -826,7 +827,7 @@ export function createEditModule<Row>(): EditModule<Row> {
         continue;
       }
       const row = editedRow(ctx, rowId) as Row;
-      const out = check(value, row, { rowId, columnId, column: column as CompiledColumn<unknown>, isNew: added.has(rowId) });
+      const out = firstMessage([schema && (() => schema(value)), check && (() => check(value, row, { rowId, columnId, column: column as CompiledColumn<unknown>, isNew: added.has(rowId) }) as CheckResult)]);
       if (!d) {
         d = newDraft(value, value);
         setDraft(rowId, columnId, d);

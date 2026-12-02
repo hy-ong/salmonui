@@ -18,6 +18,10 @@ export interface FieldEntry {
   readonly name: () => string;
   /** The element focused when the field is the first invalid one. */
   readonly element: () => HTMLElement | null;
+  /** The current value (the `Form` `schema` checks the object of every named field's value). */
+  readonly value: () => unknown;
+  /** Applies the field's normalization (TextField `trim`) before a submit validates. */
+  readonly commit?: (() => void) | undefined;
   /** Runs every rule now: the errors, or a promise while async rules are pending. */
   readonly validate: () => readonly string[] | Promise<readonly string[]>;
   /** Hides errors again (form reset). */
@@ -29,6 +33,11 @@ export interface FormContextValue {
   readonly validateOn: ValidateOn | undefined;
   readonly validationErrors: ValidationErrors | undefined;
   readonly register: (entry: FieldEntry) => () => void;
+  /**
+   * The first issue of the `Form`'s `schema` for the field `name`, run on the
+   * values of every registered field; null when valid or without a schema.
+   */
+  readonly schemaIssue: (name: string) => string | null | Promise<string | null>;
   /** Validates `field` with the form (`useFormField`); returns the detach function. */
   readonly attach: (field: FormField) => () => void;
 }

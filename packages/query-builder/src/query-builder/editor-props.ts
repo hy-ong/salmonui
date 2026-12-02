@@ -16,7 +16,7 @@ export const EDITOR_PROPS = {
   tndbsc: 'description errorMessage invalid localeText',
   tndsc: 'onValueChange',
   tnb: 'validateOn',
-  t: 'reveal',
+  t: 'reveal trim',
   n: 'clampBehavior currency decimals formatOptions incrementOnWheel restrictDecimals showStepper',
   nd: 'format',
   ndsc: 'locale',

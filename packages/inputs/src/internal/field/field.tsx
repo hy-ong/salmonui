@@ -21,8 +21,9 @@
 // - Errors are computed on every value change but shown only after the
 //   first blur (`validateOn: 'blur'`), change or submit; a keystroke
 //   re-renders only its own field, and only when the shown errors change.
-// - Custom (`validate`) rules run when errors are shown and on submit; async
-//   ones set `validating` (`data-validating`).
+// - The `schema` rule, custom (`validate`) rules (skipped for empty values)
+//   and the `Form` `schema` run after the built-in rules pass, when errors
+//   are shown and on submit; async ones set `validating` (`data-validating`).
 // - Server errors from `Form validationErrors` are shown until the value
 //   changes.
 // - `extraError` is a component's own constraint (incomplete mask, number
@@ -34,6 +35,7 @@ import { createContext, use, useEffect, useId, useLayoutEffect, useMemo, useRef,
 import {
   compileValidationRules,
   DEFAULT_VALIDATION_MESSAGES,
+  firstMessage,
   formatValidationMessage as fill,
   NO_ERRORS,
   type CompiledValidator,
@@ -89,6 +91,8 @@ export interface FieldOptions {
   readonly extraError?: string | null | undefined;
   /** Shows errors immediately (no blur needed); used by controls without a blur model. */
   readonly revealOnChange?: boolean | undefined;
+  /** Applies the component's normalization (TextField `trim`) on blur and before a form submit validates; returns the value the rules then check. */
+  readonly commit?: (() => unknown) | undefined;
 }
 
 export function messagesOf(text: FieldValidationText | undefined): ValidationMessageText {
@@ -179,20 +183,31 @@ export function useField(options: FieldOptions): FieldState {
 
   const show = (errors: readonly string[]): void => setShown((prev) => (same(prev, errors) ? prev : errors));
 
-  /** Sync rules, then custom ones; reveals the outcome. */
+  /** Sync rules, then the schema, custom rules and the form schema; reveals the outcome. */
   const runAll = (): readonly string[] | Promise<readonly string[]> => {
     const errors = runSync();
-    const { options: o, compiled: c } = latest.current;
+    const { options: o, compiled: c, form: f } = latest.current;
     const id = ++token.current;
-    if (errors.length > 0 || !c?.custom || o.value == null || o.value === '') {
+    const el = o.inputRef.current;
+    const schema = c?.schema;
+    const custom = c?.custom;
+    const name = o.name;
+    const out = errors.length
+      ? null
+      : firstMessage([
+          schema && (() => schema(o.value)),
+          custom && o.value != null && o.value !== '' && (() => {
+            const owner = formOf(el);
+            const ctx: FieldValidatorContext = { name: name ?? '', formData: owner ? new FormData(owner) : null, isNew: false };
+            return custom(o.value, ctx, ctx) as string | null | PromiseLike<string | null>;
+          }),
+          f && name && (() => f.schemaIssue(name)),
+        ]);
+    if (out === null) {
       setValidating(false);
       show(errors);
       return errors;
     }
-    const el = o.inputRef.current;
-    const owner = formOf(el);
-    const ctx: FieldValidatorContext = { name: o.name ?? '', formData: owner ? new FormData(owner) : null, isNew: false };
-    const out = c.custom(o.value, ctx, ctx);
     const settle = (message: string | null): readonly string[] => {
       const result = message ? [message] : NO_ERRORS;
       if (id === token.current) {
@@ -203,11 +218,11 @@ export function useField(options: FieldOptions): FieldState {
       }
       return result;
     };
-    if (out !== null && typeof out === 'object' && typeof (out as PromiseLike<unknown>).then === 'function') {
+    if (typeof out !== 'string') {
       setValidating(true);
-      return Promise.resolve(out as PromiseLike<string | null>).then(settle, () => settle(latest.current.messages.validate));
+      return out.then(settle, () => settle(latest.current.messages.validate));
     }
-    return settle(out as string | null);
+    return settle(out);
   };
 
   // Value changes: keep validity in sync; update shown errors once revealed.
@@ -241,12 +256,20 @@ export function useField(options: FieldOptions): FieldState {
     return () => el.removeEventListener('invalid', onInvalid);
   }, [options.inputRef]);
 
+  /** Runs the component's `commit`; until the next render the rules check its value. */
+  const commit = (): void => {
+    const o = latest.current.options;
+    if (o.commit) latest.current = { ...latest.current, options: { ...o, value: o.commit() } };
+  };
+
   // Form registration.
   useEffect(() => {
     if (!form) return;
     const entry: FieldEntry = {
       name: () => latest.current.options.name ?? '',
       element: () => (latest.current.options.focusRef ?? latest.current.options.inputRef).current,
+      value: () => latest.current.options.value,
+      commit,
       validate: () => {
         if (latest.current.options.disabled) return NO_ERRORS;
         setRevealed(true);
@@ -271,6 +294,7 @@ export function useField(options: FieldOptions): FieldState {
   });
 
   const onBlur = (): void => {
+    commit();
     if (validateOn === 'submit' && !revealed) return;
     afterPress(() => {
       setRevealed(true);

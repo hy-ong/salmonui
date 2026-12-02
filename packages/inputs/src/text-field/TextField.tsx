@@ -10,8 +10,8 @@ import { clearOnEscape, InputGroup } from '../internal/input-group/input-group.j
 /** Second argument of `onValueChange`. */
 export interface TextChangeDetails {
   readonly source: 'keyboard' | 'pointer' | 'api';
-  /** `'input'` typing or paste, `'clear'` clear button or Escape, `'reset'` form reset. */
-  readonly reason: 'input' | 'clear' | 'reset';
+  /** `'input'` typing or paste, `'clear'` clear button or Escape, `'reset'` form reset, `'trim'` `trim` on blur or submit. */
+  readonly reason: 'input' | 'clear' | 'reset' | 'trim';
 }
 
 /** User-visible strings: `clear` names the clear button, `showPassword` the password reveal button; `validation*` keys override rule messages. */
@@ -30,6 +30,13 @@ interface TextBaseProps extends FieldCommonProps {
   readonly onValueChange?: ((value: string, details: TextChangeDetails) => void) | undefined;
   /** Shows a clear button while there is a value; Escape clears too. */
   readonly clearable?: boolean | undefined;
+  /**
+   * Removes leading and trailing whitespace from the value on blur and
+   * before a `Form` submit validates (`onValueChange` with reason
+   * `'trim'`), so the rules and the submitted data see the trimmed value.
+   * Default `false`.
+   */
+  readonly trim?: boolean | undefined;
   readonly startAdornment?: ReactNode;
   readonly endAdornment?: ReactNode;
   readonly localeText?: TextFieldLocaleText | undefined;
@@ -70,7 +77,20 @@ function useTextField<E extends Control>(props: TextBaseProps & { readonly name?
   const [value, setValue] = useControllableState<string, [TextChangeDetails]>(props.value, initial.current, props.onValueChange, 'TextField value');
   const inputRef = useRef<E | null>(null);
   const localeText = useLocaleText('textField', props.localeText);
-  const field = useField({ ...props, localeText, value, inputRef });
+  const commit = props.trim
+    ? (): string => {
+        // The native value is current even when a blur already trimmed it this render.
+        const current = inputRef.current?.value ?? value;
+        const trimmed = current.trim();
+        if (trimmed !== current) {
+          // The native value too, so the FormData of this submit has it.
+          if (inputRef.current) inputRef.current.value = trimmed;
+          setValue(trimmed, { source: 'api', reason: 'trim' });
+        }
+        return trimmed;
+      }
+    : undefined;
+  const field = useField({ ...props, localeText, value, inputRef, commit });
   // A controlled value belongs to the parent: a form reset leaves it alone.
   useFormReset(inputRef, () => props.value === undefined && setValue(initial.current, { source: 'api', reason: 'reset' }));
   const clear = (): void => {
@@ -101,7 +121,7 @@ function useTextField<E extends Control>(props: TextBaseProps & { readonly name?
   return { field, value, control, canClear, clear, inputRef, localeText };
 }
 
-const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'value', 'defaultValue', 'onValueChange', 'clearable', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onKeyDown', 'type', 'reveal', 'resize', 'autoResize', 'showCount'];
+const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'value', 'defaultValue', 'onValueChange', 'clearable', 'trim', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onKeyDown', 'type', 'reveal', 'resize', 'autoResize', 'showCount'];
 
 /** Props that go to the native element: everything the component does not own. */
 function nativeOf(props: object): Record<string, unknown> {
