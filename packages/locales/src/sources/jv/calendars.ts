@@ -13,6 +13,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Pekan',
   weekNumberLabel: 'Pekan {week}',
   rangeStartSelected: '{date} dipilih dadi tanggal wiwitan',
+  rangeEndSelected: '{date} dipilih dadi tanggal pungkasan',
   selectedRange: '{start} nganti {end}, {count} dina',
 });
 

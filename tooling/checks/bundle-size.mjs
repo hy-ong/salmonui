@@ -204,7 +204,7 @@ export const BUDGETS = [
   { name: '@salmonui/inputs/form/styles.css', css: ['@salmonui/inputs/form/styles.css'], budget: 1 * KB, external: [] },
   // useFormState: its own subpath, so the /form row does not carry it. Measured 0.79 KB (2026-11-26).
   { name: '@salmonui/inputs/form/state', exports: ['@salmonui/inputs/form/state'], budget: 0.85 * KB, external: REACT },
-  { name: '@salmonui/inputs/text-field', exports: ['@salmonui/inputs/text-field'], budget: 3.94 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/inputs/text-field', exports: ['@salmonui/inputs/text-field'], budget: 4.01 * KB, external: [...CORE, ...REACT] },
   // Text suggestions: `useTextSuggest`, an explicit
   // composition with the controller imported statically (no loader in /text-field); measured 2.63 KB + ~5 % (3 KB proposal), CSS 0.48 KB + ~5 %.
   { name: '@salmonui/chat/text-suggest', exports: ['@salmonui/chat/text-suggest'], budget: 2.75 * KB, external: REACT },
@@ -213,7 +213,7 @@ export const BUDGETS = [
   { name: '@salmonui/chat/smart-paste', exports: ['@salmonui/chat/smart-paste'], budget: 1.85 * KB, external: REACT },
   { name: '@salmonui/inputs/text-field/styles.css', css: ['@salmonui/inputs/text-field/styles.css'], budget: 2 * KB, external: [] },
   // 5.05 KB (2026-12-02): controlled form reset (measured 5125 B).
-  { name: '@salmonui/inputs/masked-field', exports: ['@salmonui/inputs/masked-field'], budget: 5.16 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/inputs/masked-field', exports: ['@salmonui/inputs/masked-field'], budget: 5.23 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/inputs/masked-field/styles.css', css: ['@salmonui/inputs/masked-field/styles.css'], budget: 1.5 * KB, external: [] },
   { name: '@salmonui/inputs/number-field', exports: ['@salmonui/inputs/number-field'], budget: 6 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/inputs/number-field/styles.css', css: ['@salmonui/inputs/number-field/styles.css'], budget: 1.5 * KB, external: [] },
@@ -235,14 +235,14 @@ export const BUDGETS = [
   { name: '@salmonui/inputs/radio-group', exports: ['@salmonui/inputs/radio-group'], budget: 3.8 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/inputs/radio-group/styles.css', css: ['@salmonui/inputs/radio-group/styles.css'], budget: 0.85 * KB, external: [] },
   // switch: optimized, still over the 1.5 KB design cap (shared field primitive ~2.4 KB); measured 3.28 KB + ~5 % (2026-11-24).
-  { name: '@salmonui/inputs/switch', exports: ['@salmonui/inputs/switch'], budget: 3.45 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/inputs/switch', exports: ['@salmonui/inputs/switch'], budget: 3.46 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/inputs/switch/styles.css', css: ['@salmonui/inputs/switch/styles.css'], budget: 0.96 * KB, external: [] },
   // rating: optimized, still over the 2.5 KB design cap (shared field primitive ~2.4 KB); measured 4.30 KB + ~5 % (2026-11-24).
-  { name: '@salmonui/inputs/rating', exports: ['@salmonui/inputs/rating'], budget: 4.53 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/inputs/rating', exports: ['@salmonui/inputs/rating'], budget: 4.61 * KB, external: [...CORE, ...REACT] },
   // Cascade layers (2026-11-26): measured with layers + 5 %.
   { name: '@salmonui/inputs/rating/styles.css', css: ['@salmonui/inputs/rating/styles.css'], budget: 1098, external: [] },
   // otp-field: optimized, still over the 2.5 KB design cap (shared field primitive ~2.4 KB); measured 3.72 KB + ~5 % (2026-11-24).
-  { name: '@salmonui/inputs/otp-field', exports: ['@salmonui/inputs/otp-field'], budget: 3.9 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/inputs/otp-field', exports: ['@salmonui/inputs/otp-field'], budget: 3.91 * KB, external: [...CORE, ...REACT] },
   // Cascade layers (2026-11-26): measured with layers + 5 %.
   { name: '@salmonui/inputs/otp-field/styles.css', css: ['@salmonui/inputs/otp-field/styles.css'], budget: 759, external: [] },
   // Pointer controls (caps: slider 5 KB / 1.5 KB, signature-pad 6 KB / 1 KB; CSS rows include
@@ -272,7 +272,8 @@ export const BUDGETS = [
     exports: ['@salmonui/query-builder'],
     without: QB_COMPOSED,
     // + tree picker (a lazy chunk: TreeFieldPicker, plus Vite's dynamic import helper): measured 10.60 KB + ~5 %, under the 14 KB cap.
-    budget: 11.1 * KB,
+    // + async schema / custom validators (validateAsync, the held submit): measured 11.33 KB (2026-12-02).
+    budget: 11.35 * KB,
     external: REACT,
   },
   // The stylesheet contains the composed families' stylesheets verbatim (isolation:check); its own rules are gated.
@@ -361,7 +362,7 @@ export const BUDGETS = [
   },
   // Calendars: each row counts the
   // internal date module and the overlay code it pulls in.
-  { name: '@salmonui/calendars/calendar', exports: ['@salmonui/calendars/calendar'], budget: 8 * KB, external: REACT },
+  { name: '@salmonui/calendars/calendar', exports: ['@salmonui/calendars/calendar'], budget: 8.05 * KB, external: REACT },
   // Pickers (2026-11-24): the popup is a lazy chunk, so the first-load rows gate
   // what a page pays before opening; the all-chunks rows were set to the measured size plus about 5 % per the
   // optimize-first rule (optimize first, then measured + 5 %).

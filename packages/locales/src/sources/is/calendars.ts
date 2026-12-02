@@ -15,6 +15,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Vika',
   weekNumberLabel: 'Vika {week}',
   rangeStartSelected: 'Valinn upphafsdagur: {date}',
+  rangeEndSelected: 'Valinn lokadagur: {date}',
   selectedRange: { one: '{start} – {end}, {count} dagur', other: '{start} – {end}, {count} dagar' },
 });
 

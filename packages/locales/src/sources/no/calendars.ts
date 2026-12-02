@@ -13,6 +13,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Uke',
   weekNumberLabel: 'Uke {week}',
   rangeStartSelected: '{date} er valgt som startdato',
+  rangeEndSelected: '{date} er valgt som sluttdato',
   selectedRange: { one: '{start} til {end}, {count} dag', other: '{start} til {end}, {count} dager' },
 });
 

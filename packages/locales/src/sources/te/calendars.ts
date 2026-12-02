@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'వారం',
   weekNumberLabel: 'వారం {week}',
   rangeStartSelected: 'ప్రారంభ తేదీగా ఎంచుకున్నది: {date}',
+  rangeEndSelected: 'ముగింపు తేదీగా ఎంచుకున్నది: {date}',
   selectedRange: { one: '{start} – {end}, {count} రోజు', other: '{start} – {end}, {count} రోజులు' },
 });
 

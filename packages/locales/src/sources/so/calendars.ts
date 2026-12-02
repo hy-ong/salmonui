@@ -15,6 +15,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Toddobaad',
   weekNumberLabel: 'Toddobaadka {week}',
   rangeStartSelected: 'Taariikhda bilowga ee la doortay: {date}',
+  rangeEndSelected: 'Taariikhda dhammaadka ee la doortay: {date}',
   selectedRange: { one: '{start} ilaa {end}, {count} maalin', other: '{start} ilaa {end}, {count} maalmood' },
 });
 

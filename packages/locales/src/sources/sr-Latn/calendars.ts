@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   // "nedelja" is both "week" and "Sunday"; the ordinal makes it the week.
   weekNumberLabel: '{week}. nedelja',
   rangeStartSelected: 'Izabran je početni datum: {date}',
+  rangeEndSelected: 'Izabran je krajnji datum: {date}',
   selectedRange: {
     one: '{start} – {end}, {count} dan',
     few: '{start} – {end}, {count} dana',

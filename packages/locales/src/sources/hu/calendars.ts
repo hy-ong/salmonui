@@ -13,6 +13,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Hét',
   weekNumberLabel: '{week}. hét',
   rangeStartSelected: 'Kiválasztott kezdő dátum: {date}',
+  rangeEndSelected: 'Kiválasztott záró dátum: {date}',
   selectedRange: '{start} – {end}, {count} nap',
 });
 

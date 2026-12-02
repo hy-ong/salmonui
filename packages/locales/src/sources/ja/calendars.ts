@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: '週番号',
   weekNumberLabel: '第 {week} 週',
   rangeStartSelected: '開始日に {date} を選択しました',
+  rangeEndSelected: '終了日に {date} を選択しました',
   selectedRange: '{start} から {end} まで、{count} 日間',
 });
 

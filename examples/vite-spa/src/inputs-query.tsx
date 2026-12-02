@@ -5,6 +5,7 @@
 //               are counted in window.__qbRenders, the mount in __qbMountMs
 import { useLayoutEffect, useRef, useState } from 'react';
 import { QueryBuilder, type QueryBuilderApi, type QueryField, type QueryGroup, type QueryRuleRenderContext } from '@salmonui/query-builder';
+import type { StandardSchemaV1 } from '@salmonui/core/validation';
 import { toSql } from '@salmonui/query-builder/sql';
 import { entries, log, Section } from './inputs-shared.tsx';
 import '@salmonui/query-builder/styles.css';
@@ -19,10 +20,19 @@ declare global {
   }
 }
 
+// An async Standard Schema (as a Zod schema with an async refine answers).
+const since2000: StandardSchemaV1 = {
+  '~standard': {
+    version: 1,
+    vendor: 'example',
+    validate: (value) => new Promise((done) => setTimeout(() => done(String(value) < '2000' ? { issues: [{ message: 'Records start in 2000' }] } : { value }), 50)),
+  },
+};
+
 const fields: QueryField[] = [
   { field: 'name', label: 'Name', category: 'Person', validation: { minLength: 2 } },
   { field: 'age', label: 'Age', type: 'number', category: 'Person', step: 5, validation: { max: 150 } },
-  { field: 'joined', label: 'Joined', type: 'date' },
+  { field: 'joined', label: 'Joined', type: 'date', validation: { schema: since2000 } },
   { field: 'active', label: 'Active', type: 'boolean' },
   { field: 'tier', label: 'Tier', values: [{ value: 'gold', label: 'Gold' }, { value: 'silver', label: 'Silver' }] },
   { field: 'address', label: 'Address', category: 'Place', fields: [{ field: 'city', label: 'City' }] },

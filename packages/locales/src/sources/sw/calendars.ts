@@ -13,6 +13,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Wiki',
   weekNumberLabel: 'Wiki ya {week}',
   rangeStartSelected: 'Tarehe ya kuanza iliyochaguliwa: {date}',
+  rangeEndSelected: 'Tarehe ya mwisho iliyochaguliwa: {date}',
   selectedRange: '{start} hadi {end}, siku {count}',
 });
 

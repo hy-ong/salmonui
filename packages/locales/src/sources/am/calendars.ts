@@ -15,6 +15,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'ሳምንት',
   weekNumberLabel: 'ሳምንት {week}',
   rangeStartSelected: 'የመጀመሪያ ቀን ተመርጧል፦ {date}',
+  rangeEndSelected: 'የማብቂያ ቀን ተመርጧል፦ {date}',
   selectedRange: { one: 'ከ{start} እስከ {end}፣ {count} ቀን', other: 'ከ{start} እስከ {end}፣ {count} ቀናት' },
 });
 

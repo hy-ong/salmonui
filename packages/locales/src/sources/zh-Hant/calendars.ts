@@ -12,6 +12,7 @@ export const calendar = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: '週次',
   weekNumberLabel: '第 {week} 週',
   rangeStartSelected: '已選取 {date} 為開始日期',
+  rangeEndSelected: '已選取 {date} 為結束日期',
   selectedRange: '{start} 至 {end}，共 {count} 天',
 });
 

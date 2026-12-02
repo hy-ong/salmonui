@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'सप्तक',
   weekNumberLabel: 'सप्तक {week}',
   rangeStartSelected: 'सुरवातेची तारीख वेंचल्या: {date}',
+  rangeEndSelected: 'शेवटाची तारीख वेंचल्या: {date}',
   selectedRange: { one: '{start} ते {end}, {count} दीस', other: '{start} ते {end}, {count} दीस' },
 });
 

@@ -109,7 +109,7 @@ function SchemaSection() {
           window.__inputForms!['schema-form'] = entries(e.currentTarget);
         }}
       >
-        <TextField id="s-password" name="password" label="Password" type="password" />
+        <TextField id="s-password" name="password" label="Password" type="password" validation={{ required: true }} />
         <TextField id="s-confirm" name="confirm" label="Confirm password" type="password" />
         <TextField id="s-trim" name="nick" label="Nickname" trim />
         <button type="submit" id="schema-submit">

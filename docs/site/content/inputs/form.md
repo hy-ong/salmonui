@@ -78,12 +78,17 @@ so pass `{ required: true, schema }` when the field should show it.
 
 `Form schema` checks the whole form: an object schema of `{ [name]: value }`
 of the named fields (multi-value fields as arrays). It runs when a field
-validates, showing only that field's issues, and on submit, where an issue
-blocks the submit and the first invalid field takes focus. Each issue lands
+validates and on submit, where an issue blocks the submit and the first
+invalid field takes focus. A run started by one field also updates the
+other fields that already show their errors, even when that field's own
+rules fail: changing or clearing the password shows or clears the
+confirmation's mismatch at once, without running the confirmation's own
+rules again. Fields the user has not reached yet stay quiet. Each issue lands
 on the field named by the first segment of its `path`; issues without a
 path or for other names show on no field but still block the submit
-(`onValidate` lists them under their key, `''` without a path). It runs
-after the field's own rules pass, so cross-field rules need no custom code:
+(`onValidate` lists them under their key, `''` without a path). A field
+shows its schema issue once its own rules pass, so cross-field rules need
+no custom code:
 
 ```tsx
 const passwords = z

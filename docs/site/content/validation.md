@@ -68,9 +68,9 @@ const columns: DataGridColumn<Supplier>[] = [
 
 `required` still drives the required mark and `aria-required`: write
 `{ required: true, schema }` when the column should show it. The same
-`schema` rule works in form fields, `InlineEdit` and QueryBuilder fields
-(QueryBuilder validates synchronously, so it uses a schema's synchronous
-result only).
+`schema` rule works in form fields, `InlineEdit` and QueryBuilder fields,
+async schemas included (QueryBuilder holds its form's submit until they
+answer).
 
 ## Row rules and batches
 

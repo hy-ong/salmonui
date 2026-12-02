@@ -26,6 +26,13 @@ export interface FieldEntry {
   readonly validate: () => readonly string[] | Promise<readonly string[]>;
   /** Hides errors again (form reset). */
   readonly conceal: () => void;
+  /**
+   * Takes this field's `Form` `schema` issue (null when none) from a run
+   * another field started, so a cross-field issue appears or clears at once.
+   * Applies only while the field's own rules passed in its last validation;
+   * its own rules do not run again.
+   */
+  readonly schemaChanged?: ((issue: string | null) => void) | undefined;
 }
 
 export interface FormContextValue {

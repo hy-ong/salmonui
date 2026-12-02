@@ -13,6 +13,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Savaitė',
   weekNumberLabel: '{week} savaitė',
   rangeStartSelected: 'Pasirinkta pradžios data: {date}',
+  rangeEndSelected: 'Pasirinkta pabaigos data: {date}',
   selectedRange: { one: 'Nuo {start} iki {end}, {count} diena', few: 'Nuo {start} iki {end}, {count} dienos', other: 'Nuo {start} iki {end}, {count} dienų' },
 });
 

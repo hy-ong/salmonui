@@ -13,6 +13,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'اونۍ',
   weekNumberLabel: 'اونۍ {week}',
   rangeStartSelected: 'د پیل نېټه وټاکل شوه: {date}',
+  rangeEndSelected: 'د پای نېټه وټاکل شوه: {date}',
   selectedRange: { one: 'له {start} تر {end}، {count} ورځ', other: 'له {start} تر {end}، {count} ورځې' },
 });
 

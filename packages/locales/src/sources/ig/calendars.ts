@@ -15,6 +15,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Izu',
   weekNumberLabel: 'Izu {week}',
   rangeStartSelected: 'A họrọla {date} ka ọ bụrụ ụbọchị mmalite',
+  rangeEndSelected: 'A họrọla {date} ka ọ bụrụ ụbọchị njedebe',
   selectedRange: '{start} ruo {end}, ụbọchị {count}',
 });
 

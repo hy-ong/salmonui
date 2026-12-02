@@ -13,6 +13,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Tuần',
   weekNumberLabel: 'Tuần {week}',
   rangeStartSelected: 'Đã chọn {date} làm ngày bắt đầu',
+  rangeEndSelected: 'Đã chọn {date} làm ngày kết thúc',
   selectedRange: '{start} đến {end}, {count} ngày',
 });
 

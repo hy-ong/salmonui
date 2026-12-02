@@ -13,6 +13,7 @@ export const calendar = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Week',
   weekNumberLabel: 'Week {week}',
   rangeStartSelected: '{date} selected as the start date',
+  rangeEndSelected: '{date} selected as the end date',
   selectedRange: { one: '{start} to {end}, {count} day', other: '{start} to {end}, {count} days' },
 });
 

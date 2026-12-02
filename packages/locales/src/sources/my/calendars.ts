@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'ရက်သတ္တပတ်',
   weekNumberLabel: 'ရက်သတ္တပတ် {week}',
   rangeStartSelected: 'စတင်ရက်အဖြစ် {date} ကို ရွေးထားသည်',
+  rangeEndSelected: 'ပြီးဆုံးရက်အဖြစ် {date} ကို ရွေးထားသည်',
   selectedRange: '{start} မှ {end} အထိ၊ {count} ရက်',
 });
 

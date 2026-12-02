@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Týždeň',
   weekNumberLabel: '{week}. týždeň',
   rangeStartSelected: 'Vybraný začiatočný dátum: {date}',
+  rangeEndSelected: 'Vybraný koncový dátum: {date}',
   // The dates come in the nominative, so a dash joins them.
   selectedRange: { one: '{start} – {end}, {count} deň', few: '{start} – {end}, {count} dni', other: '{start} – {end}, {count} dní' },
 });

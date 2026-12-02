@@ -361,7 +361,7 @@ export function TimePicker(props: TimePickerProps) {
       ) : null}
       {open && mode && lazy ? (
         <lazy.TimePickerPopup
-          shell={{ mode, anchorRef: controlRef, insideRef: rootRef, className: 'salmon-picker__popup salmon-time-picker__popup', 'aria-label': formatText(text.timeList, {}, locale), onDismiss: (reason) => hide('pointer', reason, reason === 'escape') }}
+          shell={{ mode, anchorRef: controlRef, insideRef: rootRef, className: 'salmon-picker__popup salmon-time-picker__popup', 'aria-label': formatText(text.timeList, {}, locale), onDismiss: (reason) => hide(reason === 'outside' ? 'pointer' : 'keyboard', reason, reason === 'escape') }}
           controlRef={controlRef}
           id={listId}
           options={options}

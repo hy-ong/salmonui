@@ -13,6 +13,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: '周数',
   weekNumberLabel: '第 {week} 周',
   rangeStartSelected: '拣咗 {date} 做开始日期',
+  rangeEndSelected: '拣咗 {date} 做结束日期',
   selectedRange: '由 {start} 到 {end}，一共 {count} 日',
 });
 

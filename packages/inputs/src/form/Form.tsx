@@ -71,6 +71,8 @@ export function Form(props: FormProps): ReactNode {
   const replay = useRef(false);
   // The schema run shared by every field during one submit.
   const submitRun = useRef<SchemaRun | Promise<SchemaRun> | null>(null);
+  // Numbers the schema runs a field starts: only the latest one updates the other fields.
+  const schemaSeq = useRef(0);
   const latest = useRef(props);
   useLayoutEffect(() => {
     latest.current = props;
@@ -117,16 +119,36 @@ export function Form(props: FormProps): ReactNode {
       return isPromise(out) ? Promise.resolve(out).then(map, () => failed) : map(out);
     };
     const schemaIssue = (name: string): string | null | Promise<string | null> => {
-      const run = name ? (submitRun.current ?? runSchema()) : null;
+      if (!name) return null;
+      const shared = submitRun.current;
+      // A submit validates every field with one run.
+      if (shared) return isPromise(shared) ? shared.then((r) => r.byName.get(name) ?? null) : (shared.byName.get(name) ?? null);
+      const run = runSchema();
       if (!run) return null;
-      return isPromise(run) ? run.then((r) => r.byName.get(name) ?? null) : (run.byName.get(name) ?? null);
+      const seq = ++schemaSeq.current;
+      const apply = (r: SchemaRun): string | null => {
+        // The value of `name` may add or clear issues of the other fields (cross-field rules).
+        if (seq === schemaSeq.current) {
+          for (const entry of entries.current) {
+            const other = entry.name();
+            if (other && other !== name) entry.schemaChanged?.(r.byName.get(other) ?? null);
+          }
+        }
+        return r.byName.get(name) ?? null;
+      };
+      return isPromise(run) ? run.then(apply) : apply(run);
     };
     /** Built-in rules, the field schema, custom rules, then the form schema, with the form's messages (as the inputs field primitive runs them). */
-    const check = (rules: FieldValidation | undefined, value: unknown, name: string): readonly string[] | Promise<readonly string[]> => {
+    const check = (rules: FieldValidation | undefined, value: unknown, name: string, ownPassed: () => void): readonly string[] | Promise<readonly string[]> => {
       const v = Array.isArray(value) && !value.length ? null : value;
       const compiled = rules ? compileValidationRules(rules, messages, false, locale) : null;
       const errors = compiled ? compiled.validate(v, null) : NO_ERRORS;
-      if (errors.length) return errors;
+      // A failing own rule keeps its error; the form schema still runs for the other fields.
+      if (errors.length) {
+        void schemaIssue(name);
+        return errors;
+      }
+      let reached = false;
       const schema = compiled?.schema;
       const custom = compiled?.custom;
       const out = firstMessage([
@@ -135,9 +157,16 @@ export function Form(props: FormProps): ReactNode {
           const ctx = { name, formData: node.current ? new FormData(node.current) : null, isNew: false as const };
           return custom(v, ctx, ctx) as string | null | PromiseLike<string | null>;
         }),
-        () => schemaIssue(name),
+        () => {
+          reached = true;
+          ownPassed();
+          return schemaIssue(name);
+        },
       ]);
-      const done = (message: string | null): readonly string[] => (message ? [message] : NO_ERRORS);
+      const done = (message: string | null): readonly string[] => {
+        if (message && !reached) void schemaIssue(name);
+        return message ? [message] : NO_ERRORS;
+      };
       return isPromise(out) ? out.then(done, () => [messages.validate]) : done(out);
     };
     const value: FormContextValue = {
@@ -152,6 +181,8 @@ export function Form(props: FormProps): ReactNode {
         let token = 0;
         let rules = NO_ERRORS;
         let dismissed: object | undefined;
+        // The field's own rules passed in its last settled run, so its error is the form schema's.
+        let ownPassed = false;
         const update = (): void => {
           const all = latest.current.validationErrors;
           const server = field.name && all && dismissed !== all ? all[field.name] : undefined;
@@ -159,15 +190,18 @@ export function Form(props: FormProps): ReactNode {
         };
         const run = (): readonly string[] | Promise<readonly string[]> => {
           const id = ++token;
+          let reached = false;
+          ownPassed = false;
           const settle = (errors: readonly string[]): readonly string[] => {
             if (id === token) {
               revealed = true;
               rules = errors;
+              ownPassed = reached;
               update();
             }
             return errors;
           };
-          const out = !field.disabled ? check(field.validation, field.value, field.name ?? '') : NO_ERRORS;
+          const out = !field.disabled ? check(field.validation, field.value, field.name ?? '', () => void (reached = true)) : NO_ERRORS;
           return isPromise(out) ? out.then(settle) : settle(out);
         };
         field.changed = () => {
@@ -188,7 +222,13 @@ export function Form(props: FormProps): ReactNode {
           conceal: () => {
             token++;
             revealed = false;
+            ownPassed = false;
             resetting = true;
+            update();
+          },
+          schemaChanged: (issue) => {
+            if (!ownPassed) return;
+            rules = issue ? [issue] : NO_ERRORS;
             update();
           },
         });
@@ -201,7 +241,7 @@ export function Form(props: FormProps): ReactNode {
       },
     };
     return { context: value, runSchema };
-    // `latest`, `node` and `submitRun` are refs.
+    // `latest`, `node`, `submitRun` and `schemaSeq` are refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [validationBehavior, validateOn, validationErrors, messages, locale]);
   // New server errors show on the attached fields.

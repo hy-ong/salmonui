@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Minggu',
   weekNumberLabel: 'Minggu {week}',
   rangeStartSelected: '{date} dipilih sebagai tanggal mulai',
+  rangeEndSelected: '{date} dipilih sebagai tanggal akhir',
   selectedRange: '{start} hingga {end}, {count} hari',
 });
 

@@ -354,7 +354,7 @@ export function DatePicker(props: DatePickerProps) {
       ) : null}
       {open && mode && lazy ? (
         <lazy.DatePickerPopup
-          shell={{ id: dialogId, mode, role: 'dialog', anchorRef: controlRef, insideRef: rootRef, className: 'salmon-picker__popup salmon-date-picker__popup', 'aria-label': formatText(withTime ? text.chooseDateTime : text.chooseDate, {}, locale), onDismiss: (reason) => hide('pointer', reason, reason === 'escape') }}
+          shell={{ id: dialogId, mode, role: 'dialog', anchorRef: controlRef, insideRef: rootRef, className: 'salmon-picker__popup salmon-date-picker__popup', 'aria-label': formatText(withTime ? text.chooseDateTime : text.chooseDate, {}, locale), onDismiss: (reason) => hide(reason === 'outside' ? 'pointer' : 'keyboard', reason, reason === 'escape') }}
           {...props}
           mode={mode}
           value={value}
@@ -388,7 +388,7 @@ export function DatePicker(props: DatePickerProps) {
             if (date) commit(valueOf(plainDateTime(date, t), granularity, null), source, 'time');
             if (close) hide(source, 'select', true);
           }}
-          onClose={() => hide('pointer', 'escape', true)}
+          onClose={(source) => hide(source, 'escape', true)}
         />
       ) : null}
     </div>

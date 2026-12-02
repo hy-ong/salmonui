@@ -53,7 +53,8 @@ the second the end; the ends may be chosen in either order.
 ## Announcements
 
 A polite live region announces the selection: the start date when it is
-chosen (`localeText.rangeStartSelected`, `{date}`), then the complete range
+chosen (`localeText.rangeStartSelected`, `{date}`; in a `DateRangePicker`
+whose one click ends an open-ended range, `rangeEndSelected`), then the complete range
 with its day count (`localeText.selectedRange`, `{start}`, `{end}`,
 `{count}`, with plural forms). Month and view changes are announced through
 the labelled heading.
