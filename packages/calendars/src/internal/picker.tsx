@@ -8,7 +8,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FocusEvent as ReactFocusEvent, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
-import { useFormField } from '@salmonui/core/internal/field/form-field';
+import { requiredBy, useFormField } from '@salmonui/core/internal/field/form-field';
 import type { FieldValidation } from '@salmonui/core/validation';
 import { pressSource } from '@salmonui/core/internal/press';
 
@@ -267,7 +267,8 @@ export function usePickerField(props: PickerFieldProps, value: string, invalid: 
   const [errors, blur] = useFormField({ name: props.name, value, validation: props.validation, disabled: props.disabled, element: () => rootRef.current?.querySelector<HTMLElement>('[role="spinbutton"]') ?? null });
   const failed = errors.length > 0;
   const bad = invalid || failed;
-  return { blur, bad, failed, message: bad ? props.errorMessage || errors[0] : null };
+  // `required` (or a `required` rule) marks the segments `aria-required`, which also shows the `requiredMark` asterisk.
+  return { blur, bad, failed, required: props.required || requiredBy(props.validation), message: bad ? props.errorMessage || errors[0] : null };
 }
 
 /**

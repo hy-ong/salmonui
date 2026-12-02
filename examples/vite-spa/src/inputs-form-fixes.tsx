@@ -17,6 +17,7 @@ import { OtpField } from '@salmonui/inputs/otp-field';
 import { Radio, RadioGroup } from '@salmonui/inputs/radio-group';
 import { Rating } from '@salmonui/inputs/rating';
 import { SignaturePad } from '@salmonui/inputs/signature-pad';
+import { Slider } from '@salmonui/inputs/slider';
 import { TextField } from '@salmonui/inputs/text-field';
 import { log, Section, submitTo } from './inputs-shared.tsx';
 import '@salmonui/calendars/date-picker/styles.css';
@@ -104,6 +105,14 @@ export function FormFixesSection() {
         <button type="reset" id="ff-reset-reset">
           Reset
         </button>
+      </Form>
+      <Form id="ff-mark-form" requiredMark onSubmit={submitTo('ff-mark')}>
+        <Rating id="ff-mark-rating" name="stars" label="Stars" validation={{ required: true }} />
+        <Slider id="ff-mark-slider" name="level" label="Level" validation={{ required: true }} />
+        <SignaturePad id="ff-mark-sign" name="sign" label="Sign" validation={{ required: true }} />
+        <DatePicker id="ff-mark-date" name="date" label="Date" required />
+        <DateRangePicker id="ff-mark-range" name="range" label="Range" validation={{ required: true }} />
+        <TimePicker id="ff-mark-time" name="time" label="Time" validation={{ required: true }} />
       </Form>
       <Form id="ff-blur-form" onSubmit={submitTo('ff-blur')} style={{ display: 'grid', justifyItems: 'start' }}>
         <TextField id="ff-blur" name="blur" label="Blur" validation={{ required: true }} />

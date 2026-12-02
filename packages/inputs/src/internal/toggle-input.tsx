@@ -154,7 +154,7 @@ export function ChoiceGroupFrame(props: ChoiceGroupFrameProps): ReactNode {
         aria-describedby={field.inputProps['aria-describedby']}
         aria-invalid={props.role ? field.inputProps['aria-invalid'] : undefined}
         aria-errormessage={props.role ? field.inputProps['aria-errormessage'] : undefined}
-        aria-required={props.role && props.required ? true : undefined}
+        aria-required={props.role && (props.required || field.inputProps['aria-required']) ? true : undefined}
         aria-readonly={props.role && props.readOnly ? true : undefined}
         {...field.rootProps}
         onPointerDown={props.source?.onPointerDown}

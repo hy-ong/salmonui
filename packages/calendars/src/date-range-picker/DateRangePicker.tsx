@@ -312,6 +312,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
       disabled: props.disabled,
       readOnly: props.readOnly || !editable,
       invalid: props.invalid || field.failed,
+      required: field.required,
       'aria-describedby': describedBy,
       onClick: !editable && !props.disabled && !props.readOnly ? () => (open ? hide('pointer', 'trigger', false) : show('pointer', 'field')) : undefined,
     }) as unknown as DateFieldProps;

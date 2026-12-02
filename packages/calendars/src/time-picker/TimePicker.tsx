@@ -287,6 +287,7 @@ export function TimePicker(props: TimePickerProps) {
             disabled: props.disabled,
             readOnly: props.readOnly || !editable,
             invalid: props.invalid || field.failed,
+            required: field.required,
             placeholderValue: placeholderValue ?? undefined,
             'aria-label': props['aria-label'],
             'aria-labelledby': props['aria-labelledby'] ?? (props.label ? labelId : undefined),

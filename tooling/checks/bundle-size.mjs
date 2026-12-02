@@ -382,7 +382,8 @@ export const BUDGETS = [
   { name: '@salmonui/calendars/time-picker/styles.css', css: ['@salmonui/calendars/time-picker/styles.css'], budget: 5 * KB, external: [] },
   // Scheduler: measured plus about 5 %; the
   // whole entry at the 60 KB budget. The editor dialog and the header calendar are lazy chunks.
-  { name: '@salmonui/scheduler', exports: ['@salmonui/scheduler'], scope: 'initial', budget: 60.3 * KB, external: [...CORE, ...REACT] },
+  // 60.35 KB (2026-12-02): the pickers mark required segments (measured 61748 B).
+  { name: '@salmonui/scheduler', exports: ['@salmonui/scheduler'], scope: 'initial', budget: 60.35 * KB, external: [...CORE, ...REACT] },
   // All chunks and the stylesheet re-set 2026-11-24 after the interaction features (drag, context menu, tooltip, print, keyboard, clipboard, adaptive,
   // the public Dialog core and Popover in scheduler.css): measured 115.97 KB / 8.91 KB after optimizing, plus about 5 %.
   { name: '@salmonui/scheduler, all chunks', exports: ['@salmonui/scheduler'], budget: 122 * KB, external: [...CORE, ...REACT] },

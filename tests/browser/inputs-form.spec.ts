@@ -262,6 +262,15 @@ test.describe('Form fields beyond TextField', () => {
     await expect(page.locator('#ff-name')).toHaveAttribute('aria-required', 'true');
   });
 
+  test('validation.required and required mark Rating, Slider, SignaturePad and the pickers', async ({ page }) => {
+    await openFields(page);
+    const labels = await page.locator('#ff-mark-form').evaluate((form) =>
+      [...form.querySelectorAll('.salmon-field-label, .salmon-picker__label')].map((el) => [el.textContent, getComputedStyle(el, '::before').content]),
+    );
+    expect(labels.map(([text]) => text)).toEqual(['Stars', 'Level', 'Sign', 'Date', 'Range', 'Time']);
+    for (const [text, mark] of labels) expect(mark, String(text)).toContain('*');
+  });
+
   test('a Field around an element without setCustomValidity reports custom errors', async ({ page }) => {
     const problems = collectProblems(page);
     await openFields(page);

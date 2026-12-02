@@ -491,6 +491,7 @@ export function Slider<T extends SliderValue = number>(props: SliderProps<T>): R
         data-fill={isRange || props.fill ? '' : undefined}
         data-value-label={show}
         data-readonly={props.readOnly ? '' : undefined}
+        data-required={field.inputProps['aria-required'] ? '' : undefined}
         {...field.rootProps}
       >
         {hasLabel ? (

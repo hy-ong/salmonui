@@ -491,7 +491,7 @@ export function SignaturePad(props: SignaturePadProps): ReactNode {
   const label = props.label != null && props.label !== false;
   return (
     <FieldStateContext value={field}>
-      <div ref={rootRef} id={props.id} dir={props.dir} className={cx('salmon-field salmon-signature-pad', props.className)} style={props.style} data-size={props.size ?? 'md'} data-empty={empty ? '' : undefined} data-typing={typing ? '' : undefined} {...field.rootProps}>
+      <div ref={rootRef} id={props.id} dir={props.dir} className={cx('salmon-field salmon-signature-pad', props.className)} style={props.style} data-size={props.size ?? 'md'} data-empty={empty ? '' : undefined} data-typing={typing ? '' : undefined} data-required={field.inputProps['aria-required'] ? '' : undefined} {...field.rootProps}>
         {label ? (
           <span className={cx('salmon-field-label', props.classNames?.label)} id={field.labelId}>
             {props.label}
