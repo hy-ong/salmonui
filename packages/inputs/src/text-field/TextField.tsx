@@ -67,7 +67,8 @@ function useTextField<E extends Control>(props: TextBaseProps & { readonly name?
   const inputRef = useRef<E | null>(null);
   const localeText = useLocaleText('textField', props.localeText);
   const field = useField({ ...props, localeText, value, inputRef });
-  useFormReset(inputRef, () => setValue(initial.current, { source: 'api', reason: 'reset' }));
+  // A controlled value belongs to the parent: a form reset leaves it alone.
+  useFormReset(inputRef, () => props.value === undefined && setValue(initial.current, { source: 'api', reason: 'reset' }));
   const clear = (): void => {
     setValue('', { source: 'pointer', reason: 'clear' });
     inputRef.current?.focus();

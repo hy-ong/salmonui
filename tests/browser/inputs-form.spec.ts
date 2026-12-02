@@ -208,6 +208,16 @@ test.describe('Form validation', () => {
 test.describe('Form fields beyond TextField', () => {
   const openFields = (page: Page) => open(page, '?only=form-fields');
 
+  test('a form reset leaves a controlled field to its parent', async ({ page }) => {
+    await openFields(page);
+    await clear(page);
+    await page.locator('#ff-draft').fill('keep');
+    await page.locator('#ff-reset').click();
+    await expect(page.locator('#ff-draft')).toHaveValue('keep');
+    await expect(page.locator('#ff-draft-out')).toHaveText('keep');
+    expect((await events(page, 'draft')).filter((e) => e['reason'] === 'reset')).toEqual([]);
+  });
+
   test('a Field around an element without setCustomValidity reports custom errors', async ({ page }) => {
     const problems = collectProblems(page);
     await openFields(page);

@@ -24,7 +24,8 @@ import '@salmonui/inputs/text-field/styles.css';
 ## Value
 
 Pass `value` with `onValueChange` for a controlled field, or `defaultValue`
-(or nothing) for an uncontrolled one that a form reset restores.
+(or nothing) for an uncontrolled one that a form reset restores. A form reset
+leaves a controlled value to its parent: no `onValueChange` fires.
 `value` / `defaultValue` / `onValueChange(value, details)` with
 `details.reason` `'input'`, `'clear'` or `'reset'` and `details.source`.
 Native `onChange` still fires on every edit. A controlled
