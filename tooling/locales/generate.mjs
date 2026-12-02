@@ -83,7 +83,7 @@ function main(args) {
   for (const [tag, text] of packs) writeIfChanged(join(out, `${tag}.ts`), text);
   // What no pack imports stays out of the build (and so out of the package).
   const exclude = unused.map((dir) => `src/sources/${dir}`);
-  if (![...packs.keys()].some((tag) => kindOf(tag) === 'delta')) exclude.push('src/merge.ts');
+  if (!resolved.some((r) => r.available && r.kind === 'delta')) exclude.push('src/merge.ts');
   writeIfChanged(join(localesRoot, 'tsconfig.sources.json'), `${JSON.stringify({ exclude }, null, 2)}\n`);
 
   const tags = publicTags();
