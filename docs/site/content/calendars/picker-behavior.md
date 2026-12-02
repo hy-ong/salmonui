@@ -82,7 +82,8 @@ a fixed minute offset could not follow DST).
   validates the picker with the other fields and focuses the first segment
   when it is the first invalid one, and `Form validationErrors` for its
   `name` show until the value changes. Outside a `Form` the rules do not run.
-- A form `reset` restores `defaultValue`.
+- A form `reset` restores `defaultValue`; it leaves a controlled `value` to
+  its parent (no `onValueChange` fires).
 
 <!-- demo: calendar-picker-validation -->
 

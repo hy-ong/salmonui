@@ -121,7 +121,8 @@ export function useColorControl(props: ColorPartProps, paintOf: (color: Color) =
   };
 
   useFormReset(rootRef, () => {
-    if (!controlled) setInner(initial);
+    if (controlled) return;
+    setInner(initial);
     report(initial, 'api', 'reset', false);
   });
 

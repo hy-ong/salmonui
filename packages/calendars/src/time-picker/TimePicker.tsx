@@ -355,7 +355,7 @@ export function TimePicker(props: TimePickerProps) {
             props.onInvalid?.();
             focusFirst(fieldRef.current);
           }}
-          onReset={() => commit(initial, 'api', 'reset')}
+          onReset={() => controlled || commit(initial, 'api', 'reset')}
         />
       ) : null}
       {open && mode && lazy ? (

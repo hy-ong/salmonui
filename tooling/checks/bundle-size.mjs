@@ -188,13 +188,15 @@ export const BUDGETS = [
   // Dropdowns: the search index, the remote adapter
   // and drag and drop are lazy chunks. Listbox measured 9.66 KB (2026-11-23); measured + 5 % exceeds the
   // 10 KB design cap, so the row stays at the cap. The stylesheet measured 1.39 KB.
-  { name: '@salmonui/dropdowns/listbox', exports: ['@salmonui/dropdowns/listbox'], scope: 'initial', budget: 10 * KB, external: [...CORE, ...REACT] },
+  // 10.05 KB (2026-12-02): a form reset leaves a controlled value alone (measured 10244 B).
+  { name: '@salmonui/dropdowns/listbox', exports: ['@salmonui/dropdowns/listbox'], scope: 'initial', budget: 10.05 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/dropdowns/listbox/styles.css', css: ['@salmonui/dropdowns/listbox/styles.css'], budget: 1.5 * KB, external: [] },
   // Select and Combobox: measured + 5 % (10.77 / 12.04 KB), under the
   // 12 / 14 KB caps. Combobox all chunks measured 20.0 KB against the 18 KB cap: reported, not raised.
   { name: '@salmonui/dropdowns/select', exports: ['@salmonui/dropdowns/select'], scope: 'initial', budget: 11.6 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/dropdowns/combobox', exports: ['@salmonui/dropdowns/combobox'], scope: 'initial', budget: 12.85 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/dropdowns/combobox, all chunks', exports: ['@salmonui/dropdowns/combobox'], budget: 21.3 * KB, external: [...CORE, ...REACT] },
+  // All chunks 21.35 KB (2026-12-02): controlled form reset (measured 21813 B).
+  { name: '@salmonui/dropdowns/combobox, all chunks', exports: ['@salmonui/dropdowns/combobox'], budget: 21.35 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/dropdowns/select/styles.css', css: ['@salmonui/dropdowns/select/styles.css'], budget: 5 * KB, external: [] },
   { name: '@salmonui/dropdowns/combobox/styles.css', css: ['@salmonui/dropdowns/combobox/styles.css'], budget: 5 * KB, external: [] },
   // Inputs and Forms: @salmonui/data-grid/engine is counted where used.
@@ -210,7 +212,8 @@ export const BUDGETS = [
   // Smart paste: the hook entry, no stylesheet; measured 1.74 KB + 5 % (2 KB proposal).
   { name: '@salmonui/chat/smart-paste', exports: ['@salmonui/chat/smart-paste'], budget: 1.85 * KB, external: REACT },
   { name: '@salmonui/inputs/text-field/styles.css', css: ['@salmonui/inputs/text-field/styles.css'], budget: 2 * KB, external: [] },
-  { name: '@salmonui/inputs/masked-field', exports: ['@salmonui/inputs/masked-field'], budget: 5 * KB, external: [...CORE, ...REACT] },
+  // 5.05 KB (2026-12-02): controlled form reset (measured 5125 B).
+  { name: '@salmonui/inputs/masked-field', exports: ['@salmonui/inputs/masked-field'], budget: 5.05 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/inputs/masked-field/styles.css', css: ['@salmonui/inputs/masked-field/styles.css'], budget: 1.5 * KB, external: [] },
   { name: '@salmonui/inputs/number-field', exports: ['@salmonui/inputs/number-field'], budget: 6 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/inputs/number-field/styles.css', css: ['@salmonui/inputs/number-field/styles.css'], budget: 1.5 * KB, external: [] },

@@ -92,7 +92,7 @@ export function MaskedField(props: MaskedFieldProps): ReactNode {
     if (raw !== value) setValue(raw, { source, reason, masked: display(mask, next, placeholderChar), complete: isComplete(mask, next) });
   };
 
-  useFormReset(inputRef, () => setValue(initial.current, { source: 'api', reason: 'reset', masked: display(mask, apply(mask, initial.current), placeholderChar), complete: false }));
+  useFormReset(inputRef, () => props.value === undefined && setValue(initial.current, { source: 'api', reason: 'reset', masked: display(mask, apply(mask, initial.current), placeholderChar), complete: false }));
 
   const latest = useRef({ slots, commit });
   useLayoutEffect(() => {

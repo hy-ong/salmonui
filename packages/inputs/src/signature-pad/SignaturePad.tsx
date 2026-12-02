@@ -410,6 +410,8 @@ export function SignaturePad(props: SignaturePadProps): ReactNode {
   }, [source]);
 
   useFormReset(hiddenRef, () => {
+    // A controlled value belongs to the parent: a form reset leaves it alone.
+    if (controlled) return;
     const reset = initial.current;
     live.current = null;
     setTyped('');
@@ -420,7 +422,6 @@ export function SignaturePad(props: SignaturePadProps): ReactNode {
       m.emitted = reset;
       redraw();
       setUrl(reset);
-      if (controlled) latest.current.onValueChange?.(reset, Object.freeze({ source: 'api', reason: 'reset', action: 'reset' }));
     });
   });
 

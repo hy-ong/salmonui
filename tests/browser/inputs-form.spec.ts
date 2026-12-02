@@ -234,6 +234,19 @@ test.describe('Form fields beyond TextField', () => {
     expect((await events(page, 'draft')).filter((e) => e['reason'] === 'reset')).toEqual([]);
   });
 
+  test('a form reset leaves controlled fields of every kind to their parent', async ({ page }) => {
+    await openFields(page);
+    await page.locator('#ff-reset-submit').click();
+    const before = await formData(page, 'ff-reset');
+    expect(before?.length).toBeGreaterThan(10);
+    await clear(page);
+    await page.locator('#ff-reset-reset').click();
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 50)));
+    expect(await events(page, 'ctl')).toEqual([]);
+    await page.locator('#ff-reset-submit').click();
+    expect(await formData(page, 'ff-reset')).toEqual(before);
+  });
+
   test('a blur error does not swallow the click that moved focus', async ({ page }) => {
     await openFields(page);
     await page.locator('#ff-blur').click();

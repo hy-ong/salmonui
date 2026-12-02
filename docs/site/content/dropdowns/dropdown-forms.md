@@ -19,7 +19,8 @@ to the visible control. Values are stringified with `String(value)`.
 focusable element. A `reset` of the owning form restores
 `defaultValue`, reporting `reason: 'reset'`; a `Combobox` also
 restores `defaultInputValue` and calls `onInputChange` with
-`reason: 'reset'`.
+`reason: 'reset'`. A controlled `value` or `inputValue` is left to its
+parent: no change callback fires for it.
 
 ```tsx
 import { Combobox } from '@salmonui/dropdowns/combobox';

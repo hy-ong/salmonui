@@ -656,7 +656,14 @@ export function HiddenSelect(props: HiddenSelectProps) {
   useEffect(() => {
     const form = ref.current?.form;
     if (!form) return;
-    const listener = (): void => onReset.current();
+    const listener = (): void => {
+      onReset.current();
+      // The browser then restores the options' default (unselected) state; every option of a multiple select is a value.
+      setTimeout(() => {
+        const select = ref.current;
+        if (select?.multiple) for (const option of Array.from(select.options)) option.selected = true;
+      }, 0);
+    };
     form.addEventListener('reset', listener);
     return () => form.removeEventListener('reset', listener);
   }, [props.form]);

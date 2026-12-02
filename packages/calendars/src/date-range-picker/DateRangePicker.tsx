@@ -315,7 +315,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
       'aria-describedby': describedBy,
       onClick: !editable && !props.disabled && !props.readOnly ? () => (open ? hide('pointer', 'trigger', false) : show('pointer', 'field')) : undefined,
     }) as unknown as DateFieldProps;
-  const formProps = { form: props.form, required: props.required, disabled: props.disabled, validity, onInvalid: () => (props.onInvalid?.(), focusFirst(startRef.current)), onReset: () => commit(initial, 'api', 'reset') } as const;
+  const formProps = { form: props.form, required: props.required, disabled: props.disabled, validity, onInvalid: () => (props.onInvalid?.(), focusFirst(startRef.current)), onReset: () => controlled || commit(initial, 'api', 'reset') } as const;
   return (
     <div
       ref={rootRef}

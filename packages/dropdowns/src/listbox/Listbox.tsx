@@ -497,7 +497,7 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
       const initial = initialValue as ListboxKey | readonly ListboxKey[] | null;
       const now = latest.current.current;
       const same = Array.isArray(initial) && Array.isArray(now) ? initial.length === now.length && initial.every((v, i) => v === now[i]) : initial === now;
-      if (!same) commit(initial, 'reset', 'api');
+      if (!same && !controlled) commit(initial, 'reset', 'api');
       // The browser resets the native options after this event; re-sync them.
       setTimeout(() => {
         const select = nativeRef.current;

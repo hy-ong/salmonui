@@ -164,7 +164,7 @@ export function Rating(props: RatingProps): ReactNode {
   const display = props.readOnly === true && (props.precision === 'quarter' || props.precision === 'exact');
   const localeText = useLocaleText('rating', props.localeText);
   const field = useField({ ...props, localeText, value: value > min ? value : '', inputRef: inputRef as never, revealOnChange: true });
-  useFormReset(rootRef, () => setValue(initial.current, details(props.onValueChange, { source: 'api', reason: 'reset' })));
+  useFormReset(rootRef, () => props.value === undefined && setValue(initial.current, details(props.onValueChange, { source: 'api', reason: 'reset' })));
   const locale = useLocale(undefined);
   const template = localeText?.item ?? '{0} of {1} stars';
   const ref = (el: HTMLElement | null): void => {

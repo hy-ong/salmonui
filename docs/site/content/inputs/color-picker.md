@@ -38,7 +38,8 @@ parseColor('hsl(120, 100%, 25%)').toString('hexa'); // '#008000ff'
   and `color` the parsed `Color` (or null).
 - `name` submits the value through a hidden input (`''` for no color);
   `form` and `disabled` are forwarded. A form reset restores
-  `defaultValue`.
+  `defaultValue` and leaves a controlled `value` to its parent (no
+  `onValueChange` fires).
 - Controlled or uncontrolled: `value`, `mode`, `open` and `recentColors`
   are controlled with their `on...Change` callback, or start from
   `defaultValue`, `defaultMode`, `defaultOpen` and `defaultRecentColors`.

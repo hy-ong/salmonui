@@ -248,6 +248,7 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
   };
 
   useFormReset(rootRef, () => {
+    if (props.value !== undefined) return;
     const c = toColor(initial);
     if (c) setWorking(c);
     setBase(initial);
