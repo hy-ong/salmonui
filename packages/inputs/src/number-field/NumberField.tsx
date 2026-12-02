@@ -137,7 +137,7 @@ export function NumberField(props: NumberFieldProps): ReactNode {
 
   useFormReset(inputRef, () => {
     setDraft(null);
-    emit(initial.current, 'api', 'reset');
+    if (props.value === undefined) emit(initial.current, 'api', 'reset');
   });
 
   useLayoutEffect(() => {

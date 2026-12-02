@@ -400,10 +400,8 @@ export function Slider<T extends SliderValue = number>(props: SliderProps<T>): R
 
   useFormReset(inputRef, () => {
     live.current = null;
-    const reset = initial.current;
-    if (!controlled) setStored(reset);
-    const cb = latest.current.props.onValueChange;
-    if (controlled && cb) cb(reset as SliderValueOf<T>, detailsOf(cb, 'api', 'reset', 0));
+    // A controlled value belongs to the parent: a form reset leaves it alone.
+    if (!controlled) setStored(initial.current);
   });
 
   const setRoot = (el: HTMLDivElement | null): void => {
@@ -491,6 +489,7 @@ export function Slider<T extends SliderValue = number>(props: SliderProps<T>): R
         data-fill={isRange || props.fill ? '' : undefined}
         data-value-label={show}
         data-readonly={props.readOnly ? '' : undefined}
+        data-required={field.inputProps['aria-required'] ? '' : undefined}
         {...field.rootProps}
       >
         {hasLabel ? (

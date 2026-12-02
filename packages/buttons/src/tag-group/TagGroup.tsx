@@ -166,7 +166,7 @@ export function TagGroup(props: TagGroupProps): ReactElement {
     },
     [ref],
   );
-  useFormReset(root, () => propose(defaultValue, Object.freeze({ source: 'api', reason: 'reset' })));
+  useFormReset(root, () => value === undefined && propose(defaultValue, Object.freeze({ source: 'api', reason: 'reset' })));
 
   useEffect(() => {
     const el = root.current as HTMLDivElement;

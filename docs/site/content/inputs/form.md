@@ -98,9 +98,11 @@ with a server action the form also submits before hydration.
 
 `requiredMark` on `Form` puts a decorative asterisk before the label of
 every field inside whose control is required (`required` or
-`aria-required`), including `Select` and `Combobox` labels. A
-`validation.required` rule sets `aria-required` on the control, so it
-marks the label too:
+`aria-required`), including `Select`, `Combobox`, `DatePicker`,
+`DateRangePicker` and `TimePicker` labels. A `validation.required` rule
+sets `aria-required` on the control, so it marks the label too. A
+`Slider` or `SignaturePad` (whose roles take no `aria-required`) carries
+`data-required` on its root instead:
 
 ```tsx
 <Form requiredMark>

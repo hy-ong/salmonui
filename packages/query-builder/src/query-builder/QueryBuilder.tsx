@@ -373,7 +373,8 @@ export function QueryBuilder(props: QueryBuilderProps) {
     setErrors(NO_ERRORS);
     write(latest.current.props.defaultValue ?? EMPTY, { source, reason: 'reset', action: 'reset', nodeId: null });
   };
-  useFormReset(rootRef, () => reset('api'));
+  // A controlled value belongs to the parent: a form reset leaves it alone (`api.reset()` still proposes).
+  useFormReset(rootRef, () => props.value === undefined && reset('api'));
 
   const api: QueryBuilderApi = {
     getValue: () => treeOf(latest.current.value),

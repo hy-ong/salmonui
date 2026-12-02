@@ -505,7 +505,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
           form={form}
           onReset={() => {
             const same = initial.length === values.length && initial.every((v, i) => v === values[i]);
-            if (!same) setValues(initial, changeEvent<Item>('api', 'reset', values, () => ctl.itemsFor(initial)));
+            if (!same && valueProp === undefined) setValues(initial, changeEvent<Item>('api', 'reset', values, () => ctl.itemsFor(initial)));
           }}
           onInvalid={(event) => (event.preventDefault(), triggerRef.current?.focus())}
         />

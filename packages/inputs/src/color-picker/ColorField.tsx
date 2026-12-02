@@ -71,7 +71,7 @@ export function ColorField(props: ColorFieldProps): ReactNode {
   const emit = (next: string | null, source: ColorChangeSource, reason: ColorFieldChangeDetails['reason']): void => setValue(next, { source, reason, color: toColor(next) });
   useFormReset(inputRef, () => {
     setDraft(null);
-    emit(initial, 'api', 'reset');
+    if (props.value === undefined) emit(initial, 'api', 'reset');
   });
   const commit = (): void => {
     if (draft === null) return;

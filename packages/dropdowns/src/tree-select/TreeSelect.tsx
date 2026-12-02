@@ -727,7 +727,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
           disabled={disabled}
           form={form}
           onReset={() => {
-            if (!sameValues(initial, values)) {
+            if (!sameValues(initial, values) && valueProp === undefined) {
               if (checkbox) {
                 emitted.current = null;
                 store.setCheckedIds(initial);

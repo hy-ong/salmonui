@@ -91,7 +91,7 @@ export function OtpField(props: OtpFieldProps): ReactNode {
   const locale = useLocale(undefined);
   const incomplete = value.length > 0 && value.length < length ? fill(localeText?.incomplete ?? 'Enter all {0} characters', length, undefined, locale) : null;
   const field = useField({ ...props, localeText, value, inputRef, extraError: incomplete });
-  useFormReset(inputRef, () => setValue(initial.current, { source: 'api', reason: 'reset' }));
+  useFormReset(inputRef, () => props.value === undefined && setValue(initial.current, { source: 'api', reason: 'reset' }));
 
   const propose = (raw: string, details: OtpChangeDetails): void => {
     const next = normalizeOtp(raw, length, type, transform);

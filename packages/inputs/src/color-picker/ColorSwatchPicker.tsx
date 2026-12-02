@@ -133,7 +133,7 @@ export function ColorSwatchPicker(props: ColorSwatchPickerProps): ReactNode {
   const [active, setActive] = useState(-1);
   const focusIndex = active >= 0 && active < cells.length ? active : Math.max(0, selectedIndex);
 
-  useFormReset(rootRef, () => setValue(initial, { source: 'api', reason: 'reset', color: toColor(initial) }));
+  useFormReset(rootRef, () => props.value === undefined && setValue(initial, { source: 'api', reason: 'reset', color: toColor(initial) }));
 
   const select = (i: number, s: ColorChangeSource): void => {
     const cell = cells[i];

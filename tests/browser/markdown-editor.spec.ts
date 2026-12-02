@@ -349,9 +349,10 @@ test.describe('MarkdownEditor', () => {
     expect(await ta(page).evaluate((el) => getComputedStyle(el).resize)).toBe('vertical');
     await setText(page, 'changed');
     await page.locator('#reset').click();
-    expect((await log(page)).events).toContain('change:reset');
-    await expect(ta(page)).toHaveValue('');
-    expect(await page.evaluate(() => new FormData(document.querySelector('form')!).get('body'))).toBe('');
+    // The demo's value is controlled: a form reset leaves it to the parent.
+    expect((await log(page)).events).not.toContain('change:reset');
+    await expect(ta(page)).toHaveValue('changed');
+    expect(await page.evaluate(() => new FormData(document.querySelector('form')!).get('body'))).toBe('changed');
   });
 
   test('a keystroke on a 100 KB document with the split preview paints within the budget', { tag: '@perf' }, async ({ page }) => {

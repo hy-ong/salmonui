@@ -234,6 +234,19 @@ test.describe('Form fields beyond TextField', () => {
     expect((await events(page, 'draft')).filter((e) => e['reason'] === 'reset')).toEqual([]);
   });
 
+  test('a form reset leaves controlled fields of every kind to their parent', async ({ page }) => {
+    await openFields(page);
+    await page.locator('#ff-reset-submit').click();
+    const before = await formData(page, 'ff-reset');
+    expect(before?.length).toBeGreaterThan(10);
+    await clear(page);
+    await page.locator('#ff-reset-reset').click();
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 50)));
+    expect(await events(page, 'ctl')).toEqual([]);
+    await page.locator('#ff-reset-submit').click();
+    expect(await formData(page, 'ff-reset')).toEqual(before);
+  });
+
   test('a blur error does not swallow the click that moved focus', async ({ page }) => {
     await openFields(page);
     await page.locator('#ff-blur').click();
@@ -247,6 +260,15 @@ test.describe('Form fields beyond TextField', () => {
     const mark = (selector: string) => page.locator(selector).evaluate((el) => getComputedStyle(el, '::before').content);
     expect(await mark('label[for="ff-name"]')).toContain('*');
     await expect(page.locator('#ff-name')).toHaveAttribute('aria-required', 'true');
+  });
+
+  test('validation.required and required mark Rating, Slider, SignaturePad and the pickers', async ({ page }) => {
+    await openFields(page);
+    const labels = await page.locator('#ff-mark-form').evaluate((form) =>
+      [...form.querySelectorAll('.salmon-field-label, .salmon-picker__label')].map((el) => [el.textContent, getComputedStyle(el, '::before').content]),
+    );
+    expect(labels.map(([text]) => text)).toEqual(['Stars', 'Level', 'Sign', 'Date', 'Range', 'Time']);
+    for (const [text, mark] of labels) expect(mark, String(text)).toContain('*');
   });
 
   test('a Field around an element without setCustomValidity reports custom errors', async ({ page }) => {
