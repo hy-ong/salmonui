@@ -5,7 +5,7 @@
 // `dialog` with a focus scope (Tab contained, focus returned on close) and
 // Escape to close; on narrow viewports it is a full-screen sheet.
 
-import { createContext, use, useEffect, useId, useMemo, useRef, useState, type ReactNode, type UIEvent } from 'react';
+import { createContext, use, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode, type UIEvent } from 'react';
 import {
   compileFormula,
   headerText,
@@ -102,7 +102,7 @@ const MEMBER_ROW = 32;
 const MEMBER_VIEWPORT = 280;
 
 /** A fixed-height virtualized checkbox list (members, custom group members): renders only the visible rows. */
-function VirtualCheckList({ items, isChecked, onToggle, label }: { items: readonly PivotMember[]; isChecked: (key: string) => boolean; onToggle: (key: string) => void; label: string }) {
+function VirtualCheckList({ items, labelOf, isChecked, onToggle, label }: { items: readonly PivotMember[]; labelOf: (member: PivotMember) => string; isChecked: (key: string) => boolean; onToggle: (key: string) => void; label: string }) {
   const [start, setStart] = useState(0);
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -144,7 +144,7 @@ function VirtualCheckList({ items, isChecked, onToggle, label }: { items: readon
         }}
       >
         <span className="salmon-pivot-table-checkbox" aria-hidden="true" data-checked={checked ? '' : undefined} />
-        <span className="salmon-pivot-table-member-label">{member.label}</span>
+        <span className="salmon-pivot-table-member-label">{labelOf(member)}</span>
         <span className="salmon-pivot-table-member-count" aria-hidden="true">
           {member.count}
         </span>
@@ -188,8 +188,12 @@ interface Checks {
   readonly set: ReadonlySet<string>;
 }
 
-/** Members of a field, with their display labels: synchronous from the local engine, loaded once from an asynchronous one. */
-function useAsyncMembers(pivot: PivotController<unknown>, field: string, text: DialogText): readonly PivotMember[] {
+/**
+ * Members of a field, synchronous from the local engine, loaded once from an
+ * asynchronous one, and the display label of a member. Labels are read per
+ * member shown or searched, not copied into the list (100,000 members and more).
+ */
+function useAsyncMembers(pivot: PivotController<unknown>, field: string, text: DialogText): readonly [readonly PivotMember[], (member: PivotMember) => string] {
   const [sync] = useState(() => (pivot.windowed ? pivot.getLoadedMembers(field) : pivot.getMembers(field)));
   const [loaded, setLoaded] = useState<readonly PivotMember[] | null>(null);
   useEffect(() => {
@@ -202,7 +206,8 @@ function useAsyncMembers(pivot: PivotController<unknown>, field: string, text: D
   }, [pivot, field, sync]);
   const members = sync ?? loaded ?? EMPTY_MEMBERS;
   const date = pivot.model.groups[field]?.kind === 'date';
-  return useMemo(() => members.map((m) => (date || m.key === null ? { ...m, label: memberText(m.key, m.label, () => date, text) } : m)), [members, date, text]);
+  const labelOf = useCallback((m: PivotMember): string => (date || m.key === null ? memberText(m.key, m.label, () => date, text) : m.label), [date, text]);
+  return [members, labelOf];
 }
 
 const EMPTY_MEMBERS: readonly PivotMember[] = [];
@@ -211,7 +216,7 @@ export function MemberEditor({ pivot, field, text, onClose }: { pivot: PivotCont
   const model = pivot.model;
   const fields = pivot.getSnapshot().fields;
   const caption = captionOf(model, field, fields);
-  const members = useAsyncMembers(pivot, field, text);
+  const [members, labelOf] = useAsyncMembers(pivot, field, text);
   const current = model.filterBy[field];
   const [kind, setKind] = useState<'member' | 'label' | 'value'>(current && 'label' in current ? 'label' : current && 'value' in current ? 'value' : 'member');
   const [checks, setChecks] = useState<Checks>(() =>
@@ -219,7 +224,7 @@ export function MemberEditor({ pivot, field, text, onClose }: { pivot: PivotCont
   );
   const [search, setSearch] = useState('');
   const query = search.trim().toLocaleLowerCase();
-  const shown = useMemo(() => (query ? members.filter((m) => m.label.toLocaleLowerCase().includes(query)) : members), [members, query]);
+  const shown = useMemo(() => (query ? members.filter((m) => labelOf(m).toLocaleLowerCase().includes(query)) : members), [members, labelOf, query]);
   const isChecked = (key: string): boolean => (checks.all ? !checks.set.has(key) : checks.set.has(key));
   const toggle = (key: string): void => {
     const set = new Set(checks.set);
@@ -289,7 +294,7 @@ export function MemberEditor({ pivot, field, text, onClose }: { pivot: PivotCont
             {text('selectAll')}
             <span className="salmon-pivot-table-member-count">{text('members', { count: shown.length })}</span>
           </label>
-          {shown.length ? <VirtualCheckList items={shown} isChecked={isChecked} onToggle={toggle} label={text('memberEditor', { field: caption })} /> : <p className="salmon-pivot-table-empty">{text('noMembers')}</p>}
+          {shown.length ? <VirtualCheckList items={shown} labelOf={labelOf} isChecked={isChecked} onToggle={toggle} label={text('memberEditor', { field: caption })} /> : <p className="salmon-pivot-table-empty">{text('noMembers')}</p>}
         </>
       ) : kind === 'label' ? (
         <div className="salmon-pivot-table-form">
@@ -594,7 +599,7 @@ export function GroupingEditor({ pivot, field, text, onClose }: { pivot: PivotCo
   const [interval, setInterval] = useState(existing?.kind === 'number' ? String(existing.interval) : '10');
   const [parts, setParts] = useState<readonly PivotDatePart[]>(existing?.kind === 'date' ? existing.parts : ['years', 'months']);
   const kind = info?.type === 'date' ? 'date' : info?.type === 'number' ? 'number' : 'custom';
-  const allMembers = useAsyncMembers(pivot, field, text);
+  const [allMembers, labelOf] = useAsyncMembers(pivot, field, text);
   const members = kind === 'custom' ? allMembers : [];
   const [groupCaption, setGroupCaption] = useState('');
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
@@ -623,6 +628,7 @@ export function GroupingEditor({ pivot, field, text, onClose }: { pivot: PivotCo
             </label>
             <VirtualCheckList
               items={members}
+              labelOf={labelOf}
               label={text('members', { count: members.length })}
               isChecked={(k) => picked.has(k)}
               onToggle={(k) => {
