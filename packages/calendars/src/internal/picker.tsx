@@ -263,7 +263,7 @@ export { formatText, type PickerMessage } from './text.js';
  * `failed` while a rule fails, the error `message` to show and the blur
  * handler. The first segment takes focus as the first invalid field.
  */
-export function usePickerField(props: PickerFieldProps, value: string, invalid: boolean, rootRef: RefObject<HTMLElement | null>) {
+export function usePickerField(props: PickerFieldProps, value: string, invalid: boolean, rootRef: RefObject<HTMLElement | null>): { readonly blur: () => void; readonly bad: boolean; readonly failed: boolean; readonly message: ReactNode } {
   const [errors, blur] = useFormField({ name: props.name, value, validation: props.validation, disabled: props.disabled, element: () => rootRef.current?.querySelector<HTMLElement>('[role="spinbutton"]') ?? null });
   const failed = errors.length > 0;
   const bad = invalid || failed;
