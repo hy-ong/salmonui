@@ -42,7 +42,7 @@ export interface QueryField {
   readonly format?: string | FormatOptions | undefined;
   /** Step of the numeric editor. */
   readonly step?: number | undefined;
-  /** Rules of the value (the Form rule vocabulary), checked by `validation` / `api.validate()`. */
+  /** Rules of the value (the Form rule vocabulary), checked by `validation` / `api.validate()`: built-in rules and a synchronous `schema` (the check is synchronous). */
   readonly validation?: FieldValidation | undefined;
   /** Group of the field in the field list. */
   readonly category?: string | undefined;

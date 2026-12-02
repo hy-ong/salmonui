@@ -4,7 +4,7 @@ import { use, useEffect, useLayoutEffect, useMemo, useRef, type FormEvent, type 
 import { afterPress, FormContext, type FieldEntry, type FormContextValue, type ValidateOn, type ValidationBehavior, type ValidationErrors } from '@salmonui/core/internal/field/context';
 import { assignRef } from '@salmonui/core/internal/form';
 import { LocaleContext, useLocaleText } from '@salmonui/core/internal/locale';
-import { compileValidationRules, NO_ERRORS, type FieldValidation } from '@salmonui/core/validation';
+import { compileValidationRules, firstMessage, NO_ERRORS, type FieldValidation, type StandardSchemaV1 } from '@salmonui/core/validation';
 import { messagesOf } from '../internal/field/field.js';
 
 /** `onBeforeValidate` event: `preventDefault()` skips client validation for this submit. */
@@ -40,20 +40,37 @@ export interface FormProps extends Omit<FormHTMLAttributes<HTMLFormElement>, 'ac
    * `requiredMark={false}`.
    */
   readonly requiredMark?: boolean | undefined;
+  /**
+   * A Standard Schema (Zod, Valibot, ArkType, ...) of the whole form: it
+   * checks `{ [name]: value }` of the named fields (multi-value fields as
+   * arrays) when a field validates and on submit. An issue shows on the field
+   * named by its first `path` segment; issues without a path or for other
+   * names show nowhere but still block the submit (`onValidate` lists them
+   * under their key, `''` without a path). May be async.
+   */
+  readonly schema?: StandardSchemaV1 | undefined;
 }
 
-const isPromise = (x: unknown): x is Promise<readonly string[]> => typeof (x as Promise<unknown> | null)?.then === 'function';
+const isPromise = <T,>(x: T | Promise<T>): x is Promise<T> => typeof (x as Promise<unknown> | null)?.then === 'function';
+
+/** The `Form` `schema` issues: the first message per field name, and the other ones (keyed by path key, `''` without a path). */
+interface SchemaRun {
+  readonly byName: ReadonlyMap<string, string>;
+  readonly other: Readonly<Record<string, readonly string[]>>;
+}
 
 /**
  * A native `<form>` that validates its Salmon fields on submit. Native submission, `FormData`, `useFormStatus` and React 19
  * actions work unchanged. `ref` is the `<form>`.
  */
 export function Form(props: FormProps): ReactNode {
-  const { children, ref, validationBehavior = 'native', validateOn, validationErrors, onBeforeValidate, onValidate, onSubmit, onReset, noValidate, action, requiredMark, ...rest } = props;
+  const { children, ref, validationBehavior = 'native', validateOn, validationErrors, onBeforeValidate, onValidate, onSubmit, onReset, noValidate, action, requiredMark, schema: _schema, ...rest } = props;
   const entries = useRef(new Set<FieldEntry>());
   const node = useRef<HTMLFormElement | null>(null);
   // Set while a submit replays after async rules settled.
   const replay = useRef(false);
+  // The schema run shared by every field during one submit.
+  const submitRun = useRef<SchemaRun | Promise<SchemaRun> | null>(null);
   const latest = useRef(props);
   useLayoutEffect(() => {
     latest.current = props;
@@ -63,27 +80,72 @@ export function Form(props: FormProps): ReactNode {
   const text = useLocaleText('validation', undefined);
   const messages = useMemo(() => messagesOf(text), [text]);
   const locale = use(LocaleContext)?.locale;
-  const context = useMemo<FormContextValue>(() => {
+  const { context, runSchema } = useMemo(() => {
     const register = (entry: FieldEntry): (() => void) => {
       entries.current.add(entry);
       return () => void entries.current.delete(entry);
     };
-    /** Built-in rules, then custom ones, with the form's messages (as the inputs field primitive runs them). */
-    const check = (rules: FieldValidation, value: unknown, name: string): readonly string[] | Promise<readonly string[]> => {
-      const v = Array.isArray(value) && !value.length ? null : value;
-      const compiled = compileValidationRules(rules, messages, false, locale);
-      const errors = compiled.validate(v, null);
-      if (errors.length || !compiled.custom || v == null || v === '') return errors;
-      const ctx = { name, formData: node.current ? new FormData(node.current) : null, isNew: false as const };
-      const out = compiled.custom(v, ctx, ctx);
-      const done = (message: string | null): readonly string[] => (message ? [message] : NO_ERRORS);
-      return isPromise(out) ? Promise.resolve(out).then(done as never, () => [messages.validate]) : done(out as string | null);
+    /** Runs the form `schema` on the named fields' values; null without a schema. */
+    const runSchema = (): SchemaRun | Promise<SchemaRun> | null => {
+      const schema = latest.current.schema;
+      if (!schema) return null;
+      const values: Record<string, unknown> = {};
+      for (const entry of entries.current) {
+        const name = entry.name();
+        if (name) values[name] = entry.value();
+      }
+      const failed: SchemaRun = { byName: new Map(), other: { '': [messages.validate] } };
+      const map = (result: StandardSchemaV1.Result<unknown>): SchemaRun => {
+        const byName = new Map<string, string>();
+        const other: Record<string, string[]> = {};
+        for (const issue of result.issues ?? []) {
+          const head = issue.path?.[0];
+          const key = head === undefined ? '' : String(typeof head === 'object' && head !== null ? head.key : head);
+          const message = issue.message || messages.validate;
+          if (key && Object.prototype.hasOwnProperty.call(values, key)) {
+            if (!byName.has(key)) byName.set(key, message);
+          } else (other[key] ??= []).push(message);
+        }
+        return { byName, other };
+      };
+      let out: StandardSchemaV1.Result<unknown> | Promise<StandardSchemaV1.Result<unknown>>;
+      try {
+        out = schema['~standard'].validate(values);
+      } catch {
+        return failed;
+      }
+      return isPromise(out) ? Promise.resolve(out).then(map, () => failed) : map(out);
     };
-    return {
+    const schemaIssue = (name: string): string | null | Promise<string | null> => {
+      const run = name ? (submitRun.current ?? runSchema()) : null;
+      if (!run) return null;
+      return isPromise(run) ? run.then((r) => r.byName.get(name) ?? null) : (run.byName.get(name) ?? null);
+    };
+    /** Built-in rules, the field schema, custom rules, then the form schema, with the form's messages (as the inputs field primitive runs them). */
+    const check = (rules: FieldValidation | undefined, value: unknown, name: string): readonly string[] | Promise<readonly string[]> => {
+      const v = Array.isArray(value) && !value.length ? null : value;
+      const compiled = rules ? compileValidationRules(rules, messages, false, locale) : null;
+      const errors = compiled ? compiled.validate(v, null) : NO_ERRORS;
+      if (errors.length) return errors;
+      const schema = compiled?.schema;
+      const custom = compiled?.custom;
+      const out = firstMessage([
+        schema && (() => schema(v)),
+        custom && v != null && v !== '' && (() => {
+          const ctx = { name, formData: node.current ? new FormData(node.current) : null, isNew: false as const };
+          return custom(v, ctx, ctx) as string | null | PromiseLike<string | null>;
+        }),
+        () => schemaIssue(name),
+      ]);
+      const done = (message: string | null): readonly string[] => (message ? [message] : NO_ERRORS);
+      return isPromise(out) ? out.then(done, () => [messages.validate]) : done(out);
+    };
+    const value: FormContextValue = {
       validationBehavior,
       validateOn,
       validationErrors,
       register,
+      schemaIssue,
       attach: (field) => {
         let revealed = false;
         let resetting = false;
@@ -105,7 +167,7 @@ export function Form(props: FormProps): ReactNode {
             }
             return errors;
           };
-          const out = field.validation && !field.disabled ? check(field.validation, field.value, field.name ?? '') : NO_ERRORS;
+          const out = !field.disabled ? check(field.validation, field.value, field.name ?? '') : NO_ERRORS;
           return isPromise(out) ? out.then(settle) : settle(out);
         };
         field.changed = () => {
@@ -121,6 +183,7 @@ export function Form(props: FormProps): ReactNode {
         const unregister = register({
           name: () => field.name ?? '',
           element: () => field.element?.() ?? null,
+          value: () => field.value,
           validate: run,
           conceal: () => {
             token++;
@@ -137,7 +200,8 @@ export function Form(props: FormProps): ReactNode {
         };
       },
     };
-    // `latest` and `node` are refs.
+    return { context: value, runSchema };
+    // `latest`, `node` and `submitRun` are refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [validationBehavior, validateOn, validationErrors, messages, locale]);
   // New server errors show on the attached fields.
@@ -151,8 +215,8 @@ export function Form(props: FormProps): ReactNode {
       return x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
     });
 
-  const finish = (form: HTMLFormElement, list: FieldEntry[], results: (readonly string[])[]): boolean => {
-    const errors: Record<string, readonly string[]> = {};
+  const finish = (form: HTMLFormElement, list: FieldEntry[], results: (readonly string[])[], other: SchemaRun['other'] | undefined): boolean => {
+    const errors: Record<string, readonly string[]> = { ...other };
     let first: HTMLElement | null = null;
     results.forEach((r, i) => {
       if (r.length === 0) return;
@@ -194,16 +258,25 @@ export function Form(props: FormProps): ReactNode {
         skip = true;
       },
     };
+    const list = ordered();
+    for (const entry of list) entry.commit?.();
     latest.current.onBeforeValidate?.(before);
     if (!skip) {
-      const list = ordered();
-      const results = list.map((e) => e.validate());
+      // One schema run for every field of this submit.
+      const run = runSchema();
+      submitRun.current = run;
+      let results: (readonly string[] | Promise<readonly string[]>)[];
+      try {
+        results = list.map((e) => e.validate());
+      } finally {
+        submitRun.current = null;
+      }
       const blocking = latest.current.validationBehavior !== 'aria';
-      if (results.some(isPromise)) {
+      if (results.some(isPromise) || (run && isPromise(run))) {
         // wait for pending rules, then submit again or focus the first error.
         event.preventDefault();
-        void Promise.all(results).then((settled) => {
-          const valid = finish(form, list, settled);
+        void Promise.all([Promise.all(results), run]).then(([settled, schemaRun]) => {
+          const valid = finish(form, list, settled, schemaRun?.other);
           if (valid || !blocking) {
             replay.current = true;
             form.requestSubmit();
@@ -211,7 +284,7 @@ export function Form(props: FormProps): ReactNode {
         });
         return;
       }
-      const valid = finish(form, list, results as (readonly string[])[]);
+      const valid = finish(form, list, results as (readonly string[])[], (run as SchemaRun | null)?.other);
       if (!valid && blocking) {
         event.preventDefault();
         return;

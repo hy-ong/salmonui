@@ -1,14 +1,14 @@
 // InlineEdit validation: the rules compile with the Data
-// Grid evaluator (`@salmonui/core/validation`); built-in rules run synchronously, custom `validate`
-// functions may be async. Pure: Node-testable.
+// Grid evaluator (`@salmonui/core/validation`); built-in rules run synchronously, the `schema` and
+// custom `validate` functions may be async. Pure: Node-testable.
 
-import { compileValidationRules, DEFAULT_VALIDATION_MESSAGES, NO_ERRORS, type ColumnValidation, type ValidationMessageText, type ValidatorContext } from '@salmonui/core/validation';
+import { compileValidationRules, DEFAULT_VALIDATION_MESSAGES, firstMessage, NO_ERRORS, type ColumnValidation, type ValidationMessageText, type ValidatorContext } from '@salmonui/core/validation';
 import type { InlineEditValidation } from './types.js';
 
 export interface InlineEditValidator {
   /** Built-in rules: the first message, or an empty list. */
   readonly sync: (value: unknown) => readonly string[];
-  /** Custom rules, or null when there are none. */
+  /** The `schema`, then the custom rules; null when there are none. */
   readonly custom: ((value: unknown) => string | null | PromiseLike<string | null>) | null;
 }
 
@@ -24,10 +24,10 @@ export function compileInlineValidation(rules: InlineEditValidation<never> | und
   const messages: Record<string, unknown> = { ...DEFAULT_VALIDATION_MESSAGES };
   for (const key in messages) messages[key] = (text as Record<string, unknown> | undefined)?.[`validation${key[0]!.toUpperCase()}${key.slice(1)}`] ?? messages[key];
   const compiled = compileValidationRules(rules as unknown as ColumnValidation, messages as unknown as ValidationMessageText, undefined, locale);
-  const custom = compiled.custom;
+  const { schema, custom } = compiled;
   return {
     sync: (value) => compiled.validate(value, undefined),
-    custom: custom ? (value) => custom(value, undefined, CONTEXT) : null,
+    custom: schema || custom ? (value) => firstMessage([schema && (() => schema(value)), custom && (() => custom(value, undefined, CONTEXT) as string | null | PromiseLike<string | null>)]) : null,
   };
 }
 

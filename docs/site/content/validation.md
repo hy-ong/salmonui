@@ -44,6 +44,34 @@ for it, and the result is cached until the value changes. Pass
 { field: 'voucher', validation: { validate: async (value) => ((await isRedeemed(value)) ? 'Already redeemed.' : null) } }
 ```
 
+## Schemas (Standard Schema)
+
+`validation.schema` takes any [Standard Schema](https://standardschema.dev)
+(Zod 4, Valibot, ArkType, `@hy_ong/zod-kit`, ...); Salmon UI depends on
+none of them. The schema runs after the built-in rules pass and before
+`validate`, on the cell value the built-in rules see, and a failure shows
+its first issue's message. It also runs on empty values, so the schema
+decides whether a value is optional; a thrown error or a rejected promise
+shows the `validate` message. Async schemas are awaited like async custom
+validators. The schema's output value is ignored: rules never transform
+values.
+
+```tsx
+import { z } from 'zod';
+import { email } from '@hy_ong/zod-kit';
+
+const columns: DataGridColumn<Supplier>[] = [
+  { field: 'email', validation: { required: true, schema: email(true) } },
+  { field: 'website', validation: { schema: z.string().url().or(z.literal('')) } },
+];
+```
+
+`required` still drives the required mark and `aria-required`: write
+`{ required: true, schema }` when the column should show it. The same
+`schema` rule works in form fields, `InlineEdit` and QueryBuilder fields
+(QueryBuilder validates synchronously, so it uses a schema's synchronous
+result only).
+
 ## Row rules and batches
 
 `editing.validateRow(row, ctx)` checks the whole row (with its drafts)

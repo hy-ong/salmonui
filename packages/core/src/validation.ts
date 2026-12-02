@@ -5,11 +5,81 @@
 // argument or `[argument, message]`. Rules compile once per compiled column
 // into one closure; a keystroke runs only the closures of that column, and
 // built-in rules allocate nothing on success (they return a shared empty
-// array).
+// array). `schema` takes any Standard Schema (Zod, Valibot, ArkType, ...).
 
 import type { RowId } from './data.js';
 import type { LocaleMessage } from './format.js';
 import { formatMessage } from './internal/dates/text.js';
+
+/**
+ * The Standard Schema v1 interface (https://standardschema.dev), copied as
+ * the specification asks so Salmon UI depends on no package for it. Zod,
+ * Valibot, ArkType and other libraries implement it.
+ */
+export interface StandardSchemaV1<Input = unknown, Output = Input> {
+  /** The Standard Schema properties. */
+  readonly '~standard': StandardSchemaV1.Props<Input, Output>;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-namespace
+export declare namespace StandardSchemaV1 {
+  /** The Standard Schema properties interface. */
+  export interface Props<Input = unknown, Output = Input> {
+    /** The version number of the standard. */
+    readonly version: 1;
+    /** The vendor name of the schema library. */
+    readonly vendor: string;
+    /** Validates unknown input values. */
+    readonly validate: (value: unknown) => Result<Output> | Promise<Result<Output>>;
+    /** Inferred types associated with the schema. */
+    readonly types?: Types<Input, Output> | undefined;
+  }
+
+  /** The result interface of the validate function. */
+  export type Result<Output> = SuccessResult<Output> | FailureResult;
+
+  /** The result interface if validation succeeds. */
+  export interface SuccessResult<Output> {
+    /** The typed output value. */
+    readonly value: Output;
+    /** The non-existent issues. */
+    readonly issues?: undefined;
+  }
+
+  /** The result interface if validation fails. */
+  export interface FailureResult {
+    /** The issues of failed validation. */
+    readonly issues: ReadonlyArray<Issue>;
+  }
+
+  /** The issue interface of the failure output. */
+  export interface Issue {
+    /** The error message of the issue. */
+    readonly message: string;
+    /** The path of the issue, if any. */
+    readonly path?: ReadonlyArray<PropertyKey | PathSegment> | undefined;
+  }
+
+  /** The path segment interface of the issue. */
+  export interface PathSegment {
+    /** The key representing a path segment. */
+    readonly key: PropertyKey;
+  }
+
+  /** The Standard Schema types interface. */
+  export interface Types<Input = unknown, Output = Input> {
+    /** The input type of the schema. */
+    readonly input: Input;
+    /** The output type of the schema. */
+    readonly output: Output;
+  }
+
+  /** Infers the input type of a Standard Schema. */
+  export type InferInput<Schema extends StandardSchemaV1> = NonNullable<Schema['~standard']['types']>['input'];
+
+  /** Infers the output type of a Standard Schema. */
+  export type InferOutput<Schema extends StandardSchemaV1> = NonNullable<Schema['~standard']['types']>['output'];
+}
 
 /** A rule argument, or `[argument, message]` to override the message. */
 export type RuleValue<T> = T | readonly [T, string];
@@ -76,6 +146,16 @@ export interface ColumnValidation<Row = unknown, Ctx = ValidatorContext<Row>> {
   readonly pattern?: RuleValue<string | RegExp>;
   /** One custom validator, `[validator, message]`, or several. */
   readonly validate?: CustomValidator<Row, Ctx> | readonly [CustomValidator<Row, Ctx>, string] | readonly CustomValidator<Row, Ctx>[];
+  /**
+   * A Standard Schema (Zod, Valibot, ArkType, ...) run after the built-in
+   * rules pass and before `validate`. It also runs on empty values, so the
+   * schema decides whether a value is optional; `required` alone marks the
+   * field required (`aria-required`). A failure shows the first issue's
+   * message; a thrown error or rejected promise shows the `validate`
+   * message. The schema's output value is ignored (rules never transform
+   * values). May be async.
+   */
+  readonly schema?: StandardSchemaV1 | undefined;
   /** Message overrides of this column, keyed by rule name; they win over `edit.messages`. */
   readonly messages?: Partial<ValidationMessageText>;
 }
@@ -146,6 +226,39 @@ export interface CompiledValidator {
   validate(value: unknown, row: unknown): readonly string[];
   /** Custom validators: a message, null, or a promise of either. Null when the column has no custom rule. */
   readonly custom: AsyncCheck | null;
+  /**
+   * The `schema` rule: a message, null, or a promise of either (it never
+   * rejects; a throwing schema gives the `validate` message). Hosts run it
+   * after the built-in rules pass, before `custom`, also on empty values.
+   * Null when the rules have no schema.
+   */
+  readonly schema: ((value: unknown) => CheckResult) | null;
+}
+
+/** A message, null (valid), or a promise of either. */
+export type CheckResult = string | null | PromiseLike<string | null>;
+
+const isThenable = (x: unknown): x is PromiseLike<unknown> => x !== null && typeof x === 'object' && typeof (x as PromiseLike<unknown>).then === 'function';
+
+/**
+ * @internal Runs `steps` in order until one gives a message; an async step
+ * is awaited before the next one runs. Falsy steps are skipped.
+ */
+export function firstMessage(steps: readonly ((() => CheckResult) | null | undefined | false | '')[]): string | null | Promise<string | null> {
+  for (let i = 0; i < steps.length; i++) {
+    const step = steps[i];
+    if (!step) continue;
+    const out = step();
+    if (isThenable(out)) return Promise.resolve(out).then((message) => message || firstMessage(steps.slice(i + 1)));
+    if (out) return out;
+  }
+  return null;
+}
+
+/** The first issue's message of a Standard Schema result (`fallback` when it has none), or null on success. */
+function issueMessage(result: StandardSchemaV1.Result<unknown>, fallback: string): string | null {
+  if (!result.issues) return null;
+  return result.issues[0]?.message || fallback;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -322,5 +435,19 @@ export function compileValidationRules<Row = unknown, Ctx = ValidatorContext<Row
       }
     : null;
 
-  return Object.freeze({ required: needed, validate, custom: customCheck });
+  const schema = rules?.schema;
+  const fallback = messages.validate;
+  const schemaCheck = schema
+    ? (value: unknown): CheckResult => {
+        let out: StandardSchemaV1.Result<unknown> | Promise<StandardSchemaV1.Result<unknown>>;
+        try {
+          out = schema['~standard'].validate(value);
+        } catch {
+          return fallback;
+        }
+        return isThenable(out) ? Promise.resolve(out).then((r) => issueMessage(r, fallback), () => fallback) : issueMessage(out, fallback);
+      }
+    : null;
+
+  return Object.freeze({ required: needed, validate, custom: customCheck, schema: schemaCheck });
 }

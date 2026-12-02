@@ -1,6 +1,8 @@
 // Rule validation: completeness of every rule, then
 // the field's rules in the Form vocabulary (`compileValidationRules` from
-// `@salmonui/core/validation`) on each value. No React.
+// `@salmonui/core/validation`) on each value: the built-in rules, then the
+// `schema` when it answers synchronously (validation is synchronous here, so
+// an async schema and custom `validate` functions are not run). No React.
 
 import { compileValidationRules, DEFAULT_VALIDATION_MESSAGES, type CompiledValidator, type ValidationMessages, type ValidationMessageText } from '@salmonui/core/validation';
 import { LIST_OPERATORS, NO_VALUE_OPERATORS } from '@salmonui/core/internal/query/operators';
@@ -50,6 +52,11 @@ export function validateQuery(value: QueryGroup, fieldOf: (path: string) => Flat
       const e = v.validate(x, null);
       if (e.length) {
         errors.set(id, e);
+        return;
+      }
+      const message = v.schema?.(x);
+      if (typeof message === 'string') {
+        errors.set(id, [message]);
         return;
       }
     }
