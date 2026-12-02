@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/pdf-viewer",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "PdfViewer for Salmon UI: view, search, thumbnails, bookmarks, print, text markup and form filling on pdf.js, loaded lazily on the client.",
   "license": "MIT",
   "repository": {
@@ -30,10 +30,10 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.2.0",
-    "@salmonui/buttons": "0.2.0",
-    "@salmonui/navigation": "0.2.0",
-    "@salmonui/overlays": "0.2.0",
+    "@salmonui/core": "0.3.0",
+    "@salmonui/buttons": "0.3.0",
+    "@salmonui/navigation": "0.3.0",
+    "@salmonui/overlays": "0.3.0",
     "pdfjs-dist": "6.5.438"
   },
   "peerDependencies": {

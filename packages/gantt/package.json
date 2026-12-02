@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/gantt",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Gantt chart for Salmon UI on the Data Grid: dependencies, critical path, baselines, resources and undo history.",
   "license": "MIT",
   "repository": {
@@ -40,12 +40,12 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.2.0",
-    "@salmonui/data-grid": "0.2.0",
-    "@salmonui/calendars": "0.2.0",
-    "@salmonui/overlays": "0.2.0",
-    "@salmonui/buttons": "0.2.0",
-    "@salmonui/layout": "0.2.0"
+    "@salmonui/core": "0.3.0",
+    "@salmonui/data-grid": "0.3.0",
+    "@salmonui/calendars": "0.3.0",
+    "@salmonui/overlays": "0.3.0",
+    "@salmonui/buttons": "0.3.0",
+    "@salmonui/layout": "0.3.0"
   },
   "peerDependencies": {
     "react": ">=19",
