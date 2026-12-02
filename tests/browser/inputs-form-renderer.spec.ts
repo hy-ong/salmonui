@@ -18,7 +18,7 @@ test.describe('Form Renderer', () => {
     await expect(form.getByRole('textbox', { name: 'First name' })).toBeVisible();
     await expect(form.getByRole('textbox', { name: 'Email' })).toHaveAttribute('type', 'email');
     await expect(form.getByRole('textbox', { name: 'Email' })).toHaveAccessibleDescription('We never share it');
-    await expect(form.getByLabel('Password')).toHaveAttribute('type', 'password');
+    await expect(form.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'password');
     await expect(form.getByRole('spinbutton', { name: 'Age' })).toBeVisible();
     await expect(form.getByRole('combobox', { name: 'Plan' })).toBeVisible();
     await expect(form.getByRole('radiogroup', { name: 'Team size' })).toBeVisible();
@@ -48,7 +48,7 @@ test.describe('Form Renderer', () => {
     await form.getByRole('textbox', { name: 'First name' }).fill('A');
     await form.getByRole('textbox', { name: 'Last name' }).fill('Lovelace');
     await form.getByRole('textbox', { name: 'Email' }).fill('not-an-email');
-    await form.getByLabel('Password').fill('a b');
+    await form.getByLabel('Password', { exact: true }).fill('a b');
     // Errors revealed on blur shift the layout: activate the submit button from the keyboard.
     await form.getByRole('button', { name: 'Create account' }).press('Enter');
     const last = (await events(page, 'form-renderer')).at(-1)!;
@@ -78,7 +78,7 @@ test.describe('Form Renderer', () => {
     const form = page.getByRole('form', { name: 'Sign up' });
     await form.getByRole('textbox', { name: 'First name' }).fill('Ada');
     await form.getByRole('textbox', { name: 'Email' }).fill('ada@example.com');
-    await form.getByLabel('Password').fill('secret');
+    await form.getByLabel('Password', { exact: true }).fill('secret');
     await form.getByRole('spinbutton', { name: 'Age' }).fill('36');
     await form.getByRole('combobox', { name: 'Plan' }).click();
     await page.getByRole('option', { name: 'Pro' }).click();

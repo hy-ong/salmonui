@@ -42,6 +42,7 @@ function colorName(color: ColorLike): string {
 
 export const textField = /* @__PURE__ */ Object.freeze({
   clear: 'Clear',
+  showPassword: 'Show password',
 });
 
 export const maskedField = /* @__PURE__ */ Object.freeze({

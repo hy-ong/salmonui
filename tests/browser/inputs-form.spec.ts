@@ -47,6 +47,24 @@ test.describe('TextField and TextArea', () => {
     await expect(input).toHaveValue('');
   });
 
+  test('the password reveal button toggles the input type and aria-pressed, keeping focus and caret in the input', async ({ page }) => {
+    await open(page);
+    const input = page.locator('#f-password');
+    const button = page.getByRole('button', { name: 'Show password' }).first();
+    await expect(button).toHaveAttribute('aria-controls', 'f-password');
+    await expect(button).toHaveAttribute('aria-pressed', 'false');
+    await input.click();
+    await input.evaluate((el: HTMLInputElement) => el.setSelectionRange(2, 2));
+    await button.click();
+    await expect(input).toHaveAttribute('type', 'text');
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(input).toBeFocused();
+    expect(await input.evaluate((el: HTMLInputElement) => el.selectionStart)).toBe(2);
+    await button.click();
+    await expect(input).toHaveAttribute('type', 'password');
+    await expect(button).toHaveAttribute('aria-pressed', 'false');
+  });
+
   test('ref and native focus / blur reach the input', async ({ page }) => {
     await open(page);
     await page.locator('#tf-basic').focus();

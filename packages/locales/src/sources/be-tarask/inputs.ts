@@ -38,6 +38,7 @@ function colorName(color: Color): string {
 
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Ачысьціць',
+  showPassword: 'Паказаць пароль',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
