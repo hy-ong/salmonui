@@ -31,7 +31,8 @@ the rules can check it. Every built-in field is controlled with `value` /
 
 - **Labels and help.** `aria-describedby` lists the
   description and the visible error, `aria-errormessage` points at the error
-  and `aria-invalid` is set only while an error is shown.
+  and `aria-invalid` is set only while an error is shown. A
+  `validation.required` rule sets `aria-required`.
 - **Error state.** `invalid` forces it; validation results set it.
   The root carries `data-invalid` for styling.
 - **Placeholder.** Native `placeholder`.

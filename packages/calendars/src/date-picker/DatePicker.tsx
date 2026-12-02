@@ -25,6 +25,7 @@ import {
   PICKER_CALLBACKS,
   sourceOf,
   useLazyModule,
+  usePickerField,
   usePickerOpen,
   useTimeZone,
   type ChangeSource,
@@ -183,6 +184,7 @@ export function DatePicker(props: DatePickerProps) {
     if (next === value || (next && value && compare(next, value) === 0)) return;
     setStored(next, { source, reason, ...detailsOf(next) });
   };
+  const field = usePickerField(props, detailsOf(value).iso, invalid, rootRef);
 
   const show = (source: ChangeSource, reason: 'trigger' | 'keyboard' | 'focus' | 'field' | 'api'): void => {
     const el = rootRef.current?.ownerDocument.activeElement as HTMLElement | null;
@@ -232,11 +234,12 @@ export function DatePicker(props: DatePickerProps) {
   const onRootBlur = (e: FocusEvent<HTMLDivElement>): void => {
     if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
     props.onBlur?.(e);
+    field.blur();
   };
 
   const editable = props.editable !== false;
   const empty = value === null;
-  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, invalid && props.errorMessage ? errorId : null) || undefined;
+  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null) || undefined;
   const calendarGranularity = granularity === 'year' || granularity === 'month' ? granularity : 'day';
   return (
     <div
@@ -248,7 +251,7 @@ export function DatePicker(props: DatePickerProps) {
       data-open={open ? '' : undefined}
       data-disabled={props.disabled ? '' : undefined}
       data-readonly={props.readOnly ? '' : undefined}
-      data-invalid={invalid ? '' : undefined}
+      data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
       data-granularity={granularity}
       onFocus={onRootFocus}
@@ -279,7 +282,7 @@ export function DatePicker(props: DatePickerProps) {
             strict: props.strict,
             disabled: props.disabled,
             readOnly: props.readOnly || !editable,
-            invalid: props.invalid,
+            invalid: props.invalid || field.failed,
             placeholderValue: placeholderValue ?? undefined,
             'aria-label': props['aria-label'],
             'aria-labelledby': props['aria-labelledby'] ?? (props.label ? labelId : undefined),
@@ -328,9 +331,9 @@ export function DatePicker(props: DatePickerProps) {
           {props.description}
         </div>
       ) : null}
-      {invalid && props.errorMessage ? (
+      {field.message != null ? (
         <div id={errorId} className="salmon-picker__error">
-          {props.errorMessage}
+          {field.message}
         </div>
       ) : null}
       {props.name !== undefined || props.required ? (

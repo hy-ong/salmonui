@@ -43,7 +43,7 @@ import {
 } from '@salmonui/core/validation';
 import { useFormReset, formOf } from '@salmonui/core/internal/form';
 import { LocaleContext, useLocaleText } from '@salmonui/core/internal/locale';
-import { FormContext, type FieldEntry, type ValidateOn } from '@salmonui/core/internal/field/context';
+import { afterPress, FormContext, type FieldEntry, type ValidateOn } from '@salmonui/core/internal/field/context';
 
 /** Field size (a fixed metric set, not density). */
 export type FieldSize = 'sm' | 'md' | 'lg';
@@ -91,7 +91,7 @@ export interface FieldOptions {
   readonly revealOnChange?: boolean | undefined;
 }
 
-function messagesOf(text: FieldValidationText | undefined): ValidationMessageText {
+export function messagesOf(text: FieldValidationText | undefined): ValidationMessageText {
   let out: Record<string, unknown> | null = null;
   for (const key in DEFAULT_VALIDATION_MESSAGES) {
     const value = (text as Record<string, unknown> | undefined)?.[`validation${key[0]!.toUpperCase()}${key.slice(1)}`];
@@ -129,7 +129,8 @@ function shallowEqual(a: object | undefined, b: object | undefined): boolean {
   return true;
 }
 
-const same = (a: readonly string[], b: readonly string[]): boolean => a === b || (a.length === b.length && a.every((x, i) => x === b[i]));
+// Shown errors hold at most one message (the first failing rule).
+const same = (a: readonly string[], b: readonly string[]): boolean => a[0] === b[0];
 
 export function useField(options: FieldOptions): FieldState {
   const form = use(FormContext);
@@ -153,9 +154,9 @@ export function useField(options: FieldOptions): FieldState {
   const [validating, setValidating] = useState(false);
   const [dismissed, setDismissed] = useState<object | null>(null);
 
-  const latest = useRef({ options, compiled, messages, locale, revealed, form });
+  const latest = useRef({ options, compiled, messages, locale, form });
   useLayoutEffect(() => {
-    latest.current = { options, compiled, messages, locale, revealed, form };
+    latest.current = { options, compiled, messages, locale, form };
   });
   const syncErrors = useRef<readonly string[]>(NO_ERRORS);
   const token = useRef(0);
@@ -166,7 +167,8 @@ export function useField(options: FieldOptions): FieldState {
     let errors = c ? c.validate(o.value, null) : NO_ERRORS;
     if (errors.length === 0 && o.extraError) errors = [o.extraError];
     const el = o.inputRef.current;
-    if (el && typeof el.setCustomValidity === 'function') {
+    // A custom control (`Field`) may be an element without constraint validation.
+    if (el?.setCustomValidity) {
       el.setCustomValidity('');
       if (errors.length === 0 && el.willValidate && !el.validity.valid) errors = [nativeMessage(el, m, locale)];
       el.setCustomValidity(errors[0] ?? '');
@@ -182,7 +184,7 @@ export function useField(options: FieldOptions): FieldState {
     const errors = runSync();
     const { options: o, compiled: c } = latest.current;
     const id = ++token.current;
-    if (errors.length > 0 || !c?.custom || (o.value === null || o.value === undefined || o.value === '')) {
+    if (errors.length > 0 || !c?.custom || o.value == null || o.value === '') {
       setValidating(false);
       show(errors);
       return errors;
@@ -195,7 +197,7 @@ export function useField(options: FieldOptions): FieldState {
       const result = message ? [message] : NO_ERRORS;
       if (id === token.current) {
         setValidating(false);
-        el?.setCustomValidity(result[0] ?? '');
+        el?.setCustomValidity?.(result[0] ?? '');
         syncErrors.current = result;
         show(result);
       }
@@ -218,7 +220,7 @@ export function useField(options: FieldOptions): FieldState {
     // A value restored by a form reset (React 19 resets a form after its action) keeps server errors.
     if (changed && form?.validationErrors && !resetting.current) setDismissed(form.validationErrors);
     if (changed) resetting.current = false;
-    const reveal = revealed || (changed && (validateOn === 'change' || options.revealOnChange === true));
+    const reveal = revealed || (changed && (validateOn === 'change' || options.revealOnChange));
     if (reveal) {
       if (!revealed) setRevealed(true);
       void runAll();
@@ -250,10 +252,6 @@ export function useField(options: FieldOptions): FieldState {
         setRevealed(true);
         return runAll();
       },
-      reveal: () => {
-        setRevealed(true);
-        show(syncErrors.current);
-      },
       conceal: () => {
         setRevealed(false);
         setShown(NO_ERRORS);
@@ -274,16 +272,18 @@ export function useField(options: FieldOptions): FieldState {
 
   const onBlur = (): void => {
     if (validateOn === 'submit' && !revealed) return;
-    if (!revealed) setRevealed(true);
-    void runAll();
+    afterPress(() => {
+      setRevealed(true);
+      void runAll();
+    });
   };
 
   const server = options.name && form?.validationErrors && dismissed !== form.validationErrors ? form.validationErrors[options.name] : undefined;
-  const serverErrors: readonly string[] = server === undefined ? NO_ERRORS : typeof server === 'string' ? (server ? [server] : NO_ERRORS) : server;
+  const serverErrors: readonly string[] = server ? [server].flat() : NO_ERRORS;
   const visible = options.disabled ? NO_ERRORS : revealed && shown.length ? shown : serverErrors;
   const invalid = options.invalid === true || visible.length > 0;
   const hasDescription = options.description != null && options.description !== false;
-  const describedBy = [hasDescription ? descriptionId : null, invalid ? errorId : null].filter(Boolean).join(' ') || undefined;
+  const describedBy = cx(hasDescription && descriptionId, invalid && errorId) || undefined;
   return {
     inputId,
     labelId,
@@ -298,6 +298,7 @@ export function useField(options: FieldOptions): FieldState {
       'aria-describedby': describedBy,
       'aria-invalid': invalid ? true : undefined,
       'aria-errormessage': invalid ? errorId : undefined,
+      'aria-required': compiled?.required || undefined,
     },
     rootProps: {
       'data-invalid': invalid ? '' : undefined,
