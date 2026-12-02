@@ -121,7 +121,7 @@ export function CheckboxGroup(props: CheckboxGroupProps): ReactNode {
     revealOnChange: true,
     extraError: missing ? (localeText?.validationRequired ?? DEFAULT_VALIDATION_MESSAGES.required) : null,
   });
-  useFormReset(rootRef, () => setValue(initial.current, details(props.onValueChange, { source: 'api', reason: 'reset' })));
+  useFormReset(rootRef, () => props.value === undefined && setValue(initial.current, details(props.onValueChange, { source: 'api', reason: 'reset' })));
   const source = useChangeSource();
   const context: GroupContext = {
     value,

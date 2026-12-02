@@ -95,13 +95,3 @@ export function addCalendarMonths(sys: CalendarSystem, n: number, months: number
   const start = sys.start(f.year, f.month + months);
   return start + Math.min(f.day, monthLength(sys, start)) - 1;
 }
-
-/** `override`, else the `-u-ca-` extension of `locale`, else `'gregory'`. */
-export function resolveCalendar(locale: string, override?: string): string {
-  if (override) return override;
-  try {
-    return new Intl.Locale(locale).calendar ?? 'gregory';
-  } catch {
-    return 'gregory';
-  }
-}

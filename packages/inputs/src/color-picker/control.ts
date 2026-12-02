@@ -33,6 +33,13 @@ export interface ColorPartLocaleText {
   readonly hueName?: (hue: number) => string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly colorSlider?: ColorPartLocaleText | undefined;
+  }
+}
+
 /** Props shared by ColorArea and ColorSlider. */
 export interface ColorPartProps {
   /** Controlled color: a string or a `Color` (a `Color` keeps the hue of grays). */
@@ -114,7 +121,8 @@ export function useColorControl(props: ColorPartProps, paintOf: (color: Color) =
   };
 
   useFormReset(rootRef, () => {
-    if (!controlled) setInner(initial);
+    if (controlled) return;
+    setInner(initial);
     report(initial, 'api', 'reset', false);
   });
 

@@ -17,6 +17,7 @@ import type { DataGridApi, DataGridProps } from '@salmonui/data-grid';
 import type { DataGridSaveEvent } from '@salmonui/data-grid';
 import type { DataGridContextMenuItemClickEvent, DataGridMenuItem } from '@salmonui/data-grid';
 import { gridEvent } from '@salmonui/core/internal/events';
+import { pinCalendar } from '@salmonui/core/internal/dates/index';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { Splitter, type SplitterSize } from '@salmonui/layout/splitter';
@@ -73,7 +74,9 @@ function neededModules<Row>(props: GanttProps<Row>): GanttModuleName[] {
 /** Waits for the render modules: never on the server (static registry); in the browser hydration keeps the server HTML until they load. */
 function GanttGate<Row>(props: GanttProps<Row>): ReactNode {
   // The nearest LocaleProvider resolves here: every Gantt part (instance, columns, popups, export) reads `props`.
-  const locale = useLocale(props.locale);
+  // Gregorian unless `-u-ca-` names another calendar: the grid, the chart and the editors agree.
+  const ownLocale = useLocale(props.locale);
+  const locale = useMemo(() => ownLocale && pinCalendar(ownLocale), [ownLocale]);
   const localeText = useLocaleText('gantt', props.localeText);
   const needed = neededModules(props);
   if (needed.length) {

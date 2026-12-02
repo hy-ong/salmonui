@@ -218,7 +218,11 @@ Events: `onChange(blocks)`, `onBlockChange({ type: 'add' | 'update'
 | 'remove' | 'move', block })`, `onSelectionChange({ blockId, offset } |
 null)`, `onFocus` and `onBlur`.
 
-`localeText` replaces any string; the direction is inherited from the page,
+`localeText` replaces any string, including the editor's default name
+(`editor`), the upload placeholder (`uploading`) and the code language
+picker (`codeLanguage`, `codePlainText`); changing it updates a mounted
+editor in place, with the document, selection and undo history kept. The
+direction is inherited from the page,
 so under `dir="rtl"` the handles sit on the right; `className` and `style`
 go to the root.
 

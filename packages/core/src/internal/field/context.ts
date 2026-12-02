@@ -2,6 +2,7 @@
 // provides it; every field registers one entry so a submit can validate,
 // reveal and focus fields without re-rendering the others.
 import { createContext, use, type ReactNode } from 'react';
+import type { FieldValidation } from '../../validation.js';
 
 /** When errors become visible. */
 export type ValidateOn = 'blur' | 'change' | 'submit';
@@ -19,8 +20,6 @@ export interface FieldEntry {
   readonly element: () => HTMLElement | null;
   /** Runs every rule now: the errors, or a promise while async rules are pending. */
   readonly validate: () => readonly string[] | Promise<readonly string[]>;
-  /** Reveals the current errors (submit attempt, `invalid` event). */
-  readonly reveal: () => void;
   /** Hides errors again (form reset). */
   readonly conceal: () => void;
 }
@@ -30,9 +29,40 @@ export interface FormContextValue {
   readonly validateOn: ValidateOn | undefined;
   readonly validationErrors: ValidationErrors | undefined;
   readonly register: (entry: FieldEntry) => () => void;
+  /** Validates `field` with the form (`useFormField`); returns the detach function. */
+  readonly attach: (field: FormField) => () => void;
+}
+
+/**
+ * A field whose rules the `Form` runs for its component (Select, Combobox,
+ * the calendar pickers; `useFormField`). The component keeps the props
+ * current and calls `changed` after a value change; `Form` sets
+ * `changed` and `blur` and calls `show` with the errors to display.
+ */
+export interface FormField {
+  name?: string | undefined;
+  value?: unknown;
+  validation?: FieldValidation | undefined;
+  disabled?: boolean | undefined;
+  /** The element focused when the field is the first invalid one. */
+  element?: (() => HTMLElement | null) | undefined;
+  readonly show: (errors: readonly string[]) => void;
+  changed?: () => void;
+  blur?: () => void;
 }
 
 export const FormContext = createContext<FormContextValue | null>(null);
+
+/**
+ * Runs `reveal` now, or at the `mouseup` of a press in progress: an error
+ * shown while the pointer is down moves what is under it, and the click
+ * that moved focus out of the field would land on another element. The
+ * click target is fixed by then, so revealing at `mouseup` is safe.
+ */
+export function afterPress(reveal: () => void): void {
+  if (document.querySelector(':active')) document.addEventListener('mouseup', reveal, { once: true });
+  else reveal();
+}
 
 // The field state of the nearest field: shared here so a field outside the
 // Inputs package (the rich text editor) reads the `Field` it sits in.
@@ -54,6 +84,8 @@ export interface FieldState {
     readonly 'aria-describedby': string | undefined;
     readonly 'aria-invalid': true | undefined;
     readonly 'aria-errormessage': string | undefined;
+    /** True when the rules have `required`, so `requiredMark` marks the label as it does for `required`. */
+    readonly 'aria-required': true | undefined;
   };
   /** `data-*` state hooks for the root. */
   readonly rootProps: {

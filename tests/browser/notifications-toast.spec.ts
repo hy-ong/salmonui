@@ -183,6 +183,23 @@ test('the region is in the top layer at a logical placement that follows dir', a
   expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThan(2);
 });
 
+test('the region stays above a modal dialog opened after it', async ({ page }) => {
+  await open(page);
+  await add(page, { duration: Infinity });
+  const cdp = await page.context().newCDPSession(page);
+  // The elements of the top layer (without their ::backdrop), bottom to top.
+  const top = async () => {
+    await cdp.send('DOM.getDocument', { depth: 0 });
+    const { nodeIds } = await cdp.send('DOM.getTopLayerElements');
+    const names = await Promise.all(nodeIds.map(async (nodeId) => (await cdp.send('DOM.describeNode', { nodeId })).node.localName));
+    return names.filter((name) => !name.startsWith('::'));
+  };
+  await page.evaluate(() => document.body.appendChild(document.createElement('dialog')).showModal());
+  await expect.poll(top).toEqual(['dialog', 'section']);
+  await page.evaluate(() => document.body.appendChild(document.createElement('dialog')).showModal());
+  await expect.poll(top).toEqual(['dialog', 'dialog', 'section']);
+});
+
 test('container renders a scoped region inside the element instead of the top layer', async ({ page }) => {
   const problems = collectProblems(page);
   await open(page, '?scoped');

@@ -20,6 +20,7 @@ import { useEngineSelector, useDataGridInstance, useDataGridRender } from './con
 import { gridEvent, type DataGridEventSource } from '@salmonui/core/internal/events';
 import type { DataGridDataErrorContext, DataGridViewChangeEvent, DataGridViewChangeReason } from './feature-types.js';
 import type { DataGridInstance } from './instance.js';
+import type { DataGridText } from './locale-text.js';
 
 interface ViewMark {
   readonly sorting: unknown;
@@ -126,9 +127,9 @@ export function DataGridViewEvents() {
   return null;
 }
 
-/** Error text of a data error. */
-export function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error ?? 'Error');
+/** Error text of a data error; `text('error')` when there is none. */
+export function errorMessage(error: unknown, text: DataGridText): string {
+  return error instanceof Error ? error.message : String(error ?? text('error'));
 }
 
 /**
@@ -140,7 +141,7 @@ export function DataGridDataErrorRow({ instance, columnCount }: { instance: Data
   const error = useEngineSelector(instance, (s) => s.data.error);
   const text = render.text;
   const retry = (): void => instance.engine.reload();
-  const ctx: DataGridDataErrorContext = { error, message: errorMessage(error), retry };
+  const ctx: DataGridDataErrorContext = { error, message: errorMessage(error, text), retry };
   const content: ReactNode = instance.props.renderError ? (
     instance.props.renderError(ctx)
   ) : (

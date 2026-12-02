@@ -46,6 +46,8 @@
 //   Skills and the MCP index state exactly these (css-composition.test).
 // - `internal`: true when the package exposes `./internal/*` to other
 //   @salmonui packages (private, not semver, never documented).
+// - `localePacks`: true for the package whose `./*` is every generated
+//   `dist/packs/<tag>.js` (@salmonui/locales), and nothing else.
 // - `bin`: executables (`npx` command name -> entry source file under `src/`);
 //   only the Node tooling package `@salmonui/mcp` has one.
 // - `platform`: `node` for a Node-only package (no React, no DOM, zero runtime
@@ -56,9 +58,9 @@
 //   them in the tarball.
 // - `bundle: false`: no browser bundle budget (bundle:check skips it).
 
-// The release version: source stays 0.1.0 until `changeset version` applies
-// .changeset/salmon-ui-0-2-0.md (release-plan.mjs).
-export const VERSION = '0.2.0';
+// The release version: source stays at the previous version (0.2.0) until
+// `changeset version` applies the pending changesets (release-plan.mjs).
+export const VERSION = '0.3.0';
 
 const family = (name, own, more = {}) => ({ name, entry: `${name}.ts`, styles: own, ...more });
 // Reasons shared by several `notCarried` entries.
@@ -75,7 +77,7 @@ export const PACKAGES = [
   {
     name: '@salmonui/core',
     dir: 'packages/core',
-    description: 'Shared foundation of Salmon UI: theme and locale providers, server theme styles, locale packs, data and query types, virtual-scroll math, validation, formatting, the export model with CSV, and the theme stylesheet.',
+    description: 'Shared foundation of Salmon UI: theme and locale providers, server theme styles, data and query types, virtual-scroll math, validation, formatting, the export model with CSV, and the theme stylesheet.',
     deps: [],
     optionalPeers: [],
     react: 'optional',
@@ -90,16 +92,28 @@ export const PACKAGES = [
       './dates': 'dates.ts',
       './export-model': 'export-model.ts',
       './locale': 'locale.ts',
-      './locale/zh-TW': 'locale/zh-TW.ts',
     },
     // Subpaths that must not import react or the DOM.
-    neutral: ['./format', './validation', './data', './virtual', './dates', './export-model', './locale/zh-TW'],
+    neutral: ['./format', './validation', './data', './virtual', './dates', './export-model'],
     // The theme only: every other core stylesheet module is carried by the
     // family stylesheets whose markup needs it (`@salmonui/core:<module>`).
     css: { './styles.css': ['theme'] },
     classes: { a11y: ['salmon-visually-hidden'], 'dialog-core': ['salmon-dialog'], drawer: ['salmon-drawer'] },
     thirdParty: [],
     internal: true,
+  },
+  {
+    name: '@salmonui/locales',
+    dir: 'packages/locales',
+    description: 'Locale packs for Salmon UI: the text of every component family, one tree-shakable entry per CLDR locale.',
+    deps: [],
+    optionalPeers: [],
+    react: 'none',
+    families: [],
+    // Every other pack has the `./*` pattern only; zh-Hant stands for them in the API reference.
+    extra: { './zh-Hant': 'packs/zh-Hant.ts' },
+    thirdParty: [],
+    localePacks: true,
   },
   {
     name: '@salmonui/data',

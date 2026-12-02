@@ -18,6 +18,8 @@ function useRowTemplateCheckDev(instance: DataGridInstance<unknown>, enabled: bo
     const rows = instance.getRowsElement();
     if (!rows || !enabled) return;
     for (const child of rows.children) {
+      // The built-in empty-state and load-error rows and the frozen-row spacer are not row templates.
+      if (child.classList.contains('salmon-data-grid-empty') || child.classList.contains('salmon-data-grid-row-gap')) continue;
       if (child.getAttribute('role') !== 'row' || !child.hasAttribute('data-row-id')) {
         warnOnce(
           `${instance.gridId}:rowTemplate`,

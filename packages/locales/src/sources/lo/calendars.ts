@@ -1,0 +1,75 @@
+// Lao text of the @salmonui/calendars families.
+import type { LocalePack } from '../../locale-pack.js';
+
+export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
+  previousMonth: 'ເດືອນກ່ອນ',
+  nextMonth: 'ເດືອນຕໍ່ໄປ',
+  previousYear: 'ປີກ່ອນ',
+  nextYear: 'ປີຕໍ່ໄປ',
+  previousDecade: 'ທົດສະວັດກ່ອນ',
+  nextDecade: 'ທົດສະວັດຕໍ່ໄປ',
+  today: 'ມື້ນີ້',
+  weekNumber: 'ອທ.',
+  weekNumberHeader: 'ອາທິດ',
+  weekNumberLabel: 'ອາທິດທີ {week}',
+  rangeStartSelected: 'ເລືອກ {date} ເປັນວັນທີເລີ່ມຕົ້ນແລ້ວ',
+  selectedRange: '{start} ຫາ {end}, {count} ມື້',
+});
+
+export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
+  yearPlaceholder: 'ປປປປ',
+  monthPlaceholder: 'ດດ',
+  dayPlaceholder: 'ວວ',
+  hourPlaceholder: '––',
+  minutePlaceholder: '––',
+  secondPlaceholder: '––',
+  // The day periods of `Intl`: ກ່ອນທ່ຽງ and ຫຼັງທ່ຽງ.
+  dayPeriodPlaceholder: 'ກ່ອນທ່ຽງ',
+  yearLabel: 'ປີ',
+  monthLabel: 'ເດືອນ',
+  dayLabel: 'ວັນທີ',
+  hourLabel: 'ຊົ່ວໂມງ',
+  minuteLabel: 'ນາທີ',
+  secondLabel: 'ວິນາທີ',
+  dayPeriodLabel: 'ກ່ອນທ່ຽງ/ຫຼັງທ່ຽງ',
+  empty: 'ຫວ່າງເປົ່າ',
+});
+
+export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseDate: 'ເລືອກວັນທີ',
+  chooseDateTime: 'ເລືອກວັນທີ ແລະ ເວລາ',
+  clear: 'ລ້າງ',
+  close: 'ປິດ',
+  time: 'ເວລາ',
+  timeList: 'ລາຍການເວລາ',
+  rangeUnderflow: 'ເລືອກ {min} ຫຼື ຫຼັງຈາກນັ້ນ',
+  rangeOverflow: 'ເລືອກ {max} ຫຼື ກ່ອນໜ້ານັ້ນ',
+  unavailable: 'ບໍ່ສາມາດເລືອກວັນທີນີ້ໄດ້',
+});
+
+export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'ເລືອກຊ່ວງວັນທີ',
+  startDate: 'ວັນທີເລີ່ມຕົ້ນ',
+  endDate: 'ວັນທີສິ້ນສຸດ',
+  presets: 'ຊ່ວງທີ່ກຳນົດໄວ້',
+  apply: 'ນຳໃຊ້',
+  cancel: 'ຍົກເລີກ',
+  clear: 'ລ້າງ',
+  selectedDays: '{count} ມື້',
+  noRange: 'ຍັງບໍ່ໄດ້ເລືອກຊ່ວງ',
+  rangeUnderflow: 'ເລືອກ {min} ຫຼື ຫຼັງຈາກນັ້ນ',
+  rangeOverflow: 'ເລືອກ {max} ຫຼື ກ່ອນໜ້ານັ້ນ',
+  tooShort: 'ເລືອກຢ່າງໜ້ອຍ {min} ມື້',
+  tooLong: 'ເລືອກໄດ້ບໍ່ເກີນ {max} ມື້',
+  reversed: 'ວັນທີສິ້ນສຸດຢູ່ກ່ອນວັນທີເລີ່ມຕົ້ນ',
+  unavailable: 'ຊ່ວງນີ້ມີວັນທີທີ່ເລືອກບໍ່ໄດ້',
+});
+
+export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freeze({
+  openTimeList: 'ເລືອກເວລາ',
+  clear: 'ລ້າງ',
+  timeList: 'ລາຍການເວລາ',
+  rangeUnderflow: 'ເລືອກ {min} ຫຼື ຫຼັງຈາກນັ້ນ',
+  rangeOverflow: 'ເລືອກ {max} ຫຼື ກ່ອນໜ້ານັ້ນ',
+  unavailable: 'ບໍ່ສາມາດເລືອກເວລານີ້ໄດ້',
+});

@@ -1,0 +1,17 @@
+// Estonian text of the @salmonui/layout families.
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
+  resizePane: 'Muuda suurust',
+});
+
+export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
+  panel: 'paneel',
+  instructions: 'Paneeli haaramiseks vajutage sisestusklahvi või tühikut. Nooleklahvid teisaldavad paneeli, tõstuklahv koos nooleklahvidega muudab selle suurust, sisestusklahv või tühik asetab paneeli kohale, paoklahv loobub.',
+  grabbed: 'Haaratud: {label}, rida {row}, veerg {column}.',
+  moved: 'Teisaldatud: {label}, rida {row}, veerg {column}.',
+  resized: 'Suurus muudetud: {label}, {width} × {height}.',
+  dropped: 'Kohale asetatud: {label}, rida {row}, veerg {column}.',
+  cancelled: 'Algsesse kohta viidud: {label}, rida {row}, veerg {column}.',
+});

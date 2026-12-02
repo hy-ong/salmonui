@@ -3,18 +3,30 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
-import { Menu, MenuItem, Menubar, MenubarItem, MenubarMenu } from '@salmonui/buttons/menu';
+import { zhHant } from '@salmonui/locales/zh-Hant';
+import { Button } from '@salmonui/buttons/button';
+import { Menu, MenuItem, Menubar, MenubarItem, MenubarMenu, SplitButton } from '@salmonui/buttons/menu';
 import { Tag, TagGroup } from '@salmonui/buttons/tag-group';
 
 // Every buttons family reads the nearest LocaleProvider:
-// the zh-TW pack reaches the markup, and a component's own
+// the zh-Hant pack reaches the markup, and a component's own
 // `localeText` still wins over the provider. ContextMenu's label is on its
 // popup, which renders only after a right-click.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, el));
 
 describe('buttons families under LocaleProvider', () => {
+  it('button and splitButton: provider text under the own props', () => {
+    const save = (props: Record<string, unknown>) => h(Button, { loading: true, ...props }, 'Save');
+    assert.match(renderToString(save({})), /> Loading</);
+    assert.match(zh(save({})), /> 載入中</);
+    assert.match(zh(save({ loadingLabel: 'Saving' })), /> Saving</);
+    const split = (props: Record<string, unknown>) => h(SplitButton, { items: [], ...props }, 'Save');
+    assert.match(renderToString(split({})), /aria-label="More options"/);
+    assert.match(zh(split({})), /aria-label="更多選項"/);
+    assert.match(zh(split({ menuLabel: 'Save as' })), /aria-label="Save as"/);
+  });
+
   it('menubar', () => {
     const bar = (props: Record<string, unknown>) => h(Menubar, { 'aria-label': 'Editor', overflow: 'scroll', ...props }, h(MenubarMenu, { value: 'file', label: 'File' }, h(Menu, null, h(MenuItem, { id: 'new' }, 'New'))), h(MenubarItem, { id: 'save' }, 'Save'));
     const html = zh(bar({}));

@@ -74,6 +74,33 @@ Pass the same `localeText` to `PivotFieldList`, `PivotAxisBar` and
 axis bar, toolbar and dialogs inherit it. `PIVOT_DEFAULT_LOCALE_TEXT` lists
 every key with its English default.
 
+Messages with a `{count}` (`members`, `drillRows`, `drillTruncated`,
+`columnPage`, `formulaArguments`, `formulaArgumentRange`) also take plural
+forms, chosen for the `locale` of `PivotTable` or the nearest
+`LocaleProvider`:
+
+```tsx
+const ru: PivotLocaleText = {
+  members: { one: '{count} элемент', few: '{count} элемента', many: '{count} элементов', other: '{count} элемента' },
+};
+```
+
+| Keys | Used for |
+| --- | --- |
+| `aggregateSum`, `aggregateAverage`, ... | Aggregate names; formulas keep their own syntax (`Sum(Amount)`) |
+| `operatorEqual`, `operatorNotBetween`, ... | Filter and conditional format operators |
+| `formatStyleDecimal`, `toneAccent`, `datePartYears`, ... | Number format styles, conditional format tones and date grouping parts |
+| `groupingTitle` | Title of the grouping dialog; `{grouping}` is the `grouping` text |
+| `formulaUnknownField`, `formulaUnexpectedEnd`, ... | Formula errors in the calculated field dialog: `{token}` is the text at fault, `{position}` its offset and `{column}` its offset from 1 |
+| `blank`, `outOfRange`, `quarterLabel`, `quarterYearLabel` | The blank member, dates outside the range of a date grouping, and its `quarters` (`{quarter}`) and `quarterYear` (`{quarter}`, `{year}`) members, in headers, the member editor, drill through, exports and charts |
+| `subtotalLabel`, `grandTotalLabel` | Subtotals in exports, drill through and charts, and grand totals in drill through, charts and files written by `exportWriters` |
+
+The last two rows replace only the engine's English labels, and only for
+display: member keys, sorting, label filters and saved state still use
+`(Blank)` or `Q1`, and labels that a custom engine sets itself are kept.
+`pivotToSeries()` and `pivotChartProps()` are not hooks, so pass them
+`localeText`.
+
 Numbers, dates and member sorting follow `locale` on `usePivot()` (or
 `PivotTable`), through `Intl`; measure formats (`formats`) are `Intl`
 options, so currency and grouping separators come from the locale:

@@ -17,6 +17,13 @@ export interface TextChangeDetails {
 /** User-visible strings: `clear` names the clear button; `validation*` keys override rule messages. */
 export type TextFieldLocaleText = FieldValidationText & { readonly clear?: string };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly textField?: TextFieldLocaleText | undefined;
+  }
+}
+
 interface TextBaseProps extends FieldCommonProps {
   readonly value?: string | undefined;
   readonly defaultValue?: string | undefined;
@@ -60,7 +67,8 @@ function useTextField<E extends Control>(props: TextBaseProps & { readonly name?
   const inputRef = useRef<E | null>(null);
   const localeText = useLocaleText('textField', props.localeText);
   const field = useField({ ...props, localeText, value, inputRef });
-  useFormReset(inputRef, () => setValue(initial.current, { source: 'api', reason: 'reset' }));
+  // A controlled value belongs to the parent: a form reset leaves it alone.
+  useFormReset(inputRef, () => props.value === undefined && setValue(initial.current, { source: 'api', reason: 'reset' }));
   const clear = (): void => {
     setValue('', { source: 'pointer', reason: 'clear' });
     inputRef.current?.focus();

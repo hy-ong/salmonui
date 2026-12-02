@@ -173,7 +173,7 @@ export function PivotTable<Row = unknown>(own: PivotTableProps<Row>): ReactNode 
   const status = usePivotState(pivot, (s) => s.status);
   const fields = usePivotState(pivot, (s) => s.fields);
   const dialog = usePivotState(pivot, (s) => s.dialog);
-  const text = useMemo(() => createText(props.localeText), [props.localeText]);
+  const text = useMemo(() => createText(props.localeText, locale), [props.localeText, locale]);
   const layout = props.layout ?? 'compact';
   const gridRef = useRef<DataGridApi<PivotRowStub> | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -209,6 +209,7 @@ export function PivotTable<Row = unknown>(own: PivotTableProps<Row>): ReactNode 
             pivot,
             layout,
             text,
+            model: result.model,
             rowFieldCaptions: rowFieldKey ? rowFieldKey.split('\u0001') : [],
             columnWidth,
             rowHeaderWidth,
@@ -436,7 +437,7 @@ export function PivotTable<Row = unknown>(own: PivotTableProps<Row>): ReactNode 
       {columnPages > 1 ? <ColumnPager page={page} count={columnPages} onPage={setColumnPage} text={text} /> : null}
       {dialog ? (
         <Suspense fallback={null}>
-          <PivotDialogs pivot={pivot as PivotController<unknown>} text={text} localeText={props.localeText} editing={props.editing as never} maxRows={maxRows} aggregateOptions={props.aggregateOptions} deferUpdate={false} anchor={dialogAnchor} />
+          <PivotDialogs pivot={pivot as PivotController<unknown>} localeText={props.localeText} locale={locale} editing={props.editing as never} maxRows={maxRows} aggregateOptions={props.aggregateOptions} deferUpdate={false} anchor={dialogAnchor} />
         </Suspense>
       ) : null}
     </div>

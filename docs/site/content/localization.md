@@ -29,21 +29,25 @@ const de: DataGridLocaleText = {
 To localize every grid (and every other Salmon UI component) at once, put
 them under a [`LocaleProvider`](/docs/data-grid/locale-provider): its
 catalog's `dataGrid` entry has the keys of this prop, the built-in
-`@salmonui/core/locale/zh-TW` pack translates all of them, and a grid's own
+`@salmonui/locales/zh-Hant` pack translates all of them, and a grid's own
 `localeText` and `locale` still win over the provider's:
 
 ```tsx
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 
-<LocaleProvider locale="zh-TW" localeText={zhTW}>
+<LocaleProvider locale="zh-Hant" localeText={zhHant}>
   <DataGrid data={orders} columns={columns} paging />
 </LocaleProvider>;
 ```
 
 A message is either a string with `{param}` placeholders or a set of plural
 forms (`zero`, `one`, `two`, `few`, `many`, `other`) chosen with
-`Intl.PluralRules` for the grid `locale`; `other` is required. Numeric
+`Intl.PluralRules` for the grid `locale`; `other` is required. The grid does
+not support the `'=1'` form of other components (see
+[Plural forms](/docs/data-grid/locale-provider#plural-forms)). The length
+messages choose their form for the limit: `{0}` in `validationMinLength` and
+`validationMaxLength`, `{1}` in `validationRangeLength`. Numeric
 parameters are written with the locale's number format (`{count} items`
 reads "22,095 items" in `en-US`, "22.095" in `de-DE`). The catalog
 is plain JSON with no functions, so it can live in a JSON file or be loaded
@@ -57,6 +61,10 @@ column `format` (`N2`, `C2`, `P1`, `yMMMd`, ...). `currency` sets
 the currency of `C` formats, and `timeZone` the IANA time zone of
 date formats; set `timeZone` for SSR so the server and the browser format
 identically.
+
+Date formats can use the default calendar of the locale, such as the
+Buddhist one for `th-TH`. Set `locale="th-TH-u-ca-gregory"` for Gregorian
+dates, like those of the date pickers.
 
 ### Custom patterns
 

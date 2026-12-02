@@ -6,7 +6,7 @@
 // granularities (the DateTimePicker fold). APG "Date Picker Dialog".
 
 import { useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type Ref } from 'react';
-import { compare, isInstant, offsetAt, plainDate, plainDateTime, plainTime, toEpoch, toPlainDate, toPlainDateTime, toPlainTime, wallOf, type DateFormat, type DateInput, type ParseFn, type PlainDate, type PlainDateTime, type PlainTime, type TimeInput, type WeekRule, type WeekdayFormat } from '@salmonui/core/internal/dates/index';
+import { compare, isInstant, offsetAt, plainDate, plainDateTime, plainTime, resolveCalendar, toEpoch, toPlainDate, toPlainDateTime, toPlainTime, wallOf, type DateFormat, type DateInput, type ParseFn, type PlainDate, type PlainDateTime, type PlainTime, type TimeInput, type WeekRule, type WeekdayFormat } from '@salmonui/core/internal/dates/index';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { isoOf, valueOf, type PickerCalendarProps, type PickerGranularity } from '../internal/picker-values.js';
 import { DateField, type DateFieldProps } from '../date-field/DateField.js';
@@ -25,6 +25,7 @@ import {
   PICKER_CALLBACKS,
   sourceOf,
   useLazyModule,
+  usePickerField,
   usePickerOpen,
   useTimeZone,
   type ChangeSource,
@@ -49,6 +50,13 @@ export interface DatePickerLocaleText {
   /** Validity message for a value after `max` (`{max}`). */
   readonly rangeOverflow: PickerMessage;
   readonly unavailable: PickerMessage;
+}
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly datePicker?: Partial<DatePickerLocaleText> | undefined;
+  }
 }
 
 export const DATE_PICKER_DEFAULT_LOCALE_TEXT: DatePickerLocaleText = Object.freeze({
@@ -146,8 +154,8 @@ export function DatePicker(props: DatePickerProps) {
 
   // Display labels for validity messages.
   const labelFormat = useMemo(
-    () => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...(granularity === 'year' ? { year: 'numeric' } : granularity === 'month' ? { year: 'numeric', month: 'long' } : { dateStyle: 'medium' }), ...(withTime ? { timeStyle: 'short' } : null) }),
-    [locale, granularity, withTime],
+    () => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', calendar: resolveCalendar(locale, props.calendar), ...(granularity === 'year' ? { year: 'numeric' } : granularity === 'month' ? { year: 'numeric', month: 'long' } : { dateStyle: 'medium' }), ...(withTime ? { timeStyle: 'short' } : null) }),
+    [locale, props.calendar, granularity, withTime],
   );
   const label = (v: PlainDate & Partial<PlainTime>): string => labelFormat.format(Date.UTC(v.year, v.month - 1, v.day, v.hour ?? 0, v.minute ?? 0, v.second ?? 0));
   const timeFormat = useMemo(() => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', ...(granularity === 'second' ? { second: '2-digit' } : null), timeZone: 'UTC', ...(props.hourCycle ? { hourCycle: props.hourCycle } : null) }), [locale, granularity, props.hourCycle]);
@@ -176,6 +184,7 @@ export function DatePicker(props: DatePickerProps) {
     if (next === value || (next && value && compare(next, value) === 0)) return;
     setStored(next, { source, reason, ...detailsOf(next) });
   };
+  const field = usePickerField(props, detailsOf(value).iso, invalid, rootRef);
 
   const show = (source: ChangeSource, reason: 'trigger' | 'keyboard' | 'focus' | 'field' | 'api'): void => {
     const el = rootRef.current?.ownerDocument.activeElement as HTMLElement | null;
@@ -225,11 +234,12 @@ export function DatePicker(props: DatePickerProps) {
   const onRootBlur = (e: FocusEvent<HTMLDivElement>): void => {
     if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
     props.onBlur?.(e);
+    field.blur();
   };
 
   const editable = props.editable !== false;
   const empty = value === null;
-  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, invalid && props.errorMessage ? errorId : null) || undefined;
+  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null) || undefined;
   const calendarGranularity = granularity === 'year' || granularity === 'month' ? granularity : 'day';
   return (
     <div
@@ -241,7 +251,7 @@ export function DatePicker(props: DatePickerProps) {
       data-open={open ? '' : undefined}
       data-disabled={props.disabled ? '' : undefined}
       data-readonly={props.readOnly ? '' : undefined}
-      data-invalid={invalid ? '' : undefined}
+      data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
       data-granularity={granularity}
       onFocus={onRootFocus}
@@ -272,7 +282,8 @@ export function DatePicker(props: DatePickerProps) {
             strict: props.strict,
             disabled: props.disabled,
             readOnly: props.readOnly || !editable,
-            invalid: props.invalid,
+            invalid: props.invalid || field.failed,
+            required: field.required,
             placeholderValue: placeholderValue ?? undefined,
             'aria-label': props['aria-label'],
             'aria-labelledby': props['aria-labelledby'] ?? (props.label ? labelId : undefined),
@@ -321,9 +332,9 @@ export function DatePicker(props: DatePickerProps) {
           {props.description}
         </div>
       ) : null}
-      {invalid && props.errorMessage ? (
+      {field.message != null ? (
         <div id={errorId} className="salmon-picker__error">
-          {props.errorMessage}
+          {field.message}
         </div>
       ) : null}
       {props.name !== undefined || props.required ? (
@@ -338,7 +349,7 @@ export function DatePicker(props: DatePickerProps) {
             props.onInvalid?.();
             focusFirst(fieldRef.current);
           }}
-          onReset={() => commit(initial, 'api', 'reset')}
+          onReset={() => controlled || commit(initial, 'api', 'reset')}
         />
       ) : null}
       {open && mode && lazy ? (

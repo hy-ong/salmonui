@@ -3,9 +3,9 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { useLocaleText } from '@salmonui/core/internal/locale';
-import { ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatchPicker } from '@salmonui/inputs/color-picker';
+import { ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchPicker } from '@salmonui/inputs/color-picker';
 import { FileUpload } from '@salmonui/inputs/file-upload';
 import { FormRenderer } from '@salmonui/inputs/form-renderer';
 import { MaskedField } from '@salmonui/inputs/masked-field';
@@ -16,12 +16,12 @@ import { Slider } from '@salmonui/inputs/slider';
 import { SpeechToTextButton } from '@salmonui/inputs/speech-to-text';
 import { TextArea, TextField } from '@salmonui/inputs/text-field';
 
-// Every inputs family reads the nearest LocaleProvider: the zh-TW pack reaches the markup, and a component's own
+// Every inputs family reads the nearest LocaleProvider: the zh-Hant pack reaches the markup, and a component's own
 // `localeText` still wins over the provider. Errors (the `validation`,
 // `incomplete` text) render only after a blur or submit, so the shared
 // `validation` family is checked through the hook the fields call.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, el));
 
 describe('inputs families under LocaleProvider', () => {
   it('validation: the shared family under the own validation keys', () => {
@@ -63,6 +63,11 @@ describe('inputs families under LocaleProvider', () => {
   it('rating', () => {
     assert.match(zh(h(Rating, { label: 'R', count: 3 })), /aria-label="1 顆星，共 3 顆"/);
     assert.match(zh(h(Rating, { label: 'R', count: 3, localeText: { item: '{0}/{1}' } })), /aria-label="1\/3"/);
+    // Plural forms follow {1}, the count.
+    const item = { few: '{0} из {1} звёзд (few)', many: '{0} из {1} звёзд', other: 'other' };
+    const ru = (count: number) => renderToString(h(LocaleProvider, { locale: 'ru', localeText: { rating: { item } } }, h(Rating, { label: 'R', count })));
+    assert.match(ru(3), /aria-label="1 из 3 звёзд \(few\)"/);
+    assert.match(ru(5), /aria-label="1 из 5 звёзд"/);
   });
 
   it('slider', () => {
@@ -75,6 +80,14 @@ describe('inputs families under LocaleProvider', () => {
   it('fileUpload', () => {
     assert.match(zh(h(FileUpload, { label: 'F' })), /瀏覽或拖放檔案/);
     assert.match(zh(h(FileUpload, { label: 'F', localeText: { browse: 'Pick' } })), /Pick/);
+    // Plural forms follow {0} in the provider's locale, or the component's own.
+    const tooMany = { one: 'Больше {0} файла', many: 'Больше {0} файлов', other: 'More: {0}' };
+    const ru = (props: Record<string, unknown>) =>
+      renderToString(h(LocaleProvider, { locale: 'ru', localeText: { fileUpload: { tooMany } } }, h(FileUpload, { label: 'F', defaultFiles: [{ name: 'a', size: 1, status: 'invalid', error: 'tooMany' }], ...props })));
+    assert.match(ru({ maxFiles: 21 }), /Больше 21 файла/);
+    assert.match(ru({ maxFiles: 5 }), /Больше 5 файлов/);
+    assert.match(ru({ maxFiles: 5, locale: 'en-US' }), /More: 5/);
+    assert.match(ru({ maxFiles: 5, localeText: { tooMany: 'Max {0}' } }), /Max 5/);
   });
 
   it('signaturePad', () => {
@@ -100,6 +113,24 @@ describe('inputs families under LocaleProvider', () => {
     assert.match(swatches, /鮮紅色/);
     assert.match(swatches, /無色彩/);
     assert.match(zh(h(ColorSwatchPicker, { 'aria-label': 'S', colors: ['#ff0000'], clearable: true, localeText: { noColor: 'None' } })), /None/);
+  });
+
+  it('names of ColorArea, ColorSwatchPicker and ColorSwatch', () => {
+    const area = (props: Record<string, unknown>) => h(ColorArea, { defaultValue: '#ff0000', ...props });
+    const swatches = (props: Record<string, unknown>) => h(ColorSwatchPicker, { colors: ['#ff0000'], ...props });
+    assert.match(renderToString(area({})), /role="group" aria-label="Color"/);
+    assert.match(zh(area({})), /role="group" aria-label="色彩"/);
+    assert.match(zh(area({ localeText: { label: 'Plane' } })), /aria-label="Plane"/);
+    assert.match(zh(area({ localeText: { label: 'Plane' }, 'aria-label': 'Own' })), /aria-label="Own"/);
+    assert.match(renderToString(swatches({})), /role="listbox" aria-label="Colors"/);
+    assert.match(zh(swatches({})), /role="listbox" aria-label="色彩"/);
+    const swatch = (props: Record<string, unknown>) => h(ColorSwatch, { color: '#ff0000', ...props });
+    assert.match(renderToString(swatch({})), /aria-label="vibrant red"/);
+    assert.match(renderToString(swatch({ color: null })), /aria-label="No color"/);
+    assert.match(zh(swatch({})), /aria-label="鮮紅色"/);
+    assert.match(zh(swatch({ color: null })), /aria-label="無色彩"/);
+    assert.match(zh(swatch({ colorName: () => 'Brand' })), /aria-label="Brand"/);
+    assert.match(zh(swatch({ 'aria-label': '' })), /aria-hidden="true"/);
   });
 
   it('speechToText', () => {

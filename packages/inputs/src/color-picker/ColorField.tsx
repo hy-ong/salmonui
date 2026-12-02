@@ -18,6 +18,16 @@ export interface ColorFieldChangeDetails {
   readonly color: Color | null;
 }
 
+/** User-visible strings of ColorField. */
+export type ColorFieldLocaleText = FieldValidationText & { readonly clear?: string; readonly colorName?: (color: Color) => string };
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly colorField?: ColorFieldLocaleText | undefined;
+  }
+}
+
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'size' | 'type' | 'className' | 'style' | 'children'>;
 
 export interface ColorFieldProps extends FieldCommonProps, NativeInput {
@@ -31,7 +41,7 @@ export interface ColorFieldProps extends FieldCommonProps, NativeInput {
   /** A `ColorSwatch` of the value as the start adornment. Default true. */
   readonly showSwatch?: boolean | undefined;
   readonly endAdornment?: ReactNode;
-  readonly localeText?: (FieldValidationText & { readonly clear?: string; readonly colorName?: (color: Color) => string }) | undefined;
+  readonly localeText?: ColorFieldLocaleText | undefined;
   readonly className?: string | undefined;
   readonly style?: CSSProperties | undefined;
   readonly classNames?: { readonly group?: string; readonly input?: string; readonly label?: string; readonly description?: string; readonly error?: string } | undefined;
@@ -61,7 +71,7 @@ export function ColorField(props: ColorFieldProps): ReactNode {
   const emit = (next: string | null, source: ColorChangeSource, reason: ColorFieldChangeDetails['reason']): void => setValue(next, { source, reason, color: toColor(next) });
   useFormReset(inputRef, () => {
     setDraft(null);
-    emit(initial, 'api', 'reset');
+    if (props.value === undefined) emit(initial, 'api', 'reset');
   });
   const commit = (): void => {
     if (draft === null) return;

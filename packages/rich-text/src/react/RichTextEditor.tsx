@@ -8,13 +8,14 @@
 import { lazy, Suspense, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import type { MentionDataSource, MentionItem, MentionProps } from '@salmonui/dropdowns/mention';
 import { useFieldContext } from '@salmonui/core/internal/field/context';
-import { useLocaleText } from '@salmonui/core/internal/locale';
+import { formatMessage } from '@salmonui/core/internal/dates/text';
+import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { htmlToText } from '../html/index.js';
 import { paragraphsAsDiv, sanitizeFor } from '../engine/html-out.js';
 import { focusToolbar, Popover } from './overlay.js';
-import { DEFAULTS, EditorToolbar, ToolbarContext, itemId, type ToolbarContextValue } from './items.js';
+import { DEFAULT_FONT_SIZES, defaultPickers, EditorToolbar, ToolbarContext, itemId, type ToolbarContextValue } from './items.js';
 import { EditorStore, fire, initialSnapshot, useEditorState } from './store.js';
-import { format, RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT, type RichTextEditorLocaleText } from './locale.js';
+import { RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT, type RichTextEditorLocaleText } from './locale.js';
 import type { SuggestItem } from './dialogs.js';
 import type { RichTextEngine } from '../engine/index.js';
 import type {
@@ -85,6 +86,8 @@ export function RichTextEditor<TMention = MentionItem>(props: RichTextEditorProp
   } = props;
   const localeText = useLocaleText('richTextEditor', props.localeText);
   const locale: RichTextEditorLocaleText = useMemo(() => ({ ...RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT, ...localeText }), [localeText]);
+  const pickers = useMemo(() => defaultPickers(locale), [locale]);
+  const intlLocale = useLocale(undefined);
   const autoId = useId();
   // Inside a Salmon `Field` (Inputs): its label, description, error and validation state.
   const field = useFieldContext();
@@ -283,11 +286,11 @@ export function RichTextEditor<TMention = MentionItem>(props: RichTextEditorProp
     syncInput(lastHtml.current, engine.isEmpty);
   }, [engine, value]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Option changes that affect editability and decorations.
+  // Option changes that affect editability, decorations and the engine's own text.
   const highlight = props.highlight;
   useEffect(() => {
     engine?.refresh();
-  }, [engine, readOnly, disabled, placeholder, highlight, maxLength]);
+  }, [engine, readOnly, disabled, placeholder, highlight, maxLength, locale.uploading, locale.codeLanguage, locale.codePlainText]);
 
   // Escape leaves fullscreen unless a dialog or popup used it.
   useEffect(() => {
@@ -369,9 +372,9 @@ export function RichTextEditor<TMention = MentionItem>(props: RichTextEditorProp
     locked: !engine || Boolean(readOnly) || Boolean(disabled),
     sourceMode: source !== null,
     fullscreen,
-    fontFamilies: props.fontFamilies ?? DEFAULTS.fontFamilies,
-    fontSizes: props.fontSizes ?? DEFAULTS.fontSizes,
-    colors: props.colors ?? DEFAULTS.colors,
+    fontFamilies: props.fontFamilies ?? pickers.fontFamilies,
+    fontSizes: props.fontSizes ?? DEFAULT_FONT_SIZES,
+    colors: props.colors ?? pickers.colors,
   };
 
   const floating = toolbar === 'floating';
@@ -538,7 +541,7 @@ export function RichTextEditor<TMention = MentionItem>(props: RichTextEditorProp
         {toolbarPosition === 'bottom' ? toolbarEl : null}
         {showCount || maxLength !== undefined ? (
           <div className="salmon-rich-text__status">
-            {showCount ? <span className="salmon-rich-text__count">{maxLength !== undefined ? format(locale.charactersOf, { count, max: maxLength }) : format(locale.characters, { count })}</span> : null}
+            {showCount ? <span className="salmon-rich-text__count">{maxLength !== undefined ? formatMessage(locale.charactersOf, { count, max: maxLength }, intlLocale) : formatMessage(locale.characters, { count }, intlLocale)}</span> : null}
             {maxLength !== undefined ? (
               <span className="salmon-rich-text__sr" aria-live="polite">
                 {count >= maxLength ? locale.limitReached : ''}
@@ -600,6 +603,7 @@ export function RichTextEditor<TMention = MentionItem>(props: RichTextEditorProp
               dialog={dialog?.id ?? null}
               popup={popupKind && !blocked(popupId) ? popupKind : null}
               locale={locale}
+              intlLocale={intlLocale}
               actions={actions}
               store={store}
               close={closeDialog}

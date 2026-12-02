@@ -35,6 +35,20 @@ export interface SwatchRenderContext {
   readonly index: number;
 }
 
+/** User-visible strings of ColorSwatchPicker. */
+export interface ColorSwatchPickerLocaleText {
+  readonly label?: string;
+  readonly noColor?: string;
+  readonly colorName?: (color: Color) => string;
+}
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly colorSwatchPicker?: ColorSwatchPickerLocaleText | undefined;
+  }
+}
+
 export interface ColorSwatchPickerProps {
   /** Flat entries or labelled groups. Default: a 10-column palette of grays and 9 hues in 5 shades. */
   readonly colors?: readonly ColorSwatchItem[] | readonly ColorSwatchGroup[] | undefined;
@@ -51,7 +65,8 @@ export interface ColorSwatchPickerProps {
   readonly name?: string | undefined;
   readonly form?: string | undefined;
   readonly disabled?: boolean | undefined;
-  readonly localeText?: { readonly noColor?: string; readonly colorName?: (color: Color) => string } | undefined;
+  /** `label` is the listbox's name without `aria-label` / `aria-labelledby` (default `'Colors'`). */
+  readonly localeText?: ColorSwatchPickerLocaleText | undefined;
   readonly className?: string | undefined;
   readonly style?: CSSProperties | undefined;
   readonly id?: string | undefined;
@@ -118,7 +133,7 @@ export function ColorSwatchPicker(props: ColorSwatchPickerProps): ReactNode {
   const [active, setActive] = useState(-1);
   const focusIndex = active >= 0 && active < cells.length ? active : Math.max(0, selectedIndex);
 
-  useFormReset(rootRef, () => setValue(initial, { source: 'api', reason: 'reset', color: toColor(initial) }));
+  useFormReset(rootRef, () => props.value === undefined && setValue(initial, { source: 'api', reason: 'reset', color: toColor(initial) }));
 
   const select = (i: number, s: ColorChangeSource): void => {
     const cell = cells[i];
@@ -198,7 +213,7 @@ export function ColorSwatchPicker(props: ColorSwatchPickerProps): ReactNode {
       }}
       id={props.id}
       role="listbox"
-      aria-label={props['aria-labelledby'] ? undefined : (props['aria-label'] ?? 'Colors')}
+      aria-label={props['aria-labelledby'] ? undefined : (props['aria-label'] ?? t?.label ?? 'Colors')}
       aria-labelledby={props['aria-labelledby']}
       aria-disabled={props.disabled || undefined}
       className={cx('salmon-color-swatch-picker', props.className)}

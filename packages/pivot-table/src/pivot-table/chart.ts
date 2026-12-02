@@ -7,11 +7,13 @@
 // bundled with the pivot table.
 
 import { useMemo } from 'react';
-import { measureId, type PivotHeaderNode, type PivotMemberPath, type PivotResult } from '@salmonui/pivot-table/engine';
+import { createLabelText, headerText, measureId, type LabelText, type PivotHeaderNode, type PivotMemberPath, type PivotResult } from '@salmonui/pivot-table/engine';
 import type { ExportImage } from '@salmonui/data-grid/engine/export';
 import type { ChartApi, ChartAxisOptions, ChartPointContext, ChartProps, ChartSeriesOptions, ChartSeriesType } from '@salmonui/charts/chart';
 import type { PivotController } from './controller.js';
+import { useLocaleText } from '@salmonui/core/internal/locale';
 import { defined } from './grid-model.js';
+import type { PivotLocaleText } from './locale.js';
 import { usePivotState } from './usePivot.js';
 
 /**
@@ -60,6 +62,8 @@ export interface PivotToSeriesOptions {
   readonly includeTotals?: boolean | undefined;
   /** Category member labels joined with this text for nested members. Default `' / '`. */
   readonly labelSeparator?: string | undefined;
+  /** Text of the engine's labels (blank, out of range and quarter members, subtotals, grand totals). The hooks and `PivotChart` read the nearest `LocaleProvider` under it. */
+  readonly localeText?: PivotLocaleText | undefined;
 }
 
 /** One `Chart` series (`ChartSeriesOptions`) of a pivot measure. */
@@ -132,7 +136,7 @@ export interface PivotChartData {
 
 const EMPTY: PivotChartData = { data: [], series: [], categories: [], measure: null, pointAt: () => null };
 
-function labelPath(result: PivotResult, axis: 'rows' | 'columns', node: PivotHeaderNode, separator: string): string {
+function labelPath(result: PivotResult, axis: 'rows' | 'columns', node: PivotHeaderNode, separator: string, text: LabelText): string {
   // Ancestor labels from the tree (the leaf carries only its own label).
   const parts: string[] = [];
   let nodes = axis === 'rows' ? result.rowTree : result.columnTree;
@@ -140,10 +144,10 @@ function labelPath(result: PivotResult, axis: 'rows' | 'columns', node: PivotHea
     const want = JSON.stringify(node.path[level]);
     const match = nodes.find((n) => n.kind !== 'grandTotal' && n.path.length === level + 1 && JSON.stringify(n.path[level]) === want);
     if (!match) break;
-    parts.push(match.label);
+    parts.push(headerText(match, result.model, text));
     nodes = match.children ?? [];
   }
-  return parts.length ? parts.join(separator) : node.label;
+  return parts.length ? parts.join(separator) : headerText(node, result.model, text);
 }
 
 /** Converts a pivot result into `Chart` data and series for one measure. */
@@ -152,6 +156,7 @@ export function pivotToSeries(result: PivotResult | null, options: PivotToSeries
   const measure = options.measure ?? (result.model.values.length ? measureId(result.model.values, 0) : null);
   const seriesBy = options.seriesBy ?? 'columns';
   const categoryAxis = seriesBy === 'columns' ? 'rows' : 'columns';
+  const text = createLabelText(options.localeText);
   const sep = options.labelSeparator ?? ' / ';
   // Totals: subtotal and grand total nodes, value leaves of the grand total (key `''` plus `|measure`), and
   // expanded members (their row carries the subtotal of the children shown below it).
@@ -176,9 +181,9 @@ export function pivotToSeries(result: PivotResult | null, options: PivotToSeries
   const series: PivotChartSeries[] = seriesPositions.map((p, k) => {
     const node = result.memberAt(seriesBy, p);
     // Bubbles size by the value itself (a pivot cell has one number).
-    return { ...shape, id: `s${k}`, name: labelPath(result, seriesBy, node, sep), xField: 'category', yField: `s${k}`, ...(shape.type === 'bubble' ? { sizeField: `s${k}` } : {}), pivotType };
+    return { ...shape, id: `s${k}`, name: labelPath(result, seriesBy, node, sep, text), xField: 'category', yField: `s${k}`, ...(shape.type === 'bubble' ? { sizeField: `s${k}` } : {}), pivotType };
   });
-  const categories = categoryPositions.map((p) => labelPath(result, categoryAxis, result.memberAt(categoryAxis, p), sep));
+  const categories = categoryPositions.map((p) => labelPath(result, categoryAxis, result.memberAt(categoryAxis, p), sep, text));
   const data = categoryPositions.map((cp, ci) => {
     const record: Record<string, string | number | null> = { category: categories[ci] as string };
     seriesPositions.forEach((sp, k) => {
@@ -211,7 +216,8 @@ export function pivotToSeries(result: PivotResult | null, options: PivotToSeries
 export function usePivotChartData<Row>(pivot: PivotController<Row>, options: PivotToSeriesOptions = {}): PivotChartData {
   const result = usePivotState(pivot as PivotController<unknown>, (s) => s.result);
   const { measure, seriesBy, type, includeTotals, labelSeparator } = options;
-  return useMemo(() => pivotToSeries(result, defined({ measure, seriesBy, type, includeTotals, labelSeparator })), [result, measure, seriesBy, type, includeTotals, labelSeparator]);
+  const localeText = useLocaleText('pivotTable', options.localeText);
+  return useMemo(() => pivotToSeries(result, defined({ measure, seriesBy, type, includeTotals, labelSeparator, localeText })), [result, measure, seriesBy, type, includeTotals, labelSeparator, localeText]);
 }
 
 /** What a chart point click does: drill down when possible, else drill through (`'auto'`); one of them only; or drill up (`'collapse'`). */

@@ -356,6 +356,21 @@ test.describe('Drawer', () => {
     }
   });
 
+  test('a form drawer opened from a form dialog: no nested forms, its submit stays inside, Escape closes only it', async ({ page }) => {
+    await open(page);
+    await page.locator('#outer-trigger').click();
+    await page.locator('#inner-trigger').click();
+    await expect(dialog(page, 'inner')).toBeVisible();
+    expect(await page.evaluate(() => document.querySelectorAll('form form, form dialog').length)).toBe(0);
+    await page.locator('#inner-submit').click();
+    expect(await log(page, 'inner-form', 'submit')).toHaveLength(1);
+    expect(await log(page, 'outer-form', 'submit')).toHaveLength(0);
+    await page.keyboard.press('Escape');
+    await expect(dialog(page, 'inner')).toHaveCount(0);
+    await expect(dialog(page, 'outer')).toBeVisible();
+    expect(await activeId(page)).toBe('inner-trigger');
+  });
+
   test('visual metrics: the close button is a square md icon button with a 16px glyph; surface radius lg; drawer rounds only its inner edge', async ({ page }) => {
     await open(page);
     await page.locator('#basic-trigger').click();

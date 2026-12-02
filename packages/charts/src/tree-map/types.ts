@@ -1,4 +1,5 @@
 import type { CSSProperties, DOMAttributes, ReactNode, Ref } from 'react';
+import type { LocaleMessage } from '../internal/message.js';
 import type { VizChangeEvent } from '../internal/viz/frame.js';
 import type { VizInstance } from '../internal/viz/instance.js';
 
@@ -76,6 +77,25 @@ export interface TreeMapText {
   /** Breadcrumb root. */
   readonly all: string;
   readonly legend: string;
+  /** `{chart}`, `{count}`, `{total}`: first sentence of the summary, `count` items. */
+  readonly summary?: LocaleMessage;
+  /** The same in a drilled node, named by `{path}`. */
+  readonly summaryPath?: LocaleMessage;
+  /** `{chart}`: the summary without data. */
+  readonly summaryEmpty?: string;
+  /** `{label}`, `{value}`, `{count}`: announced on a group with `count` items. */
+  readonly node?: LocaleMessage;
+  /** CSV headers. */
+  readonly pathColumn?: string;
+  readonly label?: string;
+  readonly value?: string;
+}
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly treeMap?: Partial<TreeMapText> | undefined;
+  }
 }
 
 export interface TreeMapProps extends TreeMapRootHandlers {

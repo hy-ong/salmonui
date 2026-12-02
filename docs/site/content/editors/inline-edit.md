@@ -169,7 +169,9 @@ evaluated by `@salmonui/core/validation`: `required`,
 `digits`, `email`, `url`, `date`, `dateIso`, `creditcard`, `tel`, `pattern`,
 and `validate(value)` (sync or async, returning a message, or null / true
 when valid). Each rule value is the argument or `[argument, message]`;
-`messages` overrides the defaults. A failing rule blocks the save, shows the
+`messages` overrides the defaults, which come from the `validation` entry
+of the nearest `LocaleProvider` (plural forms in its locale), else English.
+A failing rule blocks the save, shows the
 message under the editor and sets `aria-invalid` and `aria-describedby` on
 the input.
 

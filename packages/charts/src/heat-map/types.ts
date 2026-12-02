@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode, Ref } from 'react';
+import type { LocaleMessage } from '../internal/message.js';
 import type { VizChangeEvent } from '../internal/viz/frame.js';
 import type { VizInstance } from '../internal/viz/instance.js';
 
@@ -96,6 +97,22 @@ export interface HeatMapText {
   readonly value: string;
   /** A cell without a value. */
   readonly noValue: string;
+  /** `{chart}`, `{rows}`, `{columns}`, `{from}`, `{to}`: the automatic summary; `{rows}` and `{columns}` are the `rows` and `columns` texts. */
+  readonly summary?: string;
+  /** `{chart}`: the summary without data. */
+  readonly summaryEmpty?: string;
+  /** `{count}` rows and columns in the summary. */
+  readonly rows?: LocaleMessage;
+  readonly columns?: LocaleMessage;
+  /** `{count}`: last row of a capped data table. */
+  readonly moreCells?: LocaleMessage;
+}
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly heatMap?: Partial<HeatMapText> | undefined;
+  }
 }
 
 export interface HeatMapProps {

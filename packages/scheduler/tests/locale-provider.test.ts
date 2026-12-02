@@ -3,14 +3,14 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { RecurrenceEditor, Scheduler } from '@salmonui/scheduler';
 
-// The scheduler families read the nearest LocaleProvider: the zh-TW pack and its locale reach the markup (the views read
+// The scheduler families read the nearest LocaleProvider: the zh-Hant pack and its locale reach the markup (the views read
 // the resolved locale), the RecurrenceEditor family carries the summary
 // text, and a component's own `localeText` / `locale` still win.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, el));
 const data = [{ id: 1, title: 'Standup', start: '2026-11-23T09:00', end: '2026-11-23T09:30' }];
 
 describe('scheduler families under LocaleProvider', () => {
@@ -25,6 +25,18 @@ describe('scheduler families under LocaleProvider', () => {
     assert.match(own, /Now/);
     assert.match(own, /全天/);
     assert.match(own, /Nov 22 – 28, 2026/);
+  });
+
+  it('titles are Gregorian by default in th and fa; calendar and -u-ca- apply to every title', () => {
+    const html = (props: Record<string, unknown>): string => renderToString(h(Scheduler, { data, date: '2026-11-23', timeZone: 'UTC', ...props } as never));
+    for (const view of ['day', 'week', 'month', 'timelineMonth', 'year']) {
+      assert.match(html({ view, locale: 'th-TH' }), /2026/, view);
+      assert.doesNotMatch(html({ view, locale: 'th-TH' }), /2569/, view);
+      assert.doesNotMatch(html({ view, locale: 'fa-IR' }), /۱۴۰۵/, view);
+    }
+    assert.match(html({ view: 'day', locale: 'th-TH', calendar: 'buddhist' }), /2569/);
+    assert.match(html({ view: 'week', locale: 'th-TH-u-ca-buddhist' }), /2569/);
+    assert.match(html({ view: 'week', locale: 'th-TH', dateFormat: { dateStyle: 'medium', calendar: 'buddhist' } }), /2569/);
   });
 
   it('recurrenceEditor: editor and summary text; own localeText wins', () => {

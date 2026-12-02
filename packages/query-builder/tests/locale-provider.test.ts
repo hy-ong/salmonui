@@ -5,10 +5,10 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { QueryBuilder } from '@salmonui/query-builder';
 
-const zh = (child: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, child));
+const zh = (child: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, child));
 const fields = [{ name: 'name', label: 'Name', type: 'string' }];
 const defaultValue = { logic: 'and', filters: [{ field: 'name', operator: 'equal', value: 'v' }] };
 

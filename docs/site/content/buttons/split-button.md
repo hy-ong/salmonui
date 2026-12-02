@@ -54,7 +54,8 @@ is open.
 - The group is named by the primary part's content. The primary button keeps
   its own name, and only the trigger has `aria-haspopup="menu"`,
   `aria-expanded` and `aria-controls`. The trigger's name is
-  `menuLabel`, `"More options"` by default.
+  `menuLabel`, by default the `splitButton.menuLabel` text of the nearest
+  `LocaleProvider`, else `"More options"`.
 
 ## In a button group
 

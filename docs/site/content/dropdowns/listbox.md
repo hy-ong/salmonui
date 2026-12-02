@@ -242,7 +242,8 @@ from the theme
 With `name`, `Listbox` renders a hidden native `<select>` that submits the
 value with its form (one entry per value in a multiple list); `required`
 and `form` work as on native fields. Resetting the owning form restores
-`defaultValue` and fires `onValueChange` with reason `'reset'`:
+`defaultValue` and fires `onValueChange` with reason `'reset'`; a
+controlled `value` is left to its parent (no `onValueChange` fires):
 
 ```tsx
 <form action="/order">
@@ -259,7 +260,9 @@ Static texts come from `localeText`, a partial `ListboxLocaleText` merged
 over `LISTBOX_DEFAULT_LOCALE_TEXT`: `noData`, `noResults`, `loading`,
 `loadError`, `retry`, `searchLabel`, `selectAll`, `resultCount` (`{count}`,
 plural forms by `Intl.PluralRules`), `selectionLimit` (`{max}`) and `moved`
-(`{label}`, `{position}`, `{count}`). It is plain JSON, safe to pass from a
+(`{label}`, `{position}`, `{count}`). Plural forms follow `{count}` (`{max}`
+in `selectionLimit`) in the locale of the nearest `LocaleProvider`, else the
+runtime's. It is plain JSON, safe to pass from a
 server component:
 
 ```tsx

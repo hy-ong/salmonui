@@ -5,6 +5,8 @@
 // position). Pure and deterministic; depends on nothing so `QRCode` tree-shakes
 // alone.
 
+import { fail, type EncodeFailure } from './fail.js';
+
 export type QRErrorCorrection = 'l' | 'm' | 'q' | 'h';
 export type QRMode = 'auto' | 'numeric' | 'alphanumeric' | 'byte';
 type Mode = Exclude<QRMode, 'auto'>;
@@ -33,7 +35,7 @@ export interface QRSymbol {
   readonly mode: Mode;
 }
 
-export type QRResult = { readonly ok: true; readonly symbol: QRSymbol } | { readonly ok: false; readonly reason: string };
+export type QRResult = { readonly ok: true; readonly symbol: QRSymbol } | EncodeFailure;
 
 // Index 0 unused; per version 1..40.
 const ECC_PER_BLOCK: Record<QRErrorCorrection, readonly number[]> = {
@@ -137,19 +139,19 @@ function pickMode(text: string): Mode {
   return 'byte';
 }
 
-function segmentBits(text: string, mode: Mode, ver: number, gs1: boolean): Bits | string {
+function segmentBits(text: string, mode: Mode, ver: number, gs1: boolean): Bits | EncodeFailure {
   const bb = new Bits();
   if (gs1) bb.put(0b0101, 4);
   bb.put(MODE_BITS[mode], 4);
   if (mode === 'numeric') {
-    if (!/^\d*$/.test(text)) return 'numeric mode encodes digits only';
+    if (!/^\d*$/.test(text)) return fail('numericMode', 'numeric mode encodes digits only');
     bb.put(text.length, countBits(mode, ver));
     for (let i = 0; i < text.length; i += 3) {
       const chunk = text.slice(i, i + 3);
       bb.put(Number(chunk), chunk.length * 3 + 1);
     }
   } else if (mode === 'alphanumeric') {
-    for (const ch of text) if (!ALNUM.includes(ch)) return `"${ch}" is not an alphanumeric-mode character`;
+    for (const ch of text) if (!ALNUM.includes(ch)) return fail('alphanumericMode', '"{character}" is not an alphanumeric-mode character', { character: ch });
     bb.put(text.length, countBits(mode, ver));
     for (let i = 0; i + 1 < text.length; i += 2) bb.put(ALNUM.indexOf(text[i]!) * 45 + ALNUM.indexOf(text[i + 1]!), 11);
     if (text.length % 2) bb.put(ALNUM.indexOf(text[text.length - 1]!), 6);
@@ -379,12 +381,14 @@ export function interleave(data: readonly number[], ver: number, ecl: QRErrorCor
   return result;
 }
 
+const tooLong = () => fail('capacity', 'value exceeds the {type} capacity', { type: 'QR Code' });
+
 /** Data codewords (terminator and padding included) for `text` at a version. */
-export function qrDataCodewords(text: string, ver: number, ecl: QRErrorCorrection, mode: Mode, gs1 = false): number[] | string {
+export function qrDataCodewords(text: string, ver: number, ecl: QRErrorCorrection, mode: Mode, gs1 = false): number[] | EncodeFailure {
   const bb = segmentBits(text, mode, ver, gs1);
-  if (typeof bb === 'string') return bb;
+  if ('ok' in bb) return bb;
   const capacity = dataCodewords(ver, ecl) * 8;
-  if (bb.bits.length > capacity) return 'too long';
+  if (bb.bits.length > capacity) return tooLong();
   bb.put(0, Math.min(4, capacity - bb.bits.length));
   bb.put(0, (8 - (bb.bits.length % 8)) % 8);
   for (let pad = 0xec; bb.bits.length < capacity; pad ^= 0xec ^ 0x11) bb.put(pad, 8);
@@ -398,35 +402,35 @@ export function qrDataCodewords(text: string, ver: number, ecl: QRErrorCorrectio
 }
 
 export function encodeQR(value: string, options: QROptions = {}): QRResult {
-  if (!value) return { ok: false, reason: 'empty value' };
+  if (!value) return fail('emptyValue', 'empty value');
   const ecl = options.errorCorrection ?? 'm';
   const gs1 = options.gs1 === true;
   let text = value;
   let mode: Mode;
   if (gs1) {
     const alnum = gs1Text(value, true);
-    if (alnum === undefined) return { ok: false, reason: 'GS1 QR Code needs application identifiers written as (AI)data' };
+    if (alnum === undefined) return fail('gs1Syntax', '{type} needs application identifiers written as (AI)data', { type: 'GS1 QR Code' });
     mode = options.mode && options.mode !== 'auto' ? options.mode : pickMode(alnum);
     text = mode === 'byte' ? gs1Text(value, false)! : alnum;
   } else {
     mode = options.mode && options.mode !== 'auto' ? options.mode : pickMode(value);
   }
   const fixed = typeof options.version === 'number' ? options.version : undefined;
-  if (fixed !== undefined && (!Number.isInteger(fixed) || fixed < 1 || fixed > 40)) return { ok: false, reason: 'version must be 1 to 40' };
+  if (fixed !== undefined && (!Number.isInteger(fixed) || fixed < 1 || fixed > 40)) return fail('versionRange', 'version must be 1 to 40');
   let ver = fixed ?? 1;
   // The bit length depends on the version only through the character count field (three classes).
-  const lengths = new Map<number, number | string>();
+  const lengths = new Map<number, number | EncodeFailure>();
   for (;;) {
     const cb = countBits(mode, ver);
     let len = lengths.get(cb);
     if (len === undefined) {
       const bb = segmentBits(text, mode, ver, gs1);
-      len = typeof bb === 'string' ? bb : bb.bits.length;
+      len = 'ok' in bb ? bb : bb.bits.length;
       lengths.set(cb, len);
     }
-    if (typeof len === 'string') return { ok: false, reason: len };
+    if (typeof len !== 'number') return len;
     if (len <= dataCodewords(ver, ecl) * 8) break;
-    if (fixed !== undefined || ver === 40) return { ok: false, reason: fixed !== undefined ? `value does not fit version ${fixed}-${ecl.toUpperCase()}` : 'value exceeds the QR Code capacity' };
+    if (fixed !== undefined || ver === 40) return fixed !== undefined ? fail('versionCapacity', 'value does not fit version {version}', { version: `${fixed}-${ecl.toUpperCase()}` }) : tooLong();
     ver++;
   }
   const data = qrDataCodewords(text, ver, ecl, mode, gs1) as number[];

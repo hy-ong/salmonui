@@ -1,4 +1,4 @@
-// Client entry of the zh-TW locale page (locale.html, `?locale`).
+// Client entry of the zh-Hant locale page (locale.html, `?locale`).
 import '@salmonui/core/styles.css';
 import '@salmonui/buttons/button/styles.css';
 import '@salmonui/calendars/date-picker/styles.css';

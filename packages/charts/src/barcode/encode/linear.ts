@@ -3,6 +3,8 @@
 // module), the human-readable text and the guard ranges that EAN / UPC draw
 // taller. Invalid input returns `{ ok: false, reason }` instead of throwing.
 
+import { fail, type EncodeFailure } from './fail.js';
+
 export interface LinearSymbol {
   readonly kind: 'linear';
   /** One character per module: `'1'` bar, `'0'` space. Quiet zones excluded. */
@@ -17,9 +19,7 @@ export interface LinearSymbol {
   readonly textSegments?: readonly (readonly [string, number, number])[] | undefined;
 }
 
-export type EncodeResult<T> = { readonly ok: true; readonly symbol: T } | { readonly ok: false; readonly reason: string };
-
-const fail = (reason: string): { ok: false; reason: string } => ({ ok: false, reason });
+export type EncodeResult<T> = { readonly ok: true; readonly symbol: T } | EncodeFailure;
 
 /** Narrow / wide element pattern (`n` / `w`, bars and spaces alternating, bar first) to modules. */
 function nw(pattern: string, wide = 3): string {
@@ -90,10 +90,10 @@ export function code39Check(data: string): string {
 }
 
 export function encodeCode39(value: string, options: { readonly extended?: boolean; readonly checksum?: boolean } = {}): EncodeResult<LinearSymbol> {
-  if (!value) return fail('empty value');
+  if (!value) return fail('emptyValue', 'empty value');
   const data = options.extended ? fullAscii(value) : value;
-  if (data === undefined) return fail('Code 39 Extended encodes ASCII 0-127 only');
-  for (const ch of data) if (!C39_CHARS.includes(ch)) return fail(`"${ch}" is not a Code 39 character`);
+  if (data === undefined) return fail('asciiOnly', '{type} encodes ASCII 0-127 only', { type: 'Code 39 Extended' });
+  for (const ch of data) if (!C39_CHARS.includes(ch)) return fail('invalidCharacter', '"{character}" is not a {type} character', { character: ch, type: 'Code 39' });
   const full = options.checksum ? data + code39Check(data) : data;
   const parts = ['*', ...full, '*'].map((ch) => nw(code39Pattern(ch)!, 3));
   return { ok: true, symbol: { kind: 'linear', modules: parts.join('0'), text: options.extended ? value : full, quietZone: 10 } };
@@ -116,9 +116,9 @@ export function code32Check(digits: string): number {
 
 export function encodeCode32(value: string): EncodeResult<LinearSymbol> {
   const raw = value.replace(/^A/, '');
-  if (!/^\d{8,9}$/.test(raw)) return fail('Code 32 needs 8 digits (plus an optional check digit)');
+  if (!/^\d{8,9}$/.test(raw)) return fail('code32Digits', 'Code 32 needs 8 digits (plus an optional check digit)');
   const check = code32Check(raw);
-  if (raw.length === 9 && Number(raw[8]) !== check) return fail('invalid Code 32 check digit');
+  if (raw.length === 9 && Number(raw[8]) !== check) return fail('invalidCheckDigit', 'invalid {type} check digit', { type: 'Code 32' });
   const nine = raw.slice(0, 8) + String(check);
   let n = Number(nine);
   let b32 = '';
@@ -153,13 +153,13 @@ function code93Weighted(values: readonly number[], max: number): number {
 }
 
 export function encodeCode93(value: string, options: { readonly extended?: boolean } = {}): EncodeResult<LinearSymbol> {
-  if (!value) return fail('empty value');
+  if (!value) return fail('emptyValue', 'empty value');
   const data = options.extended ? fullAscii(value, { $: 'a', '%': 'b', '/': 'c', '+': 'd' }) : value;
-  if (data === undefined) return fail('Code 93 Extended encodes ASCII 0-127 only');
+  if (data === undefined) return fail('asciiOnly', '{type} encodes ASCII 0-127 only', { type: 'Code 93 Extended' });
   const values: number[] = [];
   for (const ch of data) {
     const v = C93_CHARS.indexOf(ch);
-    if (v < 0 || v > (options.extended ? 46 : 42)) return fail(`"${ch}" is not a Code 93 character`);
+    if (v < 0 || v > (options.extended ? 46 : 42)) return fail('invalidCharacter', '"{character}" is not a {type} character', { character: ch, type: 'Code 93' });
     values.push(v);
   }
   const c = code93Weighted(values, 20);
@@ -181,7 +181,7 @@ function code11Check(values: readonly number[], max: number): number {
 }
 
 export function encodeCode11(value: string, options: { readonly checksum?: boolean } = {}): EncodeResult<LinearSymbol> {
-  if (!/^[0-9-]+$/.test(value)) return fail('Code 11 encodes digits and "-" only');
+  if (!/^[0-9-]+$/.test(value)) return fail('code11Characters', 'Code 11 encodes digits and "-" only');
   const values = [...value].map((ch) => C11_CHARS.indexOf(ch));
   if (options.checksum !== false) {
     values.push(code11Check(values, 10));
@@ -200,12 +200,12 @@ const CODABAR: Record<string, string> = {
 };
 
 export function encodeCodabar(value: string): EncodeResult<LinearSymbol> {
-  if (!value) return fail('empty value');
+  if (!value) return fail('emptyValue', 'empty value');
   let data = value.toUpperCase();
   if (!/^[A-D]/.test(data)) data = `A${data}`;
   if (!/[A-D]$/.test(data) || data.length < 2) data = `${data}A`;
   const body = data.slice(1, -1);
-  if (!/^[0-9\-$:/.+]*$/.test(body)) return fail('Codabar encodes digits and - $ : / . + between the A-D start and stop characters');
+  if (!/^[0-9\-$:/.+]*$/.test(body)) return fail('codabarCharacters', 'Codabar encodes digits and - $ : / . + between the A-D start and stop characters');
   const modules = [...data].map((ch) => CODABAR[ch]!).join('0');
   return { ok: true, symbol: { kind: 'linear', modules, text: value, quietZone: 10 } };
 }
@@ -315,11 +315,11 @@ function code128Symbol(values: readonly number[], text: string): LinearSymbol {
 }
 
 export function encodeCode128(value: string, options: { readonly codeSet?: CodeSet | undefined } = {}): EncodeResult<LinearSymbol> {
-  if (!value) return fail('empty value');
+  if (!value) return fail('emptyValue', 'empty value');
   const codes = [...value].map((ch) => ch.charCodeAt(0));
-  if (codes.some((c) => c > 127)) return fail('Code 128 encodes ASCII 0-127 only');
+  if (codes.some((c) => c > 127)) return fail('asciiOnly', '{type} encodes ASCII 0-127 only', { type: 'Code 128' });
   const values = code128Values(codes, options.codeSet);
-  if (!values) return fail(`value cannot be encoded in code set ${String(options.codeSet).toUpperCase()}`);
+  if (!values) return fail('codeSet', 'value cannot be encoded in code set {codeSet}', { codeSet: String(options.codeSet).toUpperCase() });
   return { ok: true, symbol: code128Symbol(values, value) };
 }
 
@@ -363,23 +363,23 @@ export function gs1Codes(elements: readonly Gs1Element[], separator = FNC1): num
 }
 
 /** Validates the fixed lengths and the mod-10 check digit of AI (01) / (00). */
-export function gs1Problem(elements: readonly Gs1Element[]): string | undefined {
+export function gs1Problem(elements: readonly Gs1Element[]): EncodeFailure | undefined {
   for (const el of elements) {
     const fixed = GS1_FIXED[el.ai.slice(0, 2)];
-    if (fixed !== undefined && el.ai.length + el.data.length !== fixed) return `AI (${el.ai}) needs ${fixed - el.ai.length} characters`;
-    if ((el.ai === '01' || el.ai === '00') && !/^\d+$/.test(el.data)) return `AI (${el.ai}) is numeric`;
-    if ((el.ai === '01' || el.ai === '00') && mod10Check(el.data.slice(0, -1)) !== Number(el.data.slice(-1))) return `invalid check digit in AI (${el.ai})`;
+    if (fixed !== undefined && el.ai.length + el.data.length !== fixed) return fail('aiLength', 'AI ({ai}) needs {count} characters', { ai: el.ai, count: fixed - el.ai.length });
+    if ((el.ai === '01' || el.ai === '00') && !/^\d+$/.test(el.data)) return fail('aiNumeric', 'AI ({ai}) is numeric', { ai: el.ai });
+    if ((el.ai === '01' || el.ai === '00') && mod10Check(el.data.slice(0, -1)) !== Number(el.data.slice(-1))) return fail('aiCheckDigit', 'invalid check digit in AI ({ai})', { ai: el.ai });
   }
   return undefined;
 }
 
 export function encodeGs1Code128(value: string): EncodeResult<LinearSymbol> {
   const elements = parseGs1(value);
-  if (!elements) return fail('GS1-128 needs application identifiers written as (AI)data');
+  if (!elements) return fail('gs1Syntax', '{type} needs application identifiers written as (AI)data', { type: 'GS1-128' });
   const problem = gs1Problem(elements);
-  if (problem) return fail(problem);
+  if (problem) return problem;
   const values = code128Values([FNC1, ...gs1Codes(elements)]);
-  if (!values) return fail('value cannot be encoded');
+  if (!values) return fail('unencodable', 'value cannot be encoded');
   return { ok: true, symbol: code128Symbol(values, elements.map((e) => `(${e.ai})${e.data}`).join('')) };
 }
 
@@ -398,19 +398,19 @@ export function mod10Check(digits: string): number {
   return (10 - (sum % 10)) % 10;
 }
 
-function withCheck(value: string, length: number, name: string): { digits?: string; reason?: string } {
-  if (!/^\d+$/.test(value)) return { reason: `${name} is numeric` };
-  if (value.length === length - 1) return { digits: value + String(mod10Check(value)) };
-  if (value.length !== length) return { reason: `${name} needs ${length - 1} or ${length} digits` };
-  if (mod10Check(value.slice(0, -1)) !== Number(value[length - 1])) return { reason: `invalid ${name} check digit` };
-  return { digits: value };
+function withCheck(value: string, length: number, type: string): string | EncodeFailure {
+  if (!/^\d+$/.test(value)) return fail('numericOnly', '{type} is numeric', { type });
+  if (value.length === length - 1) return value + String(mod10Check(value));
+  if (value.length !== length) return fail('digitCount', '{type} needs {min} or {count} digits', { type, min: length - 1, count: length });
+  if (mod10Check(value.slice(0, -1)) !== Number(value[length - 1])) return fail('invalidCheckDigit', 'invalid {type} check digit', { type });
+  return value;
 }
 
 const enc = (digit: string, set: string): string => (set === 'L' ? EAN_L : set === 'G' ? EAN_G : EAN_R)[Number(digit)]!;
 
 export function encodeEan13(value: string): EncodeResult<LinearSymbol> {
-  const { digits, reason } = withCheck(value, 13, 'EAN-13');
-  if (!digits) return fail(reason!);
+  const digits = withCheck(value, 13, 'EAN-13');
+  if (typeof digits !== 'string') return digits;
   const parity = EAN13_PARITY[Number(digits[0])]!;
   let left = '';
   for (let i = 1; i <= 6; i++) left += enc(digits[i]!, parity[i - 1]!);
@@ -428,8 +428,8 @@ export function encodeEan13(value: string): EncodeResult<LinearSymbol> {
 }
 
 export function encodeEan8(value: string): EncodeResult<LinearSymbol> {
-  const { digits, reason } = withCheck(value, 8, 'EAN-8');
-  if (!digits) return fail(reason!);
+  const digits = withCheck(value, 8, 'EAN-8');
+  if (typeof digits !== 'string') return digits;
   let left = '';
   for (let i = 0; i < 4; i++) left += enc(digits[i]!, 'L');
   let right = '';
@@ -441,8 +441,8 @@ export function encodeEan8(value: string): EncodeResult<LinearSymbol> {
 }
 
 export function encodeUpcA(value: string): EncodeResult<LinearSymbol> {
-  const { digits, reason } = withCheck(value, 12, 'UPC-A');
-  if (!digits) return fail(reason!);
+  const digits = withCheck(value, 12, 'UPC-A');
+  if (typeof digits !== 'string') return digits;
   const ean = encodeEan13(`0${digits}`);
   if (!ean.ok) return ean;
   return {
@@ -465,13 +465,13 @@ export function upcEToUpcA(six: string, numberSystem: string): string {
 }
 
 export function encodeUpcE(value: string): EncodeResult<LinearSymbol> {
-  if (!/^\d{6,8}$/.test(value)) return fail('UPC-E needs 6 digits, optionally with the number system and the check digit');
+  if (!/^\d{6,8}$/.test(value)) return fail('upcEDigits', 'UPC-E needs 6 digits, optionally with the number system and the check digit');
   const ns = value.length >= 7 ? value[0]! : '0';
-  if (ns !== '0' && ns !== '1') return fail('UPC-E number system is 0 or 1');
+  if (ns !== '0' && ns !== '1') return fail('upcENumberSystem', 'UPC-E number system is 0 or 1');
   const six = value.length >= 7 ? value.slice(1, 7) : value;
   const upcA = upcEToUpcA(six, ns);
   const check = mod10Check(upcA);
-  if (value.length === 8 && Number(value[7]) !== check) return fail('invalid UPC-E check digit');
+  if (value.length === 8 && Number(value[7]) !== check) return fail('invalidCheckDigit', 'invalid {type} check digit', { type: 'UPC-E' });
   const parity = UPCE_PARITY[check]!;
   let body = '';
   for (let i = 0; i < 6; i++) {
@@ -490,8 +490,8 @@ export function encodeUpcE(value: string): EncodeResult<LinearSymbol> {
 const ITF = ['nnwwn', 'wnnnw', 'nwnnw', 'wwnnn', 'nnwnw', 'wnwnn', 'nwwnn', 'nnnww', 'wnnwn', 'nwnwn'];
 
 export function encodeItf14(value: string): EncodeResult<LinearSymbol> {
-  const { digits, reason } = withCheck(value, 14, 'ITF-14');
-  if (!digits) return fail(reason!);
+  const digits = withCheck(value, 14, 'ITF-14');
+  if (typeof digits !== 'string') return digits;
   let modules = '1010';
   for (let i = 0; i < 14; i += 2) {
     const a = ITF[Number(digits[i])]!;

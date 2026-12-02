@@ -66,7 +66,8 @@ import '@salmonui/overlays/dialog/styles.css';
   (`aria-busy`, `data-loading`) and ignores presses; the dialog stays
   open. Cancel is disabled, and Escape and the close button are ignored,
   so the action cannot be abandoned halfway. Nothing else changes: focus
-  stays where it was.
+  stays where it was. `localeText.loading` is the button's screen reader
+  text meanwhile (default the Button's, "Loading").
 - Fulfilled: the dialog closes with the reason `'confirm'`.
 - Rejected: the dialog stays open and an error region
   (`.salmon-alert-dialog-error`, `role="alert"`, so it is announced)

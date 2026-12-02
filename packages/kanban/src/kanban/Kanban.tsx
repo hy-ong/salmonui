@@ -40,10 +40,10 @@ import { announce, liveRegionProps } from '@salmonui/core/internal/live-region';
 import { isRtl } from '@salmonui/core/internal/position';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { DEV } from '@salmonui/core/internal/dev';
-import { useLocaleText } from '@salmonui/core/internal/locale';
+import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { buildBoard, canDropInto, fieldOf, keyOf, limitOf, moveRows, navigate, withField, type BoardModel, type CardEntry, type CardPlace, type ColumnInfo, type LaneInfo } from './model.js';
 import { createCardWindow } from './window.js';
-import { formatKanbanText, KANBAN_DEFAULT_LOCALE_TEXT, type KanbanLocaleText } from './locale.js';
+import { formatKanbanCell, formatKanbanLane, formatKanbanText, KANBAN_DEFAULT_LOCALE_TEXT, type KanbanLocaleText } from './locale.js';
 import type { KanbanDragController, KanbanDragModule, KeyboardDrag } from './drag.js';
 import type {
   KanbanApi,
@@ -433,6 +433,7 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
     onCardClick,
     onCardDoubleClick,
     onDataError,
+    locale: ownLocale,
     localeText: ownText,
     className,
     style,
@@ -444,8 +445,9 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
   } = props;
   const generatedId = useId();
   const boardId = idProp ?? generatedId;
+  const locale = useLocale(ownLocale);
   const localeText = useLocaleText('kanban', ownText);
-  const text = useMemo(() => ({ ...KANBAN_DEFAULT_LOCALE_TEXT, ...localeText }), [localeText]);
+  const text = useMemo((): KanbanLocaleText => ({ ...KANBAN_DEFAULT_LOCALE_TEXT, ...localeText }), [localeText]);
   const hydrated = useHydrated();
   const rootRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -520,9 +522,9 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
   );
 
   // Latest values for handlers, effects and the drag chunk.
-  const latest = useRef({ props, model, rows, selectedIds, collapsedSet, text });
+  const latest = useRef({ props, model, rows, selectedIds, collapsedSet, text, locale });
   useLayoutEffect(() => {
-    latest.current = { props, model, rows, selectedIds, collapsedSet, text };
+    latest.current = { props, model, rows, selectedIds, collapsedSet, text, locale };
     // A focused card that left the board gives the tab stop back to the first card.
     const f = focus.get();
     if (f !== null && !model.byKey.has(f)) focus.set(null);
@@ -627,9 +629,9 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
     const column = m.columns[col]!;
     const count = (limitScope === 'swimlane' && m.hasLanes ? (m.cells[lane]?.[col]?.length ?? 0) : (m.columnCounts[col] ?? 0)) + added;
     const state = limitOf(count, column.def);
-    const t = latest.current.text;
-    if (state === 'over') say(formatKanbanText(t.overLimit, { column: column.def.header, max: column.def.max ?? 0, count }));
-    else if (state === 'under') say(formatKanbanText(t.underLimit, { column: column.def.header, min: column.def.min ?? 0, count }));
+    const { text: t, locale: l } = latest.current;
+    if (state === 'over') say(formatKanbanText(t.overLimit, { column: column.def.header, max: column.def.max ?? 0, count }, l));
+    else if (state === 'under') say(formatKanbanText(t.underLimit, { column: column.def.header, min: column.def.min ?? 0, count }, l));
   };
   const moveCards = (keys: readonly string[], lane: number, col: number, index: number, src: KanbanEventSource): boolean => {
     const { model: m, rows: current, props: p } = latest.current;
@@ -836,9 +838,9 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
       if (!event.defaultPrevented) removeCards(keys, 'pointer');
     },
     describe(lane, col, index, count) {
-      const m = latest.current.model;
-      const t = latest.current.text;
-      return formatKanbanText(t.position, { column: m.columns[col]?.def.header ?? '', lane: m.hasLanes ? `, ${m.lanes[lane]?.label ?? ''}` : '', index: index + 1, count });
+      const { model: m, text: t, locale: l } = latest.current;
+      const label = m.hasLanes ? (m.lanes[lane]?.label ?? '') : null;
+      return formatKanbanLane(t.position, label, { column: m.columns[col]?.def.header ?? '', index: index + 1, count }, { lane: label === null ? '' : `, ${label}` }, l);
     },
     label: (key) => cardLabel(entryOf(key)),
     announce: say,
@@ -892,7 +894,7 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
     setCollapsed((prev) => (prev.some((k) => String(k) === String(id)) ? prev.filter((k) => String(k) !== String(id)) : [...prev, id]), { source: 'pointer' });
   };
   function moveColumn(from: number, to: number, src: KanbanEventSource): void {
-    const { model: m, props: p, text: t } = latest.current;
+    const { model: m, props: p, text: t, locale: l } = latest.current;
     if (from === to || to < 0 || to >= m.columns.length) return;
     const ids = m.columns.map((c) => c.id);
     const [moved] = ids.splice(from, 1);
@@ -903,7 +905,7 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
       if (id !== undefined && !ids.some((x) => String(x) === String(id))) ids.push(id);
     }
     setColumnOrder(ids, { source: src });
-    say(formatKanbanText(t.columnMoved, { column: m.columns[from]?.def.header ?? '', index: to + 1, count: m.columns.length }));
+    say(formatKanbanText(t.columnMoved, { column: m.columns[from]?.def.header ?? '', index: to + 1, count: m.columns.length }, l));
   }
 
   // --- tooltip ---------------------------------------------------------------------------
@@ -1156,7 +1158,7 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
                   ) : null}
                   <span className="salmon-kanban-column-title">{c.def.renderHeader ? c.def.renderHeader(hctx) : c.def.header}</span>
                   {c.def.count !== false ? (
-                    <span className="salmon-kanban-count" aria-label={formatKanbanText(text.count, { count })}>
+                    <span className="salmon-kanban-count" aria-label={formatKanbanText(text.count, { count }, locale)}>
                       {count}
                     </span>
                   ) : null}
@@ -1190,8 +1192,8 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
                     const isC = collapsedSet.has(String(c.id));
                     const entries = (laneCells[ci] ?? EMPTY) as readonly CardEntry<unknown>[];
                     const limit = limitScope === 'swimlane' && model.hasLanes ? (limitOf(entries.length, c.def) ?? undefined) : columnLimit(ci);
-                    const g = groupLabel(ci);
-                    const label = [g ? `${g}: ${c.def.header}` : c.def.header, model.hasLanes ? lane.label : '', formatKanbanText(text.count, { count: entries.length })].filter(Boolean).join(', ');
+                    const column = c.def.header;
+                    const label = formatKanbanCell(text, groupLabel(ci), column, model.hasLanes ? lane.label : '', entries.length, locale);
                     return (
                       <Cell
                         key={keyOf(c.id)}
@@ -1205,7 +1207,7 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
                         limit={limit}
                         label={label}
                         selected={selectedSet}
-                        addLabel={c.def.addButton ? formatKanbanText(text.addCard, { column: model.hasLanes ? `${c.def.header}, ${lane.label}` : c.def.header }) : null}
+                        addLabel={c.def.addButton ? formatKanbanLane(text.addCard, model.hasLanes ? lane.label : null, { column }, model.hasLanes ? { column: `${column}, ${lane.label}` } : {}, locale) : null}
                       />
                     );
                   })}
@@ -1219,7 +1221,7 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
                     <div role="rowheader" className="salmon-kanban-lane-title">
                       {swimlanes?.renderHeader ? swimlanes.renderHeader(lctx) : lane.label}
                       {swimlanes?.count !== false ? (
-                        <span className="salmon-kanban-count" aria-label={formatKanbanText(text.count, { count: lane.count })}>
+                        <span className="salmon-kanban-count" aria-label={formatKanbanText(text.count, { count: lane.count }, locale)}>
                           {lane.count}
                         </span>
                       ) : null}

@@ -69,6 +69,13 @@ export type SignaturePadLocaleText = FieldValidationText & {
   readonly clear?: string;
 };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly signaturePad?: SignaturePadLocaleText | undefined;
+  }
+}
+
 export interface SignaturePadProps extends FieldCommonProps {
   /** Controlled signature as a data URL (`null` empty). */
   readonly value?: string | null | undefined;
@@ -403,6 +410,8 @@ export function SignaturePad(props: SignaturePadProps): ReactNode {
   }, [source]);
 
   useFormReset(hiddenRef, () => {
+    // A controlled value belongs to the parent: a form reset leaves it alone.
+    if (controlled) return;
     const reset = initial.current;
     live.current = null;
     setTyped('');
@@ -413,7 +422,6 @@ export function SignaturePad(props: SignaturePadProps): ReactNode {
       m.emitted = reset;
       redraw();
       setUrl(reset);
-      if (controlled) latest.current.onValueChange?.(reset, Object.freeze({ source: 'api', reason: 'reset', action: 'reset' }));
     });
   });
 
@@ -483,7 +491,7 @@ export function SignaturePad(props: SignaturePadProps): ReactNode {
   const label = props.label != null && props.label !== false;
   return (
     <FieldStateContext value={field}>
-      <div ref={rootRef} id={props.id} dir={props.dir} className={cx('salmon-field salmon-signature-pad', props.className)} style={props.style} data-size={props.size ?? 'md'} data-empty={empty ? '' : undefined} data-typing={typing ? '' : undefined} {...field.rootProps}>
+      <div ref={rootRef} id={props.id} dir={props.dir} className={cx('salmon-field salmon-signature-pad', props.className)} style={props.style} data-size={props.size ?? 'md'} data-empty={empty ? '' : undefined} data-typing={typing ? '' : undefined} data-required={field.inputProps['aria-required'] ? '' : undefined} {...field.rootProps}>
         {label ? (
           <span className={cx('salmon-field-label', props.classNames?.label)} id={field.labelId}>
             {props.label}

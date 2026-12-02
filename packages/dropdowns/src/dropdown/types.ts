@@ -2,6 +2,7 @@
 // prefix (`SelectProps`, `ComboboxProps`).
 
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';
+import type { FieldValidation } from '@salmonui/core/validation';
 import type { CollectionKey } from '../internal/collection/collection.js';
 import type { RemoteQuery, RemoteSource as SharedRemoteSource } from '../internal/collection/remote.js';
 
@@ -88,6 +89,14 @@ export interface DropdownLocaleText {
   readonly toggle: string;
   readonly selectedValues: string;
   readonly create: (text: string) => string;
+}
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly select?: Partial<DropdownLocaleText> | undefined;
+    readonly combobox?: Partial<DropdownLocaleText> | undefined;
+  }
 }
 
 /** Props shared by `Select` and `Combobox`. */
@@ -191,6 +200,15 @@ export interface DropdownFieldProps {
   readonly errorMessage?: ReactNode;
   /** Marks the control invalid: `aria-invalid`, `data-invalid` and the visible `errorMessage`. */
   readonly invalid?: boolean | undefined;
+  /**
+   * Rules in the `TextField` vocabulary (`required`, `validate`, ...), run by
+   * the enclosing `Form` on the selected value (`null` or an empty array is
+   * empty): errors show below the control like a TextField's, and a submit
+   * validates and focuses it with the other fields. `required` marks the
+   * control required. Server errors (`Form validationErrors`) for its `name`
+   * show too. Outside a `Form` the rules do not run.
+   */
+  readonly validation?: FieldValidation | undefined;
 }
 
 /** DOM props forwarded to the focusable element. */

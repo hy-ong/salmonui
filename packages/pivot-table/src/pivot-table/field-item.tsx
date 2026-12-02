@@ -9,8 +9,8 @@
 import { lazy, Suspense, useId, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import type { PivotAggregate, PivotModel } from '@salmonui/pivot-table/engine';
 import type { PivotController } from './controller.js';
-import type { PivotText } from './locale.js';
-import { AGGREGATE_LABELS, aggregateOptionsFor, VALUES_FIELD } from './model-ops.js';
+import { keySuffix, type PivotText } from './locale.js';
+import { aggregateOptionsFor, VALUES_FIELD } from './model-ops.js';
 import type { PivotAxis, PivotEventSource } from './types.js';
 
 const FieldMenu = lazy(() => import('./field-menu.js'));
@@ -33,7 +33,7 @@ export function itemCaption(model: PivotModel, field: string, axis: PivotAxis | 
   if (!value) return caption;
   if (value.caption) return value.caption;
   if (model.calculatedFields.some((c) => c.name === field)) return caption;
-  return text('aggregateOf', { aggregate: AGGREGATE_LABELS[value.aggregate], field: caption });
+  return text('aggregateOf', { aggregate: text(`aggregate${keySuffix(value.aggregate)}`), field: caption });
 }
 
 /** What `useFieldItem()` returns (declared, so the emitted types name no `any`). */

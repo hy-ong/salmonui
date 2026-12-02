@@ -58,7 +58,7 @@ export function ToggleField({ kind, indeterminate, extra, ...props }: ToggleFiel
   const field = useField({ ...props, label: props.children, value: checked ? true : '', inputRef, revealOnChange: true });
   const source = useChangeSource();
   useIndeterminate(inputRef, indeterminate === true);
-  useFormReset(inputRef, () => setChecked(initial.current, details(props.onCheckedChange, { source: 'api', reason: 'reset' })));
+  useFormReset(inputRef, () => props.checked === undefined && setChecked(initial.current, details(props.onCheckedChange, { source: 'api', reason: 'reset' })));
   return (
     <FieldStateContext value={field}>
       <div className={cx('salmon-field', `salmon-${kind}`, props.className)} style={props.style} data-size={props.size ?? 'md'} {...field.rootProps} onPointerDown={source.onPointerDown} onKeyDown={source.onKeyDown}>

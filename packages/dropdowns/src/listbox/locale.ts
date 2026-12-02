@@ -12,10 +12,17 @@ export interface ListboxLocaleText {
   readonly selectAll: ListboxLocaleMessage;
   /** `{count}`: matches after a search (live region). */
   readonly resultCount: ListboxLocaleMessage;
-  /** `{max}`: announced when `maxSelected` is reached. */
+  /** `{max}` (also chooses the plural form): announced when `maxSelected` is reached. */
   readonly selectionLimit: ListboxLocaleMessage;
   /** `{label}`, `{position}`, `{count}`: announced after a keyboard reorder. */
   readonly moved: ListboxLocaleMessage;
+}
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly listbox?: Partial<ListboxLocaleText> | undefined;
+  }
 }
 
 export const LISTBOX_DEFAULT_LOCALE_TEXT: ListboxLocaleText = Object.freeze({
@@ -31,14 +38,14 @@ export const LISTBOX_DEFAULT_LOCALE_TEXT: ListboxLocaleText = Object.freeze({
   moved: '{label} moved to position {position} of {count}',
 });
 
-/** Formats one message: plural form by `count`, then `{param}` substitution. */
+/** Formats one message: plural form by `count` in `locale` (default the runtime's), then `{param}` substitution. Never throws. */
 export function formatListboxText(message: ListboxLocaleMessage, params: Readonly<Record<string, string | number>> = {}, locale?: string): string {
-  let template: string;
-  if (typeof message === 'string') template = message;
-  else {
-    const count = typeof params['count'] === 'number' ? params['count'] : 0;
-    const category = count === 0 && message.zero !== undefined ? 'zero' : new Intl.PluralRules(locale).select(count);
-    template = message[category] ?? message.other ?? '';
+  let template = message as string;
+  if (typeof message !== 'string') {
+    template = message.other ?? '';
+    try {
+      template = (params['count'] ? undefined : message.zero) ?? message[new Intl.PluralRules(locale).select((params['count'] as number | undefined) ?? 0)] ?? template;
+    } catch {}
   }
-  return template.replace(/\{(\w+)\}/g, (all, key: string) => (key in params ? String(params[key]) : all));
+  return template.replace(/\{(\w+)\}/g, (all, key: string) => (params[key] ?? all) as string);
 }

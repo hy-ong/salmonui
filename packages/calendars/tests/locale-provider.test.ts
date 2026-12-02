@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { Calendar, RangeCalendar } from '@salmonui/calendars/calendar';
 import { DateField, TimeField } from '@salmonui/calendars/date-field';
 import { DatePicker } from '@salmonui/calendars/date-picker';
@@ -11,11 +11,11 @@ import { DateRangePicker } from '@salmonui/calendars/date-range-picker';
 import { TimePicker } from '@salmonui/calendars/time-picker';
 
 // Every calendars family reads the nearest LocaleProvider:
-// the zh-TW pack and its locale reach the markup, the Calendar and
+// the zh-Hant pack and its locale reach the markup, the Calendar and
 // DateField a picker composes read their own families, and a component's own
 // `localeText` / `locale` still win over the provider.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, el));
 
 describe('calendars families under LocaleProvider', () => {
   it('calendar: provider text and locale; own localeText and locale win', () => {
@@ -58,6 +58,46 @@ describe('calendars families under LocaleProvider', () => {
     assert.match(html, /aria-label="開始日期"/);
     assert.match(html, /aria-label="結束日期"/);
     assert.match(zh(h(DateRangePicker, { 'aria-label': 'Stay', localeText: { startDate: 'From' } })), /aria-label="From"/);
+  });
+
+  // The validity message reaches the DOM in an effect (`setCustomValidity`, tests/browser/pickers.spec.ts), so these
+  // tests record what the render reads: the plural form, and the calendar of the message dates.
+  it('dateRangePicker: the length messages pick a plural form', () => {
+    const picked = (props: Record<string, unknown>, key: string): string => {
+      let form = '';
+      const message = Object.defineProperties({}, Object.fromEntries(['=1', 'one', 'few', 'many', 'other'].map((name) => [name, { get: () => ((form = name), name) }])));
+      renderToString(h(DateRangePicker, { 'aria-label': 'Stay', locale: 'ru', localeText: { [key]: message }, ...props } as never));
+      return form;
+    };
+    const days = (end: string) => ({ defaultValue: { start: '2026-12-01', end } });
+    assert.deepEqual([3, 5, 21].map((minDays) => picked({ ...days('2026-12-01'), minDays }, 'tooShort')), ['few', 'many', 'one']);
+    assert.deepEqual([1, 2].map((maxDays) => picked({ ...days('2026-12-09'), maxDays }, 'tooLong')), ['=1', 'few']);
+  });
+
+  it('the dates of the picker messages use the popup calendar: Gregorian by default, calendar and -u-ca- when set', () => {
+    const calendarOf = (el: ReactElement): string[] => {
+      const Original = Intl.DateTimeFormat;
+      const seen: string[] = [];
+      Intl.DateTimeFormat = class extends Original {
+        constructor(locale?: string | string[], options?: Intl.DateTimeFormatOptions) {
+          super(locale, options);
+          if (options?.dateStyle === 'medium') seen.push(this.resolvedOptions().calendar);
+        }
+      } as never;
+      try {
+        renderToString(el);
+      } finally {
+        Intl.DateTimeFormat = Original;
+      }
+      return seen;
+    };
+    for (const picker of [DatePicker, DateRangePicker]) {
+      const used = (props: Record<string, unknown>) => calendarOf(h(picker as never, { 'aria-label': 'D', ...props }));
+      assert.deepEqual(used({ locale: 'th-TH' }), ['gregory']);
+      assert.deepEqual(used({ locale: 'fa-IR' }), ['gregory']);
+      assert.deepEqual(used({ locale: 'fa-IR', calendar: 'persian' }), ['persian']);
+      assert.deepEqual(used({ locale: 'th-TH-u-ca-buddhist' }), ['buddhist']);
+    }
   });
 
   it('timePicker', () => {

@@ -22,6 +22,7 @@ import {
   PICKER_CALLBACKS,
   sourceOf,
   useLazyModule,
+  usePickerField,
   usePickerOpen,
   useTimeZone,
   type ChangeSource,
@@ -46,6 +47,13 @@ export interface TimePickerLocaleText {
   /** Validity message for a value after `max` (`{max}`). */
   readonly rangeOverflow: PickerMessage;
   readonly unavailable: PickerMessage;
+}
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly timePicker?: Partial<TimePickerLocaleText> | undefined;
+  }
 }
 
 export const TIME_PICKER_DEFAULT_LOCALE_TEXT: TimePickerLocaleText = Object.freeze({
@@ -150,6 +158,7 @@ export function TimePicker(props: TimePickerProps) {
   const lazy = useLazyModule(loadPopup, open);
 
   const iso = (t: PlainTime | null): string => isoTime(t, granularity);
+  const field = usePickerField(props, iso(value), invalid, rootRef);
   const commit = (next: PlainTime | null, source: ChangeSource, reason: TimePickerValueChangeDetails['reason']): void => {
     if (next === value || (next && value && compareTimes(next, value) === 0)) return;
     setStored(next, { source, reason, iso: iso(next) });
@@ -233,11 +242,12 @@ export function TimePicker(props: TimePickerProps) {
   const onRootBlur = (e: FocusEvent<HTMLDivElement>): void => {
     if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
     props.onBlur?.(e);
+    field.blur();
   };
 
   const editable = props.editable !== false;
   const empty = value === null;
-  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, invalid && props.errorMessage ? errorId : null) || undefined;
+  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null) || undefined;
   return (
     <div
       ref={rootRef}
@@ -248,7 +258,7 @@ export function TimePicker(props: TimePickerProps) {
       data-open={open ? '' : undefined}
       data-disabled={props.disabled ? '' : undefined}
       data-readonly={props.readOnly ? '' : undefined}
-      data-invalid={invalid ? '' : undefined}
+      data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
       onFocus={onRootFocus}
       onBlur={onRootBlur}
@@ -276,7 +286,8 @@ export function TimePicker(props: TimePickerProps) {
             strict: props.strict,
             disabled: props.disabled,
             readOnly: props.readOnly || !editable,
-            invalid: props.invalid,
+            invalid: props.invalid || field.failed,
+            required: field.required,
             placeholderValue: placeholderValue ?? undefined,
             'aria-label': props['aria-label'],
             'aria-labelledby': props['aria-labelledby'] ?? (props.label ? labelId : undefined),
@@ -328,9 +339,9 @@ export function TimePicker(props: TimePickerProps) {
           {props.description}
         </div>
       ) : null}
-      {invalid && props.errorMessage ? (
+      {field.message != null ? (
         <div id={errorId} className="salmon-picker__error">
-          {props.errorMessage}
+          {field.message}
         </div>
       ) : null}
       {props.name !== undefined || props.required ? (
@@ -345,7 +356,7 @@ export function TimePicker(props: TimePickerProps) {
             props.onInvalid?.();
             focusFirst(fieldRef.current);
           }}
-          onReset={() => commit(initial, 'api', 'reset')}
+          onReset={() => controlled || commit(initial, 'api', 'reset')}
         />
       ) : null}
       {open && mode && lazy ? (

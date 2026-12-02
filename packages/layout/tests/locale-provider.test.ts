@@ -3,13 +3,13 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { DashboardLayout, DashboardLayoutPanel } from '@salmonui/layout/dashboard-layout';
 import { Splitter, SplitterPane } from '@salmonui/layout/splitter';
 
 // The layout families read the nearest LocaleProvider; a component's own `localeText` still wins.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhTW }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, el));
 
 describe('layout families under LocaleProvider', () => {
   it('splitter', () => {

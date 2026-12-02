@@ -60,6 +60,13 @@ export interface CalendarLocaleText {
   readonly selectedRange: LocaleMessage;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly calendar?: Partial<CalendarLocaleText> | undefined;
+  }
+}
+
 type DivProps = Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange' | 'children' | 'dir'>;
 
 /** Props shared by `Calendar` and `RangeCalendar`. */

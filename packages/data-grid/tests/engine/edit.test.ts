@@ -414,6 +414,15 @@ describe('validation rules', () => {
     assert.equal(compileValidationRules({ rangeLength: [[2, 3], 'two or three'] }).validate('abcd', {})[0], 'two or three');
   });
 
+  it('length messages take plural forms of the last argument in the given locale', () => {
+    const length = { one: 'до {0} символа', many: 'до {0} символов', other: 'other {0}' };
+    const messages = { ...DEFAULT_VALIDATION_MESSAGES, maxLength: length, rangeLength: { one: 'от {0} до {1} символа', many: 'от {0} до {1} символов', other: 'other' } };
+    const max = (n: number, locale?: string) => compileValidationRules({ maxLength: n }, messages, false, locale).validate('x'.repeat(50), {})[0];
+    assert.deepEqual([max(21, 'ru'), max(5, 'ru'), max(5)], ['до 21 символа', 'до 5 символов', 'other 5']);
+    const range = (lo: number, hi: number) => compileValidationRules({ rangeLength: [lo, hi] }, messages, false, 'ru').validate('x'.repeat(50), {})[0];
+    assert.deepEqual([range(5, 21), range(1, 5)], ['от 5 до 21 символа', 'от 1 до 5 символов']);
+  });
+
   it('built-in rules cost well under 1 ms per keystroke @perf', () => {
     const v = compileValidationRules({ required: true, minLength: 2, maxLength: 40, pattern: '^[\\w-]+$', email: false });
     const t0 = performance.now();

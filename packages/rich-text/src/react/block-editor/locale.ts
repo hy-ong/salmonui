@@ -20,6 +20,8 @@ export const BLOCK_EDITOR_DEFAULT_LOCALE_TEXT = Object.freeze({
   quote: 'Quote',
   callout: 'Callout',
   code: 'Code',
+  codeLanguage: 'Code language',
+  codePlainText: 'Plain text',
   toggle: 'Toggle',
   image: 'Image',
   table: 'Table',
@@ -62,3 +64,10 @@ export const BLOCK_EDITOR_DEFAULT_LOCALE_TEXT = Object.freeze({
 });
 
 export type BlockEditorLocaleText = { readonly [K in keyof typeof BLOCK_EDITOR_DEFAULT_LOCALE_TEXT]: string };
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly blockEditor?: Partial<BlockEditorLocaleText> | undefined;
+  }
+}

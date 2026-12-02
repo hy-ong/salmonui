@@ -17,7 +17,6 @@ import {
   createPointIndex,
   cvdDistance,
   decimateLine,
-  describeChart,
   divergingColor,
   layoutFrame,
   linePath,
@@ -342,12 +341,10 @@ describe('viz:color', () => {
 });
 
 describe('viz:summary', () => {
-  it('describes series and caps the table', () => {
+  it('reads series statistics and caps the table', () => {
     const stats = seriesStats([3, 5, Number.NaN, 9]);
     assert.equal(stats.count, 3);
     assert.equal(stats.max, 9);
-    const text = describeChart({ kind: 'Line chart', series: [{ name: 'Sales', stats }], x: { label: 'x', from: 'Jan', to: 'Dec' } });
-    assert.equal(text, 'Line chart, 1 series, x from Jan to Dec. Sales: 3 points, minimum 3, maximum 9, trending up.');
     const t = tableModel('Sales', ['x', 'y'], 1000, (r, c) => String(r * 10 + c), 10);
     assert.equal(t.rows.length, 10);
     assert.equal(t.omitted, 990);

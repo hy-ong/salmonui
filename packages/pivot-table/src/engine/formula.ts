@@ -9,13 +9,37 @@
 // `"Sum(Amount)"` (quoted) or `Sum(Amount)`.
 import type { PivotAggregate } from './types.js';
 
+/** What is wrong with a formula, for applications that translate the message. */
+export type PivotFormulaErrorCode =
+  | 'unterminated'
+  | 'unexpectedCharacter'
+  | 'expected'
+  | 'expectedBeforeEnd'
+  | 'unknownAggregate'
+  | 'missingField'
+  | 'unknownField'
+  | 'expectedReference'
+  | 'unknownName'
+  | 'unknownFunction'
+  | 'ifArguments'
+  | 'arguments'
+  | 'argumentRange'
+  | 'unexpectedEnd'
+  | 'unexpected';
+
 export class PivotFormulaError extends Error {
   /** Zero-based character offset of the error in the formula. */
   readonly position: number;
-  constructor(message: string, position: number) {
+  /** Not set for an empty formula. */
+  readonly code: PivotFormulaErrorCode | undefined;
+  /** Values of the message: `token`, or the argument counts (`count`, `min`, `max`). */
+  readonly params: Readonly<Record<string, string | number>> | undefined;
+  constructor(message: string, position: number, code?: PivotFormulaErrorCode, params?: Readonly<Record<string, string | number>>) {
     super(`${message} at position ${position}`);
     this.name = 'PivotFormulaError';
     this.position = position;
+    this.code = code;
+    this.params = params;
   }
 }
 
@@ -128,12 +152,12 @@ function tokenize(src: string): Token[] {
       i += m[0].length;
     } else if (ch === '"' || ch === "'") {
       const end = src.indexOf(ch, i + 1);
-      if (end === -1) throw new PivotFormulaError('Unterminated quoted reference', at);
+      if (end === -1) throw new PivotFormulaError('Unterminated quoted reference', at, 'unterminated');
       out.push({ t: 'str', v: src.slice(i + 1, end), at });
       i = end + 1;
     } else {
       const op = OPERATORS.find((o) => src.startsWith(o, i));
-      if (!op) throw new PivotFormulaError(`Unexpected character "${ch}"`, at);
+      if (!op) throw new PivotFormulaError(`Unexpected character "${ch}"`, at, 'unexpectedCharacter', { token: ch });
       out.push({ t: 'op', v: op, at });
       i += op.length;
     }
@@ -155,16 +179,16 @@ export function compileFormula(formula: string, fields: readonly string[] = []):
   const peek = () => tokens[p]!;
   const isOp = (v: string) => peek().t === 'op' && peek().v === v;
   const expect = (v: string) => {
-    if (!isOp(v)) throw new PivotFormulaError(peek().t === 'end' ? `Expected "${v}" before the end` : `Expected "${v}"`, peek().at);
+    if (!isOp(v)) throw new PivotFormulaError(peek().t === 'end' ? `Expected "${v}" before the end` : `Expected "${v}"`, peek().at, peek().t === 'end' ? 'expectedBeforeEnd' : 'expected', { token: v });
     p++;
   };
 
   const reference = (aggName: string, field: string, at: number): Fn => {
     const aggregate = AGGREGATES[aggName.toLowerCase()];
-    if (!aggregate) throw new PivotFormulaError(`Unknown aggregate "${aggName}"`, at);
+    if (!aggregate) throw new PivotFormulaError(`Unknown aggregate "${aggName}"`, at, 'unknownAggregate', { token: aggName });
     const f = field.trim();
-    if (!f) throw new PivotFormulaError('Missing field name', at);
-    if (known.size && !known.has(f)) throw new PivotFormulaError(`Unknown field "${f}"`, at);
+    if (!f) throw new PivotFormulaError('Missing field name', at, 'missingField');
+    if (known.size && !known.has(f)) throw new PivotFormulaError(`Unknown field "${f}"`, at, 'unknownField', { token: f });
     refs.set(`${aggregate}\u0000${f}`, { aggregate, field: f });
     return (get) => get(aggregate, f);
   };
@@ -233,7 +257,7 @@ export function compileFormula(formula: string, fields: readonly string[] = []):
     if (tok.t === 'str') {
       p++;
       const m = /^\s*([A-Za-z]+)\s*\(([\s\S]*)\)\s*$/.exec(tok.v);
-      if (!m) throw new PivotFormulaError(`Expected a reference like "Sum(Field)", found "${tok.v}"`, tok.at);
+      if (!m) throw new PivotFormulaError(`Expected a reference like "Sum(Field)", found "${tok.v}"`, tok.at, 'expectedReference', { token: tok.v });
       return reference(m[1]!, m[2]!, tok.at);
     }
     if (isOp('(')) {
@@ -249,7 +273,7 @@ export function compileFormula(formula: string, fields: readonly string[] = []):
         if (name === 'true') return () => 1;
         if (name === 'false') return () => 0;
         if (name === 'pi') return () => Math.PI;
-        throw new PivotFormulaError(`Unknown name "${tok.v}"`, tok.at);
+        throw new PivotFormulaError(`Unknown name "${tok.v}"`, tok.at, 'unknownName', { token: tok.v });
       }
       // `Sum(Amount)`: an aggregate applied to a bare field name is a reference.
       const a = tokens[p + 1];
@@ -266,22 +290,22 @@ export function compileFormula(formula: string, fields: readonly string[] = []):
       }
       expect(')');
       if (name === 'if') {
-        if (args.length < 2 || args.length > 3) throw new PivotFormulaError('IF expects 2 or 3 arguments', tok.at);
+        if (args.length < 2 || args.length > 3) throw new PivotFormulaError('IF expects 2 or 3 arguments', tok.at, 'ifArguments');
         const [c, t, e] = args as [Fn, Fn, Fn | undefined];
         return (g) => (truthy(c(g)) ? t(g) : e ? e(g) : null);
       }
       const spec = FUNCTIONS[name];
-      if (!spec) throw new PivotFormulaError(`Unknown function "${tok.v}"`, tok.at);
-      if (args.length < spec[0] || args.length > spec[1]) throw new PivotFormulaError(`${tok.v.toUpperCase()} expects ${spec[0] === spec[1] ? spec[0] : `${spec[0]} to ${spec[1]}`} arguments`, tok.at);
+      if (!spec) throw new PivotFormulaError(`Unknown function "${tok.v}"`, tok.at, 'unknownFunction', { token: tok.v });
+      if (args.length < spec[0] || args.length > spec[1]) throw new PivotFormulaError(`${tok.v.toUpperCase()} expects ${spec[0] === spec[1] ? spec[0] : `${spec[0]} to ${spec[1]}`} arguments`, tok.at, spec[0] === spec[1] ? 'arguments' : 'argumentRange', { token: tok.v.toUpperCase(), min: spec[0], max: spec[1], count: spec[1] });
       const fn = spec[2];
       return (g) => fn(args.map((x) => x(g)));
     }
-    throw new PivotFormulaError(tok.t === 'end' ? 'Unexpected end of formula' : `Unexpected "${tok.v}"`, tok.at);
+    throw new PivotFormulaError(tok.t === 'end' ? 'Unexpected end of formula' : `Unexpected "${tok.v}"`, tok.at, tok.t === 'end' ? 'unexpectedEnd' : 'unexpected', { token: tok.v });
   };
 
   if (peek().t === 'end') throw new PivotFormulaError('Empty formula', 0);
   const root = binary(0);
-  if (peek().t !== 'end') throw new PivotFormulaError(`Unexpected "${peek().v}"`, peek().at);
+  if (peek().t !== 'end') throw new PivotFormulaError(`Unexpected "${peek().v}"`, peek().at, 'unexpected', { token: peek().v });
   return Object.freeze({
     formula,
     references: Object.freeze([...refs.values()]),

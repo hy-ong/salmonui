@@ -1,0 +1,77 @@
+// Igbo text of the @salmonui/calendars families. Igbo has no plural forms:
+// the number follows the noun.
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
+  previousMonth: 'Ọnwa gara aga',
+  nextMonth: 'Ọnwa na-abịa',
+  previousYear: 'Afọ gara aga',
+  nextYear: 'Afọ na-abịa',
+  previousDecade: 'Afọ iri gara aga',
+  nextDecade: 'Afọ iri na-abịa',
+  today: 'Taa',
+  weekNumber: 'Izu',
+  weekNumberHeader: 'Izu',
+  weekNumberLabel: 'Izu {week}',
+  rangeStartSelected: 'A họrọla {date} ka ọ bụrụ ụbọchị mmalite',
+  selectedRange: '{start} ruo {end}, ụbọchị {count}',
+});
+
+export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
+  // a = afọ (year), ọ = ọnwa (month), ụ = ụbọchị (day).
+  yearPlaceholder: 'aaaa',
+  monthPlaceholder: 'ọọ',
+  dayPlaceholder: 'ụụ',
+  hourPlaceholder: '––',
+  minutePlaceholder: '––',
+  secondPlaceholder: '––',
+  dayPeriodPlaceholder: 'N’ụtụtụ',
+  yearLabel: 'afọ',
+  monthLabel: 'ọnwa',
+  dayLabel: 'ụbọchị',
+  hourLabel: 'elekere',
+  minuteLabel: 'nkeji',
+  secondLabel: 'sekọnd',
+  dayPeriodLabel: 'N’ụtụtụ/N’abalị',
+  empty: 'Tọgbọ chakoo',
+});
+
+export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseDate: 'Họrọ ụbọchị',
+  chooseDateTime: 'Họrọ ụbọchị na oge',
+  clear: 'Kpochapụ',
+  close: 'Mechie',
+  time: 'Oge',
+  timeList: 'Ndepụta oge',
+  rangeUnderflow: 'Họrọ {min} ma ọ bụ nke na-eso ya.',
+  rangeOverflow: 'Họrọ {max} ma ọ bụ nke bu ya ụzọ.',
+  unavailable: 'A gaghị ahọrọli ụbọchị a.',
+});
+
+export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'Họrọ oge site n’ụbọchị ruo n’ụbọchị',
+  startDate: 'Ụbọchị mmalite',
+  endDate: 'Ụbọchị njedebe',
+  presets: 'Nhọrọ a kwadebere',
+  apply: 'Tinye n’ọrụ',
+  cancel: 'Kagbuo',
+  clear: 'Kpochapụ',
+  selectedDays: 'Ụbọchị {count}',
+  noRange: 'A họrọbeghị oge ọ bụla',
+  rangeUnderflow: 'Họrọ {min} ma ọ bụ nke na-eso ya.',
+  rangeOverflow: 'Họrọ {max} ma ọ bụ nke bu ya ụzọ.',
+  tooShort: 'Họrọ opekata mpe ụbọchị {min}.',
+  tooLong: 'Họrọ ihe na-akarịghị ụbọchị {max}.',
+  reversed: 'Ụbọchị njedebe bu ụbọchị mmalite ụzọ.',
+  unavailable: 'E nwere ụbọchị a na-agaghị ahọrọli n’oge a họọrọ.',
+});
+
+export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freeze({
+  openTimeList: 'Họrọ oge',
+  clear: 'Kpochapụ',
+  timeList: 'Ndepụta oge',
+  rangeUnderflow: 'Họrọ {min} ma ọ bụ oge na-eso ya.',
+  rangeOverflow: 'Họrọ {max} ma ọ bụ oge bu ya ụzọ.',
+  unavailable: 'A gaghị ahọrọli oge a.',
+});

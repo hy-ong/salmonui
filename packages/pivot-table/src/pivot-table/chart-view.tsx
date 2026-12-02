@@ -97,8 +97,8 @@ export interface PivotChartViewProps<Row> extends PivotChartPropsOptions {
 
 /** A pivot chart of any type, drawn by the family of that type. */
 export function PivotChart<Row>(props: PivotChartViewProps<Row>): ReactNode {
-  const { pivot, type = 'column', measure, seriesBy, includeTotals, labelSeparator, drill, onPointClick, xAxis, yAxis, seriesId, title, legend, tooltip, width, height, className, style, fallback = null, chartProps, accumulationProps, ref } = props;
-  const chart = usePivotChartData(pivot, defined({ type, measure, seriesBy, includeTotals, labelSeparator }));
+  const { pivot, type = 'column', measure, seriesBy, includeTotals, labelSeparator, localeText, drill, onPointClick, xAxis, yAxis, seriesId, title, legend, tooltip, width, height, className, style, fallback = null, chartProps, accumulationProps, ref } = props;
+  const chart = usePivotChartData(pivot, defined({ type, measure, seriesBy, includeTotals, labelSeparator, localeText }));
   const family = pivotChartFamily(type);
   const adapted = useMemo(() => {
     const options = defined({ drill, onPointClick, xAxis, yAxis, seriesId });

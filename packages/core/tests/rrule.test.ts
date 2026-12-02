@@ -130,6 +130,48 @@ describe('RRULE summaries', () => {
     const de = getRecurrenceSummary('FREQ=WEEKLY;BYDAY=MO,FR', { locale: 'de-DE', localeText: { weeklyOn: { one: 'Jede Woche am {days}', other: 'Alle {interval} Wochen am {days}' } } });
     assert.equal(de, 'Jede Woche am Montag und Freitag');
   });
+
+  it('whole sentences: exactly 1, the last day, a single date and ordinal weekday phrases', () => {
+    assert.equal(getRecurrenceSummary('FREQ=MONTHLY;BYMONTHDAY=-1'), 'Every month on day last day');
+    assert.equal(getRecurrenceSummary('FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1'), 'Every year on February last day');
+    // Overrides of the composed texts still apply.
+    assert.equal(getRecurrenceSummary('FREQ=MONTHLY;BYMONTHDAY=-1', { localeText: { lastDay: 'the end' } }), 'Every month on day the end');
+    const localeText = {
+      weekly: { '=1': 'Каждую неделю', one: 'Каждую {interval} неделю', few: 'Каждые {interval} недели', many: 'Каждые {interval} недель', other: 'Каждые {interval} недели' },
+      monthlyOnLastDay: 'В последний день месяца',
+      yearlyOnLastDay: 'Последний день: {month}',
+      yearlyOnDate: 'Каждый год {date}',
+      monthlyOnWeekday: 'Каждый месяц в {ordinalWeekday}',
+      ordinalWednesday: 'первую среду|вторую среду|третью среду|четвёртую среду|пятую среду|последнюю среду',
+    };
+    const ru = (rule: string): string => getRecurrenceSummary(rule, { locale: 'ru', localeText });
+    assert.deepEqual([1, 21, 2].map((n) => ru(`FREQ=WEEKLY;INTERVAL=${n}`)), ['Каждую неделю', 'Каждую 21 неделю', 'Каждые 2 недели']);
+    assert.equal(ru('FREQ=MONTHLY;BYMONTHDAY=-1'), 'В последний день месяца');
+    assert.equal(ru('FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1'), 'Последний день: февраль');
+    assert.equal(ru('FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=25'), 'Каждый год 25 декабря');
+    // No single valid date: the composed sentence.
+    assert.equal(ru('FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=30'), 'Every year on февраль 30');
+    assert.equal(ru('FREQ=MONTHLY;BYDAY=1WE'), 'Каждый месяц в первую среду');
+    assert.equal(ru('FREQ=MONTHLY;BYDAY=-1WE'), 'Каждый месяц в последнюю среду');
+    assert.equal(ru('FREQ=MONTHLY;BYDAY=1MO'), 'Каждый месяц в first понедельник');
+    assert.equal(getRecurrenceSummary('FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=25', { locale: 'zh-CN', localeText: { yearlyOnDate: '每年{date}' } }), '每年12月25日');
+  });
+
+  it('months are ISO months in every calendar; the until date converts', () => {
+    const rule = 'FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=5;UNTIL=20261201';
+    const month = new Intl.DateTimeFormat('fa', { month: 'long', calendar: 'gregory', timeZone: 'UTC' }).format(Date.UTC(2026, 2, 5));
+    const until = (calendar: string): string => new Intl.DateTimeFormat('fa', { dateStyle: 'medium', calendar, timeZone: 'UTC' }).format(Date.UTC(2026, 11, 1));
+    for (const [options, calendar] of [
+      [{ locale: 'fa' }, 'gregory'],
+      [{ locale: 'fa', calendar: 'persian' }, 'persian'],
+      [{ locale: 'fa-u-ca-persian' }, 'persian'],
+      [{ locale: 'fa', dateFormat: { dateStyle: 'medium', calendar: 'persian' } }, 'persian'],
+    ] as const) {
+      const text = getRecurrenceSummary(rule, options);
+      assert.ok(text.includes(`${month} 5`) && text.endsWith(until(calendar)), text);
+    }
+    assert.match(getRecurrenceSummary(rule, { locale: 'th-TH' }), /2026$/);
+  });
 });
 
 describe('time zone helpers', () => {

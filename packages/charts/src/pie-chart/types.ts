@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode, Ref } from 'react';
+import type { LocaleMessage } from '../internal/message.js';
 import type { VizChangeEvent } from '../internal/viz/frame.js';
 import type { VizExportOptions, VizInstance } from '../internal/viz/instance.js';
 
@@ -126,6 +127,36 @@ export interface PieChartText {
   /** Label of the `groupSmall` slice. */
   readonly others: string;
   readonly legend: string;
+  /** `{chart}`, `{count}`: first sentence of the summary, `count` slices. */
+  readonly summary?: LocaleMessage;
+  /** The same with several rings; `{series}` is `seriesCount`. */
+  readonly seriesSummary?: LocaleMessage;
+  /** `{count}` rings. */
+  readonly seriesCount?: LocaleMessage;
+  /** `{index}` (from 1): a ring without a name. */
+  readonly seriesName?: string;
+  /** Data table and CSV header of the ring names. */
+  readonly series?: string;
+  /** `{chart}`: the summary without data. Default `"{chart}. No data."`. */
+  readonly summaryEmpty?: string;
+  /** The empty chart. */
+  readonly noData?: string;
+  /** Data table and CSV headers. */
+  readonly label?: string;
+  readonly value?: string;
+  readonly percent?: string;
+  /** A point without a value in the data table. */
+  readonly noValue?: string;
+  /** `{count}`: last row of a capped data table. */
+  readonly moreRows?: LocaleMessage;
+}
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly pieChart?: Partial<PieChartText> | undefined;
+    readonly funnelChart?: Partial<FunnelChartText> | undefined;
+  }
 }
 
 export interface PieChartProps extends AccumulationBaseProps {
@@ -165,6 +196,20 @@ export interface FunnelChartText {
   /** The kind with `shape="pyramid"`. */
   readonly pyramidChart: string;
   readonly legend: string;
+  /** `{chart}`, `{count}`: first sentence of the summary, `count` segments. */
+  readonly summary?: LocaleMessage;
+  /** `{chart}`: the summary without data. Default `"{chart}. No data."`. */
+  readonly summaryEmpty?: string;
+  /** The empty chart. */
+  readonly noData?: string;
+  /** Data table and CSV headers. */
+  readonly label?: string;
+  readonly value?: string;
+  readonly percent?: string;
+  /** A point without a value in the data table. */
+  readonly noValue?: string;
+  /** `{count}`: last row of a capped data table. */
+  readonly moreRows?: LocaleMessage;
 }
 
 export interface FunnelChartProps extends AccumulationBaseProps {

@@ -8,6 +8,7 @@ export * from './plain.js';
 export * from './zone.js';
 export * from './week.js';
 export * from './calendars.js';
+export * from './default-calendar.js';
 export * from './grid.js';
 export * from './format.js';
 export * from './segments.js';

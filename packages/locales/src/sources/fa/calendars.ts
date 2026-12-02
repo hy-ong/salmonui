@@ -1,0 +1,75 @@
+// fa text of the @salmonui/calendars families (see ../fa.ts).
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
+  previousMonth: 'ماه قبل',
+  nextMonth: 'ماه بعد',
+  previousYear: 'سال قبل',
+  nextYear: 'سال بعد',
+  previousDecade: 'دههٔ قبل',
+  nextDecade: 'دههٔ بعد',
+  today: 'امروز',
+  weekNumber: 'هفته',
+  weekNumberHeader: 'هفته',
+  weekNumberLabel: 'هفتهٔ {week}',
+  rangeStartSelected: 'تاریخ شروع انتخاب‌شده: {date}',
+  selectedRange: { one: 'از {start} تا {end}، {count} روز', other: 'از {start} تا {end}، {count} روز' },
+});
+
+export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
+  yearPlaceholder: 'سال',
+  monthPlaceholder: 'ماه',
+  dayPlaceholder: 'روز',
+  hourPlaceholder: '––',
+  minutePlaceholder: '––',
+  secondPlaceholder: '––',
+  dayPeriodPlaceholder: 'ق.ظ.',
+  yearLabel: 'سال',
+  monthLabel: 'ماه',
+  dayLabel: 'روز',
+  hourLabel: 'ساعت',
+  minuteLabel: 'دقیقه',
+  secondLabel: 'ثانیه',
+  dayPeriodLabel: 'ق.ظ./ب.ظ.',
+  empty: 'خالی',
+});
+
+export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseDate: 'انتخاب تاریخ',
+  chooseDateTime: 'انتخاب تاریخ و زمان',
+  clear: 'پاک کردن',
+  close: 'بستن',
+  time: 'زمان',
+  timeList: 'زمان‌ها',
+  rangeUnderflow: 'لطفاً {min} یا بعد از آن را انتخاب کنید.',
+  rangeOverflow: 'لطفاً {max} یا قبل از آن را انتخاب کنید.',
+  unavailable: 'این تاریخ در دسترس نیست.',
+});
+
+export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'انتخاب بازهٔ تاریخ',
+  startDate: 'تاریخ شروع',
+  endDate: 'تاریخ پایان',
+  presets: 'بازه‌های آماده',
+  apply: 'اعمال',
+  cancel: 'لغو',
+  clear: 'پاک کردن',
+  selectedDays: { one: '{count} روز', other: '{count} روز' },
+  noRange: 'بازه‌ای انتخاب نشده است',
+  rangeUnderflow: 'لطفاً {min} یا بعد از آن را انتخاب کنید.',
+  rangeOverflow: 'لطفاً {max} یا قبل از آن را انتخاب کنید.',
+  tooShort: 'لطفاً حداقل {min} روز انتخاب کنید.',
+  tooLong: 'لطفاً حداکثر {max} روز انتخاب کنید.',
+  reversed: 'تاریخ پایان قبل از تاریخ شروع است.',
+  unavailable: 'این بازه شامل تاریخی است که در دسترس نیست.',
+});
+
+export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freeze({
+  openTimeList: 'انتخاب زمان',
+  clear: 'پاک کردن',
+  timeList: 'زمان‌ها',
+  rangeUnderflow: 'لطفاً {min} یا بعد از آن را انتخاب کنید.',
+  rangeOverflow: 'لطفاً {max} یا قبل از آن را انتخاب کنید.',
+  unavailable: 'این زمان در دسترس نیست.',
+});

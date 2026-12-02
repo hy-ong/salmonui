@@ -32,20 +32,30 @@ export function valueText(field: FlatField | undefined, value: Json | undefined,
   return formatWith(value, format, type, locale);
 }
 
+/** Upper or lower case by the rules of `locale` (Turkish dotted i); an invalid tag uses the English rules. */
+function cased(text: string, to: 'toLocaleUpperCase' | 'toLocaleLowerCase', locale: string): string {
+  try {
+    return text[to](locale);
+  } catch {
+    return text[to]('en');
+  }
+}
+
 export function summaryText(value: QueryGroup, fieldOf: (path: string) => FlatField | undefined, text: QueryText, locale: string, opLabel: (op: string) => string): string {
   const walk = (node: QueryNode, root: boolean): string => {
     if (isQueryGroup(node)) {
       const parts = node.filters.map((n) => walk(n, false)).filter((s) => s !== '');
       if (parts.length === 0) return '';
-      const body = parts.join(` ${text(node.logic).toUpperCase()} `);
+      const body = parts.join(` ${cased(text(node.logic), 'toLocaleUpperCase', locale)} `);
       const wrapped = root && !node.not ? body : `(${body})`;
-      return node.not ? `${text('filterNot').toUpperCase()} ${wrapped}` : wrapped;
+      return node.not ? `${cased(text('filterNot'), 'toLocaleUpperCase', locale)} ${wrapped}` : wrapped;
     }
     const field = fieldOf(node.field);
     const v = node.value;
     const one = (x: unknown): string => valueText(field, x as Json, locale);
     const valueStr = NO_VALUE_OPERATORS.has(node.operator) ? '' : node.operator === 'between' && Array.isArray(v) ? `${one(v[0])} – ${one(v[1])}` : Array.isArray(v) ? v.map(one).join(', ') : one(v);
-    return text('summaryRule', { field: field?.label ?? node.field, operator: opLabel(node.operator).toLowerCase(), value: valueStr }).trim();
+    const operatorLabel = opLabel(node.operator);
+    return text('summaryRule', { field: field?.label ?? node.field, operator: cased(operatorLabel, 'toLocaleLowerCase', locale), operatorLabel, value: valueStr }).trim();
   };
   return walk(value, true) || text('summaryEmpty');
 }

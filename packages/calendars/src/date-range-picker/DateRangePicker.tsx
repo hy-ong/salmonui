@@ -6,7 +6,7 @@
 // Cancel (`confirm`, default true).
 
 import { useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type FocusEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
-import { compare, getRangeDays, intlSpaces, type DateInput, type DateRange, type PlainDate } from '@salmonui/core/internal/dates/index';
+import { compare, getRangeDays, intlSpaces, resolveCalendar, type DateInput, type DateRange, type PlainDate } from '@salmonui/core/internal/dates/index';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { DateField, type DateFieldProps } from '../date-field/DateField.js';
 import type { FieldChangeDetails } from '../date-field/types.js';
@@ -23,6 +23,7 @@ import {
   PICKER_CALLBACKS,
   useLazyModule,
   sourceOf,
+  usePickerField,
   usePickerOpen,
   useTimeZone,
   type ChangeSource,
@@ -51,6 +52,13 @@ export interface DateRangePickerLocaleText {
   readonly tooLong: PickerMessage;
   readonly reversed: PickerMessage;
   readonly unavailable: PickerMessage;
+}
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly dateRangePicker?: Partial<DateRangePickerLocaleText> | undefined;
+  }
 }
 
 export const DATE_RANGE_PICKER_DEFAULT_LOCALE_TEXT: DateRangePickerLocaleText = Object.freeze({
@@ -177,7 +185,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const min = dateOf(props.min, granularity, zone);
   const max = dateOf(props.max, granularity, zone);
 
-  const labelFormat = useMemo(() => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...(granularity === 'year' ? { year: 'numeric' } : granularity === 'month' ? { year: 'numeric', month: 'short' } : { dateStyle: 'medium' }) }), [locale, granularity]);
+  const labelFormat = useMemo(() => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', calendar: resolveCalendar(locale, props.calendar), ...(granularity === 'year' ? { year: 'numeric' } : granularity === 'month' ? { year: 'numeric', month: 'short' } : { dateStyle: 'medium' }) }), [locale, props.calendar, granularity]);
   const label = (d: PlainDate): string => labelFormat.format(Date.UTC(d.year, d.month - 1, d.day));
   const rangeLabel = (r: DateRange): string => {
     const f = labelFormat as Intl.DateTimeFormat & { formatRange?: (a: number, b: number) => string };
@@ -191,8 +199,8 @@ export function DateRangePicker(props: DateRangePickerProps) {
     if (min && compare(r.start, min) < 0) return formatText(text.rangeUnderflow, { min: label(min) }, locale);
     if (max && compare(r.end, max) > 0) return formatText(text.rangeOverflow, { max: label(max) }, locale);
     const days = getRangeDays(r);
-    if (granularity === 'day' && props.minDays !== undefined && days < props.minDays) return formatText(text.tooShort, { min: props.minDays }, locale);
-    if (granularity === 'day' && props.maxDays !== undefined && days > props.maxDays) return formatText(text.tooLong, { max: props.maxDays }, locale);
+    if (granularity === 'day' && props.minDays !== undefined && days < props.minDays) return formatText(text.tooShort, { min: props.minDays, count: props.minDays }, locale);
+    if (granularity === 'day' && props.maxDays !== undefined && days > props.maxDays) return formatText(text.tooLong, { max: props.maxDays, count: props.maxDays }, locale);
     if (props.isDateDisabled && (props.isDateDisabled(r.start) || props.isDateDisabled(r.end))) return formatText(text.unavailable, {}, locale);
     return '';
   };
@@ -202,6 +210,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const { open, mode, setOpen } = usePickerOpen(props, rootRef);
   const lazy = useLazyModule(loadPopup, open);
   const isoOfRange = (r: DateRange | null): string => (r ? `${isoOf(r.start, granularity)}/${isoOf(r.end, granularity)}` : '');
+  const field = usePickerField(props, isoOfRange(value), invalid, rootRef);
   const commit = (next: DateRange | null, source: ChangeSource, reason: DateRangePickerValueChangeDetails['reason']): void => {
     setPartial(null);
     if (sameRange(next, value)) return;
@@ -267,6 +276,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
     // each field clamps itself with `strict`; an incomplete or reversed range reverts.
     if (props.strict && partial) commit(value, 'keyboard', 'strict');
     props.onBlur?.(e);
+    field.blur();
   };
   // a pasted range fills both ends; anything else is the field's own paste.
   const onPasteCapture = (e: ClipboardEvent<HTMLDivElement>): void => {
@@ -283,7 +293,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
   };
 
   const empty = shownStart === null && shownEnd === null;
-  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, invalid && props.errorMessage ? errorId : null) || undefined;
+  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null) || undefined;
   const fieldProps = (which: 'start' | 'end') =>
     defined({
       ref: which === 'start' ? startRef : endRef,
@@ -301,11 +311,12 @@ export function DateRangePicker(props: DateRangePickerProps) {
       strict: props.strict,
       disabled: props.disabled,
       readOnly: props.readOnly || !editable,
-      invalid: props.invalid,
+      invalid: props.invalid || field.failed,
+      required: field.required,
       'aria-describedby': describedBy,
       onClick: !editable && !props.disabled && !props.readOnly ? () => (open ? hide('pointer', 'trigger', false) : show('pointer', 'field')) : undefined,
     }) as unknown as DateFieldProps;
-  const formProps = { form: props.form, required: props.required, disabled: props.disabled, validity, onInvalid: () => (props.onInvalid?.(), focusFirst(startRef.current)), onReset: () => commit(initial, 'api', 'reset') } as const;
+  const formProps = { form: props.form, required: props.required, disabled: props.disabled, validity, onInvalid: () => (props.onInvalid?.(), focusFirst(startRef.current)), onReset: () => controlled || commit(initial, 'api', 'reset') } as const;
   return (
     <div
       ref={rootRef}
@@ -316,7 +327,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
       data-open={open ? '' : undefined}
       data-disabled={props.disabled ? '' : undefined}
       data-readonly={props.readOnly ? '' : undefined}
-      data-invalid={invalid ? '' : undefined}
+      data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
       onFocus={onRootFocus}
       onBlur={onRootBlur}
@@ -383,9 +394,9 @@ export function DateRangePicker(props: DateRangePickerProps) {
           {props.description}
         </div>
       ) : null}
-      {invalid && props.errorMessage ? (
+      {field.message != null ? (
         <div id={errorId} className="salmon-picker__error">
-          {props.errorMessage}
+          {field.message}
         </div>
       ) : null}
       {props.startName !== undefined || props.endName !== undefined ? (

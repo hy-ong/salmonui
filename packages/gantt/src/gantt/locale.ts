@@ -115,6 +115,10 @@ const DEFAULTS = {
   unscheduledLabel: '{title}, not scheduled',
   dependsOn: 'depends on {list}',
   critical: 'critical',
+  // The name of a task bar with predecessors ({label}: its name so far, {dependsOn}: the `dependsOn` text, {list})
+  // and of a critical one ({critical}: the `critical` text).
+  dependentLabel: '{label}, {dependsOn}',
+  criticalLabel: '{label}, {critical}',
   overAllocated: 'Over-allocated',
   unassigned: 'Unassigned',
   resourceLabel: { one: '{title}, {count} task', other: '{title}, {count} tasks' },
@@ -136,6 +140,8 @@ const DEFAULTS = {
   tooltipDuration: 'Duration',
   tooltipProgress: 'Progress',
   tooltipLag: 'Lag',
+  // A tooltip line (the text before {value} is the styled label) and the baseline title ({value}: the task).
+  tooltipLine: '{label}: {value}',
   editAnnouncement: '{title} moved to {start} to {end}',
 } as const satisfies Record<string, LocaleMessage>;
 
@@ -145,6 +151,13 @@ export type GanttLocaleText = Partial<Readonly<Record<GanttLocaleKey, LocaleMess
   /** Grid pane overrides (Data Grid catalog). */
   readonly grid?: DataGridLocaleText;
 };
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly gantt?: GanttLocaleText | undefined;
+  }
+}
 
 /** English defaults. */
 export const GANTT_DEFAULT_LOCALE_TEXT: Readonly<Record<GanttLocaleKey, LocaleMessage>> = Object.freeze(DEFAULTS);

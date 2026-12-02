@@ -14,9 +14,10 @@
 // double click, command buttons, toolbar items) is replayed once it loads,
 // and `onReady` fires after it loads.
 
-import type { CellSnapshot, ColumnId, CommandResult, CompiledColumn, EditApi, EditDisplay, EditDraft, EditMethods, EditMode, EditOptions, EditState, DataGridModule, RowId } from '@salmonui/data-grid/engine';
+import type { CellSnapshot, ColumnId, CommandResult, CompiledColumn, EditApi, EditDisplay, EditDraft, EditMessageInput, EditMethods, EditMode, EditOptions, EditState, DataGridModule, RowId } from '@salmonui/data-grid/engine';
 import type { ClipboardMethods } from '@salmonui/data-grid/engine';
 import { CLIPBOARD_COMMANDS, createInitialEditState, EDIT_COMMANDS, INITIAL_CLIPBOARD_STATE } from '@salmonui/data-grid/engine/edit-state';
+import type { LocaleMessage } from '@salmonui/core/format';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { deferModule, type DeferredModule } from '../deferred-module.js';
 import type { DataGridEventSource } from '@salmonui/core/internal/events';
@@ -159,18 +160,19 @@ export function scalarOptions(editing: DataGridEditing<unknown> | null): Record<
 const VALIDATION_RULES = ['required', 'min', 'max', 'range', 'minLength', 'maxLength', 'rangeLength', 'number', 'digits', 'email', 'url', 'date', 'dateIso', 'creditcard', 'tel', 'pattern', 'validate'] as const;
 
 /** Validation and save messages for the edit module, from the catalog (`validation<Rule>` keys). */
-export function messagesOf(text: DataGridText): Record<string, string> {
-  const out: Record<string, string> = {};
+export function messagesOf(text: DataGridText): Partial<EditMessageInput> {
+  const out: Record<string, LocaleMessage> = {};
   for (const rule of VALIDATION_RULES) {
     const key = `validation${rule.charAt(0).toUpperCase()}${rule.slice(1)}`;
     const message = text.catalog[key];
-    if (typeof message === 'string') out[rule] = message;
+    // Only the length messages count something, so only they take plural forms.
+    if (typeof message === 'string' || (message && /Length/.test(rule))) out[rule] = message;
   }
   out['saveFailed'] = text('saveFailed');
   out['saveRejected'] = text('saveRejected');
   out['partialSave'] = text('partialSave');
   out['conflict'] = text('conflict');
-  return out;
+  return out as Partial<EditMessageInput>;
 }
 
 export interface ConfirmPrompt {

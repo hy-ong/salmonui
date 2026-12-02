@@ -13,6 +13,7 @@ import { ColorSection } from './inputs-color.tsx';
 import { SpeechSection } from './inputs-speech.tsx';
 import { FormRendererSection } from './inputs-form-renderer.tsx';
 import { QuerySection } from './inputs-query.tsx';
+import { FormFixesSection } from './inputs-form-fixes.tsx';
 
 export function sections(): ReactNode {
   return (
@@ -29,6 +30,7 @@ export function sections(): ReactNode {
       <SpeechSection />
       <FormRendererSection />
       <QuerySection />
+      <FormFixesSection />
     </>
   );
 }

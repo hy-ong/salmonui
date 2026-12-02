@@ -121,7 +121,9 @@ Formulas are parsed into closures and are never run as code: no `eval` and no
 An empty measure makes arithmetic empty, and a non-finite result such as
 division by zero is empty too. `compileFormula(formula, fields)` (also at
 `@salmonui/pivot-table/engine/formula`, 2 KB) validates a formula. It throws
-a `PivotFormulaError` with the character `position`. If a formula in the model
+a `PivotFormulaError` with the character `position` and, to translate the
+English `message`, a `code` and its `params` (no `code` for an empty
+formula). If a formula in the model
 does not compile, the result reports it in `errors`
 (`{ name, message, position }`) and its cells stay empty.
 

@@ -78,21 +78,47 @@ drag and Alt+arrow column moves) follow the visual direction.
 
 `localeText` overrides any built-in string; missing
 keys fall back to `KANBAN_DEFAULT_LOCALE_TEXT`. Templates use `{param}`
-placeholders. The object is plain JSON, so a server component can pass it.
+placeholders. Messages with a `{count}` also take plural forms
+(`{ one, few, many, other }`), chosen for the `locale` prop, else for the
+nearest `LocaleProvider`'s locale, else for `en-US`. The object is plain
+JSON, so a server component can pass it.
 
 ```tsx
 import { Kanban, type KanbanLocaleText } from '@salmonui/kanban';
 
 const de: Partial<KanbanLocaleText> = {
-  count: '{count} Karten',
+  count: { one: '{count} Karte', other: '{count} Karten' },
   addCard: 'Karte zu {column} hinzufügen',
   add: 'Karte hinzufügen',
   empty: 'Keine Karten',
   dragInstructions: 'Leertaste zum Aufnehmen. Pfeiltasten bewegen, Leertaste legt ab, Escape bricht ab.',
 };
 
-<Kanban localeText={de} /* ... */ />
+<Kanban locale="de" localeText={de} /* ... */ />
 ```
+
+In a single `position` message `{lane}` is a comma, a space and the swimlane
+label, and empty without swimlanes. To choose the punctuation and the word
+order, pass a sentence for each case; there `{lane}` is the label alone.
+`addCard` takes the same two forms; in a single message its `{column}` is
+the column, or the column, a comma and the swimlane label:
+
+```tsx
+const ja: Partial<KanbanLocaleText> = {
+  position: {
+    withLane: '{column}、{lane}、{count} 件中 {index} 番目',
+    withoutLane: '{column}、{count} 件中 {index} 番目',
+  },
+};
+```
+
+The visually hidden row header of each column's card list is one of four
+sentences: `cellLabel`,
+`cellLabelLane` (swimlanes), `cellLabelGroup` (stacked headers) and
+`cellLabelGroupLane` (both). They take `{column}`, `{lane}`, `{group}`,
+`{cards}` (the `count` text) and `{count}`. When the column header and its
+group, or the `count` text, are empty, the remaining parts are joined with
+commas instead.
 
 | Keys | Used for |
 | --- | --- |

@@ -98,7 +98,7 @@ export function EventEditor(props: EditorProps) {
   const set = (role: string, value: unknown): void => setValues((v) => ({ ...v, [role]: value }));
   const label = (role: string, key: keyof typeof text): string => of(role)?.label ?? t(key);
   const save = (): void => {
-    const errs = validateFields(values, Object.fromEntries(Object.keys(cfg).map((role) => [role, of(role)?.validation])), { required: t('required'), minLength: t('minLength'), maxLength: t('maxLength'), pattern: t('pattern') });
+    const errs = validateFields(values, Object.fromEntries(Object.keys(cfg).map((role) => [role, of(role)?.validation])), { required: t('required'), minLength: (min) => t('minLength', { min, count: min }), maxLength: (max) => t('maxLength', { max, count: max }), pattern: t('pattern') });
     if (values.end < values.start || (values.allDay && values.end <= values.start)) errs['end'] = t('endBeforeStart');
     setErrors(errs);
     if (Object.keys(errs).length) {
@@ -182,6 +182,7 @@ export function EventEditor(props: EditorProps) {
                 className="salmon-scheduler__editor-start"
                 granularity={values.allDay ? 'day' : 'minute'}
                 locale={locale}
+                calendar={p.calendar}
                 hourCycle={p.hourCycle}
                 value={wallIso(values.start, sz, values.allDay)}
                 onValueChange={(v) => {
@@ -196,6 +197,7 @@ export function EventEditor(props: EditorProps) {
                 className="salmon-scheduler__editor-end"
                 granularity={values.allDay ? 'day' : 'minute'}
                 locale={locale}
+                calendar={p.calendar}
                 hourCycle={p.hourCycle}
                 invalid={!!errors['end']}
                 errorMessage={errors['end']}
@@ -237,7 +239,7 @@ export function EventEditor(props: EditorProps) {
             ) : null}
             {props.showRepeat ? (
               <div className="salmon-scheduler__field">
-                <RecurrenceEditor aria-label={label('recurrenceRule', 'fieldRepeat')} value={values.recurrenceRule} start={wallIso(values.start, sz, false)} locale={locale} firstDayOfWeek={p.firstDayOfWeek} onValueChange={(r) => set('recurrenceRule', r)} />
+                <RecurrenceEditor aria-label={label('recurrenceRule', 'fieldRepeat')} value={values.recurrenceRule} start={wallIso(values.start, sz, false)} locale={locale} calendar={p.calendar} firstDayOfWeek={p.firstDayOfWeek} onValueChange={(r) => set('recurrenceRule', r)} />
               </div>
             ) : null}
             <label className="salmon-scheduler__field">

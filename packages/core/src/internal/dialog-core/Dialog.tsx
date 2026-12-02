@@ -25,6 +25,7 @@ import {
   type ReactNode,
   type Ref,
   type RefObject,
+  type SyntheticEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useDialogHost } from '../dialog-host.js';
@@ -67,6 +68,13 @@ export interface DialogLocaleText {
   readonly resize?: string | undefined;
   /** Accessible label of the handle on one edge or corner. Default `resize` and the edge in words: `"Resize (bottom end)"`. */
   readonly resizeEdge?: ((edge: DialogResizeEdge) => string) | undefined;
+}
+
+export type {} from '../../locale.js';
+declare module '../../locale.js' {
+  interface LocaleCatalog {
+    readonly dialog?: DialogLocaleText | undefined;
+  }
 }
 
 export type DialogPart = 'closeButton';
@@ -144,13 +152,15 @@ const noopSubscribe = (): (() => void) => () => {};
 const isClient = (): boolean => true;
 const isServer = (): boolean => false;
 export const css = (v: number | string | undefined): string | undefined => (typeof v === 'number' ? `${v}px` : v);
+const stopPropagation = (e: SyntheticEvent): void => e.stopPropagation();
 
 /** @internal The open triad with a cancellable request (`preventDefault()` when uncontrolled). */
 export function useOpenRequest(props: Pick<DialogProps, 'open' | 'defaultOpen' | 'onOpenChange'>): [boolean, DialogContextValue['request']] {
   const [inner, setInner] = useState(props.defaultOpen ?? false);
   const controlled = props.open !== undefined;
   const open = controlled ? (props.open as boolean) : inner;
-  const latest = useRef({ props, controlled, open });
+  // Set before any event can call `request`.
+  const latest = useRef<{ props: typeof props; controlled: boolean; open: boolean }>(null as never);
   useLayoutEffect(() => {
     latest.current = { props, controlled, open };
   });
@@ -205,7 +215,14 @@ export function DialogRoot(props: RootProps): ReactElement {
   const contained = props.modal === false && props.container ? props.container : null;
   // Hydration gate for `container` (inline: sharing internal/hydrated.js with a lazy importer splits it into its own chunk).
   const hydrated = useSyncExternalStore(noopSubscribe, isClient, isServer);
-  const portal = (node: ReactElement): ReactNode => (contained ? createPortal(node, contained) : node);
+  // A modal dialog (not `keepMounted`) renders in the nearest `dir` element or theme scope, else
+  // the body, so it never nests in the page's <form>s and keeps their direction and theme: a
+  // marker rendered in place first finds it. Server and hydration render the dialog in place
+  // and closed (the same markup).
+  const moved = props.modal !== false && !props.keepMounted;
+  const [scope, setScope] = useState<Element>();
+  const target = moved ? scope : contained;
+  const portal = (node: ReactElement): ReactNode => (target ? createPortal(node, target) : node);
   // onAfterClose: after a real close (the surface may unmount with it).
   const was = useRef(open);
   useEffect(() => {
@@ -216,7 +233,13 @@ export function DialogRoot(props: RootProps): ReactElement {
   return (
     <DialogContext value={value}>
       {props.trigger}
-      {(open || props.keepMounted) && (!contained || hydrated) ? portal(<DialogSurface {...props} open={open} request={request} id={id} />) : null}
+      {(open || props.keepMounted) && (!contained || hydrated) ? (
+        moved && hydrated && !scope ? (
+          <template ref={(el) => void (el && setScope(el.closest('[dir],.salmon-theme-scope,body')!))} />
+        ) : (
+          portal(<DialogSurface {...props} open={open && (hydrated || !moved)} request={request} id={id} />)
+        )
+      ) : null}
     </DialogContext>
   );
 }
@@ -232,7 +255,7 @@ function DialogSurface(props: RootProps & { readonly open: boolean; readonly req
   // The other props are behavior, not DOM attributes.
   for (const key of NON_DOM) delete (rest as Record<string, unknown>)[key];
   const own = useRef<HTMLDialogElement | null>(null);
-  const d = dismissible === undefined ? { escape: true, outside: false } : typeof dismissible === 'boolean' ? { escape: dismissible, outside: dismissible } : dismissible;
+  const d = typeof dismissible === 'object' ? dismissible : { escape: dismissible, outside: dismissible };
   useDialogHost(own, {
     open,
     modal,
@@ -242,7 +265,8 @@ function DialogSurface(props: RootProps & { readonly open: boolean; readonly req
     initialFocus: props.initialFocus,
     returnFocus: props.returnFocus,
     onAfterOpen: props.onAfterOpen,
-    onRequestClose: (reason, event, returnValue) => request(false, reason, event.type === 'keydown' || event.type === 'cancel' ? 'keyboard' : event.type === 'submit' ? 'api' : 'pointer', returnValue),
+    // The host reports Escape from a key, submissions as 'api' and outside presses from a pointer.
+    onRequestClose: (reason, _, returnValue) => request(false, reason, reason === 'escape' ? 'keyboard' : reason === 'submit' ? 'api' : 'pointer', returnValue),
   });
   // A modeless dialog that starts open is visible without JavaScript.
   const [ssrOpen] = useState(() => open && !modal);
@@ -250,14 +274,16 @@ function DialogSurface(props: RootProps & { readonly open: boolean; readonly req
   const [innerPos, setInnerPos] = useState<DialogPosition | undefined>(defaultPosition);
   const pos = position ?? innerPos;
   // Labelled / described by the parts actually rendered (no dangling ids).
-  const titleId = `${id}-title`;
-  const descriptionId = `${id}-description`;
   const labelled = rest['aria-label'] !== undefined || rest['aria-labelledby'] !== undefined;
   useLayoutEffect(() => {
     const el = own.current;
     if (!el) return;
-    if (!labelled) el.querySelector(`[id="${titleId}"]`) ? el.setAttribute('aria-labelledby', titleId) : el.removeAttribute('aria-labelledby');
-    if (rest['aria-describedby'] === undefined) el.querySelector(`[id="${descriptionId}"]`) ? el.setAttribute('aria-describedby', descriptionId) : el.removeAttribute('aria-describedby');
+    const link = (attr: string, part: string): void => {
+      const target = `${id}-${part}`;
+      el.querySelector(`[id="${target}"]`) ? el.setAttribute(attr, target) : el.removeAttribute(attr);
+    };
+    if (!labelled) link('aria-labelledby', 'title');
+    if (rest['aria-describedby'] === undefined) link('aria-describedby', 'description');
   });
   // Drag and resize: the lazy chunk, loaded the first time it is needed.
   const loader = props.loadDrag;
@@ -293,6 +319,10 @@ function DialogSurface(props: RootProps & { readonly open: boolean; readonly req
   }, [dragOn]);
   return (
     <dialog
+      // React events cross portals: a form inside never submits or resets a form around the dialog's place
+      // (an own `onSubmit` / `onReset` replaces this).
+      onSubmit={stopPropagation}
+      onReset={stopPropagation}
       role={kind === 'alert' ? 'alertdialog' : undefined}
       {...rest}
       open={ssrOpen || undefined}

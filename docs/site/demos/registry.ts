@@ -222,7 +222,7 @@ import ListboxSearch from './listbox-search/Demo';
 import Icons from './icons/Demo';
 import LoadingIndicator from './loading-indicator/Demo';
 import Localization from './localization/Demo';
-import LocaleZhTw from './locale-zh-tw/Demo';
+import LocaleZhHant from './locale-zh-hant/Demo';
 import LookupColumns from './lookup-columns/Demo';
 import LookupRemote from './lookup-remote/Demo';
 import MillionRows from './million-rows/Demo';
@@ -611,7 +611,7 @@ export const demoComponents: Readonly<Record<string, ComponentType>> = {
   'icons': Icons,
   'loading-indicator': LoadingIndicator,
   'localization': Localization,
-  'locale-zh-tw': LocaleZhTw,
+  'locale-zh-hant': LocaleZhHant,
   'lookup-columns': LookupColumns,
   'lookup-remote': LookupRemote,
   'million-rows': MillionRows,

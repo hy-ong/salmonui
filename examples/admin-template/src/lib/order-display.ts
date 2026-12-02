@@ -10,7 +10,7 @@ export const statusMeta: Record<OrderStatus, { label: string; tone: 'success' | 
 export const statusOptions = (Object.keys(statusMeta) as OrderStatus[]).map((value) => ({ value, label: statusMeta[value].label }));
 export const channelOptions = (['Web', 'iOS', 'Android', 'Partner'] as const).map((value) => ({ value, label: value }));
 
-export const currencyFormatter = new Intl.NumberFormat('zh-TW', { style: 'currency', currency: 'TWD', maximumFractionDigits: 0 });
+export const currencyFormatter = new Intl.NumberFormat('zh-Hant', { style: 'currency', currency: 'TWD', maximumFractionDigits: 0 });
 
 const dateTimeParts = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Taipei',

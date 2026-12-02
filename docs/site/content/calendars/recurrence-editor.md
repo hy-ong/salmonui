@@ -44,8 +44,9 @@ Without `start` the anchor is January 1, 2026, never "today",
 
 `locale` picks the weekday and month names, the list joiner of the summary
 and the first day of the week (override with `firstDayOfWeek`); `calendar`
-(an `Intl` calendar id) relabels month names and the until picker, values
-stay ISO; `dateFormat` formats the until date. Every label is in
+(an `Intl` calendar id; default the `-u-ca-` extension, else Gregorian)
+relabels the until date and its picker. Values stay ISO, and so do the
+months of a rule: their names are always Gregorian; `dateFormat` formats the until date. Every label is in
 `localeText` (Data Grid message format with plural forms), including the
 summary messages.
 
@@ -55,6 +56,23 @@ summary messages.
   localeText={{ repeat: 'Wiederholen', weeklyOn: { one: 'Jede Woche am {days}', other: 'Alle {interval} Wochen am {days}' } }}
 />
 ```
+
+An interval or count of exactly 1 uses the `'=1'` form of a summary
+message, else its `one` form. Where `one` covers other numbers (Russian 21,
+Persian 0), give both: `{ '=1': 'Каждую неделю', one: 'Каждую {interval}
+неделю', ... }`. These texts are empty by default and optional; an empty one
+composes the summary as before:
+
+| Text | Sentence |
+| --- | --- |
+| `monthlyOnLastDay` (`{interval}`) | The last day of the month |
+| `yearlyOnLastDay` (`{interval}`, `{month}`) | The last day of a month of the year |
+| `yearlyOnDate` (`{interval}`, `{date}`) | One day of one month; `{date}` is the locale's own format (`25 декабря`, `12月25日`) |
+| `ordinalSunday` ... `ordinalSaturday` | `{ordinalWeekday}` of `monthlyOnWeekday` and `yearlyOnWeekday`: six phrases separated by `\|` (first to fifth, last), for languages whose ordinal agrees with the weekday (`первую среду\|вторую среду\|...`) |
+
+`{ordinalWeekday}` is `{ordinal} {weekday}` while the text of that weekday
+is empty, so fill all seven before using it. Positions other than first to
+fifth and last always read `{ordinal} {weekday}`.
 
 <!-- demo: recurrence-editor-options -->
 

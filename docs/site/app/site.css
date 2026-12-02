@@ -496,7 +496,7 @@ body {
   border-radius: var(--salmon-radius-lg);
 }
 
-/* Locale demo (locale-zh-tw): an admin page frame, a sunken page behind
+/* Locale demo (locale-zh-hant): an admin page frame, a sunken page behind
    raised cards, like a typical back-office layout. */
 
 .demo-admin {

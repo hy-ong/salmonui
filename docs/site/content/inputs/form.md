@@ -40,7 +40,9 @@ keystroke).
 
 - Messages: `[argument, message]` per rule, `validation.messages`, then
   `localeText` keys shared with the Data Grid (`validationRequired`,
-  `validationMin`, ...).
+  `validationMin`, ...). `validationMinLength`, `validationMaxLength` and
+  `validationRangeLength` also take plural forms, chosen in the field's
+  locale for the last argument (`{0}`, or `{1}` of `rangeLength`).
 - Custom rules: `validate(value, ctx)` returns a message, `null` / `true`
   (valid) or `false` (the `validate` message); `[fn, message]` or an array
   of functions; promises are allowed. `ctx` is `{ name, formData,
@@ -62,7 +64,9 @@ the first blur or a submit attempt, the `:user-invalid` model, and then
 updates them on every change; `'change'` shows them while typing;
 `'submit'` waits for a submit attempt. Each keystroke re-runs only
 its own field's rules and re-renders that field only when its shown errors
-change.
+change. When a pointer press moves focus out of a field, its errors appear
+when the press ends, so the layout does not move under the pointer and the
+press still clicks what it started on.
 
 Results are written to the native input with `setCustomValidity`, so
 `form.reportValidity()`, `requestSubmit()`, `input.reportValidity()` and
@@ -94,7 +98,11 @@ with a server action the form also submits before hydration.
 
 `requiredMark` on `Form` puts a decorative asterisk before the label of
 every field inside whose control is required (`required` or
-`aria-required`), including `Select` and `Combobox` labels:
+`aria-required`), including `Select`, `Combobox`, `DatePicker`,
+`DateRangePicker` and `TimePicker` labels. A `validation.required` rule
+sets `aria-required` on the control, so it marks the label too. A
+`Slider` or `SignaturePad` (whose roles take no `aria-required`) carries
+`data-required` on its root instead:
 
 ```tsx
 <Form requiredMark>

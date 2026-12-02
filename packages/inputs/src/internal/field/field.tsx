@@ -39,11 +39,11 @@ import {
   type CompiledValidator,
   type FieldValidation,
   type FieldValidatorContext,
-  type ValidationMessages,
+  type ValidationMessageText,
 } from '@salmonui/core/validation';
 import { useFormReset, formOf } from '@salmonui/core/internal/form';
-import { useLocaleText } from '@salmonui/core/internal/locale';
-import { FormContext, type FieldEntry, type ValidateOn } from '@salmonui/core/internal/field/context';
+import { LocaleContext, useLocaleText } from '@salmonui/core/internal/locale';
+import { afterPress, FormContext, type FieldEntry, type ValidateOn } from '@salmonui/core/internal/field/context';
 
 /** Field size (a fixed metric set, not density). */
 export type FieldSize = 'sm' | 'md' | 'lg';
@@ -51,9 +51,17 @@ export type FieldSize = 'sm' | 'md' | 'lg';
 /**
  * Validation strings, flat keys shared with the Data Grid `localeText`
  * (`validationRequired`, `validationMin`, ...; `{0}` / `{1}` are the rule
- * arguments).
+ * arguments). The length messages may be plural forms, chosen for the last
+ * argument (`ValidationMessageText`).
  */
-export type FieldValidationText = { readonly [K in keyof ValidationMessages as `validation${Capitalize<K & string>}`]?: string };
+export type FieldValidationText = { readonly [K in keyof ValidationMessageText as `validation${Capitalize<K & string>}`]?: ValidationMessageText[K] };
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly validation?: FieldValidationText | undefined;
+  }
+}
 
 type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
@@ -75,31 +83,32 @@ export interface FieldOptions {
   readonly label?: ReactNode;
   readonly disabled?: boolean | undefined;
   readonly localeText?: FieldValidationText | undefined;
+  /** Locale of the plural forms; default the nearest `LocaleProvider`'s, else `en-US`. */
+  readonly locale?: string | undefined;
   /** The component's own constraint error, or null. */
   readonly extraError?: string | null | undefined;
   /** Shows errors immediately (no blur needed); used by controls without a blur model. */
   readonly revealOnChange?: boolean | undefined;
 }
 
-function messagesOf(text: FieldValidationText | undefined): ValidationMessages {
-  if (!text) return DEFAULT_VALIDATION_MESSAGES;
-  let out: Record<string, string> | null = null;
-  for (const key of Object.keys(DEFAULT_VALIDATION_MESSAGES) as (keyof ValidationMessages)[]) {
-    const value = (text as Record<string, string | undefined>)[`validation${key[0]!.toUpperCase()}${key.slice(1)}`];
-    if (typeof value === 'string') (out ??= { ...DEFAULT_VALIDATION_MESSAGES })[key] = value;
+export function messagesOf(text: FieldValidationText | undefined): ValidationMessageText {
+  let out: Record<string, unknown> | null = null;
+  for (const key in DEFAULT_VALIDATION_MESSAGES) {
+    const value = (text as Record<string, unknown> | undefined)?.[`validation${key[0]!.toUpperCase()}${key.slice(1)}`];
+    if (value != null) (out ??= { ...DEFAULT_VALIDATION_MESSAGES })[key] = value;
   }
-  return (out as ValidationMessages | null) ?? DEFAULT_VALIDATION_MESSAGES;
+  return (out as ValidationMessageText | null) ?? DEFAULT_VALIDATION_MESSAGES;
 }
 
 /** Maps the native validity flags to the rule messages. */
-export function nativeMessage(el: Control, m: ValidationMessages): string {
+export function nativeMessage(el: Control, m: ValidationMessageText, locale?: string): string {
   const v = el.validity;
   const input = el as HTMLInputElement;
   if (v.valueMissing) return m.required;
   if (v.badInput) return m.number;
   if (v.typeMismatch) return input.type === 'email' ? m.email : input.type === 'url' ? m.url : m.pattern;
-  if (v.tooShort) return fill(m.minLength, input.minLength);
-  if (v.tooLong) return fill(m.maxLength, input.maxLength);
+  if (v.tooShort) return fill(m.minLength, input.minLength, undefined, locale);
+  if (v.tooLong) return fill(m.maxLength, input.maxLength, undefined, locale);
   if (v.rangeUnderflow) return fill(m.min, input.min);
   if (v.rangeOverflow) return fill(m.max, input.max);
   if (v.patternMismatch || v.stepMismatch) return m.pattern;
@@ -120,7 +129,8 @@ function shallowEqual(a: object | undefined, b: object | undefined): boolean {
   return true;
 }
 
-const same = (a: readonly string[], b: readonly string[]): boolean => a === b || (a.length === b.length && a.every((x, i) => x === b[i]));
+// Shown errors hold at most one message (the first failing rule).
+const same = (a: readonly string[], b: readonly string[]): boolean => a[0] === b[0];
 
 export function useField(options: FieldOptions): FieldState {
   const form = use(FormContext);
@@ -132,33 +142,35 @@ export function useField(options: FieldOptions): FieldState {
   // The shared `validation` family: the component's text over the nearest LocaleProvider's.
   const text = useLocaleText('validation', options.localeText);
   const messages = useMemo(() => messagesOf(text), [text]);
+  const locale = options.locale ?? use(LocaleContext)?.locale;
   // Inline rule objects (`validation={{ required: true }}`) keep their compiled form while shallow-equal.
   const [rules, setRules] = useState(options.validation);
   if (options.validation !== rules && !shallowEqual(options.validation, rules)) setRules(options.validation);
   // Compiled once per rules (and messages) identity.
-  const compiled = useMemo<CompiledValidator | null>(() => (rules ? compileValidationRules(rules, messages) : null), [rules, messages]);
+  const compiled = useMemo<CompiledValidator | null>(() => (rules ? compileValidationRules(rules, messages, undefined, locale) : null), [rules, messages, locale]);
   const validateOn = options.validateOn ?? form?.validateOn ?? 'blur';
   const [revealed, setRevealed] = useState(false);
   const [shown, setShown] = useState<readonly string[]>(NO_ERRORS);
   const [validating, setValidating] = useState(false);
   const [dismissed, setDismissed] = useState<object | null>(null);
 
-  const latest = useRef({ options, compiled, messages, revealed, form });
+  const latest = useRef({ options, compiled, messages, locale, form });
   useLayoutEffect(() => {
-    latest.current = { options, compiled, messages, revealed, form };
+    latest.current = { options, compiled, messages, locale, form };
   });
   const syncErrors = useRef<readonly string[]>(NO_ERRORS);
   const token = useRef(0);
 
   /** Built-in rules, native constraints and the component's own error; syncs `setCustomValidity`. */
   const runSync = (): readonly string[] => {
-    const { options: o, compiled: c, messages: m } = latest.current;
+    const { options: o, compiled: c, messages: m, locale } = latest.current;
     let errors = c ? c.validate(o.value, null) : NO_ERRORS;
     if (errors.length === 0 && o.extraError) errors = [o.extraError];
     const el = o.inputRef.current;
-    if (el && typeof el.setCustomValidity === 'function') {
+    // A custom control (`Field`) may be an element without constraint validation.
+    if (el?.setCustomValidity) {
       el.setCustomValidity('');
-      if (errors.length === 0 && el.willValidate && !el.validity.valid) errors = [nativeMessage(el, m)];
+      if (errors.length === 0 && el.willValidate && !el.validity.valid) errors = [nativeMessage(el, m, locale)];
       el.setCustomValidity(errors[0] ?? '');
     }
     syncErrors.current = errors;
@@ -172,7 +184,7 @@ export function useField(options: FieldOptions): FieldState {
     const errors = runSync();
     const { options: o, compiled: c } = latest.current;
     const id = ++token.current;
-    if (errors.length > 0 || !c?.custom || (o.value === null || o.value === undefined || o.value === '')) {
+    if (errors.length > 0 || !c?.custom || o.value == null || o.value === '') {
       setValidating(false);
       show(errors);
       return errors;
@@ -185,7 +197,7 @@ export function useField(options: FieldOptions): FieldState {
       const result = message ? [message] : NO_ERRORS;
       if (id === token.current) {
         setValidating(false);
-        el?.setCustomValidity(result[0] ?? '');
+        el?.setCustomValidity?.(result[0] ?? '');
         syncErrors.current = result;
         show(result);
       }
@@ -208,13 +220,13 @@ export function useField(options: FieldOptions): FieldState {
     // A value restored by a form reset (React 19 resets a form after its action) keeps server errors.
     if (changed && form?.validationErrors && !resetting.current) setDismissed(form.validationErrors);
     if (changed) resetting.current = false;
-    const reveal = revealed || (changed && (validateOn === 'change' || options.revealOnChange === true));
+    const reveal = revealed || (changed && (validateOn === 'change' || options.revealOnChange));
     if (reveal) {
       if (!revealed) setRevealed(true);
       void runAll();
     } else runSync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [options.value, compiled, options.extraError, messages]);
+  }, [options.value, compiled, options.extraError, messages, locale]);
 
   // Native `invalid` events (reportValidity, requestSubmit) reveal the field.
   useEffect(() => {
@@ -240,10 +252,6 @@ export function useField(options: FieldOptions): FieldState {
         setRevealed(true);
         return runAll();
       },
-      reveal: () => {
-        setRevealed(true);
-        show(syncErrors.current);
-      },
       conceal: () => {
         setRevealed(false);
         setShown(NO_ERRORS);
@@ -264,16 +272,18 @@ export function useField(options: FieldOptions): FieldState {
 
   const onBlur = (): void => {
     if (validateOn === 'submit' && !revealed) return;
-    if (!revealed) setRevealed(true);
-    void runAll();
+    afterPress(() => {
+      setRevealed(true);
+      void runAll();
+    });
   };
 
   const server = options.name && form?.validationErrors && dismissed !== form.validationErrors ? form.validationErrors[options.name] : undefined;
-  const serverErrors: readonly string[] = server === undefined ? NO_ERRORS : typeof server === 'string' ? (server ? [server] : NO_ERRORS) : server;
+  const serverErrors: readonly string[] = server ? [server].flat() : NO_ERRORS;
   const visible = options.disabled ? NO_ERRORS : revealed && shown.length ? shown : serverErrors;
   const invalid = options.invalid === true || visible.length > 0;
   const hasDescription = options.description != null && options.description !== false;
-  const describedBy = [hasDescription ? descriptionId : null, invalid ? errorId : null].filter(Boolean).join(' ') || undefined;
+  const describedBy = cx(hasDescription && descriptionId, invalid && errorId) || undefined;
   return {
     inputId,
     labelId,
@@ -288,6 +298,7 @@ export function useField(options: FieldOptions): FieldState {
       'aria-describedby': describedBy,
       'aria-invalid': invalid ? true : undefined,
       'aria-errormessage': invalid ? errorId : undefined,
+      'aria-required': compiled?.required || undefined,
     },
     rootProps: {
       'data-invalid': invalid ? '' : undefined,

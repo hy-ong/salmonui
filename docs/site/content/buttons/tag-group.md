@@ -89,7 +89,7 @@ draggable tag.
 With `name`, the group renders hidden inputs: the selected values when the
 group is selectable, otherwise every tag's value (the value of an input
 chips field, such as a recipients list). A form reset restores
-`defaultValue`.
+`defaultValue` and leaves a controlled `value` to its parent.
 
 ## Keyboard and accessibility
 

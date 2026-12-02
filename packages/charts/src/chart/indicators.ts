@@ -49,7 +49,9 @@ export function indicatorSeries(props: ChartProps, spec: ChartSpec): IndicatorRe
       yAxis = `${id}-axis`;
       axes.set(yAxis, { id: yAxis, direction: 'y', options: { id: yAxis, gridLines: false, includeZero: false }, scale: 'linear', categories: [], position: 'end' });
     }
-    const name = ind.name ?? LABEL[ind.kind];
+    const text = props.text;
+    const name = ind.name ?? text?.[ind.kind] ?? LABEL[ind.kind];
+    const named = (key: 'Period' | 'Band' | 'Histogram' | 'Signal' | 'K' | 'D', fallback: string, period = p): string => (text?.[`indicator${key}`] ?? `{name} ${fallback}`).replace('{name}', () => name).replace('{period}', `${period}`);
     const line = (suffix: string, label: string, y: Float64Array, extra: Partial<CompiledSeries> = {}): CompiledSeries => ({
       ...src,
       id: suffix ? `${id}-${suffix}` : id,
@@ -70,7 +72,7 @@ export function indicatorSeries(props: ChartProps, spec: ChartSpec): IndicatorRe
       case 'sma':
       case 'ema':
       case 'tma':
-        add(line('', `${name} ${p}`, (ind.kind === 'sma' ? sma : ind.kind === 'ema' ? ema : tma)(close, p)));
+        add(line('', named('Period', '{period}'), (ind.kind === 'sma' ? sma : ind.kind === 'ema' ? ema : tma)(close, p)));
         break;
       case 'momentum':
         add(line('', name, momentum(close, p)));
@@ -89,24 +91,24 @@ export function indicatorSeries(props: ChartProps, spec: ChartSpec): IndicatorRe
       }
       case 'bollinger': {
         const b = bollinger(close, ind.period ?? 20, ind.deviations ?? 2);
-        add(line('band', `${name} band`, b.upper, { type: 'area', low: b.lower, high: b.upper, options: { type: 'area', id, name, opacity: 0.15, markers: false, labels: false, tooltip: false } }));
-        add(line('', `${name} ${ind.period ?? 20}`, b.middle));
+        add(line('band', named('Band', 'band'), b.upper, { type: 'area', low: b.lower, high: b.upper, options: { type: 'area', id, name, opacity: 0.15, markers: false, labels: false, tooltip: false } }));
+        add(line('', named('Period', '{period}', ind.period ?? 20), b.middle));
         break;
       }
       case 'macd': {
         const m = macd(close, ind.fastPeriod ?? 12, ind.slowPeriod ?? 26, ind.signalPeriod ?? 9);
         const display = ind.display ?? 'both';
-        if (display !== 'line') add(line('histogram', `${name} histogram`, m.histogram, { type: 'column', options: { type: 'column', id, name, labels: false, tooltip: true } }));
+        if (display !== 'line') add(line('histogram', named('Histogram', 'histogram'), m.histogram, { type: 'column', options: { type: 'column', id, name, labels: false, tooltip: true } }));
         if (display !== 'histogram') {
           add(line('', name, m.macd));
-          add(line('signal', `${name} signal`, m.signal, { color: 'var(--salmon-chart-axis, currentColor)' }));
+          add(line('signal', named('Signal', 'signal'), m.signal, { color: 'var(--salmon-chart-axis, currentColor)' }));
         }
         break;
       }
       case 'stochastic': {
         const st = stochastic(high, low, close, ind.kPeriod ?? 14, ind.dPeriod ?? 3);
-        add(line('', `${name} %K`, st.k));
-        add(line('d', `${name} %D`, st.d, { color: 'var(--salmon-chart-axis, currentColor)' }));
+        add(line('', named('K', '%K'), st.k));
+        add(line('d', named('D', '%D'), st.d, { color: 'var(--salmon-chart-axis, currentColor)' }));
         break;
       }
     }

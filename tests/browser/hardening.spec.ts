@@ -192,3 +192,19 @@ test.describe('added row position (addRow(index))', () => {
     expect(problems).toEqual([]);
   });
 });
+
+test.describe('row template check', () => {
+  test('a grid without rows does not count its empty-state row against renderRow', async ({ page }) => {
+    const problems = collectProblems(page);
+    await openGrid(page, `${DEV_URL}?rows=0&cols=6&rowTemplate`);
+    await expect(page.locator('.salmon-data-grid-rows > .salmon-data-grid-empty')).toHaveCount(1);
+    expect(problems).toEqual([]);
+  });
+
+  test('the spacer before the scrolling rows of a grid with frozen rows is not a row template', async ({ page }) => {
+    const problems = collectProblems(page);
+    await openGrid(page, `${DEV_URL}?rows=200&cols=6&frozenRows=2&rowTemplate`);
+    await expect(page.locator('.salmon-data-grid-rows > .salmon-data-grid-row-gap')).toHaveCount(1);
+    expect(problems).toEqual([]);
+  });
+});

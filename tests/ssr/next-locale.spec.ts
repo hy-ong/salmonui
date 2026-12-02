@@ -4,10 +4,10 @@ const NEXT_URL = `http://localhost:${Number(process.env['SALMON_UI_PORT_BASE'] ?
 
 // LocaleProvider in the Next App Router (examples/next-app/app/locale/: a
 // Server Component layout rendering the 'use client' provider wrapper with
-// the zh-TW pack): the server HTML is Traditional Chinese, and hydration
+// the zh-Hant pack): the server HTML is Traditional Chinese, and hydration
 // reports nothing (no console problem, no Next error badge).
 
-test('the zh-TW page server renders and hydrates cleanly in the Next App Router', async ({ page }) => {
+test('the zh-Hant page server renders and hydrates cleanly in the Next App Router', async ({ page }) => {
   const url = `${NEXT_URL}locale`;
   const html = await (await page.request.get(url)).text();
   expect(html).toContain('role="grid"');

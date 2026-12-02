@@ -7,6 +7,7 @@
 
 import {
   memo,
+  use,
   useEffect,
   useId,
   useLayoutEffect,
@@ -43,8 +44,8 @@ import { localView, remoteView, type ListView } from '../internal/collection/vie
 import type { RemoteCollection, RemoteSnapshot } from '../internal/collection/remote.js';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { dropTargets } from './drag-types.js';
-import { formatListboxText, LISTBOX_DEFAULT_LOCALE_TEXT, type ListboxLocaleText } from './locale.js';
-import { useLocaleText } from '@salmonui/core/internal/locale';
+import { formatListboxText, LISTBOX_DEFAULT_LOCALE_TEXT, type ListboxLocaleMessage, type ListboxLocaleText } from './locale.js';
+import { LocaleContext } from '@salmonui/core/internal/locale';
 import type {
   ListboxDataSource,
   ListboxEventSource,
@@ -268,7 +269,8 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
   const columns = grid ? Math.max(1, Math.floor(columnsProp ?? 1)) : 1;
   const generatedId = useId();
   const id = idProp ?? generatedId;
-  const localeText = useLocaleText('listbox', ownText);
+  const localeText = use(LocaleContext)?.('listbox', ownText) ?? ownText;
+  const locale = use(LocaleContext)?.locale;
   const text = useMemo(() => ({ ...LISTBOX_DEFAULT_LOCALE_TEXT, ...localeText }) as ListboxLocaleText, [localeText]);
 
   // --- value (controlled / uncontrolled) -----------------------------------
@@ -465,9 +467,9 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
   }, [remoteError]);
 
   // --- announcements ----------------------------------------------------------
-  const announce = (message: string): void => {
+  const announce = (message: ListboxLocaleMessage, params?: Readonly<Record<string, string | number>>): void => {
     const el = liveRef.current;
-    if (el) el.textContent = message;
+    if (el) el.textContent = formatListboxText(message, params, locale);
   };
   const searchDone = useRef('');
   useEffect(() => {
@@ -476,7 +478,7 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
     if (search && (remoteSource ? !snapshot || snapshot.loading || snapshot.search !== search : !searchIndex)) return;
     searchDone.current = search;
     if (!search) return announce('');
-    announce(formatListboxText(text.resultCount, { count: view.itemCount }));
+    announce(text.resultCount, { count: view.itemCount });
   });
   useEffect(() => {
     const move = pendingMove.current;
@@ -484,7 +486,7 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
     const index = collection.indexOf(move.value);
     if (index < 0) return;
     pendingMove.current = null;
-    announce(formatListboxText(text.moved, { label: move.label, position: index + 1, count: collection.size }));
+    announce(text.moved, { label: move.label, position: index + 1, count: collection.size });
   }, [collection, remoteSource, text]);
 
   // --- form: owning form reset ------------------------------------------------
@@ -495,7 +497,7 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
       const initial = initialValue as ListboxKey | readonly ListboxKey[] | null;
       const now = latest.current.current;
       const same = Array.isArray(initial) && Array.isArray(now) ? initial.length === now.length && initial.every((v, i) => v === now[i]) : initial === now;
-      if (!same) commit(initial, 'reset', 'api');
+      if (!same && !controlled) commit(initial, 'reset', 'api');
       // The browser resets the native options after this event; re-sync them.
       setTimeout(() => {
         const select = nativeRef.current;
@@ -555,7 +557,7 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
 
   const limitReached = (adding: number): boolean => {
     if (!multiple || maxSelected === undefined || values.length + adding <= maxSelected) return false;
-    announce(formatListboxText(text.selectionLimit, { max: maxSelected }));
+    announce(text.selectionLimit, { count: maxSelected, max: maxSelected });
     return true;
   };
 
@@ -582,7 +584,7 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
       const v = view.value(code);
       if (v === undefined || set.has(v)) continue;
       if (maxSelected !== undefined && next.length >= maxSelected) {
-        announce(formatListboxText(text.selectionLimit, { max: maxSelected }));
+        announce(text.selectionLimit, { count: maxSelected, max: maxSelected });
         break;
       }
       set.add(v);

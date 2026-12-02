@@ -1,0 +1,17 @@
+// de text of the @salmonui/layout families (see ../de.ts).
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
+  resizePane: 'Größe ändern',
+});
+
+export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
+  panel: 'Bereich',
+  instructions: 'Drücken Sie die Eingabetaste oder die Leertaste, um den Bereich aufzunehmen. Die Pfeiltasten verschieben ihn, Umschalt mit den Pfeiltasten ändert die Größe, die Eingabetaste oder die Leertaste legt ihn ab, Esc bricht den Vorgang ab.',
+  grabbed: 'Bereich aufgenommen: {label}, Zeile {row}, Spalte {column}.',
+  moved: 'Bereich verschoben: {label}, Zeile {row}, Spalte {column}.',
+  resized: 'Bereichsgröße geändert: {label}, {width} mal {height}.',
+  dropped: 'Bereich abgelegt: {label}, Zeile {row}, Spalte {column}.',
+  cancelled: 'Bereich zurückgesetzt: {label}, Zeile {row}, Spalte {column}.',
+});

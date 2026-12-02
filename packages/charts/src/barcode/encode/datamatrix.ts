@@ -4,6 +4,7 @@
 // GF(256) (polynomial 0x12D) with block interleaving, and the standard
 // module placement. Pure and deterministic.
 
+import { fail, type EncodeFailure } from './fail.js';
 import type { EncodeResult } from './linear.js';
 
 export type DataMatrixEncoding = 'auto' | 'ascii' | 'asciiNumeric' | 'base256';
@@ -234,10 +235,10 @@ function interleaveBlocks(data: readonly number[], spec: SizeSpec): number[] {
   return out;
 }
 
-function encodeCodewords(input: number[], encoding: DataMatrixEncoding): number[] | string {
-  if (encoding === 'asciiNumeric' && input.some((c) => c !== FNC1 && !isDigit(c))) return 'asciiNumeric encodes digits only';
+function encodeCodewords(input: number[], encoding: DataMatrixEncoding): number[] | EncodeFailure {
+  if (encoding === 'asciiNumeric' && input.some((c) => c !== FNC1 && !isDigit(c))) return fail('asciiNumeric', 'asciiNumeric encodes digits only');
   if (encoding === 'base256') {
-    if (input.includes(FNC1)) return 'GS1 needs ASCII encodation';
+    if (input.includes(FNC1)) return fail('gs1Ascii', 'GS1 needs ASCII encodation');
     return base256Codewords(input);
   }
   const ascii = asciiCodewords(input);
@@ -249,7 +250,7 @@ function encodeCodewords(input: number[], encoding: DataMatrixEncoding): number[
 }
 
 export function encodeDataMatrix(value: string, options: DataMatrixOptions = {}): EncodeResult<DataMatrixSymbol> {
-  if (!value) return { ok: false, reason: 'empty value' };
+  if (!value) return fail('emptyValue', 'empty value');
   let input: number[] | undefined;
   if (options.gs1) {
     const re = /\((\d{2,4})\)([^(]*)/g;
@@ -257,28 +258,28 @@ export function encodeDataMatrix(value: string, options: DataMatrixOptions = {})
     input = [FNC1];
     let consumed = 0;
     for (let m = re.exec(value); m; m = re.exec(value)) {
-      if (m.index !== consumed) return { ok: false, reason: 'GS1 Data Matrix needs application identifiers written as (AI)data' };
+      if (m.index !== consumed) return fail('gs1Syntax', '{type} needs application identifiers written as (AI)data', { type: 'GS1 Data Matrix' });
       for (const ch of m[1]! + m[2]!) input.push(ch.charCodeAt(0));
       if (re.lastIndex < value.length && !fixed.test(m[1]!)) input.push(29);
       consumed = re.lastIndex;
     }
-    if (input.length === 1 || consumed !== value.length) return { ok: false, reason: 'GS1 Data Matrix needs application identifiers written as (AI)data' };
+    if (input.length === 1 || consumed !== value.length) return fail('gs1Syntax', '{type} needs application identifiers written as (AI)data', { type: 'GS1 Data Matrix' });
   } else {
     input = bytesOf(value);
-    if (!input) return { ok: false, reason: 'Data Matrix encodes ISO 8859-1 characters only' };
+    if (!input) return fail('latin1Only', '{type} encodes ISO 8859-1 characters only', { type: 'Data Matrix' });
   }
   const codewords = encodeCodewords(input, options.encoding ?? 'auto');
-  if (typeof codewords === 'string') return { ok: false, reason: codewords };
+  if ('ok' in codewords) return codewords;
   const sizeOpt = options.size ?? 'auto';
   let spec: SizeSpec | undefined;
   if (sizeOpt === 'auto' || sizeOpt === 'auto-rectangular') {
     const pool = sizeOpt === 'auto' ? SIZES.filter((s) => s.rows === s.cols) : SIZES.filter((s) => s.rows !== s.cols);
     spec = pool.find((s) => s.data >= codewords.length);
-    if (!spec) return { ok: false, reason: 'value exceeds the Data Matrix capacity' };
+    if (!spec) return fail('capacity', 'value exceeds the {type} capacity', { type: 'Data Matrix' });
   } else {
     spec = dataMatrixSize(sizeOpt);
-    if (!spec) return { ok: false, reason: `unknown Data Matrix size ${sizeOpt}` };
-    if (spec.data < codewords.length) return { ok: false, reason: `value does not fit ${sizeOpt}` };
+    if (!spec) return fail('unknownSize', 'unknown Data Matrix size {size}', { size: sizeOpt });
+    if (spec.data < codewords.length) return fail('sizeCapacity', 'value does not fit {size}', { size: sizeOpt });
   }
   const all = interleaveBlocks(pad(codewords, spec.data), spec);
   const { vRegions, hRegions } = spec;

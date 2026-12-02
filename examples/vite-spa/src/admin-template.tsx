@@ -267,7 +267,7 @@ function OrdersPage() {
               <Select aria-labelledby="f-channel" clearable placeholder="全部來源" data={CHANNEL_OPTIONS} />
             </Labelled>
             <Labelled id="f-date" label="更新時間">
-              <DateRangePicker aria-labelledby="f-date" placeholder="開始日期 → 結束日期" locale="zh-TW" />
+              <DateRangePicker aria-labelledby="f-date" placeholder="開始日期 → 結束日期" locale="zh-Hant" />
             </Labelled>
           </div>
           <div className="atlas-filter__actions">
@@ -302,7 +302,7 @@ function OrdersPage() {
             selection={{ multiple: true }}
             gridLines="horizontal"
             striped={false}
-            locale="zh-TW"
+            locale="zh-Hant"
           />
         </Card>
         <Card className="atlas-card atlas-pager">

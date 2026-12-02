@@ -8,7 +8,7 @@ import { collectProblems, SSR_URL } from './helpers.ts';
 
 const HAN = /\p{Script=Han}/u;
 
-test('the zh-TW page hydrates without warnings in the Vite SSR example', async ({ page }) => {
+test('the zh-Hant page hydrates without warnings in the Vite SSR example', async ({ page }) => {
   const problems = collectProblems(page);
   const url = `${SSR_URL}?locale`;
   await page.goto(url);
@@ -22,7 +22,7 @@ test('the zh-TW page hydrates without warnings in the Vite SSR example', async (
   expect(problems).toEqual([]);
 });
 
-test('the server HTML of the zh-TW page carries the pack strings and zh-TW formats', async ({ page }) => {
+test('the server HTML of the zh-Hant page carries the pack strings and zh-Hant formats', async ({ page }) => {
   const html = await (await page.request.get(`${SSR_URL}?locale`)).text();
   expect(html).toContain('role="grid"');
   // The grid pager and the date picker buttons, rendered on the server.
@@ -31,6 +31,6 @@ test('the server HTML of the zh-TW page carries the pack strings and zh-TW forma
   const pickerNames = [...html.matchAll(/class="salmon-picker__(?:trigger|clear)[^"]*"[^>]*aria-label="([^"]*)"|aria-label="([^"]*)"[^>]*class="salmon-picker__(?:trigger|clear)/g)].map((m) => m[1] ?? m[2] ?? '');
   expect(pickerNames.length).toBeGreaterThan(0);
   for (const name of pickerNames) expect(name).toMatch(HAN);
-  // `locale` from the provider: zh-TW dates in the grid cells.
+  // `locale` from the provider: zh-Hant dates in the grid cells.
   expect(html).toMatch(/2026年11月\d+日/);
 });

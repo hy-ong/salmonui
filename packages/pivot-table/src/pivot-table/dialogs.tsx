@@ -8,7 +8,10 @@
 import { createContext, use, useEffect, useId, useMemo, useRef, useState, type ReactNode, type UIEvent } from 'react';
 import {
   compileFormula,
+  headerText,
   measureId,
+  memberText,
+  PivotFormulaError,
   type PivotAggregate,
   type PivotConditionalFormat,
   type PivotDatePart,
@@ -26,16 +29,20 @@ import { Portal, themeScopeOf } from '@salmonui/core/internal/overlay';
 import { useFocusScope } from '@salmonui/core/internal/focus-scope';
 import { useDismiss } from '@salmonui/core/internal/dismiss';
 import type { PivotController } from './controller.js';
-import type { PivotLocaleText, PivotText } from './locale.js';
+import { PIVOT_DEFAULT_LOCALE_TEXT } from './default-text.js';
+import { createText, keySuffix, type PivotLocaleText, type PivotLocaleTextKey, type PivotText } from './locale.js';
 import { defined } from './grid-model.js';
-import { AGGREGATE_LABELS, captionOf } from './model-ops.js';
+import { captionOf } from './model-ops.js';
 import { PivotFieldList } from './PivotFieldList.js';
 import { usePivotState } from './usePivot.js';
 
+/** Text lookup over every key. */
+type DialogText = PivotText<PivotLocaleTextKey>;
+
 export interface PivotDialogsProps {
   readonly pivot: PivotController<unknown>;
-  readonly text: PivotText;
   readonly localeText: PivotLocaleText | undefined;
+  readonly locale: string | undefined;
   readonly editing: boolean | DataGridEditing<unknown> | undefined;
   readonly maxRows: number | undefined;
   readonly aggregateOptions: readonly PivotAggregate[] | undefined;
@@ -74,7 +81,7 @@ export function PivotDialog({ title, onClose, children, footer, wide, closeLabel
   );
 }
 
-function Footer({ text, onOk, onCancel, okDisabled }: { text: PivotText; onOk: () => void; onCancel: () => void; okDisabled?: boolean }) {
+function Footer({ text, onOk, onCancel, okDisabled }: { text: DialogText; onOk: () => void; onCancel: () => void; okDisabled?: boolean }) {
   return (
     <>
       <button type="button" className="salmon-pivot-table-button" data-variant="primary" disabled={okDisabled} onClick={onOk}>
@@ -174,7 +181,6 @@ function VirtualCheckList({ items, isChecked, onToggle, label }: { items: readon
 
 const LABEL_OPERATORS: readonly PivotLabelOperator[] = ['equal', 'notEqual', 'contains', 'doesNotContain', 'startsWith', 'doesNotStartWith', 'endsWith', 'doesNotEndWith', 'greaterThan', 'greaterThanOrEqual', 'lessThan', 'lessThanOrEqual', 'between', 'notBetween'];
 const VALUE_OPERATORS: readonly PivotValueOperator[] = ['equal', 'notEqual', 'greaterThan', 'greaterThanOrEqual', 'lessThan', 'lessThanOrEqual', 'between', 'notBetween', 'top', 'bottom'];
-const opLabel = (op: string): string => op.replace(/([A-Z])/g, ' $1').toLowerCase();
 
 /** Selection of a member list: every member except `set` (`all`) or only `set`. */
 interface Checks {
@@ -182,8 +188,8 @@ interface Checks {
   readonly set: ReadonlySet<string>;
 }
 
-/** Members of a field: synchronous from the local engine, loaded once from an asynchronous one. */
-function useAsyncMembers(pivot: PivotController<unknown>, field: string): readonly PivotMember[] {
+/** Members of a field, with their display labels: synchronous from the local engine, loaded once from an asynchronous one. */
+function useAsyncMembers(pivot: PivotController<unknown>, field: string, text: DialogText): readonly PivotMember[] {
   const [sync] = useState(() => (pivot.windowed ? pivot.getLoadedMembers(field) : pivot.getMembers(field)));
   const [loaded, setLoaded] = useState<readonly PivotMember[] | null>(null);
   useEffect(() => {
@@ -194,16 +200,18 @@ function useAsyncMembers(pivot: PivotController<unknown>, field: string): readon
       live = false;
     };
   }, [pivot, field, sync]);
-  return sync ?? loaded ?? EMPTY_MEMBERS;
+  const members = sync ?? loaded ?? EMPTY_MEMBERS;
+  const date = pivot.model.groups[field]?.kind === 'date';
+  return useMemo(() => members.map((m) => (date || m.key === null ? { ...m, label: memberText(m.key, m.label, () => date, text) } : m)), [members, date, text]);
 }
 
 const EMPTY_MEMBERS: readonly PivotMember[] = [];
 
-export function MemberEditor({ pivot, field, text, onClose }: { pivot: PivotController<unknown>; field: string; text: PivotText; onClose: () => void }) {
+export function MemberEditor({ pivot, field, text, onClose }: { pivot: PivotController<unknown>; field: string; text: DialogText; onClose: () => void }) {
   const model = pivot.model;
   const fields = pivot.getSnapshot().fields;
   const caption = captionOf(model, field, fields);
-  const members = useAsyncMembers(pivot, field);
+  const members = useAsyncMembers(pivot, field, text);
   const current = model.filterBy[field];
   const [kind, setKind] = useState<'member' | 'label' | 'value'>(current && 'label' in current ? 'label' : current && 'value' in current ? 'value' : 'member');
   const [checks, setChecks] = useState<Checks>(() =>
@@ -290,7 +298,7 @@ export function MemberEditor({ pivot, field, text, onClose }: { pivot: PivotCont
             <select className="salmon-pivot-table-input" value={labelOp} onChange={(event) => setLabelOp(event.target.value as PivotLabelOperator)}>
               {LABEL_OPERATORS.map((op) => (
                 <option key={op} value={op}>
-                  {opLabel(op)}
+                  {text(`operator${keySuffix(op)}`)}
                 </option>
               ))}
             </select>
@@ -323,7 +331,7 @@ export function MemberEditor({ pivot, field, text, onClose }: { pivot: PivotCont
             <select className="salmon-pivot-table-input" value={valueOp} onChange={(event) => setValueOp(event.target.value as PivotValueOperator)}>
               {VALUE_OPERATORS.map((op) => (
                 <option key={op} value={op}>
-                  {opLabel(op)}
+                  {text(`operator${keySuffix(op)}`)}
                 </option>
               ))}
             </select>
@@ -348,7 +356,10 @@ export function MemberEditor({ pivot, field, text, onClose }: { pivot: PivotCont
 // Calculated field editor
 // ---------------------------------------------------------------------------
 
-export function CalculatedFieldEditor({ pivot, name, text, onClose }: { pivot: PivotController<unknown>; name: string | null; text: PivotText; onClose: () => void }) {
+/** Formula syntax, never translated. */
+const FORMULA_AGGREGATES = ['Sum', 'Count', 'Avg', 'Min', 'Max'] as const;
+
+export function CalculatedFieldEditor({ pivot, name, text, onClose }: { pivot: PivotController<unknown>; name: string | null; text: DialogText; onClose: () => void }) {
   const model = pivot.model;
   const fields = pivot.getSnapshot().fields;
   const existing = name ? model.calculatedFields.find((c) => c.name === name) : undefined;
@@ -363,10 +374,11 @@ export function CalculatedFieldEditor({ pivot, name, text, onClose }: { pivot: P
       compileFormula(formula, [...measures, ...model.calculatedFields.filter((c) => c.name !== name).map((c) => c.name)]);
       return null;
     } catch (e) {
+      if (e instanceof PivotFormulaError && e.code) return text(`formula${keySuffix(e.code)}`, { ...e.params, position: e.position, column: e.position + 1 });
       const err = e as { message?: string; position?: number };
       return `${err.message ?? String(e)}${typeof err.position === 'number' ? ` (${err.position + 1})` : ''}`;
     }
-  }, [formula, measures.join('\u0001'), model.calculatedFields, name]);
+  }, [formula, measures.join('\u0001'), model.calculatedFields, name, text]);
   const nameTaken = !existing && fieldName !== '' && (fields.some((f) => f.field === fieldName) || model.calculatedFields.some((c) => c.name === fieldName));
   const insert = (token: string): void => setFormula((f) => (f ? `${f} ${token}` : token));
   const ok = (): void => {
@@ -375,6 +387,7 @@ export function CalculatedFieldEditor({ pivot, name, text, onClose }: { pivot: P
   };
   return (
     <PivotDialog
+      closeLabel={text('close')}
       title={text('calculatedField')}
       onClose={onClose}
       footer={
@@ -413,8 +426,8 @@ export function CalculatedFieldEditor({ pivot, name, text, onClose }: { pivot: P
         </p>
         <div className="salmon-pivot-table-tokens" role="group" aria-label={text('fields')}>
           {measures.flatMap((m) =>
-            (['sum', 'count', 'average', 'min', 'max'] as const).map((agg) => {
-              const token = `"${AGGREGATE_LABELS[agg] === 'Average' ? 'Avg' : AGGREGATE_LABELS[agg]}(${m})"`;
+            FORMULA_AGGREGATES.map((agg) => {
+              const token = `"${agg}(${m})"`;
               return (
                 <button key={`${agg}-${m}`} type="button" className="salmon-pivot-table-chip" onClick={() => insert(token)}>
                   {token}
@@ -432,7 +445,7 @@ export function CalculatedFieldEditor({ pivot, name, text, onClose }: { pivot: P
 // Number formatting
 // ---------------------------------------------------------------------------
 
-export function NumberFormatEditor({ pivot, measure, text, onClose }: { pivot: PivotController<unknown>; measure: string | null; text: PivotText; onClose: () => void }) {
+export function NumberFormatEditor({ pivot, measure, text, onClose }: { pivot: PivotController<unknown>; measure: string | null; text: DialogText; onClose: () => void }) {
   const model = pivot.model;
   const fields = pivot.getSnapshot().fields;
   const measures = model.values.map((_, k) => measureId(model.values, k));
@@ -463,9 +476,9 @@ export function NumberFormatEditor({ pivot, measure, text, onClose }: { pivot: P
         <label>
           {text('formatStyle')}
           <select className="salmon-pivot-table-input" value={style} onChange={(event) => setStyle(event.target.value as 'decimal')}>
-            <option value="decimal">Number</option>
-            <option value="currency">Currency</option>
-            <option value="percent">Percent</option>
+            <option value="decimal">{text('formatStyleDecimal')}</option>
+            <option value="currency">{text('formatStyleCurrency')}</option>
+            <option value="percent">{text('formatStylePercent')}</option>
           </select>
         </label>
         <label>
@@ -493,7 +506,7 @@ export function NumberFormatEditor({ pivot, measure, text, onClose }: { pivot: P
 
 const TONES = ['accent', 'success', 'warning', 'danger', 'neutral'] as const;
 
-export function ConditionalFormatEditor({ pivot, text, onClose }: { pivot: PivotController<unknown>; text: PivotText; onClose: () => void }) {
+export function ConditionalFormatEditor({ pivot, text, onClose }: { pivot: PivotController<unknown>; text: DialogText; onClose: () => void }) {
   const model = pivot.model;
   const fields = pivot.getSnapshot().fields;
   const [rules, setRules] = useState<PivotConditionalFormat[]>(() => [...model.conditionalFormats]);
@@ -527,7 +540,7 @@ export function ConditionalFormatEditor({ pivot, text, onClose }: { pivot: Pivot
               <select className="salmon-pivot-table-input" value={rule.operator} onChange={(event) => update(i, { operator: event.target.value as PivotValueOperator })}>
                 {VALUE_OPERATORS.filter((op) => op !== 'top' && op !== 'bottom').map((op) => (
                   <option key={op} value={op}>
-                    {opLabel(op)}
+                    {text(`operator${keySuffix(op)}`)}
                   </option>
                 ))}
               </select>
@@ -547,7 +560,7 @@ export function ConditionalFormatEditor({ pivot, text, onClose }: { pivot: Pivot
               <select className="salmon-pivot-table-input" value={rule.tone ?? 'accent'} onChange={(event) => update(i, { tone: event.target.value as (typeof TONES)[number] })}>
                 {TONES.map((t) => (
                   <option key={t} value={t}>
-                    {t}
+                    {text(`tone${keySuffix(t)}`)}
                   </option>
                 ))}
               </select>
@@ -571,7 +584,7 @@ export function ConditionalFormatEditor({ pivot, text, onClose }: { pivot: Pivot
 
 const DATE_PARTS: readonly PivotDatePart[] = ['years', 'quarters', 'quarterYear', 'months', 'days', 'hours', 'minutes', 'seconds'];
 
-export function GroupingEditor({ pivot, field, text, onClose }: { pivot: PivotController<unknown>; field: string; text: PivotText; onClose: () => void }) {
+export function GroupingEditor({ pivot, field, text, onClose }: { pivot: PivotController<unknown>; field: string; text: DialogText; onClose: () => void }) {
   const model = pivot.model;
   const fields = pivot.getSnapshot().fields;
   const info = fields.find((f) => f.field === field);
@@ -581,7 +594,7 @@ export function GroupingEditor({ pivot, field, text, onClose }: { pivot: PivotCo
   const [interval, setInterval] = useState(existing?.kind === 'number' ? String(existing.interval) : '10');
   const [parts, setParts] = useState<readonly PivotDatePart[]>(existing?.kind === 'date' ? existing.parts : ['years', 'months']);
   const kind = info?.type === 'date' ? 'date' : info?.type === 'number' ? 'number' : 'custom';
-  const allMembers = useAsyncMembers(pivot, field);
+  const allMembers = useAsyncMembers(pivot, field, text);
   const members = kind === 'custom' ? allMembers : [];
   const [groupCaption, setGroupCaption] = useState('');
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
@@ -600,7 +613,7 @@ export function GroupingEditor({ pivot, field, text, onClose }: { pivot: PivotCo
     onClose();
   };
   return (
-    <PivotDialog closeLabel={text('close')} title={`${text('grouping')}: ${captionOf(model, field, fields)}`} onClose={onClose} footer={<Footer text={text} onOk={ok} onCancel={onClose} />}>
+    <PivotDialog closeLabel={text('close')} title={text('groupingTitle', { grouping: text('grouping'), field: captionOf(model, field, fields) })} onClose={onClose} footer={<Footer text={text} onOk={ok} onCancel={onClose} />}>
       <div className="salmon-pivot-table-form">
         {kind === 'custom' ? (
           <>
@@ -641,7 +654,7 @@ export function GroupingEditor({ pivot, field, text, onClose }: { pivot: PivotCo
                 {DATE_PARTS.map((part) => (
                   <label key={part} className="salmon-pivot-table-check">
                     <input type="checkbox" checked={parts.includes(part)} onChange={(event) => setParts(event.target.checked ? DATE_PARTS.filter((p) => p === part || parts.includes(p)) : parts.filter((p) => p !== part))} />
-                    {opLabel(part)}
+                    {text(`datePart${keySuffix(part)}`)}
                   </label>
                 ))}
               </fieldset>
@@ -660,7 +673,7 @@ export function GroupingEditor({ pivot, field, text, onClose }: { pivot: PivotCo
 const ROW_INDEX = '__pivotRowIndex';
 type DrillRow = Record<string, unknown> & { readonly [ROW_INDEX]: number };
 
-export function DrillThroughDialog({ pivot, rowIndex, columnIndex, text, editing, maxRows, onClose }: { pivot: PivotController<unknown>; rowIndex: number; columnIndex: number; text: PivotText; editing: boolean | DataGridEditing<unknown> | undefined; maxRows: number | undefined; onClose: () => void }) {
+export function DrillThroughDialog({ pivot, rowIndex, columnIndex, text, editing, maxRows, onClose }: { pivot: PivotController<unknown>; rowIndex: number; columnIndex: number; text: DialogText; editing: boolean | DataGridEditing<unknown> | undefined; maxRows: number | undefined; onClose: () => void }) {
   const result = pivot.result;
   const fields = usePivotState(pivot, (s) => s.fields);
   // The rows at open time (by data index): edits re-aggregate the pivot but keep this list.
@@ -690,8 +703,8 @@ export function DrillThroughDialog({ pivot, rowIndex, columnIndex, text, editing
   const shown = remote ?? rows;
   const total = useMemo(() => (pivot.windowed ? (remote?.length ?? 0) : pivot.getCellRowIndexes(rowIndex, columnIndex).length), [pivot, rowIndex, columnIndex, remote]);
   const columns = useMemo<DataGridColumn<DrillRow>[]>(() => fields.filter((f) => !f.hidden).map((f) => ({ field: f.field, header: f.caption, type: f.type === 'date' ? 'date' : f.type === 'number' ? 'number' : f.type === 'boolean' ? 'boolean' : 'string', ...(f.type === 'number' ? { align: 'end' as const } : {}) })), [fields]);
-  const row = result && rowIndex < result.rowCount ? result.memberAt('rows', rowIndex).label : '';
-  const column = result && columnIndex < result.columnCount ? result.memberAt('columns', columnIndex).label : '';
+  const row = result && rowIndex < result.rowCount ? headerText(result.memberAt('rows', rowIndex), result.model, text) : '';
+  const column = result && columnIndex < result.columnCount ? headerText(result.memberAt('columns', columnIndex), result.model, text) : '';
   const onSave = (event: DataGridSaveEvent<DrillRow>): void => {
     if (event.status !== 'applied' && event.status !== 'partial') return;
     const changes = event.rows();
@@ -739,7 +752,8 @@ export default function PivotDialogs(props: PivotDialogsProps) {
 }
 
 function OpenDialog(props: PivotDialogsProps) {
-  const { pivot, text } = props;
+  const { pivot, localeText, locale } = props;
+  const text = useMemo(() => createText(localeText, locale, PIVOT_DEFAULT_LOCALE_TEXT), [localeText, locale]);
   const dialog = usePivotState(pivot, (s) => s.dialog);
   const close = (): void => pivot.closeDialog();
   if (!dialog) return null;

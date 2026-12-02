@@ -40,8 +40,8 @@ still wins.
 
 `moduleSize` (default 4 px) or `width` (width and height, the symbol is
 square), `quietZone`, `text` (a caption under the symbol, off by default),
-`color`, `background`, `label`, `invalidLabel`, `onInvalid` and the `ref`
-API (`QRCodeApi`, the same as `BarcodeApi`) work as on
+`color`, `background`, `label`, `invalidLabel`, `localeText`, `locale`,
+`onInvalid` and the `ref` API (`QRCodeApi`, the same as `BarcodeApi`) work as on
 [Barcode](/docs/data-visualization/barcode). The symbol is one
 `<svg role="img">` named by `label` (default the value), renders its final
 markup on the server, and draws only as SVG (see

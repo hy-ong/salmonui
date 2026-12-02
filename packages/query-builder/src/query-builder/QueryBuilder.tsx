@@ -373,7 +373,8 @@ export function QueryBuilder(props: QueryBuilderProps) {
     setErrors(NO_ERRORS);
     write(latest.current.props.defaultValue ?? EMPTY, { source, reason: 'reset', action: 'reset', nodeId: null });
   };
-  useFormReset(rootRef, () => reset('api'));
+  // A controlled value belongs to the parent: a form reset leaves it alone (`api.reset()` still proposes).
+  useFormReset(rootRef, () => props.value === undefined && reset('api'));
 
   const api: QueryBuilderApi = {
     getValue: () => treeOf(latest.current.value),
@@ -399,7 +400,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
     clone: (nodeId, options) => clone(nodeId, 'api', options),
     lock: (nodeId, locked = true) => setLock(nodeId, locked, 'api'),
     validate: () => {
-      const found = validateQuery(treeOf(latest.current.value), latest.current.shared.fieldOf, text, valueless);
+      const found = validateQuery(treeOf(latest.current.value), latest.current.shared.fieldOf, text, valueless, locale);
       setErrors(found.size ? found : NO_ERRORS);
       const first = found.keys().next().value;
       if (first !== undefined) focus.current = `[data-node-id="${first}"] [aria-invalid="true"], ${firstControl(first)}`;

@@ -25,7 +25,7 @@ import '@salmonui/overlays/drawer/styles.css';
 import './styles.css';
 import { ThemeStyle } from '@salmonui/core/server';
 import { LocaleProvider } from '@salmonui/core/locale';
-import { zhTW } from '@salmonui/core/locale/zh-TW';
+import { zhHant } from '@salmonui/locales/zh-Hant';
 import { ThemeProvider } from '@salmonui/core/theme';
 import { Toaster } from '@salmonui/notifications/toast';
 import { DialogProvider } from '@salmonui/overlays/dialog';
@@ -38,7 +38,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
     <ThemeStyle theme={appTheme} />
     <ThemeProvider theme={appTheme} className="atlas-root">
-      <LocaleProvider locale="zh-TW" localeText={zhTW}>
+      <LocaleProvider locale="zh-Hant" localeText={zhHant}>
         <Toaster placement="top">
           <DialogProvider>
             <RouterProvider routes={routes} layout={AppLayout} />

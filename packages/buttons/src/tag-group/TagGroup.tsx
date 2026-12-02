@@ -28,6 +28,18 @@ import type {
   TagTone,
 } from './types.js';
 
+/** User-visible strings of TagGroup. */
+export interface TagGroupLocaleText {
+  readonly remove?: ((label: string) => string) | undefined;
+}
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly tagGroup?: TagGroupLocaleText | undefined;
+  }
+}
+
 export interface TagGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange' | 'role' | 'onDrag' | 'onDragStart' | 'onDragEnd' | 'onDrop'> {
   /** `Tag` elements; map your array to them (add = append, remove = filter). */
   children?: ReactNode;
@@ -57,7 +69,7 @@ export interface TagGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'def
   name?: string | undefined;
   /** Shown in a single row when there are no tags. */
   empty?: ReactNode;
-  localeText?: { readonly remove?: ((label: string) => string) | undefined } | undefined;
+  localeText?: TagGroupLocaleText | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
@@ -154,7 +166,7 @@ export function TagGroup(props: TagGroupProps): ReactElement {
     },
     [ref],
   );
-  useFormReset(root, () => propose(defaultValue, Object.freeze({ source: 'api', reason: 'reset' })));
+  useFormReset(root, () => value === undefined && propose(defaultValue, Object.freeze({ source: 'api', reason: 'reset' })));
 
   useEffect(() => {
     const el = root.current as HTMLDivElement;

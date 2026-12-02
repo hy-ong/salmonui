@@ -89,7 +89,10 @@ data through `Intl`.
   and the full-date accessible names; Japanese (`令和8年11月`), Buddhist
   (`พ.ศ. 2569`) and ROC years appear in the heading while the value stays
   ISO. The year segment of `DateField` and the pickers keeps the ISO year
-  (`2026`), as the Data Grid date editor's text input does.
+  (`2026`), as the Data Grid date editor's text input does. Without either
+  the calendar is Gregorian in every language, also where `Intl` defaults to
+  another one (`th`, `fa`): the picker messages, the Scheduler, the
+  RecurrenceEditor and the Gantt follow the same rule.
 - **Patterns**: `format` and `inputFormats` accept the Data Grid pattern
   grammar: `yyyy`, `yy`, `M`, `MM`, `MMM`, `MMMM`, `d`, `dd`, `H`, `HH`,
   `h`, `hh`, `m`, `mm`, `s`, `ss`, `a` and quoted literals (`'dd.MM.yyyy'`,
@@ -100,7 +103,9 @@ data through `Intl`.
 
 User-visible strings live in a `localeText` catalog per component, in the
 Data Grid message format: a `{param}` template or plural forms chosen by
-`Intl.PluralRules` (`{ one, other }`). Pass only the keys you translate;
+`Intl.PluralRules` (`{ one, other }`). An `'=1'` form is used for a count of
+exactly 1 in every language, where `one` is a category of the language: it
+covers 21 in Russian, 0 in Persian, and nothing in Chinese. Pass only the keys you translate;
 the rest stay English.
 
 ```tsx

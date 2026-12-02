@@ -1,4 +1,5 @@
 import type { CSSProperties, KeyboardEvent, MouseEvent, ReactElement, ReactNode, Ref } from 'react';
+import type { LocaleMessage } from '../internal/message.js';
 
 export type SparklineType = 'line' | 'area' | 'column' | 'winLoss';
 export type SparklinePointKind = 'high' | 'low' | 'first' | 'last' | 'negative';
@@ -45,6 +46,25 @@ export interface SparklinePointEvent {
 
 /** Draws the mark elements (`<path>`, `<rect>`, `<circle>`) on a canvas of `width` x `height` drawing px. */
 export type SparklineCanvasRenderer = (canvas: HTMLCanvasElement, marks: readonly ReactElement[], width: number, height: number) => void;
+
+/** Built-in text of a Sparkline (`text` prop; the `sparkline` entry of a `LocaleProvider` catalog). */
+export interface SparklineText {
+  /** `{count}`, `{min}`, `{max}`, `{first}`, `{last}`, `{trend}`: the automatic summary of `count` points. */
+  readonly summary: LocaleMessage;
+  /** The summary without data. */
+  readonly noData: string;
+  /** `{trend}` of the summary. */
+  readonly up: string;
+  readonly down: string;
+  readonly flat: string;
+}
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly sparkline?: Partial<SparklineText> | undefined;
+  }
+}
 
 export interface SparklineProps {
   /** Numbers, or records read through `xField` / `yField`. */
@@ -96,6 +116,8 @@ export interface SparklineProps {
   readonly canvasRenderer?: SparklineCanvasRenderer | undefined;
   /** Accessible name; default the automatic summary. */
   readonly label?: string | undefined;
+  /** Built-in text of the summary (over the nearest `LocaleProvider`'s `sparkline` entry). */
+  readonly text?: Partial<SparklineText> | undefined;
   readonly className?: string | undefined;
   readonly style?: CSSProperties | undefined;
   /** The root `<svg>`. */

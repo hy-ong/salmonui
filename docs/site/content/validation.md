@@ -61,7 +61,11 @@ Each rule has a default message. Localize them with the `localeText` keys
 `validationNumber`, `validationDigits`, `validationEmail`, `validationUrl`,
 `validationDate`, `validationDateIso`, `validationCreditcard`,
 `validationTel`, `validationPattern` and `validationValidate`; `{0}` and
-`{1}` are the rule arguments. A rule given as `[argument, message]`, or a
+`{1}` are the rule arguments. The three length messages also take plural
+forms (`{ one: '{0} character', other: '{0} characters' }`), chosen in the
+grid locale for the last argument: `{0}` of `validationMinLength` and
+`validationMaxLength`, `{1}` (the upper bound) of `validationRangeLength`. A
+rule given as `[argument, message]`, or a
 key of `validation.messages`, overrides the message for one column.
 
 ## Error display and accessibility

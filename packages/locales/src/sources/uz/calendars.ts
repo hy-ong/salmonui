@@ -1,0 +1,76 @@
+// Uzbek (Latin) text of the @salmonui/calendars families.
+import type { LocalePack } from '../../locale-pack.js';
+
+export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
+  previousMonth: 'Oldingi oy',
+  nextMonth: 'Keyingi oy',
+  previousYear: 'Oldingi yil',
+  nextYear: 'Keyingi yil',
+  previousDecade: 'Oldingi oʻn yillik',
+  nextDecade: 'Keyingi oʻn yillik',
+  today: 'Bugun',
+  weekNumber: 'Hafta',
+  weekNumberHeader: 'Hafta raqami',
+  weekNumberLabel: 'Hafta {week}',
+  rangeStartSelected: 'Boshlanish sanasi tanlandi: {date}',
+  selectedRange: '{start} – {end}, {count} kun',
+});
+
+export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
+  // yil, oy, kun.
+  yearPlaceholder: 'yyyy',
+  monthPlaceholder: 'oo',
+  dayPlaceholder: 'kk',
+  hourPlaceholder: '––',
+  minutePlaceholder: '––',
+  secondPlaceholder: '––',
+  // tushdan oldin / tushdan keyin.
+  dayPeriodPlaceholder: 'TO',
+  yearLabel: 'yil',
+  monthLabel: 'oy',
+  dayLabel: 'kun',
+  hourLabel: 'soat',
+  minuteLabel: 'daqiqa',
+  secondLabel: 'soniya',
+  dayPeriodLabel: 'TO/TK',
+  empty: 'Boʻsh',
+});
+
+export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseDate: 'Sanani tanlang',
+  chooseDateTime: 'Sana va vaqtni tanlang',
+  clear: 'Tozalash',
+  close: 'Yopish',
+  time: 'Vaqt',
+  timeList: 'Vaqtlar',
+  rangeUnderflow: 'Eng erta sana: {min}.',
+  rangeOverflow: 'Eng kech sana: {max}.',
+  unavailable: 'Bu sana mavjud emas.',
+});
+
+export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'Sanalar oraligʻini tanlang',
+  startDate: 'Boshlanish sanasi',
+  endDate: 'Tugash sanasi',
+  presets: 'Tayyor oraliqlar',
+  apply: 'Qoʻllash',
+  cancel: 'Bekor qilish',
+  clear: 'Tozalash',
+  selectedDays: '{count} kun',
+  noRange: 'Oraliq tanlanmagan',
+  rangeUnderflow: 'Eng erta sana: {min}.',
+  rangeOverflow: 'Eng kech sana: {max}.',
+  tooShort: 'Kamida {min} kun tanlang.',
+  tooLong: 'Koʻpi bilan {max} kun tanlang.',
+  reversed: 'Tugash sanasi boshlanish sanasidan oldin.',
+  unavailable: 'Oraliqda mavjud boʻlmagan sana bor.',
+});
+
+export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freeze({
+  openTimeList: 'Vaqtni tanlang',
+  clear: 'Tozalash',
+  timeList: 'Vaqtlar',
+  rangeUnderflow: 'Eng erta vaqt: {min}.',
+  rangeOverflow: 'Eng kech vaqt: {max}.',
+  unavailable: 'Bu vaqt mavjud emas.',
+});

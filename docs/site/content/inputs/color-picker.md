@@ -38,7 +38,8 @@ parseColor('hsl(120, 100%, 25%)').toString('hexa'); // '#008000ff'
   and `color` the parsed `Color` (or null).
 - `name` submits the value through a hidden input (`''` for no color);
   `form` and `disabled` are forwarded. A form reset restores
-  `defaultValue`.
+  `defaultValue` and leaves a controlled `value` to its parent (no
+  `onValueChange` fires).
 - Controlled or uncontrolled: `value`, `mode`, `open` and `recentColors`
   are controlled with their `on...Change` callback, or start from
   `defaultValue`, `defaultMode`, `defaultOpen` and `defaultRecentColors`.
@@ -124,7 +125,9 @@ blacks while dragging.
   blur or Enter and reverts text that does not parse; it reports in its own
   `valueFormat` and shares the Field parts (label, description, error,
   `validation`).
-- `ColorSwatch`: a `role="img"` preview named by the color.
+- `ColorSwatch`: a `role="img"` preview named by the color. Without
+  `aria-label` or `colorName` the name comes from the `colorSwatch` entry
+  (`colorName`, `noColor`) of the nearest `LocaleProvider`, else English.
 - `ColorSwatchPicker`: the palette listbox, `value` as given in `colors`.
 - `parseColor(text)` returns a `Color` (`hue`, `saturation`, `brightness`,
   `alpha`, `toRgb()`, `toHsl()`, `toHsv()`, `with()`, `equals()`,
@@ -216,5 +219,7 @@ and `orientation`. `ColorField` takes the TextField props plus
 color })`. `ColorSwatchPicker` takes `colors`, `columns`, `value`,
 `defaultValue`, `onValueChange(value, { source, reason, color })`,
 `clearable`, `renderSwatch`, `name`, `form`, `disabled`, `localeText` and
-`aria-label`. `ColorSwatch` takes `color`, `aria-label` (`''` makes it
+`aria-label`. `localeText.label` names a `ColorArea` (default `'Color'`)
+or `ColorSwatchPicker` (default `'Colors'`) without `aria-label` or
+`aria-labelledby`. `ColorSwatch` takes `color`, `aria-label` (`''` makes it
 decorative) and `colorName`.

@@ -83,6 +83,13 @@ export interface SliderLimits {
 /** User-visible strings: `start` / `end` name the thumbs of a range slider. */
 export type SliderLocaleText = FieldValidationText & { readonly start?: string; readonly end?: string };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly slider?: SliderLocaleText | undefined;
+  }
+}
+
 /** The value type callbacks receive: literals widened (`50` -> `number`). */
 export type SliderValueOf<V> = V extends readonly [infer A, infer B] ? readonly [SliderValueOf<A>, SliderValueOf<B>] : V extends number ? number : V extends string ? string : V;
 
@@ -393,10 +400,8 @@ export function Slider<T extends SliderValue = number>(props: SliderProps<T>): R
 
   useFormReset(inputRef, () => {
     live.current = null;
-    const reset = initial.current;
-    if (!controlled) setStored(reset);
-    const cb = latest.current.props.onValueChange;
-    if (controlled && cb) cb(reset as SliderValueOf<T>, detailsOf(cb, 'api', 'reset', 0));
+    // A controlled value belongs to the parent: a form reset leaves it alone.
+    if (!controlled) setStored(initial.current);
   });
 
   const setRoot = (el: HTMLDivElement | null): void => {
@@ -484,6 +489,7 @@ export function Slider<T extends SliderValue = number>(props: SliderProps<T>): R
         data-fill={isRange || props.fill ? '' : undefined}
         data-value-label={show}
         data-readonly={props.readOnly ? '' : undefined}
+        data-required={field.inputProps['aria-required'] ? '' : undefined}
         {...field.rootProps}
       >
         {hasLabel ? (

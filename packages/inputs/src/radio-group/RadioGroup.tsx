@@ -122,7 +122,7 @@ export function RadioGroup(props: RadioGroupProps): ReactNode {
   const generated = useId();
   const source = useChangeSource();
   const field = useField({ ...props, value: value ?? '', inputRef: inputRef as never, revealOnChange: true });
-  useFormReset(rootRef, () => setValue(initial.current, details(props.onValueChange, { source: 'api', reason: 'reset' })));
+  useFormReset(rootRef, () => props.value === undefined && setValue(initial.current, details(props.onValueChange, { source: 'api', reason: 'reset' })));
   const context: GroupContext = {
     value,
     name: props.name ?? generated,

@@ -6,7 +6,8 @@ import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { cx, FieldHelp, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
 import { assignRef, useFormReset } from '@salmonui/core/internal/form';
 import { formatValidationMessage as fill } from '@salmonui/core/validation';
-import { useLocaleText } from '@salmonui/core/internal/locale';
+import type { LocaleMessage } from '@salmonui/core/format';
+import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { ChoiceGroupFrame, details, useChangeSource, useFirstInput, type ChoiceChangeDetails } from '../internal/toggle-input.js';
 
 /** Second argument of `onValueChange`: `'select'` (click, arrow keys), `'clear'` (clear button) or `'reset'` (form reset). */
@@ -17,10 +18,18 @@ export type RatingItemState = 'full' | 'half' | 'empty';
 
 /**
  * User-visible strings. `item` names each radio and the read-only image
- * (`{0}` value, `{1}` count; default `'{0} of {1} stars'`); `clear` names the
+ * (`{0}` value, `{1}` count, which also chooses a plural form; default
+ * `'{0} of {1} stars'`); `clear` names the
  * clear button.
  */
-export type RatingLocaleText = FieldValidationText & { readonly item?: string; readonly clear?: string };
+export type RatingLocaleText = FieldValidationText & { readonly item?: LocaleMessage; readonly clear?: string };
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly rating?: RatingLocaleText | undefined;
+  }
+}
 
 export interface RatingProps extends FieldCommonProps {
   readonly value?: number | undefined;
@@ -155,7 +164,8 @@ export function Rating(props: RatingProps): ReactNode {
   const display = props.readOnly === true && (props.precision === 'quarter' || props.precision === 'exact');
   const localeText = useLocaleText('rating', props.localeText);
   const field = useField({ ...props, localeText, value: value > min ? value : '', inputRef: inputRef as never, revealOnChange: true });
-  useFormReset(rootRef, () => setValue(initial.current, details(props.onValueChange, { source: 'api', reason: 'reset' })));
+  useFormReset(rootRef, () => props.value === undefined && setValue(initial.current, details(props.onValueChange, { source: 'api', reason: 'reset' })));
+  const locale = useLocale(undefined);
   const template = localeText?.item ?? '{0} of {1} stars';
   const ref = (el: HTMLElement | null): void => {
     rootRef.current = el;
@@ -177,7 +187,7 @@ export function Rating(props: RatingProps): ReactNode {
             </span>
           ) : null}
           <div className="salmon-choice-group-items salmon-rating-row">
-            <span className={cx('salmon-rating-items', props.classNames?.items)} role="img" aria-label={fill(template, shown, count)} aria-describedby={field.inputProps['aria-describedby']}>
+            <span className={cx('salmon-rating-items', props.classNames?.items)} role="img" aria-label={fill(template, shown, count, locale)} aria-describedby={field.inputProps['aria-describedby']}>
               <Items props={props} value={shown} count={count} half radios={null} exact />
             </span>
             <ValueLabel props={props} value={shown} count={count} />
@@ -202,7 +212,7 @@ export function Rating(props: RatingProps): ReactNode {
         checked={value === step}
         required={props.required}
         disabled={props.disabled}
-        aria-label={fill(template, step, count)}
+        aria-label={fill(template, step, count, locale)}
         aria-invalid={field.invalid ? true : undefined}
         data-half={step % 1 ? '' : undefined}
         onChange={(event: ChangeEvent<HTMLInputElement>) => {

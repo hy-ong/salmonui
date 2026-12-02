@@ -1,7 +1,13 @@
 // Text catalog of the pivot parts: every visible and assistive
-// string, plain JSON with `{param}` templates, overridable with `localeText`.
+// string, plain JSON with `{param}` templates (plural forms where a message
+// has a `{count}`), overridable with `localeText`.
 
-export const PIVOT_DEFAULT_LOCALE_TEXT = {
+import { formatMessage, type LocaleMessage } from '@salmonui/core/internal/dates/text';
+import { ENGINE_LABELS } from '@salmonui/pivot-table/engine';
+import type { PIVOT_DEFAULT_LOCALE_TEXT } from './default-text.js';
+
+/** English text of the table, its parts and the export; `default-text.ts` adds the text of the dialogs, which load lazily. */
+export const PIVOT_TABLE_TEXT = {
   rowLabels: 'Row labels',
   grandTotal: 'Grand total',
   subtotal: '{label} total',
@@ -99,17 +105,42 @@ export const PIVOT_DEFAULT_LOCALE_TEXT = {
   columnPage: 'Column page {page} of {count}',
   previousColumns: 'Previous columns',
   nextColumns: 'Next columns',
+  ...ENGINE_LABELS,
+  aggregateSum: 'Sum',
+  aggregateProduct: 'Product',
+  aggregateCount: 'Count',
+  aggregateDistinctCount: 'Distinct count',
+  aggregateMin: 'Min',
+  aggregateMax: 'Max',
+  aggregateAverage: 'Average',
+  aggregateMedian: 'Median',
+  aggregatePopulationStdev: 'Population StDev',
+  aggregateSampleStdev: 'Sample StDev',
+  aggregatePopulationVar: 'Population Var',
+  aggregateSampleVar: 'Sample Var',
+  aggregateCustom: 'Custom',
 } as const;
 
 export type PivotLocaleTextKey = keyof typeof PIVOT_DEFAULT_LOCALE_TEXT;
-export type PivotLocaleText = Partial<Record<PivotLocaleTextKey, string>>;
 
-/** Text lookup with `{param}` substitution. */
-export type PivotText = (key: PivotLocaleTextKey, params?: Readonly<Record<string, string | number>>) => string;
+/** Messages with a count: a template, or plural forms chosen for the `locale`. */
+type PivotCountKey = 'members' | 'drillRows' | 'drillTruncated' | 'columnPage' | 'formulaArguments' | 'formulaArgumentRange';
 
-export function createText(overrides: PivotLocaleText | undefined): PivotText {
-  return (key, params) => {
-    const template: string = overrides?.[key] ?? PIVOT_DEFAULT_LOCALE_TEXT[key];
-    return params ? template.replace(/\{(\w+)\}/g, (m, name: string) => (params[name] === undefined ? m : String(params[name]))) : template;
-  };
+export type PivotLocaleText = { [K in PivotLocaleTextKey]?: K extends PivotCountKey ? LocaleMessage : string };
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly pivotTable?: PivotLocaleText | undefined;
+  }
 }
+
+/** Text lookup with plural forms (by `count`) and `{param}` substitution. */
+export type PivotText<K extends PivotLocaleTextKey = keyof typeof PIVOT_TABLE_TEXT> = (key: K, params?: Readonly<Record<string, string | number>>) => string;
+
+export function createText<K extends PivotLocaleTextKey = keyof typeof PIVOT_TABLE_TEXT>(overrides: PivotLocaleText | undefined, locale?: string, defaults: Readonly<Record<K, string>> = PIVOT_TABLE_TEXT as never): PivotText<K> {
+  return (key, params) => formatMessage(overrides?.[key] ?? defaults[key], params, locale);
+}
+
+/** Suffix of an option key: ``text(`operator${keySuffix(op)}`)`` reads `operatorNotEqual`. */
+export const keySuffix = <T extends string>(value: T): Capitalize<T> => (value.charAt(0).toUpperCase() + value.slice(1)) as Capitalize<T>;

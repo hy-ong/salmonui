@@ -13,7 +13,8 @@ Button member applies unchanged.
 
 `loading` shows a spinner, sets `aria-busy="true"` and `aria-disabled="true"`
 and ignores activation, but keeps the button focusable so keyboard users do not
-lose their place. `loadingLabel` (default `"Loading"`) is appended
+lose their place. `loadingLabel` (default the `button.loadingLabel` text of the nearest
+`LocaleProvider`, else `"Loading"`) is appended
 to the accessible name as visually hidden text. The spinner takes the
 `iconStart` slot (centered on an icon-only button) and scales with `size`;
 `spinner` replaces the graphic.

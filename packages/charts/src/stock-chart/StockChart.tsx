@@ -41,6 +41,52 @@ export interface StockChangeEvent<R extends string> {
   readonly reason: R;
 }
 
+/**
+ * Built-in text of a StockChart (`stockText` prop; the `stockChart` entry of a `LocaleProvider`
+ * catalog). The series type keys (`candle`, default the type itself) are the series type menu
+ * items, the indicator keys (`sma`: `"SMA"`) the indicator menu items and series names.
+ */
+export interface StockChartText extends Readonly<Record<StockSeriesType | IndicatorKind, string>> {
+  /** Toolbar menus and names. */
+  readonly seriesType: string;
+  readonly indicators: string;
+  readonly trendlines: string;
+  readonly export: string;
+  readonly toolbar: string;
+  readonly reset: string;
+  readonly customRange: string;
+  /** The print item of the export menu (the others are format names). */
+  readonly print: string;
+  /** Name and default buttons of the period selector. */
+  readonly period: string;
+  readonly month1: string;
+  readonly month3: string;
+  readonly month6: string;
+  readonly yearToDate: string;
+  readonly year1: string;
+  readonly allPeriod: string;
+  readonly events: string;
+  /** Names of the price series (without `name`) and of the volume series. */
+  readonly price: string;
+  readonly volume: string;
+  /** `{name}`, `{period}`: name of an indicator series with a period. Default `"{name} {period}"`. */
+  readonly indicatorPeriod: string;
+  /** Names of the other indicator series. */
+  readonly bollingerBand: string;
+  readonly bollingerMiddle: string;
+  readonly macdHistogram: string;
+  readonly macdSignal: string;
+  readonly stochasticK: string;
+  readonly stochasticD: string;
+}
+
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly stockChart?: Partial<StockChartText> | undefined;
+  }
+}
+
 export interface StockChartProps extends Omit<ChartProps, 'series' | 'zoomRange' | 'defaultZoomRange' | 'onZoomRangeChange' | 'indicators'> {
   readonly data: NonNullable<ChartProps['data']>;
   readonly xField: string;
@@ -82,19 +128,39 @@ export interface StockChartProps extends Omit<ChartProps, 'series' | 'zoomRange'
   readonly renderEvent?: ((event: StockEvent) => ReactNode) | undefined;
   /** A date range field in the toolbar; its days are UTC calendar days. */
   readonly customRange?: boolean | undefined;
-  readonly stockText?: Partial<{ readonly seriesType: string; readonly indicators: string; readonly trendlines: string; readonly export: string; readonly toolbar: string; readonly reset: string; readonly customRange: string; readonly period: string; readonly allPeriod: string; readonly events: string }> | undefined;
+  /** Built-in text (over the nearest `LocaleProvider`'s `stockChart` entry). The Chart's own words, including the trendline kinds, come from `text`. */
+  readonly stockText?: Partial<StockChartText> | undefined;
 }
 
-const DEFAULT_PERIODS: readonly Period[] = [
-  { id: '1m', unit: 'month', count: 1, label: '1M' },
-  { id: '3m', unit: 'month', count: 3, label: '3M' },
-  { id: '6m', unit: 'month', count: 6, label: '6M' },
-  { id: 'ytd', unit: 'ytd', label: 'YTD' },
-  { id: '1y', unit: 'year', count: 1, label: '1Y' },
-  { id: 'all', unit: 'all', label: 'All' },
-];
+/** `label` is a key of the text. */
+const DEFAULT_PERIODS = [
+  { id: '1m', unit: 'month', count: 1, label: 'month1' },
+  { id: '3m', unit: 'month', count: 3, label: 'month3' },
+  { id: '6m', unit: 'month', count: 6, label: 'month6' },
+  { id: 'ytd', unit: 'ytd', label: 'yearToDate' },
+  { id: '1y', unit: 'year', count: 1, label: 'year1' },
+  { id: 'all', unit: 'all', label: 'allPeriod' },
+] as const satisfies readonly Period[];
 
-const INDICATOR_LABEL: Readonly<Record<IndicatorKind, string>> = {
+const DEFAULT_TEXT = {
+  seriesType: 'Series type',
+  indicators: 'Indicators',
+  trendlines: 'Trendlines',
+  export: 'Export',
+  toolbar: 'Stock chart tools',
+  reset: 'Reset',
+  customRange: 'Date range',
+  period: 'Period',
+  month1: '1M',
+  month3: '3M',
+  month6: '6M',
+  yearToDate: 'YTD',
+  year1: '1Y',
+  allPeriod: 'All',
+  events: 'Events',
+  price: 'Price',
+  volume: 'Volume',
+  print: 'PRINT',
   sma: 'SMA',
   ema: 'EMA',
   tma: 'TMA',
@@ -105,14 +171,23 @@ const INDICATOR_LABEL: Readonly<Record<IndicatorKind, string>> = {
   bollinger: 'Bollinger bands',
   macd: 'MACD',
   stochastic: 'Stochastic',
+  indicatorPeriod: '{name} {period}',
+  bollingerBand: 'Bollinger',
+  bollingerMiddle: 'Bollinger middle',
+  macdHistogram: 'MACD histogram',
+  macdSignal: 'Signal',
+  stochasticK: '%K',
+  stochasticD: '%D',
 };
 
 const toTime = (v: unknown): number => (v instanceof Date ? v.getTime() : typeof v === 'string' ? Date.parse(v.length === 10 ? `${v}T00:00:00Z` : v) : Number(v));
 const EMPTY: readonly never[] = [];
 const NO_ZOOM = {};
 
-/** Indicator series computed from the OHLC columns on a secondary `indicator` axis. */
-export function indicatorSeries(kind: IndicatorKind, data: readonly Record<string, unknown>[], f: { x: string; open?: string | undefined; high?: string | undefined; low?: string | undefined; close: string; volume?: string | undefined }): ChartSeriesOptions[] {
+/** Indicator series computed from the OHLC columns on a secondary `indicator` axis, named from `stockText` over the English names. */
+export function indicatorSeries(kind: IndicatorKind, data: readonly Record<string, unknown>[], f: { x: string; open?: string | undefined; high?: string | undefined; low?: string | undefined; close: string; volume?: string | undefined }, stockText?: Partial<StockChartText>): ChartSeriesOptions[] {
+  const text = { ...DEFAULT_TEXT, ...stockText };
+  const name = text.indicatorPeriod.replace('{name}', () => text[kind]).replace('{period}', '14');
   const col = (name?: string | undefined) => Float64Array.from(data, (d) => Number(name ? d[name] : Number.NaN));
   const close = col(f.close);
   const high = f.high ? col(f.high) : close;
@@ -125,37 +200,40 @@ export function indicatorSeries(kind: IndicatorKind, data: readonly Record<strin
   const line = (id: string, name: string, values: Float64Array, axis = 'indicator'): ChartSeriesOptions => ({ id: `indicator-${id}`, name, type: 'line', data: rows({ v: values }), xField: f.x, yField: 'v', yAxis: axis, tooltip: true });
   switch (kind) {
     case 'sma':
-      return [line('sma', 'SMA 14', sma(close, 14), 'y')];
+      return [line('sma', name, sma(close, 14), 'y')];
     case 'ema':
-      return [line('ema', 'EMA 14', ema(close, 14), 'y')];
+      return [line('ema', name, ema(close, 14), 'y')];
     case 'tma':
-      return [line('tma', 'TMA 14', tma(close, 14), 'y')];
+      return [line('tma', name, tma(close, 14), 'y')];
     case 'bollinger': {
       const b = bollinger(close, 14, 2);
-      return [{ id: 'indicator-bollinger', name: 'Bollinger', type: 'area', data: rows({ lo: b.lower, hi: b.upper }), xField: f.x, lowField: 'lo', highField: 'hi', opacity: 0.15 }, line('bollinger-mid', 'Bollinger middle', b.middle, 'y')];
+      return [{ id: 'indicator-bollinger', name: text.bollingerBand, type: 'area', data: rows({ lo: b.lower, hi: b.upper }), xField: f.x, lowField: 'lo', highField: 'hi', opacity: 0.15 }, line('bollinger-mid', text.bollingerMiddle, b.middle, 'y')];
     }
     case 'momentum':
-      return [line('momentum', 'Momentum 14', momentum(close, 14))];
+      return [line('momentum', name, momentum(close, 14))];
     case 'rsi':
-      return [line('rsi', 'RSI 14', rsi(close, 14))];
+      return [line('rsi', name, rsi(close, 14))];
     case 'atr':
-      return [line('atr', 'ATR 14', atr(high, low, close, 14))];
+      return [line('atr', name, atr(high, low, close, 14))];
     case 'accumulationDistribution':
-      return [line('ad', 'Accumulation distribution', accumulationDistribution(high, low, close, col(f.volume)))];
+      return [line('ad', text[kind], accumulationDistribution(high, low, close, col(f.volume)))];
     case 'macd': {
       const m = macd(close, 12, 26, 9);
-      return [{ id: 'indicator-macd-histogram', name: 'MACD histogram', type: 'column', data: rows({ v: m.histogram }), xField: f.x, yField: 'v', yAxis: 'indicator' }, line('macd', 'MACD', m.macd), line('macd-signal', 'Signal', m.signal)];
+      return [{ id: 'indicator-macd-histogram', name: text.macdHistogram, type: 'column', data: rows({ v: m.histogram }), xField: f.x, yField: 'v', yAxis: 'indicator' }, line('macd', text[kind], m.macd), line('macd-signal', text.macdSignal, m.signal)];
     }
     case 'stochastic': {
       const s = stochastic(high, low, close, 14, 3);
-      return [line('stochastic-k', '%K', s.k), line('stochastic-d', '%D', s.d)];
+      return [line('stochastic-k', text.stochasticK, s.k), line('stochastic-d', text.stochasticD, s.d)];
     }
   }
 }
 
 export function StockChart(props: StockChartProps): ReactNode {
   const chartRef = useRef<ChartApi | null>(null);
-  const text = { seriesType: 'Series type', indicators: 'Indicators', trendlines: 'Trendlines', export: 'Export', toolbar: 'Stock chart tools', reset: 'Reset', customRange: 'Date range', period: 'Period', allPeriod: 'All', events: 'Events', ...useLocaleText('stockChart', props.stockText) };
+  const ownText = useLocaleText('stockChart', props.stockText);
+  const text = { ...DEFAULT_TEXT, ...ownText };
+  // The trendline menu shares its words with the Chart, which names the lines.
+  const chartText = useLocaleText('chart', props.text);
   const hydrated = useHydrated();
   const [seriesType, setSeriesType] = useControllableState<StockSeriesType, [StockChangeEvent<'toolbar'>]>(props.seriesType, props.defaultSeriesType ?? 'candle', props.onSeriesTypeChange, 'StockChart seriesType');
   const [indicators, setIndicators] = useControllableState<readonly IndicatorKind[], [StockChangeEvent<'toolbar'>]>(props.indicators, props.defaultIndicators ?? EMPTY, props.onIndicatorsChange, 'StockChart indicators');
@@ -174,7 +252,7 @@ export function StockChart(props: StockChartProps): ReactNode {
   // `null` follows the full data, so a new `data` array or `api.appendPoints` stays in view
   // until the user narrows the range; a range equal to the data extent returns to following it.
   const [picked, setPicked] = useControllableState<RangeValue | null, [StockChangeEvent<string>]>(props.range, props.defaultRange ?? null, undefined, 'StockChart range');
-  const periods = props.periods ?? DEFAULT_PERIODS.map((p) => (p.id === 'all' ? { ...p, label: text.allPeriod } : p));
+  const periods = props.periods ?? DEFAULT_PERIODS.map((p) => ({ ...p, label: text[p.label] }));
   const [periodId, setPeriodId] = useControllableState<string | null, [StockChangeEvent<string>]>(props.period, props.defaultPeriod ?? null, props.onPeriodChange, 'StockChart period');
   const held = periods.find((p) => p.id === periodId);
   const heldRange = useMemo(() => (held && props.range === undefined ? periodRange(held, extent[1], extent[0], props.timeZone) : null), [held, props.range, extent, props.timeZone]);
@@ -195,15 +273,15 @@ export function StockChart(props: StockChartProps): ReactNode {
   const ohlc = seriesType === 'candle' || seriesType === 'ohlc' || seriesType === 'hilo';
   const main: ChartSeriesOptions = {
     id: 'price',
-    name: props.name ?? 'Price',
+    name: props.name ?? text.price,
     type: seriesType,
     xField: props.xField,
     ...(ohlc ? { openField: props.openField, highField: props.highField, lowField: props.lowField, closeField: props.closeField } : { yField: props.closeField }),
     trendlines: trendlines.map((kind) => ({ kind, period: 14, order: 2 })),
   };
   const series: ChartSeriesOptions[] = [main];
-  if (props.volumeField) series.push({ id: 'volume', name: 'Volume', type: 'column', xField: props.xField, yField: props.volumeField, yAxis: 'volume', opacity: 0.35, color: 'var(--salmon-text-disabled)' });
-  for (const kind of indicators) series.push(...indicatorSeries(kind, props.data as readonly Record<string, unknown>[], fields));
+  if (props.volumeField) series.push({ id: 'volume', name: text.volume, type: 'column', xField: props.xField, yField: props.volumeField, yAxis: 'volume', opacity: 0.35, color: 'var(--salmon-text-disabled)' });
+  for (const kind of indicators) series.push(...indicatorSeries(kind, props.data as readonly Record<string, unknown>[], fields, ownText));
   type StockAxis = NonNullable<ChartProps['axes']>[number];
   const axes: StockAxis[] = [...(props.axes ?? [])];
   // An application axis with a generated id refines it (`pane`, `title`); the last definition of an id wins.
@@ -258,10 +336,10 @@ export function StockChart(props: StockChartProps): ReactNode {
               </Suspense>
             </ToolbarItem>
           ) : null}
-          {tb && seriesTypes.length ? <MenuButton size="sm" variant="ghost" items={seriesTypes.map((t) => ({ id: t, label: t === seriesType ? `✓ ${t}` : t }))} onAction={(e) => setSeriesType(e.id as StockSeriesType, src(e))}>{text.seriesType}</MenuButton> : null}
-          {tb && indicatorKinds.length ? <MenuButton size="sm" variant="ghost" items={indicatorKinds.map((k) => ({ id: k, label: `${indicators.includes(k) ? '✓ ' : ''}${INDICATOR_LABEL[k]}` }))} onAction={(e) => setIndicators(toggle(indicators, e.id as IndicatorKind), src(e))}>{text.indicators}</MenuButton> : null}
-          {tb && trendKinds.length ? <MenuButton size="sm" variant="ghost" items={trendKinds.map((k) => ({ id: k, label: `${trendlines.includes(k) ? '✓ ' : ''}${k}` }))} onAction={(e) => setTrendlines(toggle(trendlines, e.id as TrendlineKind), src(e))}>{text.trendlines}</MenuButton> : null}
-          {tb && exportFormats.length ? <MenuButton size="sm" variant="ghost" items={exportFormats.map((f) => ({ id: f, label: f.toUpperCase() }))} onAction={(e) => { const f = e.id as StockExportFormat; void (f === 'print' ? chartRef.current?.print() : chartRef.current?.export({ format: f })); }}>{text.export}</MenuButton> : null}
+          {tb && seriesTypes.length ? <MenuButton size="sm" variant="ghost" items={seriesTypes.map((t) => ({ id: t, label: `${t === seriesType ? '✓ ' : ''}${ownText?.[t] ?? t}` }))} onAction={(e) => setSeriesType(e.id as StockSeriesType, src(e))}>{text.seriesType}</MenuButton> : null}
+          {tb && indicatorKinds.length ? <MenuButton size="sm" variant="ghost" items={indicatorKinds.map((k) => ({ id: k, label: `${indicators.includes(k) ? '✓ ' : ''}${text[k]}` }))} onAction={(e) => setIndicators(toggle(indicators, e.id as IndicatorKind), src(e))}>{text.indicators}</MenuButton> : null}
+          {tb && trendKinds.length ? <MenuButton size="sm" variant="ghost" items={trendKinds.map((k) => ({ id: k, label: `${trendlines.includes(k) ? '✓ ' : ''}${chartText?.[k] ?? k}` }))} onAction={(e) => setTrendlines(toggle(trendlines, e.id as TrendlineKind), src(e))}>{text.trendlines}</MenuButton> : null}
+          {tb && exportFormats.length ? <MenuButton size="sm" variant="ghost" items={exportFormats.map((f) => ({ id: f, label: f === 'print' ? text.print : f.toUpperCase() }))} onAction={(e) => { const f = e.id as StockExportFormat; void (f === 'print' ? chartRef.current?.print() : chartRef.current?.export({ format: f })); }}>{text.export}</MenuButton> : null}
         </Toolbar>
       ) : null}
       <Chart

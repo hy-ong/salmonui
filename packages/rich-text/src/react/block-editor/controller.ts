@@ -15,6 +15,7 @@ import { findBlock, insertBlocks, moveBlock as moveIn, updateBlock as updateIn }
 import type { Block, BlockPatch, BlockPosition } from '../../blocks/types.js';
 import { cleanPastedHtml } from '../../html/paste.js';
 import { diffBlocks, duplicate, locate, remove, stepPosition, turnInto } from './transforms.js';
+import type { BlockEditorLocaleText } from './locale.js';
 import type { BlockEditorProps, BlockEditorSelection, BlockEditorTransformId } from './types.js';
 
 /** Nodes that are blocks of the model (list containers and table parts are not). */
@@ -54,6 +55,8 @@ export const INITIAL_SNAPSHOT: BlockSnapshot = Object.freeze({
 /** The UI hooks the controller calls back into (set by the React side). */
 export interface ControllerHooks {
   props(): BlockEditorProps;
+  /** The resolved text: `localeText` over the provider's over English. */
+  text(): BlockEditorLocaleText;
   /** Slash menu keys while the `/` trigger is active; true when handled. */
   suggestKey(event: KeyboardEvent): boolean;
   /** UI actions: `blockMenu`, `contextMenu`, `print`. */
@@ -755,13 +758,14 @@ export async function createBlockController(element: HTMLElement, blocks: readon
     placeholder: () => hooks.props().placeholder,
     highlight: () => hooks.props().highlight,
     codeLanguages: () => hooks.props().codeLanguages,
+    codeLanguageText: () => ({ label: hooks.text().codeLanguage, plainText: hooks.text().codePlainText }),
     suggestTriggers: () => (hooks.props().slashMenu === false || hooks.props().readOnly ? [] : [{ id: 'slash', char: '/' }]),
     onAction: (id) => controller?.runBlockAction(id) ?? false,
     upload: () => {
       const upload = hooks.props().onUpload;
       return upload ? (file) => upload(file) : undefined;
     },
-    uploadLabel: () => 'Uploading',
+    uploadLabel: () => hooks.text().uploading,
     pasteMode: () => cleanup()?.mode ?? 'clean',
     cleanPaste: (html, mode) => cleanPastedHtml(html, { ...cleanup(), mode }),
     pastePrompt: () => hooks.pastePrompt(),
@@ -770,7 +774,7 @@ export async function createBlockController(element: HTMLElement, blocks: readon
       const q = hooks.props();
       const attrs: Record<string, string> = { role: 'textbox', 'aria-multiline': 'true' };
       if (q['aria-labelledby']) attrs['aria-labelledby'] = q['aria-labelledby'];
-      else attrs['aria-label'] = q['aria-label'] ?? 'Editor';
+      else attrs['aria-label'] = q['aria-label'] ?? hooks.text().editor;
       if (q.readOnly) attrs['aria-readonly'] = 'true';
       return attrs;
     },

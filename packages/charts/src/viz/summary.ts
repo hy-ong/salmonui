@@ -1,7 +1,6 @@
-// Automatic descriptions and the accessible table model: every visualization is described in one or two
-// sentences and carries a data table with a row cap and a summary row.
-// Strings are built from caller-supplied, localized text pieces; English is
-// the default.
+// Series statistics for the automatic descriptions, and the accessible table
+// model: every visualization carries a data table with a row cap and a
+// summary row. The families build the sentences from their `text`.
 
 export interface SeriesStats {
   readonly count: number;
@@ -52,54 +51,6 @@ export function trendOf(stats: SeriesStats): Trend {
   const d = stats.last - stats.first;
   if (range === 0 || Math.abs(d) <= range * 0.01) return 'flat';
   return d > 0 ? 'up' : 'down';
-}
-
-export interface SummaryText {
-  /** "{kind}, {count} series" pieces. */
-  readonly series: (count: number) => string;
-  readonly points: (count: number) => string;
-  readonly range: (axis: string, from: string, to: string) => string;
-  readonly minMax: (min: string, max: string) => string;
-  readonly trend: Record<Trend, string>;
-  readonly noData: string;
-}
-
-export const SUMMARY_EN: SummaryText = {
-  series: (n) => `${n} ${n === 1 ? 'series' : 'series'}`,
-  points: (n) => `${n} ${n === 1 ? 'point' : 'points'}`,
-  range: (axis, from, to) => `${axis} from ${from} to ${to}`,
-  minMax: (min, max) => `minimum ${min}, maximum ${max}`,
-  trend: { up: 'trending up', down: 'trending down', flat: 'flat' },
-  noData: 'No data',
-};
-
-export interface DescribeInput {
-  /** Localized kind, "Line chart". */
-  readonly kind: string;
-  readonly series: readonly { readonly name: string; readonly stats: SeriesStats }[];
-  /** Category / x axis extent as display text. */
-  readonly x?: { readonly label: string; readonly from: string; readonly to: string } | undefined;
-  readonly format?: ((value: number) => string) | undefined;
-  readonly text?: SummaryText | undefined;
-  /** Per-series detail up to this many series. Default 5. */
-  readonly detailLimit?: number | undefined;
-}
-
-/** "Line chart, 2 series, x from Jan to Dec. Sales: 12 points, minimum 3, maximum 9, trending up." */
-export function describeChart(input: DescribeInput): string {
-  const t = input.text ?? SUMMARY_EN;
-  const fmt = input.format ?? ((v: number) => String(v));
-  const total = input.series.reduce((s, x) => s + x.stats.count, 0);
-  if (total === 0) return `${input.kind}. ${t.noData}.`;
-  let out = `${input.kind}, ${t.series(input.series.length)}`;
-  if (input.x) out += `, ${t.range(input.x.label, input.x.from, input.x.to)}`;
-  out += '.';
-  const limit = input.detailLimit ?? 5;
-  for (const s of input.series.slice(0, limit)) {
-    if (!s.stats.count) continue;
-    out += ` ${s.name}: ${t.points(s.stats.count)}, ${t.minMax(fmt(s.stats.min), fmt(s.stats.max))}, ${t.trend[trendOf(s.stats)]}.`;
-  }
-  return out;
 }
 
 export interface TableModel {

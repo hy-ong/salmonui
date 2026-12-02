@@ -21,6 +21,13 @@ export interface MaskedChangeDetails {
 /** User-visible strings: `incomplete` is the constraint message. */
 export type MaskedFieldLocaleText = FieldValidationText & { readonly clear?: string; readonly incomplete?: string };
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly maskedField?: MaskedFieldLocaleText | undefined;
+  }
+}
+
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'size' | 'type' | 'className' | 'style' | 'children' | 'placeholder'>;
 
 export interface MaskedFieldProps extends FieldCommonProps, NativeInput {
@@ -85,7 +92,7 @@ export function MaskedField(props: MaskedFieldProps): ReactNode {
     if (raw !== value) setValue(raw, { source, reason, masked: display(mask, next, placeholderChar), complete: isComplete(mask, next) });
   };
 
-  useFormReset(inputRef, () => setValue(initial.current, { source: 'api', reason: 'reset', masked: display(mask, apply(mask, initial.current), placeholderChar), complete: false }));
+  useFormReset(inputRef, () => props.value === undefined && setValue(initial.current, { source: 'api', reason: 'reset', masked: display(mask, apply(mask, initial.current), placeholderChar), complete: false }));
 
   const latest = useRef({ slots, commit });
   useLayoutEffect(() => {

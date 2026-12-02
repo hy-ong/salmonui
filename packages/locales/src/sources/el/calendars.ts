@@ -1,0 +1,75 @@
+// Greek (monotonic) text of the @salmonui/calendars families.
+
+import type { LocalePack } from '../../locale-pack.js';
+
+export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
+  previousMonth: 'Προηγούμενος μήνας',
+  nextMonth: 'Επόμενος μήνας',
+  previousYear: 'Προηγούμενο έτος',
+  nextYear: 'Επόμενο έτος',
+  previousDecade: 'Προηγούμενη δεκαετία',
+  nextDecade: 'Επόμενη δεκαετία',
+  today: 'Σήμερα',
+  weekNumber: 'Εβδ.',
+  weekNumberHeader: 'Εβδομάδα',
+  weekNumberLabel: 'Εβδομάδα {week}',
+  rangeStartSelected: 'Επιλέχθηκε ημερομηνία έναρξης: {date}',
+  selectedRange: { one: '{start} έως {end}, {count} ημέρα', other: '{start} έως {end}, {count} ημέρες' },
+});
+
+export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
+  yearPlaceholder: 'εεεε',
+  monthPlaceholder: 'μμ',
+  dayPlaceholder: 'ηη',
+  hourPlaceholder: '––',
+  minutePlaceholder: '––',
+  secondPlaceholder: '––',
+  dayPeriodPlaceholder: 'π.μ.',
+  yearLabel: 'έτος',
+  monthLabel: 'μήνας',
+  dayLabel: 'ημέρα',
+  hourLabel: 'ώρα',
+  minuteLabel: 'λεπτό',
+  secondLabel: 'δευτερόλεπτο',
+  dayPeriodLabel: 'π.μ./μ.μ.',
+  empty: 'Κενό',
+});
+
+export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseDate: 'Επιλογή ημερομηνίας',
+  chooseDateTime: 'Επιλογή ημερομηνίας και ώρας',
+  clear: 'Απαλοιφή',
+  close: 'Κλείσιμο',
+  time: 'Ώρα',
+  timeList: 'Ώρες',
+  rangeUnderflow: 'Επιλέξτε {min} ή αργότερα.',
+  rangeOverflow: 'Επιλέξτε {max} ή νωρίτερα.',
+  unavailable: 'Αυτή η ημερομηνία δεν είναι διαθέσιμη.',
+});
+
+export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'Επιλογή εύρους ημερομηνιών',
+  startDate: 'Ημερομηνία έναρξης',
+  endDate: 'Ημερομηνία λήξης',
+  presets: 'Προκαθορισμένες επιλογές',
+  apply: 'Εφαρμογή',
+  cancel: 'Ακύρωση',
+  clear: 'Απαλοιφή',
+  selectedDays: { one: '{count} ημέρα', other: '{count} ημέρες' },
+  noRange: 'Δεν έχει επιλεγεί εύρος',
+  rangeUnderflow: 'Επιλέξτε {min} ή αργότερα.',
+  rangeOverflow: 'Επιλέξτε {max} ή νωρίτερα.',
+  tooShort: { one: 'Επιλέξτε τουλάχιστον {min} ημέρα.', other: 'Επιλέξτε τουλάχιστον {min} ημέρες.' },
+  tooLong: { one: 'Επιλέξτε το πολύ {max} ημέρα.', other: 'Επιλέξτε το πολύ {max} ημέρες.' },
+  reversed: 'Η ημερομηνία λήξης προηγείται της ημερομηνίας έναρξης.',
+  unavailable: 'Το εύρος περιλαμβάνει μη διαθέσιμη ημερομηνία.',
+});
+
+export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freeze({
+  openTimeList: 'Επιλογή ώρας',
+  clear: 'Απαλοιφή',
+  timeList: 'Ώρες',
+  rangeUnderflow: 'Επιλέξτε {min} ή αργότερα.',
+  rangeOverflow: 'Επιλέξτε {max} ή νωρίτερα.',
+  unavailable: 'Αυτή η ώρα δεν είναι διαθέσιμη.',
+});

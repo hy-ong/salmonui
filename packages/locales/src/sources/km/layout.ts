@@ -1,0 +1,16 @@
+// Khmer text of the @salmonui/layout families.
+import type { LocalePack } from '../../locale-pack.js';
+
+export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
+  resizePane: 'ប្ដូរទំហំ',
+});
+
+export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
+  panel: 'ផ្ទាំង',
+  instructions: 'ចុច Enter ឬ Space ដើម្បីលើកផ្ទាំងឡើង។ ប្រើគ្រាប់ចុចព្រួញដើម្បីផ្លាស់ទី, Shift ជាមួយគ្រាប់ចុចព្រួញដើម្បីប្ដូរទំហំ, Enter ឬ Space ដើម្បីទម្លាក់, Escape ដើម្បីបោះបង់។',
+  grabbed: 'បានលើក {label} ឡើងនៅជួរដេកទី {row}, ជួរឈរទី {column}។',
+  moved: 'បានផ្លាស់ទី {label} ទៅជួរដេកទី {row}, ជួរឈរទី {column}។',
+  resized: 'បានប្ដូរទំហំ {label} ទៅ {width} × {height}។',
+  dropped: 'បានទម្លាក់ {label} នៅជួរដេកទី {row}, ជួរឈរទី {column}។',
+  cancelled: 'បានដាក់ {label} ត្រឡប់ទៅជួរដេកទី {row}, ជួរឈរទី {column} វិញ។',
+});

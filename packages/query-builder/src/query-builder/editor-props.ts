@@ -10,12 +10,12 @@
  * equal to the editors' prop types.
  */
 export const EDITOR_PROPS = {
-  tnbsc: 'classNames',
+  tnbsc: 'classNames validation',
   tnsc: 'clearable',
   tn: 'endAdornment startAdornment',
   tndbsc: 'description errorMessage invalid localeText',
   tndsc: 'onValueChange',
-  tnb: 'validateOn validation',
+  tnb: 'validateOn',
   n: 'clampBehavior currency decimals formatOptions incrementOnWheel restrictDecimals showStepper',
   nd: 'format',
   ndsc: 'locale',

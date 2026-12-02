@@ -31,6 +31,7 @@ export interface Mounted {
 export async function mountEditor(element: HTMLElement, deps: MountDeps): Promise<Mounted> {
   const p = () => deps.props.current;
   const emojiOn = () => Boolean(p().emojiList) || (Array.isArray(p().toolbar) && (p().toolbar as readonly never[]).some((item) => itemId(item) === 'emoji'));
+  const text = (key: 'uploading' | 'codeLanguage' | 'codePlainText') => p().localeText?.[key] ?? RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT[key];
   const engine = await createEngine({
     html: p().value ?? deps.lastHtml.current,
     embedHosts: p().embedHosts,
@@ -47,6 +48,7 @@ export async function mountEditor(element: HTMLElement, deps: MountDeps): Promis
     maxLength: () => p().maxLength,
     highlight: () => p().highlight,
     codeLanguages: () => p().codeLanguages?.map((l) => (typeof l === 'string' ? { value: l, label: l } : l)),
+    codeLanguageText: () => ({ label: text('codeLanguage'), plainText: text('codePlainText') }),
     suggestTriggers: () => [...(p().slashMenu ? [{ id: 'slash', char: '/' }] : []), ...(emojiOn() ? [{ id: 'emoji', char: ':' }] : [])],
     onSuggestKey: (event) => deps.suggestKeys.current?.(event) ?? false,
     onAction: deps.action,
@@ -54,7 +56,7 @@ export async function mountEditor(element: HTMLElement, deps: MountDeps): Promis
     onCommand: (command, args, applied) => p().onCommand?.({ command, args, applied }),
     upload: () => p().onUpload,
     imageInsert: () => p().imageInsert ?? 'blob',
-    uploadLabel: () => p().localeText?.uploading ?? RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT.uploading,
+    uploadLabel: () => text('uploading'),
     onUploadError: (error, file) => p().onUploadError?.(error, file),
     pasteMode: () => p().pasteCleanup?.mode ?? 'clean',
     cleanPaste: (html, mode) => {

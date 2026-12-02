@@ -1,0 +1,17 @@
+// Belarusian text of the @salmonui/layout families.
+import type { LocalePack } from '../../locale-pack.js';
+
+export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
+  resizePane: 'Змяніць памер',
+});
+
+export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
+  panel: 'панэль',
+  instructions:
+    'Націсніце Enter або прабел, каб узяць панэль. Клавішы са стрэлкамі перамяшчаюць яе, Shift і клавішы са стрэлкамі змяняюць памер, Enter або прабел адпускае панэль, Escape скасоўвае дзеянне.',
+  grabbed: 'Узята: {label}. Радок {row}, слупок {column}.',
+  moved: 'Перамешчана: {label}. Радок {row}, слупок {column}.',
+  resized: 'Памер зменены: {label}. {width} × {height}.',
+  dropped: 'Адпушчана: {label}. Радок {row}, слупок {column}.',
+  cancelled: 'Вернута на месца: {label}. Радок {row}, слупок {column}.',
+});

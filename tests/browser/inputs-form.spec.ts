@@ -204,3 +204,79 @@ test.describe('Form validation', () => {
     expect(start!.x).toBeGreaterThan(input!.x);
   });
 });
+
+test.describe('Form fields beyond TextField', () => {
+  const openFields = (page: Page) => open(page, '?only=form-fields');
+  const errorIn = (page: Page, selector: string) => page.locator(selector).locator('xpath=ancestor::div[contains(concat(" ", @class, " "), " salmon-picker ")][1]').locator('.salmon-picker__error');
+
+  test('DatePicker validation runs with the other fields and the first error takes focus', async ({ page }) => {
+    await openFields(page);
+    await clear(page);
+    await page.locator('#ff-submit').click();
+    await expect(page.locator('#ff-name')).toBeFocused();
+    expect((await events(page, 'ff-validate')).at(-1)).toEqual({ kind: 'ff-validate', valid: false, names: ['name', 'day'] });
+    await expect(errorIn(page, '#ff-date')).toHaveText('This field is required.');
+    await expect(page.locator('#ff-date')).toHaveAttribute('aria-invalid', 'true');
+    await page.locator('#ff-name').fill('Ada');
+    await page.locator('#ff-submit').click();
+    await expect(page.locator('#ff-date [role="spinbutton"]').first()).toBeFocused();
+    await page.keyboard.type('01022025');
+    await expect(errorIn(page, '#ff-date')).toHaveCount(0);
+  });
+
+  test('a form reset leaves a controlled field to its parent', async ({ page }) => {
+    await openFields(page);
+    await clear(page);
+    await page.locator('#ff-draft').fill('keep');
+    await page.locator('#ff-reset').click();
+    await expect(page.locator('#ff-draft')).toHaveValue('keep');
+    await expect(page.locator('#ff-draft-out')).toHaveText('keep');
+    expect((await events(page, 'draft')).filter((e) => e['reason'] === 'reset')).toEqual([]);
+  });
+
+  test('a form reset leaves controlled fields of every kind to their parent', async ({ page }) => {
+    await openFields(page);
+    await page.locator('#ff-reset-submit').click();
+    const before = await formData(page, 'ff-reset');
+    expect(before?.length).toBeGreaterThan(10);
+    await clear(page);
+    await page.locator('#ff-reset-reset').click();
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 50)));
+    expect(await events(page, 'ctl')).toEqual([]);
+    await page.locator('#ff-reset-submit').click();
+    expect(await formData(page, 'ff-reset')).toEqual(before);
+  });
+
+  test('a blur error does not swallow the click that moved focus', async ({ page }) => {
+    await openFields(page);
+    await page.locator('#ff-blur').click();
+    await page.locator('#ff-press').click();
+    await expect(page.locator('#ff-press')).toHaveAttribute('data-count', '1');
+    expect(await errorOf(page, 'ff-blur')).toBe('This field is required.');
+  });
+
+  test('validation.required marks the label under requiredMark', async ({ page }) => {
+    await openFields(page);
+    const mark = (selector: string) => page.locator(selector).evaluate((el) => getComputedStyle(el, '::before').content);
+    expect(await mark('label[for="ff-name"]')).toContain('*');
+    await expect(page.locator('#ff-name')).toHaveAttribute('aria-required', 'true');
+  });
+
+  test('validation.required and required mark Rating, Slider, SignaturePad and the pickers', async ({ page }) => {
+    await openFields(page);
+    const labels = await page.locator('#ff-mark-form').evaluate((form) =>
+      [...form.querySelectorAll('.salmon-field-label, .salmon-picker__label')].map((el) => [el.textContent, getComputedStyle(el, '::before').content]),
+    );
+    expect(labels.map(([text]) => text)).toEqual(['Stars', 'Level', 'Sign', 'Date', 'Range', 'Time']);
+    for (const [text, mark] of labels) expect(mark, String(text)).toContain('*');
+  });
+
+  test('a Field around an element without setCustomValidity reports custom errors', async ({ page }) => {
+    const problems = collectProblems(page);
+    await openFields(page);
+    await page.locator('#ff-custom-submit').click();
+    expect(await errorOf(page, 'ff-custom')).toBe('Custom error');
+    await expect(page.locator('#ff-custom')).toBeFocused();
+    expect(problems).toEqual([]);
+  });
+});

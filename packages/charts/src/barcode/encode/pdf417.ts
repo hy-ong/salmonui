@@ -5,6 +5,7 @@
 // Compact PDF417 (one-module stop bar, no right row indicator). Pure and
 // deterministic. Imported only by `Pdf417` (`@salmonui/charts/barcode/pdf417`).
 
+import { fail, type EncodeFailure } from './fail.js';
 import type { EncodeResult } from './linear.js';
 import type { RowsSymbol } from '../rows.js';
 
@@ -215,10 +216,10 @@ function byteRun(b: readonly number[], i: number): number {
 }
 
 /** Data codewords (without the length descriptor) of `bytes` in a compaction mode. */
-export function pdf417DataCodewords(bytes: readonly number[], compaction: Pdf417Compaction = 'auto'): number[] | string {
+export function pdf417DataCodewords(bytes: readonly number[], compaction: Pdf417Compaction = 'auto'): number[] | EncodeFailure {
   const out: number[] = [];
   if (compaction === 'numeric') {
-    if (!bytes.every(isDigit)) return 'numeric compaction encodes digits only';
+    if (!bytes.every(isDigit)) return fail('numericCompaction', 'numeric compaction encodes digits only');
     out.push(902);
     encodeNumeric(bytes, 0, bytes.length, out);
     return out;
@@ -228,7 +229,7 @@ export function pdf417DataCodewords(bytes: readonly number[], compaction: Pdf417
     return out;
   }
   if (compaction === 'text') {
-    if (!bytes.every(isText)) return 'text compaction encodes printable ASCII, tab, CR and LF only';
+    if (!bytes.every(isText)) return fail('textCompaction', 'text compaction encodes printable ASCII, tab, CR and LF only');
     encodeText(bytes, 0, bytes.length, ALPHA, out);
     return out;
   }
@@ -292,25 +293,25 @@ export function encodePdf417(value: string, options: Pdf417Options = {}): Encode
   const bytes: number[] = [];
   for (let i = 0; i < value.length; i++) {
     const c = value.charCodeAt(i);
-    if (c > 255) return { ok: false, reason: 'PDF417 encodes ISO 8859-1 characters only' };
+    if (c > 255) return fail('latin1Only', '{type} encodes ISO 8859-1 characters only', { type: 'PDF417' });
     bytes.push(c);
   }
-  if (!bytes.length) return { ok: false, reason: 'PDF417 needs a value' };
+  if (!bytes.length) return fail('emptyValue', 'PDF417 needs a value');
   const data = pdf417DataCodewords(bytes, options.compaction ?? 'auto');
-  if (typeof data === 'string') return { ok: false, reason: data };
+  if ('ok' in data) return data;
   const n = data.length + 1;
   const ecOption = options.errorCorrection ?? 'auto';
   const level = ecOption === 'auto' ? (n <= 40 ? 2 : n <= 160 ? 3 : n <= 320 ? 4 : 5) : ecOption;
-  if (!Number.isInteger(level) || level < 0 || level > 8) return { ok: false, reason: 'PDF417 error correction level must be 0 to 8' };
+  if (!Number.isInteger(level) || level < 0 || level > 8) return fail('pdf417ErrorCorrection', 'PDF417 error correction level must be 0 to 8');
   const ec = 2 << level;
   const total = n + ec;
-  if (total > 928) return { ok: false, reason: `PDF417 holds at most 928 codewords (needs ${total})` };
+  if (total > 928) return fail('codewordCount', 'PDF417 holds at most 928 codewords (needs {count})', { count: total });
   const ratio = options.rowHeightRatio ?? 3;
-  if (!(ratio > 0)) return { ok: false, reason: 'PDF417 rowHeightRatio must be positive' };
+  if (!(ratio > 0)) return fail('rowHeightRatio', 'PDF417 rowHeightRatio must be positive');
   let cols = options.columns;
   let rows = options.rows;
-  if (cols !== undefined && (!Number.isInteger(cols) || cols < 1 || cols > 30)) return { ok: false, reason: 'PDF417 columns must be 1 to 30' };
-  if (rows !== undefined && (!Number.isInteger(rows) || rows < 3 || rows > 90)) return { ok: false, reason: 'PDF417 rows must be 3 to 90' };
+  if (cols !== undefined && (!Number.isInteger(cols) || cols < 1 || cols > 30)) return fail('pdf417Columns', 'PDF417 columns must be 1 to 30');
+  if (rows !== undefined && (!Number.isInteger(rows) || rows < 3 || rows > 90)) return fail('pdf417Rows', 'PDF417 rows must be 3 to 90');
   if (cols === undefined && rows === undefined) {
     // The column count whose symbol is closest to a 2:1 width to height.
     let best = Infinity;
@@ -320,11 +321,11 @@ export function encodePdf417(value: string, options: Pdf417Options = {}): Encode
       const score = Math.abs(Math.log(((17 * c + 69) / (r * ratio)) / 2));
       if (score < best) (best = score), (cols = c);
     }
-    if (cols === undefined) return { ok: false, reason: 'PDF417 data does not fit' };
+    if (cols === undefined) return fail('doesNotFit', 'PDF417 data does not fit');
   }
   if (cols === undefined) cols = Math.ceil(total / rows!);
   if (rows === undefined) rows = Math.max(3, Math.ceil(total / cols));
-  if (cols > 30 || rows > 90 || rows * cols < total) return { ok: false, reason: `PDF417 data does not fit ${rows} rows x ${cols} columns` };
+  if (cols > 30 || rows > 90 || rows * cols < total) return fail('gridCapacity', 'PDF417 data does not fit {rows} rows x {columns} columns', { rows, columns: cols });
   const cw = [rows * cols - ec, ...data];
   while (cw.length < rows * cols - ec) cw.push(900);
   cw.push(...pdf417ErrorCodewords(cw, level));

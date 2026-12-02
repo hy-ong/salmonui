@@ -16,6 +16,13 @@ export interface TreeSelectLocaleText extends DropdownLocaleText {
   readonly loadingChildren: string;
 }
 
+export type {} from '@salmonui/core/locale';
+declare module '@salmonui/core/locale' {
+  interface LocaleCatalog {
+    readonly treeSelect?: Partial<TreeSelectLocaleText> | undefined;
+  }
+}
+
 export interface TreeSelectItemRenderProps<Item> {
   readonly item: Item;
   readonly label: string;

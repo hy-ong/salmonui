@@ -691,8 +691,8 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
           form={form}
           onReset={() => {
             const same = initial.length === values.length && initial.every((v, i) => v === values[i]);
-            if (!same) setValues(initial, changeEvent<Item>('api', 'reset', values, () => ctl.itemsFor(initial)));
-            setText(defaultInputValue ?? null, 'api', 'reset');
+            if (!same && valueProp === undefined) setValues(initial, changeEvent<Item>('api', 'reset', values, () => ctl.itemsFor(initial)));
+            if (inputValueProp === undefined) setText(defaultInputValue ?? null, 'api', 'reset');
           }}
           onInvalid={(event) => (event.preventDefault(), inputRef.current?.focus())}
         />

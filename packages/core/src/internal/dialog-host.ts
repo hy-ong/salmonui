@@ -66,7 +66,7 @@ export function useDialogHost(ref: RefObject<HTMLDialogElement | null>, options:
     const target = o.initialFocus === false ? null : (o.initialFocus?.current ?? el.querySelector<HTMLElement>('[data-autofocus]'));
     target?.focus({ preventScroll: true });
     let cancelled = false;
-    const animations = typeof el.getAnimations === 'function' ? el.getAnimations() : [];
+    const animations = el.getAnimations?.() ?? [];
     void Promise.all(animations.map((a) => a.finished)).then(
       () => cancelled || latest.current.onAfterOpen?.(),
       () => undefined,
@@ -119,17 +119,16 @@ export function useDialogHost(ref: RefObject<HTMLDialogElement | null>, options:
       const submitter = event.submitter as HTMLButtonElement | null;
       latest.current.onRequestClose('submit', event, submitter?.value ?? '');
     };
-    el.addEventListener('cancel', onCancel);
-    doc.addEventListener('keydown', onKeyDown);
-    doc.addEventListener('pointerdown', onPointerDown, true);
-    el.addEventListener('click', onClick);
-    el.addEventListener('submit', onSubmit);
+    const listeners = [
+      [el, 'cancel', onCancel],
+      [doc, 'keydown', onKeyDown],
+      [doc, 'pointerdown', onPointerDown, true],
+      [el, 'click', onClick],
+      [el, 'submit', onSubmit],
+    ] as [EventTarget, string, (event: never) => void, boolean?][];
+    for (const [target, type, fn, capture] of listeners) target.addEventListener(type, fn as EventListener, capture);
     return () => {
-      el.removeEventListener('cancel', onCancel);
-      doc.removeEventListener('keydown', onKeyDown);
-      doc.removeEventListener('pointerdown', onPointerDown, true);
-      el.removeEventListener('click', onClick);
-      el.removeEventListener('submit', onSubmit);
+      for (const [target, type, fn, capture] of listeners) target.removeEventListener(type, fn as EventListener, capture);
     };
   }, [ref]);
 }

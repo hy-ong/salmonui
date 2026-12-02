@@ -5,7 +5,8 @@
 // (`@salmonui/dropdowns/internal/select`, `.../internal/combobox`) and label it
 // themselves carry none of this code.
 
-import { useId, type ComponentType, type MouseEvent, type ReactNode } from 'react';
+import { useId, useState, type ComponentType, type FocusEvent, type MouseEvent, type ReactNode } from 'react';
+import { requiredBy, useFormField } from '@salmonui/core/internal/field/form-field';
 import type { DropdownFieldProps } from './types.js';
 
 /** ARIA the control receives; explicit `aria-*` props spread after it win. */
@@ -18,21 +19,56 @@ export interface FieldAria {
 // Pressing the label focuses the control, as a native <label for> does; the popup listbox lives in a portal.
 const focusControl = (event: MouseEvent<HTMLElement>): void => event.currentTarget.parentElement?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
 
+/** The control props `FieldParts` reads for `validation` inside a `Form`. */
+interface ControlProps {
+  readonly id?: string | undefined;
+  readonly name?: string | undefined;
+  readonly value?: unknown;
+  readonly defaultValue?: unknown;
+  readonly onValueChange?: ((value: unknown, event: unknown) => void) | undefined;
+  readonly required?: boolean | undefined;
+  readonly disabled?: boolean | undefined;
+  readonly onBlur?: ((event: FocusEvent<HTMLElement>) => void) | undefined;
+}
+
 /**
  * Renders `control` (the field ARIA, then every other prop) inside
  * `.salmon-dropdown-field` with the label, description and error parts, or
- * alone when none of them is set.
+ * alone when none of them is set. Inside a `Form`, `validation` runs there
+ * like a TextField's: the control gets an id, its value is tracked and its
+ * blur reported.
  */
 export function FieldParts<P extends object>(props: DropdownFieldProps & P & { readonly control: ComponentType<P> }): ReactNode {
-  const { label, description, errorMessage, invalid, control: Control, ...rest } = props;
+  const { label, description, errorMessage, invalid, validation, control: Control, ...rest } = props;
+  const own = rest as ControlProps;
   const base = useId();
-  const error = invalid && errorMessage != null;
+  const id = own.id ?? `${base}c`;
+  const [inner, setInner] = useState(own.defaultValue);
+  const [errors, blur] = useFormField({ name: validation ? own.name : undefined, value: own.value !== undefined ? own.value : inner, validation, disabled: own.disabled, element: () => document.getElementById(id) });
+  const bad = invalid || errors.length > 0;
+  const message = bad ? (errorMessage ?? errors[0]) : null;
+  const error = message != null;
   const control = (
     <Control
       aria-labelledby={label != null ? `${base}l` : undefined}
       aria-describedby={[description != null && `${base}d`, error && `${base}e`].filter(Boolean).join(' ') || undefined}
-      aria-invalid={invalid || undefined}
+      aria-invalid={bad || undefined}
       {...(rest as unknown as P)}
+      {...(validation
+        ? {
+            id,
+            required: own.required || requiredBy(validation),
+            onValueChange: (value: unknown, event: unknown) => {
+              setInner(value);
+              own.onValueChange?.(value, event);
+            },
+            // Focus moving into the popup (a search field) stays inside the field.
+            onBlur: (event: FocusEvent<HTMLElement>) => {
+              own.onBlur?.(event);
+              if (!(event.relatedTarget as Element | null)?.closest('.salmon-dropdown-popup')) blur();
+            },
+          }
+        : null)}
     />
   );
   if (label == null && description == null && !error) return control;
@@ -51,7 +87,7 @@ export function FieldParts<P extends object>(props: DropdownFieldProps & P & { r
       )}
       {error && (
         <div className="salmon-dropdown-field-error" id={`${base}e`}>
-          {errorMessage}
+          {message}
         </div>
       )}
     </div>

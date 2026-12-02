@@ -57,7 +57,8 @@ rows.
   nodeId, previousValue, value, source }`; `event.preventDefault()`
   cancels it.
 - `name` adds a hidden input with the valid value as JSON; a form `reset`
-  restores `defaultValue`.
+  restores `defaultValue` and leaves a controlled `value` to its parent
+  (`reset()` still proposes it).
 - Controlled or uncontrolled: pass `value` with `onValueChange` and store
   what it reports (the builder never edits a controlled value itself), or
   `defaultValue` and read the value through `onValueChange` or
@@ -238,6 +239,13 @@ clone, and to the group's add button after remove.
 Grid `localeText` keys and English defaults, so one localized bundle
 serves both; `groupLabel` (`'{connector} group'`), `ruleLabel`,
 `summaryRule` and `validation*` messages are QueryBuilder keys.
+
+`validationMinLength`, `validationMaxLength` and `validationRangeLength` may
+be plural forms; the last number of the rule picks the form. The summary
+writes the connectors and NOT in upper case and `{operator}` in lower case
+by the rules of `locale`. Use `{operatorLabel}` in `summaryRule` to keep
+the case of the label (German nouns):
+`summaryRule: '{field} {operatorLabel} {value}'`.
 
 ## Performance
 
