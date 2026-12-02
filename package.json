@@ -40,7 +40,6 @@
     "locales:generate": "node tooling/locales/generate.mjs",
     "locales:check": "node tooling/locales/check.mjs",
     "locales:english": "node tooling/locales/check.mjs --english",
-    "locales:migrate": "node tooling/locales/migrate.mjs",
     "bench": "npm run build && npm run bench:run --",
     "bench:run": "node tooling/bench/run.mjs",
     "deps:check": "node tooling/checks/deps.mjs",

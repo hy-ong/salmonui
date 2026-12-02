@@ -1,14 +1,17 @@
 // Which source every locale pack comes from. Pure functions over the CLDR
 // snapshot (./cldr-49.json), shared by the generator and the coverage test.
 //
-// Every CLDR locale (`und`, "undetermined", is not one) has a pack of one of
-// three kinds:
-// - `full`: its own complete translation;
+// A CLDR locale (`und`, "undetermined", is not one) is of one of four
+// kinds:
+// - `full`: its own complete translation, for the languages CLDR rates as
+//   modern;
 // - `delta`: only the keys that differ from its base locale;
-// - `inherit`: the pack of its base locale under its own tag.
+// - `inherit`: the pack of its base locale under its own tag;
+// - `none`: a language with no translation, so no pack.
 // The base of a locale is its CLDR parent (explicit, else the tag without
-// its last subtag), skipping tags CLDR has no locale for. A chain that
-// reaches `und` is an error: English never fills in for another language.
+// its last subtag), skipping tags CLDR has no locale for. A locale whose
+// chain reaches a `none` language or `und` has no pack: English never fills
+// in for another language.
 import { readFileSync } from 'node:fs';
 
 const SNAPSHOT = './cldr-49.json';
@@ -20,6 +23,8 @@ export const SOURCE_DIRS = { zh: 'zh-Hans' };
 const FULL_VARIANTS = ['be-tarask', 'el-polyton', 'pt-PT'];
 /** Plain languages that share another language's text. */
 const SAME_AS_PARENT = ['nb'];
+/** Modern languages left without a translation until a speaker writes one. */
+const UNTRANSLATED = ['chr'];
 
 /**
  * Locales with some wording of their own. When a review finds no difference
@@ -60,29 +65,36 @@ export function baseOf(tag) {
   return current;
 }
 
-/** `full`, `delta` or `inherit` (see the file comment); alias tags inherit. */
-export function kindOf(tag) {
-  if (DELTA_TAGS.includes(tag)) return 'delta';
-  if (FULL_VARIANTS.includes(tag)) return 'full';
+/** Whether `tag` names a language or script variant of its own rather than a region. */
+function ownLanguage(tag) {
+  if (FULL_VARIANTS.includes(tag)) return true;
   const [lang, ...rest] = tag.split('-');
-  if (rest.length === 0) return SAME_AS_PARENT.includes(tag) ? 'inherit' : 'full';
-  return rest.length === 1 && rest[0].length === 4 && rest[0] === scriptOf(tag) && rest[0] !== scriptOf(lang) ? 'full' : 'inherit';
+  if (rest.length === 0) return !SAME_AS_PARENT.includes(tag);
+  return rest.length === 1 && rest[0].length === 4 && rest[0] === scriptOf(tag) && rest[0] !== scriptOf(lang);
 }
 
-/** Every public tag: the CLDR locales and the alias tags. */
-export const publicTags = () => cldr().available.filter((tag) => tag !== UND).sort();
+/** `full`, `delta`, `inherit` or `none` (see the file comment). */
+export function kindOf(tag) {
+  if (DELTA_TAGS.includes(tag)) return 'delta';
+  if (!ownLanguage(tag)) return 'inherit';
+  return cldr().coverage[tag] === 'modern' && !UNTRANSLATED.includes(tag) ? 'full' : 'none';
+}
+
+/** Every public tag: the CLDR locales that have a pack. */
+export const publicTags = () => cldr().available.filter((tag) => tag !== UND && chainOf(tag)).sort();
 
 /** The source directory of a full or delta locale. */
 export const sourceDir = (tag) => SOURCE_DIRS[tag] ?? tag;
 /** The locale of a source directory. */
 export const sourceTag = (dir) => Object.entries(SOURCE_DIRS).find(([, d]) => d === dir)?.[0] ?? dir;
 
-/** `tag`, its base, the base of that, ... down to its full translation. Throws on a cycle or at `und`. */
+/** `tag`, its base, the base of that, ... down to its full translation, or null for a locale without one. Throws on a cycle. */
 export function chainOf(tag) {
   const chain = [tag];
   for (let current = tag; kindOf(current) !== 'full'; ) {
+    if (kindOf(current) === 'none') return null;
     current = baseOf(current);
-    if (current === UND) throw new Error(`${tag}: no translation to inherit (${chain.join(' -> ')} -> und)`);
+    if (current === UND) return null;
     if (chain.includes(current)) throw new Error(`${tag}: cyclic parents (${chain.join(' -> ')} -> ${current})`);
     chain.push(current);
   }
@@ -104,7 +116,7 @@ export const exportName = (tag) =>
  */
 export function pluralCategories(tag) {
   const { plurals } = cldr();
-  const key = chainOf(tag).flatMap((t) => t.split('-').map((_, i, parts) => parts.slice(0, parts.length - i).join('-'))).find((t) => plurals[t]);
+  const key = (chainOf(tag) ?? [tag]).flatMap((t) => t.split('-').map((_, i, parts) => parts.slice(0, parts.length - i).join('-'))).find((t) => plurals[t]);
   const rules = key && plurals[key];
   const required = new Set(['other', ...(rules?.integers ?? [])]);
   const repeated = new Set(['other', ...(rules?.many ?? [])]);
@@ -131,17 +143,16 @@ export function pluralCategories(tag) {
 }
 
 /**
- * Resolves every public tag against the available sources. `sources` maps the
- * tag of each source to its status (`draft`, `needs-review` or `reviewed`).
- * Returns `{ tag, kind, base, chain, available, missing }` per tag: `base` is
- * the pack a delta or inheriting pack builds on, and a tag is `available`
- * when every full and delta source of its chain has a status above `draft`
- * (`missing` lists the ones that do not).
+ * Resolves every public tag against the sources. `sources` is the set of
+ * tags that have a source. Returns `{ tag, kind, base, chain, available,
+ * missing }` per tag: `base` is the pack a delta or inheriting pack builds
+ * on, and a tag is `available` when every full and delta locale of its chain
+ * has a source (`missing` lists the ones that do not).
  */
 export function resolvePacks(sources) {
   return publicTags().map((tag) => {
     const chain = chainOf(tag);
-    const missing = chain.filter((t) => kindOf(t) !== 'inherit' && (sources.get(t) ?? 'draft') === 'draft');
+    const missing = chain.filter((t) => kindOf(t) !== 'inherit' && !sources.has(t));
     return { tag, kind: kindOf(tag), base: chain[1] ?? null, chain, available: missing.length === 0, missing };
   });
 }

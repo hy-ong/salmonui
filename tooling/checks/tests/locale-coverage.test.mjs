@@ -67,18 +67,17 @@ test('every source matches English', async () => {
   const problems = [];
   for (const source of sources) {
     problems.push(...source.problems.map((p) => `${source.dir}: ${p}`));
-    if (source.meta.status === 'draft') continue;
     problems.push(...sourceProblems({ ...source, catalog: await loadSource(source), english, registry }).map((p) => `${source.dir}: ${p}`));
   }
   assert.deepEqual(problems, []);
 });
 
-test('the checks find wrong texts, placeholders, plural forms and review states', () => {
+test('the checks find wrong texts, placeholders and plural forms', () => {
   const text = { f: { plain: 'Remove {name}', many: { one: '1 row', other: '{count} rows' } }, tagGroup: { remove: (label) => `Remove ${label}` } };
   const good = { f: { plain: 'X {name}', many: { one: '{count} a', few: '{count} b', many: '{count} c', other: '{count} d' } }, tagGroup: { remove: (label) => `X ${label}` } };
-  const check = (tag, family = {}, meta = { status: 'needs-review', review: [] }, more = {}) => {
+  const check = (tag, family = {}, more = {}) => {
     const catalog = Object.fromEntries(Object.entries({ ...good, f: { ...good.f, ...family }, ...more }).map(([name, value]) => [name, Object.freeze({ ...value })]));
-    return sourceProblems({ tag, kind: kindOf(tag), meta, catalog, english: text, registry: new Map() });
+    return sourceProblems({ tag, kind: kindOf(tag), catalog, english: text, registry: new Map() });
   };
   assert.deepEqual(check('ru'), []);
   assert.deepEqual(check('ru', { many: '{count} d' }), [], 'a plain text is fine for every number');
@@ -96,15 +95,14 @@ test('the checks find wrong texts, placeholders, plural forms and review states'
   assert.deepEqual(check('quc', { many: { other: '{count} d' } }), []);
   assert.deepEqual(check('ru', { plain: 'X {nam}', extra: 'x' }), ['f.extra: not an English key', 'f.plain: {nam} is not a placeholder of this text', 'f.plain: {name} is missing']);
   assert.deepEqual(check('ru', { plain: { other: 'X {name}' } }), ['f.plain: must be a string']);
-  assert.deepEqual(check('ru', {}, undefined, { tagGroup: { remove: () => 'X' } }), ['tagGroup.remove("Blue"): "X" does not contain "Blue"']);
-  assert.deepEqual(check('ru', {}, { status: 'reviewed', review: ['f.none'] }).length, 4);
+  assert.deepEqual(check('ru', {}, { tagGroup: { remove: () => 'X' } }), ['tagGroup.remove("Blue"): "X" does not contain "Blue"']);
 
-  assert.deepEqual(sourceProblems({ tag: 'de', kind: 'full', meta: {}, catalog: {}, english: text, registry: new Map() }), ['f: missing, with the keys plain, many', 'tagGroup: missing, with the keys remove']);
+  assert.deepEqual(sourceProblems({ tag: 'de', kind: 'full', catalog: {}, english: text, registry: new Map() }), ['f: missing, with the keys plain, many', 'tagGroup: missing, with the keys remove']);
 
   // One text of a real family, against its English text.
   const one = (tag, id, value) => {
     const [family, key] = id.split('.');
-    return sourceProblems({ tag, kind: 'full', meta: {}, catalog: { [family]: Object.freeze({ [key]: value }) }, english: { [family]: { [key]: english[family][key] } }, registry });
+    return sourceProblems({ tag, kind: 'full', catalog: { [family]: Object.freeze({ [key]: value }) }, english: { [family]: { [key]: english[family][key] } }, registry });
   };
   // Families with their own formatter have no `=1`.
   for (const id of ['dataGrid.selectedCount', 'pager.pagerItems', 'listbox.resultCount', 'heatMap.rows']) {
@@ -130,7 +128,7 @@ test('the checks find wrong texts, placeholders, plural forms and review states'
   const ordinals = (monday, others = 'a|b|c|d|e|f') => {
     const keys = Object.keys(english.recurrenceEditor).filter((key) => /^ordinal\w+day$/.test(key));
     const own = Object.fromEntries(keys.map((key) => [key, key === 'ordinalMonday' ? monday : others]));
-    return sourceProblems({ tag: 'ru', kind: 'full', meta: {}, catalog: { recurrenceEditor: Object.freeze(own) }, english: { recurrenceEditor: Object.fromEntries(keys.map((key) => [key, ''])) }, registry });
+    return sourceProblems({ tag: 'ru', kind: 'full', catalog: { recurrenceEditor: Object.freeze(own) }, english: { recurrenceEditor: Object.fromEntries(keys.map((key) => [key, ''])) }, registry });
   };
   assert.deepEqual([...ordinals('a|b|c|d|e|f'), ...ordinals('', '')], []);
   assert.match(ordinals('').join(), /^recurrenceEditor\.ordinalMonday: empty, but .*: fill all seven days or none$/);
@@ -140,7 +138,6 @@ test('the checks find wrong texts, placeholders, plural forms and review states'
     sourceProblems({
       tag: 'ja',
       kind: 'full',
-      meta: { review: [] },
       catalog: { kanban: Object.freeze({ position }) },
       english: { kanban: { position: { other: '{column}{lane}, {index} of {count}' } } },
       registry: new Map(),
@@ -152,10 +149,11 @@ test('the checks find wrong texts, placeholders, plural forms and review states'
   assert.deepEqual(lanes({ withLane: '{column} {lane} {index}/{count}', withoutLane: '{column}{lane} {index}/{count}' }), ['kanban.position.withoutLane: {lane} is not a placeholder of this text']);
 });
 
-test('every CLDR locale has a pack kind and a translation to fall back to', () => {
+test('a CLDR locale has a pack when a modern language translation backs it', () => {
   const tags = publicTags();
   const count = (kind) => tags.filter((tag) => kindOf(tag) === kind).length;
-  assert.deepEqual([cldr().available.length, tags.length, count('full'), count('delta'), count('inherit')], [657, 656, 274, 14, 368], 'review DELTA_TAGS when these change');
+  assert.deepEqual([cldr().available.length, tags.length, count('full'), count('delta'), count('inherit')], [657, 421, 102, 14, 305], 'review DELTA_TAGS when these change');
+  assert.deepEqual(['eo', 'br-FR', 'chr'].map(chainOf), [null, null, null]);
   assert.equal(cldr().rtl.length, 64);
   for (const tag of publicTags()) assert.equal(kindOf(chainOf(tag).at(-1)), 'full', tag);
   const chains = ['zh-Hans', 'zh-Hant-MO', 'sr-Cyrl', 'sr-Latn', 'nb', 'nn', 'en-GB', 'ca-ES-valencia', 'hi-Latn'].map((tag) => chainOf(tag).join(' '));
@@ -165,34 +163,32 @@ test('every CLDR locale has a pack kind and a translation to fall back to', () =
   assert.equal(new Set(names).size, names.length);
 });
 
-test('drafts and missing translations have no pack, nor does a locale that builds on one', () => {
+test('missing translations have no pack, nor does a locale that builds on one', () => {
   const { families } = sources.find((s) => s.tag === 'en');
-  const source = (tag, status, own = families) => ({ dir: tag, tag, kind: kindOf(tag), meta: { status }, families: own, problems: [] });
-  const build = (...list) => generatePacks([source('en', 'needs-review'), ...list]);
-  assert.equal(build(source('de', 'draft')).packs.has('de-AT'), false);
-  assert.deepEqual(build(source('de', 'draft')).unused, ['de']);
-  const partial = build(source('de', 'reviewed'), source('de-CH', 'draft', {}));
+  const source = (tag, own = families) => ({ dir: tag, tag, kind: kindOf(tag), families: own, problems: [] });
+  const build = (...list) => generatePacks([source('en'), ...list]);
+  assert.equal(build().packs.has('de-AT'), false);
+  const partial = build(source('de'));
   assert.deepEqual(['de', 'de-AT', 'de-CH', 'de-LI'].map((tag) => partial.packs.has(tag)), [true, true, false, false]);
   assert.match(partial.packs.get('de-AT'), /, de as deAT \} from '\.\/de\.js';/);
-  assert.doesNotMatch(partial.packs.get('de'), /not reviewed/);
 
   // A delta merges its own families and passes the others through.
-  const delta = build(source('en-001', 'needs-review', { navigation: ['pager'] })).packs;
+  const delta = build(source('en-001', { navigation: ['pager'] })).packs;
   assert.match(delta.get('en-001'), /export const pager: LocalePack\['pager'\] = \/\* @__PURE__ \*\/ mergeFamily<LocalePack\['pager'\]>\(pagerBase, pagerDelta\);/);
   assert.match(delta.get('en-001'), /export \{ [^}]*\bdataGrid\b[^}]* \} from '\.\/en\.js';/);
   assert.match(delta.get('en-GB'), /en001 as enGB \} from '\.\/en-001\.js';/);
 
   const { navigation: _, ...incomplete } = families;
-  assert.throws(() => build(source('de', 'needs-review', incomplete)), /de\/navigation\.ts: the file is missing \(pager, /);
+  assert.throws(() => build(source('de', incomplete)), /de\/navigation\.ts: the file is missing \(pager, /);
   const noPager = { ...families, navigation: families.navigation.filter((family) => family !== 'pager') };
-  assert.throws(() => build(source('de', 'needs-review', noPager)), /de\/navigation\.ts: pager is missing/);
-  assert.throws(() => build(source('de', 'needs-review', { ...families, core: [...families.core, 'extra'] })), /extra is not a family/);
+  assert.throws(() => build(source('de', noPager)), /de\/navigation\.ts: pager is missing/);
+  assert.throws(() => build(source('de', { ...families, core: [...families.core, 'extra'] })), /extra is not a family/);
 });
 
 test('the built packs are the available ones, frozen, complete and free of packages', async () => {
   const dist = join(root, 'packages/locales/dist/packs');
   const built = readdirSync(dist).filter((name) => name.endsWith('.js')).map((name) => name.slice(0, -3)).sort();
-  const resolved = resolvePacks(new Map(sources.map((s) => [s.tag, s.meta.status])));
+  const resolved = resolvePacks(new Set(sources.map((s) => s.tag)));
   assert.deepEqual(built, resolved.filter((r) => r.available).map((r) => r.tag).sort());
   const families = Object.keys(english).sort();
   for (const tag of built) {

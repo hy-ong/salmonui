@@ -1,15 +1,12 @@
 // Reads the locale sources (packages/locales/src/sources/<dir>/) without
-// running them: which directories there are, their meta.json and the
-// families each file exports. Shared by the generator, the checks and the
-// migration script.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+// running them: which directories there are and the families each file
+// exports. Shared by the generator and the checks.
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { kindOf, sourceDir, sourceTag } from './resolve.mjs';
 
 export const localesRoot = new URL('../../packages/locales/', import.meta.url).pathname;
 export const sourcesRoot = join(localesRoot, 'src/sources');
-
-export const STATUSES = ['draft', 'needs-review', 'reviewed'];
 
 /** `{ buttons: ['button', ...], ... }`: the families (value exports) of each file of a source directory. */
 export function familiesOf(dir) {
@@ -35,7 +32,7 @@ export function fileProblems(source, english) {
   return problems;
 }
 
-/** Every source, `{ dir, tag, kind, meta, families, problems }`; `problems` are about the directory and its meta.json. */
+/** Every source, `{ dir, tag, kind, families, problems }`; `problems` are about the directory. */
 export function readSources(root = sourcesRoot) {
   return readdirSync(root, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -46,18 +43,7 @@ export function readSources(root = sourcesRoot) {
       const kind = kindOf(tag);
       if (sourceDir(tag) !== name) problems.push(`the source of ${tag} belongs in ${sourceDir(tag)}/`);
       else if (kind === 'inherit') problems.push(`${tag} inherits its text and takes no source (see DELTA_TAGS in tooling/locales/resolve.mjs)`);
-      let meta = {};
-      if (!existsSync(join(path, 'meta.json'))) problems.push('meta.json is missing');
-      else {
-        try {
-          meta = JSON.parse(readFileSync(join(path, 'meta.json'), 'utf8'));
-        } catch (error) {
-          problems.push(`meta.json: ${error.message}`);
-        }
-        if (meta.tag !== tag) problems.push(`meta.json: "tag" must be "${tag}"`);
-        if (!STATUSES.includes(meta.status)) problems.push(`meta.json: "status" must be one of ${STATUSES.join(', ')}`);
-        if (!Array.isArray(meta.review)) problems.push('meta.json: "review" must list the keys to review ("family.key")');
-      }
-      return { dir: name, path, tag, kind, meta, families: familiesOf(path), problems };
+      else if (kind === 'none') problems.push(`${tag} has no translation (only languages CLDR rates as modern, see tooling/locales/resolve.mjs)`);
+      return { dir: name, path, tag, kind, families: familiesOf(path), problems };
     });
 }

@@ -25,21 +25,16 @@ export function generatePacks(sources = readSources()) {
   if (!english) throw new Error('the en source is missing');
   const files = Object.entries(english.families);
   const allFamilies = files.flatMap(([, families]) => families);
-  for (const s of sources) {
-    if (s.meta.status === 'draft') continue;
-    problems.push(...fileProblems(s, english).map((p) => `${s.dir}/${p}`));
-  }
+  for (const s of sources) problems.push(...fileProblems(s, english).map((p) => `${s.dir}/${p}`));
   if (problems.length) throw new Error(`invalid locale sources:\n  ${problems.join('\n  ')}`);
 
   const byTag = new Map(sources.map((s) => [s.tag, s]));
-  const resolved = resolvePacks(new Map(sources.map((s) => [s.tag, s.meta.status])));
+  const resolved = resolvePacks(new Set(sources.map((s) => s.tag)));
   const packs = new Map();
-  for (const { tag, kind, base, chain, available } of resolved) {
+  for (const { tag, kind, base, available } of resolved) {
     if (!available) continue;
     const name = exportName(tag);
-    const unreviewed = chain.some((t) => byTag.get(t) && byTag.get(t).meta.status !== 'reviewed');
-    const review = unreviewed ? ' Translation not reviewed yet.' : '';
-    const localeLine = `/** The BCP 47 locale of this pack.${review} */\nexport const locale = '${tag}';\n`;
+    const localeLine = `/** The BCP 47 locale of this pack. */\nexport const locale = '${tag}';\n`;
     if (kind === 'inherit') {
       packs.set(tag, `${HEADER}// Same text as ${base}.\n\nexport { ${allFamilies.join(', ')}, ${exportName(base)} as ${name} } from './${base}.js';\n\n${localeLine}`);
       continue;
@@ -67,7 +62,7 @@ export function generatePacks(sources = readSources()) {
     }
     if (tag === 'en') text += "\nexport type { LocalePack } from '../locale-pack.js';\n";
     text += `\n${localeLine}`;
-    text += `\n/** Every component family: \`<LocaleProvider locale="${tag}" localeText={${name}}>\`.${review} */\n`;
+    text += `\n/** Every component family: \`<LocaleProvider locale="${tag}" localeText={${name}}>\`. */\n`;
     text += `export const ${name}${usesType ? ': LocalePack' : ''} = /* @__PURE__ */ Object.freeze({\n${files.map(([, families]) => `  ${families.join(', ')},\n`).join('')}});\n`;
     packs.set(tag, text);
   }
@@ -92,15 +87,11 @@ function main(args) {
   writeIfChanged(join(localesRoot, 'tsconfig.sources.json'), `${JSON.stringify({ exclude }, null, 2)}\n`);
 
   const tags = publicTags();
-  const count = (kind, status) => sources.filter((s) => s.kind === kind && (!status || s.meta.status === status)).length;
-  const line = (kind) => {
-    const total = tags.filter((t) => kindOf(t) === kind).length;
-    return `${kind} ${count(kind, 'needs-review') + count(kind, 'reviewed')}/${total} (${count(kind, 'reviewed')} reviewed, ${count(kind, 'draft')} draft, ${total - count(kind)} untranslated)`;
-  };
+  const line = (kind) => `${kind} ${sources.filter((s) => s.kind === kind).length}/${tags.filter((t) => kindOf(t) === kind).length}`;
   console.log(`locales: ${packs.size} of ${tags.length} packs (CLDR ${cldr().version}); ${line('full')}; ${line('delta')}`);
   const missing = [...new Set(resolved.flatMap((r) => r.missing))].sort();
   const requireAll = args.includes('--require-all');
-  if (missing.length && (requireAll || args.includes('--list'))) (requireAll ? console.error : console.log)(`missing or draft translations (${missing.length}): ${missing.join(' ')}`);
+  if (missing.length && (requireAll || args.includes('--list'))) (requireAll ? console.error : console.log)(`missing translations (${missing.length}): ${missing.join(' ')}`);
   if (missing.length && requireAll) process.exit(1);
 }
 

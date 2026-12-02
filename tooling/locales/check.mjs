@@ -9,7 +9,6 @@
 // ones. `--english` compares the English source with the built-in text of the
 // components instead (requires `npm run build`). The coverage test
 // (tooling/checks/tests/locale-coverage.test.mjs) runs the same functions.
-import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -167,7 +166,7 @@ function ordinalProblems(own) {
  * placeholders, plural forms, functions and frozen families. A delta may
  * leave families and keys out.
  */
-export function sourceProblems({ tag, kind, meta, catalog, english, registry }) {
+export function sourceProblems({ tag, kind, catalog, english, registry }) {
   const problems = [];
   const categories = { ...pluralCategories(tag), english: tag === 'en' };
   for (const family of Object.keys(catalog)) if (!(family in english)) problems.push(`${family}: not a family`);
@@ -190,17 +189,6 @@ export function sourceProblems({ tag, kind, meta, catalog, english, registry }) 
     }
     if (family === 'recurrenceEditor') problems.push(...ordinalProblems(own));
   }
-  // Review state.
-  for (const id of meta.review ?? []) {
-    const [family, key] = id.split('.');
-    if (!english[family] || !(key in english[family])) problems.push(`meta.json: "${id}" is not a key`);
-  }
-  if (meta.status === 'reviewed') {
-    if (meta.review.length) problems.push('meta.json: a reviewed source has nothing left to review');
-    if (!meta.reviewer || !/^\d{4}-\d{2}-\d{2}$/.test(meta.reviewed ?? '')) problems.push('meta.json: a reviewed source names its "reviewer" and the "reviewed" date (YYYY-MM-DD)');
-    const hash = englishHash(english);
-    if (meta.english !== hash) problems.push(`meta.json: the English text changed since the review (now "english": "${hash}"); review again or set "needs-review"`);
-  }
   return problems;
 }
 
@@ -211,19 +199,6 @@ export const sameTexts = (catalog, english) =>
       .filter(([key, value]) => typeof value !== 'function' && value !== undefined && isDeepStrictEqual(formsOf(value), formsOf(english[family]?.[key] ?? '')))
       .map(([key, value]) => `${family}.${key}: ${JSON.stringify(value)}`),
   );
-
-/** Identifies the English text a review was made against (functions by what they return for their samples). */
-export function englishHash(english) {
-  const categories = pluralCategories('en');
-  const text = Object.keys(english).sort().map((family) => [
-    family,
-    Object.keys(english[family]).sort().map((key) => {
-      const value = english[family][key];
-      return [key, typeof value === 'function' ? samplesOf(`${family}.${key}`, categories).map((s) => value(...s.args)) : (value ?? null)];
-    }),
-  ]);
-  return createHash('sha256').update(JSON.stringify(text)).digest('hex').slice(0, 16);
-}
 
 /** Reads a source file or every source file of a directory. */
 function readCode(path) {
@@ -328,7 +303,7 @@ async function main(args) {
   if (args.includes('--english')) return print('en against the components', await englishProblems(english, registry));
   for (const dir of dirs) if (!sources.some((s) => s.dir === dir)) print(dir, ['no such source directory']);
   for (const source of sources) {
-    if (dirs.length ? !dirs.includes(source.dir) : source.meta.status === 'draft') continue;
+    if (dirs.length && !dirs.includes(source.dir)) continue;
     const catalog = await loadSource(source);
     print(source.dir, [...source.problems, ...fileProblems(source, englishSource), ...sourceProblems({ ...source, catalog, english, registry })]);
     if (args.includes('--same') && source.tag !== 'en') for (const same of sameTexts(catalog, english)) console.log(`  same as English: ${same}`);

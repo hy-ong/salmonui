@@ -58,13 +58,14 @@ Each pack is one entry, `@salmonui/locales/<tag>`, named after its BCP 47
 tag: `@salmonui/locales/zh-Hant` is Traditional Chinese and
 `@salmonui/locales/en` the built-in English, for example for an English
 section inside a translated application. The tags are the locales of
-Unicode CLDR 49; a locale has an entry
-once its translation, or the one it shares, is complete. A pack is plain
+Unicode CLDR 49 whose language CLDR rates as modern, about 100 languages
+with their regional locales; a locale has an entry once its translation,
+or the one it shares, is complete. A pack is plain
 data with no React import, so it loads on the server and in the browser
 alike. It exports:
 
 - The whole catalog, every component family, under the tag without its
-  hyphens and with a capital after each: `zhHant`, `zhHant`, `enPH`.
+  hyphens and with a capital after each: `zhHant`, `zhHans`, `enPH`.
 - One named export per family (`pager`, `dataGrid`, `datePicker`,
   `select`, `textField`, `validation`, `dialog`, `tabs`, `breadcrumbs`,
   ...), the same objects the catalog holds.
@@ -74,8 +75,7 @@ A regional locale without wording of its own has the text of its CLDR
 parent: `zh-Hant-MO` is the `zh-Hant-HK` text under another tag. A default region
 has no entry: import `pt` and set `locale="pt-BR"` on the provider. For a
 former tag such as `iw`, use the current one (`Intl.getCanonicalLocales('iw')`
-returns `['he']`). The comment on a pack's exports says when its
-translation has not been reviewed yet.
+returns `['he']`).
 
 `barcode.emptyValue` and `barcode.unknownType` are `undefined` in the
 English packs, because the barcode components word them differently: each
@@ -430,13 +430,11 @@ only the families of the components you use (see
 
 The packs of `@salmonui/locales` are generated from
 `packages/locales/src/sources/<tag>/`: one file per package, with the same
-families and keys as `en/`, and a `meta.json` with the translation's
-`status` (`draft`, `needs-review` or `reviewed`). Regional locales such as
+families and keys as `en/`. Regional locales such as
 `en-CA` hold only the keys that differ, with their nested values and plural
 forms written out. Most others take no source at all and inherit. Run
 `npm run locales:check -- <tag>` to check a translation (no build needed);
 it lists missing files, families and keys.
-A `draft` has no public pack; a `reviewed` one names its reviewer.
 
 The coverage test (`tooling/checks/tests/locale-coverage.test.mjs`) finds
 every family the components read, compares the English source with the
