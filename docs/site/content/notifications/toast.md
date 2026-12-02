@@ -133,6 +133,8 @@ An update that sets `duration` restarts the timer and the countdown bar.
 
 The region is `popover="manual"` and is shown with `showPopover()` after it
 mounts, so it sits in the top layer above page content with no `z-index`.
+A modal `<dialog>` opened later enters the top layer above it, so the
+region is shown again each time one opens and stays on top.
 Browsers without the Popover API get a fixed-position region.
 
 `container` renders a scoped region inside another element instead.

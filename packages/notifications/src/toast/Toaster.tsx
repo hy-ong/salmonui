@@ -139,6 +139,19 @@ export function Toaster(props: ToasterProps): ReactElement {
     const el = region.current;
     if (el && !scoped && 'showPopover' in el && !el.matches(':popover-open')) el.showPopover();
   });
+  // A modal <dialog> opened later enters the top layer above the region: show the region again, so it stays on top.
+  useEffect(() => {
+    const el = region.current;
+    if (!el || scoped || !('showPopover' in el)) return;
+    const observer = new MutationObserver((records) => {
+      if (el.matches(':popover-open') && records.some((r) => (r.target as Element).matches(':modal'))) {
+        el.hidePopover();
+        el.showPopover();
+      }
+    });
+    observer.observe(el.ownerDocument, { attributeFilter: ['open'], subtree: true });
+    return () => observer.disconnect();
+  }, [scoped]);
 
   // Announce newly visible toasts through the pre-existing live regions.
   useLayoutEffect(() => {
