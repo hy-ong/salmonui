@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/buttons families (see ../zh-TW.ts).
+// zh-Hant text of the @salmonui/buttons families.
 
 export const button = /* @__PURE__ */ Object.freeze({
   loadingLabel: '載入中',

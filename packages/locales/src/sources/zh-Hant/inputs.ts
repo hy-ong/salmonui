@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/inputs families (see ../zh-TW.ts). The
+// zh-Hant text of the @salmonui/inputs families. The
 // `validation*` keys of every field are the `validation` family (./core.ts).
 
 /** The parts of a color the names below read (structural, so core needs no inputs types). */

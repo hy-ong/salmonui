@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/rich-text families (see ../zh-TW.ts).
+// zh-Hant text of the @salmonui/rich-text families.
 
 export const richTextEditor = /* @__PURE__ */ Object.freeze({
   toolbar: '格式設定',

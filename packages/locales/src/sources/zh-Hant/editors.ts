@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/editors families (see ../zh-TW.ts).
+// zh-Hant text of the @salmonui/editors families.
 
 export const inlineEdit = /* @__PURE__ */ Object.freeze({
   save: '儲存',

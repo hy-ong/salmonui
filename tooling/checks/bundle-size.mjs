@@ -118,7 +118,7 @@ export const BUDGETS = [
   { name: '@salmonui/core/server', exports: ['@salmonui/core/server'], budget: 5 * KB, external: REACT },
   // LocaleProvider: the provider and its merge cache; measured 0.47 KB (2026-11-26) + about 5 %.
   { name: '@salmonui/core/locale', exports: ['@salmonui/core/locale'], budget: 0.5 * KB, external: REACT },
-  // The whole zh-TW pack (every family); an application that imports single families pays only those
+  // The whole zh-Hant pack (every family); an application that imports single families pays only those
   // (`pager` alone measured 0.26 KB, `dataGrid` 3.16 KB). Measured 18.19 KB (2026-12-01) + 5 %.
   { name: '@salmonui/locales/zh-Hant (whole pack)', exports: ['@salmonui/locales/zh-Hant'], budget: 19.1 * KB, external: [] },
   { name: "import { pager } from '@salmonui/locales/zh-Hant'", source: "export { pager } from '@salmonui/locales/zh-Hant';\n", budget: 0.3 * KB, external: [] },

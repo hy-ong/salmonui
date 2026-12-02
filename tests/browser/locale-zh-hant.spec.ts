@@ -2,16 +2,16 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { expectClean } from './axe.ts';
 import { collectProblems, DEV_URL } from './helpers.ts';
 
-// LocaleProvider with the built-in zh-TW pack
-// (examples/vite-spa/src/locale-zh-tw.tsx): one provider localizes the
+// LocaleProvider with the built-in zh-Hant pack
+// (examples/vite-spa/src/locale-zh-hant.tsx): one provider localizes the
 // strings of every family below it, its `locale` drives the Intl formats,
 // `?lang=en` (no provider) keeps the built-in English, and axe reports
 // nothing. Server rendering: ssr-locale.spec.ts and tests/ssr/next-locale.spec.ts.
 
-const URL = `${DEV_URL}locale-zh-tw.html`;
+const URL = `${DEV_URL}locale-zh-hant.html`;
 const HAN = /\p{Script=Han}/u;
 // axe cannot compare visible text with accessible names outside English
-// content (lang="zh-TW"), so it marks the icon-only pager buttons ("…" named
+// content (lang="zh-Hant"), so it marks the icon-only pager buttons ("…" named
 // 「後幾頁」) "needs review"; their names are asserted above instead.
 const REVIEWED = ['label-content-name-mismatch'];
 
@@ -27,7 +27,7 @@ async function buttonNames(scope: Locator): Promise<string[]> {
   return scope.locator('button[aria-label]').evaluateAll((buttons) => buttons.map((b) => b.getAttribute('aria-label') ?? ''));
 }
 
-test.describe('LocaleProvider with the zh-TW pack', () => {
+test.describe('LocaleProvider with the zh-Hant pack', () => {
   test('Pager: the page size label, the navigation buttons and the landmark are Traditional Chinese', async ({ page }) => {
     const problems = await open(page);
     const pager = page.locator('#pager');
@@ -52,7 +52,7 @@ test.describe('LocaleProvider with the zh-TW pack', () => {
     for (const name of names) expect(name, `grid button "${name}"`).toMatch(HAN);
   });
 
-  test('DataGrid: formats follow the provider locale (zh-TW dates and TWD amounts)', async ({ page }) => {
+  test('DataGrid: formats follow the provider locale (zh-Hant dates and TWD amounts)', async ({ page }) => {
     await open(page);
     await expect(page.locator('#orders [role="gridcell"]').filter({ hasText: /^2026年11月\d+日$/ }).first()).toBeVisible();
     await expect(page.locator('#orders [role="gridcell"]').filter({ hasText: /^\$\d/ }).first()).toBeVisible();
@@ -92,7 +92,7 @@ test.describe('LocaleProvider with the zh-TW pack', () => {
     const problems = await open(page);
     // A field under its own provider, from the modules of this page.
     await page.evaluate(async () => {
-      const source = await (await fetch('/src/locale-zh-tw.tsx')).text();
+      const source = await (await fetch('/src/locale-zh-hant.tsx')).text();
       const urls = [...source.matchAll(/from "([^"]+)"/g)].map((m) => m[1]!);
       const load = async (specifier: RegExp) => {
         const url = urls.find((u) => specifier.test(u));
@@ -138,7 +138,7 @@ test.describe('LocaleProvider with the zh-TW pack', () => {
     await expect(dialog.getByRole('button', { name: '關閉' })).toBeVisible();
     // The resize handle (lazy chunk) names its corner in Traditional Chinese.
     await expect(dialog.getByRole('button', { name: '調整大小（右下角）' })).toBeVisible();
-    await expectClean(page, 'zh-TW dialog open', REVIEWED);
+    await expectClean(page, 'zh-Hant dialog open', REVIEWED);
     await dialog.getByRole('button', { name: '關閉' }).click();
     await expect(dialog).toBeHidden();
 
@@ -174,11 +174,11 @@ test.describe('LocaleProvider with the zh-TW pack', () => {
 
   test('axe: zero violations in light and dark, at rest and after validation', async ({ page }) => {
     await open(page);
-    await expectClean(page, 'zh-TW at rest', REVIEWED);
+    await expectClean(page, 'zh-Hant at rest', REVIEWED);
     await page.locator('#submit').click();
     await expect(page.locator('#order-form').getByText(HAN).first()).toBeVisible();
-    await expectClean(page, 'zh-TW validation errors', REVIEWED);
+    await expectClean(page, 'zh-Hant validation errors', REVIEWED);
     await open(page, '?scheme=dark');
-    await expectClean(page, 'zh-TW dark', REVIEWED);
+    await expectClean(page, 'zh-Hant dark', REVIEWED);
   });
 });

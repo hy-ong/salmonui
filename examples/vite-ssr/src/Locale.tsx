@@ -1,5 +1,5 @@
 // `?locale`: components of several families under one LocaleProvider with the
-// zh-TW pack, server rendered and hydrated (tests/browser/ssr-locale.spec.ts).
+// zh-Hant pack, server rendered and hydrated (tests/browser/ssr-locale.spec.ts).
 // The server markup is already in Traditional
 // Chinese; hydration in StrictMode reports nothing. The page imports only
 // the pack families it renders, so its bundle carries no other translations.
@@ -43,7 +43,7 @@ const statuses = [
 export function LocalePage() {
   return (
     <LocaleProvider locale={locale} localeText={text}>
-      <main lang="zh-TW" style={{ display: 'grid', gap: 16, padding: 16 }}>
+      <main lang="zh-Hant" style={{ display: 'grid', gap: 16, padding: 16 }}>
         <DataGrid<Order> aria-label="訂單" data={orders} columns={columns} sorting paging={paging} currency="TWD" timeZone="Asia/Taipei" height="auto" />
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-end' }}>
           <DatePicker label="下單日期" name="placed" defaultValue="2026-11-26" clearable />

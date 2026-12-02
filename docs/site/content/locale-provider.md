@@ -3,7 +3,7 @@ title: Locale provider
 description: Localize every Salmon UI component at once with LocaleProvider and a pack from @salmonui/locales, override single strings, nest providers, and write your own locale pack.
 category: Globalization and Localization
 order: 117
-demos: [locale-zh-tw]
+demos: [locale-zh-hant]
 ---
 
 Every Salmon UI component takes its visible and assistive text from a
@@ -32,7 +32,7 @@ import { zhHant } from '@salmonui/locales/zh-Hant';
 
 export function App() {
   return (
-    <LocaleProvider locale="zh-TW" localeText={zhHant}>
+    <LocaleProvider locale="zh-Hant" localeText={zhHant}>
       <OrdersPage />
     </LocaleProvider>
   );
@@ -50,7 +50,7 @@ Without a provider every component shows its built-in English text and
 uses its own `locale` prop; an application that never renders a provider
 pays only a context read per component and imports no pack.
 
-<!-- demo: locale-zh-tw -->
+<!-- demo: locale-zh-hant -->
 
 ## Locale packs
 
@@ -132,7 +132,7 @@ const text = {
   validation: { ...zhHant.validation, validationRequired: '必填' },
 };
 
-<LocaleProvider locale="zh-TW" localeText={text}>…</LocaleProvider>;
+<LocaleProvider locale="zh-Hant" localeText={text}>…</LocaleProvider>;
 ```
 
 Message syntax is the same as on each component's `localeText` prop:
@@ -202,7 +202,7 @@ const overrides = {
   pack, whose `LocalePack` type accepts it.
 - Recurrence summaries (`recurrenceEditor`) use `'=1'` for an interval or
   count of 1, then `one`, also in languages without that category: the
-  zh-TW summary reads 「每週」 for an interval of 1 and 「每 2 週」 for 2.
+  zh-Hant summary reads 「每週」 for an interval of 1 and 「每 2 週」 for 2.
   Languages such as Russian need both forms. See
   [RecurrenceEditor](/docs/calendars/recurrence-editor) for the optional
   whole sentences and the ordinals that agree with the weekday.
@@ -228,7 +228,7 @@ const overrides = {
   pager: { pageSize: '每頁顯示' },
 } satisfies StrictLocaleCatalog;
 
-<LocaleProvider locale="zh-TW" localeText={zhHant}>
+<LocaleProvider locale="zh-Hant" localeText={zhHant}>
   <LocaleProvider localeText={overrides}>…</LocaleProvider>
 </LocaleProvider>;
 ```
@@ -272,10 +272,10 @@ the nearest provider's. So a single instance can still differ from the
 rest of the page:
 
 ```tsx
-<LocaleProvider locale="zh-TW" localeText={zhHant}>
+<LocaleProvider locale="zh-Hant" localeText={zhHant}>
   {/* Every pager reads 「每頁筆數」, this one reads 「每頁訂單」. */}
   <Pager totalCount={480} pageSizeOptions localeText={{ pageSize: '每頁訂單' }} />
-  {/* Dates in this picker are formatted for Japan; its strings stay zh-TW. */}
+  {/* Dates in this picker are formatted for Japan; its strings stay zh-Hant. */}
   <DatePicker label="出貨日" locale="ja-JP" />
 </LocaleProvider>
 ```
@@ -286,7 +286,7 @@ Providers nest. An inner provider merges over the outer one per family,
 key by key, so it only has to name what changes:
 
 ```tsx
-<LocaleProvider locale="zh-TW" localeText={zhHant}>
+<LocaleProvider locale="zh-Hant" localeText={zhHant}>
   <AppShell>
     {/* Same strings, Hong Kong formats. */}
     <LocaleProvider locale="zh-HK">
@@ -355,7 +355,7 @@ import { zhHant } from '@salmonui/locales/zh-Hant';
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <LocaleProvider locale="zh-TW" localeText={zhHant}>
+    <LocaleProvider locale="zh-Hant" localeText={zhHant}>
       {children}
     </LocaleProvider>
   );
@@ -369,7 +369,7 @@ import { Providers } from './providers';
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="zh-TW">
+    <html lang="zh-Hant">
       <body>
         <Providers>{children}</Providers>
       </body>

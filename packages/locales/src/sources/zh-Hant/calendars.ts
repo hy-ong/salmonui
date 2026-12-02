@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/calendars families (see ../zh-TW.ts).
+// zh-Hant text of the @salmonui/calendars families.
 
 export const calendar = /* @__PURE__ */ Object.freeze({
   previousMonth: '上個月',

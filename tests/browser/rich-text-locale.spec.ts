@@ -36,7 +36,7 @@ async function mount(page: Page, name: Name): Promise<void> {
     const React = await load('/src/rich-text.tsx', /\/deps\/react\.js/);
     const { createRoot } = await load('/src/rich-text.tsx', /\/deps\/react-dom_client\.js/);
     const editors = await load('/src/rich-text.tsx', /rich-text\/dist\/index\.js/);
-    const { LocaleProvider } = await load('/src/locale-zh-tw.tsx', /core\/dist\/locale\.js/);
+    const { LocaleProvider } = await load('/src/locale-zh-hant.tsx', /core\/dist\/locale\.js/);
     const root = document.createElement('div');
     root.id = 'probe';
     document.body.prepend(root);

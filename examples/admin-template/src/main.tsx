@@ -38,7 +38,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
     <ThemeStyle theme={appTheme} />
     <ThemeProvider theme={appTheme} className="atlas-root">
-      <LocaleProvider locale="zh-TW" localeText={zhHant}>
+      <LocaleProvider locale="zh-Hant" localeText={zhHant}>
         <Toaster placement="top">
           <DialogProvider>
             <RouterProvider routes={routes} layout={AppLayout} />

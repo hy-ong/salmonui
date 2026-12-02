@@ -7,11 +7,11 @@ import { zhHant } from '@salmonui/locales/zh-Hant';
 import { AlertDialog, Dialog } from '@salmonui/overlays/dialog';
 import { Drawer } from '@salmonui/overlays/drawer';
 
-// Every overlays family reads the nearest LocaleProvider: the zh-TW pack reaches the markup, and a component's own
+// Every overlays family reads the nearest LocaleProvider: the zh-Hant pack reaches the markup, and a component's own
 // `localeText` still wins over the provider. Dialog and Drawer share the
 // `dialog` family of the dialog core.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, el));
 
 describe('overlays families under LocaleProvider', () => {
   it('dialog and drawer: the close button', () => {

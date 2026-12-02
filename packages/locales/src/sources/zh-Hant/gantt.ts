@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/gantt families (see ../zh-TW.ts). Grid-pane
+// zh-Hant text of the @salmonui/gantt families. Grid-pane
 // strings come from the `dataGrid` family.
 
 export const gantt = /* @__PURE__ */ Object.freeze({

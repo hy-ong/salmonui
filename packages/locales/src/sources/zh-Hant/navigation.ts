@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/navigation families (see ../zh-TW.ts).
+// zh-Hant text of the @salmonui/navigation families.
 
 export const pager = /* @__PURE__ */ Object.freeze({
   label: '分頁',

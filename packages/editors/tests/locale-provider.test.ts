@@ -10,7 +10,7 @@ import { ImageEditor } from '@salmonui/editors/image-editor';
 import { InlineEdit } from '@salmonui/editors/inline-edit';
 import { MarkdownEditor } from '@salmonui/editors/markdown-editor';
 
-const zh = (child: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, child));
+const zh = (child: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, child));
 
 describe('editors locale provider', () => {
   it('InlineEdit shows the provider text; its own localeText wins', () => {

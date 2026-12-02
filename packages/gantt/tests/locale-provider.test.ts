@@ -7,7 +7,7 @@ import { zhHant } from '@salmonui/locales/zh-Hant';
 import { Gantt } from '@salmonui/gantt';
 
 // The Gantt reads the nearest LocaleProvider: the
-// zh-TW text and locale reach the columns and the chart; its own
+// zh-Hant text and locale reach the columns and the chart; its own
 // `localeText` / `locale` still win.
 
 const tasks = [
@@ -15,7 +15,7 @@ const tasks = [
   { id: 2, title: 'Design', start: '2026-03-02', duration: 3, progress: 50, parentId: 1 },
 ];
 const gantt = (props: Record<string, unknown> = {}): ReactElement => h(Gantt as never, { data: tasks, taskFields: { parentId: 'parentId' }, timeZone: 'UTC', id: 'g', ...props });
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, el));
 
 describe('gantt under LocaleProvider', () => {
   it('provider text and locale; own localeText and locale win', () => {

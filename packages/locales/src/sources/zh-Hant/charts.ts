@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/charts families (see ../zh-TW.ts). The chart
+// zh-Hant text of the @salmonui/charts families. The chart
 // families take their text through `text` (`stockText` for StockChart); the
 // provider's `locale` also reaches every chart's number and date formats.
 

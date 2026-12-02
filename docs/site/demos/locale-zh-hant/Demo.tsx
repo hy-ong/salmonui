@@ -22,7 +22,7 @@ import { Dialog, DialogProvider, useConfirm } from '@salmonui/overlays/dialog';
 
 // An order admin page under one LocaleProvider: every component string
 // (pager, grid menus, pickers, dropdowns, validation, dialogs, toasts) comes
-// from the zh-TW pack, the app's own labels from its own dictionary. The
+// from the zh-Hant pack, the app's own labels from its own dictionary. The
 // "English" button renders the same page without the provider.
 
 type Lang = 'zh' | 'en';
@@ -328,11 +328,11 @@ function Activity({ t }: { t: Text }) {
 
 function AdminPage({ t, lang, onLang }: { t: Text; lang: Lang; onLang: (lang: Lang) => void }) {
   return (
-    <div className="demo-admin" lang={lang === 'zh' ? 'zh-TW' : 'en'} data-salmon-a11y-root="">
+    <div className="demo-admin" lang={lang === 'zh' ? 'zh-Hant' : 'en'} data-salmon-a11y-root="">
       <header className="demo-admin__header">
         <Breadcrumbs onItemClick={(event) => event.preventDefault()}>
-          <BreadcrumbItem href="#demo-locale-zh-tw-title">{t.home}</BreadcrumbItem>
-          <BreadcrumbItem href="#demo-locale-zh-tw-title">{t.sales}</BreadcrumbItem>
+          <BreadcrumbItem href="#demo-locale-zh-hant-title">{t.home}</BreadcrumbItem>
+          <BreadcrumbItem href="#demo-locale-zh-hant-title">{t.sales}</BreadcrumbItem>
           <BreadcrumbItem>{t.title}</BreadcrumbItem>
         </Breadcrumbs>
         <div className="demo-admin__title-row">
@@ -367,7 +367,7 @@ function AdminPage({ t, lang, onLang }: { t: Text; lang: Lang; onLang: (lang: La
   );
 }
 
-export default function LocaleZhTwDemo() {
+export default function LocaleZhHantDemo() {
   const [lang, setLang] = useState<Lang>('zh');
   const page = (
     <Toaster>
@@ -378,7 +378,7 @@ export default function LocaleZhTwDemo() {
   );
   // English: the same tree without a provider, so every component falls back to its built-in English text.
   return lang === 'zh' ? (
-    <LocaleProvider locale="zh-TW" localeText={zhHant}>
+    <LocaleProvider locale="zh-Hant" localeText={zhHant}>
       {page}
     </LocaleProvider>
   ) : (

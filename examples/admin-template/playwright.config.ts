@@ -11,7 +11,7 @@ export default defineConfig({
   timeout: 60_000,
   fullyParallel: true,
   reporter: [['list']],
-  use: { baseURL: `http://localhost:${port}`, locale: 'zh-TW', timezoneId: 'Asia/Taipei' },
+  use: { baseURL: `http://localhost:${port}`, locale: 'zh-Hant', timezoneId: 'Asia/Taipei' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } }],
   webServer: {
     command: `npx vite --logLevel error --port ${port} --strictPort`,

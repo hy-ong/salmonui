@@ -14,10 +14,10 @@ import { Tab, TabList, TabPanel, Tabs } from '@salmonui/navigation/tabs';
 import { Toolbar } from '@salmonui/navigation/toolbar';
 import { TreeView, type TreeViewProps } from '@salmonui/navigation/tree-view';
 
-// Every navigation family reads the nearest LocaleProvider: the zh-TW pack reaches the markup, and a component's own
+// Every navigation family reads the nearest LocaleProvider: the zh-Hant pack reaches the markup, and a component's own
 // `localeText` still wins over the provider.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, el));
 
 describe('navigation families under LocaleProvider', () => {
   it('pager: provider text and locale, own localeText wins', () => {

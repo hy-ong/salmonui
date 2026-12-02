@@ -25,10 +25,10 @@ const data: Sale[] = [
   { region: 'Europe', year: 2025, amount: 20 },
 ];
 
-const inProvider = (element: ReactElement): string => renderToString(createElement(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, element));
+const inProvider = (element: ReactElement): string => renderToString(createElement(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, element));
 
 describe('PivotTable in a LocaleProvider', () => {
-  it('renders the zh-TW catalog in the table and the field list', () => {
+  it('renders the zh-Hant catalog in the table and the field list', () => {
     const pivot = new PivotController<Sale>({ data, defaultPivotModel: MODEL });
     const html = inProvider(createElement('div', null, createElement(PivotTable<Sale>, { pivot, toolbar: ['expandAll'] }), createElement(PivotFieldList<Sale>, { pivot })));
     assert.match(html, /aria-label="樞紐分析表"/);
@@ -78,7 +78,7 @@ describe('pivot option labels, formula errors and plural forms', () => {
       assert.equal(show(createText(undefined, undefined, PIVOT_DEFAULT_LOCALE_TEXT), e), `${e.message} (${e.position + 1})`);
     }
     assert.equal(codes.size, formulas.length);
-    assert.equal(show(createText(zhHant['pivotTable'] as PivotLocaleText, 'zh-TW', PIVOT_DEFAULT_LOCALE_TEXT), errorOf('Sum(Price)')), '第 1 個字元：不明的欄位「Price」');
+    assert.equal(show(createText(zhHant['pivotTable'] as PivotLocaleText, 'zh-Hant', PIVOT_DEFAULT_LOCALE_TEXT), errorOf('Sum(Price)')), '第 1 個字元：不明的欄位「Price」');
   });
 
   it('chooses plural forms for the locale and still takes a plain string', () => {
@@ -101,7 +101,7 @@ describe('labels written by the pivot engine', () => {
     { region: 'Asia', city: 'Tokyo', amount: 4 },
   ];
   const model: PivotModelInput = { rows: [{ field: 'region' }, { field: 'city' }], values: [{ field: 'amount', aggregate: 'sum' }], expanded: 'all', totals: { grand: 'both', grandPosition: 'end', sub: true, subPosition: 'end' } };
-  const zhText = createText(zhHant['pivotTable'] as PivotLocaleText, 'zh-TW');
+  const zhText = createText(zhHant['pivotTable'] as PivotLocaleText, 'zh-Hant');
 
   function inProcessWorker(): WorkerLike {
     const toWorker: ((e: { data: unknown }) => void)[] = [];

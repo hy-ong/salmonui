@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/kanban families (see ../zh-TW.ts).
+// zh-Hant text of the @salmonui/kanban families.
 
 export const kanban = /* @__PURE__ */ Object.freeze({
   board: '看板',

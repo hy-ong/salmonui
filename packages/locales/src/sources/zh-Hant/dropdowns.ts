@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/dropdowns families (see ../zh-TW.ts).
+// zh-Hant text of the @salmonui/dropdowns families.
 
 // Select and Combobox share the dropdown text (one object, two families).
 const dropdown = /* @__PURE__ */ Object.freeze({

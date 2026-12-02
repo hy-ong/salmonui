@@ -1,5 +1,5 @@
-// LocaleProvider browser page (tests/browser/locale-zh-tw.spec.ts):
-// components of several families under one `<LocaleProvider locale="zh-TW" localeText={zhHant}>`.
+// LocaleProvider browser page (tests/browser/locale-zh-hant.spec.ts):
+// components of several families under one `<LocaleProvider locale="zh-Hant" localeText={zhHant}>`.
 //
 //   ?lang=en        the same page without the provider (built-in English)
 //   ?scheme=dark
@@ -92,7 +92,7 @@ function Actions() {
 
 function Page() {
   return (
-    <main className="app" data-salmon-a11y-root="" lang={english ? 'en' : 'zh-TW'} style={{ display: 'grid', gap: 16 }}>
+    <main className="app" data-salmon-a11y-root="" lang={english ? 'en' : 'zh-Hant'} style={{ display: 'grid', gap: 16 }}>
       <Breadcrumbs id="crumbs" onItemClick={(event) => event.preventDefault()}>
         <BreadcrumbItem href="#home">首頁</BreadcrumbItem>
         <BreadcrumbItem href="#orders">訂單</BreadcrumbItem>
@@ -151,7 +151,7 @@ function Locale({ children }: { children: ReactNode }) {
   return english ? (
     <>{children}</>
   ) : (
-    <LocaleProvider locale="zh-TW" localeText={zhHant}>
+    <LocaleProvider locale="zh-Hant" localeText={zhHant}>
       {children}
     </LocaleProvider>
   );

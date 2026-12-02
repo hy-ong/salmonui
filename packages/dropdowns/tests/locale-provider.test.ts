@@ -10,7 +10,7 @@ import { Mention } from '@salmonui/dropdowns/mention';
 import { Select, type SelectProps } from '@salmonui/dropdowns/select';
 import { TreeSelect, type TreeSelectProps } from '@salmonui/dropdowns/tree-select';
 
-// Every dropdowns family reads the nearest LocaleProvider: the zh-TW pack reaches the markup, and a component's own
+// Every dropdowns family reads the nearest LocaleProvider: the zh-Hant pack reaches the markup, and a component's own
 // `localeText` still wins over the provider. Mention's text is in its popup
 // (opened by typing), so it is only checked to render under the provider.
 
@@ -23,7 +23,7 @@ const FRUITS: Fruit[] = [
   { value: 'kiwi', label: 'Kiwi' },
 ];
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, el));
 const select = (props: Partial<SelectProps<Fruit>>) => h(Select as (p: SelectProps<Fruit>) => ReactElement, { data: FRUITS, 'aria-label': 'F', ...props } as SelectProps<Fruit>);
 const combobox = (props: Partial<ComboboxProps<Fruit>>) => h(Combobox as (p: ComboboxProps<Fruit>) => ReactElement, { data: FRUITS, 'aria-label': 'F', ...props } as ComboboxProps<Fruit>);
 

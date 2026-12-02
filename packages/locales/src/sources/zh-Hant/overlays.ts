@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/overlays families (see ../zh-TW.ts). Dialog
+// zh-Hant text of the @salmonui/overlays families. Dialog
 // and Drawer read the `dialog` family (./core.ts).
 
 export const alertDialog = /* @__PURE__ */ Object.freeze({

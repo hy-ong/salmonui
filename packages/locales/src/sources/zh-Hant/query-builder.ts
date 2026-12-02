@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/query-builder families (see ../zh-TW.ts).
+// zh-Hant text of the @salmonui/query-builder families.
 
 export const queryBuilder = /* @__PURE__ */ Object.freeze({
   and: '且',

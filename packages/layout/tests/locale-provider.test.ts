@@ -9,7 +9,7 @@ import { Splitter, SplitterPane } from '@salmonui/layout/splitter';
 
 // The layout families read the nearest LocaleProvider; a component's own `localeText` still wins.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, el));
 
 describe('layout families under LocaleProvider', () => {
   it('splitter', () => {

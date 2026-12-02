@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/pdf-viewer families (see ../zh-TW.ts).
+// zh-Hant text of the @salmonui/pdf-viewer families.
 
 export const pdfViewer = /* @__PURE__ */ Object.freeze({
   label: 'PDF 文件',

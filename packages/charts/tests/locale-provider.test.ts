@@ -23,7 +23,7 @@ import { GeoMap } from '@salmonui/charts/geo-map';
 // The chart families read the nearest LocaleProvider: its text through `text`, its locale for number and date
 // formats; a chart's own `text` and `locale` still win.
 
-const zh = (el: ReactElement, locale = 'zh-TW'): string => renderToString(h(LocaleProvider, { locale, localeText: zhHant }, el));
+const zh = (el: ReactElement, locale = 'zh-Hant'): string => renderToString(h(LocaleProvider, { locale, localeText: zhHant }, el));
 const empty = { data: [], series: [{ xField: 'x', yField: 'y' }] };
 
 describe('chart families under LocaleProvider', () => {

@@ -26,7 +26,7 @@ const base: KanbanProps<Task> = {
   'aria-label': 'Tasks',
 };
 const board = (props: Partial<KanbanProps<Task>> = {}): ReactElement => h(Kanban as (p: KanbanProps<Task>) => ReactNode, { ...base, ...props } as KanbanProps<Task>);
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, el));
 
 describe('kanban under LocaleProvider', () => {
   it('provider text; own localeText wins', () => {

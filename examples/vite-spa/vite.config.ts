@@ -96,8 +96,8 @@ export default defineConfig({
         'tree-select': fileURLToPath(new URL('tree-select.html', import.meta.url)),
         stepper: fileURLToPath(new URL('stepper.html', import.meta.url)),
         pager: fileURLToPath(new URL('pager.html', import.meta.url)),
-        // LocaleProvider with the zh-TW pack across several families (tests/browser/locale-zh-tw.spec.ts).
-        'locale-zh-tw': fileURLToPath(new URL('locale-zh-tw.html', import.meta.url)),
+        // LocaleProvider with the zh-Hant pack across several families (tests/browser/locale-zh-hant.spec.ts).
+        'locale-zh-hant': fileURLToPath(new URL('locale-zh-hant.html', import.meta.url)),
         menubar: fileURLToPath(new URL('menubar.html', import.meta.url)),
         // data-visualization.html: Chart, RangeSelector and StockChart (tests/browser/data-visualization.spec.ts).
         'data-visualization': fileURLToPath(new URL('data-visualization.html', import.meta.url)),

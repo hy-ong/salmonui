@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/chat families (see ../zh-TW.ts).
+// zh-Hant text of the @salmonui/chat families.
 
 export const conversation = /* @__PURE__ */ Object.freeze({
   feedLabel: '訊息',

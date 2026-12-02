@@ -22,10 +22,10 @@ const grid = (props: Partial<DataGridProps<Person>> = {}): ReactElement =>
     ...props,
   } as DataGridProps<Person>);
 
-const inProvider = (element: ReactElement): string => renderToString(createElement(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, element));
+const inProvider = (element: ReactElement): string => renderToString(createElement(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, element));
 
 describe('DataGrid in a LocaleProvider', () => {
-  it('renders the zh-TW catalog', () => {
+  it('renders the zh-Hant catalog', () => {
     const html = inProvider(grid());
     assert.match(html, /aria-label="選取所有列"/);
     assert.match(html, /aria-label="第一頁"/);

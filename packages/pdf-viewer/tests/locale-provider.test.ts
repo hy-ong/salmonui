@@ -8,7 +8,7 @@ import { LocaleProvider } from '@salmonui/core/locale';
 import { zhHant } from '@salmonui/locales/zh-Hant';
 import { PdfViewer } from '@salmonui/pdf-viewer';
 
-const zh = (child: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, child));
+const zh = (child: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, child));
 const props = { src: '/doc.pdf', pageSizes: { width: 612, height: 792 }, pageCount: 2, zoom: 1 };
 
 describe('pdf-viewer locale provider', () => {

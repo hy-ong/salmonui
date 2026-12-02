@@ -12,7 +12,7 @@ Pass a pack to the `LocaleProvider` of `@salmonui/core`:
 import { LocaleProvider } from '@salmonui/core/locale';
 import { zhHant } from '@salmonui/locales/zh-Hant';
 
-<LocaleProvider locale="zh-TW" localeText={zhHant}>
+<LocaleProvider locale="zh-Hant" localeText={zhHant}>
   <App />
 </LocaleProvider>;
 ```

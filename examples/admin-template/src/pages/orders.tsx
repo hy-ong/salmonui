@@ -219,7 +219,7 @@ export function OrdersPage() {
               selection={false}
               gridLines="horizontal"
               striped={false}
-              locale="zh-TW"
+              locale="zh-Hant"
               renderEmpty={() => <span className="atlas-muted">沒有符合條件的訂單</span>}
             />
           </Card>

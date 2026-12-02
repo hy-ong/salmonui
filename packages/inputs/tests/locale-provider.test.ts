@@ -16,12 +16,12 @@ import { Slider } from '@salmonui/inputs/slider';
 import { SpeechToTextButton } from '@salmonui/inputs/speech-to-text';
 import { TextArea, TextField } from '@salmonui/inputs/text-field';
 
-// Every inputs family reads the nearest LocaleProvider: the zh-TW pack reaches the markup, and a component's own
+// Every inputs family reads the nearest LocaleProvider: the zh-Hant pack reaches the markup, and a component's own
 // `localeText` still wins over the provider. Errors (the `validation`,
 // `incomplete` text) render only after a blur or submit, so the shared
 // `validation` family is checked through the hook the fields call.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, el));
 
 describe('inputs families under LocaleProvider', () => {
   it('validation: the shared family under the own validation keys', () => {

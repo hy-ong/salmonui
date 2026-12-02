@@ -11,11 +11,11 @@ import { DateRangePicker } from '@salmonui/calendars/date-range-picker';
 import { TimePicker } from '@salmonui/calendars/time-picker';
 
 // Every calendars family reads the nearest LocaleProvider:
-// the zh-TW pack and its locale reach the markup, the Calendar and
+// the zh-Hant pack and its locale reach the markup, the Calendar and
 // DateField a picker composes read their own families, and a component's own
 // `localeText` / `locale` still win over the provider.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, el));
 
 describe('calendars families under LocaleProvider', () => {
   it('calendar: provider text and locale; own localeText and locale win', () => {

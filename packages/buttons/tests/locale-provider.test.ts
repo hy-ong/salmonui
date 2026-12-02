@@ -9,11 +9,11 @@ import { Menu, MenuItem, Menubar, MenubarItem, MenubarMenu, SplitButton } from '
 import { Tag, TagGroup } from '@salmonui/buttons/tag-group';
 
 // Every buttons family reads the nearest LocaleProvider:
-// the zh-TW pack reaches the markup, and a component's own
+// the zh-Hant pack reaches the markup, and a component's own
 // `localeText` still wins over the provider. ContextMenu's label is on its
 // popup, which renders only after a right-click.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, el));
 
 describe('buttons families under LocaleProvider', () => {
   it('button and splitButton: provider text under the own props', () => {

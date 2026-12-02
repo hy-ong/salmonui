@@ -1,6 +1,6 @@
 'use client';
 
-// Components of several families inside the zh-TW provider of ./layout.tsx.
+// Components of several families inside the zh-Hant provider of ./layout.tsx.
 import { Button } from '@salmonui/buttons/button';
 import { DatePicker } from '@salmonui/calendars/date-picker';
 import { DataGrid, type DataGridColumn } from '@salmonui/data-grid';

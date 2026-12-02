@@ -213,7 +213,7 @@ describe('grids and calendar systems', () => {
     const n = day('2026-11-23');
     assert.equal(calendarLabels('ja-JP', calendarSystem('japanese'), 0).month(n), '令和8年11月');
     assert.match(calendarLabels('th-TH', calendarSystem('buddhist'), 0).month(n), /2569/);
-    assert.match(calendarLabels('zh-TW', calendarSystem('roc'), 0).month(n), /115/);
+    assert.match(calendarLabels('zh-Hant', calendarSystem('roc'), 0).month(n), /115/);
     assert.match(calendarLabels('ja-JP', calendarSystem('japanese'), 0).full(n), /令和8年11月23日/);
   });
 });
@@ -249,7 +249,7 @@ describe('locale, digits and localeText', () => {
     const exact = { '=1': 'single', one: 'one {count}', other: 'other {count}' };
     assert.deepEqual([1, 21, 5].map((count) => formatMessage(exact, { count }, 'ru')), ['single', 'one 21', 'other 5']);
     assert.deepEqual([0, 1].map((count) => formatMessage(exact, { count }, 'fa')), ['one 0', 'single']);
-    assert.deepEqual([1, 2].map((count) => formatMessage(exact, { count }, 'zh-TW')), ['single', 'other 2']);
+    assert.deepEqual([1, 2].map((count) => formatMessage(exact, { count }, 'zh-Hant')), ['single', 'other 2']);
   });
 });
 

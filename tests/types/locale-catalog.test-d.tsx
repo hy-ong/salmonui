@@ -32,7 +32,7 @@ const overrides = {
   appHeader: { title: 'Orders' },
 } satisfies StrictLocaleCatalog;
 export const element = (
-  <LocaleProvider locale="zh-TW" localeText={zhHant}>
+  <LocaleProvider locale="zh-Hant" localeText={zhHant}>
     <LocaleProvider localeText={overrides} />
   </LocaleProvider>
 );

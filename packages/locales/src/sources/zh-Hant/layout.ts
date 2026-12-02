@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/layout families (see ../zh-TW.ts).
+// zh-Hant text of the @salmonui/layout families.
 
 export const splitter = /* @__PURE__ */ Object.freeze({
   resizePane: '調整大小',

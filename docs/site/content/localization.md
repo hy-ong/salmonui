@@ -36,7 +36,7 @@ catalog's `dataGrid` entry has the keys of this prop, the built-in
 import { LocaleProvider } from '@salmonui/core/locale';
 import { zhHant } from '@salmonui/locales/zh-Hant';
 
-<LocaleProvider locale="zh-TW" localeText={zhHant}>
+<LocaleProvider locale="zh-Hant" localeText={zhHant}>
   <DataGrid data={orders} columns={columns} paging />
 </LocaleProvider>;
 ```

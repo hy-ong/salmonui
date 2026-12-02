@@ -7,12 +7,12 @@ import { zhHant } from '@salmonui/locales/zh-Hant';
 import { Message } from '@salmonui/notifications/message';
 import { Toaster } from '@salmonui/notifications/toast';
 
-// Every notifications family reads the nearest LocaleProvider: the zh-TW pack reaches the markup, and a component's own
+// Every notifications family reads the nearest LocaleProvider: the zh-Hant pack reaches the markup, and a component's own
 // `localeText` still wins over the provider. Message's text is read by its
 // close button (the client island); Badge, Progress and Spinner are server
 // components and keep their own props.
 
-const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, el));
+const zh = (el: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, el));
 
 describe('notifications families under LocaleProvider', () => {
   it('toaster', () => {

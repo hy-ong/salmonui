@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/scheduler families (see ../zh-TW.ts). The
+// zh-Hant text of the @salmonui/scheduler families. The
 // `recurrenceEditor` family also carries the recurrence summary messages
 // (`getRecurrenceSummary`) that the editor shows. Chinese has a single plural
 // category; `getRecurrenceSummary` still takes the `one` forms for an

@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/notifications families (see ../zh-TW.ts).
+// zh-Hant text of the @salmonui/notifications families.
 
 export const toaster = /* @__PURE__ */ Object.freeze({
   notifications: '通知',

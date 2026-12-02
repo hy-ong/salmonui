@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/pivot-table families (see ../zh-TW.ts).
+// zh-Hant text of the @salmonui/pivot-table families.
 
 export const pivotTable = /* @__PURE__ */ Object.freeze({
   rowLabels: '列標籤',

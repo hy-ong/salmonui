@@ -8,7 +8,7 @@ import { LocaleProvider } from '@salmonui/core/locale';
 import { zhHant } from '@salmonui/locales/zh-Hant';
 import { QueryBuilder } from '@salmonui/query-builder';
 
-const zh = (child: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, child));
+const zh = (child: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, child));
 const fields = [{ name: 'name', label: 'Name', type: 'string' }];
 const defaultValue = { logic: 'and', filters: [{ field: 'name', operator: 'equal', value: 'v' }] };
 

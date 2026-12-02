@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/core families (see ../zh-TW.ts): the shared
+// zh-Hant text of the @salmonui/core families: the shared
 // form field validation messages and the dialog core (Dialog, AlertDialog,
 // Drawer).
 

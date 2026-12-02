@@ -9,7 +9,7 @@ import { zhHant } from '@salmonui/locales/zh-Hant';
 import { BlockEditor, RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT, RichTextEditor, type RichTextEditorLocaleText } from '@salmonui/rich-text';
 import { defaultPickers } from '../dist/react/items.js';
 
-const zh = (child: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-TW', localeText: zhHant }, child));
+const zh = (child: ReactElement): string => renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, child));
 
 describe('rich-text locale provider', () => {
   it('RichTextEditor shows the provider text; its own localeText wins', () => {

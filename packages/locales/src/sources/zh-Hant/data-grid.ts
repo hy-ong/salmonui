@@ -1,4 +1,4 @@
-// zh-TW text of the @salmonui/data-grid families (see ../zh-TW.ts).
+// zh-Hant text of the @salmonui/data-grid families.
 
 export const dataGrid = /* @__PURE__ */ Object.freeze({
   // Body and data status
