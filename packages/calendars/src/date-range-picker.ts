@@ -6,7 +6,7 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 // (`getRangeDays`). CSS: `@salmonui/calendars/date-range-picker/styles.css`.
 
 export { DateRangePicker, DATE_RANGE_PICKER_DEFAULT_LOCALE_TEXT } from './date-range-picker/DateRangePicker.js';
-export type { DateRangePickerLocaleText, DateRangePickerProps, DateRangePickerValueChangeDetails, DateRangePreset } from './date-range-picker/DateRangePicker.js';
+export type { DateRangeAllowEmpty, DateRangePickerLocaleText, DateRangePickerProps, DateRangePickerValueChangeDetails, DateRangePreset, DateRangeValue } from './date-range-picker/DateRangePicker.js';
 export type { CalendarDayContext, CalendarDayProps, CalendarView } from './calendar/types.js';
 export type { ChangeSource, PickerHandle, PickerOpenChangeDetails, PickerMessage, PopupMode } from './internal/picker.js';
 export { getRangeDays, toDate, toPlainDate, toPlainDateTime, toPlainTime } from '@salmonui/core/dates';

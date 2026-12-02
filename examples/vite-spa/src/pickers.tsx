@@ -240,6 +240,9 @@ function App() {
       <Case id="drp-month" title="Month range">
         <DateRangePicker {...events('drp-month')} label="Months" granularity="month" defaultValue={{ start: '2026-03-01', end: '2026-06-01' }} name="months" />
       </Case>
+      <Case id="drp-open" title="Open-ended range">
+        <DateRangePicker {...events('drp-open')} label="From" allowEmpty={[false, true]} startName="openFrom" endName="openTo" />
+      </Case>
       <Case id="tp" title="TimePicker">
         <TimePicker {...events('tp')} label="Start time" defaultValue="09:30" min="08:00" max="18:00" isTimeDisabled={(t) => t.hour === 12} clearable />
       </Case>

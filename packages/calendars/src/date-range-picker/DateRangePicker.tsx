@@ -5,7 +5,7 @@
 // with presets, a two-month `RangeCalendar`, the range summary and Apply /
 // Cancel (`confirm`, default true).
 
-import { useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type FocusEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import { useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type FocusEvent, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
 import { compare, getRangeDays, intlSpaces, resolveCalendar, type DateInput, type DateRange, type PlainDate } from '@salmonui/core/internal/dates/index';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { DateField, type DateFieldProps } from '../date-field/DateField.js';
@@ -88,14 +88,32 @@ export interface DateRangePreset {
 export interface DateRangePickerValueChangeDetails {
   readonly source: ChangeSource;
   readonly reason: 'input' | 'calendar' | 'preset' | 'apply' | 'clear' | 'reset' | 'strict';
-  /** The ISO 8601 interval `start/end` (`''` when empty). */
+  /** The ISO 8601 interval `start/end` (`''` when empty; an empty end is `''`, as in `2026-01-01/`). */
   readonly iso: string;
 }
 
-export interface DateRangePickerProps extends PickerFieldProps, Omit<PickerCalendarProps, 'focusedValue' | 'defaultFocusedValue'> {
-  readonly value?: DateRange<DateInput> | null | undefined;
-  readonly defaultValue?: DateRange<DateInput> | null | undefined;
-  readonly onValueChange?: ((value: DateRange | null, details: DateRangePickerValueChangeDetails) => void) | undefined;
+/** `allowEmpty`: whether the start and the end may stay empty. */
+export type DateRangeAllowEmpty = readonly [start: boolean, end: boolean];
+type RangeEnd<Allowed extends boolean, T> = Allowed extends false ? T : T | null;
+/**
+ * The value of a `DateRangePicker`: a `DateRange` whose ends allowed empty by
+ * `allowEmpty` may be `null` (never both: an empty range is `null`).
+ */
+export type DateRangeValue<E extends DateRangeAllowEmpty = readonly [false, false], T = PlainDate> = E extends readonly [false, false] ? DateRange<T> : { readonly start: RangeEnd<E[0], T>; readonly end: RangeEnd<E[1], T> };
+/** A range with either end possibly empty (the widest `DateRangeValue`). */
+type OpenRange = DateRange<PlainDate | null>;
+const NO_EMPTY: DateRangeAllowEmpty = [false, false];
+
+export interface DateRangePickerProps<E extends DateRangeAllowEmpty = readonly [false, false]> extends PickerFieldProps, Omit<PickerCalendarProps, 'focusedValue' | 'defaultFocusedValue'> {
+  readonly value?: DateRangeValue<E, DateInput> | null | undefined;
+  readonly defaultValue?: DateRangeValue<E, DateInput> | null | undefined;
+  readonly onValueChange?: ((value: DateRangeValue<E> | null, details: DateRangePickerValueChangeDetails) => void) | undefined;
+  /**
+   * Open-ended ranges: `[start, end]`, whether that end may stay empty
+   * (default `[false, false]`). The value then carries `null` for it, and
+   * `required` asks only for the other ends.
+   */
+  readonly allowEmpty?: E | undefined;
   /** Both ends chosen in the popup, before Apply. */
   readonly onRangeSelect?: ((range: DateRange) => void) | undefined;
   readonly granularity?: 'day' | 'month' | 'year' | undefined;
@@ -132,14 +150,21 @@ function dateOf(input: unknown, granularity: Granularity, zone: string | null): 
   return valueOf(input, granularity, zone) as PlainDate | null;
 }
 
-export function rangeOf(input: DateRange<DateInput> | null | undefined, granularity: Granularity, zone: string | null): DateRange | null {
+export function rangeOf(input: DateRange<DateInput | null> | null | undefined, granularity: Granularity, zone: string | null): DateRange | null;
+export function rangeOf(input: DateRange<DateInput | null> | null | undefined, granularity: Granularity, zone: string | null, allowEmpty: DateRangeAllowEmpty): OpenRange | null;
+export function rangeOf(input: DateRange<DateInput | null> | null | undefined, granularity: Granularity, zone: string | null, allowEmpty = NO_EMPTY): OpenRange | null {
   if (!input) return null;
   const start = dateOf(input.start, granularity, zone);
   const end = dateOf(input.end, granularity, zone);
-  return start && end ? { start, end } : null;
+  return isRange(start, end, allowEmpty) ? { start, end } : null;
 }
 
-export const sameRange = (a: DateRange | null, b: DateRange | null): boolean => a === b || (a !== null && b !== null && compare(a.start, b.start) === 0 && compare(a.end, b.end) === 0);
+/** Both ends in order, or one end with the other allowed empty. */
+const isRange = (start: PlainDate | null, end: PlainDate | null, allowEmpty: DateRangeAllowEmpty): boolean => (start && end ? compare(start, end) <= 0 : (start !== null || end !== null) && (start !== null || allowEmpty[0]) && (end !== null || allowEmpty[1]));
+const sameEnd = (a: PlainDate | null, b: PlainDate | null): boolean => (a && b ? compare(a, b) === 0 : a === b);
+export const sameRange = (a: OpenRange | null, b: OpenRange | null): boolean => a === b || (a !== null && b !== null && sameEnd(a.start, b.start) && sameEnd(a.end, b.end));
+/** The range when both ends are set. */
+export const fullRange = (r: OpenRange | null): DateRange | null => (r?.start && r.end ? (r as DateRange) : null);
 const SPLIT = /\s+(?:–|—|-|to|bis|à|a)\s+|\s*[–—/]\s*|\s*~\s*/i;
 
 /** Splits pasted range text on the separator. */
@@ -154,7 +179,15 @@ export function splitRangeText(text: string, separator?: string): [string, strin
   return parts.length === 2 ? [parts[0] as string, parts[1] as string] : null;
 }
 
-export function DateRangePicker(props: DateRangePickerProps) {
+/**
+ * With `allowEmpty`, the value type follows it (`DateRangeValue`). The last
+ * signature, without it, is the one `ComponentProps` and `lazy` see.
+ */
+export function DateRangePicker<const E extends DateRangeAllowEmpty>(props: DateRangePickerProps<E> & { readonly allowEmpty: E }): ReactElement;
+export function DateRangePicker(props: DateRangePickerProps): ReactElement;
+// The widest value type inside: an end allowed empty may be `null`.
+export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>): ReactElement {
+  const allowEmpty = props.allowEmpty ?? NO_EMPTY;
   const locale = useLocale(props.locale) ?? 'en-US';
   const granularity = props.granularity ?? 'day';
   const zone = useTimeZone(props.timeZone);
@@ -173,10 +206,10 @@ export function DateRangePicker(props: DateRangePickerProps) {
 
   // `defaultValue` is read once; an instant resolves when the zone does (after hydration without `timeZone`).
   const [defaultInput] = useState(() => props.defaultValue);
-  const initial = rangeOf(defaultInput, granularity, zone);
+  const initial = rangeOf(defaultInput, granularity, zone, allowEmpty);
   const controlled = props.value !== undefined;
   // Uncontrolled and untouched (`undefined`): the resolved default.
-  const [touched, setStored] = useControllableState<DateRange | null | undefined, [DateRangePickerValueChangeDetails]>(controlled ? rangeOf(props.value, granularity, zone) : undefined, undefined, (next, details) => props.onValueChange?.(next ?? null, details), 'value');
+  const [touched, setStored] = useControllableState<OpenRange | null | undefined, [DateRangePickerValueChangeDetails]>(controlled ? rangeOf(props.value, granularity, zone, allowEmpty) : undefined, undefined, (next, details) => props.onValueChange?.(next ?? null, details), 'value');
   const value = touched === undefined ? initial : touched;
   // Typed ends while the range is incomplete or reversed.
   const [partial, setPartial] = useState<{ start: PlainDate | null; end: PlainDate | null } | null>(null);
@@ -194,14 +227,18 @@ export function DateRangePicker(props: DateRangePickerProps) {
     return typeof f.formatRange === 'function' ? intlSpaces(f.formatRange(a, b)) : `${label(r.start)} – ${label(r.end)}`;
   };
 
-  const validityOf = (r: DateRange | null): string => {
+  const validityOf = (r: OpenRange | null): string => {
     if (!r) return partial && shownStart && shownEnd && compare(shownStart, shownEnd) > 0 ? formatText(text.reversed, {}, locale) : '';
-    if (min && compare(r.start, min) < 0) return formatText(text.rangeUnderflow, { min: label(min) }, locale);
-    if (max && compare(r.end, max) > 0) return formatText(text.rangeOverflow, { max: label(max) }, locale);
-    const days = getRangeDays(r);
-    if (granularity === 'day' && props.minDays !== undefined && days < props.minDays) return formatText(text.tooShort, { min: props.minDays, count: props.minDays }, locale);
-    if (granularity === 'day' && props.maxDays !== undefined && days > props.maxDays) return formatText(text.tooLong, { max: props.maxDays, count: props.maxDays }, locale);
-    if (props.isDateDisabled && (props.isDateDisabled(r.start) || props.isDateDisabled(r.end))) return formatText(text.unavailable, {}, locale);
+    // An open-ended range has one end: it is both the lowest and the highest date.
+    const low = (r.start ?? r.end) as PlainDate;
+    const high = (r.end ?? r.start) as PlainDate;
+    if (min && compare(low, min) < 0) return formatText(text.rangeUnderflow, { min: label(min) }, locale);
+    if (max && compare(high, max) > 0) return formatText(text.rangeOverflow, { max: label(max) }, locale);
+    const full = fullRange(r);
+    const days = full ? getRangeDays(full) : 0;
+    if (full && granularity === 'day' && props.minDays !== undefined && days < props.minDays) return formatText(text.tooShort, { min: props.minDays, count: props.minDays }, locale);
+    if (full && granularity === 'day' && props.maxDays !== undefined && days > props.maxDays) return formatText(text.tooLong, { max: props.maxDays, count: props.maxDays }, locale);
+    if (props.isDateDisabled && ((r.start && props.isDateDisabled(r.start)) || (r.end && props.isDateDisabled(r.end)))) return formatText(text.unavailable, {}, locale);
     return '';
   };
   const validity = validityOf(value);
@@ -209,9 +246,10 @@ export function DateRangePicker(props: DateRangePickerProps) {
 
   const { open, mode, setOpen } = usePickerOpen(props, rootRef);
   const lazy = useLazyModule(loadPopup, open);
-  const isoOfRange = (r: DateRange | null): string => (r ? `${isoOf(r.start, granularity)}/${isoOf(r.end, granularity)}` : '');
+  const isoOfEnd = (d: PlainDate | null): string => (d ? isoOf(d, granularity) : '');
+  const isoOfRange = (r: OpenRange | null): string => (r ? `${isoOfEnd(r.start)}/${isoOfEnd(r.end)}` : '');
   const field = usePickerField(props, isoOfRange(value), invalid, rootRef);
-  const commit = (next: DateRange | null, source: ChangeSource, reason: DateRangePickerValueChangeDetails['reason']): void => {
+  const commit = (next: OpenRange | null, source: ChangeSource, reason: DateRangePickerValueChangeDetails['reason']): void => {
     setPartial(null);
     if (sameRange(next, value)) return;
     setStored(next, { source, reason, iso: isoOfRange(next) });
@@ -219,7 +257,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const onEnd = (which: 'start' | 'end', d: PlainDate | null, details?: FieldChangeDetails): void => {
     const start = which === 'start' ? d : shownStart;
     const end = which === 'end' ? d : shownEnd;
-    if (start && end && compare(start, end) <= 0) commit({ start, end }, details?.source ?? 'keyboard', details ? fieldReason(details) : 'input');
+    if (isRange(start, end, allowEmpty)) commit({ start, end }, details?.source ?? 'keyboard', details ? fieldReason(details) : 'input');
     else {
       setPartial({ start, end });
       if (value) setStored(null, { source: 'keyboard', reason: 'input', iso: '' });
@@ -312,7 +350,8 @@ export function DateRangePicker(props: DateRangePickerProps) {
       disabled: props.disabled,
       readOnly: props.readOnly || !editable,
       invalid: props.invalid || field.failed,
-      required: field.required,
+      // An end allowed empty is not required, unless both are (then one of them is).
+      required: field.required && (!allowEmpty[which === 'start' ? 0 : 1] || allowEmpty[which === 'start' ? 1 : 0]),
       'aria-describedby': describedBy,
       onClick: !editable && !props.disabled && !props.readOnly ? () => (open ? hide('pointer', 'trigger', false) : show('pointer', 'field')) : undefined,
     }) as unknown as DateFieldProps;
@@ -401,8 +440,9 @@ export function DateRangePicker(props: DateRangePickerProps) {
       ) : null}
       {props.startName !== undefined || props.endName !== undefined ? (
         <>
-          <FormValue {...formProps} name={props.startName} value={value ? isoOf(value.start, granularity) : ''} />
-          <FormValue {...formProps} name={props.endName} value={value ? isoOf(value.end, granularity) : ''} validity="" onReset={undefined} />
+          {/* `required` asks for an end allowed empty only while the whole range is empty. */}
+          <FormValue {...formProps} required={props.required && (!allowEmpty[0] || value === null)} name={props.startName} value={isoOfEnd(value?.start ?? null)} />
+          <FormValue {...formProps} required={props.required && (!allowEmpty[1] || value === null)} name={props.endName} value={isoOfEnd(value?.end ?? null)} validity="" onReset={undefined} />
         </>
       ) : props.name !== undefined || props.required ? (
         <FormValue {...formProps} name={props.name} value={isoOfRange(value)} />
@@ -420,6 +460,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
           zone={zone}
           text={text}
           rangeLabel={rangeLabel}
+          openLabel={(r) => (r.start ? `${label(r.start)} –` : r.end ? `– ${label(r.end)}` : '')}
           onCommit={(range, source, reason) => {
             commit(range, source, reason);
             hide(source, reason === 'apply' ? 'apply' : 'select', true);
