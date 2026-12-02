@@ -530,7 +530,7 @@ export const BUDGETS = [
   // Layout.
   { name: '@salmonui/overlays/popover', exports: ['@salmonui/overlays/popover'], budget: 4.5 * KB, external: REACT },
   { name: '@salmonui/overlays/popover/styles.css', css: ['@salmonui/overlays/popover/styles.css'], budget: 1 * KB, external: [] },
-  { name: '@salmonui/overlays/dialog (initial)', exports: ['@salmonui/overlays/dialog'], scope: 'initial', budget: 4.6 * KB, external: [...REACT, familyEntry('button')] },
+  { name: '@salmonui/overlays/dialog (initial)', exports: ['@salmonui/overlays/dialog'], scope: 'initial', budget: 4.7 * KB, external: [...REACT, familyEntry('button')] },
   // The drag and resize chunk (≤ 3 KB) is lazy: initial 4 KB plus the chunk.
   // AlertDialog composes Button (its own family, measured by the /button rows), so the
   // dialog rows keep `@salmonui/buttons/button` external like react.

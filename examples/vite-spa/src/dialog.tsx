@@ -1,11 +1,11 @@
 // Dialog family browser page (tests/browser/dialog.spec.ts):
-// Dialog (modal, modeless, draggable, resizable), AlertDialog,
+// Dialog (modal, modeless, draggable, resizable, a form dialog opening a form drawer), AlertDialog,
 // DialogProvider + useConfirm / useAlert, Drawer.
 //
 //   ?dir=rtl  ?scheme=dark  ?hydrate (server-render, then hydrate)
 //
 // window.__dialog records callbacks: { id, kind, ... }; window.__renders counts Draggable renders.
-import { StrictMode, useRef, useState } from 'react';
+import { StrictMode, useRef, useState, type FormEvent } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import '@salmonui/core/styles.css';
@@ -159,6 +159,27 @@ function Contained() {
   );
 }
 
+function NestedForm() {
+  // A form dialog that opens a drawer with its own form: the forms must not nest.
+  const submit = (id: string) => (e: FormEvent) => (e.preventDefault(), push({ id, kind: 'submit' }));
+  return (
+    <Dialog trigger={trigger('outer-trigger', 'Edit with lookup')} data-test="outer" title="Edit">
+      <form id="outer-form" onSubmit={submit('outer-form')}>
+        <Dialog.Body>
+          <input required id="outer-name" />
+          <Drawer trigger={trigger('inner-trigger', 'Look up')} data-test="inner" side="end" title="Look up">
+            <form id="inner-form" onSubmit={submit('inner-form')}>
+              <Button type="submit" id="inner-submit">
+                Search
+              </Button>
+            </form>
+          </Drawer>
+        </Dialog.Body>
+      </form>
+    </Dialog>
+  );
+}
+
 function Page() {
   const name = useRef<HTMLInputElement>(null);
   return (
@@ -258,6 +279,7 @@ function Page() {
 
       <Imperative />
       <Contained />
+      <NestedForm />
       <a href="#after" id="after">
         After
       </a>

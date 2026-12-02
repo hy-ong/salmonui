@@ -100,6 +100,19 @@ explicit `container` prop on a popup still wins. Toasts are not anchored and
 stay in the page: while a modal dialog is open they are announced but cannot
 be operated until it closes.
 
+## Where a modal dialog renders
+
+A modal `Dialog`, `Drawer` or `AlertDialog` (without `keepMounted`) renders
+in the nearest ancestor with a `dir` attribute or the nearest
+`ThemeProvider` scope, else in the body, not where it is written: a form
+inside never nests in a page form around it, and theme variables and
+direction still apply. Submit and reset events of a form inside stop at the
+`<dialog>`, so they never reach a form handler around its place; an own
+`onSubmit` or `onReset` on the dialog replaces that. Context still flows
+from where the dialog is written. On the server and during hydration it
+renders in place (see [SSR](#ssr)) and moves once hydrated. `keepMounted`
+dialogs and modeless dialogs without `container` render in place.
+
 ## Placement, position and size
 
 - `placement`: `'center'` (default) or `'top'`. Centering is CSS, so the
