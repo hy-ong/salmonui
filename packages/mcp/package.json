@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/mcp",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Model Context Protocol server for Salmon UI: lets coding agents list components, search the docs, read component APIs and demos, and check @salmonui imports, from an offline index of the same version.",
   "license": "MIT",
   "repository": {

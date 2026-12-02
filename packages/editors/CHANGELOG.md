@@ -1,5 +1,14 @@
 # @salmonui/editors
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [247647b]
+  - @salmonui/core@0.4.0
+  - @salmonui/buttons@0.4.0
+  - @salmonui/navigation@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

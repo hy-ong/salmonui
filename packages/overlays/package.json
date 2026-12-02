@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/overlays",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Dialog, AlertDialog, Drawer, Popover and Tooltip for Salmon UI.",
   "license": "MIT",
   "repository": {
@@ -46,8 +46,8 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.3.0",
-    "@salmonui/buttons": "0.3.0"
+    "@salmonui/core": "0.4.0",
+    "@salmonui/buttons": "0.4.0"
   },
   "peerDependencies": {
     "react": ">=19",

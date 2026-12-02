@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/kanban",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Kanban board for Salmon UI with swimlanes, virtualized columns, keyboard and pointer card moves.",
   "license": "MIT",
   "repository": {
@@ -30,7 +30,7 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.3.0"
+    "@salmonui/core": "0.4.0"
   },
   "peerDependencies": {
     "react": ">=19",

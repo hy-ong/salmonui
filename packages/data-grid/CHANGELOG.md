@@ -1,5 +1,13 @@
 # @salmonui/data-grid
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [247647b]
+  - @salmonui/core@0.4.0
+  - @salmonui/export@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

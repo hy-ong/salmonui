@@ -1,5 +1,26 @@
 # @salmonui/inputs
 
+## 0.4.0
+
+### Minor Changes
+
+- 82c4820: `TextField` with `type="password"` shows an eye button that shows and
+  hides the characters, as a toggle with `aria-pressed`; `reveal={false}`
+  removes it. The FormRenderer `password` widget gets it too. The button is
+  named by the new `textField.showPassword` locale key ("Show password"),
+  translated in every locale of `@salmonui/locales`.
+- c8dd78d: `TextArea` takes `showCount`: a counter below the field shows the
+  length, `12 / 100` with a `maxLength` and `12` without one, formatted
+  for the locale and counted like the native `maxLength`. It describes the
+  textarea through `aria-describedby`.
+
+### Patch Changes
+
+- Updated dependencies [247647b]
+  - @salmonui/core@0.4.0
+  - @salmonui/buttons@0.4.0
+  - @salmonui/dropdowns@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

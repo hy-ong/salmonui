@@ -1,5 +1,20 @@
 # @salmonui/calendars
 
+## 0.4.0
+
+### Minor Changes
+
+- a973ded: `DateRangePicker` takes `allowEmpty: [start, end]` for open-ended ranges
+  ("from 2026-01-01 onward", "until 2026-12-31"). An end allowed empty
+  carries `null` in the value (typed by `DateRangeValue`), posts `''` in a
+  form, and is not asked for by `required`. The default `[false, false]`
+  keeps today's behavior.
+
+### Patch Changes
+
+- Updated dependencies [247647b]
+  - @salmonui/core@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
