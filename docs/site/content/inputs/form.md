@@ -64,7 +64,9 @@ the first blur or a submit attempt, the `:user-invalid` model, and then
 updates them on every change; `'change'` shows them while typing;
 `'submit'` waits for a submit attempt. Each keystroke re-runs only
 its own field's rules and re-renders that field only when its shown errors
-change.
+change. When a pointer press moves focus out of a field, its errors appear
+when the press ends, so the layout does not move under the pointer and the
+press still clicks what it started on.
 
 Results are written to the native input with `setCustomValidity`, so
 `form.reportValidity()`, `requestSubmit()`, `input.reportValidity()` and

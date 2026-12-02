@@ -218,6 +218,14 @@ test.describe('Form fields beyond TextField', () => {
     expect((await events(page, 'draft')).filter((e) => e['reason'] === 'reset')).toEqual([]);
   });
 
+  test('a blur error does not swallow the click that moved focus', async ({ page }) => {
+    await openFields(page);
+    await page.locator('#ff-blur').click();
+    await page.locator('#ff-press').click();
+    await expect(page.locator('#ff-press')).toHaveAttribute('data-count', '1');
+    expect(await errorOf(page, 'ff-blur')).toBe('This field is required.');
+  });
+
   test('validation.required marks the label under requiredMark', async ({ page }) => {
     await openFields(page);
     const mark = (selector: string) => page.locator(selector).evaluate((el) => getComputedStyle(el, '::before').content);

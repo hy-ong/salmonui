@@ -43,7 +43,7 @@ import {
 } from '@salmonui/core/validation';
 import { useFormReset, formOf } from '@salmonui/core/internal/form';
 import { LocaleContext, useLocaleText } from '@salmonui/core/internal/locale';
-import { FormContext, type FieldEntry, type ValidateOn } from '@salmonui/core/internal/field/context';
+import { afterPress, FormContext, type FieldEntry, type ValidateOn } from '@salmonui/core/internal/field/context';
 
 /** Field size (a fixed metric set, not density). */
 export type FieldSize = 'sm' | 'md' | 'lg';
@@ -129,7 +129,8 @@ function shallowEqual(a: object | undefined, b: object | undefined): boolean {
   return true;
 }
 
-const same = (a: readonly string[], b: readonly string[]): boolean => a === b || (a.length === b.length && a.every((x, i) => x === b[i]));
+// Shown errors hold at most one message (the first failing rule).
+const same = (a: readonly string[], b: readonly string[]): boolean => a[0] === b[0];
 
 export function useField(options: FieldOptions): FieldState {
   const form = use(FormContext);
@@ -219,7 +220,7 @@ export function useField(options: FieldOptions): FieldState {
     // A value restored by a form reset (React 19 resets a form after its action) keeps server errors.
     if (changed && form?.validationErrors && !resetting.current) setDismissed(form.validationErrors);
     if (changed) resetting.current = false;
-    const reveal = revealed || (changed && (validateOn === 'change' || options.revealOnChange === true));
+    const reveal = revealed || (changed && (validateOn === 'change' || options.revealOnChange));
     if (reveal) {
       if (!revealed) setRevealed(true);
       void runAll();
@@ -271,16 +272,18 @@ export function useField(options: FieldOptions): FieldState {
 
   const onBlur = (): void => {
     if (validateOn === 'submit' && !revealed) return;
-    if (!revealed) setRevealed(true);
-    void runAll();
+    afterPress(() => {
+      setRevealed(true);
+      void runAll();
+    });
   };
 
   const server = options.name && form?.validationErrors && dismissed !== form.validationErrors ? form.validationErrors[options.name] : undefined;
-  const serverErrors: readonly string[] = server === undefined ? NO_ERRORS : typeof server === 'string' ? (server ? [server] : NO_ERRORS) : server;
+  const serverErrors: readonly string[] = server ? [server].flat() : NO_ERRORS;
   const visible = options.disabled ? NO_ERRORS : revealed && shown.length ? shown : serverErrors;
   const invalid = options.invalid === true || visible.length > 0;
   const hasDescription = options.description != null && options.description !== false;
-  const describedBy = [hasDescription ? descriptionId : null, invalid ? errorId : null].filter(Boolean).join(' ') || undefined;
+  const describedBy = cx(hasDescription && descriptionId, invalid && errorId) || undefined;
   return {
     inputId,
     labelId,

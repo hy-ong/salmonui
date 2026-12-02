@@ -32,6 +32,17 @@ export interface FormContextValue {
 
 export const FormContext = createContext<FormContextValue | null>(null);
 
+/**
+ * Runs `reveal` now, or at the `mouseup` of a press in progress: an error
+ * shown while the pointer is down moves what is under it, and the click
+ * that moved focus out of the field would land on another element. The
+ * click target is fixed by then, so revealing at `mouseup` is safe.
+ */
+export function afterPress(reveal: () => void): void {
+  if (document.querySelector(':active')) document.addEventListener('mouseup', reveal, { once: true });
+  else reveal();
+}
+
 // The field state of the nearest field: shared here so a field outside the
 // Inputs package (the rich text editor) reads the `Field` it sits in.
 

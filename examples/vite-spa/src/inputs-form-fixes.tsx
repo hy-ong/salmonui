@@ -16,6 +16,15 @@ function ControlledDraft() {
   );
 }
 
+function PressCounter() {
+  const [count, setCount] = useState(0);
+  return (
+    <button type="button" id="ff-press" onClick={() => setCount((c) => c + 1)} data-count={count}>
+      Pressed {count}
+    </button>
+  );
+}
+
 export function FormFixesSection() {
   return (
     <Section id="form-fields" title="Form fields">
@@ -28,6 +37,10 @@ export function FormFixesSection() {
         <button type="reset" id="ff-reset">
           Reset
         </button>
+      </Form>
+      <Form id="ff-blur-form" onSubmit={submitTo('ff-blur')} style={{ display: 'grid', justifyItems: 'start' }}>
+        <TextField id="ff-blur" name="blur" label="Blur" validation={{ required: true }} />
+        <PressCounter />
       </Form>
       <Form id="ff-custom-form" onSubmit={submitTo('ff-custom')}>
         <Field id="ff-custom" name="custom" label="Custom" value="x" validation={{ validate: [() => false, 'Custom error'] }}>
