@@ -207,6 +207,22 @@ test.describe('Form validation', () => {
 
 test.describe('Form fields beyond TextField', () => {
   const openFields = (page: Page) => open(page, '?only=form-fields');
+  const errorIn = (page: Page, selector: string) => page.locator(selector).locator('xpath=ancestor::div[contains(concat(" ", @class, " "), " salmon-picker ")][1]').locator('.salmon-picker__error');
+
+  test('DatePicker validation runs with the other fields and the first error takes focus', async ({ page }) => {
+    await openFields(page);
+    await clear(page);
+    await page.locator('#ff-submit').click();
+    await expect(page.locator('#ff-name')).toBeFocused();
+    expect((await events(page, 'ff-validate')).at(-1)).toEqual({ kind: 'ff-validate', valid: false, names: ['name', 'day'] });
+    await expect(errorIn(page, '#ff-date')).toHaveText('This field is required.');
+    await expect(page.locator('#ff-date')).toHaveAttribute('aria-invalid', 'true');
+    await page.locator('#ff-name').fill('Ada');
+    await page.locator('#ff-submit').click();
+    await expect(page.locator('#ff-date [role="spinbutton"]').first()).toBeFocused();
+    await page.keyboard.type('01022025');
+    await expect(errorIn(page, '#ff-date')).toHaveCount(0);
+  });
 
   test('a form reset leaves a controlled field to its parent', async ({ page }) => {
     await openFields(page);

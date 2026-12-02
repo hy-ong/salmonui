@@ -8,6 +8,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FocusEvent as ReactFocusEvent, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
+import { useFormField } from '@salmonui/core/internal/field/form-field';
+import type { FieldValidation } from '@salmonui/core/validation';
 import { pressSource } from '@salmonui/core/internal/press';
 
 export type PopupMode = 'popover' | 'modal' | 'auto';
@@ -215,6 +217,15 @@ export interface PickerFieldProps extends PickerOpenProps, PickerDomProps {
   readonly strict?: boolean | undefined;
   readonly required?: boolean | undefined;
   readonly invalid?: boolean | undefined;
+  /**
+   * Rules in the `TextField` vocabulary (`required`, `validate`, ...), run by
+   * the enclosing `Form` on the form value (the ISO text, `''` when empty):
+   * errors show below the field like a TextField's (`errorMessage` replaces
+   * their text), and a submit validates and focuses it with the other
+   * fields. Server errors (`Form validationErrors`) for its `name` show too.
+   * Outside a `Form` the rules do not run.
+   */
+  readonly validation?: FieldValidation | undefined;
   readonly label?: ReactNode | undefined;
   readonly description?: ReactNode | undefined;
   readonly errorMessage?: ReactNode | undefined;
@@ -245,6 +256,19 @@ export interface PickerFieldProps extends PickerOpenProps, PickerDomProps {
 }
 
 export { formatText, type PickerMessage } from './text.js';
+
+/**
+ * `validation` of a picker inside a `Form` (`useFormField`): `bad` while
+ * the field shows as invalid (`invalid`, its own validity or a rule error),
+ * `failed` while a rule fails, the error `message` to show and the blur
+ * handler. The first segment takes focus as the first invalid field.
+ */
+export function usePickerField(props: PickerFieldProps, value: string, invalid: boolean, rootRef: RefObject<HTMLElement | null>) {
+  const [errors, blur] = useFormField({ name: props.name, value, validation: props.validation, disabled: props.disabled, element: () => rootRef.current?.querySelector<HTMLElement>('[role="spinbutton"]') ?? null });
+  const failed = errors.length > 0;
+  const bad = invalid || failed;
+  return { blur, bad, failed, message: bad ? props.errorMessage || errors[0] : null };
+}
 
 /**
  * A lazy popup module: requested when the

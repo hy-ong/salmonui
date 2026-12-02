@@ -74,6 +74,14 @@ a fixed minute offset could not follow DST).
   segment.
 - `invalid`, `errorMessage` and `onInvalid` integrate with your own
   validation.
+- Inside a [`Form`](/docs/inputs/form), `validation` takes the `TextField`
+  rules (`{ required: [true, 'Pick a date'], validate }`) and checks the
+  form value (the ISO string, `''` when empty). Errors show below the field
+  as a TextField's do (after the first blur, a change or a submit, by the
+  form's `validateOn`; `errorMessage` replaces their text), a submit
+  validates the picker with the other fields and focuses the first segment
+  when it is the first invalid one, and `Form validationErrors` for its
+  `name` show until the value changes. Outside a `Form` the rules do not run.
 - A form `reset` restores `defaultValue`.
 
 <!-- demo: calendar-picker-validation -->

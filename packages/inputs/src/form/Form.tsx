@@ -1,8 +1,11 @@
 'use client';
 
-import { useLayoutEffect, useMemo, useRef, type FormEvent, type SubmitEvent, type FormHTMLAttributes, type ReactNode, type Ref } from 'react';
-import { FormContext, type FieldEntry, type FormContextValue, type ValidateOn, type ValidationBehavior, type ValidationErrors } from '@salmonui/core/internal/field/context';
+import { use, useEffect, useLayoutEffect, useMemo, useRef, type FormEvent, type SubmitEvent, type FormHTMLAttributes, type ReactNode, type Ref } from 'react';
+import { afterPress, FormContext, type FieldEntry, type FormContextValue, type ValidateOn, type ValidationBehavior, type ValidationErrors } from '@salmonui/core/internal/field/context';
 import { assignRef } from '@salmonui/core/internal/form';
+import { LocaleContext, useLocaleText } from '@salmonui/core/internal/locale';
+import { compileValidationRules, NO_ERRORS, type FieldValidation } from '@salmonui/core/validation';
+import { messagesOf } from '../internal/field/field.js';
 
 /** `onBeforeValidate` event: `preventDefault()` skips client validation for this submit. */
 export interface FormValidateEvent {
@@ -55,18 +58,90 @@ export function Form(props: FormProps): ReactNode {
   useLayoutEffect(() => {
     latest.current = props;
   });
-  const context = useMemo<FormContextValue>(
-    () => ({
+  // Fields validated through `attach` (Select, Combobox, the pickers): their display updates.
+  const attached = useRef(new Set<() => void>());
+  const text = useLocaleText('validation', undefined);
+  const messages = useMemo(() => messagesOf(text), [text]);
+  const locale = use(LocaleContext)?.locale;
+  const context = useMemo<FormContextValue>(() => {
+    const register = (entry: FieldEntry): (() => void) => {
+      entries.current.add(entry);
+      return () => void entries.current.delete(entry);
+    };
+    /** Built-in rules, then custom ones, with the form's messages (as the inputs field primitive runs them). */
+    const check = (rules: FieldValidation, value: unknown, name: string): readonly string[] | Promise<readonly string[]> => {
+      const v = Array.isArray(value) && !value.length ? null : value;
+      const compiled = compileValidationRules(rules, messages, false, locale);
+      const errors = compiled.validate(v, null);
+      if (errors.length || !compiled.custom || v == null || v === '') return errors;
+      const ctx = { name, formData: node.current ? new FormData(node.current) : null, isNew: false as const };
+      const out = compiled.custom(v, ctx, ctx);
+      const done = (message: string | null): readonly string[] => (message ? [message] : NO_ERRORS);
+      return isPromise(out) ? Promise.resolve(out).then(done as never, () => [messages.validate]) : done(out as string | null);
+    };
+    return {
       validationBehavior,
       validateOn,
       validationErrors,
-      register: (entry) => {
-        entries.current.add(entry);
-        return () => void entries.current.delete(entry);
+      register,
+      attach: (field) => {
+        let revealed = false;
+        let resetting = false;
+        let token = 0;
+        let rules = NO_ERRORS;
+        let dismissed: object | undefined;
+        const update = (): void => {
+          const all = latest.current.validationErrors;
+          const server = field.name && all && dismissed !== all ? all[field.name] : undefined;
+          field.show(field.disabled ? NO_ERRORS : revealed && rules.length ? rules : server ? [server].flat() : NO_ERRORS);
+        };
+        const run = (): readonly string[] | Promise<readonly string[]> => {
+          const id = ++token;
+          const settle = (errors: readonly string[]): readonly string[] => {
+            if (id === token) {
+              revealed = true;
+              rules = errors;
+              update();
+            }
+            return errors;
+          };
+          const out = field.validation && !field.disabled ? check(field.validation, field.value, field.name ?? '') : NO_ERRORS;
+          return isPromise(out) ? out.then(settle) : settle(out);
+        };
+        field.changed = () => {
+          // A value restored by a form reset (React 19 resets a form after its action) keeps server errors.
+          if (!resetting) dismissed = latest.current.validationErrors;
+          resetting = false;
+          if (revealed || latest.current.validateOn === 'change') void run();
+          else update();
+        };
+        field.blur = () => {
+          if (revealed || latest.current.validateOn !== 'submit') afterPress(() => void run());
+        };
+        const unregister = register({
+          name: () => field.name ?? '',
+          element: () => field.element?.() ?? null,
+          validate: run,
+          conceal: () => {
+            token++;
+            revealed = false;
+            resetting = true;
+            update();
+          },
+        });
+        attached.current.add(update);
+        update();
+        return () => {
+          unregister();
+          attached.current.delete(update);
+        };
       },
-    }),
-    [validationBehavior, validateOn, validationErrors],
-  );
+    };
+    // `latest` and `node` are refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [validationBehavior, validateOn, validationErrors, messages, locale]);
+  // New server errors show on the attached fields.
+  useEffect(() => attached.current.forEach((update) => update()), [validationErrors]);
 
   const ordered = (): FieldEntry[] =>
     [...entries.current].sort((a, b) => {

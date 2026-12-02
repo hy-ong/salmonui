@@ -91,7 +91,7 @@ export interface FieldOptions {
   readonly revealOnChange?: boolean | undefined;
 }
 
-function messagesOf(text: FieldValidationText | undefined): ValidationMessageText {
+export function messagesOf(text: FieldValidationText | undefined): ValidationMessageText {
   let out: Record<string, unknown> | null = null;
   for (const key in DEFAULT_VALIDATION_MESSAGES) {
     const value = (text as Record<string, unknown> | undefined)?.[`validation${key[0]!.toUpperCase()}${key.slice(1)}`];

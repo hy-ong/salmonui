@@ -23,6 +23,7 @@ import {
   PICKER_CALLBACKS,
   useLazyModule,
   sourceOf,
+  usePickerField,
   usePickerOpen,
   useTimeZone,
   type ChangeSource,
@@ -209,6 +210,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const { open, mode, setOpen } = usePickerOpen(props, rootRef);
   const lazy = useLazyModule(loadPopup, open);
   const isoOfRange = (r: DateRange | null): string => (r ? `${isoOf(r.start, granularity)}/${isoOf(r.end, granularity)}` : '');
+  const field = usePickerField(props, isoOfRange(value), invalid, rootRef);
   const commit = (next: DateRange | null, source: ChangeSource, reason: DateRangePickerValueChangeDetails['reason']): void => {
     setPartial(null);
     if (sameRange(next, value)) return;
@@ -274,6 +276,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
     // each field clamps itself with `strict`; an incomplete or reversed range reverts.
     if (props.strict && partial) commit(value, 'keyboard', 'strict');
     props.onBlur?.(e);
+    field.blur();
   };
   // a pasted range fills both ends; anything else is the field's own paste.
   const onPasteCapture = (e: ClipboardEvent<HTMLDivElement>): void => {
@@ -290,7 +293,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
   };
 
   const empty = shownStart === null && shownEnd === null;
-  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, invalid && props.errorMessage ? errorId : null) || undefined;
+  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null) || undefined;
   const fieldProps = (which: 'start' | 'end') =>
     defined({
       ref: which === 'start' ? startRef : endRef,
@@ -308,7 +311,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
       strict: props.strict,
       disabled: props.disabled,
       readOnly: props.readOnly || !editable,
-      invalid: props.invalid,
+      invalid: props.invalid || field.failed,
       'aria-describedby': describedBy,
       onClick: !editable && !props.disabled && !props.readOnly ? () => (open ? hide('pointer', 'trigger', false) : show('pointer', 'field')) : undefined,
     }) as unknown as DateFieldProps;
@@ -323,7 +326,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
       data-open={open ? '' : undefined}
       data-disabled={props.disabled ? '' : undefined}
       data-readonly={props.readOnly ? '' : undefined}
-      data-invalid={invalid ? '' : undefined}
+      data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
       onFocus={onRootFocus}
       onBlur={onRootBlur}
@@ -390,9 +393,9 @@ export function DateRangePicker(props: DateRangePickerProps) {
           {props.description}
         </div>
       ) : null}
-      {invalid && props.errorMessage ? (
+      {field.message != null ? (
         <div id={errorId} className="salmon-picker__error">
-          {props.errorMessage}
+          {field.message}
         </div>
       ) : null}
       {props.startName !== undefined || props.endName !== undefined ? (

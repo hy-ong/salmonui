@@ -2,6 +2,7 @@
 // provides it; every field registers one entry so a submit can validate,
 // reveal and focus fields without re-rendering the others.
 import { createContext, use, type ReactNode } from 'react';
+import type { FieldValidation } from '../../validation.js';
 
 /** When errors become visible. */
 export type ValidateOn = 'blur' | 'change' | 'submit';
@@ -28,6 +29,26 @@ export interface FormContextValue {
   readonly validateOn: ValidateOn | undefined;
   readonly validationErrors: ValidationErrors | undefined;
   readonly register: (entry: FieldEntry) => () => void;
+  /** Validates `field` with the form (`useFormField`); returns the detach function. */
+  readonly attach: (field: FormField) => () => void;
+}
+
+/**
+ * A field whose rules the `Form` runs for its component (Select, Combobox,
+ * the calendar pickers; `useFormField`). The component keeps the props
+ * current and calls `changed` after a value change; `Form` sets
+ * `changed` and `blur` and calls `show` with the errors to display.
+ */
+export interface FormField {
+  name?: string | undefined;
+  value?: unknown;
+  validation?: FieldValidation | undefined;
+  disabled?: boolean | undefined;
+  /** The element focused when the field is the first invalid one. */
+  element?: (() => HTMLElement | null) | undefined;
+  readonly show: (errors: readonly string[]) => void;
+  changed?: () => void;
+  blur?: () => void;
 }
 
 export const FormContext = createContext<FormContextValue | null>(null);

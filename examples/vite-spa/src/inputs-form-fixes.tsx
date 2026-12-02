@@ -2,9 +2,11 @@
 // (tests/browser/inputs-form.spec.ts, "Form fields beyond TextField"):
 //   form-fields  fields and custom controls inside Form, one form per case
 import { useState } from 'react';
+import { DatePicker } from '@salmonui/calendars/date-picker';
 import { Field, Form } from '@salmonui/inputs/form';
 import { TextField } from '@salmonui/inputs/text-field';
 import { log, Section, submitTo } from './inputs-shared.tsx';
+import '@salmonui/calendars/date-picker/styles.css';
 
 function ControlledDraft() {
   const [value, setValue] = useState('');
@@ -30,6 +32,7 @@ export function FormFixesSection() {
     <Section id="form-fields" title="Form fields">
       <Form id="ff-form" requiredMark onSubmit={submitTo('ff')} onValidate={(r) => log({ kind: 'ff-validate', valid: r.valid, names: Object.keys(r.errors) })}>
         <TextField id="ff-name" name="name" label="Name" validation={{ required: true }} />
+        <DatePicker id="ff-date" name="day" label="Day" validation={{ required: true }} />
         <ControlledDraft />
         <button type="submit" id="ff-submit">
           Save
