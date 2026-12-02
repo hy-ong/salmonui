@@ -24,6 +24,8 @@
 // - The `schema` rule, custom (`validate`) rules (skipped for empty values)
 //   and the `Form` `schema` run after the built-in rules pass, when errors
 //   are shown and on submit; async ones set `validating` (`data-validating`).
+//   A `Form` schema run started by another field updates the schema error of
+//   a field whose own rules passed (`schemaChanged`).
 // - Server errors from `Form validationErrors` are shown until the value
 //   changes.
 // - `extraError` is a component's own constraint (incomplete mask, number
@@ -164,6 +166,8 @@ export function useField(options: FieldOptions): FieldState {
   });
   const syncErrors = useRef<readonly string[]>(NO_ERRORS);
   const token = useRef(0);
+  // The own rules passed in the last settled `runAll`, so the shown error is the `Form` schema's.
+  const ownPassed = useRef(false);
 
   /** Built-in rules, native constraints and the component's own error; syncs `setCustomValidity`. */
   const runSync = (): readonly string[] => {
@@ -188,6 +192,8 @@ export function useField(options: FieldOptions): FieldState {
     const errors = runSync();
     const { options: o, compiled: c, form: f } = latest.current;
     const id = ++token.current;
+    let reached = false;
+    ownPassed.current = false;
     const el = o.inputRef.current;
     const schema = c?.schema;
     const custom = c?.custom;
@@ -201,9 +207,13 @@ export function useField(options: FieldOptions): FieldState {
             const ctx: FieldValidatorContext = { name: name ?? '', formData: owner ? new FormData(owner) : null, isNew: false };
             return custom(o.value, ctx, ctx) as string | null | PromiseLike<string | null>;
           }),
-          f && name && (() => f.schemaIssue(name)),
+          f && name && (() => {
+            reached = true;
+            return f.schemaIssue(name);
+          }),
         ]);
     if (out === null) {
+      ownPassed.current = reached;
       setValidating(false);
       show(errors);
       return errors;
@@ -211,6 +221,7 @@ export function useField(options: FieldOptions): FieldState {
     const settle = (message: string | null): readonly string[] => {
       const result = message ? [message] : NO_ERRORS;
       if (id === token.current) {
+        ownPassed.current = reached;
         setValidating(false);
         el?.setCustomValidity?.(result[0] ?? '');
         syncErrors.current = result;
@@ -276,8 +287,16 @@ export function useField(options: FieldOptions): FieldState {
         return runAll();
       },
       conceal: () => {
+        ownPassed.current = false;
         setRevealed(false);
         setShown(NO_ERRORS);
+      },
+      schemaChanged: (issue) => {
+        if (!ownPassed.current) return;
+        const result = issue ? [issue] : NO_ERRORS;
+        latest.current.options.inputRef.current?.setCustomValidity?.(result[0] ?? '');
+        syncErrors.current = result;
+        show(result);
       },
     };
     return form.register(entry);
@@ -285,6 +304,7 @@ export function useField(options: FieldOptions): FieldState {
 
   useFormReset(options.inputRef, () => {
     token.current++;
+    ownPassed.current = false;
     resetting.current = true;
     setRevealed(false);
     setShown(NO_ERRORS);

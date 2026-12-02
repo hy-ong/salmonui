@@ -333,6 +333,20 @@ test.describe('Standard Schema and trim', () => {
     expect(await formData(page, 'schema-form')).toBe(null);
   });
 
+  test('a Form schema run from one field updates the cross-field error another field shows', async ({ page }) => {
+    await open(page, '?only=schema');
+    const password = page.locator('#s-password');
+    const confirm = page.locator('#s-confirm');
+    await password.fill('a');
+    await confirm.fill('a');
+    await confirm.blur();
+    await expect.poll(() => errorOf(page, 's-confirm')).toBe(null);
+    await password.fill('b');
+    await expect.poll(() => errorOf(page, 's-confirm')).toBe('Passwords do not match');
+    await password.fill('a');
+    await expect.poll(() => errorOf(page, 's-confirm')).toBe(null);
+  });
+
   test('trim stores the trimmed value on blur and submits it', async ({ page }) => {
     await open(page, '?only=schema');
     await page.locator('#s-password').fill('same');
