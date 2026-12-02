@@ -27,3 +27,14 @@
   field-sizing: content;
   overflow: hidden;
 }
+
+.salmon-text-area-count {
+  align-self: flex-end;
+  font-size: var(--salmon-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--salmon-text-secondary);
+}
+
+.salmon-text-area-count[data-limit] {
+  color: var(--salmon-color-warning-text);
+}

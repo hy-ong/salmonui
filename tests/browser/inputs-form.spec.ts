@@ -72,6 +72,19 @@ test.describe('TextField and TextArea', () => {
     const after = (await ta.boundingBox())!.height;
     expect(after).toBeGreaterThan(before + 20);
   });
+
+  test('showCount shows n / maxLength, updates on typing and describes the textarea', async ({ page }) => {
+    await open(page);
+    const ta = page.locator('#ta-count');
+    const countId = (await ta.getAttribute('aria-describedby'))!.split(' ').at(-1)!;
+    const count = page.locator(`[id="${countId}"]`);
+    await expect(count).toHaveText('0 / 20');
+    await ta.fill('Hello');
+    await expect(count).toHaveText('5 / 20');
+    await ta.fill('x'.repeat(20));
+    await expect(count).toHaveText('20 / 20');
+    await expect(count).toHaveAttribute('data-limit', '');
+  });
 });
 
 test.describe('Form validation', () => {

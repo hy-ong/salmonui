@@ -1,9 +1,9 @@
 'use client';
 
-import { useLayoutEffect, useRef, type ChangeEvent, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref, type TextareaHTMLAttributes } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, type ChangeEvent, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref, type TextareaHTMLAttributes } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { assignRef, useFormReset } from '@salmonui/core/internal/form';
-import { useLocaleText } from '@salmonui/core/internal/locale';
+import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
 import { clearOnEscape, InputGroup } from '../internal/input-group/input-group.js';
 
@@ -55,6 +55,8 @@ export interface TextAreaProps extends TextBaseProps, NativeTextArea {
   readonly resize?: 'vertical' | 'horizontal' | 'both' | 'none' | undefined;
   /** Grows with its content: `field-sizing: content`, one `scrollHeight` read per input where unsupported. */
   readonly autoResize?: boolean | undefined;
+  /** Shows the length below the field, `12 / 100` with a `maxLength`; counted in UTF-16 code units like `maxLength`. */
+  readonly showCount?: boolean | undefined;
   /** The native `<textarea>`. */
   readonly ref?: Ref<HTMLTextAreaElement> | undefined;
 }
@@ -97,7 +99,7 @@ function useTextField<E extends Control>(props: TextBaseProps & { readonly name?
   return { field, value, control, canClear, clear, inputRef, localeText };
 }
 
-const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'value', 'defaultValue', 'onValueChange', 'clearable', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onKeyDown', 'type', 'resize', 'autoResize'];
+const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'value', 'defaultValue', 'onValueChange', 'clearable', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onKeyDown', 'type', 'resize', 'autoResize', 'showCount'];
 
 /** Props that go to the native element: everything the component does not own. */
 function nativeOf(props: object): Record<string, unknown> {
@@ -106,7 +108,7 @@ function nativeOf(props: object): Record<string, unknown> {
   return out;
 }
 
-function Frame(props: TextBaseProps & { readonly state: ReturnType<typeof useTextField<Control>>; readonly children: ReactNode; readonly multiline?: boolean }): ReactNode {
+function Frame(props: TextBaseProps & { readonly state: ReturnType<typeof useTextField<Control>>; readonly children: ReactNode; readonly multiline?: boolean; readonly count?: ReactNode }): ReactNode {
   const { state, classNames } = props;
   return (
     <FieldStateContext value={state.field}>
@@ -115,6 +117,7 @@ function Frame(props: TextBaseProps & { readonly state: ReturnType<typeof useTex
         <InputGroup size={props.size} start={props.startAdornment} end={props.endAdornment} clear={state.canClear ? { label: state.localeText?.clear ?? 'Clear', onClear: state.clear } : null} multiline={props.multiline} className={classNames?.group}>
           {props.children}
         </InputGroup>
+        {props.count}
         <FieldHelp field={state.field} description={props.description} classNames={classNames} />
       </div>
     </FieldStateContext>
@@ -150,11 +153,21 @@ export function TextArea(props: TextAreaProps): ReactNode {
     el.style.blockSize = 'auto';
     el.style.blockSize = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
   }, [autoResize, value, inputRef]);
+  const countId = `${useId()}count`;
+  const locale = useLocale(undefined) ?? 'en-US';
+  const nf = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const max = props.maxLength !== undefined && props.maxLength >= 0 ? props.maxLength : undefined;
+  const count = props.showCount ? (
+    <div className="salmon-text-area-count" id={countId} data-limit={max !== undefined && value.length >= max ? '' : undefined}>
+      {max === undefined ? nf.format(value.length) : `${nf.format(value.length)} / ${nf.format(max)}`}
+    </div>
+  ) : null;
   return (
-    <Frame {...props} state={state as never} multiline>
+    <Frame {...props} state={state as never} multiline count={count}>
       <textarea
         {...nativeOf(props)}
         {...state.control}
+        aria-describedby={props.showCount ? cx(state.control['aria-describedby'], countId) : state.control['aria-describedby']}
         className={cx('salmon-input salmon-text-area', props.classNames?.input)}
         data-resize={props.resize ?? 'both'}
         data-auto-resize={autoResize ? '' : undefined}
