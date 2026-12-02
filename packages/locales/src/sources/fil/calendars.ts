@@ -15,6 +15,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Linggo',
   weekNumberLabel: 'Linggo {week}',
   rangeStartSelected: 'Napili ang {date} bilang petsa ng simula',
+  rangeEndSelected: 'Napili ang {date} bilang petsa ng pagtatapos',
   selectedRange: { one: '{start} hanggang {end}, {count} araw', other: '{start} hanggang {end}, {count} na araw' },
 });
 

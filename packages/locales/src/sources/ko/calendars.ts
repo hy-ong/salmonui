@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: '주차',
   weekNumberLabel: '{week}주차',
   rangeStartSelected: '{date}을(를) 시작일로 선택했습니다',
+  rangeEndSelected: '{date}을(를) 종료일로 선택했습니다',
   selectedRange: '{start}부터 {end}까지, {count}일',
 });
 

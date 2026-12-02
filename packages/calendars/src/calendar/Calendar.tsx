@@ -63,6 +63,7 @@ export const CALENDAR_TEXT: CalendarLocaleText = {
   weekNumberHeader: 'Week',
   weekNumberLabel: 'Week {week}',
   rangeStartSelected: '{date} selected as the start date',
+  rangeEndSelected: '{date} selected as the end date',
   selectedRange: { one: '{start} to {end}, {count} day', other: '{start} to {end}, {count} days' },
 };
 
@@ -83,6 +84,8 @@ interface RootProps extends CalendarBaseProps {
   readonly rangeOverDisabled?: 'block' | 'allow';
   /** Internal (DateRangePicker popup with `allowEmpty`): the first day of a range is chosen. */
   readonly onRangeStart?: (date: PlainDate, source: Source) => void;
+  /** Internal: the first day alone is the end of an open-ended range (announced as the end). */
+  readonly firstIsEnd?: boolean;
 }
 
 
@@ -124,6 +127,7 @@ function CalendarRoot(props: RootProps) {
     maxDays,
     rangeOverDisabled = 'block',
     onRangeStart,
+    firstIsEnd = false,
     className,
     ref,
     ...rest
@@ -263,7 +267,7 @@ function CalendarRoot(props: RootProps) {
     } else if (anchor === null) {
       setAnchor(n);
       setPreview(n);
-      setAnnouncement(text('rangeStartSelected', { date: labels.full(n) }));
+      setAnnouncement(text(firstIsEnd ? 'rangeEndSelected' : 'rangeStartSelected', { date: labels.full(n) }));
       onRangeStart?.(date, source);
     } else {
       const lo = Math.min(anchor, n);

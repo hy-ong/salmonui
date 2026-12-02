@@ -15,6 +15,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Hepde',
   weekNumberLabel: 'Hepde {week}',
   rangeStartSelected: 'Başlangyç sene saýlandy: {date}',
+  rangeEndSelected: 'Gutarýan sene saýlandy: {date}',
   selectedRange: { one: '{start} – {end}, {count} gün', other: '{start} – {end}, {count} gün' },
 });
 

@@ -278,7 +278,7 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
     setOpen(false, { source, reason });
     const half = pending.current;
     pending.current = null;
-    if (half && reason !== 'select' && reason !== 'apply' && reason !== 'cancel') commit(half, reason === 'escape' || reason === 'tab' ? 'keyboard' : source, 'calendar');
+    if (half && reason !== 'select' && reason !== 'apply' && reason !== 'cancel') commit(half, source, 'calendar');
     if (refocus) {
       const target = returnFocus.current;
       if (target?.isConnected) target.focus();
@@ -457,7 +457,7 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
       ) : null}
       {open && mode && lazy ? (
         <lazy.DateRangePickerPopup
-          shell={{ id: dialogId, mode, role: 'dialog', anchorRef: controlRef, insideRef: rootRef, className: 'salmon-picker__popup salmon-date-range-picker__popup', 'aria-label': formatText(text.chooseRange, {}, locale), onDismiss: (reason) => hide('pointer', reason, reason === 'escape') }}
+          shell={{ id: dialogId, mode, role: 'dialog', anchorRef: controlRef, insideRef: rootRef, className: 'salmon-picker__popup salmon-date-range-picker__popup', 'aria-label': formatText(text.chooseRange, {}, locale), onDismiss: (reason) => hide(reason === 'outside' ? 'pointer' : 'keyboard', reason, reason === 'escape') }}
           {...props}
           locale={locale}
           mode={mode}

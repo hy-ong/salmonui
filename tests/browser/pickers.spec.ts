@@ -410,6 +410,10 @@ test.describe('DateRangePicker', () => {
     expect((await logOf(page, 'drp-open', 'value')).at(-1)).toMatchObject({ value: { start: iso, end: null }, details: { reason: 'apply', iso: `${iso}/` } });
     await expect(s.locator('input[name="openFrom"]')).toHaveValue(iso);
     await expect(s.locator('input[name="openTo"]')).toHaveValue('');
+    // Escape in the popup is a keyboard dismissal.
+    await openDate(page, 'drp-open');
+    await page.keyboard.press('Escape');
+    expect((await logOf(page, 'drp-open', 'open')).at(-1)).toMatchObject({ details: { reason: 'escape', source: 'keyboard' } });
   });
 
   test('rangeOverDisabled="block" stops a range at the next disabled day', async ({ page }) => {

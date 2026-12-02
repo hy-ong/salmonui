@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Тиждень',
   weekNumberLabel: 'Тиждень {week}',
   rangeStartSelected: 'Вибрано дату початку: {date}',
+  rangeEndSelected: 'Вибрано дату завершення: {date}',
   selectedRange: {
     one: 'Початок: {start}, завершення: {end}, {count} день',
     few: 'Початок: {start}, завершення: {end}, {count} дні',

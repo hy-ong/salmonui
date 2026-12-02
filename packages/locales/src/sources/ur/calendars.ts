@@ -13,6 +13,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'ہفتہ نمبر',
   weekNumberLabel: 'ہفتہ نمبر {week}',
   rangeStartSelected: 'منتخب تاریخِ آغاز: {date}',
+  rangeEndSelected: 'منتخب تاریخِ اختتام: {date}',
   selectedRange: '{start} تا {end}، {count} دن',
 });
 

@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Seachtain',
   weekNumberLabel: 'Seachtain {week}',
   rangeStartSelected: 'Dáta tosaigh roghnaithe: {date}',
+  rangeEndSelected: 'Dáta deiridh roghnaithe: {date}',
   // "lá" never changes after a number.
   selectedRange: '{start} go dtí {end}, {count} lá',
 });

@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Hafta',
   weekNumberLabel: 'Hafta {week}',
   rangeStartSelected: 'Shuru ki tareekh chuni gayi: {date}',
+  rangeEndSelected: 'Aakhri tareekh chuni gayi: {date}',
   selectedRange: '{start} se {end} tak, {count} din',
 });
 

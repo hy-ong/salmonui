@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Iviki',
   weekNumberLabel: 'Iviki {week}',
   rangeStartSelected: 'Usuku lokuqala olukhethiwe: {date}',
+  rangeEndSelected: 'Usuku lokugcina olukhethiwe: {date}',
   selectedRange: { one: '{start} kuya ku-{end}, {count} usuku', other: '{start} kuya ku-{end}, {count} izinsuku' },
 });
 

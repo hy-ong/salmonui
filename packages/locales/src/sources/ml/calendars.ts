@@ -13,6 +13,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'ആഴ്ച',
   weekNumberLabel: 'ആഴ്ച {week}',
   rangeStartSelected: 'ആരംഭ തീയതി തിരഞ്ഞെടുത്തു: {date}',
+  rangeEndSelected: 'അവസാന തീയതി തിരഞ്ഞെടുത്തു: {date}',
   selectedRange: '{start} മുതൽ {end} വരെ, {count} ദിവസം',
 });
 

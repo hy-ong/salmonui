@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Simana',
   weekNumberLabel: 'Simana {week}',
   rangeStartSelected: 'Qallariy punchaw akllasqa: {date}',
+  rangeEndSelected: 'Tukukuy punchaw akllasqa: {date}',
   selectedRange: '{start} – {end}, {count} punchaw',
 });
 

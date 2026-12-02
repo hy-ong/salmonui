@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Tydźeń',
   weekNumberLabel: '{week}. tydźeń',
   rangeStartSelected: 'Spočatny datum: {date}',
+  rangeEndSelected: 'Kónčny datum: {date}',
   selectedRange: {
     one: '{start} – {end}, {count} dźeń',
     two: '{start} – {end}, {count} dnjej',

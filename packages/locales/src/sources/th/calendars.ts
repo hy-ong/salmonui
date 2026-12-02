@@ -14,6 +14,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'สัปดาห์',
   weekNumberLabel: 'สัปดาห์ที่ {week}',
   rangeStartSelected: 'เลือก {date} เป็นวันที่เริ่มต้นแล้ว',
+  rangeEndSelected: 'เลือก {date} เป็นวันที่สิ้นสุดแล้ว',
   selectedRange: '{start} ถึง {end} รวม {count} วัน',
 });
 

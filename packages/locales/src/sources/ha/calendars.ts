@@ -13,6 +13,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'Mako',
   weekNumberLabel: 'Mako na {week}',
   rangeStartSelected: 'An zaɓi {date} a matsayin ranar farawa',
+  rangeEndSelected: 'An zaɓi {date} a matsayin ranar ƙarewa',
   selectedRange: { one: '{start} zuwa {end}, kwana {count}', other: '{start} zuwa {end}, kwanaki {count}' },
 });
 

@@ -13,6 +13,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   weekNumberHeader: 'សប្ដាហ៍',
   weekNumberLabel: 'សប្ដាហ៍ទី {week}',
   rangeStartSelected: 'បានជ្រើសរើស {date} ជាកាលបរិច្ឆេទចាប់ផ្ដើម',
+  rangeEndSelected: 'បានជ្រើសរើស {date} ជាកាលបរិច្ឆេទបញ្ចប់',
   selectedRange: '{start} ដល់ {end}, {count} ថ្ងៃ',
 });
 

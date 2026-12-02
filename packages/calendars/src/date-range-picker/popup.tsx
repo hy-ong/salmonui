@@ -148,6 +148,7 @@ function RangePopupContent(props: RangePopupProps) {
               value: full,
               onValueChange: (r: DateRange | null, details: { source: 'pointer' | 'keyboard' | 'api' }) => r && chooseRange(r, details.source),
               onRangeStart: chooseStart,
+              firstIsEnd: halfSide === 'end',
               visibleMonths: props.visibleMonths ?? 2,
               granularity,
               defaultFocusedValue: draft ? (draft.start ?? draft.end) : undefined,
