@@ -66,6 +66,11 @@ while the field is disabled and stays on a read-only field.
   `scrollHeight` once per value change and writes the height once.
 - Adornments lay themselves out; there are no flow or orientation options
   (see [Design notes](#design-notes)).
+- `showCount` shows the length below the textarea: `12 / 100` with a
+  native `maxLength`, `12` without one, in the locale's digits. It counts
+  UTF-16 code units, as `maxLength` does, so the count and the browser's
+  limit agree; at the limit it turns to the warning color. The counter is
+  part of the textarea's `aria-describedby`, not a live region.
 
 ## Keyboard
 
@@ -115,6 +120,7 @@ is listed on [Field](/docs/inputs/field#design-notes).
 | `type` (TextField) | text input types | `'text'` |
 | `reveal` (TextField) | `boolean`, for `type="password"` | `true` |
 | `resize`, `autoResize` (TextArea) | see above | `'both'`, `false` |
+| `showCount` (TextArea) | `boolean` | `false` |
 
 `ref` is the native `<input>` (TextField) or `<textarea>` (TextArea); every
 other native attribute is passed through. Full signatures:
