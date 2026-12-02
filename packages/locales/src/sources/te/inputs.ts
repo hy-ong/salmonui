@@ -45,6 +45,7 @@ function colorName(color: ColorLike): string {
 
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'క్లియర్ చేయండి',
+  showPassword: 'పాస్‌వర్డ్‌ను చూపించు',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({

@@ -9,20 +9,23 @@ import { getRangeDays, type DateRange, type PlainDate } from '@salmonui/core/int
 import { RangeCalendar, type RangeCalendarProps } from '../calendar.js';
 import { defined, formatText, sourceOf, type ChangeSource } from '../internal/picker.js';
 import { PickerPopup, type PickerPopupProps } from '../internal/picker-popup.js';
-import { rangeOf, sameRange, type DateRangePickerLocaleText, type DateRangePickerProps, type Granularity } from './DateRangePicker.js';
+import { fullRange, rangeOf, sameRange, type DateRangeAllowEmpty, type DateRangePickerLocaleText, type DateRangePickerProps, type Granularity } from './DateRangePicker.js';
 
 type ContentProps = RangePopupProps;
 
-interface RangePopupProps extends Omit<DateRangePickerProps, 'value' | 'min' | 'max' | 'ref' | 'localeText' | 'defaultValue'> {
+interface RangePopupProps extends Omit<DateRangePickerProps<DateRangeAllowEmpty>, 'value' | 'min' | 'max' | 'ref' | 'localeText' | 'defaultValue'> {
   readonly mode: 'popover' | 'modal';
   readonly granularity: Granularity;
-  readonly value: DateRange | null;
+  /** An end allowed empty (`allowEmpty`) may be `null`. */
+  readonly value: DateRange<PlainDate | null> | null;
   readonly min: PlainDate | null;
   readonly max: PlainDate | null;
   readonly zone: string | null;
   readonly text: DateRangePickerLocaleText;
   readonly rangeLabel: (r: DateRange) => string;
-  onCommit(range: DateRange, source: ChangeSource, reason: 'calendar' | 'preset' | 'apply'): void;
+  /** An open-ended range: its one end and the en dash on the empty side. */
+  readonly openLabel: (r: DateRange<PlainDate | null>) => string;
+  onCommit(range: DateRange<PlainDate | null>, source: ChangeSource, reason: 'calendar' | 'preset' | 'apply'): void;
   onCancel(source: ChangeSource): void;
 }
 
@@ -32,7 +35,9 @@ function RangePopupContent(props: RangePopupProps) {
   const locale = props.locale ?? 'en-US';
   const confirm = props.confirm !== false;
   const [presets, setPresets] = useState<readonly { label: ReactNode; range: DateRange | null }[]>([]);
-  const [draft, setDraft] = useState<DateRange | null>(props.value);
+  // An open-ended value (`allowEmpty`) stays the draft until two clicks choose a full range.
+  const [draft, setDraft] = useState<DateRange<PlainDate | null> | null>(props.value);
+  const full = fullRange(draft);
   const [activePreset, setActivePreset] = useState(0);
   const presetsRef = useRef<HTMLDivElement | null>(null);
   const calendarRef = useRef<HTMLDivElement | null>(null);
@@ -89,7 +94,7 @@ function RangePopupContent(props: RangePopupProps) {
     e.preventDefault();
     setActivePreset(next);
   };
-  const days = draft ? getRangeDays(draft) : 0;
+  const days = full ? getRangeDays(full) : 0;
   return (
     <div ref={bodyRef} className="salmon-date-range-picker__body" onKeyDownCapture={onRegionKey}>
       {presets.length ? (
@@ -128,11 +133,11 @@ function RangePopupContent(props: RangePopupProps) {
         <div ref={calendarRef} className="salmon-date-range-picker__calendars">
           <RangeCalendar
             {...(defined({
-              value: draft,
+              value: full,
               onValueChange: (r: DateRange | null, details: { source: 'pointer' | 'keyboard' | 'api' }) => r && chooseRange(r, details.source),
               visibleMonths: props.visibleMonths ?? 2,
               granularity,
-              defaultFocusedValue: draft?.start,
+              defaultFocusedValue: draft ? (draft.start ?? draft.end) : undefined,
               min: min ?? undefined,
               max: max ?? undefined,
               minDays: granularity === 'day' ? props.minDays : undefined,
@@ -159,11 +164,13 @@ function RangePopupContent(props: RangePopupProps) {
         </div>
         <div className="salmon-date-range-picker__footer">
           <div className="salmon-date-range-picker__summary" aria-live="polite">
-            {draft ? (
+            {full ? (
               <>
-                <span className="salmon-date-range-picker__summary-range">{props.rangeLabel(draft)}</span>
+                <span className="salmon-date-range-picker__summary-range">{props.rangeLabel(full)}</span>
                 {granularity === 'day' ? <span className="salmon-date-range-picker__summary-days">{formatText(props.text.selectedDays, { count: days }, locale)}</span> : null}
               </>
+            ) : draft ? (
+              <span className="salmon-date-range-picker__summary-range">{props.openLabel(draft)}</span>
             ) : (
               formatText(props.text.noRange, {}, locale)
             )}

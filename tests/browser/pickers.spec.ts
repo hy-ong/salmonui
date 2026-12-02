@@ -387,6 +387,17 @@ test.describe('DateRangePicker', () => {
     expect((await logOf(page, 'drp-bounds', 'value')).at(-1)).toMatchObject({ value: { start: '2026-11-10', end: '2026-11-25' }, details: { reason: 'strict' } });
   });
 
+  test('allowEmpty: typing only the start commits an open-ended range', async ({ page }) => {
+    await load(page);
+    const s = section(page, 'drp-open');
+    await segments(s.getByRole('group', { name: 'Start date' })).first().focus();
+    await page.keyboard.type('01012026');
+    await page.locator('#outside').click();
+    expect((await logOf(page, 'drp-open', 'value')).at(-1)).toMatchObject({ value: { start: '2026-01-01', end: null }, details: { reason: 'input', iso: '2026-01-01/' } });
+    await expect(s.locator('input[name="openFrom"]')).toHaveValue('2026-01-01');
+    await expect(s.locator('input[name="openTo"]')).toHaveValue('');
+  });
+
   test('rangeOverDisabled="block" stops a range at the next disabled day', async ({ page }) => {
     await load(page);
     const popup = await openDate(page, 'drp-bounds');

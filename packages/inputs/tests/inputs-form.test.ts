@@ -135,6 +135,7 @@ describe('Shared rule engine', () => {
     const rules: FieldValidation = { required: true, email: true, minLength: 5 };
     const v = compileValidationRules(rules);
     assert.deepEqual(v.validate('', null), ['This field is required.']);
+    assert.deepEqual(v.validate(' \t\n', null), ['This field is required.']);
     assert.deepEqual(v.validate('nope', null), ['Please enter a valid email address.']);
     assert.deepEqual(compileValidationRules({ pattern: '^[A-Z]{3}$' }).validate('ab', null), ['Please enter a correct value.']);
     assert.deepEqual(compileValidationRules({ creditcard: true }).validate('4111111111111111', null), []);

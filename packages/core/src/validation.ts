@@ -154,8 +154,9 @@ const DIGITS = /^\d+$/;
 const DATE_ISO = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
 const TEL = /^\+?[\d\s().-]{6,20}$/;
 
+/** No value: `null`, `undefined`, `NaN`, or a string of only whitespace (which `required` refuses, as `''`). */
 function isEmpty(value: unknown): boolean {
-  return value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
+  return value === null || value === undefined || (typeof value === 'string' && value.trim() === '') || (typeof value === 'number' && Number.isNaN(value));
 }
 
 function argOf<T>(rule: RuleValue<T>, pair: boolean): { arg: T; message: string | null } {

@@ -42,6 +42,21 @@ are the native methods.
 
 <!-- demo: text-field-native -->
 
+## Password reveal
+
+A `type="password"` field shows an eye button at its end that switches the
+characters between hidden and shown (the native input's `type` turns
+`'text'` while shown). `reveal={false}` removes it; other types ignore
+`reveal`. The button is named by `localeText.showPassword` ("Show password")
+in both states, and `aria-pressed` tells whether the characters show. A
+pointer press leaves focus and caret in the input. The button is hidden
+while the field is disabled and stays on a read-only field.
+
+```tsx
+<TextField name="password" label="Password" type="password" autoComplete="current-password" />
+<TextField name="pin" label="PIN" type="password" reveal={false} />
+```
+
 ## TextArea
 
 - `resize`: `'vertical' | 'horizontal' | 'both' | 'none'` (default
@@ -51,6 +66,11 @@ are the native methods.
   `scrollHeight` once per value change and writes the height once.
 - Adornments lay themselves out; there are no flow or orientation options
   (see [Design notes](#design-notes)).
+- `showCount` shows the length below the textarea: `12 / 100` with a
+  native `maxLength`, `12` without one, in the locale's digits. It counts
+  UTF-16 code units, as `maxLength` does, so the count and the browser's
+  limit agree; at the limit it turns to the warning color. The counter is
+  part of the textarea's `aria-describedby`, not a live region.
 
 ## Keyboard
 
@@ -58,7 +78,8 @@ are the native methods.
 | --- | --- |
 | Typing, arrows, Home / End | Native text editing |
 | Escape | Clears a `clearable` field with a value |
-| Tab | Moves to the next field (the clear button is not a tab stop) |
+| Tab | Moves to the next field (the clear button is not a tab stop; the password reveal button is) |
+| Space / Enter on the reveal button | Shows or hides the password |
 
 Screen readers hear a native textbox named by the label, described by the
 description and, while shown, the error.
@@ -94,10 +115,12 @@ is listed on [Field](/docs/inputs/field#design-notes).
 | `clearable` | `boolean` | `false` |
 | `startAdornment`, `endAdornment` | `ReactNode` | |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
-| `localeText` | `{ clear, validation* }` | English |
+| `localeText` | `{ clear, showPassword, validation* }` | English |
 | `classNames` | `{ group, input, label, description, error }` | |
 | `type` (TextField) | text input types | `'text'` |
+| `reveal` (TextField) | `boolean`, for `type="password"` | `true` |
 | `resize`, `autoResize` (TextArea) | see above | `'both'`, `false` |
+| `showCount` (TextArea) | `boolean` | `false` |
 
 `ref` is the native `<input>` (TextField) or `<textarea>` (TextArea); every
 other native attribute is passed through. Full signatures:

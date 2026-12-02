@@ -62,6 +62,32 @@ out-of-range end moves to the nearest bound on blur.
 
 <!-- demo: date-range-picker-options -->
 
+## Open-ended ranges
+
+`allowEmpty: [start, end]` (default `[false, false]`) lets an end stay
+empty, for ranges such as "from 2026-01-01 onward" or "until 2026-12-31":
+
+```tsx
+<DateRangePicker label="From" allowEmpty={[false, true]} startName="from" endName="to" onValueChange={(range) => setRange(range)} />
+```
+
+- The value carries `null` for the empty end (`{ start, end: null }`;
+  never both, an empty range is `null`), and `onValueChange` receives that
+  typed: with `allowEmpty={[false, true]}` the range is
+  `{ start: PlainDate; end: PlainDate | null }` (`DateRangeValue`).
+- Typing only the allowed end, or clearing it, commits the open-ended range.
+- The popup keeps the two-click selection: it chooses a full range; the
+  summary shows an open-ended value with its one end.
+- `required`, and a `validation.required` rule, ask only for the ends that
+  may not stay empty; with `[true, true]` one end is enough. An empty range
+  still fails.
+- `min`, `max` and `isDateDisabled` check the end that is set; `minDays` and
+  `maxDays` apply only to a full range, and an end before the start is
+  still invalid.
+- In a form the empty end posts `''`: `startName` / `endName` post an empty
+  value, `name` an interval with an empty side (`2026-01-01/`), as does
+  `details.iso`.
+
 ## Forms
 
 `name` posts one ISO interval (`2026-11-02/2026-11-06`); `startName` and

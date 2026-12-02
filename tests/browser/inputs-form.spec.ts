@@ -47,6 +47,24 @@ test.describe('TextField and TextArea', () => {
     await expect(input).toHaveValue('');
   });
 
+  test('the password reveal button toggles the input type and aria-pressed, keeping focus and caret in the input', async ({ page }) => {
+    await open(page);
+    const input = page.locator('#f-password');
+    const button = page.getByRole('button', { name: 'Show password' }).first();
+    await expect(button).toHaveAttribute('aria-controls', 'f-password');
+    await expect(button).toHaveAttribute('aria-pressed', 'false');
+    await input.click();
+    await input.evaluate((el: HTMLInputElement) => el.setSelectionRange(2, 2));
+    await button.click();
+    await expect(input).toHaveAttribute('type', 'text');
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(input).toBeFocused();
+    expect(await input.evaluate((el: HTMLInputElement) => el.selectionStart)).toBe(2);
+    await button.click();
+    await expect(input).toHaveAttribute('type', 'password');
+    await expect(button).toHaveAttribute('aria-pressed', 'false');
+  });
+
   test('ref and native focus / blur reach the input', async ({ page }) => {
     await open(page);
     await page.locator('#tf-basic').focus();
@@ -71,6 +89,19 @@ test.describe('TextField and TextArea', () => {
     await ta.fill('one\ntwo\nthree\nfour\nfive\nsix');
     const after = (await ta.boundingBox())!.height;
     expect(after).toBeGreaterThan(before + 20);
+  });
+
+  test('showCount shows n / maxLength, updates on typing and describes the textarea', async ({ page }) => {
+    await open(page);
+    const ta = page.locator('#ta-count');
+    const countId = (await ta.getAttribute('aria-describedby'))!.split(' ').at(-1)!;
+    const count = page.locator(`[id="${countId}"]`);
+    await expect(count).toHaveText('0 / 20');
+    await ta.fill('Hello');
+    await expect(count).toHaveText('5 / 20');
+    await ta.fill('x'.repeat(20));
+    await expect(count).toHaveText('20 / 20');
+    await expect(count).toHaveAttribute('data-limit', '');
   });
 });
 

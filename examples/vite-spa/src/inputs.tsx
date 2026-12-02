@@ -92,6 +92,7 @@ function FormsSection() {
         <TextField id="tf-adorn" label="Price" startAdornment={<span>$</span>} endAdornment={<span>USD</span>} size="sm" />
         <ControlledText />
         <TextArea id="ta-auto" label="Notes" autoResize rows={2} resize="vertical" />
+        <TextArea id="ta-count" label="Bio" description="A short bio." showCount maxLength={20} rows={2} />
         <TextField id="tf-disabled" label="Disabled" disabled defaultValue="x" />
         <TextField id="tf-readonly" label="Read only" readOnly defaultValue="fixed" />
       </Section>
