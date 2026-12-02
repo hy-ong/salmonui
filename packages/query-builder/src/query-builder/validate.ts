@@ -1,10 +1,11 @@
 // Rule validation: completeness of every rule, then
 // the field's rules in the Form vocabulary (`compileValidationRules` from
-// `@salmonui/core/validation`) on each value: the built-in rules, then the
-// `schema` when it answers synchronously (validation is synchronous here, so
-// an async schema and custom `validate` functions are not run). No React.
+// `@salmonui/core/validation`) on each value: the built-in rules, the
+// `schema`, then the custom `validate` functions. A schema or validator that
+// answers with a promise leaves the rule pending (`checkQuery`); the
+// component awaits it. No React.
 
-import { compileValidationRules, DEFAULT_VALIDATION_MESSAGES, type CompiledValidator, type ValidationMessages, type ValidationMessageText } from '@salmonui/core/validation';
+import { compileValidationRules, DEFAULT_VALIDATION_MESSAGES, firstMessage, NO_ERRORS, type CompiledValidator, type FieldValidatorContext, type FormDataLike, type ValidationMessages, type ValidationMessageText } from '@salmonui/core/validation';
 import { LIST_OPERATORS, NO_VALUE_OPERATORS } from '@salmonui/core/internal/query/operators';
 import { isQueryGroup, type QueryGroup, type QueryNode, type QueryRule } from '@salmonui/core/internal/query/types';
 import type { FlatField } from './fields.js';
@@ -26,13 +27,41 @@ export function ruleComplete(rule: QueryRule, field: FlatField | undefined, valu
   return field.type === 'boolean' ? typeof v === 'boolean' : !blank(v);
 }
 
-/** Errors per rule id; an empty map when valid. */
-export function validateQuery(value: QueryGroup, fieldOf: (path: string) => FlatField | undefined, text: QueryText, valueless: (op: string) => boolean, locale?: string): Map<string, readonly string[]> {
+/** A rule whose async schema or custom validator has not answered yet. */
+export interface PendingRule {
+  /** The rule as validated: a later edit replaces the node, so a result for an older one is stale. */
+  readonly node: QueryRule;
+  readonly errors: Promise<readonly string[]>;
+}
+
+/** Errors per rule id (an empty map when valid) and the rules still waiting for an async check. */
+export function checkQuery(
+  value: QueryGroup,
+  fieldOf: (path: string) => FlatField | undefined,
+  text: QueryText,
+  valueless: (op: string) => boolean,
+  locale?: string,
+  formData: FormDataLike | null = null,
+): { errors: Map<string, readonly string[]>; pending: Map<string, PendingRule> } {
   const errors = new Map<string, readonly string[]>();
+  const pending = new Map<string, PendingRule>();
   const compiled = new Map<object, CompiledValidator>();
   const messages = Object.fromEntries(Object.keys(DEFAULT_VALIDATION_MESSAGES).map((k) =>
     [k, text.table[`validation${k.charAt(0).toUpperCase()}${k.slice(1)}`] ?? DEFAULT_VALIDATION_MESSAGES[k as keyof ValidationMessages]],
   )) as unknown as ValidationMessageText;
+  /** Built-in rules, the schema, then custom rules, value by value; async steps are awaited in order. */
+  const check = (v: CompiledValidator, values: readonly unknown[], ctx: FieldValidatorContext): readonly string[] | Promise<readonly string[]> => {
+    for (let i = 0; i < values.length; i++) {
+      const x = values[i];
+      const e = v.validate(x, null);
+      if (e.length) return e;
+      const { schema, custom } = v;
+      const out = firstMessage([schema && (() => schema(x)), custom && !blank(x) && (() => custom(x, ctx, ctx) as string | null | PromiseLike<string | null>)]);
+      if (typeof out === 'string') return [out];
+      if (out) return out.then((message) => (message ? [message] : check(v, values.slice(i + 1), ctx)), () => [messages.validate]);
+    }
+    return NO_ERRORS;
+  };
   const walk = (node: QueryNode): void => {
     if (isQueryGroup(node)) {
       node.filters.forEach(walk);
@@ -48,21 +77,17 @@ export function validateQuery(value: QueryGroup, fieldOf: (path: string) => Flat
     if (!rules || NO_VALUE_OPERATORS.has(node.operator)) return;
     let v = compiled.get(rules);
     if (!v) compiled.set(rules, (v = compileValidationRules(rules, messages, false, locale)));
-    for (const x of valuesOf(node)) {
-      const e = v.validate(x, null);
-      if (e.length) {
-        errors.set(id, e);
-        return;
-      }
-      const message = v.schema?.(x);
-      if (typeof message === 'string') {
-        errors.set(id, [message]);
-        return;
-      }
-    }
+    const out = check(v, valuesOf(node), { name: node.field, formData, isNew: false });
+    if (out instanceof Promise) pending.set(id, { node, errors: out });
+    else if (out.length) errors.set(id, out);
   };
   walk(value);
-  return errors;
+  return { errors, pending };
+}
+
+/** Errors per rule id; an empty map when valid. Synchronous: a rule whose schema or custom validator is async is left out. */
+export function validateQuery(value: QueryGroup, fieldOf: (path: string) => FlatField | undefined, text: QueryText, valueless: (op: string) => boolean, locale?: string): Map<string, readonly string[]> {
+  return checkQuery(value, fieldOf, text, valueless, locale).errors;
 }
 
 /** The value without incomplete rules and empty groups. */

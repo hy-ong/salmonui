@@ -31,7 +31,7 @@ import { flattenFields, type FlatField } from './fields.js';
 import { operatorKey, textOf, type QueryText } from './locale.js';
 import { summaryText } from './summary.js';
 import type { QueryBuilderAction, QueryBuilderApi, QueryBuilderChangeDetails, QueryBuilderProps, QueryOperator } from './types.js';
-import { validateQuery, validValue } from './validate.js';
+import { checkQuery, validValue } from './validate.js';
 
 // A component definition, not render state.
 const TreeFieldPicker = lazy(() => import('./tree-picker.js'));
@@ -370,11 +370,49 @@ export function QueryBuilder(props: QueryBuilderProps) {
   }
 
   const reset = (source: Source): void => {
+    checks.current++;
     setErrors(NO_ERRORS);
     write(latest.current.props.defaultValue ?? EMPTY, { source, reason: 'reset', action: 'reset', nodeId: null });
   };
   // A controlled value belongs to the parent: a form reset leaves it alone (`api.reset()` still proposes).
   useFormReset(rootRef, () => props.value === undefined && reset('api'));
+
+  // Validation runs: a newer run (or a reset) drops the async results of older ones.
+  const checks = useRef(0);
+  /**
+   * Validates the latest value and shows its errors. `valid` is the synchronous
+   * verdict (rules still waiting count as passing); `async` resolves with the
+   * full verdict once the async checks answer, and shows their errors (null without any).
+   */
+  const runValidation = (): { valid: boolean; async: Promise<boolean> | null } => {
+    const run = ++checks.current;
+    const owner = formOf(rootRef.current);
+    const { errors: found, pending } = checkQuery(treeOf(latest.current.value), latest.current.shared.fieldOf, text, valueless, locale, owner ? new FormData(owner) : null);
+    setErrors(found.size ? found : NO_ERRORS);
+    const first = found.keys().next().value;
+    if (first !== undefined) focus.current = `[data-node-id="${first}"] [aria-invalid="true"], ${firstControl(first)}`;
+    if (!pending.size) return { valid: found.size === 0, async: null };
+    const ids = [...pending.keys()];
+    const async = Promise.all([...pending.values()].map((p) => p.errors)).then((settled) => {
+      const failed = ids.flatMap((ruleId, i) => (settled[i]?.length ? [[ruleId, settled[i]] as const] : []));
+      if (run === checks.current) {
+        // A rule edited or removed while its check ran keeps its own state.
+        const root = treeOf(latest.current.value);
+        const shown = failed.filter(([ruleId]) => {
+          const now = findNode(root, ruleId)?.node;
+          const was = pending.get(ruleId)?.node;
+          return !!now && !!was && !isQueryGroup(now) && now.field === was.field && now.operator === was.operator && JSON.stringify(now.value) === JSON.stringify(was.value);
+        });
+        const head = shown[0]?.[0];
+        if (head !== undefined) {
+          setErrors((prev) => new Map([...prev, ...shown]));
+          if (first === undefined) focus.current = `[data-node-id="${head}"] [aria-invalid="true"], ${firstControl(head)}`;
+        }
+      }
+      return found.size === 0 && failed.length === 0;
+    });
+    return { valid: found.size === 0, async };
+  };
 
   const api: QueryBuilderApi = {
     getValue: () => treeOf(latest.current.value),
@@ -399,29 +437,45 @@ export function QueryBuilder(props: QueryBuilderProps) {
     },
     clone: (nodeId, options) => clone(nodeId, 'api', options),
     lock: (nodeId, locked = true) => setLock(nodeId, locked, 'api'),
-    validate: () => {
-      const found = validateQuery(treeOf(latest.current.value), latest.current.shared.fieldOf, text, valueless, locale);
-      setErrors(found.size ? found : NO_ERRORS);
-      const first = found.keys().next().value;
-      if (first !== undefined) focus.current = `[data-node-id="${first}"] [aria-invalid="true"], ${firstControl(first)}`;
-      return found.size === 0;
+    validate: () => runValidation().valid,
+    validateAsync: () => {
+      const { valid, async } = runValidation();
+      return async ?? Promise.resolve(valid);
     },
     reset: () => reset('api'),
     focus: () => rootRef.current?.querySelector<HTMLElement>('select, input, button')?.focus(),
   };
   useImperativeHandle(ref, () => api);
   // `validation`: the owning form's submit validates first and is cancelled when a rule is invalid.
-  const validateLatest = useRef(api.validate);
+  // Async checks hold the submit back, then submit again when the value is valid.
+  const validateLatest = useRef(runValidation);
   useLayoutEffect(() => {
-    validateLatest.current = api.validate;
+    validateLatest.current = runValidation;
   });
   useEffect(() => {
     const owner = validation ? formOf(rootRef.current) : null;
     if (!owner) return;
+    let replay = false;
     const onSubmit = (e: Event): void => {
-      if (!validateLatest.current()) {
+      if (replay) return;
+      const checked = latest.current.value;
+      const { valid, async } = validateLatest.current();
+      if (!valid || async) {
         e.preventDefault();
         e.stopImmediatePropagation();
+      }
+      if (valid && async) {
+        void async.then((ok) => {
+          // A value edited while the checks ran is validated by the next submit.
+          if (!ok || latest.current.value !== checked) return;
+          // `requestSubmit` dispatches `submit` synchronously.
+          replay = true;
+          try {
+            owner.requestSubmit();
+          } finally {
+            replay = false;
+          }
+        });
       }
     };
     owner.addEventListener('submit', onSubmit, true);

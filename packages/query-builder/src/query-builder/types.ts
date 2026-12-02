@@ -42,7 +42,7 @@ export interface QueryField {
   readonly format?: string | FormatOptions | undefined;
   /** Step of the numeric editor. */
   readonly step?: number | undefined;
-  /** Rules of the value (the Form rule vocabulary), checked by `validation` / `api.validate()`: built-in rules and a synchronous `schema` (the check is synchronous). */
+  /** Rules of the value (the Form rule vocabulary), checked by `validation` / `api.validate()` / `api.validateAsync()`: built-in rules, `schema` and custom `validate` functions, sync or async. */
   readonly validation?: FieldValidation | undefined;
   /** Group of the field in the field list. */
   readonly category?: string | undefined;
@@ -163,8 +163,14 @@ export interface QueryBuilderApi {
   /** Copies a node next to itself (or into `parentId` at `index`); returns the copy's id. */
   clone(id: string, options?: { readonly parentId?: string; readonly index?: number }): string | null;
   lock(id: string, locked?: boolean): void;
-  /** Validates every rule, shows inline errors and returns whether the value is valid. */
+  /**
+   * Validates every rule, shows inline errors and returns whether the value is
+   * valid by the checks that answer synchronously. An async `schema` or
+   * custom validator shows its error when it answers; `validateAsync()` waits for it.
+   */
   validate(): boolean;
+  /** Validates every rule like `validate()` and resolves with whether the value is valid once the async checks have answered. */
+  validateAsync(): Promise<boolean>;
   /** Back to `defaultValue` (uncontrolled) or proposes it (controlled). */
   reset(): void;
   /** Moves focus to the first control. */
