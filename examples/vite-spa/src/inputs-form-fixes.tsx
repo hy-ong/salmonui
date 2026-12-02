@@ -19,7 +19,8 @@ function ControlledDraft() {
 export function FormFixesSection() {
   return (
     <Section id="form-fields" title="Form fields">
-      <Form id="ff-form" onSubmit={submitTo('ff')} onValidate={(r) => log({ kind: 'ff-validate', valid: r.valid, names: Object.keys(r.errors) })}>
+      <Form id="ff-form" requiredMark onSubmit={submitTo('ff')} onValidate={(r) => log({ kind: 'ff-validate', valid: r.valid, names: Object.keys(r.errors) })}>
+        <TextField id="ff-name" name="name" label="Name" validation={{ required: true }} />
         <ControlledDraft />
         <button type="submit" id="ff-submit">
           Save

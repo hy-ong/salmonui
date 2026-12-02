@@ -14,6 +14,7 @@ export interface FieldRenderProps {
     readonly 'aria-describedby': string | undefined;
     readonly 'aria-invalid': true | undefined;
     readonly 'aria-errormessage': string | undefined;
+    readonly 'aria-required': true | undefined;
     readonly ref: (el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null) => void;
     readonly onBlur: () => void;
   };

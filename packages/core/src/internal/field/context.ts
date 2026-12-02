@@ -19,8 +19,6 @@ export interface FieldEntry {
   readonly element: () => HTMLElement | null;
   /** Runs every rule now: the errors, or a promise while async rules are pending. */
   readonly validate: () => readonly string[] | Promise<readonly string[]>;
-  /** Reveals the current errors (submit attempt, `invalid` event). */
-  readonly reveal: () => void;
   /** Hides errors again (form reset). */
   readonly conceal: () => void;
 }
@@ -54,6 +52,8 @@ export interface FieldState {
     readonly 'aria-describedby': string | undefined;
     readonly 'aria-invalid': true | undefined;
     readonly 'aria-errormessage': string | undefined;
+    /** True when the rules have `required`, so `requiredMark` marks the label as it does for `required`. */
+    readonly 'aria-required': true | undefined;
   };
   /** `data-*` state hooks for the root. */
   readonly rootProps: {

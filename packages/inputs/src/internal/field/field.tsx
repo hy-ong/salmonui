@@ -153,9 +153,9 @@ export function useField(options: FieldOptions): FieldState {
   const [validating, setValidating] = useState(false);
   const [dismissed, setDismissed] = useState<object | null>(null);
 
-  const latest = useRef({ options, compiled, messages, locale, revealed, form });
+  const latest = useRef({ options, compiled, messages, locale, form });
   useLayoutEffect(() => {
-    latest.current = { options, compiled, messages, locale, revealed, form };
+    latest.current = { options, compiled, messages, locale, form };
   });
   const syncErrors = useRef<readonly string[]>(NO_ERRORS);
   const token = useRef(0);
@@ -183,7 +183,7 @@ export function useField(options: FieldOptions): FieldState {
     const errors = runSync();
     const { options: o, compiled: c } = latest.current;
     const id = ++token.current;
-    if (errors.length > 0 || !c?.custom || (o.value === null || o.value === undefined || o.value === '')) {
+    if (errors.length > 0 || !c?.custom || o.value == null || o.value === '') {
       setValidating(false);
       show(errors);
       return errors;
@@ -251,10 +251,6 @@ export function useField(options: FieldOptions): FieldState {
         setRevealed(true);
         return runAll();
       },
-      reveal: () => {
-        setRevealed(true);
-        show(syncErrors.current);
-      },
       conceal: () => {
         setRevealed(false);
         setShown(NO_ERRORS);
@@ -299,6 +295,7 @@ export function useField(options: FieldOptions): FieldState {
       'aria-describedby': describedBy,
       'aria-invalid': invalid ? true : undefined,
       'aria-errormessage': invalid ? errorId : undefined,
+      'aria-required': compiled?.required || undefined,
     },
     rootProps: {
       'data-invalid': invalid ? '' : undefined,

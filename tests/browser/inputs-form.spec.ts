@@ -218,6 +218,13 @@ test.describe('Form fields beyond TextField', () => {
     expect((await events(page, 'draft')).filter((e) => e['reason'] === 'reset')).toEqual([]);
   });
 
+  test('validation.required marks the label under requiredMark', async ({ page }) => {
+    await openFields(page);
+    const mark = (selector: string) => page.locator(selector).evaluate((el) => getComputedStyle(el, '::before').content);
+    expect(await mark('label[for="ff-name"]')).toContain('*');
+    await expect(page.locator('#ff-name')).toHaveAttribute('aria-required', 'true');
+  });
+
   test('a Field around an element without setCustomValidity reports custom errors', async ({ page }) => {
     const problems = collectProblems(page);
     await openFields(page);
