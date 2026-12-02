@@ -30,6 +30,8 @@ import '@salmonui/calendars/time-picker/styles.css';
 import '@salmonui/dropdowns/combobox/styles.css';
 import '@salmonui/dropdowns/listbox/styles.css';
 import '@salmonui/dropdowns/select/styles.css';
+import '@salmonui/buttons/tag-group/styles.css';
+import '@salmonui/editors/markdown-editor/styles.css';
 
 function ControlledDraft() {
   const [value, setValue] = useState('');
