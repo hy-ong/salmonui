@@ -169,8 +169,10 @@ test('missing translations have no pack, nor does a locale that builds on one', 
   const build = (...list) => generatePacks([source('en'), ...list]);
   assert.equal(build().packs.has('de-AT'), false);
   const partial = build(source('de'));
-  assert.deepEqual(['de', 'de-AT', 'de-CH', 'de-LI'].map((tag) => partial.packs.has(tag)), [true, true, false, false]);
+  assert.deepEqual(['de', 'de-AT', 'de-CH', 'de-LI'].map((tag) => partial.packs.has(tag)), [true, true, true, true]);
   assert.match(partial.packs.get('de-AT'), /, de as deAT \} from '\.\/de\.js';/);
+  // A delta locale without its source yet has the text of its base.
+  assert.match(partial.packs.get('de-CH'), /, de as deCH \} from '\.\/de\.js';/);
 
   // A delta merges its own families and passes the others through.
   const delta = build(source('en-001', { navigation: ['pager'] })).packs;

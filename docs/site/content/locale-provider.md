@@ -432,7 +432,8 @@ The packs of `@salmonui/locales` are generated from
 `packages/locales/src/sources/<tag>/`: one file per package, with the same
 families and keys as `en/`. Regional locales such as
 `en-CA` hold only the keys that differ, with their nested values and plural
-forms written out. Most others take no source at all and inherit. Run
+forms written out; until one is written, the locale has the text of its
+base. Most others take no source at all and inherit. Run
 `npm run locales:check -- <tag>` to check a translation (no build needed);
 it lists missing files, families and keys.
 

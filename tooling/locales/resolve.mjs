@@ -146,13 +146,15 @@ export function pluralCategories(tag) {
  * Resolves every public tag against the sources. `sources` is the set of
  * tags that have a source. Returns `{ tag, kind, base, chain, available,
  * missing }` per tag: `base` is the pack a delta or inheriting pack builds
- * on, and a tag is `available` when every full and delta locale of its chain
- * has a source (`missing` lists the ones that do not).
+ * on, and a tag is `available` when every full locale of its chain has a
+ * source (`missing` lists the ones that do not). A delta locale without a
+ * source yet inherits its base.
  */
 export function resolvePacks(sources) {
   return publicTags().map((tag) => {
     const chain = chainOf(tag);
-    const missing = chain.filter((t) => kindOf(t) !== 'inherit' && !sources.has(t));
-    return { tag, kind: kindOf(tag), base: chain[1] ?? null, chain, available: missing.length === 0, missing };
+    const missing = chain.filter((t) => kindOf(t) === 'full' && !sources.has(t));
+    const kind = kindOf(tag) === 'delta' && !sources.has(tag) ? 'inherit' : kindOf(tag);
+    return { tag, kind, base: chain[1] ?? null, chain, available: missing.length === 0, missing };
   });
 }
