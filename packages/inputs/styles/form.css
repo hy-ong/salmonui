@@ -7,10 +7,10 @@
    `data-required-mark="true"` ancestor (Form) marks every field inside it; a
    field opts out with `data-required-mark="false"` (Field
    `requiredMark={false}`).
-   Select, Combobox and picker (DatePicker, DateRangePicker, TimePicker)
-   labels are marked too. */
+   Select and Combobox labels are marked too; the pickers of
+   @salmonui/calendars carry the same rule in their own stylesheet. */
 
-:is([data-required-mark='true'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not([data-required-mark='false']), .salmon-field[data-required-mark='true']):is(:has(:required, [aria-required='true']), [aria-required='true'], [data-required]) > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label)::before {
+:is([data-required-mark='true'] :is(.salmon-field, .salmon-dropdown-field):not([data-required-mark='false']), .salmon-field[data-required-mark='true']):is(:has(:required, [aria-required='true']), [aria-required='true'], [data-required]) > :is(.salmon-field-label, .salmon-dropdown-field-label)::before {
   content: '*';
   content: '*' / '';
   margin-inline-end: 4px;

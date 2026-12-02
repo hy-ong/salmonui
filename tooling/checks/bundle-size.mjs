@@ -389,7 +389,7 @@ export const BUDGETS = [
   { name: '@salmonui/scheduler, all chunks', exports: ['@salmonui/scheduler'], budget: 122 * KB, external: [...CORE, ...REACT] },
   { name: "import { Scheduler } from '@salmonui/scheduler'", source: "export { Scheduler } from '@salmonui/scheduler';\n", scope: 'initial', budget: 36.5 * KB, external: [...CORE, ...REACT] },
   { name: "import { RecurrenceEditor } from '@salmonui/scheduler'", source: "export { RecurrenceEditor } from '@salmonui/scheduler';\n", scope: 'initial', budget: 32 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/scheduler/styles.css', css: ['@salmonui/scheduler/styles.css'], budget: 9.35 * KB, external: [] },
+  { name: '@salmonui/scheduler/styles.css', css: ['@salmonui/scheduler/styles.css'], budget: 9.4 * KB, external: [] },
   // Gantt: the entry over the Data Grid renderer it
   // composes (`baseline`: `<DataGrid>` alone is subtracted; the tree feature and the editing chunks load on demand
   // and keep their own Data Grid rows); the stylesheet row excludes the Data Grid stylesheet it carries verbatim.
