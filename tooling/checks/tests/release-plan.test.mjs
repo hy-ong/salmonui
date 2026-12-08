@@ -6,12 +6,12 @@ import { PACKAGES, PACKAGE_NAMES, VERSION } from '../packages.manifest.mjs';
 import { checkReleasePlan, PUBLISHED_PACKAGES, RELEASE_VERSION } from '../release-plan.mjs';
 
 const root = new URL('../../../', import.meta.url).pathname;
-const PREVIOUS = '0.6.0';
+const PREVIOUS = '0.6.1';
 const release = (name, type, newVersion, oldVersion = PREVIOUS) => ({ name, type, oldVersion, newVersion, changesets: ['x'] });
-const plan = (version = '0.6.1', type = 'patch') => ({ changesets: [{ id: 'x' }], releases: PUBLISHED_PACKAGES.map((n) => release(n, type, version)) });
+const plan = (version = '0.6.2', type = 'patch') => ({ changesets: [{ id: 'x' }], releases: PUBLISHED_PACKAGES.map((n) => release(n, type, version)) });
 
-test('the release version is the manifest version, 0.6.1', () => {
-  assert.equal(RELEASE_VERSION, '0.6.1');
+test('the release version is the manifest version, 0.6.2', () => {
+  assert.equal(RELEASE_VERSION, '0.6.2');
   assert.equal(RELEASE_VERSION, VERSION);
 });
 
@@ -22,7 +22,7 @@ test('the published packages are the 24 manifest packages', () => {
   for (const gone of ['@salmonui/react', '@salmonui/data-grid-core', '@salmonui/data-grid-export']) assert.ok(!PUBLISHED_PACKAGES.includes(gone), gone);
 });
 
-test('a patch plan from 0.6.0 to 0.6.1 for every published package passes', () => {
+test('a patch plan from 0.6.1 to 0.6.2 for every published package passes', () => {
   const status = plan();
   status.releases.push(release('@salmonui/example-vite-spa', 'none', '0.0.0', '0.0.0'));
   assert.deepEqual(checkReleasePlan(status, { fixed: [PUBLISHED_PACKAGES] }), []);
@@ -31,18 +31,18 @@ test('a patch plan from 0.6.0 to 0.6.1 for every published package passes', () =
 test('a major plan (1.0.0) fails for every published package', () => {
   const errors = checkReleasePlan(plan('1.0.0', 'major'));
   assert.equal(errors.length, PUBLISHED_PACKAGES.length);
-  assert.match(errors[0], /@salmonui\/core: release plan is 0\.6\.0 -> 1\.0\.0 \(major\); expected exactly 0\.6\.1/);
+  assert.match(errors[0], /@salmonui\/core: release plan is 0\.6\.1 -> 1\.0\.0 \(major\); expected exactly 0\.6\.2/);
 });
 
-test('a second patch (0.6.2) or a minor (0.7.0) fails', () => {
-  assert.equal(checkReleasePlan(plan('0.6.2', 'patch')).length, PUBLISHED_PACKAGES.length);
+test('a second patch (0.6.3) or a minor (0.7.0) fails', () => {
+  assert.equal(checkReleasePlan(plan('0.6.3', 'patch')).length, PUBLISHED_PACKAGES.length);
   assert.equal(checkReleasePlan(plan('0.7.0', 'minor')).length, PUBLISHED_PACKAGES.length);
 });
 
 test('a missing published package or an empty plan fails', () => {
   const status = plan();
   status.releases = status.releases.filter((r) => r.name !== '@salmonui/pdf-viewer');
-  assert.deepEqual(checkReleasePlan(status), ['@salmonui/pdf-viewer: no pending release (expected 0.6.1)']);
+  assert.deepEqual(checkReleasePlan(status), ['@salmonui/pdf-viewer: no pending release (expected 0.6.2)']);
   assert.equal(checkReleasePlan({ changesets: [], releases: [] }).length, PUBLISHED_PACKAGES.length);
   assert.equal(checkReleasePlan(undefined).length, PUBLISHED_PACKAGES.length);
 });
