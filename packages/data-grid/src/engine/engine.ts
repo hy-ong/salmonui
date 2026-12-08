@@ -1677,8 +1677,8 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
       const page = options?.page;
       const paging = moduleStates.get('paging') as { readonly enabled?: boolean; readonly page?: number } | undefined;
       const pages = paging?.enabled === true && commandIndex.has('paging.goToPage');
-      // Silent: a read of the same query in flight is reused (a poll slower than its interval), not aborted.
-      if (options?.silent === true && inFlight && inFlight.key === requestKey() && (page === undefined || (pages && paging?.page === page))) return;
+      // Silent: a read of the same query in flight is reused (a poll slower than its interval), not aborted; `force` re-reads.
+      if (options?.silent === true && options.force !== true && inFlight && inFlight.key === requestKey() && (page === undefined || (pages && paging?.page === page))) return;
       // Rows mutated in place keep their identity: row snapshots are dropped (rows re-render, row
       // templates read the new fields); cell snapshots are revalidated by value and text when read,
       // so only the changed cells re-render.

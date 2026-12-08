@@ -108,4 +108,30 @@ describe('refresh()', () => {
     assert.equal(engine.getSnapshot().data.status, 'ready');
     assert.equal(engine.getSnapshot().data.version, reads[1]?.version);
   });
+
+  it('silent with force (after a save): a read of the same query in flight is aborted and re-issued, the status stays ready', async () => {
+    const reads: DataSourceRequest[] = [];
+    const settle: (() => void)[] = [];
+    const source: DataSource<Person> = {
+      mode: 'remote',
+      read: (request) => {
+        reads.push(request);
+        return new Promise<DataSourceResult<Person>>((resolve) => settle.push(() => resolve({ version: request.version, rows: people(3), totalRowCount: 3 })));
+      },
+    };
+    const engine = createDataGridEngine<Person>({ getRowId, columns: personColumns, dataSource: source });
+    settle[0]?.();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    engine.refresh({ silent: true });
+    assert.equal(reads.length, 2);
+    // A save lands while that poll is in flight: its rows may predate the save.
+    engine.refresh({ silent: true, force: true });
+    assert.equal(reads.length, 3, 'a new read is issued');
+    assert.equal(reads[1]?.signal.aborted, true, 'the read in flight is aborted');
+    assert.equal(engine.getSnapshot().data.status, 'ready', 'no loading state: no indicator, no aria-busy');
+    settle[2]?.();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(engine.getSnapshot().data.status, 'ready');
+    assert.equal(engine.getSnapshot().data.version, reads[2]?.version);
+  });
 });

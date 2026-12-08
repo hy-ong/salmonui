@@ -287,6 +287,20 @@ useEffect(() => {
 }, []);
 ```
 
+`silent` alone is for polling: the read it reuses may have started before a
+change, so its rows can predate that change. After a save made outside the
+grid, refresh with `force: true` as well: the read in flight is aborted and
+the data is read again, still without the loading indicator; or call
+`api.refresh()`, which always re-reads and shows the indicator while it
+loads. `force` changes nothing without `silent`.
+
+```tsx
+const saveOrder = async (order: Order) => {
+  await save(order);
+  api.current?.refresh({ silent: true, force: true });
+};
+```
+
 <!-- demo: loading-indicator -->
 
 ## API reference

@@ -779,9 +779,22 @@ export interface DataGridRefreshOptions {
    * Polling: the data status does not turn to `loading` (no loading
    * indicator, no `aria-busy`) and the new rows replace the old ones when
    * they arrive; a failed read keeps the rows and sets the `error` status.
-   * A read of the same query already in flight is reused, not aborted.
+   * A read of the same query already in flight is reused, not aborted, so
+   * its rows may predate a change made since: after a save, refresh with
+   * `force` too (or without `silent`).
    */
   readonly silent?: boolean;
+  /**
+   * With `silent`: a read of the same query already in flight is aborted
+   * and issued again, so the rows come from a read that starts now (after a
+   * save made outside the grid, say), still without the loading state. With
+   * `page` and the `paging` module, another page is a new read anyway and
+   * the current page re-reads like a refresh without `page`. A refresh that
+   * is not silent always aborts and re-issues that read, so `force` changes
+   * nothing there; neither with infinite scroll, where every refresh
+   * re-reads the blocks in view (`page: 1` reloads from the start).
+   */
+  readonly force?: boolean;
 }
 
 export interface DataGridEngine<Row> {

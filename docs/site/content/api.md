@@ -74,7 +74,16 @@ reusing a read of the same query still in flight:
 setInterval(() => api.refresh({ silent: true }), 30000);
 ```
 
-Both are shown on the [data sources](/docs/data-grid/data-sources) page.
+That reuse is for polling only. After a save, add `force: true` (the read
+in flight is aborted and the data is read again, still without the
+indicator) or call `api.refresh()`:
+
+```ts
+await save(order);
+api.refresh({ silent: true, force: true });
+```
+
+These are shown on the [data sources](/docs/data-grid/data-sources) page.
 
 <!-- demo: grid-api -->
 

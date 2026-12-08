@@ -102,7 +102,8 @@ export interface DataGridApi<Row> {
   getAggregates(groupId?: RowId): AggregateValues | undefined;
   /**
    * Re-reads the data with the current query and keeps the grid state: `engine.refresh()`.
-   * `{ page }` re-reads from that page, `{ silent: true }` polls without the loading state.
+   * `{ page }` re-reads from that page, `{ silent: true }` polls without the loading state,
+   * `{ silent: true, force: true }` re-reads without it even while a read is in flight (after a save).
    */
   refresh(options?: DataGridRefreshOptions): void;
   dispose(): void;
