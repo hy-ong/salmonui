@@ -147,7 +147,7 @@
   z-index: 4;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--salmon-surface-base, Canvas) 70%, transparent);
+  background: color-mix(in srgb, var(--salmon-surface-raised, Canvas) 70%, transparent);
 }
 
 .salmon-pivot-table-spinner {
@@ -177,9 +177,8 @@
   box-sizing: border-box;
   min-block-size: var(--salmon-control-height-md, 32px);
   padding: 0 var(--salmon-control-padding-md, 12px);
-  border: 1px solid var(--salmon-border-subtle, ButtonBorder);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-sm);
-  background: var(--salmon-surface-raised, ButtonFace);
   color: var(--salmon-text-primary, ButtonText);
   font: inherit;
   font-size: var(--salmon-font-size-sm, 13px);
@@ -187,8 +186,14 @@
   user-select: none;
 }
 
-.salmon-pivot-table-button:hover:not(:disabled),
-.salmon-pivot-table-chip:hover {
+/* A chip is a token: a raised surface with a subtle outline as its edge. */
+.salmon-pivot-table-chip {
+  border-color: var(--salmon-border-subtle, ButtonBorder);
+  background: var(--salmon-surface-raised, ButtonFace);
+}
+
+.salmon-pivot-table-chip:hover,
+.salmon-pivot-table-button:hover:not(:disabled) {
   background: var(--salmon-surface-hover, ButtonFace);
 }
 
@@ -209,6 +214,20 @@
 
 .salmon-pivot-table-button {
   border-radius: var(--salmon-radius-md);
+}
+
+/* Neutral buttons are Apple's bordered style: a gray fill of the text color,
+   no outline (the same fill as the neutral Button). */
+.salmon-pivot-table-button:not([data-variant]) {
+  background: color-mix(in srgb, var(--salmon-text-primary, ButtonText) 8%, transparent);
+}
+
+.salmon-pivot-table-button:not([data-variant], [aria-pressed='true']):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--salmon-text-primary, ButtonText) 12%, transparent);
+}
+
+.salmon-pivot-table-button:not([data-variant], [aria-pressed='true']):active:not(:disabled) {
+  background: color-mix(in srgb, var(--salmon-text-primary, ButtonText) 16%, transparent);
 }
 
 .salmon-pivot-table-button[data-variant='icon'] {
@@ -274,7 +293,7 @@
   padding: 0 var(--salmon-control-padding-md, 12px);
   border: 1px solid var(--salmon-border-default, GrayText);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base, Field);
+  background: var(--salmon-surface-raised, Field);
   color: var(--salmon-text-primary, FieldText);
   font: inherit;
   font-size: var(--salmon-font-size-sm, 13px);
@@ -446,7 +465,7 @@ textarea.salmon-pivot-table-input {
   block-size: 14px;
   border: 1px solid var(--salmon-border-default, GrayText);
   border-radius: var(--salmon-radius-sm);
-  background: var(--salmon-surface-base, Field);
+  background: var(--salmon-surface-raised, Field);
 }
 
 .salmon-pivot-table-checkbox[data-checked] {
@@ -582,7 +601,9 @@ textarea.salmon-pivot-table-input {
   display: flex;
   flex-wrap: wrap;
   gap: var(--salmon-space-3);
-  border: 1px solid var(--salmon-border-subtle, GrayText);
+  /* A group inside the raised dialog: its legend and spacing set it off, not
+     a nested box (the transparent border shows in forced colors). */
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
 }
 
@@ -629,4 +650,11 @@ textarea.salmon-pivot-table-input {
 
 .salmon-pivot-table-menu {
   z-index: 1001;
+}
+
+@media (prefers-contrast: more) {
+  .salmon-pivot-table-fieldset,
+  .salmon-pivot-table-button:not([data-variant]) {
+    border-color: var(--salmon-border-default, GrayText);
+  }
 }

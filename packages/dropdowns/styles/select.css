@@ -54,7 +54,7 @@
   padding-inline: var(--salmon-control-px, 12px);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: inherit;
   font: inherit;
   text-align: start;
@@ -157,7 +157,7 @@
   padding-inline: var(--salmon-space-4);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: inherit;
   font: inherit;
 }

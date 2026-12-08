@@ -12,7 +12,7 @@
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-sm);
   line-height: var(--salmon-line-height-tight);
-  color: var(--salmon-surface-base);
+  color: var(--salmon-text-inverse);
   background: var(--salmon-text-primary);
   border: 0;
   border-radius: var(--salmon-radius-md);

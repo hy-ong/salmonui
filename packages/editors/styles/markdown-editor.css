@@ -10,7 +10,7 @@
   min-inline-size: 0;
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-lg);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: var(--salmon-text-primary);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
@@ -259,7 +259,7 @@
   padding-inline: var(--salmon-space-2);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: var(--salmon-text-primary);
   font: inherit;
 }

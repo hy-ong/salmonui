@@ -4,7 +4,7 @@
 
 .salmon-message {
   --salmon-message-c: var(--salmon-text-secondary);
-  --salmon-message-c-on: var(--salmon-surface-base);
+  --salmon-message-c-on: var(--salmon-text-inverse);
   --salmon-message-c-subtle: var(--salmon-surface-sunken);
   --salmon-message-c-text: var(--salmon-text-primary);
   --salmon-message-c-border: var(--salmon-border-subtle);

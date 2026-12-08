@@ -1,7 +1,7 @@
 /* HeatMap, after the shared viz.css. Cell
    colors are data colors or the derived sequential roles, set inline. */
 .salmon-heat-map-cell {
-  stroke: var(--salmon-surface-base);
+  stroke: var(--salmon-surface-raised);
   stroke-width: 1;
 }
 
@@ -13,7 +13,7 @@
 .salmon-viz .salmon-heat-map-label {
   fill: var(--salmon-text-primary);
   paint-order: stroke;
-  stroke: var(--salmon-surface-base);
+  stroke: var(--salmon-surface-raised);
   stroke-width: 2px;
   stroke-opacity: 0.6;
   pointer-events: none;

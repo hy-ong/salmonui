@@ -8,7 +8,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   color: var(--salmon-text-primary);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-tight);
@@ -140,7 +140,7 @@
   block-size: 16px;
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-sm);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   cursor: pointer;
 }
 
@@ -222,16 +222,17 @@
   box-sizing: border-box;
   block-size: var(--salmon-control-height-sm, 24px);
   padding: 0 var(--salmon-control-padding-sm, 8px);
-  border: 1px solid var(--salmon-border-subtle);
+  /* The neutral button: a gray fill, no outline (button-core.css). */
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent);
   color: var(--salmon-text-primary);
   font: inherit;
   cursor: pointer;
 }
 
 .salmon-tree-view-retry:hover {
-  background: var(--salmon-surface-hover);
+  background: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent);
 }
 
 .salmon-tree-view-retry:focus-visible {
@@ -247,7 +248,7 @@
   padding-inline: var(--salmon-space-2);
   border: 1px solid var(--salmon-color-primary-border);
   border-radius: var(--salmon-radius-sm);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: inherit;
   font: inherit;
   outline: none;

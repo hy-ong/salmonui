@@ -17,7 +17,7 @@
   inline-size: 14px;
   block-size: 14px;
   border-radius: 50%;
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   visibility: visible;
   transition: inset-inline-start var(--salmon-motion-duration-fast) var(--salmon-motion-easing);
 }

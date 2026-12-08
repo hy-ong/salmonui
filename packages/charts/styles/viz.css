@@ -22,15 +22,15 @@
   --salmon-chart-8: light-dark(#a172d5, #9870c5);
   --salmon-chart-9: light-dark(#715700, #e7bf57);
   --salmon-chart-10: light-dark(#009ead, #0098a5);
-  --salmon-chart-sequential-1: color-mix(in oklch, var(--salmon-color-primary) 12%, var(--salmon-surface-base));
-  --salmon-chart-sequential-2: color-mix(in oklch, var(--salmon-color-primary) 23%, var(--salmon-surface-base));
-  --salmon-chart-sequential-3: color-mix(in oklch, var(--salmon-color-primary) 34%, var(--salmon-surface-base));
-  --salmon-chart-sequential-4: color-mix(in oklch, var(--salmon-color-primary) 45%, var(--salmon-surface-base));
-  --salmon-chart-sequential-5: color-mix(in oklch, var(--salmon-color-primary) 56%, var(--salmon-surface-base));
-  --salmon-chart-sequential-6: color-mix(in oklch, var(--salmon-color-primary) 67%, var(--salmon-surface-base));
-  --salmon-chart-sequential-7: color-mix(in oklch, var(--salmon-color-primary) 78%, var(--salmon-surface-base));
-  --salmon-chart-sequential-8: color-mix(in oklch, var(--salmon-color-primary) 89%, var(--salmon-surface-base));
-  --salmon-chart-sequential-9: color-mix(in oklch, var(--salmon-color-primary) 100%, var(--salmon-surface-base));
+  --salmon-chart-sequential-1: color-mix(in oklch, var(--salmon-color-primary) 12%, var(--salmon-surface-raised));
+  --salmon-chart-sequential-2: color-mix(in oklch, var(--salmon-color-primary) 23%, var(--salmon-surface-raised));
+  --salmon-chart-sequential-3: color-mix(in oklch, var(--salmon-color-primary) 34%, var(--salmon-surface-raised));
+  --salmon-chart-sequential-4: color-mix(in oklch, var(--salmon-color-primary) 45%, var(--salmon-surface-raised));
+  --salmon-chart-sequential-5: color-mix(in oklch, var(--salmon-color-primary) 56%, var(--salmon-surface-raised));
+  --salmon-chart-sequential-6: color-mix(in oklch, var(--salmon-color-primary) 67%, var(--salmon-surface-raised));
+  --salmon-chart-sequential-7: color-mix(in oklch, var(--salmon-color-primary) 78%, var(--salmon-surface-raised));
+  --salmon-chart-sequential-8: color-mix(in oklch, var(--salmon-color-primary) 89%, var(--salmon-surface-raised));
+  --salmon-chart-sequential-9: color-mix(in oklch, var(--salmon-color-primary) 100%, var(--salmon-surface-raised));
   --salmon-chart-diverging-1: color-mix(in oklch, var(--salmon-color-danger) 100%, var(--salmon-surface-sunken));
   --salmon-chart-diverging-2: color-mix(in oklch, var(--salmon-color-danger) 80%, var(--salmon-surface-sunken));
   --salmon-chart-diverging-3: color-mix(in oklch, var(--salmon-color-danger) 60%, var(--salmon-surface-sunken));
@@ -77,6 +77,8 @@
   margin: 0;
   min-inline-size: 0;
   color: var(--salmon-text-primary);
+  /* Content surface: the palette keeps 3:1 against it (viz/palette.ts). */
+  background: var(--salmon-surface-raised);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-sm);
 }

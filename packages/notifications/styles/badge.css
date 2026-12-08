@@ -6,7 +6,7 @@
 
 .salmon-badge {
   --salmon-badge-c: var(--salmon-text-secondary);
-  --salmon-badge-c-on: var(--salmon-surface-base);
+  --salmon-badge-c-on: var(--salmon-text-inverse);
   --salmon-badge-c-subtle: var(--salmon-surface-sunken);
   --salmon-badge-c-text: var(--salmon-text-primary);
   display: inline-flex;
@@ -85,7 +85,7 @@
   inset-block-start: var(--salmon-badge-o);
   inset-inline-end: var(--salmon-badge-o);
   translate: var(--salmon-badge-x) -50%;
-  box-shadow: 0 0 0 2px var(--salmon-surface-base);
+  box-shadow: 0 0 0 2px var(--salmon-surface-raised);
   pointer-events: none;
 }
 .salmon-badge-host[data-placement$='Start'] > .salmon-badge { --salmon-badge-x: calc(-50% * var(--salmon-dir, 1)); }

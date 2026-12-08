@@ -291,7 +291,8 @@ describe('viz:color', () => {
     for (const scheme of ['light', 'dark'] as const) {
       const spec = PALETTE_LIGHTNESS[scheme];
       const tokens = resolveTheme()[scheme];
-      for (const surfaceToken of ['--salmon-surface-base', '--salmon-surface-raised'] as const) {
+      // The figure paints the raised (content) surface; the page's gray base never sits behind the marks.
+      for (const surfaceToken of ['--salmon-surface-raised'] as const) {
         const surface = parseHex(tokens[surfaceToken]);
         assert.ok(surface);
         for (let h = 0; h < 360; h += 1) {

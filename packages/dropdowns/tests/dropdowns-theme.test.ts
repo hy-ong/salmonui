@@ -48,10 +48,14 @@ describe('dropdown colors', () => {
         if (!COLOR_PROPS.test(prop)) continue;
         for (const v of value.matchAll(/var\((--salmon-[\w-]+)/g)) {
           const name = v[1] as string;
-          if (/width|radius|space|size|shadow|offset/.test(name)) continue;
+          // --salmon-nested-edge is set by a raised parent to the theme's border-subtle (transparent otherwise).
+          if (/width|radius|space|size|shadow|offset|nested-edge/.test(name)) continue;
           assert.ok(defined.has(name), `${file}.css ${prop}: ${name} is not a theme variable`);
         }
-        const rest = value.replace(/var\([^)]*\)+/g, ' ').replace(/\d+(\.\d+)?(px|em|rem|%)?/g, ' ').replace(/inset|solid|dashed/g, ' ');
+        const rest = value.replace(/var\([^)]*\)+/g, ' ').replace(/\d+(\.\d+)?(px|em|rem|%)?/g, ' ').replace(/inset|solid|dashed/g, ' ')
+          // A color-mix() of theme variables (the neutral button fill) is a theme color too.
+          .replace(/color-mix\(in [a-z]+/gi, ' ')
+          .replace(/\)/g, ' ');
         for (const word of rest.split(/[\s,/]+/).filter(Boolean)) assert.ok(KEYWORDS.has(word.toLowerCase()), `${file}.css ${prop}: literal "${word}"`);
       }
     });

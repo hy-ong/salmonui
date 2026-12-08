@@ -68,10 +68,20 @@
   padding: 0 var(--salmon-space-4);
   border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+
+/* Retry is a neutral button (Button's neutral solid): gray fill, no outline. */
+.salmon-dropdown-retry {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent);
+}
+
+.salmon-dropdown-retry:hover {
+  background: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent);
 }
 
 .salmon-dropdown-sheet-close:focus-visible,
@@ -199,7 +209,7 @@
   box-sizing: border-box;
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-sm);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
 }
 
 .salmon-dropdown-checkbox[data-state="checked"],

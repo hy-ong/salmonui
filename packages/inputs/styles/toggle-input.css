@@ -29,7 +29,7 @@
   margin: 0;
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-sm);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: var(--salmon-color-primary-on);
   cursor: inherit;
 }

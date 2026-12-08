@@ -38,7 +38,7 @@
   align-items: center;
   min-block-size: var(--salmon-control-height-md, 32px);
   padding-inline: var(--salmon-control-padding-md, 12px);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
   box-sizing: border-box;

@@ -10,13 +10,19 @@
   box-sizing: border-box;
   min-inline-size: 0;
   block-size: 480px;
-  border: 1px solid var(--salmon-border-subtle);
+  border: 1px solid var(--salmon-nested-edge, transparent);
   border-radius: var(--salmon-radius-lg);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: var(--salmon-text-primary);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   overflow: hidden;
+}
+
+@media (prefers-contrast: more) {
+  .salmon-image-editor {
+    border-color: var(--salmon-border-default);
+  }
 }
 
 .salmon-image-editor-toolbar {
@@ -31,7 +37,7 @@
   flex: 1 1 auto;
   min-block-size: 0;
   background:
-    repeating-conic-gradient(var(--salmon-surface-sunken) 0 25%, var(--salmon-surface-base) 0 50%) 0 0 / 16px 16px;
+    repeating-conic-gradient(var(--salmon-surface-sunken) 0 25%, var(--salmon-surface-raised) 0 50%) 0 0 / 16px 16px;
 }
 
 .salmon-image-editor-canvas {
@@ -96,7 +102,7 @@
   padding-inline: 4px;
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: inherit;
   font: inherit;
 }

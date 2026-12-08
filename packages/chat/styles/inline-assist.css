@@ -55,7 +55,7 @@
   color: inherit;
   resize: none;
   field-sizing: content;
-  background: var(--salmon-surface-base, Field);
+  background: var(--salmon-surface-raised, Field);
   border: 1px solid var(--salmon-border-default, GrayText);
   border-radius: var(--salmon-radius-md);
 }

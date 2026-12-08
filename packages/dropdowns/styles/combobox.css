@@ -57,7 +57,7 @@
   padding-inline: var(--salmon-control-px, 12px) calc(var(--salmon-control-px, 12px) - (var(--salmon-control-box, 24px) - var(--salmon-control-glyph, 16px)) / 2);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   cursor: text;
 }
 

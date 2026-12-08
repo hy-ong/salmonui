@@ -7,9 +7,11 @@
 .salmon-accordion {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--salmon-border-subtle);
+  /* A container: the raised surface sets it off the page, no drawn outline
+     (the transparent border keeps the box and shows in forced colors). */
+  border: 1px solid var(--salmon-nested-edge, transparent);
   border-radius: var(--salmon-radius-lg);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: var(--salmon-text-primary);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
@@ -93,9 +95,22 @@
   padding-inline: var(--salmon-space-5);
   color: var(--salmon-text-secondary);
 }
-/* A nested Accordion sits inside the padded panel: one radius level lower. */
+/* Borderless containers in the raised panel get a subtle edge. */
+.salmon-accordion-content > * {
+  --salmon-nested-edge: var(--salmon-border-subtle);
+}
+/* A nested Accordion sits inside the padded panel: one radius level lower,
+   on an inset fill instead of a nested outline. */
 .salmon-accordion-content .salmon-accordion {
   border-radius: var(--salmon-radius-md);
+  background: var(--salmon-surface-sunken);
+  --salmon-nested-edge: transparent;
+}
+
+@media (prefers-contrast: more) {
+  .salmon-accordion {
+    border-color: var(--salmon-border-default);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

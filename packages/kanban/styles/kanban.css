@@ -265,6 +265,9 @@
   min-block-size: 4rem;
   min-inline-size: 0;
   padding: var(--salmon-space-2) var(--salmon-space-2) 0;
+  /* A column is a recessed well on the board; its cards are raised on it.
+     No drawn outline; the transparent border shows in forced colors. */
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-sunken);
 }
@@ -307,7 +310,8 @@
   margin-block-end: 8px;
   padding: var(--salmon-space-2) var(--salmon-space-3);
   overflow: hidden;
-  border: 1px solid var(--salmon-border-subtle);
+  /* The raised surface on the sunken column sets the card off; no outline. */
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-raised);
   box-shadow: var(--salmon-shadow-sm);
@@ -487,7 +491,7 @@
   padding: var(--salmon-space-1) var(--salmon-space-2);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-text-primary);
-  color: var(--salmon-surface-base);
+  color: var(--salmon-surface-raised);
   font-size: var(--salmon-font-size-sm);
   pointer-events: none;
 }
@@ -505,7 +509,7 @@
   padding: 0 var(--salmon-control-padding-md, 12px);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: inherit;
   font: inherit;
 }
@@ -576,7 +580,7 @@
   padding: 0 var(--salmon-control-padding-md, 12px);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: inherit;
   font: inherit;
 }
@@ -601,7 +605,8 @@ textarea.salmon-kanban-editor-input {
 }
 
 .salmon-kanban-editor-button {
-  border-color: var(--salmon-border-subtle);
+  border-color: transparent;
+  background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent);
   color: var(--salmon-text-primary);
   cursor: pointer;
 }
@@ -615,6 +620,13 @@ textarea.salmon-kanban-editor-input {
 .salmon-kanban-editor-button[data-variant='danger'] {
   margin-inline-end: auto;
   color: var(--salmon-color-danger-text);
+}
+
+@media (prefers-contrast: more) {
+  .salmon-kanban-cell,
+  .salmon-kanban-card {
+    border-color: var(--salmon-border-default);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -115,6 +115,9 @@
 .salmon-toast-dismiss { inline-size: var(--salmon-control-height-sm, 24px); block-size: var(--salmon-control-height-sm, 24px); margin-inline: auto -4px; padding: 0; }
 .salmon-toast .salmon-toast-dismiss { border-color: transparent; }
 .salmon-toast button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+/* Actions are neutral buttons: a gray fill, no outline (button-core.css). */
+.salmon-toast .salmon-toast-action { border-color: transparent; background: color-mix(in srgb, currentColor 8%, transparent); }
+.salmon-toast .salmon-toast-action:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
 /* Direction sign: -1 under the nearest dir="rtl", 1 under dir="ltr". */
 :where([dir='rtl']) { --salmon-dir: -1; }
 :where([dir='ltr']) { --salmon-dir: 1; }

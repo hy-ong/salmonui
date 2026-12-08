@@ -14,8 +14,11 @@
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-primary);
-  background: var(--salmon-surface-overlay);
-  border: 1px solid var(--salmon-border-subtle);
+  /* Inline, a menu is content on the page: a raised surface, no drawn
+     outline (the transparent border keeps the box and shows in forced
+     colors). As a popup it is an overlay with a hairline and a shadow. */
+  background: var(--salmon-surface-raised);
+  border: 1px solid var(--salmon-nested-edge, transparent);
   border-radius: var(--salmon-radius-lg);
   outline: none;
 }
@@ -24,6 +27,7 @@
   inset: 0 auto auto 0;
   margin: 0;
   z-index: 1000;
+  background: var(--salmon-surface-overlay);
   border-color: var(--salmon-border-subtle);
   box-shadow: var(--salmon-shadow-md);
 }
@@ -193,7 +197,7 @@
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-raised);
-  border: 1px solid var(--salmon-border-subtle);
+  border: 1px solid var(--salmon-nested-edge, transparent);
   border-radius: var(--salmon-radius-lg);
 }
 
@@ -292,6 +296,13 @@
 @media (prefers-reduced-motion: reduce) {
   .salmon-menu-button-indicator {
     transition: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .salmon-menu:not([data-popup]),
+  .salmon-menubar {
+    border-color: var(--salmon-border-default);
   }
 }
 

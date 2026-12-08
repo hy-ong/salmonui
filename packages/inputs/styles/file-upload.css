@@ -12,7 +12,7 @@
   padding: var(--salmon-space-3);
   border: 1px dashed var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: var(--salmon-text-secondary);
   font: inherit;
   cursor: pointer;
@@ -49,15 +49,21 @@
   justify-content: flex-end;
 }
 
+/* Neutral buttons follow Button's neutral solid (Apple's bordered button): the
+   text color over whatever is behind it, no outline; hover one step further. */
 .salmon-file-upload-button {
   min-block-size: var(--salmon-control-height-md, 32px);
   padding-inline: var(--salmon-control-padding-md, 12px);
-  border: 1px solid var(--salmon-border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-sunken);
+  background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent);
   color: var(--salmon-text-primary);
   font: inherit;
   cursor: pointer;
+}
+
+.salmon-file-upload-button:hover:not(:disabled, [data-action='uploadAll']) {
+  background: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent);
 }
 
 .salmon-file-upload-button[data-action='uploadAll'] {
@@ -83,8 +89,17 @@
      last 16px glyph sits 12px from the end. */
   padding-block: var(--salmon-space-2);
   padding-inline: var(--salmon-space-4) var(--salmon-space-3);
-  border: 1px solid var(--salmon-border-subtle);
+  /* A container row: raised fill, no frame (the transparent border keeps the
+     box size and shows in forced colors). */
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
+  background: var(--salmon-surface-raised);
+}
+
+@media (prefers-contrast: more) {
+  .salmon-file-upload-item {
+    border-color: var(--salmon-border-default);
+  }
 }
 
 .salmon-file-upload-name {

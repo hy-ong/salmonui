@@ -6,7 +6,7 @@
 }
 
 .salmon-sankey-chart-node {
-  stroke: var(--salmon-surface-base);
+  stroke: var(--salmon-surface-raised);
   stroke-width: 1;
 }
 

@@ -5,10 +5,12 @@
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
-  border: 1px solid var(--salmon-border-subtle);
+  /* A container: raised fill, no frame or shadow (the transparent border keeps
+     the box size and shows in forced colors). */
+  border: 1px solid var(--salmon-nested-edge, transparent);
   border-radius: var(--salmon-radius-lg);
   overflow: hidden;
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: var(--salmon-text-primary);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
@@ -18,6 +20,12 @@
 .salmon-listbox[data-disabled] {
   background: var(--salmon-surface-disabled);
   color: var(--salmon-text-disabled);
+}
+
+@media (prefers-contrast: more) {
+  .salmon-listbox {
+    border-color: var(--salmon-border-default);
+  }
 }
 
 .salmon-listbox-search {
@@ -32,7 +40,7 @@
   padding-inline: var(--salmon-space-4);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: inherit;
   font: inherit;
 }
@@ -186,7 +194,7 @@
   block-size: 16px;
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-sm);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
 }
 
 .salmon-listbox-checkbox[data-checked] {
@@ -231,14 +239,19 @@
   color: var(--salmon-color-danger-text);
 }
 
+/* A neutral button (Button's neutral solid): gray fill, no outline. */
 .salmon-listbox-retry {
-  border: 1px solid var(--salmon-border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent);
   color: inherit;
   font: inherit;
   padding-inline: var(--salmon-space-3);
   min-block-size: 24px;
+}
+
+.salmon-listbox-retry:hover {
+  background: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent);
 }
 
 .salmon-listbox-live,

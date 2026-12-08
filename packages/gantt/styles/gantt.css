@@ -6,7 +6,7 @@
 
 .salmon-gantt {
   --salmon-gantt-bar: var(--salmon-color-primary);
-  --salmon-gantt-bar-track: color-mix(in srgb, var(--salmon-color-primary) 45%, var(--salmon-surface-base));
+  --salmon-gantt-bar-track: color-mix(in srgb, var(--salmon-color-primary) 45%, var(--salmon-surface-raised));
   --salmon-gantt-parent: var(--salmon-border-strong);
   --salmon-gantt-critical: var(--salmon-color-danger);
   --salmon-gantt-baseline: var(--salmon-color-warning);
@@ -18,9 +18,11 @@
   display: flex;
   flex-direction: column;
   min-block-size: 0;
-  border: 1px solid var(--salmon-border-subtle);
+  /* No drawn outline: the raised surface sets the Gantt off the page. The
+     transparent border keeps the box size and shows in forced colors. */
+  border: 1px solid var(--salmon-nested-edge, transparent);
   border-radius: var(--salmon-radius-lg);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-sm);
   line-height: var(--salmon-line-height-tight);
@@ -48,22 +50,34 @@
   padding: 0 var(--salmon-control-padding-md, 12px);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: inherit;
   font: inherit;
   font-size: var(--salmon-font-size-md);
 }
 
 .salmon-gantt__toolbar-item,
-.salmon-gantt-dialog__button { border-color: var(--salmon-border-subtle); cursor: pointer; }
+.salmon-gantt-dialog__button { border-color: transparent; background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent); cursor: pointer; }
 
 .salmon-gantt__toolbar-item:hover:not(:disabled),
-.salmon-gantt-dialog__button:hover:not(:disabled) { background: var(--salmon-surface-hover); }
+.salmon-gantt-dialog__button:hover:not(:disabled) { background: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent); }
 .salmon-gantt__toolbar-item:disabled,
 .salmon-gantt-dialog__button:disabled { color: var(--salmon-text-disabled); cursor: default; }
 .salmon-gantt__toolbar-item[aria-pressed='true'] { background: var(--salmon-surface-selected); border-color: var(--salmon-border-selected); }
 .salmon-gantt-dialog__button[data-variant='primary'] { background: var(--salmon-color-primary); border-color: var(--salmon-color-primary); color: var(--salmon-color-primary-on); }
 .salmon-gantt__toolbar-item[data-align='end'] { margin-inline-start: auto; }
+
+/* Adaptive pane switcher: a segmented control. The gray fills join into one
+   track; the chosen pane is a raised chip inset by a 1px track-colored edge. */
+.salmon-gantt__toolbar[role='group'] { gap: 0; }
+.salmon-gantt__toolbar[role='group'] > .salmon-gantt__toolbar-item:not(:first-child) { border-start-start-radius: 0; border-end-start-radius: 0; }
+.salmon-gantt__toolbar[role='group'] > .salmon-gantt__toolbar-item:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
+.salmon-gantt__toolbar[role='group'] > .salmon-gantt__toolbar-item[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--salmon-text-primary) 8%, var(--salmon-surface-overlay));
+  border-radius: var(--salmon-radius-md);
+  background: var(--salmon-surface-overlay);
+  box-shadow: var(--salmon-shadow-sm);
+}
 
 .salmon-gantt :is(button, input, [tabindex]):focus-visible,
 .salmon-gantt-dialog__button:focus-visible {
@@ -222,11 +236,11 @@
 /* Critical parts recolor through the variables (a critical link's transparent hit path keeps its own rule). */
 .salmon-gantt__taskbar[data-critical],
 .salmon-gantt__milestone[data-critical],
-.salmon-gantt__connector[data-critical] { --salmon-gantt-bar: var(--salmon-gantt-critical); --salmon-gantt-bar-track: color-mix(in srgb, var(--salmon-gantt-critical) 45%, var(--salmon-surface-base)); --salmon-gantt-milestone: var(--salmon-gantt-critical); --salmon-gantt-connector: var(--salmon-gantt-critical); }
+.salmon-gantt__connector[data-critical] { --salmon-gantt-bar: var(--salmon-gantt-critical); --salmon-gantt-bar-track: color-mix(in srgb, var(--salmon-gantt-critical) 45%, var(--salmon-surface-raised)); --salmon-gantt-milestone: var(--salmon-gantt-critical); --salmon-gantt-connector: var(--salmon-gantt-critical); }
 
 .salmon-gantt__summary {
   --salmon-gantt-bar: var(--salmon-gantt-parent);
-  --salmon-gantt-bar-track: color-mix(in srgb, var(--salmon-gantt-parent) 40%, var(--salmon-surface-base));
+  --salmon-gantt-bar-track: color-mix(in srgb, var(--salmon-gantt-parent) 40%, var(--salmon-surface-raised));
   border-radius: 0;
 }
 
@@ -313,7 +327,7 @@
   margin-block-start: -4px;
   border: 1px solid var(--salmon-gantt-bar);
   border-radius: var(--salmon-radius-full);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   cursor: crosshair;
   opacity: 0;
 }
@@ -347,7 +361,7 @@
 .salmon-gantt__indicator { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 2px; transform: translateX(-50%); }
 .salmon-gantt__indicator-dot { inline-size: 8px; block-size: 8px; border-radius: var(--salmon-radius-full); background: var(--salmon-color-info); }
 /* The label can sit over a taskbar: a surface chip keeps it legible on any bar color. */
-.salmon-gantt__indicator-label { padding-inline: var(--salmon-space-1); border-radius: var(--salmon-radius-sm); background: var(--salmon-surface-base); white-space: nowrap; }
+.salmon-gantt__indicator-label { padding-inline: var(--salmon-space-1); border-radius: var(--salmon-radius-sm); background: var(--salmon-surface-raised); white-space: nowrap; }
 
 .salmon-gantt__row[data-over-allocated] { background: color-mix(in srgb, var(--salmon-color-danger) 6%, transparent); }
 
@@ -402,6 +416,11 @@
 .salmon-gantt[data-adaptive] .salmon-gantt__panes > .salmon-gantt__grid-pane,
 .salmon-gantt[data-adaptive] .salmon-gantt__panes > .salmon-gantt__chart-pane { flex: 1 1 auto; }
 
+@media (prefers-contrast: more) {
+  .salmon-gantt,
+  .salmon-gantt__toolbar[role='group'] > .salmon-gantt__toolbar-item[aria-pressed='true'] { border-color: var(--salmon-border-default); }
+}
+
 @media (forced-colors: active) {
   .salmon-gantt__taskbar,
   .salmon-gantt__milestone,
@@ -413,6 +432,7 @@
   .salmon-gantt__connector path { stroke: CanvasText; }
   .salmon-gantt__connector .salmon-gantt__connector-arrow { fill: CanvasText; }
   .salmon-gantt__baseline { background: GrayText; forced-color-adjust: none; }
+  .salmon-gantt__toolbar[role='group'] > .salmon-gantt__toolbar-item[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
 
 @media print {

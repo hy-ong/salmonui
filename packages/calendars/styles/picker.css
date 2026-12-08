@@ -32,7 +32,7 @@
      control inset from the start; the 24px icon boxes pull in by 4px (`sm`
      3px) so their 16px glyphs sit at the same inset from the end. */
   padding-inline: var(--salmon-control-px) calc(var(--salmon-control-px) - var(--salmon-control-pull, 4px));
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
 }
@@ -256,18 +256,20 @@
   padding-block-start: var(--salmon-space-2);
 }
 
+/* Neutral buttons follow Button's neutral solid (Apple's bordered button): the
+   text color over whatever is behind it, no outline; hover one step further. */
 .salmon-picker__button {
   min-block-size: var(--salmon-control-height-md, 32px);
   padding-inline: var(--salmon-control-padding-md, 12px);
   color: var(--salmon-text-primary);
   font: inherit;
-  background: var(--salmon-surface-raised);
-  border: 1px solid var(--salmon-border-subtle);
+  background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
   cursor: pointer;
 }
 
-.salmon-picker__button:hover:not(:disabled) { background: var(--salmon-surface-hover); }
+.salmon-picker__button:hover:not(:disabled) { background: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent); }
 .salmon-picker__button[data-primary] {
   color: var(--salmon-color-primary-on);
   background: var(--salmon-color-primary);
@@ -275,7 +277,7 @@
 }
 
 .salmon-picker__button[data-primary]:hover:not(:disabled) { background: var(--salmon-color-primary-hover); }
-.salmon-picker__button:disabled { color: var(--salmon-text-disabled); background: var(--salmon-surface-disabled); border-color: var(--salmon-border-subtle); cursor: default; }
+.salmon-picker__button:disabled { color: var(--salmon-text-disabled); background: var(--salmon-surface-disabled); border-color: transparent; cursor: default; }
 
 /* Time list (TimePicker popup and the DatePicker time part). */
 .salmon-time-list {

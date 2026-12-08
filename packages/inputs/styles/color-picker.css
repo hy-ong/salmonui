@@ -7,11 +7,11 @@
   box-sizing: border-box;
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-sm);
-  background: linear-gradient(var(--salmon-color-swatch-color), var(--salmon-color-swatch-color)), repeating-conic-gradient(var(--salmon-border-default) 0 25%, var(--salmon-surface-base) 0 50%) 0 0 / 8px 8px;
+  background: linear-gradient(var(--salmon-color-swatch-color), var(--salmon-color-swatch-color)), repeating-conic-gradient(var(--salmon-border-default) 0 25%, var(--salmon-surface-raised) 0 50%) 0 0 / 8px 8px;
 }
 
 .salmon-color-swatch[data-empty] {
-  background: linear-gradient(to bottom right, transparent 45%, var(--salmon-color-danger) 0 55%, transparent 0), var(--salmon-surface-base);
+  background: linear-gradient(to bottom right, transparent 45%, var(--salmon-color-danger) 0 55%, transparent 0), var(--salmon-surface-raised);
 }
 
 /* Direction sign: -1 under the nearest dir="rtl", 1 under dir="ltr". */
@@ -63,7 +63,7 @@
 }
 
 .salmon-color-slider[data-channel='alpha'] {
-  background: linear-gradient(var(--salmon-color-dir), transparent, var(--salmon-color-slider-color)), repeating-conic-gradient(var(--salmon-border-default) 0 25%, var(--salmon-surface-base) 0 50%) 0 0 / 8px 8px;
+  background: linear-gradient(var(--salmon-color-dir), transparent, var(--salmon-color-slider-color)), repeating-conic-gradient(var(--salmon-border-default) 0 25%, var(--salmon-surface-raised) 0 50%) 0 0 / 8px 8px;
 }
 
 .salmon-color-slider[data-orientation='vertical'] {
@@ -171,6 +171,22 @@
   inline-size: auto;
 }
 
+/* The inline panel is a container on the page: raised fill and the popup's
+   padding and radius, no frame or shadow (the transparent border keeps the box
+   size and shows in forced colors). */
+.salmon-color-picker-inline > .salmon-color-picker-panel {
+  padding: var(--salmon-space-3);
+  background: var(--salmon-surface-raised);
+  border: 1px solid var(--salmon-nested-edge, transparent);
+  border-radius: var(--salmon-radius-lg);
+}
+
+@media (prefers-contrast: more) {
+  .salmon-color-picker-inline > .salmon-color-picker-panel {
+    border-color: var(--salmon-border-default);
+  }
+}
+
 .salmon-color-picker-controls {
   display: flex;
   align-items: center;
@@ -194,13 +210,15 @@
   gap: var(--salmon-space-2);
 }
 
+/* Neutral buttons follow Button's neutral solid (Apple's bordered button): the
+   text color over whatever is behind it, no outline; hover one step further. */
 .salmon-color-picker-button {
   min-block-size: var(--salmon-control-height-md, 32px);
   padding-inline: var(--salmon-control-padding-md, 12px);
   color: var(--salmon-text-primary);
   font: inherit;
-  background: var(--salmon-surface-raised);
-  border: 1px solid var(--salmon-border-subtle);
+  background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
   cursor: pointer;
 }
@@ -212,7 +230,7 @@
 }
 
 .salmon-color-picker-button:hover:not(:disabled) {
-  background: var(--salmon-surface-hover);
+  background: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent);
 }
 
 .salmon-color-picker-button[data-primary] {

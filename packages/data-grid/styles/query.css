@@ -111,13 +111,14 @@
 
 /* Pager: the next sibling of the grid root, drawn as its bottom edge. */
 .salmon-data-grid:has(+ .salmon-data-grid-pager) {
+  border-block-end-color: var(--salmon-border-subtle);
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
 
 .salmon-data-grid-pager {
   box-sizing: border-box;
-  border: 1px solid var(--salmon-border-subtle);
+  border: 1px solid var(--salmon-nested-edge, transparent);
   border-block-start: 0;
   border-end-start-radius: var(--salmon-radius-lg);
   border-end-end-radius: var(--salmon-radius-lg);
@@ -281,4 +282,14 @@
 .salmon-data-grid-touch-sort__toggle:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
   outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
+@media (prefers-contrast: more) {
+  .salmon-data-grid-pager {
+    border-color: var(--salmon-border-default);
+  }
+
+  .salmon-data-grid:has(+ .salmon-data-grid-pager) {
+    border-block-end-color: var(--salmon-border-default);
+  }
 }

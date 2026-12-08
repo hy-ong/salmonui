@@ -11,14 +11,20 @@
   box-sizing: border-box;
   min-block-size: 240px;
   block-size: 600px;
-  border: 1px solid var(--salmon-border-subtle);
+  border: 1px solid var(--salmon-nested-edge, transparent);
   border-radius: var(--salmon-radius-lg);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: var(--salmon-text-primary);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md, 14px);
   overflow: hidden;
   container-type: inline-size;
+}
+
+@media (prefers-contrast: more) {
+  .salmon-pdf-viewer {
+    border-color: var(--salmon-border-default);
+  }
 }
 
 .salmon-pdf-viewer__toolbar {
@@ -45,7 +51,7 @@
   padding-inline: var(--salmon-space-2, 4px);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: var(--salmon-text-primary);
   font: inherit;
 }

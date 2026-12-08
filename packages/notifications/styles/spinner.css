@@ -38,7 +38,7 @@
   z-index: 1;
   inline-size: auto;
   block-size: auto;
-  background: color-mix(in srgb, var(--salmon-surface-base) 60%, transparent);
+  background: color-mix(in srgb, var(--salmon-surface-raised) 60%, transparent);
 }
 
 /* `loading` with children: the children keep their size, hidden and inert. */

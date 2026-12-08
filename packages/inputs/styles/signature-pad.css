@@ -8,11 +8,13 @@
   max-inline-size: 32rem;
 }
 
+/* A container, not a bordered field: raised fill on the page, no frame or
+   shadow; the transparent border keeps the box size and shows in forced colors. */
 .salmon-signature-pad-surface {
   position: relative;
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   overflow: hidden;
 }
 
@@ -36,8 +38,13 @@
 }
 
 .salmon-signature-pad[data-disabled] .salmon-signature-pad-surface {
-  border-color: var(--salmon-border-subtle);
   background: var(--salmon-surface-disabled);
+}
+
+@media (prefers-contrast: more) {
+  .salmon-signature-pad-surface {
+    border-color: var(--salmon-border-default);
+  }
 }
 
 .salmon-signature-pad[data-disabled] .salmon-signature-pad-canvas {
@@ -56,17 +63,28 @@
   box-sizing: border-box;
   min-block-size: 24px;
   padding: 0 8px;
-  border: 1px solid var(--salmon-border-subtle);
+  /* Button's neutral solid: a gray fill (the text color over the page), no outline. */
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent);
   color: var(--salmon-text-primary);
   font: inherit;
   font-size: var(--salmon-font-size-sm);
   cursor: pointer;
 }
 
+.salmon-signature-pad-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent);
+}
+
+/* Pressed (a toggle): the selected fill and text, not an outline. */
 .salmon-signature-pad-button[aria-pressed='true'] {
-  border-color: var(--salmon-color-primary);
+  background: var(--salmon-surface-selected);
+  color: var(--salmon-color-primary-text);
+}
+
+.salmon-signature-pad-button[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--salmon-surface-selected-hover);
 }
 
 .salmon-signature-pad-button:disabled {
@@ -92,7 +110,7 @@
   padding: 0 12px;
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: var(--salmon-text-primary);
   font: inherit;
 }

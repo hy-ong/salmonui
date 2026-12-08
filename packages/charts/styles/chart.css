@@ -48,7 +48,7 @@
 }
 
 .salmon-chart-hover-mark {
-  stroke: var(--salmon-surface-base);
+  stroke: var(--salmon-surface-raised);
   stroke-width: 2;
 }
 
@@ -87,7 +87,7 @@
 }
 
 .salmon-chart-crosshair-label text {
-  fill: var(--salmon-surface-base);
+  fill: var(--salmon-surface-raised);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }

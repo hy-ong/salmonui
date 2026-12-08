@@ -14,9 +14,11 @@
   display: flex;
   flex-direction: column;
   min-block-size: 0;
-  border: 1px solid var(--salmon-border-subtle);
+  /* No drawn outline: the raised surface sets the Scheduler off the page.
+     The transparent border keeps the box size and shows in forced colors. */
+  border: 1px solid var(--salmon-nested-edge, transparent);
   border-radius: var(--salmon-radius-lg);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: inherit;
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-sm);
@@ -69,17 +71,17 @@
   padding-inline: var(--salmon-control-padding-md, 12px);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   font-size: var(--salmon-font-size-md);
 }
 
-.salmon-scheduler__button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; border-color: var(--salmon-border-subtle); }
+/* Neutral buttons: a gray fill without an outline (Apple bordered style). */
+.salmon-scheduler__button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; border-color: transparent; background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent); }
 
-/* View switcher: one joined group. */
-.salmon-scheduler__views { flex-wrap: nowrap; gap: 0; max-inline-size: 100%; overflow-x: auto; }
-.salmon-scheduler__views > .salmon-scheduler__button[aria-pressed='true'] { position: relative; }
-.salmon-scheduler__views > .salmon-scheduler__button:not(:first-child) { margin-inline-start: -1px; border-start-start-radius: 0; border-end-start-radius: 0; }
-.salmon-scheduler__views > .salmon-scheduler__button:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
+/* View switcher: a segmented control. A gray track holds the segments; the
+   chosen one is a raised chip, the others are clear, no lines between. */
+.salmon-scheduler__views { flex-wrap: nowrap; gap: 2px; max-inline-size: 100%; overflow-x: auto; padding: 2px; border-radius: var(--salmon-radius-md); background: var(--salmon-surface-sunken); }
+.salmon-scheduler__views > .salmon-scheduler__button { min-block-size: calc(var(--salmon-control-height-md, 32px) - 4px); border-radius: calc(var(--salmon-radius-md) - 2px); background: transparent; }
 
 select.salmon-scheduler__select {
   appearance: none;
@@ -91,18 +93,23 @@ select.salmon-scheduler__select {
 }
 [dir='rtl'] select.salmon-scheduler__select { background-position: left 15px center, left 20px center; }
 
-.salmon-scheduler__button:hover,
+.salmon-scheduler__button:hover { background: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent); }
+.salmon-scheduler__views > .salmon-scheduler__button:hover:not([aria-pressed='true']) { background: color-mix(in srgb, var(--salmon-text-primary) 6%, transparent); }
 .salmon-scheduler__date-range:hover,
 .salmon-scheduler__date-link:hover,
 .salmon-scheduler__all-day-toggle:hover,
 .salmon-scheduler__icon-button:hover,
 .salmon-scheduler__more:hover { background: var(--salmon-surface-hover); }
 .salmon-scheduler__button:disabled { cursor: default; opacity: 0.5; }
-.salmon-scheduler__button[aria-pressed='true'],
 .salmon-scheduler__button[data-primary] {
   border-color: var(--salmon-color-primary-border);
   background: var(--salmon-color-primary);
   color: var(--salmon-color-primary-on);
+}
+.salmon-scheduler__views > .salmon-scheduler__button[aria-pressed='true'] {
+  background: var(--salmon-surface-overlay);
+  box-shadow: var(--salmon-shadow-sm);
+  color: var(--salmon-text-primary);
 }
 .salmon-scheduler__button[data-tone='danger'] { color: var(--salmon-color-danger-text); }
 
@@ -160,7 +167,7 @@ select.salmon-scheduler__select {
   inset: 0;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--salmon-surface-base) 60%, transparent);
+  background: color-mix(in srgb, var(--salmon-surface-raised) 60%, transparent);
 }
 
 /* Day, week and work week views */
@@ -270,11 +277,11 @@ select.salmon-scheduler__select {
   position: relative;
   border-inline-start: 1px solid var(--salmon-border-subtle);
   border-block-start: 1px dotted var(--salmon-border-subtle);
-  background: var(--salmon-surface-raised);
+  background: var(--salmon-surface-sunken);
 }
 
 .salmon-scheduler__time-row[data-major] .salmon-scheduler__work-cell { border-block-start-style: solid; }
-.salmon-scheduler__work-cell[data-work] { background: var(--salmon-surface-base); }
+.salmon-scheduler__work-cell[data-work] { background: var(--salmon-surface-raised); }
 .salmon-scheduler [role='gridcell'][data-selected],
 .salmon-scheduler [role='gridcell'][data-selecting] { background: var(--salmon-color-primary-subtle); }
 
@@ -315,7 +322,7 @@ select.salmon-scheduler__select {
   box-sizing: border-box;
 }
 
-.salmon-scheduler__event--timed { line-height: 1.2; border-block: 1px solid var(--salmon-surface-base); }
+.salmon-scheduler__event--timed { line-height: 1.2; border-block: 1px solid var(--salmon-surface-raised); }
 
 .salmon-scheduler__event[data-compact] { flex-direction: row; align-items: center; gap: 4px; padding-block: 0; font-size: 0.75rem; white-space: nowrap; }
 
@@ -429,7 +436,7 @@ select.salmon-scheduler__select {
 }
 
 .salmon-scheduler__month-cell-header { display: block; padding: 2px 4px; }
-.salmon-scheduler__month-cell:has(> [data-outside]) { background: var(--salmon-surface-raised); }
+.salmon-scheduler__month-cell:has(> [data-outside]) { background: var(--salmon-surface-sunken); }
 .salmon-scheduler__week-number { padding: 4px; font-size: 0.75rem; }
 
 /* Popups and dialogs; quick info and "+N more" are Popovers */
@@ -509,12 +516,19 @@ textarea.salmon-scheduler__input { padding-block: var(--salmon-space-3); }
 @media (pointer: coarse) {
   .salmon-scheduler__button,
   .salmon-scheduler__date-range { min-block-size: 44px; }
+  .salmon-scheduler__views > .salmon-scheduler__button { min-block-size: calc(44px - 4px); }
 }
 
 @media (forced-colors: active) {
   .salmon-scheduler__event { border: 1px solid CanvasText; forced-color-adjust: none; background: Canvas; color: CanvasText; }
   .salmon-scheduler__event[data-selected] { background: Highlight; color: HighlightText; }
   .salmon-scheduler__work-cell { border-color: GrayText; }
+  .salmon-scheduler__views > .salmon-scheduler__button[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+
+@media (prefers-contrast: more) {
+  .salmon-scheduler,
+  .salmon-scheduler__views > .salmon-scheduler__button[aria-pressed='true'] { border-color: var(--salmon-border-default); }
 }
 
 .salmon-scheduler__all-day-row[data-expanded][data-scroll] > .salmon-scheduler__all-day-cell { max-block-size: 8rem; overflow-y: auto; }
@@ -524,7 +538,7 @@ textarea.salmon-scheduler__input { padding-block: var(--salmon-space-3); }
 
 /* Resources, timeline, year and agenda views */
 .salmon-scheduler__event[data-color] {
-  --salmon-scheduler-event-bg: color-mix(in srgb, var(--salmon-scheduler-event-color) 22%, var(--salmon-surface-base));
+  --salmon-scheduler-event-bg: color-mix(in srgb, var(--salmon-scheduler-event-color) 22%, var(--salmon-surface-raised));
   --salmon-scheduler-event-fg: color-mix(in srgb, var(--salmon-scheduler-event-color) 40%, var(--salmon-text-primary));
   --salmon-scheduler-event-border: var(--salmon-scheduler-event-color);
 }
@@ -539,16 +553,16 @@ textarea.salmon-scheduler__input { padding-block: var(--salmon-space-3); }
   grid-template-columns: var(--salmon-scheduler-resource-width, 9rem) repeat(var(--salmon-scheduler-columns), var(--salmon-scheduler-unit-width, 3rem));
   min-inline-size: max-content;
 }
-.salmon-scheduler__tl-head { position: sticky; inset-block-start: 0; z-index: 3; background: var(--salmon-surface-base); }
+.salmon-scheduler__tl-head { position: sticky; inset-block-start: 0; z-index: 3; background: var(--salmon-surface-raised); }
 .salmon-scheduler__tl-resource,
-.salmon-scheduler__tl-corner { position: sticky; inset-inline-start: 0; z-index: 2; display: flex; align-items: center; background: var(--salmon-surface-base); border-inline-end: 1px solid var(--salmon-border-subtle); }
+.salmon-scheduler__tl-corner { position: sticky; inset-inline-start: 0; z-index: 2; display: flex; align-items: center; background: var(--salmon-surface-raised); border-inline-end: 1px solid var(--salmon-border-subtle); }
 .salmon-scheduler__tl-row > * { min-inline-size: 0; padding: 2px 4px; border-block-end: 1px solid var(--salmon-border-subtle); }
 .salmon-scheduler__tl-label { border-inline-start: 1px solid var(--salmon-border-subtle); font-size: 0.75rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.salmon-scheduler__tl-row > .salmon-scheduler__tl-cell { position: relative; padding: 0; border-inline-start: 1px solid var(--salmon-border-subtle); background: var(--salmon-surface-raised); }
-.salmon-scheduler__tl-row > [data-work] { background: var(--salmon-surface-base); }
+.salmon-scheduler__tl-row > .salmon-scheduler__tl-cell { position: relative; padding: 0; border-inline-start: 1px solid var(--salmon-border-subtle); background: var(--salmon-surface-sunken); }
+.salmon-scheduler__tl-row > [data-work] { background: var(--salmon-surface-raised); }
 .salmon-scheduler__tl .salmon-scheduler__event--span { inset-inline-start: calc(var(--salmon-scheduler-offset, 0) * 100% + 1px); }
 .salmon-scheduler__tl .salmon-scheduler__more { position: absolute; inset-block-end: 0; }
-.salmon-scheduler__tl-row[data-parent] > * { background: var(--salmon-surface-raised); font-weight: var(--salmon-font-weight-semibold); }
+.salmon-scheduler__tl-row[data-parent] > * { background: var(--salmon-surface-sunken); font-weight: var(--salmon-font-weight-semibold); }
 .salmon-scheduler__event--list { flex-direction: row; gap: var(--salmon-space-2); inline-size: 100%; }
 .salmon-scheduler__year { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); align-content: start; gap: var(--salmon-space-3); padding: var(--salmon-space-3); }
 .salmon-scheduler__mini { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; max-inline-size: 24rem; }

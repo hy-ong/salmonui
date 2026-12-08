@@ -1,7 +1,7 @@
 /* PieChart and FunnelChart,
    after the shared viz.css. Data colors arrive as inline fills. */
 .salmon-accumulation-point {
-  stroke: var(--salmon-surface-base);
+  stroke: var(--salmon-surface-raised);
   stroke-width: 1;
   stroke-linejoin: round;
 }
@@ -58,8 +58,8 @@
 }
 
 .salmon-accumulation-pattern-ink {
-  fill: var(--salmon-surface-base);
-  stroke: var(--salmon-surface-base);
+  fill: var(--salmon-surface-raised);
+  stroke: var(--salmon-surface-raised);
   stroke-width: 1.5;
   opacity: 0.55;
 }

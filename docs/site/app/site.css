@@ -80,13 +80,17 @@ body {
   vertical-align: middle;
 }
 
+/* Native buttons match the Salmon neutral solid Button (Apple's bordered
+   button): the same text-color fill over whatever is behind, no outline,
+   a step darker on hover. */
 :where(.site) button:where(:not([class*='salmon-'])) {
-  border-color: var(--salmon-border-subtle);
+  border-color: transparent;
+  background-color: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent);
   cursor: pointer;
 }
 
 :where(.site) button:where(:not([class*='salmon-'])):hover {
-  background-color: var(--salmon-surface-hover);
+  background-color: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent);
 }
 
 /* Native select: the chevron (two 5px strokes, 10px wide) sits at the same
@@ -189,7 +193,7 @@ body {
 .doc__prose pre {
   overflow: auto;
   padding: var(--salmon-space-4);
-  border: 1px solid var(--salmon-border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-sunken);
 }
@@ -219,7 +223,7 @@ body {
 .callout {
   margin-block: var(--salmon-space-5);
   padding: var(--salmon-space-4);
-  border: 1px solid var(--salmon-border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-raised);
 }
@@ -235,7 +239,7 @@ body {
 .demo {
   margin-block: var(--salmon-space-6);
   padding: var(--salmon-space-5);
-  border: 1px solid var(--salmon-border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-raised);
 }
@@ -259,6 +263,11 @@ body {
 
 .demo__stage {
   min-inline-size: 0;
+  /* The stage is the page the components sit on (surface-base), so raised
+     components (Card, Data Grid, Accordion) read as they do in an app. */
+  padding: var(--salmon-space-4);
+  border-radius: var(--salmon-radius-md);
+  background: var(--salmon-surface-base);
   /* One fixed gap between the header (or description) and the demo, so
      every demo starts at the same distance whatever its first element. */
   margin-block-start: var(--salmon-space-5);
@@ -300,7 +309,7 @@ body {
   max-block-size: 140px;
   overflow: auto;
   padding: var(--salmon-space-3);
-  border: 1px solid var(--salmon-border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-sunken);
   font-family: var(--salmon-font-mono);
@@ -378,7 +387,7 @@ body {
 
 .home-cards li {
   padding: var(--salmon-space-5);
-  border: 1px solid var(--salmon-border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-raised);
 }
@@ -516,7 +525,7 @@ body {
    file browser recipe keeps its tree flush inside a splitter pane. */
 
 .demo[data-demo-id^='tree-view-'] .salmon-tree-view {
-  border: 1px solid var(--salmon-border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-lg);
 }
 
@@ -568,7 +577,7 @@ body {
 
 .demo-admin__card {
   padding: var(--salmon-space-5);
-  border: 1px solid var(--salmon-border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-raised);
 }
@@ -652,4 +661,18 @@ body {
 .demo-admin__list li {
   padding: var(--salmon-space-2) 0;
   border-block-end: 1px solid var(--salmon-border-subtle);
+}
+
+/* Surfaces separate by fill, not by an edge; the increased-contrast
+   setting brings the 3:1 edge back. */
+@media (prefers-contrast: more) {
+  .doc__prose pre,
+  .callout:not(.callout--danger),
+  .demo,
+  .demo-log,
+  .home-cards li,
+  .demo[data-demo-id^='tree-view-'] .salmon-tree-view,
+  .demo-admin__card {
+    border-color: var(--salmon-border-default);
+  }
 }

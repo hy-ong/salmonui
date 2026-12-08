@@ -97,7 +97,7 @@
   margin-inline-start: calc(var(--salmon-slider-thumb-size) / -2);
   border: 2px solid var(--salmon-color-primary);
   border-radius: var(--salmon-radius-full);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   box-sizing: border-box;
 }
 

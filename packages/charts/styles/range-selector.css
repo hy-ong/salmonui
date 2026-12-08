@@ -16,7 +16,7 @@
 }
 
 .salmon-range-selector-unselected {
-  fill: var(--salmon-surface-base);
+  fill: var(--salmon-surface-raised);
   opacity: 0.6;
 }
 

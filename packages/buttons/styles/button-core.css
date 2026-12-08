@@ -5,11 +5,15 @@
    data-variant); sizes are three fixed metric sets. Logical properties only. */
 
 .salmon-button {
-  --salmon-button-c: var(--salmon-surface-sunken);
-  --salmon-button-c-hover: var(--salmon-surface-hover);
-  --salmon-button-c-active: var(--salmon-border-subtle);
+  /* Neutral solid is Apple's bordered button: a gray fill and no outline.
+     The fill is the text color over whatever is behind it (Apple's system
+     fills), so it reads as a step darker on a light page or a white card
+     and a step lighter on a dark one; hover and press go one step further. */
+  --salmon-button-c: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent);
+  --salmon-button-c-hover: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent);
+  --salmon-button-c-active: color-mix(in srgb, var(--salmon-text-primary) 18%, transparent);
   --salmon-button-c-on: var(--salmon-text-primary);
-  --salmon-button-c-edge: var(--salmon-border-subtle);
+  --salmon-button-c-edge: transparent;
   --salmon-button-c-subtle: var(--salmon-surface-hover);
   --salmon-button-c-subtle-hover: var(--salmon-surface-sunken);
   --salmon-button-c-text: var(--salmon-text-primary);
@@ -268,27 +272,86 @@
 .salmon-toggle-button-group[data-attached] {
   gap: 0;
 }
-[data-attached][data-orientation='horizontal'] > .salmon-button:not(:first-of-type) {
+/* Attached ButtonGroup: one bar with square inner corners. The attached
+   ToggleButtonGroup is a segmented control (below). */
+.salmon-button-group[data-attached][data-orientation='horizontal'] > .salmon-button:not(:first-of-type) {
   margin-inline-start: -1px;
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }
-[data-attached][data-orientation='horizontal'] > .salmon-button:not(:last-of-type) {
+.salmon-button-group[data-attached][data-orientation='horizontal'] > .salmon-button:not(:last-of-type) {
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
-[data-attached][data-orientation='vertical'] > .salmon-button:not(:first-of-type) {
+.salmon-button-group[data-attached][data-orientation='vertical'] > .salmon-button:not(:first-of-type) {
   margin-block-start: -1px;
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
-[data-attached][data-orientation='vertical'] > .salmon-button:not(:last-of-type) {
+.salmon-button-group[data-attached][data-orientation='vertical'] > .salmon-button:not(:last-of-type) {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
 [data-attached] > .salmon-button:hover,
 [data-attached] > .salmon-button[data-pressed] {
   z-index: 1;
+}
+
+/* Segmented control (attached ToggleButtonGroup, HIG segmented controls):
+   a gray track, transparent segments with no dividers, and the selected
+   segment lifted as a raised tile with a contact shadow. Segments sit 2px
+   inside the track, so the control keeps the button height. */
+.salmon-toggle-button-group[data-attached] {
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--salmon-radius-md);
+  background: var(--salmon-surface-sunken);
+}
+/* Tone text is guaranteed on the raised tile, not on the track: unselected
+   segments use the primary text color. */
+.salmon-toggle-button-group[data-attached] > .salmon-button {
+  --salmon-button-bg: transparent;
+  --salmon-button-fg: var(--salmon-text-primary);
+  --salmon-button-bd: transparent;
+  min-block-size: calc(var(--salmon-button-h) - 4px);
+  border-radius: var(--salmon-radius-sm);
+  box-shadow: none;
+}
+.salmon-toggle-button-group[data-attached] > .salmon-button:hover {
+  --salmon-button-bg: color-mix(in srgb, var(--salmon-text-primary) 6%, transparent);
+}
+.salmon-toggle-button-group[data-attached] > .salmon-button[data-pressed] {
+  /* Overlay: white in light, and a clear step above the sunken track in dark. */
+  --salmon-button-bg: var(--salmon-surface-overlay);
+  --salmon-button-fg: var(--salmon-button-c-text);
+  box-shadow: var(--salmon-shadow-sm);
+}
+.salmon-toggle-button-group[data-attached] > .salmon-button:disabled,
+.salmon-toggle-button-group[data-attached] > .salmon-button[aria-disabled='true']:not([data-loading]) {
+  --salmon-button-bg: transparent;
+  --salmon-button-fg: var(--salmon-text-disabled);
+}
+.salmon-toggle-button-group[data-attached] > .salmon-button[data-pressed]:disabled,
+.salmon-toggle-button-group[data-attached] > .salmon-button[data-pressed][aria-disabled='true']:not([data-loading]) {
+  --salmon-button-bg: var(--salmon-surface-disabled);
+}
+
+/* More contrast: outline the neutral fill and the segmented track. */
+@media (prefers-contrast: more) {
+  .salmon-button[data-variant='solid'][data-tone='neutral']:not(:disabled) {
+    --salmon-button-bd: var(--salmon-border-default);
+  }
+  .salmon-toggle-button-group[data-attached] {
+    outline: 1px solid var(--salmon-border-default);
+    outline-offset: -1px;
+  }
+  /* Only the selected segment is outlined, whatever the variant. */
+  .salmon-toggle-button-group[data-attached] > .salmon-button:not([data-pressed]) {
+    --salmon-button-bd: transparent;
+  }
+  .salmon-toggle-button-group[data-attached] > .salmon-button[data-pressed] {
+    --salmon-button-bd: var(--salmon-border-default);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

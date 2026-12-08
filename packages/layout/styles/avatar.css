@@ -68,7 +68,7 @@
 }
 
 .salmon-avatar-group > .salmon-avatar {
-  box-shadow: 0 0 0 2px var(--salmon-surface-base);
+  box-shadow: 0 0 0 2px var(--salmon-surface-raised);
 }
 
 .salmon-avatar-group > .salmon-avatar + .salmon-avatar {

@@ -119,7 +119,7 @@
 .salmon-pager-size-select {
   appearance: none;
   padding-inline-end: 32px;
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   border-color: var(--salmon-border-default);
 }
 

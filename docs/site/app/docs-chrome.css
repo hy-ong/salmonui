@@ -71,10 +71,13 @@
   position: sticky;
   inset-block-start: 57px;
   align-self: start;
+  box-sizing: border-box;
+  min-block-size: calc(100vh - 57px);
   max-block-size: calc(100vh - 57px);
   overflow: auto;
   padding: var(--salmon-space-5) var(--salmon-space-4);
-  border-inline-end: 1px solid var(--salmon-border-subtle);
+  border-inline-end: 1px solid transparent;
+  background: var(--salmon-surface-raised);
   font-size: var(--salmon-font-size-sm);
   line-height: 1.4;
 }
@@ -359,7 +362,7 @@
 .code-block {
   overflow: auto;
   padding: var(--salmon-space-4);
-  border: 1px solid var(--salmon-border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-sunken);
   font-family: var(--salmon-font-mono);
@@ -432,10 +435,11 @@
 @media (max-width: 820px) {
   .docs-nav {
     position: static;
+    min-block-size: 0;
     max-block-size: none;
     padding-block: var(--salmon-space-3);
     border-inline-end: 0;
-    border-block-end: 1px solid var(--salmon-border-subtle);
+    border-block-end: 1px solid transparent;
   }
 
   /* The sidebar folds behind "Browse docs" (a CSS-only checkbox toggle, closed by default). */
@@ -494,5 +498,14 @@
     margin-inline-start: 0;
     order: 3;
     flex-basis: 100%;
+  }
+}
+
+/* The sidebar and code blocks separate by fill; the increased-contrast
+   setting brings the 3:1 edge back. */
+@media (prefers-contrast: more) {
+  .docs-nav,
+  .code-block {
+    border-color: var(--salmon-border-default);
   }
 }

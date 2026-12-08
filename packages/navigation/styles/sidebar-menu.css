@@ -272,7 +272,7 @@
   font-size: var(--salmon-font-size-sm);
   line-height: var(--salmon-line-height-tight);
   white-space: nowrap;
-  color: var(--salmon-surface-base);
+  color: var(--salmon-text-inverse);
   background: var(--salmon-text-primary);
   pointer-events: none;
 }

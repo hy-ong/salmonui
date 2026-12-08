@@ -11,12 +11,20 @@
   padding: var(--salmon-space-3);
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-raised);
-  border: 1px solid var(--salmon-border-subtle);
+  /* A container: no frame or shadow; the transparent border keeps the box size
+     and shows in forced colors. */
+  border: 1px solid var(--salmon-nested-edge, transparent);
   border-radius: var(--salmon-radius-lg);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-tight);
   box-sizing: border-box;
+}
+
+@media (prefers-contrast: more) {
+  .salmon-calendar {
+    border-color: var(--salmon-border-default);
+  }
 }
 
 .salmon-calendar__header,

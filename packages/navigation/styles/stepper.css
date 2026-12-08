@@ -112,7 +112,7 @@ button.salmon-stepper-step-button[aria-disabled='true'] {
   border: 2px solid var(--salmon-stepper-line);
   border-radius: var(--salmon-radius-full);
   box-sizing: border-box;
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: var(--salmon-text-secondary);
   font-size: var(--salmon-font-size-sm);
   font-weight: var(--salmon-font-weight-semibold);
@@ -128,7 +128,7 @@ button.salmon-stepper-step-button[aria-disabled='true'] {
 }
 .salmon-stepper-step[data-invalid] .salmon-stepper-indicator {
   border-color: var(--salmon-color-danger);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: var(--salmon-color-danger-text);
 }
 

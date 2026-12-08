@@ -64,8 +64,8 @@
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-primary);
-  background: var(--salmon-surface-base);
-  border: 1px solid var(--salmon-border-subtle);
+  background: var(--salmon-surface-raised);
+  border: 1px solid var(--salmon-nested-edge, transparent);
   border-block-end: 0;
   border-start-start-radius: var(--salmon-radius-lg);
   border-start-end-radius: var(--salmon-radius-lg);
@@ -78,6 +78,7 @@
 }
 
 .salmon-data-grid-adaptive-bar + .salmon-data-grid {
+  border-block-start-color: var(--salmon-border-subtle);
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
@@ -132,8 +133,9 @@
   /* Matches cardHeight(): fields x row height + 2 x 8 px padding + 8 px gap. */
   height: var(--salmon-data-grid-card-height);
   padding-block: 8px;
-  /* The row line closes the card; the gap below is a light band in both color schemes. */
-  border-block-end: 8px solid var(--salmon-surface-base);
+  /* The row line closes the card; the gap below is a sunken band (spacing on
+     the raised grid, not a frame). */
+  border-block-end: 8px solid var(--salmon-surface-sunken);
 }
 
 .salmon-data-grid[data-measure-rows] .salmon-data-grid-card {
@@ -418,5 +420,15 @@
   [data-salmon-popover][data-sheet='menu'] {
     box-shadow: none;
     border-block-start: 1px solid CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .salmon-data-grid-adaptive-bar {
+    border-color: var(--salmon-border-default);
+  }
+
+  .salmon-data-grid-adaptive-bar + :is(.salmon-data-grid, .salmon-data-grid-group-panel) {
+    border-block-start-color: var(--salmon-border-default);
   }
 }

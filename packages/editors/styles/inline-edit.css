@@ -99,7 +99,7 @@ button.salmon-inline-edit-preview:hover:not([aria-disabled]) {
   padding-inline: var(--salmon-space-2);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: var(--salmon-text-primary);
   font: inherit;
 }

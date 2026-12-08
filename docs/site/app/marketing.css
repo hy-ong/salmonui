@@ -48,9 +48,10 @@
   box-sizing: border-box;
   padding-block: 0;
   padding-inline: 20px;
-  border: 1px solid var(--lp-line-strong);
+  /* The neutral solid Button's fill (Apple's bordered button): no outline. */
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
-  background: var(--lp-panel);
+  background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent);
   color: var(--lp-ink);
   font: inherit;
   font-size: 0.9375rem;
@@ -60,7 +61,7 @@
 }
 
 .site .lp-button:hover {
-  background: var(--salmon-surface-hover);
+  background: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent);
 }
 
 .site .lp-button--primary {
@@ -441,7 +442,7 @@
   margin: 0;
   overflow-x: auto;
   padding: 18px 20px;
-  border: 1px solid var(--lp-line);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-lg);
   background: var(--lp-well);
   font-family: var(--salmon-font-mono);
@@ -518,5 +519,11 @@
   .lp-hero-grid__timing {
     min-inline-size: 0;
     text-align: start;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .lp-code pre {
+    border-color: var(--salmon-border-default);
   }
 }

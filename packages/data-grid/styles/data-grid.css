@@ -21,10 +21,18 @@
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-raised);
-  border: 1px solid var(--salmon-border-subtle);
+  /* A container: no drawn outline and no shadow; the raised surface sets the
+     grid off the page (the transparent border keeps the box size and shows in
+     forced colors and under prefers-contrast). */
+  border: 1px solid var(--salmon-nested-edge, transparent);
   border-radius: var(--salmon-radius-lg);
   --salmon-data-grid-cell-padding-inline: var(--salmon-control-padding-md, 12px);
   --salmon-data-grid-row-line: var(--salmon-border-subtle);
+}
+
+/* A nested (detail) grid on this grid's raised surface gets a subtle edge. */
+.salmon-data-grid > * {
+  --salmon-nested-edge: var(--salmon-border-subtle);
 }
 
 .salmon-data-grid *,
@@ -469,7 +477,7 @@
   vertical-align: middle;
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-sm);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
 }
 
 .salmon-data-grid-checkbox[data-checked] {
@@ -499,7 +507,7 @@
   margin: 0;
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-sm);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   color: var(--salmon-color-primary-on);
 }
 
@@ -845,8 +853,8 @@
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-secondary);
-  background: var(--salmon-surface-base);
-  border: 1px solid var(--salmon-border-subtle);
+  background: var(--salmon-surface-raised);
+  border: 1px solid var(--salmon-nested-edge, transparent);
   border-block-end: 0;
   border-start-start-radius: var(--salmon-radius-lg);
   border-start-end-radius: var(--salmon-radius-lg);
@@ -860,11 +868,13 @@
 
 .salmon-data-grid-toolbar + .salmon-data-grid-group-panel,
 .salmon-data-grid-adaptive-bar + .salmon-data-grid-group-panel {
+  border-block-start-color: var(--salmon-border-subtle);
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
 
 .salmon-data-grid-group-panel + .salmon-data-grid {
+  border-block-start-color: var(--salmon-border-subtle);
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
@@ -1132,7 +1142,7 @@
   padding: 0 var(--salmon-space-4);
   font: inherit;
   color: var(--salmon-text-primary);
-  background: var(--salmon-surface-base);
+  background: var(--salmon-surface-raised);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
 }
@@ -1178,10 +1188,20 @@ select.salmon-data-grid-input {
   padding: 0 var(--salmon-space-4);
   font: inherit;
   color: var(--salmon-text-primary);
-  background: var(--salmon-surface-raised);
-  border: 1px solid var(--salmon-border-subtle);
+  /* Neutral buttons are Apple's bordered style: a gray fill of the text
+     color, no outline (the same fill as the neutral Button). */
+  background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent);
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
   cursor: pointer;
+}
+
+.salmon-data-grid-button:not(.salmon-data-grid-button--primary):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent);
+}
+
+.salmon-data-grid-button:not(.salmon-data-grid-button--primary):active:not(:disabled) {
+  background: color-mix(in srgb, var(--salmon-text-primary) 18%, transparent);
 }
 
 .salmon-data-grid-button--primary {
@@ -1193,7 +1213,7 @@ select.salmon-data-grid-input {
 .salmon-data-grid-button:disabled {
   color: var(--salmon-text-disabled);
   background: var(--salmon-surface-disabled);
-  border-color: var(--salmon-border-subtle);
+  border-color: transparent;
   cursor: default;
 }
 
@@ -1338,8 +1358,8 @@ select.salmon-data-grid-input {
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-primary);
-  background: var(--salmon-surface-base);
-  border: 1px solid var(--salmon-border-subtle);
+  background: var(--salmon-surface-raised);
+  border: 1px solid var(--salmon-nested-edge, transparent);
   border-block-end: 0;
   border-start-start-radius: var(--salmon-radius-lg);
   border-start-end-radius: var(--salmon-radius-lg);
@@ -1352,6 +1372,7 @@ select.salmon-data-grid-input {
 }
 
 .salmon-data-grid-toolbar + .salmon-data-grid {
+  border-block-start-color: var(--salmon-border-subtle);
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
@@ -1422,5 +1443,23 @@ select.salmon-data-grid-input {
     forced-color-adjust: none;
     color: HighlightText;
     background: Highlight;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .salmon-data-grid,
+  .salmon-data-grid-toolbar,
+  .salmon-data-grid-group-panel {
+    border-color: var(--salmon-border-default);
+  }
+
+  /* The seams of attached bars, too (their rules outweigh the one above). */
+  :is(.salmon-data-grid-toolbar, .salmon-data-grid-group-panel) + .salmon-data-grid,
+  .salmon-data-grid-toolbar + .salmon-data-grid-group-panel {
+    border-block-start-color: var(--salmon-border-default);
+  }
+
+  .salmon-data-grid-button:not(.salmon-data-grid-button--primary) {
+    border-color: var(--salmon-border-default);
   }
 }

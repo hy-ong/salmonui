@@ -14,20 +14,25 @@
 }
 
 /* A group is a container: radius lg with 8px padding, so the md-radius
-   controls inside sit one level lower. */
+   controls inside sit one level lower. No drawn outline: the raised surface
+   sets it off (the transparent border shows in forced colors). */
 .salmon-query-builder__group {
   display: flex;
   flex-direction: column;
   gap: var(--salmon-space-3);
   padding: var(--salmon-space-3);
-  border: 1px solid var(--salmon-border-subtle);
+  border: 1px solid var(--salmon-nested-edge, transparent);
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-raised);
 }
 
+/* A nested group sits on the raised group: a sunken fill and the indent set
+   it off instead of a nested box; the inline-start edge stays for Not. */
 .salmon-query-builder__group .salmon-query-builder__group {
   margin-inline-start: var(--salmon-space-4);
   border-inline-start-width: 3px;
+  background: var(--salmon-surface-sunken);
+  --salmon-nested-edge: transparent;
 }
 
 .salmon-query-builder__group[data-not] {
@@ -42,15 +47,23 @@
   gap: var(--salmon-space-2);
 }
 
+/* And / Or is a segmented control: a gray track, the chosen segment a raised
+   pill with a contact shadow, no lines between segments. */
 .salmon-query-builder__logic {
   display: inline-flex;
-  border: 1px solid var(--salmon-border-default);
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
-  overflow: hidden;
+  background: var(--salmon-surface-sunken);
 }
 
-.salmon-query-builder__logic:where(:hover:not(:has(:disabled))) {
-  border-color: var(--salmon-border-strong);
+.salmon-query-builder__logic label {
+  border-radius: calc(var(--salmon-radius-md) - 3px);
+}
+
+.salmon-query-builder__logic label:where(:hover:not(:has(:checked, :disabled))) {
+  background: var(--salmon-border-subtle);
 }
 
 .salmon-query-builder__logic label,
@@ -65,13 +78,13 @@
 }
 
 .salmon-query-builder__logic label:has(:checked) {
-  background: var(--salmon-color-primary);
-  color: var(--salmon-color-primary-on);
+  background: var(--salmon-surface-overlay);
+  color: var(--salmon-text-primary);
+  box-shadow: var(--salmon-shadow-sm);
 }
 
 /* Read-only, disabled or locked groups: the connector reads as disabled like the rule editors. */
 .salmon-query-builder__logic:has(:disabled) {
-  border-color: var(--salmon-border-subtle);
   background: var(--salmon-surface-disabled);
 }
 
@@ -84,6 +97,7 @@
 .salmon-query-builder__logic label:has(:checked:disabled) {
   background: var(--salmon-surface-selected);
   color: var(--salmon-text-disabled);
+  box-shadow: none;
 }
 
 .salmon-query-builder__logic input {
@@ -189,5 +203,20 @@
   .salmon-query-builder__rule > .salmon-combobox,
   .salmon-query-builder__range {
     flex-basis: 100%;
+  }
+}
+
+@media (forced-colors: active) {
+  .salmon-query-builder__logic label:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .salmon-query-builder__group,
+  .salmon-query-builder__logic {
+    border-color: var(--salmon-border-default);
   }
 }

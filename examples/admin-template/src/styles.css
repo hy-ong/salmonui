@@ -136,9 +136,7 @@ body {
 }
 
 .atlas-card.salmon-card {
-  border-color: var(--salmon-border-subtle);
   border-radius: 8px;
-  box-shadow: none;
 }
 
 .atlas-filter.salmon-card {

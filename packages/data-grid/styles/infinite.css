@@ -37,7 +37,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, var(--salmon-surface-base), transparent);
+  background: linear-gradient(90deg, transparent, var(--salmon-surface-raised), transparent);
   opacity: 0.7;
   transform: translateX(-100%);
   animation: salmon-data-grid-shimmer 1.4s ease-in-out infinite;
