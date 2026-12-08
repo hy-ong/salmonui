@@ -9,7 +9,7 @@
   --salmon-button-c-hover: var(--salmon-surface-hover);
   --salmon-button-c-active: var(--salmon-border-subtle);
   --salmon-button-c-on: var(--salmon-text-primary);
-  --salmon-button-c-edge: var(--salmon-border-default);
+  --salmon-button-c-edge: var(--salmon-border-subtle);
   --salmon-button-c-subtle: var(--salmon-surface-hover);
   --salmon-button-c-subtle-hover: var(--salmon-surface-sunken);
   --salmon-button-c-text: var(--salmon-text-primary);

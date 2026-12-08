@@ -11,7 +11,7 @@
   flex: none;
   align-self: stretch;
   margin-inline-end: calc(-1 * var(--salmon-input-pad));
-  border-inline-start: 1px solid var(--salmon-border-default);
+  border-inline-start: 1px solid var(--salmon-border-subtle);
 }
 
 .salmon-number-field-step {
@@ -42,7 +42,12 @@
 }
 
 .salmon-number-field-step + .salmon-number-field-step {
-  border-block-start: 1px solid var(--salmon-border-default);
+  border-block-start: 1px solid var(--salmon-border-subtle);
+}
+
+.salmon-number-field-step:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 
 .salmon-number-field-step:hover:not(:disabled) {

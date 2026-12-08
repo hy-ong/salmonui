@@ -49,7 +49,7 @@
 .salmon-otp:focus-within .salmon-otp-cell[data-active] {
   border-color: var(--salmon-border-selected);
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: var(--salmon-state-focus-ring-offset);
+  outline-offset: -1px;
 }
 
 .salmon-field[data-size='sm'] .salmon-otp-cell {
@@ -67,6 +67,7 @@
 }
 
 .salmon-field[data-disabled] .salmon-otp-cell {
+  border-color: var(--salmon-border-subtle);
   background: var(--salmon-surface-disabled);
   color: var(--salmon-text-disabled);
 }

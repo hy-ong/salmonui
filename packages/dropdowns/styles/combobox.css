@@ -72,8 +72,9 @@
 }
 
 .salmon-combobox-field:focus-within {
+  border-color: var(--salmon-border-selected);
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: var(--salmon-state-focus-ring-offset);
+  outline-offset: -1px;
 }
 
 .salmon-combobox[data-open] .salmon-combobox-field {
@@ -81,6 +82,7 @@
 }
 
 .salmon-combobox[data-disabled] .salmon-combobox-field {
+  border-color: var(--salmon-border-subtle);
   background: var(--salmon-surface-disabled);
   color: var(--salmon-text-disabled);
   cursor: not-allowed;
@@ -137,6 +139,12 @@
   background: transparent;
   color: var(--salmon-text-secondary);
   cursor: pointer;
+}
+
+.salmon-combobox-trigger:focus-visible,
+.salmon-combobox-clear:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
 .salmon-combobox-trigger:hover,
@@ -197,7 +205,7 @@
 
 .salmon-combobox-chip-remove:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: 0;
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
 .salmon-combobox-summary {
@@ -222,7 +230,7 @@
 }
 
 .salmon-combobox-grid-head .salmon-combobox-grid-row {
-  border-block-end: 1px solid var(--salmon-border-default);
+  border-block-end: 1px solid var(--salmon-border-subtle);
 }
 
 .salmon-combobox-grid-head {

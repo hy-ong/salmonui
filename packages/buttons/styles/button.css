@@ -21,6 +21,9 @@
 .salmon-button[data-variant='chip'][data-size='lg'] {
   --salmon-button-h: calc(var(--salmon-control-height-lg, 40px) - 6px);
 }
+.salmon-button[data-variant='chip'][data-tone='neutral'] {
+  --salmon-button-bd: var(--salmon-border-subtle);
+}
 .salmon-button[data-variant='chip']:hover:where(:enabled) {
   --salmon-button-bg: var(--salmon-button-c-subtle);
 }

@@ -90,6 +90,7 @@
 .salmon-rating-radio:focus-visible,
 .salmon-rating-clear:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
 .salmon-rating-interactive .salmon-rating-items:hover > .salmon-rating-item {

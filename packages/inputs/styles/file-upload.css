@@ -10,7 +10,7 @@
   justify-content: center;
   min-block-size: 72px;
   padding: var(--salmon-space-3);
-  border: 1px dashed var(--salmon-border-strong);
+  border: 1px dashed var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-base);
   color: var(--salmon-text-secondary);
@@ -52,7 +52,7 @@
 .salmon-file-upload-button {
   min-block-size: var(--salmon-control-height-md, 32px);
   padding-inline: var(--salmon-control-padding-md, 12px);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-sunken);
   color: var(--salmon-text-primary);

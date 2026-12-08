@@ -20,7 +20,7 @@
 .salmon-tag {
   --salmon-tag-bg: var(--salmon-surface-sunken);
   --salmon-tag-fg: var(--salmon-text-primary);
-  --salmon-tag-bd: var(--salmon-border-default);
+  --salmon-tag-bd: var(--salmon-border-subtle);
   --salmon-tag-h: calc(var(--salmon-control-height-md, 32px) - 4px);
   --salmon-tag-glyph: 16px;
   position: relative;
@@ -78,7 +78,7 @@
   --salmon-tag-bd: var(--salmon-color-info-border);
 }
 .salmon-tag:not([data-tone]):hover {
-  --salmon-tag-bd: var(--salmon-border-strong);
+  --salmon-tag-bd: var(--salmon-border-default);
 }
 .salmon-tag[data-selected] {
   --salmon-tag-bg: var(--salmon-surface-selected);
@@ -159,6 +159,10 @@
 }
 .salmon-tag-remove:hover {
   background: var(--salmon-surface-hover);
+}
+.salmon-tag-remove:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }
 .salmon-tag-remove:disabled {
   cursor: not-allowed;

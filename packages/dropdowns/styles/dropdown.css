@@ -66,12 +66,18 @@
   min-inline-size: var(--salmon-control-height-md, 32px);
   min-block-size: var(--salmon-control-height-md, 32px);
   padding: 0 var(--salmon-space-4);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-base);
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+
+.salmon-dropdown-sheet-close:focus-visible,
+.salmon-dropdown-retry:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
 /* Icon-only: square, glyph centered. */
@@ -191,7 +197,7 @@
 
 .salmon-dropdown-checkbox {
   box-sizing: border-box;
-  border: 1px solid var(--salmon-border-strong);
+  border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-surface-base);
 }

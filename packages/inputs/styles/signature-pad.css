@@ -22,11 +22,13 @@
   block-size: 100%;
   touch-action: none;
   cursor: crosshair;
+  outline: none;
 }
 
-.salmon-signature-pad-canvas:focus-visible {
+.salmon-signature-pad-surface:has(.salmon-signature-pad-canvas:focus-visible) {
+  border-color: var(--salmon-border-selected);
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: calc(var(--salmon-state-focus-ring-width) * -1);
+  outline-offset: -1px;
 }
 
 .salmon-signature-pad[data-invalid] .salmon-signature-pad-surface {
@@ -34,6 +36,7 @@
 }
 
 .salmon-signature-pad[data-disabled] .salmon-signature-pad-surface {
+  border-color: var(--salmon-border-subtle);
   background: var(--salmon-surface-disabled);
 }
 
@@ -53,7 +56,7 @@
   box-sizing: border-box;
   min-block-size: 24px;
   padding: 0 8px;
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-base);
   color: var(--salmon-text-primary);
@@ -87,7 +90,7 @@
   box-sizing: border-box;
   min-block-size: 32px;
   padding: 0 12px;
-  border: 1px solid var(--salmon-border-strong);
+  border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-base);
   color: var(--salmon-text-primary);
@@ -95,6 +98,7 @@
 }
 
 .salmon-signature-pad-input:focus-visible {
+  border-color: var(--salmon-border-selected);
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: var(--salmon-state-focus-ring-offset);
+  outline-offset: -1px;
 }

@@ -15,7 +15,7 @@
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-overlay);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   outline: none;
 }
@@ -193,7 +193,7 @@
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-raised);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
 }
 

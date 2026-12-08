@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   overflow: hidden;
   background: var(--salmon-surface-base);
@@ -66,11 +66,16 @@
 }
 
 .salmon-listbox-list:focus-visible,
-.salmon-listbox-search-input:focus-visible,
 .salmon-listbox-retry:focus-visible,
 .salmon-listbox-select-all input:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
+}
+
+.salmon-listbox-search-input:focus-visible {
+  border-color: var(--salmon-border-selected);
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: -1px;
 }
 
 .salmon-listbox-sizer,
@@ -179,7 +184,7 @@
   box-sizing: border-box;
   inline-size: 16px;
   block-size: 16px;
-  border: 1px solid var(--salmon-border-strong);
+  border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-surface-base);
 }
@@ -227,8 +232,8 @@
 }
 
 .salmon-listbox-retry {
-  border: 1px solid var(--salmon-border-default);
-  border-radius: var(--salmon-radius-sm);
+  border: 1px solid var(--salmon-border-subtle);
+  border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-base);
   color: inherit;
   font: inherit;
@@ -271,7 +276,7 @@
   inset-inline-start: 0;
   z-index: 2147483647;
   padding: var(--salmon-space-1) var(--salmon-space-3);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-surface-overlay);
   box-shadow: var(--salmon-shadow-md);

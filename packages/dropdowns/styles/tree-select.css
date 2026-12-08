@@ -62,8 +62,9 @@
 }
 
 .salmon-tree-select-trigger:focus-visible {
+  border-color: var(--salmon-border-selected);
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: var(--salmon-state-focus-ring-offset);
+  outline-offset: -1px;
 }
 
 .salmon-tree-select[data-open] .salmon-tree-select-trigger {
@@ -71,6 +72,7 @@
 }
 
 .salmon-tree-select-trigger:disabled {
+  border-color: var(--salmon-border-subtle);
   background: var(--salmon-surface-disabled);
   color: var(--salmon-text-disabled);
   cursor: not-allowed;
@@ -125,6 +127,11 @@
   cursor: pointer;
 }
 
+.salmon-tree-select-clear:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
 .salmon-tree-select-clear:hover {
   background: var(--salmon-surface-hover);
   color: var(--salmon-text-primary);
@@ -171,15 +178,16 @@
   min-block-size: var(--salmon-control-height-md, 32px);
   padding-inline: var(--salmon-space-3);
   border: 1px solid var(--salmon-border-default);
-  border-radius: var(--salmon-radius-sm);
+  border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-base);
   color: inherit;
   font: inherit;
 }
 
 .salmon-tree-select-search-input:focus-visible {
+  border-color: var(--salmon-border-selected);
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: 0;
+  outline-offset: -1px;
 }
 
 /* Tree rows: indentation by level, a twisty, then the shared option parts. */

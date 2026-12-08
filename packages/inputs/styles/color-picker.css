@@ -87,10 +87,9 @@
 
 .salmon-color-area:has(:focus-visible) .salmon-color-area-thumb,
 .salmon-color-slider:has(:focus-visible) .salmon-color-slider-thumb,
-.salmon-color-swatch-picker-option:focus-visible,
-.salmon-color-area:has(:focus-visible) .salmon-color-area-thumb,
-.salmon-color-slider:has(:focus-visible) .salmon-color-slider-thumb {
-  outline-offset: 2px;
+.salmon-color-swatch-picker-option:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
 .salmon-color-area[data-disabled],
@@ -201,7 +200,7 @@
   color: var(--salmon-text-primary);
   font: inherit;
   background: var(--salmon-surface-raised);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   cursor: pointer;
 }
@@ -224,6 +223,11 @@
 
 .salmon-color-picker-button[data-primary]:hover:not(:disabled) {
   background: var(--salmon-color-primary-hover);
+}
+
+.salmon-color-picker-button:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
 .salmon-color-picker-button:disabled {
