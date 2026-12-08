@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/layout",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Splitter, Card, Avatar, Timeline, List and DashboardLayout for Salmon UI.",
   "keywords": [
     "react",
@@ -70,7 +70,7 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.5.0"
+    "@salmonui/core": "0.6.0"
   },
   "peerDependencies": {
     "react": ">=19",

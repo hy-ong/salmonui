@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/charts",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Charts and data visualization for Salmon UI: Chart, RangeSelector, StockChart, Sparkline, PieChart, HeatMap, TreeMap, SankeyChart, Gauge, GeoMap and Barcode, with server-side SVG.",
   "keywords": [
     "react",
@@ -144,14 +144,14 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.5.0",
-    "@salmonui/buttons": "0.5.0"
+    "@salmonui/core": "0.6.0",
+    "@salmonui/buttons": "0.6.0"
   },
   "peerDependencies": {
     "react": ">=19",
     "react-dom": ">=19",
-    "@salmonui/navigation": "0.5.0",
-    "@salmonui/calendars": "0.5.0"
+    "@salmonui/navigation": "0.6.0",
+    "@salmonui/calendars": "0.6.0"
   },
   "peerDependenciesMeta": {
     "@salmonui/navigation": {

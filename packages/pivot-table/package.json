@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/pivot-table",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "PivotTable and PivotFieldList for Salmon UI on a framework-agnostic pivot engine with formulas and a worker runner.",
   "keywords": [
     "react",
@@ -59,14 +59,14 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.5.0",
-    "@salmonui/data-grid": "0.5.0",
-    "@salmonui/buttons": "0.5.0"
+    "@salmonui/core": "0.6.0",
+    "@salmonui/data-grid": "0.6.0",
+    "@salmonui/buttons": "0.6.0"
   },
   "peerDependencies": {
     "react": ">=19",
     "react-dom": ">=19",
-    "@salmonui/charts": "0.5.0"
+    "@salmonui/charts": "0.6.0"
   },
   "peerDependenciesMeta": {
     "@salmonui/charts": {

@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/data",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Data sources for Salmon UI components over the Salmon UI JSON protocol: remote, live, offline, cursor and infinite paging, cache, dedupe, retry, optimistic writes and state storage.",
   "keywords": [
     "react",

@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/rich-text",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "RichTextEditor, BlockEditor and RichTextContent for Salmon UI on one ProseMirror engine, with an opt-in Yjs collaboration subpath.",
   "keywords": [
     "react",
@@ -49,9 +49,9 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.5.0",
-    "@salmonui/buttons": "0.5.0",
-    "@salmonui/dropdowns": "0.5.0",
+    "@salmonui/core": "0.6.0",
+    "@salmonui/buttons": "0.6.0",
+    "@salmonui/dropdowns": "0.6.0",
     "prosemirror-commands": "1.7.2",
     "prosemirror-dropcursor": "1.8.4",
     "prosemirror-gapcursor": "1.4.1",
