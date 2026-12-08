@@ -19,8 +19,8 @@
   --salmon-space-7: 32px;
   --salmon-space-8: 48px;
   --salmon-radius-sm: 4px;
-  --salmon-radius-md: 6px;
-  --salmon-radius-lg: 10px;
+  --salmon-radius-md: 8px;
+  --salmon-radius-lg: 12px;
   --salmon-radius-full: 9999px;
   --salmon-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans TC", sans-serif;
   --salmon-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -85,7 +85,7 @@
   --salmon-surface-selected-hover: #e1ecff;
   --salmon-surface-disabled: #f3f4f8;
   --salmon-surface-backdrop: rgb(0 0 0 / 0.4);
-  --salmon-border-default: #727376;
+  --salmon-border-default: #909195;
   --salmon-border-subtle: #e3e5e9;
   --salmon-border-strong: #727376;
   --salmon-border-selected: #4783ff;
@@ -99,8 +99,8 @@
   --salmon-state-invalid: #ad000e;
   --salmon-state-drag-indicator: #4783ff;
   --salmon-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
-  --salmon-shadow-md: 0 4px 12px rgb(15 23 42 / 0.1);
-  --salmon-shadow-lg: 0 12px 32px rgb(15 23 42 / 0.16);
+  --salmon-shadow-md: 0 1px 3px rgb(15 23 42 / 0.06), 0 6px 16px rgb(15 23 42 / 0.08);
+  --salmon-shadow-lg: 0 2px 8px rgb(15 23 42 / 0.06), 0 16px 40px rgb(15 23 42 / 0.14);
   --salmon-shadow-pinned: rgb(15 23 42 / 0.14);
 }
 :root[data-salmon-color-scheme="dark"],
@@ -171,8 +171,8 @@
   --salmon-state-invalid: #ff7266;
   --salmon-state-drag-indicator: #4783ff;
   --salmon-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
-  --salmon-shadow-md: 0 4px 12px rgb(0 0 0 / 0.55);
-  --salmon-shadow-lg: 0 12px 32px rgb(0 0 0 / 0.6);
+  --salmon-shadow-md: 0 1px 3px rgb(0 0 0 / 0.4), 0 6px 16px rgb(0 0 0 / 0.45);
+  --salmon-shadow-lg: 0 2px 8px rgb(0 0 0 / 0.4), 0 16px 40px rgb(0 0 0 / 0.55);
   --salmon-shadow-pinned: rgb(0 0 0 / 0.55);
 }
 @media (prefers-color-scheme: dark) {
@@ -243,8 +243,8 @@
     --salmon-state-invalid: #ff7266;
     --salmon-state-drag-indicator: #4783ff;
     --salmon-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
-    --salmon-shadow-md: 0 4px 12px rgb(0 0 0 / 0.55);
-    --salmon-shadow-lg: 0 12px 32px rgb(0 0 0 / 0.6);
+    --salmon-shadow-md: 0 1px 3px rgb(0 0 0 / 0.4), 0 6px 16px rgb(0 0 0 / 0.45);
+    --salmon-shadow-lg: 0 2px 8px rgb(0 0 0 / 0.4), 0 16px 40px rgb(0 0 0 / 0.55);
     --salmon-shadow-pinned: rgb(0 0 0 / 0.55);
   }
 }
@@ -263,7 +263,7 @@
     --salmon-color-info-border: #00657d;
     --salmon-text-secondary: #3f4043;
     --salmon-text-placeholder: #545558;
-    --salmon-border-subtle: #727376;
+    --salmon-border-subtle: #909195;
     --salmon-border-default: #727376;
     --salmon-border-strong: #161719;
     --salmon-state-focus-ring-width: 3px;

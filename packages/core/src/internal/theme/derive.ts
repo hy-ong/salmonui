@@ -144,6 +144,31 @@ function neutralTint(input: SalmonThemeInput['neutral']): { hue: number | undefi
 const minContrast = (color: Swatch, backgrounds: readonly Swatch[]): number =>
   backgrounds.reduce((min, bg) => Math.min(min, contrastRatio(color.rgb, bg.rgb)), Number.POSITIVE_INFINITY);
 
+/**
+ * The lightest-contrast neutral meeting `ratio` against every background: the
+ * first passing step of `order`, then bisected in OKLCH lightness toward the
+ * step before it, so a boundary sits at its minimum contrast instead of the
+ * next coarse ramp step (which can be well past it).
+ */
+function refine(candidates: readonly Swatch[], order: readonly number[], backgrounds: readonly Swatch[], ratio: number): Swatch {
+  const at = order.findIndex((i) => minContrast(candidates[i] as Swatch, backgrounds) >= ratio);
+  if (at <= 0) return pick(candidates, order, backgrounds, ratio);
+  const pass = rgbToOklch((candidates[order[at] as number] as Swatch).rgb);
+  const fail = rgbToOklch((candidates[order[at - 1] as number] as Swatch).rgb);
+  let best = candidates[order[at] as number] as Swatch;
+  let lo = fail.l;
+  let hi = pass.l;
+  for (let k = 0; k < 24; k++) {
+    const l = (lo + hi) / 2;
+    const s = swatch(gamutMap({ l, c: pass.c, h: pass.h }));
+    if (minContrast(s, backgrounds) >= ratio) {
+      best = s;
+      hi = l;
+    } else lo = l;
+  }
+  return best;
+}
+
 /** First swatch in `order` meeting `ratio` against every background; the best one otherwise. */
 function pick(candidates: readonly Swatch[], order: readonly number[], backgrounds: readonly Swatch[], ratio: number): Swatch {
   let best = candidates[order[0] as number] as Swatch;
@@ -267,7 +292,8 @@ function schemeTokens(scales: Readonly<Record<SemanticColor, Scale>>, neutral: r
   tokens['--salmon-surface-disabled'] = surfaces.disabled.hex;
   tokens['--salmon-surface-backdrop'] = dark ? 'rgb(0 0 0 / 0.6)' : 'rgb(0 0 0 / 0.4)';
 
-  const borderDefault = pick(neutral, towardText, all, 3);
+  // Control boundaries sit at 3:1 exactly (WCAG 1.4.11), not at the next ramp step.
+  const borderDefault = refine(neutral, towardText, all, 3);
   const borderStrong = pick(neutral, towardText, all, 4.5);
   tokens['--salmon-border-default'] = borderDefault.hex;
   tokens['--salmon-border-subtle'] = n(dark ? 700 : 200).hex;
@@ -287,9 +313,11 @@ function schemeTokens(scales: Readonly<Record<SemanticColor, Scale>>, neutral: r
   tokens['--salmon-state-drag-indicator'] = primary.strong.hex;
 
   const shadow = dark ? '0 0 0' : '15 23 42';
-  tokens['--salmon-shadow-sm'] = `0 1px 2px rgb(${shadow} / ${dark ? 0.5 : 0.06})`;
-  tokens['--salmon-shadow-md'] = `0 4px 12px rgb(${shadow} / ${dark ? 0.55 : 0.1})`;
-  tokens['--salmon-shadow-lg'] = `0 12px 32px rgb(${shadow} / ${dark ? 0.6 : 0.16})`;
+  // Two layers: a tight contact shadow for the edge and a wide soft one for the lift.
+  const a = (light: number, darkAlpha: number): string => `rgb(${shadow} / ${dark ? darkAlpha : light})`;
+  tokens['--salmon-shadow-sm'] = `0 1px 2px ${a(0.06, 0.5)}`;
+  tokens['--salmon-shadow-md'] = `0 1px 3px ${a(0.06, 0.4)}, 0 6px 16px ${a(0.08, 0.45)}`;
+  tokens['--salmon-shadow-lg'] = `0 2px 8px ${a(0.06, 0.4)}, 0 16px 40px ${a(0.14, 0.55)}`;
   tokens['--salmon-shadow-pinned'] = `rgb(${shadow} / ${dark ? 0.55 : 0.14})`;
 
   contrast['--salmon-text-secondary'] = pick(neutral, towardText, surfaceBackgrounds, 7).hex;
