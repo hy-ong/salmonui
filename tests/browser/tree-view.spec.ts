@@ -271,7 +271,7 @@ test.describe('TreeView lazy loading', () => {
         return { height: b.height, radius: getComputedStyle(el).borderTopLeftRadius, centre: b.top + b.height / 2 - (row.top + row.height / 2) };
       });
     expect(retry.height).toBe(24);
-    expect(retry.radius).toBe('6px');
+    expect(retry.radius).toBe('8px');
     expect(Math.abs(retry.centre)).toBeLessThanOrEqual(1);
     await item(page, 'Broken share').getByRole('button', { name: 'Retry' }).click();
     await expect(item(page, 'Broken share 1')).toBeVisible();

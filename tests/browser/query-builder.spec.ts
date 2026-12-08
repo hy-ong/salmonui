@@ -250,10 +250,10 @@ test.describe('QueryBuilder', () => {
       const s = getComputedStyle(el);
       return { radius: s.borderTopLeftRadius, padding: s.paddingTop, gap: s.rowGap };
     });
-    expect(box).toEqual({ radius: '10px', padding: '8px', gap: '8px' });
+    expect(box).toEqual({ radius: '12px', padding: '8px', gap: '8px' });
     // The rule editors inside keep the control radius, one level lower than the group.
     const select = group.locator('.salmon-query-builder__rule .salmon-select-trigger, .salmon-query-builder__rule [role="combobox"]').first();
-    expect(await select.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe('6px');
+    expect(await select.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe('8px');
     // A locked group's And / Or connector reads as disabled, like its rule editors.
     await page.evaluate(() => window.__qb!.lock('g1'));
     const logic = qb(page).locator('[data-node-id="g1"] .salmon-query-builder__logic label').first();

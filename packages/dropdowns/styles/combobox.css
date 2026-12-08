@@ -230,7 +230,7 @@
 }
 
 .salmon-combobox-grid-head .salmon-combobox-grid-row {
-  border-block-end: 1px solid var(--salmon-border-subtle);
+  border-block-end: 1px solid var(--salmon-border-default);
 }
 
 .salmon-combobox-grid-head {

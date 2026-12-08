@@ -502,7 +502,7 @@ test.describe('menu metrics', () => {
       menu: getComputedStyle(el).borderRadius,
       item: getComputedStyle(el.querySelector('.salmon-menu-item') as Element).borderRadius,
     }));
-    expect(m).toEqual({ menu: '10px', item: '4px' });
+    expect(m).toEqual({ menu: '12px', item: '4px' });
   });
 
   test('the trigger-width minimum is a custom property, so a styles.menu min-inline-size still wins', async ({ page }) => {

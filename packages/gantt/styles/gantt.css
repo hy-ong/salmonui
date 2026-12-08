@@ -131,7 +131,7 @@
   position: relative;
   flex: none;
   background: var(--salmon-surface-header);
-  border-block-end: 1px solid var(--salmon-border-subtle);
+  border-block-end: 1px solid var(--salmon-border-default);
 }
 
 .salmon-gantt__tier { position: relative; border-block-end: 1px solid var(--salmon-border-subtle); }

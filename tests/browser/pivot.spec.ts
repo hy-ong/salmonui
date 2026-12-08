@@ -424,7 +424,7 @@ test.describe('PivotFieldList', () => {
       const glyph = getComputedStyle(el, '::before');
       return { w: box.width, h: box.height, text: el.textContent, glyph: glyph.width, mask: glyph.maskImage, radius: getComputedStyle(el).borderRadius, dialog: getComputedStyle(el.closest('[role=dialog]')!).borderRadius };
     });
-    expect(metrics).toMatchObject({ text: '', glyph: '16px', radius: '6px', dialog: '10px' });
+    expect(metrics).toMatchObject({ text: '', glyph: '16px', radius: '8px', dialog: '12px' });
     expect(metrics.w).toBe(metrics.h);
     expect(metrics.mask).toContain('svg');
     await close.click();

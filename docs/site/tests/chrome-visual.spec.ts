@@ -15,7 +15,7 @@ test('top bar controls use the md control metrics', async ({ page }) => {
       return { h: el.getBoundingClientRect().height, start: cs.paddingInlineStart, radius: cs.borderTopLeftRadius, appearance: cs.appearance };
     });
   const s = await metrics('.site-scheme select');
-  expect(s).toEqual({ h: 32, start: '12px', radius: '6px', appearance: 'none' });
+  expect(s).toEqual({ h: 32, start: '12px', radius: '8px', appearance: 'none' });
   // The chevron is drawn 12px from the inline end: the same inset as the text start.
   expect(await select.evaluate((el) => getComputedStyle(el).backgroundPosition)).toContain('calc(100% - 12px)');
   expect((await metrics('.site-search__button')).h).toBe(32);

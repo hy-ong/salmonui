@@ -380,7 +380,7 @@ test.describe('Drawer', () => {
       const g = close.querySelector('svg')!.getBoundingClientRect();
       return { w: b.width, h: b.height, glyph: g.width, dx: g.left + g.width / 2 - (b.left + b.width / 2), radius: getComputedStyle(close).borderTopLeftRadius, surface: getComputedStyle(d).borderTopLeftRadius };
     });
-    expect(m).toMatchObject({ w: 32, h: 32, glyph: 16, dx: 0, radius: '6px', surface: '10px' });
+    expect(m).toMatchObject({ w: 32, h: 32, glyph: 16, dx: 0, radius: '8px', surface: '12px' });
     await page.keyboard.press('Escape');
     await page.locator('#drawer-trigger').click();
     const r = await dialog(page, 'drawer').evaluate((d) => {

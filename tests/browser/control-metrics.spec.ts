@@ -24,10 +24,10 @@ test.describe('Control metrics', () => {
     await page.goto(`${DEV_URL}dropdowns.html`);
     await page.waitForFunction(() => window.__dd?.ready === true);
     const select = await box(page, '.salmon-select-trigger');
-    expect(select).toEqual({ height: 32, radius: '6px', padStart: 12, padEnd: 12 });
+    expect(select).toEqual({ height: 32, radius: '8px', padStart: 12, padEnd: 12 });
     const combobox = await box(page, '.salmon-combobox-field:has(#cbx-basic)');
     expect(combobox.height).toBe(32);
-    expect(combobox.radius).toBe('6px');
+    expect(combobox.radius).toBe('8px');
     // The 24px trigger box sits 8px from the end, so its 16px glyph sits 12px in, like the text.
     expect(combobox.padStart).toBe(12);
     expect(combobox.padEnd).toBe(8);
@@ -39,7 +39,7 @@ test.describe('Control metrics', () => {
     await page.goto(`${DEV_URL}pickers.html`);
     const control = page.locator('.salmon-picker__control').first();
     await expect(control).toBeVisible();
-    expect(await box(page, '.salmon-picker__control')).toMatchObject({ height: 32, radius: '6px', padStart: 12, padEnd: 8 });
+    expect(await box(page, '.salmon-picker__control')).toMatchObject({ height: 32, radius: '8px', padStart: 12, padEnd: 8 });
     const inner = await control.locator("[role='group']").first().evaluate((el) => getComputedStyle(el).borderTopWidth);
     expect(inner).toBe('0px');
   });
@@ -98,7 +98,7 @@ test.describe('Control metrics', () => {
     await page.goto(`${DEV_URL}inputs.html`);
     const group = page.locator('.salmon-input-group').first();
     await expect(group).toBeVisible();
-    expect(await box(page, '.salmon-field[data-size="md"] .salmon-input-group')).toMatchObject({ height: 32, radius: '6px', padStart: 12, padEnd: 12 });
+    expect(await box(page, '.salmon-field[data-size="md"] .salmon-input-group')).toMatchObject({ height: 32, radius: '8px', padStart: 12, padEnd: 12 });
     const clear = page.locator('.salmon-rating-clear').first();
     if ((await clear.count()) > 0) {
       await expect(clear.locator('svg')).toHaveCount(1);
@@ -133,7 +133,7 @@ test.describe('Control metrics: Data Grid and Pivot Table', () => {
     for (const selector of ['.salmon-data-grid-pager__button', '.salmon-data-grid-toolbar__item', '.salmon-data-grid-search__input']) {
       const b = await gridBox(page, selector);
       expect(b.height, selector).toBe(32);
-      expect(b.radius, selector).toBe('6px');
+      expect(b.radius, selector).toBe('8px');
     }
     expect((await gridBox(page, '.salmon-data-grid-toolbar__item')).paddingInline).toBe('12px');
   });
@@ -147,7 +147,7 @@ test.describe('Control metrics: Data Grid and Pivot Table', () => {
     expect(cell.bottom - input.bottom).toBe(4);
     expect(input.height).toBe(cell.height - 8);
     expect(cell.height).toBeGreaterThanOrEqual(row.height - 1);
-    expect(input.radius).toBe('6px');
+    expect(input.radius).toBe('8px');
   });
 
   // Grid chrome built from native elements: the rules of data-grid.css read
@@ -198,7 +198,7 @@ test.describe('Control metrics: Data Grid and Pivot Table', () => {
     await page.waitForFunction(() => (window as unknown as { __pivot?: { status: string } }).__pivot?.status === 'ready');
     const b = await gridBox(page, '.salmon-pivot-table-toolbar .salmon-pivot-table-button');
     expect(b.height).toBe(32);
-    expect(b.radius).toBe('6px');
+    expect(b.radius).toBe('8px');
     expect(b.paddingInline).toBe('12px');
   });
 });
@@ -213,7 +213,7 @@ test.describe('Control metrics: RecurrenceEditor', () => {
     await s.getByRole('combobox', { name: 'Repeat' }).click();
     await page.getByRole('option', { name: 'Weekly', exact: true }).click();
     const number = await box(page, '[data-scenario="re-basic"] .salmon-recurrence-editor__number');
-    expect(number).toMatchObject({ height: 32, radius: '6px' });
+    expect(number).toMatchObject({ height: 32, radius: '8px' });
     expect((await box(page, '[data-scenario="re-basic"] .salmon-select-trigger')).height).toBe(32);
   });
 });

@@ -66,8 +66,8 @@ test.describe('Kanban columns', () => {
     // Visual consistency: sm icon button 24px
     // square with a 14px glyph; column surface lg, card inside it md, tag sm.
     expect(await toggle.evaluate((el) => [el.getBoundingClientRect().height, el.getBoundingClientRect().width, el.querySelector('svg')!.getBoundingClientRect().width])).toEqual([24, 24, 14]);
-    expect(await cell(page, 'todo').evaluate((el) => getComputedStyle(el).borderRadius)).toBe('10px');
-    expect(await page.locator('#main .salmon-kanban-card').first().evaluate((el) => getComputedStyle(el).borderRadius)).toBe('6px');
+    expect(await cell(page, 'todo').evaluate((el) => getComputedStyle(el).borderRadius)).toBe('12px');
+    expect(await page.locator('#main .salmon-kanban-card').first().evaluate((el) => getComputedStyle(el).borderRadius)).toBe('8px');
     await expect(toggle).toHaveAccessibleName('Collapse To do');
     await expect(header(page, 'todo').locator('.salmon-kanban-count')).toHaveText('2');
     await toggle.click();
@@ -553,8 +553,8 @@ test.describe('Kanban editor', () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('heading')).toHaveText('Edit card');
     // md control metrics in a lg dialog.
-    expect(await dialog.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('10px');
-    expect(await dialog.getByLabel('Title').evaluate((el) => [el.getBoundingClientRect().height, getComputedStyle(el).borderRadius])).toEqual([32, '6px']);
+    expect(await dialog.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('12px');
+    expect(await dialog.getByLabel('Title').evaluate((el) => [el.getBoundingClientRect().height, getComputedStyle(el).borderRadius])).toEqual([32, '8px']);
     expect((await dialog.getByRole('button', { name: 'Save' }).boundingBox())!.height).toBe(32);
     await expect(dialog.getByLabel('Title')).toHaveValue('Build board');
     await expect(dialog.getByLabel('Description')).toHaveValue('Columns and cards');

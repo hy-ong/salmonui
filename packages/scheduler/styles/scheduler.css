@@ -168,7 +168,7 @@ select.salmon-scheduler__select {
 .salmon-scheduler__day-view .salmon-scheduler__header {
   display: grid;
   grid-template-columns: var(--salmon-scheduler-axis-width) repeat(var(--salmon-scheduler-columns), minmax(0, 1fr));
-  border-block-end: 1px solid var(--salmon-border-subtle);
+  border-block-end: 1px solid var(--salmon-border-default);
 }
 
 .salmon-scheduler__date-header-row,
@@ -403,7 +403,7 @@ select.salmon-scheduler__select {
 .salmon-scheduler__weekday {
   padding: var(--salmon-space-1);
   text-align: center;
-  border-block-end: 1px solid var(--salmon-border-subtle);
+  border-block-end: 1px solid var(--salmon-border-default);
 }
 
 .salmon-scheduler__month-body {

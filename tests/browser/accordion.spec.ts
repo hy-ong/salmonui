@@ -235,6 +235,6 @@ test.describe('SSR and hydration', () => {
 test.describe('Accordion metrics (visual consistency)', () => {
   test('the accordion frame is a large-radius container', async ({ page }) => {
     await open(page);
-    expect(await page.locator('.salmon-accordion').first().evaluate((el) => getComputedStyle(el).borderRadius)).toBe('10px');
+    expect(await page.locator('.salmon-accordion').first().evaluate((el) => getComputedStyle(el).borderRadius)).toBe('12px');
   });
 });

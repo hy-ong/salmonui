@@ -70,7 +70,7 @@
 .salmon-data-grid-header-row {
   height: var(--salmon-data-grid-header-height);
   background: var(--salmon-surface-header);
-  border-block-end: 1px solid var(--salmon-border-subtle);
+  border-block-end: 1px solid var(--salmon-border-default);
 }
 
 /* Center zone: the rendered column slice starts after the unrendered columns. */
@@ -957,7 +957,7 @@
 .salmon-data-grid-header-cell[data-rowspan] {
   align-self: flex-start;
   z-index: 1;
-  border-block-end: 1px solid var(--salmon-border-subtle);
+  border-block-end: 1px solid var(--salmon-border-default);
 }
 
 .salmon-data-grid-header-group {

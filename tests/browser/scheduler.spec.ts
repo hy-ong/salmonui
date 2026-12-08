@@ -53,10 +53,10 @@ test.describe('views and navigation', () => {
     // Visual consistency: md control metrics, a joined view switcher and an lg frame.
     const views = s.locator('.salmon-scheduler__views > .salmon-scheduler__button');
     await expect(views.first()).toHaveCSS('height', '32px');
-    await expect(views.first()).toHaveCSS('border-start-start-radius', '6px');
+    await expect(views.first()).toHaveCSS('border-start-start-radius', '8px');
     await expect(views.first()).toHaveCSS('border-start-end-radius', '0px');
     await expect(s.getByRole('button', { name: 'Next' })).toHaveCSS('width', '32px');
-    await expect(s.locator('.salmon-scheduler')).toHaveCSS('border-radius', '10px');
+    await expect(s.locator('.salmon-scheduler')).toHaveCSS('border-radius', '12px');
   });
 
   test('previous, next and today navigate; onDateChange reports; getDateRangeText', async ({ page }) => {

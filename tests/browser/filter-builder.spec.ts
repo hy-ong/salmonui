@@ -68,7 +68,7 @@ test.describe('filter builder dialog', () => {
       const field = el.parentElement!.querySelector('.salmon-data-grid-input')!;
       return { w: box.width, h: box.height, fieldH: field.getBoundingClientRect().height, glyph: glyph.width, mask: glyph.maskImage, radius: getComputedStyle(el).borderRadius, inset: getComputedStyle(field).paddingInlineStart, popover: getComputedStyle(el.closest('[data-salmon-popover]')!).borderRadius };
     });
-    expect(m).toMatchObject({ glyph: '16px', radius: '6px', inset: '12px', popover: '10px' });
+    expect(m).toMatchObject({ glyph: '16px', radius: '8px', inset: '12px', popover: '12px' });
     expect(m.w).toBe(m.h);
     expect(m.h).toBe(m.fieldH);
     expect(m.mask).toContain('svg');

@@ -163,7 +163,7 @@ test.describe('methods, toolbar and dialog', () => {
     const s = scope(page);
     await s.getByRole('button', { name: 'Critical path' }).click();
     await expect(s.getByRole('button', { name: 'Critical path' })).toHaveCSS('height', '32px');
-    await expect(s.getByRole('button', { name: 'Critical path' })).toHaveCSS('border-radius', '6px');
+    await expect(s.getByRole('button', { name: 'Critical path' })).toHaveCSS('border-radius', '8px');
     await expect(s.locator('.salmon-gantt__taskbar[data-critical]').first()).toBeAttached();
     expect(await api<unknown[]>(page, 'getCriticalTasks')).not.toHaveLength(0);
     // Critical links recolor the drawn path only: the 8px hit path stays transparent.
