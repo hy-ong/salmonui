@@ -187,26 +187,42 @@ test.describe('Gauge', () => {
   });
 
   test('pointers transition after hydration and jump under reduced motion', async ({ page }) => {
-    const sample = (delay: number) =>
-      page.evaluate((ms) => new Promise<string>((done) => setTimeout(() => done(document.querySelector('section[data-case="animated"] .salmon-gauge-pointer path')!.getAttribute('d')!), ms)), delay);
+    const path = () => page.evaluate(() => document.querySelector('section[data-case="animated"] .salmon-gauge-pointer path')!.getAttribute('d')!);
+    // The page's clock (performance, animation frames, timers) stands still and moves only by runFor, so a
+    // sample lands at a fixed point of the 600 ms transition however long the load and the round trips take.
+    // The transition starts once its lazy chunk has loaded (real time): step a frame at a time until the first
+    // frame leaves the rendered (final) path, which puts the transition one frame in.
+    const started = (final: string) =>
+      expect
+        .poll(async () => {
+          await page.clock.runFor(16);
+          return path();
+        })
+        .not.toBe(final);
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
     // Reduced motion: the drawn path is the final one at once; it is the reference for the animated run.
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await load(page);
-    const at20 = await sample(0);
+    const at20 = await path();
     await page.click('#animated-set');
-    const at90 = await sample(0);
-    expect(at90).not.toBe(at20);
+    await expect.poll(path).not.toBe(at20);
+    const at90 = await path();
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await load(page);
     // Entrance: mid-transition the needle is not yet at its value, then it settles on the final markup.
-    expect(await sample(60)).not.toBe(at20);
-    expect(await sample(900)).toBe(at20);
+    await started(at20);
+    await page.clock.runFor(900);
+    expect(await path()).toBe(at20);
     await page.click('#animated-set');
     await expect(section(page, 'animated').getByRole('meter', { name: 'Load' })).toHaveAttribute('aria-valuenow', '90');
-    const mid = await sample(120);
+    await started(at90);
+    await page.clock.runFor(100);
+    const mid = await path();
     expect(mid).not.toBe(at20);
     expect(mid).not.toBe(at90);
-    expect(await sample(900)).toBe(at90);
+    await page.clock.runFor(900);
+    expect(await path()).toBe(at90);
   });
 
   test('server markup hydrates without warnings', async ({ page }) => {
