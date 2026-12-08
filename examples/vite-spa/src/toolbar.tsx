@@ -98,7 +98,7 @@ function Page() {
         colorScheme: params.get('scheme') === 'dark' ? 'dark' : 'light',
       }}
     >
-      <div dir={dir} data-salmon-a11y-root="">
+      <div dir={dir} data-salmon-a11y-root="" style={{ background: 'var(--salmon-surface-base)', color: 'var(--salmon-text-primary)' }}>
         <header id="app-bar" className="salmon-app-bar" data-sticky="" data-tone="primary">
           <Toolbar aria-label="Application" overflow="wrap">
             <Button id="app-home" variant="ghost">

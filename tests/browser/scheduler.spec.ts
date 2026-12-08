@@ -50,11 +50,13 @@ test.describe('views and navigation', () => {
     await s.getByRole('button', { name: 'Month', exact: true }).click();
     await expect(s.locator('.salmon-scheduler__week-row')).toHaveCount(5);
     await expect(range(page, 'sched-week')).toHaveText('November 2026');
-    // Visual consistency: md control metrics, a joined view switcher and an lg frame.
+    // Visual consistency: the view switcher is a segmented control (an md-high
+    // track, segments 2px inside it), md controls and an lg frame.
+    expect((await s.locator('.salmon-scheduler__views').boundingBox())?.height).toBe(32);
     const views = s.locator('.salmon-scheduler__views > .salmon-scheduler__button');
-    await expect(views.first()).toHaveCSS('height', '32px');
-    await expect(views.first()).toHaveCSS('border-start-start-radius', '8px');
-    await expect(views.first()).toHaveCSS('border-start-end-radius', '0px');
+    await expect(views.first()).toHaveCSS('height', '28px');
+    await expect(views.first()).toHaveCSS('border-start-start-radius', '6px');
+    await expect(views.first()).toHaveCSS('border-start-end-radius', '6px');
     await expect(s.getByRole('button', { name: 'Next' })).toHaveCSS('width', '32px');
     await expect(s.locator('.salmon-scheduler')).toHaveCSS('border-radius', '12px');
   });

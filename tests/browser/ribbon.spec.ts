@@ -40,6 +40,16 @@ async function settle(page: Page): Promise<Snapshot> {
   throw new Error('the toolbar fit did not settle');
 }
 
+/**
+ * Settled fit of a page opened narrower than its items: waits for More first. The measuring
+ * runtime is a lazy chunk, and until it arrives every item stays rendered, a state that
+ * `settle` alone would take as settled when the chunk is slow (parallel workers).
+ */
+async function overflowed(page: Page): Promise<Snapshot> {
+  await expect(page.locator('#rb .salmon-toolbar-more')).toBeVisible();
+  return settle(page);
+}
+
 async function open(page: Page, query = ''): Promise<string[]> {
   const problems = collectProblems(page);
   await page.goto(`${URL}${query}`);
@@ -119,8 +129,10 @@ test.describe('Ribbon: multi-size Toolbar items', () => {
   });
 
   test('group overflow popups: overflowed items are listed under their group label; an entry clicks the hidden control', async ({ page }) => {
-    const problems = await open(page, '?width=420');
-    const snap = await settle(page);
+    // 384px: Copy (the first Clipboard item to go) overflows, Cut and Paste stay. The Font
+    // Select fits its widest option (about 88px, not the old 12rem), so 420px now fits Copy.
+    const problems = await open(page, '?width=384');
+    const snap = await overflowed(page);
     expect(snap['rb-copy']?.hidden).toBe(true);
     await page.locator('#rb .salmon-toolbar-more').click();
     const menu = page.locator('.salmon-toolbar-menu [role="menu"]');
@@ -136,7 +148,7 @@ test.describe('Ribbon: multi-size Toolbar items', () => {
 
   test('a labelled group hides with its last item', async ({ page }) => {
     await open(page, '?width=220');
-    const snap = await settle(page);
+    const snap = await overflowed(page);
     expect(['rb-paste', 'rb-cut', 'rb-copy'].every((id) => snap[id]?.hidden)).toBe(true);
     await expect(page.locator('#rb').getByRole('group', { name: 'Clipboard' })).toBeHidden();
     await expect(page.locator('#rb').getByRole('group', { name: 'Font', exact: true })).toBeVisible();
@@ -302,7 +314,7 @@ test.describe('Ribbon: keyboard', () => {
 
   test('overflow menu keys: ArrowDown on More opens the menu on the first entry, Escape returns focus', async ({ page }) => {
     await open(page, '?width=420');
-    await settle(page);
+    await overflowed(page);
     await page.locator('#rb .salmon-toolbar-more').focus();
     await page.keyboard.press('ArrowDown');
     const menu = page.locator('.salmon-toolbar-menu [role="menu"]');

@@ -58,7 +58,7 @@ function Page() {
   const boundary = useRef<HTMLDivElement>(null);
   const [boundaryEl, setBoundaryEl] = useState<HTMLDivElement | null>(null);
   return (
-    <div id="page" data-salmon-a11y-root="" dir={dir} style={{ padding: 120, display: 'grid', gap: 24, justifyItems: 'start' }}>
+    <div id="page" data-salmon-a11y-root="" dir={dir} style={{ padding: 120, display: 'grid', gap: 24, justifyItems: 'start', background: 'var(--salmon-surface-base)', color: 'var(--salmon-text-primary)' }}>
       <Popover onOpenChange={record('basic')} placement={placement} arrow>
         <Popover.Trigger id="basic-trigger" render={(props) => <Button {...props} />}>
           Filters
