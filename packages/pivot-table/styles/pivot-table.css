@@ -528,7 +528,7 @@ textarea.salmon-pivot-table-input {
   overflow: auto;
   border: 1px solid var(--salmon-border-subtle, GrayText);
   border-radius: var(--salmon-radius-lg);
-  background: var(--salmon-surface-overlay, Canvas);
+  background: var(--salmon-surface-raised, Canvas);
   color: var(--salmon-text-primary, CanvasText);
   box-shadow: var(--salmon-shadow-lg);
   font-family: var(--salmon-font-sans, system-ui, sans-serif);

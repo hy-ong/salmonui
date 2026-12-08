@@ -479,7 +479,7 @@
   padding: var(--salmon-space-4, 12px);
   border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
-  background: var(--salmon-surface-overlay);
+  background: var(--salmon-surface-raised);
   color: var(--salmon-text-primary);
   box-shadow: var(--salmon-shadow-lg);
 }

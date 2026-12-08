@@ -302,7 +302,7 @@
   margin-inline: calc(-1 * var(--salmon-space-4));
   margin-block-end: var(--salmon-space-3);
   padding-inline: var(--salmon-space-4) var(--salmon-space-2);
-  background: var(--salmon-surface-overlay);
+  background: var(--salmon-surface-raised);
   border-block-end: 1px solid var(--salmon-border-subtle);
 }
 
@@ -316,7 +316,7 @@
   bottom: 0;
   margin-block-start: auto;
   padding-block: var(--salmon-space-3);
-  background: var(--salmon-surface-overlay);
+  background: var(--salmon-surface-raised);
 }
 
 .salmon-data-grid-edit-dialog[data-sheet] :is(.salmon-data-grid-button, .salmon-data-grid-editor__input, select, input:not([type='checkbox'], [type='radio'])) {
