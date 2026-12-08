@@ -14,7 +14,7 @@
 //   every family stylesheet once, in manifest order (a convenience aggregate).
 // - the extra stylesheets listed in `css` (core `styles.css`: the theme
 //   variables; charts `viz-*.css`).
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { layeredStyles, stylesheetFiles } from './css-composition.mjs';
 import { PACKAGES } from './packages.manifest.mjs';
 
@@ -33,5 +33,15 @@ for (const pkg of PACKAGES) {
   if (outputs.size === 0) continue;
   const dist = new URL(`${pkg.dir}/dist/`, root);
   mkdirSync(dist, { recursive: true });
-  for (const [name, css] of outputs) writeFileSync(new URL(name, dist), css);
+  // Only a changed stylesheet is written: every browser suite's web server runs this script, and
+  // release:verify runs the suites side by side, so rewriting identical files made the dev server
+  // of a suite already under way pick up file changes while its pages loaded (grids never mounted).
+  for (const [name, css] of outputs) {
+    const file = new URL(name, dist);
+    let current = null;
+    try {
+      current = readFileSync(file, 'utf8');
+    } catch {}
+    if (current !== css) writeFileSync(file, css);
+  }
 }
