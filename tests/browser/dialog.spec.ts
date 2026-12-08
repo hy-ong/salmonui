@@ -387,7 +387,7 @@ test.describe('Drawer', () => {
       const cs = getComputedStyle(d);
       return [cs.borderStartStartRadius, cs.borderStartEndRadius, cs.borderEndEndRadius, cs.borderEndStartRadius];
     });
-    expect(r).toEqual(['0px', '10px', '10px', '0px']);
+    expect(r).toEqual(['0px', '12px', '12px', '0px']);
   });
 });
 
