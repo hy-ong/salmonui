@@ -1,5 +1,11 @@
 # @salmonui/export
 
+## 0.6.3
+
+### Patch Changes
+
+- @salmonui/core@0.6.3
+
 ## 0.6.2
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/notifications",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "description": "Message, Toast, Badge, Progress, Spinner and Skeleton for Salmon UI.",
   "keywords": [
     "react",
@@ -70,7 +70,7 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.6.2"
+    "@salmonui/core": "0.6.3"
   },
   "peerDependencies": {
     "react": ">=19",

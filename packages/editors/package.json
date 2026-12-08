@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/editors",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "description": "InlineEdit, MarkdownEditor and ImageEditor for Salmon UI.",
   "keywords": [
     "react",
@@ -52,9 +52,9 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.6.2",
-    "@salmonui/buttons": "0.6.2",
-    "@salmonui/navigation": "0.6.2"
+    "@salmonui/core": "0.6.3",
+    "@salmonui/buttons": "0.6.3",
+    "@salmonui/navigation": "0.6.3"
   },
   "peerDependencies": {
     "react": ">=19",

@@ -1,5 +1,14 @@
 # @salmonui/charts
 
+## 0.6.3
+
+### Patch Changes
+
+- @salmonui/buttons@0.6.3
+  - @salmonui/calendars@0.6.3
+  - @salmonui/core@0.6.3
+  - @salmonui/navigation@0.6.3
+
 ## 0.6.2
 
 ### Patch Changes

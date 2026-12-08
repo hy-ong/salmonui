@@ -1,5 +1,17 @@
 # @salmonui/data-grid
 
+## 0.6.3
+
+### Patch Changes
+
+- a67c171: Enter that raises `onRowClick` from the keyboard is spent on the row click: its default action is cancelled, so a dialog the handler opens no longer receives the same key (its focused close button clicked, its form submitted). The built-in Enter move still runs while selection is on.
+- 74d843e: With paging, a sort, filter or search change scrolls the body back to the first row once the new rows are ready, also when the grid is already on page 1 (it used to scroll only when the page changed). `refresh({ page })` scrolls back as well, even on the current page; `refresh()` without a page keeps the scroll position.
+- c2606d8: Columns keep the `hidden`, `width` and `pinned` values they were created with when another field recompiles them (a new `header` text, for example), and a changed prop value still applies as runtime state. The column chooser's Reset and `api.resetState()` no longer take written-back values as the definition: after a header change, Reset hides the columns hidden by their definition again, and `resetState()` restores the created widths and pins.
+- 2e27c05: `refresh({ silent: true, force: true })` re-reads without the loading indicator even while a read of the same query is in flight: that read is aborted and issued again, so a refresh after a save no longer gets rows from a read that started before it. `silent` alone keeps reusing that read, for polling.
+- 1d1eb4d: With paging, `refresh({ page, silent: true })` scrolls the body back to the first row once the new rows arrive; it used to scroll the old rows to the top as soon as the read started.
+- @salmonui/core@0.6.3
+  - @salmonui/export@0.6.3
+
 ## 0.6.2
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @salmonui/overlays
 
+## 0.6.3
+
+### Patch Changes
+
+- @salmonui/buttons@0.6.3
+  - @salmonui/core@0.6.3
+
 ## 0.6.2
 
 ### Patch Changes

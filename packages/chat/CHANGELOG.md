@@ -1,5 +1,14 @@
 # @salmonui/chat
 
+## 0.6.3
+
+### Patch Changes
+
+- @salmonui/buttons@0.6.3
+  - @salmonui/core@0.6.3
+  - @salmonui/dropdowns@0.6.3
+  - @salmonui/inputs@0.6.3
+
 ## 0.6.2
 
 ### Patch Changes
