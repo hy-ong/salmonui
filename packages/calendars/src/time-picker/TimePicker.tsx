@@ -174,7 +174,11 @@ export function TimePicker(props: TimePickerProps) {
   };
   const hide = (source: ChangeSource, reason: 'escape' | 'outside' | 'tab' | 'select' | 'api' | 'trigger', refocus: boolean): void => {
     setOpen(false, { source, reason });
-    if (refocus) {
+    // Focus returns to the field when it was inside the picker (popup included) or lost; an Escape
+    // pressed on another control (one that opened the list through `open` or `ref.open()`) leaves it there.
+    const doc = rootRef.current?.ownerDocument;
+    const active = doc?.activeElement;
+    if (refocus && (!active || active === doc?.body || rootRef.current?.contains(active))) {
       const target = returnFocus.current;
       if (target?.isConnected) target.focus();
       else focusFirst(fieldRef.current);

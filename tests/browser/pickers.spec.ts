@@ -567,6 +567,21 @@ test.describe('TimePicker', () => {
     await expect(s.locator('.salmon-picker')).toHaveAttribute('data-invalid', '');
   });
 
+  test('opened by ref.open() with focus on another control: Escape closes the list and leaves focus there', async ({ page }) => {
+    await load(page);
+    const other = page.locator('#set-controlled');
+    await other.focus();
+    await page.evaluate(() => window.__pickerRefs['tp']!.open());
+    await expect(popupOf(page, 'tp')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(popupOf(page, 'tp')).toHaveCount(0);
+    await expect(other).toBeFocused();
+    expect((await logOf(page, 'tp', 'open')).map((e) => [e.value, e.details?.reason])).toEqual([
+      [true, 'api'],
+      [false, 'escape'],
+    ]);
+  });
+
   test('strict TimePicker clamps to the nearest bound on blur', async ({ page }) => {
     await load(page);
     const s = section(page, 'tp-strict');

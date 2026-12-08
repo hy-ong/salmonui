@@ -33,10 +33,10 @@ const POPOVER_BOX: CSSProperties = Object.freeze({ position: 'fixed', top: 0, le
  * inside the picker root, so focus moving into it stays inside the field
  * group. Popover mode: top layer (`useTopLayer`), placed below the field
  * with flip and shift (`useOverlayPosition`, re-placed when the content
- * changes size), dismissed by an outside press or focus leaving
- * (`useDismiss`); Tab leaves (`useFocusScope`). Modal mode: a `<dialog>`
- * shown with `showModal()` as a bottom sheet; Tab is contained and a press on
- * the backdrop dismisses.
+ * changes size), dismissed by an outside press, focus leaving or an Escape
+ * pressed outside the picker (`useDismiss`); Tab leaves (`useFocusScope`).
+ * Modal mode: a `<dialog>` shown with `showModal()` as a bottom sheet; Tab is
+ * contained and a press on the backdrop dismisses.
  */
 export function PickerPopup(props: PickerPopupProps) {
   const ref = useRef<HTMLElement | null>(null);
@@ -48,8 +48,10 @@ export function PickerPopup(props: PickerPopupProps) {
   });
   useTopLayer(ref, popover);
   const place = useOverlayPosition(ref, () => (popover ? anchorRef.current : null), { placement: 'bottom-start', offset: 4, margin: 4, autoUpdate: popover });
-  // Escape is handled by the picker's own key handlers (they also cover focus in the field).
-  useDismiss(ref, { onDismiss: (reason) => dismiss.current(reason === 'outside' ? 'outside' : 'tab'), insideRefs: [insideRef], escape: false, outsidePress: popover, focusOutside: popover });
+  // Escape in the popup or the field is handled by the picker's own key handlers (they call
+  // preventDefault, so the layer skips it); an Escape pressed anywhere else while this popup is the
+  // top layer (focus on the control that opened it through `open` or `ref.open()`) closes it here.
+  useDismiss(ref, { onDismiss: (reason) => dismiss.current(reason === 'focus-outside' ? 'tab' : reason), insideRefs: [insideRef], outsidePress: popover, focusOutside: popover });
   useFocusScope(ref, { autoFocus: false, tab: popover ? 'leave' : 'contain', restoreFocus: false });
   useLayoutEffect(() => {
     const popup = ref.current;
