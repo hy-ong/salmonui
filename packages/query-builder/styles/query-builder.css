@@ -14,25 +14,23 @@
 }
 
 /* A group is a container: radius lg with 8px padding, so the md-radius
-   controls inside sit one level lower. No drawn outline: the raised surface
-   sets it off (the transparent border shows in forced colors). */
+   controls inside sit one level lower. */
 .salmon-query-builder__group {
   display: flex;
   flex-direction: column;
   gap: var(--salmon-space-3);
   padding: var(--salmon-space-3);
-  border: 1px solid var(--salmon-nested-edge, transparent);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-raised);
 }
 
-/* A nested group sits on the raised group: a sunken fill and the indent set
-   it off instead of a nested box; the inline-start edge stays for Not. */
+/* A nested group sits on the raised group: a sunken fill and the indent; the
+   wide inline-start edge marks Not. */
 .salmon-query-builder__group .salmon-query-builder__group {
   margin-inline-start: var(--salmon-space-4);
   border-inline-start-width: 3px;
   background: var(--salmon-surface-sunken);
-  --salmon-nested-edge: transparent;
 }
 
 .salmon-query-builder__group[data-not] {

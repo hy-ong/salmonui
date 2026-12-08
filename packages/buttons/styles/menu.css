@@ -14,11 +14,9 @@
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-primary);
-  /* Inline, a menu is content on the page: a raised surface, no drawn
-     outline (the transparent border keeps the box and shows in forced
-     colors). As a popup it is an overlay with a hairline and a shadow. */
+  /* A container: the raised surface with a subtle edge, no shadow. */
   background: var(--salmon-surface-raised);
-  border: 1px solid var(--salmon-nested-edge, transparent);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   outline: none;
 }
@@ -197,7 +195,7 @@
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-raised);
-  border: 1px solid var(--salmon-nested-edge, transparent);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
 }
 

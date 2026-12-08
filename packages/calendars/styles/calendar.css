@@ -11,9 +11,8 @@
   padding: var(--salmon-space-3);
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-raised);
-  /* A container: no frame or shadow; the transparent border keeps the box size
-     and shows in forced colors. */
-  border: 1px solid var(--salmon-nested-edge, transparent);
+  /* A container: the raised surface with a subtle edge, no shadow. */
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);

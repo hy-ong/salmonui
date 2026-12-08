@@ -89,9 +89,8 @@
      last 16px glyph sits 12px from the end. */
   padding-block: var(--salmon-space-2);
   padding-inline: var(--salmon-space-4) var(--salmon-space-3);
-  /* A container row: raised fill, no frame (the transparent border keeps the
-     box size and shows in forced colors). */
-  border: 1px solid transparent;
+  /* A container row: raised fill with a subtle edge. */
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-raised);
 }

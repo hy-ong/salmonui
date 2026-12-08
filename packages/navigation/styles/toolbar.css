@@ -239,7 +239,7 @@
 }
 
 .salmon-toolbar-menu > .salmon-menu {
-  /* A popup: the overlay surface, subtle edge and shadow (not the borderless inline Menu). */
+  /* A popup: the overlay surface, subtle edge and shadow (the inline Menu has no shadow). */
   background: var(--salmon-surface-overlay);
   border-color: var(--salmon-border-subtle);
   box-shadow: var(--salmon-shadow-md);

@@ -601,9 +601,8 @@ textarea.salmon-pivot-table-input {
   display: flex;
   flex-wrap: wrap;
   gap: var(--salmon-space-3);
-  /* A group inside the raised dialog: its legend and spacing set it off, not
-     a nested box (the transparent border shows in forced colors). */
-  border: 1px solid transparent;
+  /* A group inside the raised dialog, with a subtle edge. */
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
 }
 

@@ -118,7 +118,7 @@
 
 .salmon-data-grid-pager {
   box-sizing: border-box;
-  border: 1px solid var(--salmon-nested-edge, transparent);
+  border: 1px solid var(--salmon-border-subtle);
   border-block-start: 0;
   border-end-start-radius: var(--salmon-radius-lg);
   border-end-end-radius: var(--salmon-radius-lg);

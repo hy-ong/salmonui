@@ -24,11 +24,6 @@
   transition: opacity 120ms ease-out;
 }
 
-/* Borderless containers on the popover surface get a subtle edge. */
-.salmon-popover > * {
-  --salmon-nested-edge: var(--salmon-border-subtle);
-}
-
 .salmon-popover:not([data-placed]) {
   visibility: hidden;
 }

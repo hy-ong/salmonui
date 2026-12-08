@@ -5,9 +5,8 @@
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
-  /* A container: raised fill, no frame or shadow (the transparent border keeps
-     the box size and shows in forced colors). */
-  border: 1px solid var(--salmon-nested-edge, transparent);
+  /* A container: the raised surface with a subtle edge, no shadow. */
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   overflow: hidden;
   background: var(--salmon-surface-raised);

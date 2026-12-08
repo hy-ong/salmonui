@@ -8,11 +8,10 @@
   max-inline-size: 32rem;
 }
 
-/* A container, not a bordered field: raised fill on the page, no frame or
-   shadow; the transparent border keeps the box size and shows in forced colors. */
+/* A container: the raised surface with a subtle edge, no shadow. */
 .salmon-signature-pad-surface {
   position: relative;
-  border: 1px solid transparent;
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-raised);
   overflow: hidden;

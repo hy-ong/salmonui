@@ -171,13 +171,11 @@
   inline-size: auto;
 }
 
-/* The inline panel is a container on the page: raised fill and the popup's
-   padding and radius, no frame or shadow (the transparent border keeps the box
-   size and shows in forced colors). */
+/* A container: the raised surface with a subtle edge, no shadow. */
 .salmon-color-picker-inline > .salmon-color-picker-panel {
   padding: var(--salmon-space-3);
   background: var(--salmon-surface-raised);
-  border: 1px solid var(--salmon-nested-edge, transparent);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
 }
 

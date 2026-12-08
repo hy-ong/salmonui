@@ -265,9 +265,9 @@
   min-block-size: 4rem;
   min-inline-size: 0;
   padding: var(--salmon-space-2) var(--salmon-space-2) 0;
-  /* A column is a recessed well on the board; its cards are raised on it.
-     No drawn outline; the transparent border shows in forced colors. */
-  border: 1px solid transparent;
+  /* A column is a recessed well on the board with a subtle edge; its cards
+     are raised on it. */
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-sunken);
 }
@@ -310,8 +310,8 @@
   margin-block-end: 8px;
   padding: var(--salmon-space-2) var(--salmon-space-3);
   overflow: hidden;
-  /* The raised surface on the sunken column sets the card off; no outline. */
-  border: 1px solid transparent;
+  /* A raised card with a subtle edge on the sunken column. */
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-raised);
   box-shadow: var(--salmon-shadow-sm);

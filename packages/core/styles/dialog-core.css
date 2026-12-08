@@ -33,12 +33,6 @@
   transition: opacity 150ms ease-out, display 150ms allow-discrete, overlay 150ms allow-discrete;
 }
 
-/* Borderless containers (DataGrid, Card, ...) on the dialog, drawer or sheet
-   surface get a subtle edge; set on the children so this border stays. */
-.salmon-dialog > * {
-  --salmon-nested-edge: var(--salmon-border-subtle);
-}
-
 .salmon-dialog[open] {
   display: flex;
 }

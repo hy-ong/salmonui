@@ -362,7 +362,7 @@
 .code-block {
   overflow: auto;
   padding: var(--salmon-space-4);
-  border: 1px solid transparent;
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-sunken);
   font-family: var(--salmon-font-mono);

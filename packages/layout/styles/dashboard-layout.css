@@ -56,15 +56,9 @@
   flex-direction: column;
   overflow: hidden;
   background: var(--salmon-surface-raised);
-  /* A container: the raised surface sets it off the page, no drawn outline
-     (the transparent border keeps the box and shows in forced colors). */
-  border: 1px solid var(--salmon-nested-edge, transparent);
+  /* A container: the raised surface with a subtle edge, no shadow. */
+  border: 1px solid var(--salmon-border-subtle);
   outline: none;
-}
-
-/* Borderless containers in the raised panel get a subtle edge. */
-.salmon-dashboard-panel > * {
-  --salmon-nested-edge: var(--salmon-border-subtle);
 }
 
 @media (prefers-contrast: more) {

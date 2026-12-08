@@ -18,9 +18,8 @@
   display: flex;
   flex-direction: column;
   min-block-size: 0;
-  /* No drawn outline: the raised surface sets the Gantt off the page. The
-     transparent border keeps the box size and shows in forced colors. */
-  border: 1px solid var(--salmon-nested-edge, transparent);
+  /* A container: the raised surface with a subtle edge, no shadow. */
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-raised);
   font-family: var(--salmon-font-sans);

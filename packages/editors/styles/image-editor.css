@@ -10,7 +10,7 @@
   box-sizing: border-box;
   min-inline-size: 0;
   block-size: 480px;
-  border: 1px solid var(--salmon-nested-edge, transparent);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-raised);
   color: var(--salmon-text-primary);

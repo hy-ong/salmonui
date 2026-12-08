@@ -21,18 +21,11 @@
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-raised);
-  /* A container: no drawn outline and no shadow; the raised surface sets the
-     grid off the page (the transparent border keeps the box size and shows in
-     forced colors and under prefers-contrast). */
-  border: 1px solid var(--salmon-nested-edge, transparent);
+  /* A container: the raised surface with a subtle edge, no shadow. */
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   --salmon-data-grid-cell-padding-inline: var(--salmon-control-padding-md, 12px);
   --salmon-data-grid-row-line: var(--salmon-border-subtle);
-}
-
-/* A nested (detail) grid on this grid's raised surface gets a subtle edge. */
-.salmon-data-grid > * {
-  --salmon-nested-edge: var(--salmon-border-subtle);
 }
 
 .salmon-data-grid *,
@@ -854,7 +847,7 @@
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-secondary);
   background: var(--salmon-surface-raised);
-  border: 1px solid var(--salmon-nested-edge, transparent);
+  border: 1px solid var(--salmon-border-subtle);
   border-block-end: 0;
   border-start-start-radius: var(--salmon-radius-lg);
   border-start-end-radius: var(--salmon-radius-lg);
@@ -1359,7 +1352,7 @@ select.salmon-data-grid-input {
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-raised);
-  border: 1px solid var(--salmon-nested-edge, transparent);
+  border: 1px solid var(--salmon-border-subtle);
   border-block-end: 0;
   border-start-start-radius: var(--salmon-radius-lg);
   border-start-end-radius: var(--salmon-radius-lg);
