@@ -244,7 +244,8 @@
   border: 1px solid transparent;
   border-radius: var(--salmon-radius-md);
   background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent);
-  color: inherit;
+  /* Not the error text it sits in: tone text is not guaranteed on the fill. */
+  color: var(--salmon-text-primary);
   font: inherit;
   padding-inline: var(--salmon-space-3);
   min-block-size: 24px;

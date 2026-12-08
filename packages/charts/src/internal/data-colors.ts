@@ -1,6 +1,6 @@
 // Development-only data-color contrast check: hex colors a visualization draws are data colors, used as given;
 // in development builds the colors that fail 3:1 against the plot surface
-// (`--salmon-surface-base` as resolved at the root) log one warning per
+// (`--salmon-surface-raised`, which .salmon-viz paints, as resolved at the root) log one warning per
 // family and color set. Every call site sits behind an inline
 // `process.env.NODE_ENV !== 'production'` test, so production bundles drop
 // this module (internal/dev.ts). Not under `internal/viz/`, so
@@ -46,9 +46,9 @@ export function warnLowContrastDataColors(root: Element | null | undefined): voi
   const family = [...root.classList].find((c) => c !== 'salmon-viz' && c.startsWith('salmon-')) ?? 'salmon-viz';
   let surface = '#ffffff';
   const host = root instanceof view.HTMLElement ? root : root.parentElement;
-  if (host && view.getComputedStyle(host).getPropertyValue('--salmon-surface-base').trim()) {
+  if (host && view.getComputedStyle(host).getPropertyValue('--salmon-surface-raised').trim()) {
     const probe = root.ownerDocument.createElement('span');
-    probe.style.color = 'var(--salmon-surface-base)';
+    probe.style.color = 'var(--salmon-surface-raised)'; // .salmon-viz paints the raised surface
     host.appendChild(probe);
     surface = hexOf(view.getComputedStyle(probe).color) ?? surface;
     probe.remove();

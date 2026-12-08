@@ -78,6 +78,8 @@
 .salmon-dropdown-retry {
   border-color: transparent;
   background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent);
+  /* Not the error text it sits in: tone text is not guaranteed on the fill. */
+  color: var(--salmon-text-primary);
 }
 
 .salmon-dropdown-retry:hover {
