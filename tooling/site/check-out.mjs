@@ -89,11 +89,12 @@ export const LIMITS = {
   /** Each shard fetched on the first query; the total is unbounded. */
   searchShardGzip: 60 * KB,
   /**
-   * Any API reference page. 61 KB gzip since 0.3.0: the zh-Hant locale pack
-   * (exact string types) is 60.5 KB.
+   * Any API reference page. 64 KB gzip (2026-12-08, 0.6.1): the zh-Hant
+   * locale pack (exact string types) was 60.5 KB in 0.3.0 and is 61.0 KB
+   * with today's site chrome; measured + 5 %.
    */
   referencePageBytes: 400 * KB,
-  referencePageGzip: 61 * KB,
+  referencePageGzip: 64 * KB,
   landingCeilingGzip: 250 * KB,
 };
 
