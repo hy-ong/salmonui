@@ -248,7 +248,7 @@
   padding-inline: 0;
   border: 1px solid var(--salmon-sidebar-menu-border);
   border-radius: var(--salmon-radius-lg);
-  box-shadow: var(--salmon-shadow-lg);
+  box-shadow: var(--salmon-shadow-md);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-tight);

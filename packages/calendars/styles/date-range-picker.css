@@ -31,7 +31,7 @@
 
 .salmon-date-range-picker__presets:focus-visible .salmon-date-range-picker__preset[data-active] {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 
 .salmon-date-range-picker__preset {

@@ -39,7 +39,7 @@
 
 .salmon-picker__control:focus-within {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: var(--salmon-state-focus-ring-offset);
+  outline-offset: -1px;
 }
 
 /* The field inside the control draws no box of its own (one border per control). */
@@ -224,7 +224,7 @@
   background: var(--salmon-surface-overlay);
   border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
-  box-shadow: var(--salmon-shadow-lg);
+  box-shadow: var(--salmon-shadow-md);
 }
 
 .salmon-picker__popup[data-mode='popover'] {
@@ -244,6 +244,7 @@
   overflow: auto;
   border-end-start-radius: 0;
   border-end-end-radius: 0;
+  box-shadow: var(--salmon-shadow-lg);
 }
 
 .salmon-picker__popup[data-mode='modal']::backdrop { background: var(--salmon-surface-backdrop); }
@@ -261,7 +262,7 @@
   color: var(--salmon-text-primary);
   font: inherit;
   background: var(--salmon-surface-raised);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   cursor: pointer;
 }

@@ -189,7 +189,7 @@
 .salmon-calendar__heading:focus-visible,
 .salmon-calendar__today:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 
 .salmon-calendar__live {

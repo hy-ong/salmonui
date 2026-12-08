@@ -90,7 +90,7 @@
   block-size: 36px;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-full);
   background: var(--salmon-surface-raised);
   color: var(--salmon-text-primary);
@@ -213,7 +213,7 @@
   box-sizing: border-box;
   inline-size: 10px;
   block-size: 10px;
-  border: 1px solid var(--salmon-border-strong);
+  border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-full);
   transition: background-color var(--salmon-motion-duration-fast) var(--salmon-motion-easing), scale var(--salmon-motion-duration-fast) var(--salmon-motion-easing);
 }

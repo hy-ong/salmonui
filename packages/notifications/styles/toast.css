@@ -59,7 +59,7 @@
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
   outline-offset: var(--salmon-state-focus-ring-offset);
 }
-.salmon-toast:focus-visible { outline-offset: -2px; }
+.salmon-toast:focus-visible { outline-offset: calc(-1 * var(--salmon-state-focus-ring-width)); }
 .salmon-toast[data-tone='primary'] { --salmon-toast-c: var(--salmon-color-primary); }
 .salmon-toast[data-tone='info'] { --salmon-toast-c: var(--salmon-color-info); }
 .salmon-toast[data-tone='success'] { --salmon-toast-c: var(--salmon-color-success); }
@@ -102,7 +102,7 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   background: transparent;
   color: inherit;

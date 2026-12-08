@@ -7,7 +7,7 @@
 .salmon-accordion {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-base);
   color: var(--salmon-text-primary);

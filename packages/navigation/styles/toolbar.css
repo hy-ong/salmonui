@@ -183,7 +183,8 @@
   color: var(--salmon-text-primary);
 }
 
-.salmon-toolbar-more:focus-visible {
+.salmon-toolbar-more:focus-visible,
+.salmon-toolbar-scroll-button:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
   outline-offset: var(--salmon-state-focus-ring-offset);
 }

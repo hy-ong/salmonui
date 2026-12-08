@@ -60,9 +60,23 @@
   cursor: default;
 }
 
-:is(.salmon-pager-button, .salmon-pager-size-select):focus-visible {
+.salmon-pager-button:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: 1px;
+  outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
+.salmon-pager-size-select:hover:where(:not(:disabled)) {
+  border-color: var(--salmon-border-strong);
+}
+.salmon-pager-size-select:disabled {
+  border-color: var(--salmon-border-subtle);
+  background-color: var(--salmon-surface-disabled);
+  color: var(--salmon-text-disabled);
+}
+.salmon-pager-size-select:focus {
+  border-color: var(--salmon-border-selected);
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: -1px;
 }
 
 /* Built-in icons: SVG masks in currentColor; an `icons` node replaces them.

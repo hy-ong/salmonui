@@ -60,10 +60,14 @@
   font-size: var(--salmon-font-size-lg);
 }
 
+:where(.salmon-date-field:not([data-disabled])) .salmon-date-field__group:hover {
+  border-color: var(--salmon-border-strong);
+}
+
 .salmon-date-field__group:focus-within {
   border-color: var(--salmon-border-selected);
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: var(--salmon-state-focus-ring-offset);
+  outline-offset: -1px;
 }
 
 .salmon-date-field[data-invalid] .salmon-date-field__group {
@@ -71,6 +75,7 @@
 }
 
 .salmon-date-field[data-disabled] .salmon-date-field__group {
+  border-color: var(--salmon-border-subtle);
   color: var(--salmon-text-disabled);
   background: var(--salmon-surface-disabled);
 }

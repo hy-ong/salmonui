@@ -138,7 +138,7 @@
   box-sizing: border-box;
   inline-size: 16px;
   block-size: 16px;
-  border: 1px solid var(--salmon-border-strong);
+  border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-surface-base);
   cursor: pointer;
@@ -222,7 +222,7 @@
   box-sizing: border-box;
   block-size: var(--salmon-control-height-sm, 24px);
   padding: 0 var(--salmon-control-padding-sm, 8px);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-base);
   color: var(--salmon-text-primary);
@@ -232,6 +232,11 @@
 
 .salmon-tree-view-retry:hover {
   background: var(--salmon-surface-hover);
+}
+
+.salmon-tree-view-retry:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
 .salmon-tree-view-rename {
@@ -246,6 +251,12 @@
   color: inherit;
   font: inherit;
   outline: none;
+}
+
+.salmon-tree-view-rename:focus-visible {
+  border-color: var(--salmon-border-selected);
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: -1px;
 }
 
 .salmon-tree-view-live {

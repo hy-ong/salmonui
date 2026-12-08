@@ -88,7 +88,7 @@ button.salmon-stepper-step-button[aria-disabled='true'] {
 }
 .salmon-stepper-step-button:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: 0;
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }
 .salmon-stepper[data-label-placement='bottom'] .salmon-stepper-step-button {
   flex-direction: column;

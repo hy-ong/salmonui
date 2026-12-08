@@ -7,7 +7,7 @@
   --salmon-message-c-on: var(--salmon-surface-base);
   --salmon-message-c-subtle: var(--salmon-surface-sunken);
   --salmon-message-c-text: var(--salmon-text-primary);
-  --salmon-message-c-border: var(--salmon-border-default);
+  --salmon-message-c-border: var(--salmon-border-subtle);
   --salmon-message-bg: var(--salmon-message-c-subtle);
   --salmon-message-fg: var(--salmon-message-c-text);
   --salmon-message-bd: var(--salmon-message-c-subtle);

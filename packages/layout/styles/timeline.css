@@ -48,7 +48,7 @@
   flex: 1 1 auto;
   inline-size: 2px;
   margin-block: var(--salmon-space-1);
-  background: var(--salmon-border-default);
+  background: var(--salmon-border-subtle);
 }
 
 .salmon-timeline-dot {
