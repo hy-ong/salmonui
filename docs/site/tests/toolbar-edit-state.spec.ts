@@ -41,6 +41,10 @@ test('editing demo, batch mode: Save asks first (confirmSave), Cancel asks to di
   await page.getByRole('option', { name: 'batch', exact: true }).click();
   const dirty = page.locator('.salmon-data-grid-cell[data-dirty]');
   const target = page.locator('.salmon-data-grid [data-row-id="ORD-10001"] .salmon-data-grid-cell[data-column-id="note"]');
+  // Note sits past the virtualized column window (the grid is narrower than its columns): scroll it in.
+  await page.locator('.salmon-data-grid-viewport').evaluate((vp) => {
+    vp.scrollLeft = vp.scrollWidth;
+  });
   await target.dblclick();
   await target.locator('input').fill('Batch note');
   await target.locator('input').press('Tab');

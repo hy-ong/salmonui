@@ -25,6 +25,10 @@ test('lookup select editor and custom editor in row mode', async ({ page }) => {
   await expect(select).toBeFocused();
   await expect(select.locator('option')).toHaveText(['Coffee beans', 'Loose tea', 'Brewing equipment']);
   await select.selectOption({ label: 'Loose tea' });
+  // Note sits past the virtualized column window (the grid is narrower than its columns): scroll it in.
+  await page.locator('.salmon-data-grid-viewport').evaluate((vp) => {
+    vp.scrollLeft = vp.scrollWidth;
+  });
   const note = cell(page, 'ORD-10001', 'note').locator('input');
   await note.fill('Leave at door');
   await note.press('Enter');

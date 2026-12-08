@@ -169,7 +169,9 @@ test('select-events: the Loading checkbox shows the spinner on the trigger and t
   await stage.getByRole('button', { name: 'Open the list' }).click();
   await expect(page.locator('.salmon-dropdown-popup [role="status"]')).toHaveText('Loading…');
   await expect(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'true');
-  await page.keyboard.press('Escape');
+  // "Open the list" leaves focus on that button; Select handles Escape on its trigger.
+  await trigger.press('Escape');
+  await expect(page.locator('.salmon-select-popup')).toHaveCount(0);
   await stage.getByRole('checkbox', { name: 'Loading' }).uncheck();
   await expect(trigger).not.toHaveAttribute('aria-busy', /.*/);
   expect(problems).toEqual([]);
