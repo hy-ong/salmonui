@@ -392,9 +392,11 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
         setSearch('');
         onSearchChange?.('', Object.freeze({ source }));
       }
-      // Focus returns to the trigger when it was inside the popup.
+      // Focus returns to the trigger when it was inside the popup (or lost); an Escape pressed on
+      // another control (one that set a controlled `open`) leaves focus there.
       const doc = triggerRef.current?.ownerDocument;
-      if (doc && doc.activeElement !== triggerRef.current && (doc.activeElement === searchRef.current || reason !== 'outside')) triggerRef.current?.focus({ preventScroll: true });
+      const active = doc?.activeElement;
+      if (doc && active !== triggerRef.current && (active === searchRef.current || reason !== 'outside') && (active === doc.body || !!active?.closest('.salmon-dropdown-popup'))) triggerRef.current?.focus({ preventScroll: true });
     }
     setOpenState(next, Object.freeze({ source, reason }));
   };
@@ -746,6 +748,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
         <popupModule.TreeSelectPopup
           ctl={ctl as unknown as TreeSelectController<unknown>}
           onOutsidePress={() => setOpen(false, 'pointer', 'outside')}
+          onEscape={() => setOpen(false, 'keyboard', 'escape')}
           search={
             sheet ? (
               <>

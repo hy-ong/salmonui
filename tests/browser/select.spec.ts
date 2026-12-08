@@ -252,6 +252,20 @@ test.describe('Select', () => {
     expect(reasons).toContain('blur');
   });
 
+  test('controlled open: Escape closes the popup while focus stays on the button that opened it', async ({ page }) => {
+    await open(page);
+    const opener = page.locator('[data-testid="controlled-open"]');
+    await opener.click();
+    await expect(popup(page)).toBeVisible();
+    await expect(opener).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(popup(page)).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    await expect(page.locator('#select-controlled')).toHaveText('Lemon');
+    const open_ = await page.evaluate(() => window.__dd.open.filter((o) => o.id === 'select-controlled').map((o) => `${o.open}:${o.reason}`));
+    expect(open_).toEqual(['false:escape']);
+  });
+
   test('templates: renderItem, getItemIcon, renderValue, header and footer, renderEmpty, getItemProps', async ({ page }) => {
     await open(page);
     await expect(page.locator('[data-testid="tpl-value"]')).toHaveText('Mango');

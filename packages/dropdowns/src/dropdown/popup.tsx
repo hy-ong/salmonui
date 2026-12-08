@@ -22,6 +22,8 @@ export interface DropdownPopupProps<Item> {
   readonly anchorRef: RefObject<HTMLElement | null>;
   readonly context: PopupContext;
   readonly onOutsidePress: () => void;
+  /** Escape pressed outside the trigger or input while the popup is the top layer. */
+  readonly onEscape: () => void;
   /** Chooses a row with the pointer (keeps focus on the trigger or input). */
   readonly onChoose: (row: number, event: ReactMouseEvent) => void;
   /** Search input (Select `searchable`) rendered above the list. */
@@ -67,6 +69,7 @@ export function DropdownPopup<Item>(props: DropdownPopupProps<Item>) {
       className={partClass(`${base}-popup salmon-dropdown-popup`, p as DropdownCommonProps<unknown>, 'popup')}
       style={partStyle(p as DropdownCommonProps<unknown>, 'popup')}
       onOutsidePress={props.onOutsidePress}
+      onEscape={props.onEscape}
       role={sheet ? 'dialog' : undefined}
       aria-label={sheet ? props.sheetTitle : undefined}
     >

@@ -155,6 +155,7 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 
 function Controlled() {
   const [value, setValue] = useState<SelectValue | null>('lemon');
+  const [open, setOpen] = useState(false);
   return (
     <Field id="select-controlled" label="Controlled">
       <Select
@@ -163,6 +164,8 @@ function Controlled() {
         data={FRUITS}
         value={value}
         onValueChange={(v, e) => (log('select-controlled')(v, e), setValue(v))}
+        open={open}
+        onOpenChange={(o, e) => (logOpen('select-controlled')(o, e), setOpen(o))}
         ref={(el) => {
           window.__ddRef = el;
         }}
@@ -172,6 +175,9 @@ function Controlled() {
       <output data-testid="controlled-value">{String(value)}</output>
       <button type="button" data-testid="controlled-set" onClick={() => setValue('kiwi')}>
         Set kiwi
+      </button>
+      <button type="button" data-testid="controlled-open" onClick={() => setOpen(true)}>
+        Open the list
       </button>
     </Field>
   );

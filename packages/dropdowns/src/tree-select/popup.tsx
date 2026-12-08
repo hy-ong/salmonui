@@ -30,6 +30,8 @@ const NO_MATCHES: readonly (readonly [number, number])[] = Object.freeze([]);
 export interface TreeSelectPopupProps {
   readonly ctl: TreeSelectController<unknown>;
   readonly onOutsidePress: () => void;
+  /** Escape pressed outside the trigger or search field while the popup is the top layer. */
+  readonly onEscape: () => void;
   readonly search?: ReactNode;
   readonly sheetTitle?: string | undefined;
   readonly labelledBy?: string | undefined;
@@ -373,6 +375,7 @@ export function TreeSelectPopup(props: TreeSelectPopupProps): ReactNode {
       className={partClass('salmon-tree-select-popup salmon-dropdown-popup', p.classNames, 'popup')}
       style={p.styles?.popup}
       onOutsidePress={props.onOutsidePress}
+      onEscape={props.onEscape}
       role={sheet ? 'dialog' : undefined}
       aria-label={sheet ? props.sheetTitle : undefined}
     >

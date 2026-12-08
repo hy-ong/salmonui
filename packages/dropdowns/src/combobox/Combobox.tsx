@@ -704,6 +704,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
           anchorRef={rootRef}
           context={popupContext}
           onOutsidePress={() => setOpen(false, 'pointer', 'outside')}
+          onEscape={() => setOpen(false, 'keyboard', 'escape')}
           onChoose={onChoose}
           labelledBy={labelledBy}
           label={label}

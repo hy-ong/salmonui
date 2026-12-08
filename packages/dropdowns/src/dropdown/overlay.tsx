@@ -6,7 +6,10 @@
 // server), top layer, `bottom-start` placement with flip and shift measured in
 // one layout effect, repositioned at most once per frame on scroll / resize
 // while open, and outside-press dismissal through the shared dismiss stack.
-// Focus stays on the trigger or input, so Escape is handled there. A closed
+// Escape on the trigger or input is handled there (it calls preventDefault, so
+// the layer skips it); an Escape pressed anywhere else while this popup is
+// the top layer (focus on the control that set a controlled `open`) closes
+// it through the layer, and a modal dialog around it stays open. A closed
 // dropdown renders none of this, so it has no listeners.
 // `mode="sheet"` is the full-screen dialog of the adaptive popup:
 // CSS fills the screen and overrides the placement transform.
@@ -24,6 +27,8 @@ export interface PopupProps {
   readonly className: string;
   readonly style?: CSSProperties | undefined;
   readonly onOutsidePress: () => void;
+  /** Escape that the trigger or input did not handle, while this popup is the top layer. */
+  readonly onEscape: () => void;
   readonly children: ReactNode;
   readonly role?: 'dialog' | undefined;
   readonly 'aria-label'?: string | undefined;
@@ -51,9 +56,9 @@ export function Popup(props: PopupProps) {
   useDismiss(ref, {
     onDismiss: (reason) => {
       if (reason === 'outside') props.onOutsidePress();
+      else if (reason === 'escape') props.onEscape();
     },
     insideRefs: [anchorRef],
-    escape: false,
   });
   return createPortal(
     <div
