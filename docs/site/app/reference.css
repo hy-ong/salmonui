@@ -35,7 +35,7 @@
 .api-members thead th {
   color: var(--salmon-text-secondary);
   font-weight: var(--salmon-font-weight-semibold);
-  border-block-end-color: var(--salmon-border-default);
+  border-block-end-color: var(--salmon-border-subtle);
 }
 
 .api-index__generated {
@@ -100,7 +100,7 @@
 .api-entry__group-title {
   margin-block-start: var(--salmon-space-8);
   padding-block-end: var(--salmon-space-2);
-  border-block-end: 1px solid var(--salmon-border-default);
+  border-block-end: 1px solid var(--salmon-border-subtle);
 }
 
 .api-entry :is(h2, h3)[id] {
@@ -160,7 +160,7 @@
   display: inline-block;
   padding-block: 1px;
   padding-inline: var(--salmon-space-2);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-sm);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-sm);

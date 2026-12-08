@@ -15,7 +15,7 @@
   --lp-panel: var(--salmon-surface-raised);
   --lp-well: var(--salmon-surface-sunken);
   --lp-line: var(--salmon-border-subtle);
-  --lp-line-strong: var(--salmon-border-default);
+  --lp-line-strong: var(--salmon-border-subtle);
   --lp-rule: color-mix(in srgb, var(--salmon-border-subtle) 55%, transparent);
   --lp-gutter: clamp(16px, 4vw, 40px);
   color: var(--lp-ink);

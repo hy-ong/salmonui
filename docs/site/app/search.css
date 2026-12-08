@@ -22,7 +22,7 @@
 
 .site-search__button:hover {
   color: var(--salmon-text-primary);
-  border-color: var(--salmon-text-secondary);
+  border-color: var(--salmon-border-strong);
 }
 
 .site-search__button span {
@@ -43,17 +43,17 @@
   max-block-size: min(36rem, calc(100vh - 8rem));
   margin-block-start: 6rem;
   padding: 0;
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-raised);
   color: var(--salmon-text-primary);
   font-family: var(--salmon-font-sans);
-  box-shadow: 0 16px 48px rgb(0 0 0 / 0.25);
+  box-shadow: var(--salmon-shadow-lg);
   overflow: hidden;
 }
 
 .site-search__dialog::backdrop {
-  background: rgb(0 0 0 / 0.4);
+  background: var(--salmon-surface-backdrop);
 }
 
 .site-search__panel {

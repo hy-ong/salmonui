@@ -81,6 +81,7 @@ body {
 }
 
 :where(.site) button:where(:not([class*='salmon-'])) {
+  border-color: var(--salmon-border-subtle);
   cursor: pointer;
 }
 
@@ -114,6 +115,17 @@ body {
 :where(.site) :where(button, select, input, a, summary, [contenteditable]):where(:not([class*='salmon-'])):focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
   outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
+/* Native fields: the hover darkens the 3:1 edge; the focus ring sits on
+   the edge so the field reads as one blue outline. */
+:where(.site) :where(select, input[type='text'], input[type='number'], input[type='search']):where(:not([class*='salmon-'])):hover {
+  border-color: var(--salmon-border-strong);
+}
+
+:where(.site) :where(select, input[type='text'], input[type='number'], input[type='search']):where(:not([class*='salmon-'])):focus-visible {
+  border-color: var(--salmon-border-selected);
+  outline-offset: -1px;
 }
 
 .site-body {
@@ -207,7 +219,7 @@ body {
 .callout {
   margin-block: var(--salmon-space-5);
   padding: var(--salmon-space-4);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-raised);
 }
@@ -223,7 +235,7 @@ body {
 .demo {
   margin-block: var(--salmon-space-6);
   padding: var(--salmon-space-5);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-raised);
 }
@@ -366,7 +378,7 @@ body {
 
 .home-cards li {
   padding: var(--salmon-space-5);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-raised);
 }

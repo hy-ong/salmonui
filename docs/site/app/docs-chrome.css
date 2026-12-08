@@ -46,12 +46,12 @@
   justify-content: center;
   inline-size: 32px;
   block-size: 32px;
-  border-radius: var(--salmon-radius-control, 6px);
+  border-radius: var(--salmon-radius-md);
   color: var(--salmon-text-secondary);
 }
 
 .site .site-repo:hover {
-  color: var(--salmon-text);
+  color: var(--salmon-text-primary);
   background: var(--salmon-surface-hover);
 }
 
@@ -202,7 +202,7 @@
 .docs-nav__category > summary:focus-visible,
 .docs-nav a:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 
 /* A family reads slightly stronger than the rows it holds. */
@@ -388,6 +388,15 @@
   padding-inline: var(--salmon-space-4);
 }
 
+.site .demo-browser__filter input:hover {
+  border-color: var(--salmon-border-strong);
+}
+
+.site .demo-browser__filter input:focus-visible {
+  border-color: var(--salmon-border-selected);
+  outline-offset: -1px;
+}
+
 .demo-browser__count {
   color: var(--salmon-text-secondary);
 }
@@ -445,7 +454,7 @@
     gap: var(--salmon-space-2);
     padding-block: var(--salmon-space-2);
     padding-inline: var(--salmon-space-3);
-    border: 1px solid var(--salmon-border-default);
+    border: 1px solid var(--salmon-border-subtle);
     border-radius: var(--salmon-radius-md);
     font-weight: var(--salmon-font-weight-semibold);
     color: var(--salmon-text-primary);
@@ -469,7 +478,7 @@
 
   .docs-nav__toggle-input:focus-visible + .docs-nav__toggle {
     outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-    outline-offset: 2px;
+    outline-offset: var(--salmon-state-focus-ring-offset);
   }
 
   .docs-nav__body {
