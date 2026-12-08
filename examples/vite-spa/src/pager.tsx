@@ -4,7 +4,7 @@
 //   ?mode=hydrate   server-renders the page with renderToString, then hydrates it (window.__hydrated)
 //
 // Every callback appends to window.__events. Pagers:
-//   #basic       uncontrolled, 1000 items, pageSizeOptions true
+//   #basic       uncontrolled, 1000 items, pageSizeOptions true, pageJump
 //   #controlled  page and pageSize in React state; onBeforePageChange vetoes page 5;
 //                onBeforePageSizeChange vetoes 100; window.__setPage(n) drives it
 //   #unknown     totalCount null, hasNextPage until page 5
@@ -78,7 +78,7 @@ function Page() {
     <ThemeProvider theme={{ colorScheme: params.get('scheme') === 'dark' ? 'dark' : 'light' }}>
       <main dir={params.get('dir') === 'rtl' ? 'rtl' : 'ltr'} style={{ padding: 24, color: 'var(--salmon-text-primary)', background: 'var(--salmon-surface-base)' }} data-salmon-a11y-root="">
         <h1>Pager</h1>
-        <Pager id="basic" aria-label="Basic pages" totalCount={1000} pageSizeOptions onPageChange={(e) => log('basic', e.page, e.source)} onPageSizeChange={(e) => log('basicSize', e.pageSize, e.page)} />
+        <Pager id="basic" aria-label="Basic pages" totalCount={1000} pageSizeOptions pageJump onPageChange={(e) => log('basic', e.page, e.source)} onPageSizeChange={(e) => log('basicSize', e.pageSize, e.page)} />
         <Controlled />
         <Unknown />
         <Pager

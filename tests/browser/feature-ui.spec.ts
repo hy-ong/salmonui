@@ -477,4 +477,26 @@ test.describe('conditional getRowHeight', () => {
     }
     expect(problems).toEqual([]);
   });
+
+  test('a cell centres its line in its own row height, without overflowing a short row', async ({ page }) => {
+    const problems = collectProblems(page);
+    // ?rowHeights: r0 is 64 px, r1 32 px.
+    await openGrid(page, `${SMALL}&rowHeights`);
+    // The text line's centre from the centre of the cell above its row line, and the line box overflow.
+    const line = (rowId: string) =>
+      page.evaluate((id) => {
+        const cell = document.querySelector<HTMLElement>(`.salmon-data-grid-row[data-row-id="${id}"] .salmon-data-grid-cell[data-column-id="s1"]`)!;
+        const range = document.createRange();
+        range.selectNodeContents(cell);
+        const text = range.getClientRects()[0]!;
+        const box = cell.getBoundingClientRect();
+        return { offset: (text.top + text.bottom) / 2 - box.top - (box.height - 1) / 2, overflow: cell.scrollHeight - cell.clientHeight };
+      }, rowId);
+    for (const id of ['r0', 'r1']) {
+      const m = await line(id);
+      expect(Math.abs(m.offset)).toBeLessThan(1);
+      expect(m.overflow).toBeLessThanOrEqual(0);
+    }
+    expect(problems).toEqual([]);
+  });
 });

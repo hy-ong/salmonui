@@ -24,6 +24,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   },
   pageSize: 'عدد العناصر في الصفحة',
   allItems: 'الكل',
+  goToPage: 'الانتقال إلى الصفحة',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

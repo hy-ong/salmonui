@@ -17,6 +17,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} mhír)', two: '({count} mhír)', few: '({count} mhír)', many: '({count} mír)', other: '({count} mír)' },
   pageSize: 'Míreanna in aghaidh an leathanaigh',
   allItems: 'Uile',
+  goToPage: 'Léim go leathanach',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

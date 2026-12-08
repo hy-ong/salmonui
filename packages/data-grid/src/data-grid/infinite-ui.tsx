@@ -212,8 +212,7 @@ export function createInfiniteUi<Row>(props: { readonly infiniteScroll?: boolean
         if (g !== generation) {
           // A new query dropped the blocks: back to the top on sort, filter and search.
           generation = g;
-          const viewport = instance.getViewport();
-          if (viewport && viewport.scrollTop !== 0) viewport.scrollTop = 0;
+          instance.scrollToTop();
         }
         const rows = layout.getRanges().rows;
         if (rows.overscanStart === start && rows.overscanEnd === end) return;

@@ -305,6 +305,12 @@ export interface DataStatusSnapshot {
   readonly performed: readonly PerformedStage[];
   /** Server totals of the current result (`DataSourceResult.aggregates`), or null. */
   readonly aggregates: AggregateValues | null;
+  /**
+   * The page of the current rows (`query.paging` of their request) when the
+   * source performed paging, else null. It differs from the requested page
+   * while the next page loads or after its read fails (the rows stay).
+   */
+  readonly paging: PagingDescriptor | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -760,6 +766,24 @@ export interface CommandEvent {
   readonly version: number;
 }
 
+/** Options of `engine.refresh()`. Without them the refresh keeps the page and shows the data loading. */
+export interface DataGridRefreshOptions {
+  /**
+   * Re-reads from this 1-based page: with the `paging` module the grid goes to
+   * the page (a `paging.goToPage` command, page events included) and that read
+   * is the refresh; `1` with infinite scroll re-reads from the start
+   * (`infiniteScroll.reload`). One read either way.
+   */
+  readonly page?: number;
+  /**
+   * Polling: the data status does not turn to `loading` (no loading
+   * indicator, no `aria-busy`) and the new rows replace the old ones when
+   * they arrive; a failed read keeps the rows and sets the `error` status.
+   * A read of the same query already in flight is reused, not aborted.
+   */
+  readonly silent?: boolean;
+}
+
 export interface DataGridEngine<Row> {
   readonly id: string;
   getSnapshot(): DataGridSnapshot<Row>;
@@ -801,6 +825,7 @@ export interface DataGridEngine<Row> {
   dispatch(command: DataGridCommand): CommandResult;
   /** Whether a registered module declares the command type (UI commands probe it before dispatching). */
   hasCommand(type: string): boolean;
+  /** Runs `run` with one notification at the end; query changes made inside read a remote source once, when the outermost batch ends. */
   batch(run: () => void): void;
   onBeforeCommand(listener: (event: BeforeCommandEvent) => boolean | string | void): () => void;
   onCommand(listener: (event: CommandEvent) => void): () => void;
@@ -819,9 +844,10 @@ export interface DataGridEngine<Row> {
    * invalidates the source cache (`DataSource.invalidate`), aborts and
    * re-issues the current read, and keeps every module state (sort, filter,
    * group, page, selection, expansion). Rows mutated in place render their
-   * new values.
+   * new values. `options.page` re-reads from that page and `options.silent`
+   * keeps the data status (`DataGridRefreshOptions`).
    */
-  refresh(): void;
+  refresh(options?: DataGridRefreshOptions): void;
   readonly disposed: boolean;
   dispose(): void;
 }

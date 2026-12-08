@@ -1,13 +1,15 @@
 // Paging wiring of the `paging` render feature (feature-paging.tsx): module
-// registration, engine options, reactive `paging` options, the pager keys
-// and the `paging.syncUrl` binding. Reached only through the feature, so a
-// grid without `paging` never loads it or core `paging.ts`.
+// registration, engine options, reactive `paging` options, the pager keys,
+// the `paging.syncUrl` binding, the move to the last page when a remote
+// total ends before the requested page, and the scroll back to the first row
+// on a page change. Reached only through the feature, so a grid without
+// `paging` never loads it or core `paging.ts`.
 
 import { createPagingModule, type DataGridModule } from '@salmonui/data-grid/engine';
 import type { DataGridFeatureUi, NormalizedProps } from './features/types.js';
 import type { DataGridInstance } from './instance.js';
 import { pagingOf } from './query-config.js';
-import { mountUrlPaging } from './url-paging.js';
+import { applyUrlPage, mountUrlPaging } from './url-paging.js';
 
 function defined<T extends object>(value: T): T {
   const out: Record<string, unknown> = {};
@@ -27,7 +29,11 @@ export function pagingEngineOptions(props: NormalizedProps): Record<string, unkn
   return p ? { paging: defined({ enabled: true, pageSize: p.pageSize, page: p.page, totalRowCount: p.totalRowCount }) } : {};
 }
 
-/** Reactive `paging` options, compared with the previous prop value (never with engine state). */
+/**
+ * Reactive `paging` options, compared with the previous prop value; the page
+ * also with the requested page (the effective one is clamped, or unknown
+ * before a remote source's first result).
+ */
 function syncPaging(instance: DataGridInstance<unknown>, props: NormalizedProps, prev: NormalizedProps): void {
   const query = instance.query;
   const paging = query.pagingState();
@@ -38,7 +44,7 @@ function syncPaging(instance: DataGridInstance<unknown>, props: NormalizedProps,
   const total = p?.totalRowCount ?? null;
   if (total !== (pp?.totalRowCount ?? null) && total !== (query.pagingState()?.totalRowCount ?? null)) instance.syncDispatch({ type: 'paging.setTotalRowCount', totalRowCount: total });
   if (p?.pageSize !== undefined && p.pageSize !== pp?.pageSize && p.pageSize !== query.pagingState()?.pageSize) instance.syncDispatch({ type: 'paging.setPageSize', pageSize: p.pageSize });
-  if (p?.page !== undefined && p.page !== pp?.page && p.page !== query.pageInfo()?.page) instance.syncDispatch({ type: 'paging.goToPage', page: p.page });
+  if (p?.page !== undefined && p.page !== pp?.page && p.page !== query.pagingState()?.page) instance.syncDispatch({ type: 'paging.goToPage', page: p.page });
 }
 
 type PageCommand = 'paging.previous' | 'paging.next' | 'paging.first' | 'paging.last';
@@ -64,11 +70,54 @@ function registerPagerKeys(instance: DataGridInstance<unknown>): void {
   interaction.registerKeyHandler('pager.last', page('paging.last'));
 }
 
-/** The paging controller: pager keys now, prop sync on change, the URL binding after mount. */
+/**
+ * A source that pages remotely reports the requested page unclamped: once its
+ * total is known and ends before that page, the grid goes to the last page
+ * (a command from `api`, so the page events fire and a controlled page follows).
+ */
+function mountPageCorrection(instance: DataGridInstance<unknown>): () => void {
+  return instance.engine.subscribeSelector(
+    () => {
+      const info = instance.query.pageInfo();
+      return info && info.totalKnown !== false && info.page > info.pageCount ? info.pageCount : 0;
+    },
+    (last) => {
+      if (last) instance.dispatchFrom('api', { type: 'paging.goToPage', page: last });
+    },
+  );
+}
+
+/**
+ * A page change scrolls the body back to the first row once the new page's
+ * rows are ready (a remote page keeps the old rows and position while it
+ * loads); the horizontal position stays. A refresh keeps the page, so it
+ * keeps the position too.
+ */
+function mountPageScroll(instance: DataGridInstance<unknown>): () => void {
+  const query = instance.query;
+  let key = query.pageKey();
+  return instance.engine.subscribeSelector(
+    (s) => (s.data.status === 'ready' ? query.pageKey() : key),
+    (next) => {
+      key = next;
+      const keep = instance.keepScrollFor === next;
+      instance.keepScrollFor = null;
+      if (!keep) instance.scrollToTop();
+    },
+  );
+}
+
+/** The paging controller: pager keys now, prop sync on change, the URL page before the source connects, the rest after mount. */
 export function createPagingUi(instance: DataGridInstance<unknown>): DataGridFeatureUi {
   registerPagerKeys(instance);
   return {
-    mount: () => mountUrlPaging(instance),
+    beforeConnect: () => applyUrlPage(instance),
+    mount: () => {
+      const offs = [mountUrlPaging(instance), mountPageCorrection(instance), mountPageScroll(instance)];
+      return () => {
+        for (const off of offs) off();
+      };
+    },
     sync: (props, prev) => syncPaging(instance, props, prev),
   };
 }

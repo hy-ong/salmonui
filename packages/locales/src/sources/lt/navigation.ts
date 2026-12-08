@@ -16,6 +16,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} elementas)', few: '({count} elementai)', other: '({count} elementų)' },
   pageSize: 'Elementų puslapyje',
   allItems: 'Visi',
+  goToPage: 'Pereiti į puslapį',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

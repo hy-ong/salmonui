@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
-import { collectProblems, DEV_URL, openGrid, SSR_URL } from './helpers.ts';
+import { collectProblems, DEV_URL, openGrid, scrollViewport, SSR_URL } from './helpers.ts';
 
 // `editing.showNewRow`: the always-visible add row in row mode. Editors in every editable cell at rest,
 // Enter saves and a fresh blank row continues the entry, Escape clears it,
@@ -92,14 +92,35 @@ test.describe('always-visible add row', () => {
   });
 
   test('newRowPosition bottom and Insert focus the add row', async ({ page }) => {
-    await openGrid(page, `${DEV_URL}?rows=2000&cols=10&edit=row&enewrow=bottom`);
+    await openGrid(page, `${DEV_URL}?rows=2000&cols=10&edit=row&enewrow=bottom&aggs`);
     await expect(page.locator('.salmon-data-grid-added-rows--bottom [data-new-row]')).toHaveCount(1);
     await expect(newRow(page)).toBeInViewport();
+    // The sticky add row stays above the sticky footer aggregate row instead of covering it.
+    const added = (await page.locator('.salmon-data-grid-added-rows--bottom').boundingBox())!;
+    const footer = (await page.locator('.salmon-data-grid-footer').boundingBox())!;
+    expect(added.y + added.height).toBeLessThanOrEqual(footer.y + 1);
     await cell(page, 'r0', 's1').click();
     await page.keyboard.press('Insert');
     await expect(newCell(page, 'id').locator('input')).toBeFocused();
     // Insert edits the add row; it never opens a second added row.
     await expect(page.locator('.salmon-data-grid-added-row')).toHaveCount(1);
+  });
+
+  test('frozen rows stack past the sticky added rows instead of covering them', async ({ page }) => {
+    const boxes = async (edge: 'top' | 'bottom') => {
+      await scrollViewport(page, 36 * 1000, null);
+      return [(await page.locator(`.salmon-data-grid-added-rows--${edge}`).boundingBox())!, (await page.locator(`.salmon-data-grid-frozen-rows--${edge}`).boundingBox())!] as const;
+    };
+    // Top: header, the add row, then the frozen top rows.
+    await openGrid(page, `${DEV_URL}?rows=2000&cols=10&edit=row&enewrow&frozenRows=2`);
+    const [addedTop, frozenTop] = await boxes('top');
+    expect(Math.abs(frozenTop.y - (addedTop.y + addedTop.height))).toBeLessThanOrEqual(1);
+    // Bottom: the frozen bottom row, two added rows, then the footer aggregate row.
+    await openGrid(page, `${DEV_URL}?rows=2000&cols=10&edit=batch&frozenBottom=1&aggs`);
+    await page.evaluate(() => ['a1', 'a2'].forEach((id) => window.__gridApi.addRow({ id, s1: id }, 1e9)));
+    await expect(page.locator('.salmon-data-grid-added-rows--bottom .salmon-data-grid-added-row')).toHaveCount(2);
+    const [addedBottom, frozenBottom] = await boxes('bottom');
+    expect(Math.abs(frozenBottom.y + frozenBottom.height - addedBottom.y)).toBeLessThanOrEqual(1);
   });
 });
 

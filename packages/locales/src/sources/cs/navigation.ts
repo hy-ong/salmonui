@@ -17,6 +17,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} položka)', few: '({count} položky)', other: '({count} položek)' },
   pageSize: 'Počet položek na stránku',
   allItems: 'Vše',
+  goToPage: 'Přejít na stránku',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

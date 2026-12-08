@@ -16,6 +16,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '({count} ta element)',
   pageSize: 'Sahifadagi elementlar',
   allItems: 'Hammasi',
+  goToPage: 'Sahifaga oʻtish',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

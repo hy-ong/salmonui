@@ -3,28 +3,35 @@
 // Data-state UI and delegated row events:
 //
 // - Loading indicator: shown while the data source loads
-//   (`data.status === 'loading'`) or after `api.setLoading(true)`. The
+//   (`data.status === 'loading'`) or while the manual flag is set (the
+//   `loading` prop from the first render, then the later of a prop change and
+//   `api.setLoading()`). The
 //   overlay is presentational (`aria-hidden`); the root carries `aria-busy`
 //   and the polite live region announces loading after 400 ms (the data
 //   status announcements live in interaction.ts, the manual flag's here).
-// - `refresh()`: `engine.refresh()`, reported by
+// - `refresh(options)`: `engine.refresh(options)`, reported by
 //   `onViewChange` with `reason: 'refresh'` (view-events.tsx reads
-//   `refreshCount`).
+//   `refreshCount`). A silent refresh keeps the data status, so neither the
+//   indicator nor `aria-busy` shows.
 // - Row and cell clicks: one delegated listener per event type on
 //   the body, attached only while a handler is bound; event objects are
 //   allocated only for bound handlers. They run before the built-in pointer
 //   handling (React listens at the root container), so `preventDefault()`
-//   cancels the selection (click) or the edit start (double click).
+//   cancels the selection (click) or the edit start (double click). A click
+//   on an interactive element inside the row (a button, link or input of a
+//   template) is that element's, not a row click.
+// - Row clicks from the keyboard: Enter (and Space without selection) on a
+//   focused data cell raise `onRowClick` with `source: 'keyboard'`.
 // - `setCellValue` / `setRowData` without `editing`:
 //   a silent row replacement in a local source.
 
 import { memo, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
-import type { ColumnId, CommandResult, CompiledColumn, DataGridSnapshot, RowId } from '@salmonui/data-grid/engine';
+import type { ColumnId, CommandResult, CompiledColumn, DataGridRefreshOptions, DataGridSnapshot, RowId } from '@salmonui/data-grid/engine';
 import { columnInfo } from './column-info.js';
 import { useEngineSelector, useDataGridInstance } from './context.js';
 import { gridEvent, type DataGridEventSource } from '@salmonui/core/internal/events';
 import type { DataGridInstance } from './instance.js';
-import { isSyntheticRow } from './interaction.js';
+import { isInteractiveTarget, isSyntheticRow } from './interaction.js';
 import type { DataGridCellClickEvent, DataGridDataUiProps, DataGridLoadingPhase, DataGridRowClickEvent } from './data-ui-types.js';
 
 /** Same delay as the data status announcement. */
@@ -51,8 +58,17 @@ export class DataGridDataUi<Row> {
   private announced = false;
   private body: HTMLElement | null = null;
   private attached = false;
+  /** The `loading` prop at creation: what the server rendered (hydration reads it). */
+  private readonly serverLoading: boolean;
 
-  constructor(private readonly instance: DataGridInstance<Row>) {}
+  constructor(private readonly instance: DataGridInstance<Row>) {
+    this.manual = this.serverLoading = instance.props.loading === true;
+    // Enter: above the built-in move (0), below the tree toggle (25), detail rows and
+    // command cells (20). Space: below the selection toggle (0), so only without selection.
+    const interaction = instance.interaction;
+    interaction.registerKeyHandler('selection.enterDown', (ctx) => this.keyRowClick(ctx.nativeEvent, false), 15);
+    interaction.registerKeyHandler('selection.toggle', (ctx) => this.keyRowClick(ctx.nativeEvent, true), -10);
+  }
 
   // ------------------------------------------------------------------------
   // Loading
@@ -66,7 +82,7 @@ export class DataGridDataUi<Row> {
   };
 
   readonly isManual = (): boolean => this.manual;
-  readonly serverManual = (): boolean => false;
+  readonly serverManual = (): boolean => this.serverLoading;
 
   setLoading(loading: boolean): void {
     if (loading === this.manual) return;
@@ -74,17 +90,25 @@ export class DataGridDataUi<Row> {
     for (const listener of [...this.listeners]) listener();
     if (this.announceTimer !== null) clearTimeout(this.announceTimer);
     this.announceTimer = null;
-    const interaction = this.instance.interaction;
-    if (loading) {
-      this.announceTimer = setTimeout(() => {
-        this.announceTimer = null;
-        this.announced = true;
-        interaction.announce(this.instance.text('loading'));
-      }, LOADING_ANNOUNCE_DELAY);
-    } else if (this.announced) {
+    if (loading) this.announceLoading();
+    else if (this.announced) {
       this.announced = false;
-      interaction.announce(this.instance.text('loaded', { count: this.instance.engine.getSnapshot().rows.count }));
+      this.instance.interaction.announce(this.instance.text('loaded', { count: this.instance.engine.getSnapshot().rows.count }));
     }
+  }
+
+  private announceLoading(): void {
+    this.announceTimer = setTimeout(() => {
+      this.announceTimer = null;
+      this.announced = true;
+      this.instance.interaction.announce(this.instance.text('loading'));
+    }, LOADING_ANNOUNCE_DELAY);
+  }
+
+  /** A change of the `loading` prop applies like `setLoading()`; an unchanged prop keeps a later `setLoading()` value. */
+  syncLoading(prev: DataGridDataUiProps<Row>): void {
+    const loading = this.instance.props.loading === true;
+    if (loading !== (prev.loading === true)) this.setLoading(loading);
   }
 
   /**
@@ -103,9 +127,9 @@ export class DataGridDataUi<Row> {
     return (this.lastPhase = s.data.version === 0 ? 'initial' : pageKey(s) !== this.readyPage ? 'page' : 'refresh');
   }
 
-  refresh(): void {
+  refresh(options?: DataGridRefreshOptions): void {
     this.refreshCount++;
-    this.instance.engine.refresh();
+    this.instance.engine.refresh(options);
   }
 
   // ------------------------------------------------------------------------
@@ -167,6 +191,8 @@ export class DataGridDataUi<Row> {
   mount(body: HTMLElement | null): () => void {
     this.body = body;
     this.sync();
+    // Mounted with `loading` (or set before mount): announced like `setLoading(true)`.
+    if (this.manual && this.announceTimer === null) this.announceLoading();
     return () => {
       if (this.attached && this.body) {
         this.body.removeEventListener('click', this.onClick);
@@ -229,13 +255,53 @@ export class DataGridDataUi<Row> {
       onCell(cellEvent);
       prevented = cellEvent.defaultPrevented;
     }
-    if (onRow) {
+    // A click on a button, link or input inside the row is that element's action, not a row click.
+    if (onRow && !(rowType === 'rowClick' && isInteractiveTarget(target as Element, rowEl))) {
       const rowEvent = gridEvent<DataGridRowClickEvent<Row>>(rowType, source, { rowId, row, rowIndex: snap.index, field: columnId, column, element: rowEl, nativeEvent: event });
       onRow(rowEvent);
       prevented ||= rowEvent.defaultPrevented;
     }
     // The built-in handlers (selection, edit start) skip default-prevented events.
     if (prevented) event.preventDefault();
+  }
+
+  /**
+   * Enter or Space on the focused cell of a data row: `onRowClick` with `source: 'keyboard'` and a
+   * synthetic, never dispatched `click` (`detail: 0`, the key's modifiers). Not on the selection or
+   * utility columns, nor on a row being edited. True consumes the key: Space always, Enter when
+   * the handler called `preventDefault()` (the built-in move then does not run).
+   */
+  private keyRowClick(event: KeyboardEvent, space: boolean): boolean {
+    const onRow = this.instance.props.onRowClick;
+    if (!onRow) return false;
+    const interaction = this.instance.interaction;
+    if (space && interaction.selectionEnabled) return false;
+    const t = interaction.focusTarget();
+    if (t?.kind !== 'cell' || t.rowId.startsWith('__')) return false;
+    // The cell itself has focus (an element inside it owns its keys).
+    const cell = event.target as HTMLElement | null;
+    if (!cell?.classList?.contains('salmon-data-grid-cell') || cell.dataset['columnId'] !== t.columnId) return false;
+    const rowEl = cell.closest<HTMLElement>('[data-row-id]');
+    if (!rowEl || rowEl.dataset['rowId'] !== t.rowId) return false;
+    const engine = this.instance.engine;
+    const snap = engine.getRowSnapshot(t.rowId);
+    if (!snap || snap.kind !== 'data') return false;
+    const compiled = engine.getSnapshot().columns.byId.get(t.columnId);
+    if (!compiled || interaction.isSelectionColumn(compiled) || (compiled.def.meta as { utility?: boolean } | undefined)?.utility) return false;
+    const edit = engine.getModuleState<{ readonly active: { readonly rowId: RowId } | null; readonly newRowId: RowId | null }>('edit');
+    if (edit && (edit.active?.rowId === t.rowId || edit.newRowId === t.rowId)) return false;
+    const nativeEvent = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, altKey: event.altKey, metaKey: event.metaKey });
+    const rowEvent = gridEvent<DataGridRowClickEvent<Row>>('rowClick', 'keyboard', {
+      rowId: t.rowId,
+      row: snap.row as Row,
+      rowIndex: snap.index,
+      field: t.columnId,
+      column: columnInfo(compiled),
+      element: rowEl,
+      nativeEvent,
+    });
+    onRow(rowEvent);
+    return space || rowEvent.defaultPrevented;
   }
 }
 

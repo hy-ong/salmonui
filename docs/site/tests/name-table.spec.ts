@@ -62,19 +62,25 @@ test('url paging: reads ?page= after mount, writes page changes, total from pagi
   expect(problems).toEqual([]);
 });
 
-test('renderError replaces the rows after a failed read; retry reads the same page again', async ({ page }) => {
+test('renderError shows in the error bar under the kept rows after a failed read; retry reads the same page again', async ({ page }) => {
   const problems = await open(page, '/demos/data-grid/url-paging');
   const grid = page.locator('[role="grid"]');
+  const firstRow = grid.locator('.salmon-data-grid-rows [data-row-id]').first();
   await expect(grid.locator('.salmon-data-grid-rows .salmon-data-grid-cell[data-row-number]').first()).toHaveText('1');
+  const pageOne = (await firstRow.getAttribute('data-row-id')) as string;
   await page.getByRole('button', { name: 'Fail the next request' }).click();
   await page.locator('.salmon-data-grid-pager__next').click();
-  const error = grid.locator('.salmon-data-grid-error .demo-error');
+  const error = grid.locator('.salmon-data-grid-error-bar .demo-error');
   await expect(error).toContainText('The orders service timed out');
-  await expect(grid.locator('.salmon-data-grid-rows [data-row-number]')).toHaveCount(0);
+  // The page 1 rows stay, marked stale, instead of being replaced; their row numbers stay those of page 1.
+  await expect(grid.locator('.salmon-data-grid-body')).toHaveAttribute('data-stale', '');
+  await expect(firstRow).toHaveAttribute('data-row-id', pageOne);
+  await expect(grid.locator('.salmon-data-grid-rows .salmon-data-grid-cell[data-row-number]').first()).toHaveText('1');
   await expect(page.getByRole('log', { name: 'View changes and errors' })).toContainText('error (data): The orders service timed out');
   await error.getByRole('button', { name: 'Try again' }).click();
-  await expect(grid.locator('.salmon-data-grid-rows .salmon-data-grid-cell[data-row-number]').first()).toHaveText('21');
   await expect(grid.locator('.salmon-data-grid-error')).toHaveCount(0);
+  await expect(firstRow).not.toHaveAttribute('data-row-id', pageOne);
+  await expect(grid.locator('.salmon-data-grid-rows .salmon-data-grid-cell[data-row-number]').first()).toHaveText('21');
   expect(problems).toEqual([]);
 });
 

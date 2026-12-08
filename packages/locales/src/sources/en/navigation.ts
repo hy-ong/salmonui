@@ -16,6 +16,7 @@ export const pager = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '(1 item)', other: '({count} items)' },
   pageSize: 'Items per page',
   allItems: 'All',
+  goToPage: 'Go to page',
 });
 
 export const breadcrumbs = /* @__PURE__ */ Object.freeze({

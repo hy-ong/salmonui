@@ -136,10 +136,12 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '({count} item)',
   pageSize: 'Baris setiap halaman',
   allRows: 'Semua',
+  goToPage: 'Lompat ke halaman',
   // Columns, menus, toolbar
   columnChooser: 'Lajur',
   chooseColumns: 'Pilih lajur',
   searchColumns: 'Cari lajur',
+  resetColumns: 'Tetapkan semula',
   columnsShown: '{shown} daripada {total} lajur dipaparkan',
   resizeColumn: 'Ubah lebar {column}',
   columnResizer: 'pengubah lebar lajur',

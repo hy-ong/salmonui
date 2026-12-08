@@ -187,7 +187,7 @@ export function newRowAttrs(rowId: RowId, label: string, rowIndex: number): Reco
  * `./edit-state`). Server render and hydration render this; the chunk's row
  * with editors replaces it on the client.
  */
-function DataGridNewRowAtRest({ position }: { position: 'top' | 'bottom' }) {
+function DataGridNewRowAtRest({ position, insetBlockEnd }: { position: 'top' | 'bottom'; insetBlockEnd?: number | undefined }) {
   const instance = useDataGridInstance<unknown>();
   const render = useDataGridRender<unknown>();
   const { engine, layout } = instance;
@@ -205,7 +205,7 @@ function DataGridNewRowAtRest({ position }: { position: 'top' | 'bottom' }) {
   const center = cells(view.center, view.left.length + view.centerStart + 1);
   const right = cells(view.right, view.left.length + view.centerCount + 1);
   return (
-    <div role="rowgroup" className={`salmon-data-grid-added-rows salmon-data-grid-added-rows--${position}`}>
+    <div role="rowgroup" className={`salmon-data-grid-added-rows salmon-data-grid-added-rows--${position}`} style={insetBlockEnd ? { insetBlockEnd } : undefined}>
       <div {...newRowAttrs(rowId, render.text('newRowLabel'), render.headerRows + 1)} className="salmon-data-grid-row salmon-data-grid-added-row salmon-data-grid-new-row">
         {view.indent > 0 ? <div className="salmon-data-grid-indent" aria-hidden="true" /> : null}
         {left.length ? <div className="salmon-data-grid-pin salmon-data-grid-pin--left" data-frozen-edge="start">{left}</div> : null}
@@ -218,11 +218,13 @@ function DataGridNewRowAtRest({ position }: { position: 'top' | 'bottom' }) {
 
 /**
  * Added rows (`top` / `bottom`) or the dialogs (`overlays`) of the loaded
- * editing chunk; before it loads, the at-rest add row.
+ * editing chunk; before it loads, the at-rest add row. The sticky `bottom`
+ * rows stay `insetBlockEnd` px above the viewport bottom, clear of the footer
+ * rows and the data error bar.
  */
-export function DataGridEditSlot({ part }: { part: 'top' | 'bottom' | 'overlays' }) {
+export function DataGridEditSlot({ part, insetBlockEnd }: { part: 'top' | 'bottom' | 'overlays'; insetBlockEnd?: number | undefined }) {
   const edit = useDataGridInstance<unknown>().editing;
   const chunk = useSyncExternalStore(edit.subscribeChunk, edit.getChunk, edit.getServerChunk);
-  if (!chunk) return part === 'overlays' ? null : <DataGridNewRowAtRest position={part} />;
-  return part === 'overlays' ? <chunk.DataGridEditOverlays /> : <chunk.DataGridAddedRows position={part} />;
+  if (!chunk) return part === 'overlays' ? null : <DataGridNewRowAtRest position={part} insetBlockEnd={insetBlockEnd} />;
+  return part === 'overlays' ? <chunk.DataGridEditOverlays /> : <chunk.DataGridAddedRows position={part} insetBlockEnd={insetBlockEnd} />;
 }

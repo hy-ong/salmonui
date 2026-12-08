@@ -19,8 +19,8 @@ const columns: DataGridColumn<Order>[] = [
   { field: 'amount', header: 'Amount', type: 'number', format: 'C2', align: 'end', width: 120 },
 ];
 
-// Starts on page 3 of 100; 5 numeric buttons; a page size dropdown. A constant: the options prop is reactive.
-const paging: DataGridPaging = { page: 3, pageSize: 10, buttonCount: 5, pageSizeOptions: [5, 10, 25, 'all'] };
+// Starts on page 3 of 100; 5 numeric buttons; a page size dropdown; a page field. A constant: the options prop is reactive.
+const paging: DataGridPaging = { page: 3, pageSize: 10, buttonCount: 5, pageSizeOptions: [5, 10, 25, 'all'], pageJump: true };
 
 // Pager strings through `localeText` (plural forms for the item count).
 const orderText: DataGridLocaleText = { pagerLabel: 'Order pages', pagerInfo: 'Page {page} of {pageCount}', pagerItems: { one: '· 1 order', other: '· {count} orders' }, pageSize: 'Orders per page' };

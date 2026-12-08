@@ -494,6 +494,68 @@ test.describe('text wrap modes', () => {
     expect(h.lines).toBe(1);
     expect(problems).toEqual([]);
   });
+
+  test('measured rows space multi-line cells by the normal line height and keep one-line rows, with editors and commands, as a fixed row', async ({ page }) => {
+    const problems = collectProblems(page);
+    // Text lines of a body cell: count, pitch, the first line's centre from the row top, and the normal line height in px.
+    const metrics = (row: string, id: string) =>
+      page.evaluate((sel) => {
+        const el = document.querySelector<HTMLElement>(sel)!;
+        const rowBox = el.closest('.salmon-data-grid-row')!.getBoundingClientRect();
+        const rects: DOMRect[] = [];
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const r of range.getClientRects()) if (r.width > 0 && !rects.some((x) => Math.abs(x.top - r.top) < 1)) rects.push(r);
+        }
+        const first = rects[0]!;
+        return {
+          lines: rects.length,
+          pitch: rects.length > 1 ? rects[1]!.top - first.top : 0,
+          center: (first.top + first.bottom) / 2 - rowBox.top,
+          rowHeight: rowBox.height,
+          normal: parseFloat(getComputedStyle(el).getPropertyValue('--salmon-line-height-normal')) * parseFloat(getComputedStyle(el).fontSize),
+        };
+      }, bodyCell(row, id));
+    // Reference: a one-line cell of a fixed-height row.
+    await openGrid(page, SMALL);
+    const fixed = await metrics('r1', 's1');
+    // ?wrap mounts textWrap 'content' with measured rows (estimatedRowHeight 36); r0's s1 wraps (s1 is 120 px).
+    // ?edit=row&ecommands adds row editing and a command column, whose buttons are taller than a text line.
+    await openGrid(page, `${SMALL}&wrap&edit=row&ecommands`);
+    const wrapped = await metrics('r0', 's1');
+    expect(wrapped.lines).toBeGreaterThan(1);
+    expect(wrapped.pitch).toBeCloseTo(wrapped.normal, 0);
+    const one = await metrics('r1', 's1');
+    expect(one.rowHeight).toBeCloseTo(fixed.rowHeight, 0);
+    expect(one.center).toBeCloseTo(fixed.center, 0);
+    // The row keeps its height while it edits.
+    const rowHeight = () => page.locator('.salmon-data-grid-row[data-row-id="r1"]').evaluate((el) => el.getBoundingClientRect().height);
+    await page.locator(bodyCell('r1', 's2')).dblclick();
+    await expect(page.locator(`${bodyCell('r1', 's2')}[data-editing]`)).toHaveCount(1);
+    expect(await rowHeight()).toBeCloseTo(fixed.rowHeight, 0);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.salmon-data-grid-cell[data-editing]')).toHaveCount(0);
+    // Measured rows without content wrap: r1's s1 template breaks onto a second line, r2's stays on one.
+    await setExtra(
+      page,
+      `() => ({
+        textWrap: false,
+        columns: [
+          { field: 'id', header: 'ID', primaryKey: true, width: 90 },
+          { field: 's1', header: 'Text 1', width: 300, cellProps: { style: { whiteSpace: 'pre-line' } }, renderCell: (ctx) => (ctx.rowId === 'r1' ? ctx.formattedValue + '\\nsecond line' : ctx.formattedValue) },
+        ],
+      })`,
+    );
+    const two = await metrics('r1', 's1');
+    expect(two.lines).toBe(2);
+    expect(two.pitch).toBeCloseTo(two.normal, 0);
+    expect(two.rowHeight).toBeGreaterThan(fixed.rowHeight);
+    expect(two.rowHeight).toBeLessThan(2 * fixed.rowHeight);
+    expect((await metrics('r2', 's1')).center).toBeCloseTo(fixed.center, 0);
+    expect(problems).toEqual([]);
+  });
 });
 
 test.describe('command column', () => {

@@ -36,6 +36,28 @@ describe('SSR: loading indicator', () => {
     const custom = render({ data: pending(), renderLoading: ({ phase }) => `custom ${phase}`, classNames: { loading: 'mine' } });
     assert.match(custom, /class="salmon-data-grid-loading mine"[^>]*>custom initial</);
   });
+
+  it('the loading prop renders aria-busy and the indicator from the server render; off by default', () => {
+    const html = render({ loading: true });
+    assert.match(html, /role="grid"[^>]*aria-busy="true"/);
+    assert.equal(count(html, /class="salmon-data-grid-loading"[^>]*data-indicator="spinner"[^>]*aria-hidden="true"/), 1);
+    const idle = render({ loading: false });
+    assert.equal(count(idle, /aria-busy/), 0);
+    assert.equal(count(idle, /salmon-data-grid-loading/), 0);
+  });
+});
+
+describe('SSR: clickable rows and row names', () => {
+  it('data rows carry data-clickable only while onRowClick is bound; getRowProps aria attributes reach role="row"', () => {
+    const dataRows = (html: string) => [...html.matchAll(/<div[^>]*role="row"[^>]*>/g)].map((m) => m[0]).filter((tag) => tag.includes('data-row-id='));
+    const clickable = dataRows(render({ rows: 5, onRowClick: () => {} }));
+    assert.equal(clickable.length, 5);
+    assert.ok(clickable.every((tag) => /data-clickable=""/.test(tag)));
+    assert.equal(count(render({ rows: 5 }), /data-clickable/), 0);
+    const named = dataRows(render({ rows: 5, getRowProps: (row) => ({ 'aria-label': `Row of ${row.name}`, 'aria-describedby': `note-${row.id}` }) }));
+    assert.match(named[1] ?? '', /aria-label="Row of Person 1"/);
+    assert.match(named[1] ?? '', /aria-describedby="note-p1"/);
+  });
 });
 
 describe('setLoading, refresh, silent updates', () => {
@@ -99,7 +121,8 @@ function stubBody() {
     removeEventListener: (type: string) => listeners.delete(type),
     contains: () => true,
   } as unknown as HTMLElement;
-  const target = { closest: (selector: string) => (selector === '[data-row-id]' ? row : cell) };
+  // A plain cell: no interactive element (button, link, input) around the target.
+  const target = { closest: (selector: string) => (selector === '[data-row-id]' ? row : selector === '[data-column-id]' ? cell : null) };
   const fire = (type: 'click' | 'dblclick') => {
     let prevented = false;
     const event = { type, button: 0, target, preventDefault: () => (prevented = true) } as unknown as MouseEvent;

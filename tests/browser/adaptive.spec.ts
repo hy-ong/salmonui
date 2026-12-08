@@ -452,7 +452,9 @@ test.describe('touch', () => {
   });
 
   test('adaptive pager and toolbar targets are at least 44 px', async ({ page }) => {
-    await openGrid(page, `${DEV_URL}?rows=2000&cols=6&adaptive=horizontal&qpage=50&chrome`);
+    await openGrid(page, `${DEV_URL}?rows=2000&cols=6&adaptive=horizontal&qpage=50&qsizes&chrome`);
+    // The page-size label leaves the row but still names the select.
+    await expect(page.locator('.salmon-data-grid-pager__size select')).toHaveAccessibleName('Rows per page');
     const sizes = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('.salmon-data-grid-pager__button, .salmon-data-grid-toolbar__item')]
         .filter((el) => el.offsetParent !== null)

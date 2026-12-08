@@ -17,6 +17,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} అంశం)', other: '({count} అంశాలు)' },
   pageSize: 'ఒక్కో పేజీలో అంశాలు',
   allItems: 'అన్నీ',
+  goToPage: 'పేజీకి వెళ్లండి',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

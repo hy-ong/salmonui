@@ -465,28 +465,72 @@ test.describe('axe-core: detail rows and child grids', () => {
 });
 
 test.describe('axe-core: data error state', () => {
-  test('the default error row with its message and Retry button; retry restores the rows', async ({ page }) => {
+  const setFailReads = (page: Page, fail: boolean) =>
+    page.evaluate((f) => {
+      (window as unknown as { __failReads: boolean }).__failReads = f;
+    }, fail);
+
+  test('a failed page change keeps the last rows under the error bar with its message and Retry button; retry reads the page', async ({ page }) => {
     const problems = collectProblems(page);
     await page.goto(`${DEV_URL}remote.html?mode=paging&rows=2000`);
     await page.waitForFunction(() => window.__gridApi);
     const grid = page.getByRole('grid', { name: 'Remote orders' });
     await expect(grid.locator('.salmon-data-grid-row[data-row-id="r0"]')).toBeVisible();
-    await page.evaluate(() => {
-      (window as unknown as { __failReads: boolean }).__failReads = true;
-      window.__gridApi.goToPage(2);
-    });
-    const error = grid.locator('.salmon-data-grid-error');
-    await expect(error).toBeVisible();
-    await expect(error.locator('.salmon-data-grid-error__message')).toHaveText('The orders service is unavailable');
-    await expect(error.locator('[role="gridcell"]')).toHaveAttribute('aria-colspan', '7');
+    await setFailReads(page, true);
+    await page.evaluate(() => window.__gridApi.goToPage(2));
+    const bar = grid.locator('.salmon-data-grid-error-bar');
+    await expect(bar).toBeVisible();
+    await expect(bar.locator('.salmon-data-grid-error__message')).toHaveText('The orders service is unavailable');
+    await expect(bar.locator('[role="gridcell"]')).toHaveAttribute('aria-colspan', '7');
+    // The page 1 rows stay, marked stale; the error row does not replace them.
+    await expect(grid.locator('.salmon-data-grid-row[data-row-id="r0"]')).toBeVisible();
+    await expect(grid.locator('.salmon-data-grid-body')).toHaveAttribute('data-stale', '');
+    await expect(grid.locator('.salmon-data-grid-rows .salmon-data-grid-error')).toHaveCount(0);
     // label-content-name-mismatch (needs review): the pager's "Next pages" ellipsis button (see below).
-    await expectClean(page, 'data error', ['label-content-name-mismatch']);
-    await page.evaluate(() => {
-      (window as unknown as { __failReads: boolean }).__failReads = false;
-    });
-    await error.getByRole('button', { name: 'Retry' }).click();
+    await expectClean(page, 'data error bar', ['label-content-name-mismatch']);
+    await setFailReads(page, false);
+    await bar.getByRole('button', { name: 'Retry' }).click();
     await expect(grid.locator('.salmon-data-grid-row[data-row-id="r50"]')).toBeVisible();
     await expect(grid.locator('.salmon-data-grid-error')).toHaveCount(0);
+    await expect(grid.locator('.salmon-data-grid-body')).not.toHaveAttribute('data-stale');
+    expect(problems.filter((p) => !p.includes('The orders service is unavailable'))).toEqual([]);
+  });
+
+  test('a failed first read shows the error row; a failed refresh keeps the rows and the total, says so politely, and retries from the bar', async ({ page }) => {
+    const problems = collectProblems(page);
+    await page.addInitScript(() => {
+      (window as unknown as { __failReads: boolean }).__failReads = true;
+    });
+    await page.goto(`${DEV_URL}remote.html?mode=paging&rows=2000`);
+    await page.waitForFunction(() => window.__gridApi);
+    const grid = page.getByRole('grid', { name: 'Remote orders' });
+    // No rows to keep: the error row stands in for them.
+    const errorRow = grid.locator('.salmon-data-grid-rows .salmon-data-grid-error');
+    await expect(errorRow).toBeVisible();
+    await expect(errorRow.locator('.salmon-data-grid-error__message')).toHaveText('The orders service is unavailable');
+    await expect(grid.locator('.salmon-data-grid-error-bar')).toHaveCount(0);
+    await expectClean(page, 'data error row');
+    await setFailReads(page, false);
+    await errorRow.getByRole('button', { name: 'Retry' }).click();
+    await expect(grid.locator('.salmon-data-grid-row[data-row-id="r0"]')).toBeVisible();
+    const pager = page.locator('.salmon-data-grid-pager[role="navigation"]');
+    await expect(pager).toHaveAttribute('data-page-count', '40');
+    // A failed refresh: the rows and the total stay; the bar row follows the 50 rows (header row + 50 + 1).
+    await setFailReads(page, true);
+    await page.evaluate(() => window.__gridApi.refresh());
+    const bar = grid.locator('.salmon-data-grid-error-bar');
+    await expect(bar).toBeVisible();
+    await expect(grid.locator('.salmon-data-grid-row[data-row-id="r0"]')).toBeVisible();
+    await expect(grid.locator('.salmon-data-grid-body')).toHaveAttribute('data-stale', '');
+    await expect(pager).toHaveAttribute('data-page-count', '40');
+    await expect(grid).toHaveAttribute('aria-rowcount', '52');
+    await expect(bar.locator('[role="row"]')).toHaveAttribute('aria-rowindex', '52');
+    await expect(page.locator('.salmon-data-grid-live[role="status"]')).toContainText('The orders service is unavailable');
+    await setFailReads(page, false);
+    await bar.getByRole('button', { name: 'Retry' }).click();
+    await expect(bar).toHaveCount(0);
+    await expect(grid.locator('.salmon-data-grid-body')).not.toHaveAttribute('data-stale');
+    await expect(grid).toHaveAttribute('aria-rowcount', '51');
     expect(problems.filter((p) => !p.includes('The orders service is unavailable'))).toEqual([]);
   });
 });

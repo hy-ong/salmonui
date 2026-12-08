@@ -17,6 +17,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} element)', few: '({count} elementy)', many: '({count} elementów)', other: '({count} elementu)' },
   pageSize: 'Liczba elementów na stronie',
   allItems: 'Wszystkie',
+  goToPage: 'Przejdź do strony',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

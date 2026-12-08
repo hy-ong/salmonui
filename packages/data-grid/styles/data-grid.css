@@ -182,6 +182,15 @@
   background: var(--salmon-surface-hover);
 }
 
+/* Data rows while `onRowClick` is bound; text fields in cells keep their own cursor. */
+.salmon-data-grid-row[data-clickable] {
+  cursor: pointer;
+}
+
+.salmon-data-grid-row[data-clickable] .salmon-data-grid-cell :is(input, textarea, select, [contenteditable]) {
+  cursor: auto;
+}
+
 .salmon-data-grid-cell,
 .salmon-data-grid-header-cell {
   flex: none;
@@ -195,7 +204,8 @@
   display: block;
   /* Row lines live on the cells so every point of a row hits a cell. */
   border-block-end: 1px solid var(--salmon-data-grid-row-line);
-  line-height: calc(var(--salmon-data-grid-row-height) - 1px);
+  /* One line, centred by a line box as high as the row; a `getRowHeight` row sets its own height (Row.tsx). */
+  line-height: calc(var(--salmon-data-grid-own-row-height, var(--salmon-data-grid-row-height)) - 1px);
   text-overflow: ellipsis;
 }
 
@@ -209,12 +219,43 @@
 [dir='rtl'] .salmon-data-grid-cell:not([data-align]) { text-align: right; }
 [dir='rtl'] .salmon-data-grid-cell[data-align='end'] { text-align: left; }
 
+/*
+ * Measured rows (`estimatedRowHeight`, content wrap, row templates) grow with their content:
+ * its lines keep the normal line height (a row-height line box would put each line of
+ * multi-line content a whole row apart), and the cell centres them in the row, so one line
+ * sits where it does in a fixed row.
+ */
+.salmon-data-grid[data-measure-rows] .salmon-data-grid-cell {
+  align-content: center;
+  line-height: var(--salmon-line-height-normal);
+}
+
 /* Text wrap: content wrap implies measured row heights. */
 .salmon-data-grid[data-text-wrap='content'] .salmon-data-grid-cell,
 .salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-cell {
   white-space: normal;
   overflow-wrap: anywhere;
   line-height: var(--salmon-line-height-normal);
+  padding-block: calc((var(--salmon-data-grid-row-height) - 1px - 1.5em) / 2);
+}
+
+/*
+ * That block inset is for wrapped text: cells of editors, group captions and detail rows take
+ * none (align-content centres them), and the command buttons and the tree cell cancel it, the
+ * tree text taking it back, so these rows stay one row high.
+ */
+.salmon-data-grid[data-text-wrap='content'] .salmon-data-grid-cell:is([data-editing], .salmon-data-grid-group-caption__cell, .salmon-data-grid-detail-row__cell),
+.salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-cell:is([data-editing], .salmon-data-grid-group-caption__cell, .salmon-data-grid-detail-row__cell) {
+  padding-block: 0;
+}
+
+.salmon-data-grid[data-text-wrap='content'] :is(.salmon-data-grid-command, .salmon-data-grid-tree-cell),
+.salmon-data-grid[data-text-wrap='both'] :is(.salmon-data-grid-command, .salmon-data-grid-tree-cell) {
+  margin-block: calc((var(--salmon-data-grid-row-height) - 1px - 1.5em) / -2);
+}
+
+.salmon-data-grid[data-text-wrap='content'] .salmon-data-grid-tree-content,
+.salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-tree-content {
   padding-block: calc((var(--salmon-data-grid-row-height) - 1px - 1.5em) / 2);
 }
 
@@ -1316,6 +1357,11 @@ select.salmon-data-grid-input {
   display: none;
 }
 
+/* Reset (`showResetButton`) sits at the start of the footer, apart from OK / Cancel. */
+.salmon-data-grid-column-chooser__reset {
+  margin-inline-end: auto;
+}
+
 /* Filter bar. */
 .salmon-data-grid-filter-bar__cell {
   display: flex;
@@ -1408,6 +1454,22 @@ select.salmon-data-grid-input {
   cursor: default;
 }
 
+/* Loading item: keeps its text color (as Button's `loading`); the busy ring is
+   static like the export status ring (the grid stylesheet carries no spinner animation). */
+.salmon-data-grid-toolbar__item[aria-busy='true'] {
+  color: var(--salmon-text-primary);
+  cursor: progress;
+}
+
+.salmon-data-grid-toolbar__spinner {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  border: 2px solid var(--salmon-border-default);
+  border-block-start-color: var(--salmon-color-primary);
+  border-radius: 50%;
+}
+
 .salmon-data-grid-toolbar__search {
   flex: none;
 }
@@ -1436,6 +1498,12 @@ select.salmon-data-grid-input {
     forced-color-adjust: none;
     color: HighlightText;
     background: Highlight;
+  }
+
+  .salmon-data-grid-toolbar__spinner {
+    forced-color-adjust: none;
+    border-color: GrayText;
+    border-block-start-color: Highlight;
   }
 }
 

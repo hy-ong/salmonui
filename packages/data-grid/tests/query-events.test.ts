@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { DataGridPageChangeEvent, DataGridProps, DataGridSearchChangeEvent, DataGridSortChangeEvent } from '@salmonui/data-grid';
-import type { PagingState, SearchState, SortState } from '@salmonui/data-grid/engine';
+import type { DataSource, DataSourceResult, PagingState, SearchState, SortState } from '@salmonui/data-grid/engine';
 import { DataGridInstance } from '../dist/data-grid/instance.js';
 import { people, personColumns, type Person, newInstance } from './fixtures.ts';
 
@@ -213,6 +213,98 @@ describe('page events', () => {
     m.update({ paging: { pageSize: 10, page: 3 } });
     assert.equal(m.api.getPageInfo()?.page, 3);
     assert.equal(events, 0);
+    m.unmount();
+  });
+});
+
+/** A remote source whose reads settle by hand: `reads` lists every issued read as `page|sort|filter fields`. */
+function manualSource() {
+  const reads: string[] = [];
+  const pending: ((totalRowCount: number) => void)[] = [];
+  const source: DataSource<Person> = {
+    mode: 'remote',
+    read: (request) =>
+      new Promise<DataSourceResult<Person>>((resolve) => {
+        const q = request.query;
+        const filters = q.filters.map((f) => (f.kind === 'group' ? 'group' : f.columnId)).join();
+        reads.push(`${q.paging?.page ?? 0}|${q.sorting.map((s) => s.columnId).join()}|${filters}`);
+        pending.push((totalRowCount) => resolve({ version: request.version, rows: people(10), totalRowCount }));
+      }),
+  };
+  /** Settles the latest read with `totalRowCount` and waits for the result to apply. */
+  const answer = async (totalRowCount: number) => {
+    pending.at(-1)?.(totalRowCount);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  };
+  return { source, reads, answer };
+}
+
+describe('remote paging', () => {
+  it('a controlled page applies before the first result; a page past the total then moves to the last page', async () => {
+    const { source, reads, answer } = manualSource();
+    const changes: string[] = [];
+    const m = make({ data: source as never, paging: { pageSize: 10, page: 1 }, onPageChange: (e) => changes.push(`${e.source}:${e.previousPage}->${e.page}`) });
+    // Before the first result the total is unknown: any page is requested as given, and back to 1.
+    m.update({ paging: { pageSize: 10, page: 5 } });
+    assert.equal(m.api.getPageInfo()?.page, 5);
+    assert.equal(m.api.getPageInfo()?.totalKnown, false);
+    m.update({ paging: { pageSize: 10, page: 1 } });
+    m.update({ paging: { pageSize: 10, page: 5 } });
+    assert.deepEqual(reads, ['1||', '5||', '1||', '5||']);
+    // 25 rows are 3 pages: the grid goes to page 3 from 'api', the controlled page follows without a read.
+    await answer(25);
+    assert.deepEqual(changes, ['api:5->3']);
+    assert.deepEqual(reads.at(-1), '3||');
+    m.update({ paging: { pageSize: 10, page: 3 } });
+    await answer(25);
+    assert.equal(reads.length, 5);
+    assert.equal(m.api.getPageInfo()?.page, 3);
+    assert.equal(m.api.getPageInfo()?.totalKnown, undefined);
+    m.unmount();
+  });
+
+  it('refresh({ page: 1 }) reads page 1 once and raises onPageChange; the page prop that follows reads nothing', async () => {
+    const { source, reads, answer } = manualSource();
+    const changes: string[] = [];
+    const m = make({ data: source as never, paging: { pageSize: 10, page: 3 }, onPageChange: (e) => changes.push(`${e.source}:${e.previousPage}->${e.page}`) });
+    await answer(100);
+    m.api.refresh({ page: 1 });
+    assert.deepEqual(reads, ['3||', '1||']);
+    assert.deepEqual(changes, ['api:3->1']);
+    m.update({ paging: { pageSize: 10, page: 1 } });
+    await answer(100);
+    assert.equal(reads.length, 2);
+    m.unmount();
+  });
+
+  it('a sort, a filter or a filters prop on page 3 reads page 1 once, with onPageChange', async () => {
+    const { source, reads, answer } = manualSource();
+    const changes: string[] = [];
+    const m = make({ data: source as never, sorting: true, filtering: true, paging: { pageSize: 10, page: 3 }, onPageChange: (e) => changes.push(`${e.source}:${e.previousPage}->${e.page}`) });
+    await answer(100);
+    m.api.sortColumn('age', 'asc');
+    m.api.goToPage(3);
+    m.api.filterColumn('name', 'contains', 'Person');
+    m.api.goToPage(3);
+    // A prop-driven query change returns to page 1 with the page events too (the page prop is unchanged).
+    m.update({ filtering: { filters: [{ field: 'age', operator: 'greaterThan', value: 30 }] } });
+    assert.deepEqual(reads, ['3||', '1|age|', '3|age|', '1|age|name', '3|age|name', '1|age|age']);
+    assert.deepEqual(changes, ['api:3->1', 'api:1->3', 'api:3->1', 'api:1->3', 'api:3->1']);
+    m.unmount();
+  });
+
+  it('controlled filters and page passed back read nothing more; query and page props changed together read once', async () => {
+    const { source, reads, answer } = manualSource();
+    const changes: string[] = [];
+    const m = make({ data: source as never, sorting: true, filtering: true, paging: { pageSize: 10, page: 3 }, onPageChange: (e) => changes.push(`${e.source}:${e.previousPage}->${e.page}`) });
+    await answer(100);
+    // A URL-controlled app: the filter row returns to page 1, the app passes the filters and page 1 back.
+    m.instance.dispatchFrom('keyboard', { type: 'filter.byColumn', columnId: 'age', operator: 'greaterThan', value: 30, source: 'bar' });
+    m.update({ filtering: { filters: [{ field: 'age', operator: 'greaterThan', value: 30, logic: 'and' }] }, paging: { pageSize: 10, page: 1 } });
+    // History back: a sort, no filters and page 2 in one update; the page prop decides, without page events.
+    m.update({ sorting: { sortBy: [{ field: 'age', direction: 'asc' }] }, filtering: { filters: [] }, paging: { pageSize: 10, page: 2 } });
+    assert.deepEqual(reads, ['3||', '1||age', '2|age|']);
+    assert.deepEqual(changes, ['keyboard:3->1']);
     m.unmount();
   });
 });

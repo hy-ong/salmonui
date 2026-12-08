@@ -16,6 +16,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '（{count} 個項目）',
   pageSize: '每頁項目數',
   allItems: '全部',
+  goToPage: '跳去頁碼',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

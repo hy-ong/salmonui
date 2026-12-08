@@ -61,6 +61,13 @@ export type DataGridElementProps = {
   title?: string;
 } & { [key: `data-${string}`]: string | number | boolean | undefined };
 
+/** `getRowProps` result: the element props plus a name and a description for the `role="row"` element. */
+export type DataGridRowAttributes = DataGridElementProps & {
+  'aria-label'?: string;
+  'aria-labelledby'?: string;
+  'aria-describedby'?: string;
+};
+
 export interface DataGridCellContext<Row> {
   row: Row;
   rowId: RowId;
@@ -155,7 +162,13 @@ export interface DataGridRowElementProps {
   'aria-setsize'?: number;
   'aria-expanded'?: boolean;
   'aria-busy'?: boolean;
+  /** From `getRowProps`. */
+  'aria-label'?: string;
+  'aria-labelledby'?: string;
+  'aria-describedby'?: string;
   'data-alt'?: '';
+  /** Data rows while `onRowClick` is bound. */
+  'data-clickable'?: '';
   ref?: Ref<HTMLDivElement>;
   [key: `data-${string}`]: string | number | boolean | undefined;
 }
@@ -569,12 +582,18 @@ export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQu
 
   renderRow?: (ctx: DataGridRowContext<Row>) => ReactNode;
   renderEmpty?: (ctx: DataGridEmptyContext) => ReactNode;
-  /** Body content while the data source failed to load. Default: the error message and a Retry button. */
+  /**
+   * Content shown while the data source failed to load. Default: the error
+   * message and a Retry button. Without earlier rows it stands in for the
+   * rows. After a failed later read (refresh, poll, page or sort change)
+   * the last rows and total stay, muted, and the content renders in a
+   * one-row bar at the bottom of the grid (`ctx.stale` is true).
+   */
   renderError?: (ctx: DataGridDataErrorContext) => ReactNode;
   /** Once per committed change of the displayed rows; never on scroll, focus, selection, or expansion. */
   onViewChange?: (event: DataGridViewChangeEvent) => void;
   /** Called for rendered rows only; `ctx.tree` in tree mode. */
-  getRowProps?: (row: Row, rowIndex: number, ctx: { readonly tree?: DataGridTreeContext }) => DataGridElementProps | undefined;
+  getRowProps?: (row: Row, rowIndex: number, ctx: { readonly tree?: DataGridTreeContext }) => DataGridRowAttributes | undefined;
   rowClassName?: (row: Row, rowIndex: number) => string | undefined;
   /** Called for rendered cells only. */
   getCellProps?: (ctx: DataGridCellContext<Row>) => DataGridElementProps | undefined;

@@ -66,6 +66,7 @@ function DataGridCardRowImpl<Row>({ rowId, rowIndex, columns }: DataGridCardRowP
   if (selected) rowProps['data-selected'] = '';
   if (style) rowProps.style = style;
   if (rowIndex % 2 === 1) rowProps['data-alt'] = '';
+  if (render.rowClick && !rowId.startsWith('__')) rowProps['data-clickable'] = '';
   if (instance.layout.config.measureRows) rowProps.ref = instance.measureRow;
   const fields: ReactNode[] = [];
   for (let i = 0; i < columns.length; i++) {

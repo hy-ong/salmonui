@@ -19,6 +19,7 @@ export default function PagerBasicsDemo() {
         pageSize={pageSize}
         totalCount={TOTAL}
         pageSizeOptions={[10, 20, 50, 100, 'all']}
+        pageJump
         onBeforePageChange={(e) => {
           // A cancellable before-event: page 13 is skipped.
           if (e.page === 13) {

@@ -19,6 +19,7 @@ import type { DataGridInstance } from './instance.js';
 import type { DataGridText } from './locale-text.js';
 import type { ColumnView } from './layout.js';
 import type { DataGridAggregate, DataGridAggregateContext, DataGridAggregateRow, DataGridProps } from './types.js';
+import { dataErrorView } from './view-events.js';
 
 type GroupingFacade<Row> = {
   getGroup(rowId: RowId): GroupRowSnapshot | undefined;
@@ -218,7 +219,8 @@ function DataGridFooterImpl() {
   const rows = aggregateRowsAt(props.aggregates, 'footer');
   // The footer values change only with the row model or data result.
   const values = useEngineSelector(instance, () => aggregatesOf(instance)?.getFooter() ?? null);
-  const rowCount = useEngineSelector(instance, (s) => s.rows.count);
+  // Rows before the footer rows: the body rows and the data error bar row while it shows.
+  const rowsBefore = useEngineSelector(instance, (s) => s.rows.count + (dataErrorView(s) === 'bar' ? 1 : 0));
   // `count` follows the aggregate scope like the values: the page's data rows for `aggregateScope: 'page'`,
   // every matching row for 'all' or server aggregates (which cover every matching row). Pinned rows
   // count in the footer totals; a view's dataCount and the paging total leave them out.
@@ -236,7 +238,7 @@ function DataGridFooterImpl() {
   return (
     <div role="rowgroup" className={`salmon-data-grid-footer${render.classNames?.footer ? ` ${render.classNames.footer}` : ''}`} style={render.styles?.footer}>
       {rows.map((row, i) => (
-        <div key={i} role="row" aria-rowindex={render.headerRows + rowCount + i + 1} className="salmon-data-grid-row salmon-data-grid-footer-row">
+        <div key={i} role="row" aria-rowindex={render.headerRows + rowsBefore + i + 1} className="salmon-data-grid-row salmon-data-grid-footer-row">
           {aggregateCells({ instance, text: render.text, view, row, placement: 'footer', aggregates: values, group: null, count })}
         </div>
       ))}

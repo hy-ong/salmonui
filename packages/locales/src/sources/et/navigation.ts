@@ -17,6 +17,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '(1 üksus)', other: '({count} üksust)' },
   pageSize: 'Üksusi lehel',
   allItems: 'Kõik',
+  goToPage: 'Liigu lehele',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

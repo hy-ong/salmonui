@@ -17,6 +17,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '({count} ခု)',
   pageSize: 'တစ်မျက်နှာလျှင် ပြသမည့် အရေအတွက်',
   allItems: 'အားလုံး',
+  goToPage: 'စာမျက်နှာသို့ သွားရန်',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

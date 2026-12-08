@@ -156,8 +156,9 @@ describe('rows', () => {
       getCellProps: (ctx) => (ctx.field === 'age' ? { className: 'age-cell' } : undefined),
       getRowHeight: (row) => (row.active ? 50 : 30),
     });
-    assert.match(html, /data-age="20" role="row"[^>]*class="salmon-data-grid-row is-active"[^>]*style="opacity:0.5;height:50px"/);
-    assert.match(html, /data-age="21" role="row"[^>]*class="salmon-data-grid-row"[^>]*style="opacity:0.5;height:30px"[^>]*data-alt=""/);
+    // The row's own height also sizes its cells' line box (`--salmon-data-grid-own-row-height`).
+    assert.match(html, /data-age="20" role="row"[^>]*class="salmon-data-grid-row is-active"[^>]*style="opacity:0.5;height:50px;--salmon-data-grid-own-row-height:50px"/);
+    assert.match(html, /data-age="21" role="row"[^>]*class="salmon-data-grid-row"[^>]*style="opacity:0.5;height:30px;--salmon-data-grid-own-row-height:30px"[^>]*data-alt=""/);
     assert.match(html, /class="salmon-data-grid-cell age-cell"/);
   });
 

@@ -17,6 +17,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '({count} รายการ)',
   pageSize: 'รายการต่อหน้า',
   allItems: 'ทั้งหมด',
+  goToPage: 'ไปที่หน้า',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

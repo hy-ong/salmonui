@@ -62,10 +62,19 @@ rebinds built-in commands to other key combinations
 ```
 
 `api.setLoading(true)` / `api.setLoading(false)` show and hide the loading
-indicator, and `api.refresh()` re-reads the data with the current
+indicator (the `loading` prop sets the same flag declaratively; the later
+of the two wins), and `api.refresh()` re-reads the data with the current
 query; headers and columns need no refresh method because they
-render from props. Both are shown
-on the [data sources](/docs/data-grid/data-sources) page.
+render from props. `api.refresh({ page: 1 })` re-reads from the first
+page (after the input of a filter form changed, say), and
+`api.refresh({ silent: true })` polls without the loading indicator,
+reusing a read of the same query still in flight:
+
+```ts
+setInterval(() => api.refresh({ silent: true }), 30000);
+```
+
+Both are shown on the [data sources](/docs/data-grid/data-sources) page.
 
 <!-- demo: grid-api -->
 

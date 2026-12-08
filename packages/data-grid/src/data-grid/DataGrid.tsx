@@ -33,7 +33,7 @@ import { DataGridOutputStatus } from './OutputStatus.js';
 import type { DataGridPagerProps } from './Pager.js';
 import { isGroupedView } from './layout.js';
 import { DataGridSheetContext } from './sheet.js';
-import { DataGridViewEvents } from './view-events.js';
+import { DataGridDataErrorBar, DataGridViewEvents, dataErrorView } from './view-events.js';
 import type { DataGridAggregateRow, DataGridProps } from './types.js';
 import { catalogOf, createDataGridText, resolveDir } from './locale-text.js';
 import { readFeatures } from '#data-grid-features';
@@ -192,6 +192,8 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
 
   const columnLayout = useSyncExternalStore(layout.subscribe, layout.getColumnLayout, layout.getServerColumnLayout);
   const rowCount = useEngineSelector(instance, (s) => s.rows.count);
+  // A failed read that keeps the last rows: the error bar row follows them (aria-rowcount counts it).
+  const errorBar = useEngineSelector(instance, dataErrorView) === 'bar';
   // Grouped models only: detail rows also wrap the model in a view.
   const grouped = useEngineSelector(instance, (s) => isGroupedView(s.rows.view));
   const columnCount = useEngineSelector(instance, (s) => s.columns.visible.length);
@@ -245,16 +247,19 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   const renderGroupCaption = groupingOf(props)?.renderCaption;
   const resizable = props.resizable ?? false;
   const reorderable = props.reorderable ?? false;
+  const rowClick = props.onRowClick !== undefined;
   // useMemo: the context value must keep its identity while these props do,
   // otherwise every cell would re-render on any parent render.
   const render = useMemo<DataGridRenderOptions<Row>>(
     () => ({
       renderRow, renderEmpty, getRowProps, rowClassName, getCellProps, classNames, styles, textWrap, resizable, reorderable, overflow, headerRows, mergeCells,
       columnMenu, filtering, toolbar, filterBar, frozenTop, frozenBottom, cellRangeBorder, headerGroupToggle, sortIndicators, groupChipRemove, groupChipReorder, renderGroupCaption, text, searchHighlight,
+      rowClick,
     }),
     [
       renderRow, renderEmpty, getRowProps, rowClassName, getCellProps, classNames, styles, textWrap, resizable, reorderable, overflow, headerRows, mergeCells,
       columnMenu, filtering, toolbar, filterBar, frozenTop, frozenBottom, cellRangeBorder, headerGroupToggle, sortIndicators, groupChipRemove, groupChipReorder, renderGroupCaption, text, searchHighlight,
+      rowClick,
     ],
   );
 
@@ -292,7 +297,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
       aria-label={props['aria-label']}
       aria-labelledby={props['aria-labelledby']}
       aria-describedby={props['aria-describedby']}
-      aria-rowcount={headerRows + rowCount + footerRowCount(aggregates)}
+      aria-rowcount={headerRows + rowCount + footerRowCount(aggregates) + (errorBar ? 1 : 0)}
       aria-colcount={columnCount}
       aria-busy={busy || undefined}
       aria-multiselectable={multiselectable || undefined}
@@ -326,7 +331,9 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
         <DataGridHeader />
         {EditSlot && instance.editing.active ? <EditSlot part="top" /> : null}
         <DataGridBody />
-        {EditSlot && instance.editing.active ? <EditSlot part="bottom" /> : null}
+        {/* The sticky bottom added rows sit above the footer rows and the error bar, like the frozen bottom rows (Body.tsx). */}
+        {EditSlot && instance.editing.active ? <EditSlot part="bottom" insetBlockEnd={(footerRowCount(aggregates) + (errorBar ? 1 : 0)) * rowHeight} /> : null}
+        {errorBar ? <DataGridDataErrorBar instance={instance as unknown as DataGridInstance<unknown>} columnCount={columnCount} rowIndex={headerRows + rowCount + 1} footerHeight={footerRowCount(aggregates) * rowHeight} /> : null}
         {FooterRows ? <FooterRows /> : null}
       </div>
       <DataGridLoadingOverlay indicator={props.loadingIndicator} renderLoading={props.renderLoading} className={classNames?.loading} style={styles?.loading} />

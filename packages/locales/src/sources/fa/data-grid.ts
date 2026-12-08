@@ -140,10 +140,12 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} مورد)', other: '({count} مورد)' },
   pageSize: 'تعداد سطرها در صفحه',
   allRows: 'همه',
+  goToPage: 'رفتن به صفحه',
   // Columns, menus, toolbar
   columnChooser: 'ستون‌ها',
   chooseColumns: 'انتخاب ستون‌ها',
   searchColumns: 'جستجوی ستون‌ها',
+  resetColumns: 'بازنشانی',
   columnsShown: '{shown} از {total} ستون نمایش داده می‌شود',
   resizeColumn: 'تغییر عرض {column}',
   columnResizer: 'ابزار تغییر عرض ستون',

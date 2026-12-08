@@ -198,6 +198,8 @@ export function planZone<Row>(
     const height = (rows: number): string => (metrics ? `${metrics.offsetOf(from + rows) - metrics.offsetOf(from)}px` : rowsHeight(rows));
     if (span.row + span.above > 1) style.height = height(span.row + span.above);
     if (span.above > 0) style.marginBlockStart = `calc(-1 * ${height(span.above)})`;
+    // Carried by a later row: the line stays centred in the span's first row (Row.tsx sets a row's own height).
+    if (span.above > 0 && metrics) Object.assign(style, { '--salmon-data-grid-own-row-height': height(1) });
     return style;
   };
   const planned = (s: number, span: ZoneSpan): PlannedCell<Row> => {

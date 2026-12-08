@@ -76,7 +76,7 @@ The keyboard map (Mod is Ctrl, or ⌘ on macOS):
 | --- | --- |
 | Arrow keys | Move focus |
 | Shift+Arrow keys | Extend the selection |
-| Enter / Shift+Enter | Move to the cell below / above and select it |
+| Enter / Shift+Enter | Move to the cell below / above and select it (Enter fires `onRowClick` first; its `preventDefault()` cancels the move) |
 | Space | Toggle the focused row or cell |
 | Shift+Space | Select the focused row |
 | Ctrl+Space | Toggle the focused column (with `columns: true`) |

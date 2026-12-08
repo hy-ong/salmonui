@@ -18,6 +18,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '({count} atriði)',
   pageSize: 'Atriði á síðu',
   allItems: 'Öll',
+  goToPage: 'Fara á síðu',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

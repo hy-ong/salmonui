@@ -81,4 +81,31 @@ describe('refresh()', () => {
     assert.equal(reads[0]?.signal.aborted, true);
     assert.ok((reads[1]?.version ?? 0) > (reads[0]?.version ?? 0));
   });
+
+  it('silent (polling): the status stays ready and a read of the same query in flight is reused', async () => {
+    const reads: DataSourceRequest[] = [];
+    const settle: (() => void)[] = [];
+    const source: DataSource<Person> = {
+      mode: 'remote',
+      read: (request) => {
+        reads.push(request);
+        return new Promise<DataSourceResult<Person>>((resolve) => settle.push(() => resolve({ version: request.version, rows: people(3), totalRowCount: 3 })));
+      },
+    };
+    const engine = createDataGridEngine<Person>({ getRowId, columns: personColumns, dataSource: source });
+    settle[0]?.();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(engine.getSnapshot().data.status, 'ready');
+    engine.refresh({ silent: true });
+    assert.equal(reads.length, 2);
+    assert.equal(engine.getSnapshot().data.status, 'ready', 'no loading state: no indicator, no aria-busy');
+    // A poll slower than its interval: the next silent refresh reuses the read in flight.
+    engine.refresh({ silent: true });
+    assert.equal(reads.length, 2);
+    assert.equal(reads[1]?.signal.aborted, false);
+    settle[1]?.();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(engine.getSnapshot().data.status, 'ready');
+    assert.equal(engine.getSnapshot().data.version, reads[1]?.version);
+  });
 });

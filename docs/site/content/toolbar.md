@@ -58,10 +58,17 @@ cell or keystroke.
 ## Custom items
 
 An item object is a `DataGridToolbarItem`: `id`, `label`, `icon`,
-`title` (tooltip), `align`, `disabled` and `render` for custom content. An
+`title` (tooltip), `align`, `disabled`, `loading` and `render` for custom content. An
 object whose `id` is a built-in id keeps the built-in behavior and takes the
-new label, icon, title, alignment or `disabled`. `disabled` is reactive:
-pass a new value and the item updates.
+new label, icon, title, alignment, `disabled` or `loading`. `disabled` and
+`loading` are reactive: pass a new value and the item updates.
+
+`loading: true` marks a running action: a busy ring takes the icon's place,
+the button gets `aria-busy` and `aria-disabled` and "Loading" (the
+`loading` locale key) is added to its name, and clicks, Enter and Space do
+nothing until `loading` is false again. The item keeps its tab stop and its
+text color; in the overflow menu it is disabled. The ring is static, like the
+grid's other busy indicators, so it needs no reduced-motion handling.
 
 Give a `render` item a `label`: it names the button (`aria-label`, so an
 icon-only render stays accessible) and is the item's text in the overflow

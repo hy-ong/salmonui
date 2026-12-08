@@ -100,6 +100,27 @@ start. The grid attaches one delegated listener per event type on the body,
 and only while one of these handlers is bound. There is no context-menu
 twin: right clicks go through `onBeforeContextMenuOpen`.
 
+A click on an interactive element inside a row (a button, link, input,
+select or label of a cell template, the selection checkbox) is that
+element's own action: `onCellClick` still fires, `onRowClick` does not.
+
+`onRowClick` also fires from the keyboard, with `source: 'keyboard'`, when
+focus is on a data cell itself. A focused element inside a cell (a button
+or link of a template) keeps Enter and Space for itself: no row event, and
+the selection does not move or toggle. On the cell itself, Enter always
+fires it, Space only while selection is off (with selection, Space keeps
+toggling the row). `field` and `column` are the focused cell's, and
+`nativeEvent` is a synthetic `click` that is never dispatched (`detail: 0`,
+with the key's modifier flags). After Enter the built-in action runs unless
+the handler called `preventDefault()`: with selection on, focus moves to the
+cell below and selects it. Space is always consumed. Keys fire no
+`onCellClick` and no double-click events, and they skip the selection
+column, the row drag and detail toggle columns, and a row being edited.
+
+While `onRowClick` is bound, every data row carries `data-clickable`, and
+the stylesheet gives it `cursor: pointer` (text inputs in cells keep their
+own cursor).
+
 <!-- demo: row-events -->
 
 ## API reference

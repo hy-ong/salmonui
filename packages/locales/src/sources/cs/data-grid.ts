@@ -136,10 +136,12 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} položka)', few: '({count} položky)', other: '({count} položek)' },
   pageSize: 'Počet řádků na stránku',
   allRows: 'Vše',
+  goToPage: 'Přejít na stránku',
   // Columns, menus, toolbar
   columnChooser: 'Sloupce',
   chooseColumns: 'Vybrat sloupce',
   searchColumns: 'Hledat sloupce',
+  resetColumns: 'Obnovit',
   columnsShown: 'Zobrazené sloupce: {shown} z {total}',
   resizeColumn: 'Změnit šířku: {column}',
   columnResizer: 'úchyt pro změnu šířky sloupce',

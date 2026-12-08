@@ -136,10 +136,12 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '({count} objekt)',
   pageSize: 'Rader per sida',
   allRows: 'Alla',
+  goToPage: 'Gå till sida',
   // Columns, menus, toolbar
   columnChooser: 'Kolumner',
   chooseColumns: 'Välj kolumner',
   searchColumns: 'Sök efter kolumner',
+  resetColumns: 'Återställ',
   columnsShown: 'Visade kolumner: {shown} av {total}',
   resizeColumn: 'Ändra bredden på {column}',
   columnResizer: 'reglage för kolumnbredd',

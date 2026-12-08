@@ -16,6 +16,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '(abu {count})', other: '(abubuwa {count})' },
   pageSize: 'Yawan abubuwa a kowane shafi',
   allItems: 'Duka',
+  goToPage: 'Je zuwa shafi',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

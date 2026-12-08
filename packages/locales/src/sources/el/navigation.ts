@@ -17,6 +17,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '(1 στοιχείο)', other: '({count} στοιχεία)' },
   pageSize: 'Στοιχεία ανά σελίδα',
   allItems: 'Όλα',
+  goToPage: 'Μετάβαση στη σελίδα',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

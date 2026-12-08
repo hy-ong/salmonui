@@ -147,7 +147,11 @@ function DataGridRowRendererImpl<Row>({ rowId, rowIndex, view, rowSpans, pinned 
   const { className: extraClass, style: extraStyle, ...extraRest } = extra ?? {};
   const partStyle = render.styles?.row;
   let style: CSSProperties | undefined = partStyle || extraStyle ? { ...partStyle, ...extraStyle } : undefined;
-  if (getRowHeight && !instance.layout.config.measureRows) style = { ...style, height: getRowHeight(row) };
+  if (getRowHeight && !instance.layout.config.measureRows) {
+    // The cells centre their line in this height, not the grid's row height.
+    const height = getRowHeight(row);
+    style = { ...style, height, '--salmon-data-grid-own-row-height': `${height}px` } as CSSProperties;
+  }
   const rowProps: DataGridRowElementProps = {
     ...extraRest,
     role: 'row',
@@ -165,6 +169,7 @@ function DataGridRowRendererImpl<Row>({ rowId, rowIndex, view, rowSpans, pinned 
   if (pinned) rowProps['data-pinned'] = pinned === 'last' ? 'last' : '';
   if (style) rowProps.style = style;
   if (rowIndex % 2 === 1) rowProps['data-alt'] = '';
+  if (render.rowClick && !rowId.startsWith('__')) rowProps['data-clickable'] = '';
   // The `editing` feature's row marks (the inert selector returns null).
   if (edit) Object.assign(rowProps, instance.features.selectors.editRowAttrs(ui));
   if (instance.layout.config.measureRows) rowProps.ref = instance.measureRow;

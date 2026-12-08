@@ -79,6 +79,8 @@ export class DataGridStatePersistence<Row> {
     const scroll = result.scroll;
     const viewport = this.instance.getViewport();
     if (!scroll || !viewport) return result;
+    // A restored remote page lands later: its page change keeps this scroll position (paging-ui.ts).
+    this.instance.keepScrollFor = this.instance.query.pageKey();
     const apply = (): void => {
       viewport.scrollTop = scroll.top;
       viewport.scrollLeft = this.instance.rtl ? -scroll.left : scroll.left;

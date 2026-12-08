@@ -3,7 +3,8 @@
 // Pager: first / previous / numeric / next / last buttons,
 // `...` buttons for the previous and next page sets (`paging.buttonCount`
 // numeric buttons at a time), an optional page size dropdown
-// (`paging.pageSizeOptions`), and the "1 of 10 pages (100 items)" info.
+// (`paging.pageSizeOptions`), an optional page field (`paging.pageJump`),
+// and the "1 of 10 pages (100 items)" info ("Page 3" while a remote total is unknown).
 // `role="navigation"`, `aria-current="page"`. Pager keys (ArrowLeft/Right,
 // PageUp/PageDown, Home/End) resolve through the grid keymap in the `pager`
 // context; Tab moves between the controls. The pager renders as the next
@@ -12,7 +13,7 @@
 // paging module (`engine.paging.getInfo()`) through one primitive selector.
 // With the filter row, the pager also shows the filter status (`filter-status.tsx`).
 
-import { createContext, memo, use, useLayoutEffect, useRef, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { createContext, memo, use, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { joinClass } from './Cell.js';
 import { useEngineSelector, useDataGridInstance, useDataGridRender, useDataGridText } from './context.js';
 import type { DataGridInstance } from './instance.js';
@@ -53,17 +54,24 @@ interface PagerModel {
   readonly pageSize: number;
   readonly pageCount: number;
   readonly total: number;
+  /** False before a remote source reports its total: no item count, no last page, no `'all'` size. */
+  readonly known: boolean;
 }
 
-/** `page|pageSize|pageCount|total` so the selector returns a primitive. */
+/** `page|pageSize|pageCount|total|known` so the selector returns a primitive. */
 function pagerKey(instance: DataGridInstance<unknown>): string {
   const info = instance.query.pageInfo();
-  return info ? `${info.page}|${info.pageSize}|${info.pageCount}|${info.totalRowCount}` : '';
+  return info ? `${info.page}|${info.pageSize}|${info.pageCount}|${info.totalRowCount}|${info.totalKnown === false ? 0 : 1}` : '';
 }
 
 function parseKey(key: string): PagerModel {
-  const [page, pageSize, pageCount, total] = key.split('|').map(Number) as [number, number, number, number];
-  return { page, pageSize, pageCount, total };
+  const [page, pageSize, pageCount, total, known] = key.split('|').map(Number) as [number, number, number, number, number];
+  return { page, pageSize, pageCount, total, known: known === 1 };
+}
+
+/** `'all'` needs the total: left out while it is unknown. */
+function knownSizes(sizes: readonly (number | 'all')[], known: boolean): readonly (number | 'all')[] {
+  return known ? sizes : sizes.filter((v) => v !== 'all');
 }
 
 /** First and last page of the numeric button set that contains `page`. */
@@ -71,6 +79,40 @@ export function pageSet(page: number, pageCount: number, visible: number): { sta
   const size = Math.max(1, Math.floor(visible));
   const start = Math.floor((page - 1) / size) * size + 1;
   return { start, end: Math.min(pageCount, start + size - 1) };
+}
+
+/**
+ * `paging.pageJump`: shows the current page; the typed text is a draft until
+ * Enter or blur commits it (as the PDF viewer's page field). A value that is
+ * not a number restores the current page; `onCommit` clamps. Its keys stay in
+ * the field: the grid keymap skips inputs.
+ */
+function PagerJump({ page, label, onCommit }: { readonly page: number; readonly label: string; onCommit(page: number): void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = (): void => {
+    if (draft === null) return;
+    setDraft(null);
+    const n = Number.parseInt(draft, 10);
+    if (Number.isFinite(n)) onCommit(n);
+  };
+  return (
+    <label className="salmon-data-grid-pager__jump">
+      <span className="salmon-data-grid-pager__jump-label">{label}</span>
+      <input
+        className="salmon-data-grid-input"
+        type="text"
+        inputMode="numeric"
+        value={draft ?? String(page)}
+        onChange={(e) => setDraft(e.target.value)}
+        onFocus={(e) => e.currentTarget.select()}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing) commit();
+          else if (e.key === 'Escape') setDraft(null);
+        }}
+      />
+    </label>
+  );
 }
 
 /** The built-in pager UI (exported so a `renderPager` slot can wrap it). */
@@ -90,10 +132,10 @@ function DataGridDefaultPagerImpl() {
     navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true });
   });
   if (!key) return null;
-  const { page, pageSize, pageCount, total } = parseKey(key);
+  const { page, pageSize, pageCount, total, known } = parseKey(key);
   const visible = pagingOf(pagerProps as never)?.buttonCount ?? DEFAULT_PAGE_BUTTON_COUNT;
   const { start, end } = pageSet(page, pageCount, visible);
-  const sizes = pageSizeOptionsOf(pagerProps);
+  const sizes = knownSizes(pageSizeOptionsOf(pagerProps), known);
   const onClick = (event: ReactMouseEvent<HTMLElement>): void => {
     const button = (event.target as Element).closest<HTMLElement>('[data-page]');
     if (!button || button.getAttribute('aria-disabled') === 'true') return;
@@ -148,8 +190,9 @@ function DataGridDefaultPagerImpl() {
         {start > 1 ? button(start - 1, text('previousPages'), 'prev-set', '…', false) : null}
         {numbers}
         {end < pageCount ? button(end + 1, text('nextPages'), 'next-set', '…', false) : null}
-        {button(Math.min(pageCount, page + 1), text('nextPage'), 'next', null, page >= pageCount, 'pagerNext')}
-        {button(pageCount, text('lastPage'), 'last', null, page >= pageCount, 'pagerLast')}
+        {/* While the total is unknown the page count is only the current page: Next requests the following page (the paging reducer accepts it). */}
+        {button(known ? Math.min(pageCount, page + 1) : page + 1, text('nextPage'), 'next', null, known && page >= pageCount, 'pagerNext')}
+        {button(pageCount, text('lastPage'), 'last', null, !known || page >= pageCount, 'pagerLast')}
       </div>
       {sizes.length ? (
         <label className="salmon-data-grid-pager__size">
@@ -171,8 +214,21 @@ function DataGridDefaultPagerImpl() {
           <span className="salmon-data-grid-pager__size-label">{text('pageSize')}</span>
         </label>
       ) : null}
+      {pagingOf(pagerProps as never)?.pageJump ? (
+        <PagerJump
+          page={page}
+          label={text('goToPage')}
+          onCommit={(n) => {
+            // Clamped into the pages the pager shows (no upper bound while the total is unknown); the typed value is keyboard input.
+            const target = Math.max(1, known ? Math.min(n, pageCount) : n);
+            if (target !== page) instance.dispatchFrom('keyboard', { type: 'paging.goToPage', page: target });
+          }}
+        />
+      ) : null}
       <div className="salmon-data-grid-pager__info">
-        <span className="salmon-data-grid-pager__pages">{text('pagerInfo', { page: page, pageCount: pageCount })}</span> <span className="salmon-data-grid-pager__items">{text('pagerItems', { count: total })}</span>
+        {/* No page count while the total is unknown: "Page 3", not "3 of 3 pages". */}
+        <span className="salmon-data-grid-pager__pages">{known ? text('pagerInfo', { page: page, pageCount: pageCount }) : text('pageButton', { page })}</span>
+        {known ? <> <span className="salmon-data-grid-pager__items">{text('pagerItems', { count: total })}</span></> : null}
       </div>
       {pagerProps.filterStatus ? <DataGridFilterStatus /> : null}
     </div>
@@ -191,13 +247,14 @@ function DataGridPagerImpl() {
   if (!enabled || !key) return null;
   const template = pagerProps.renderPager;
   if (!template) return <DataGridDefaultPager />;
-  const { page, pageSize, pageCount, total } = parseKey(key);
+  const { page, pageSize, pageCount, total, known } = parseKey(key);
   const props: DataGridPagerContext = {
     page,
     pageSize,
     pageCount,
     totalRowCount: total,
-    pageSizeOptions: pageSizeOptionsOf(pagerProps).map((v) => (v === 'all' ? Math.max(1, total) : v)),
+    totalKnown: known,
+    pageSizeOptions: knownSizes(pageSizeOptionsOf(pagerProps), known).map((v) => (v === 'all' ? Math.max(1, total) : v)),
     goToPage: (p) => instance.dispatchFrom('pointer', { type: 'paging.goToPage', page: p }),
     setPageSize: (n) => instance.dispatchFrom('pointer', { type: 'paging.setPageSize', pageSize: n }),
     defaultPager: <DataGridDefaultPager />,

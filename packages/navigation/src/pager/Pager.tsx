@@ -1,14 +1,15 @@
 'use client';
 
 // Standalone Pager: first / previous / `…` / numeric / `…` / next /
-// last buttons, an optional page size control and the "1 of 10 pages
-// (100 items)" info inside a `<nav>` landmark. The Data Grid pager's
+// last buttons, an optional page size control, an optional page field
+// (`pageJump`) and the "1 of 10 pages (100 items)" info inside a `<nav>`
+// landmark. The Data Grid pager's
 // behaviour (page sets, keys, container-query layout,
 // clamp) without `@salmonui/data-grid/engine`: the page count is
 // `ceil(totalCount / pageSize)`. State is two scalars in React state when
 // uncontrolled.
 
-import { useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { pageSet } from '../internal/page-set.js';
 import { pressSource, type PressSource } from '@salmonui/core/internal/press';
@@ -111,6 +112,12 @@ export interface PagerProps extends Omit<HTMLAttributes<HTMLElement>, 'children'
   readonly onPageSizeChange?: (event: PagerPageSizeChangeEvent) => void;
   /** Page size options; `true` = `['all', 5, 10, 12, 20]`. Default none (no control). */
   readonly pageSizeOptions?: boolean | readonly (number | 'all')[];
+  /**
+   * Adds a "Go to page" number field (`localeText.goToPage`): Enter or blur
+   * goes to the typed page, clamped like the buttons; Escape or a value that
+   * is not a number restores the current page. Default false.
+   */
+  readonly pageJump?: boolean;
   /** Numeric buttons shown at a time. Default 8. */
   readonly buttonCount?: number;
   /** Total items; `null` when unknown (then `hasNextPage` enables Next). */
@@ -153,6 +160,39 @@ function vetoed<T extends object>(handler: ((event: T & { readonly defaultPreven
 
 type ButtonPart = 'first' | 'previous' | 'next' | 'last';
 
+/**
+ * `pageJump`: shows the current page; the typed text is a draft until Enter
+ * or blur commits it (as the PDF viewer's page field). A value that is not a
+ * number restores the current page; `onCommit` clamps.
+ */
+function PageJump({ page, label, onCommit }: { readonly page: number; readonly label: string; onCommit(page: number): void }): ReactElement {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = (): void => {
+    if (draft === null) return;
+    setDraft(null);
+    const n = Number.parseInt(draft, 10);
+    if (Number.isFinite(n)) onCommit(n);
+  };
+  return (
+    <label className="salmon-pager-jump">
+      <span className="salmon-pager-jump-label">{label}</span>
+      <input
+        className="salmon-pager-jump-input"
+        type="text"
+        inputMode="numeric"
+        value={draft ?? String(page)}
+        onChange={(e) => setDraft(e.target.value)}
+        onFocus={(e) => e.currentTarget.select()}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing) commit();
+          else if (e.key === 'Escape') setDraft(null);
+        }}
+      />
+    </label>
+  );
+}
+
 /** variant="outline": the current page button's colors (inline, so the stylesheet stays within its budget). */
 const OUTLINE: CSSProperties = { color: 'var(--salmon-color-primary-text)', borderColor: 'currentColor', background: 'var(--salmon-color-primary-subtle)' };
 
@@ -168,6 +208,7 @@ export function Pager(props: PagerProps): ReactNode {
     onBeforePageSizeChange,
     onPageSizeChange,
     pageSizeOptions,
+    pageJump,
     buttonCount = DEFAULT_BUTTON_COUNT,
     totalCount,
     hasNextPage = false,
@@ -210,13 +251,14 @@ export function Pager(props: PagerProps): ReactNode {
 
   const text = (key: keyof PagerLocaleText, params?: Record<string, string | number>): string => formatPagerText(localeText?.[key] ?? PAGER_DEFAULT_LOCALE_TEXT[key], params, locale);
 
-  const goToPage = (target: number, source: PagerSource): void => {
+  // `focus`: a keyboard change moves focus to the new current page button (not from the page field).
+  const goToPage = (target: number, source: PagerSource, focus = source === 'keyboard'): void => {
     const next = clampPage(target, reachable);
     focusPage.current = 0;
     if (next === page) return;
     const fields = { page: next, previousPage: page, source, reason: 'navigate' as const };
     if (vetoed(onBeforePageChange, fields)) return;
-    if (source === 'keyboard') focusPage.current = next;
+    if (focus) focusPage.current = next;
     setPage(next, onPageChange && Object.freeze(fields));
   };
 
@@ -329,6 +371,7 @@ export function Pager(props: PagerProps): ReactNode {
         {pageCount !== null ? edge('last', pageCount, text('lastPage'), page >= pageCount) : null}
       </div>
       {sizeControl}
+      {pageJump ? <PageJump page={page} label={text('goToPage')} onCommit={(n) => goToPage(n, 'keyboard', false)} /> : null}
       {info}
       {children != null ? <div className="salmon-pager-message">{children}</div> : null}
     </>

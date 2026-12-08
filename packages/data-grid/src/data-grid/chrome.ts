@@ -523,7 +523,8 @@ export class DataGridChrome<Row> {
     p: ChromeSettings = this.instance.props,
     editDisabled?: (builtIn: DataGridToolbarItemId) => boolean | null,
   ): { disabled: boolean; reason: string | undefined } {
-    if (item.disabled) return { disabled: true, reason: undefined };
+    // A loading item ignores activation like one the application disabled.
+    if (item.disabled || item.loading) return { disabled: true, reason: undefined };
     const builtIn = item.builtIn;
     if (!builtIn) return { disabled: false, reason: undefined };
     if (builtIn === 'columnChooser' && this.chooserDisabled(p)) return { disabled: true, reason: undefined };

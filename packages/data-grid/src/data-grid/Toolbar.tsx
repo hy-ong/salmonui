@@ -177,6 +177,8 @@ function DataGridToolbarImpl({ width, dir, renderToolbar, columnChooser }: DataG
         />
       );
     } else {
+      // Loading: the busy ring in the icon slot and "Loading" appended to the name (as Button's `loading`).
+      const busy = item.loading === true;
       node = (
         <button
           key={item.id}
@@ -184,9 +186,10 @@ function DataGridToolbarImpl({ width, dir, renderToolbar, columnChooser }: DataG
           className="salmon-data-grid-toolbar__item"
           tabIndex={tab}
           aria-disabled={state.disabled ? true : undefined}
+          aria-busy={busy || undefined}
           title={state.reason ?? item.title}
           // A render item's name when its content has no text (icon-only).
-          aria-label={item.render ? item.label : undefined}
+          aria-label={item.render && item.label !== undefined ? (busy ? `${item.label} ${text('loading')}` : item.label) : undefined}
           data-toolbar-item={item.id}
           data-stop={stop}
           data-align={item.align ?? 'start'}
@@ -196,16 +199,18 @@ function DataGridToolbarImpl({ width, dir, renderToolbar, columnChooser }: DataG
           // Enter / Space on a button synthesize a click with `detail === 0`.
           onClick={(e) => run(item, e.currentTarget, i, e.detail === 0 ? 'keyboard' : 'pointer')}
         >
+          {busy ? <span className="salmon-data-grid-toolbar__spinner" aria-hidden="true" /> : null}
           {item.render ? (
             item.render({ disabled: state.disabled })
           ) : (
             <>
-              {item.icon ? (
+              {item.icon && !busy ? (
                 <span className="salmon-data-grid-toolbar__icon" aria-hidden="true">
                   {item.icon}
                 </span>
               ) : null}
               <span>{label}</span>
+              {busy ? <span className="salmon-data-grid-visually-hidden">{` ${text('loading')}`}</span> : null}
             </>
           )}
         </button>

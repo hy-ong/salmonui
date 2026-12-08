@@ -374,7 +374,9 @@ export const BUDGETS = [
     source: "import '@salmonui/core/styles.css';\nimport '@salmonui/data-grid/styles.css';\nexport { DataGrid } from '@salmonui/data-grid';\n",
     scope: 'initial',
     featureSplit: true,
-    budget: 110 * KB,
+    // 110 -> 116.1 KB (2026-12-08): keyboard row clicks, clickable rows and the `loading` prop,
+    // measured 110.54 KB + 5 %.
+    budget: 116.1 * KB,
     external: REACT,
   },
   // Calendars: each row counts the
@@ -413,7 +415,8 @@ export const BUDGETS = [
   // Gantt: the entry over the Data Grid renderer it
   // composes (`baseline`: `<DataGrid>` alone is subtracted; the tree feature and the editing chunks load on demand
   // and keep their own Data Grid rows); the stylesheet row excludes the Data Grid stylesheet it carries verbatim.
-  { name: '@salmonui/gantt', exports: ['@salmonui/gantt'], scope: 'initial', budget: 45.6 * KB, external: [...CORE, ...DATA, ...REACT], baseline: PIVOT_BASELINE },
+  // 45.6 -> 47.9 KB (2026-12-08): the 0.6.2 Data Grid changes it carries, measured 45.62 KB + 5 %.
+  { name: '@salmonui/gantt', exports: ['@salmonui/gantt'], scope: 'initial', budget: 47.9 * KB, external: [...CORE, ...DATA, ...REACT], baseline: PIVOT_BASELINE },
   // Cascade layers (2026-11-26): measured with layers + 5 %.
   { name: '@salmonui/gantt/styles.css', css: ['@salmonui/gantt/styles.css'], budget: 2422, external: [], baseline: { css: ['@salmonui/data-grid/styles.css', '@salmonui/layout/splitter/styles.css', '@salmonui/overlays/dialog/styles.css', '@salmonui/calendars/date-picker/styles.css', '@salmonui/buttons/menu/styles.css'] } },
   // Buttons: `/button` never reaches menu, overlay,
@@ -676,7 +679,10 @@ const FEATURE_CLOSURES = [
   { name: 'editing', budget: 6.5 * KB },
   { name: 'persistState', budget: 3 * KB },
   { name: 'search', budget: 3 * KB },
-  { name: 'paging', budget: 4 * KB },
+  // 4 -> 4.45 KB (2026-12-08): the pager's page field (`paging.pageJump`), measured 4.23 KB + 5 %.
+  // 4.45 -> 4.8 KB (2026-12-08): remote totals not yet known, the move to the last page and the
+  // scroll to the first row on a page change, measured 4.57 KB + 5 %.
+  { name: 'paging', budget: 4.8 * KB },
   { name: 'spans', budget: 3.5 * KB },
   { name: 'rowDrag', budget: 3 * KB },
   { name: 'adaptive', budget: 2.75 * KB },

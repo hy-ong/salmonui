@@ -140,10 +140,12 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} פריט)', two: '({count} פריטים)', other: '({count} פריטים)' },
   pageSize: 'שורות בדף',
   allRows: 'הכול',
+  goToPage: 'מעבר לדף',
   // Columns, menus, toolbar
   columnChooser: 'עמודות',
   chooseColumns: 'בחירת עמודות',
   searchColumns: 'חיפוש עמודות',
+  resetColumns: 'איפוס',
   columnsShown: 'עמודות מוצגות: {shown} מתוך {total}',
   resizeColumn: 'שינוי הרוחב של {column}',
   columnResizer: 'ידית לשינוי רוחב העמודה',

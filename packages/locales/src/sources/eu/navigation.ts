@@ -16,6 +16,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '(elementu bat)', other: '({count} elementu)' },
   pageSize: 'Elementuak orriko',
   allItems: 'Guztiak',
+  goToPage: 'Joan orrira',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

@@ -157,11 +157,17 @@ export interface DataGridColumnChooser<Row = unknown> {
   readonly debounce?: number;
   /** `confirm` (default): OK applies, Cancel discards. `immediate`: every toggle applies. */
   readonly mode?: 'confirm' | 'immediate';
+  /**
+   * Reset button in the footer: every listed column returns to the visibility
+   * of its definition (`hidden` of `columns`); order and widths stay. In
+   * `confirm` mode it changes the draft (OK applies it). Default false.
+   */
+  readonly showResetButton?: boolean;
   /** Replaces the search box and the column list (`template`, `renderCustomColumnChooser`); `defaultContent` is the built-in. */
   readonly renderChooser?: (ctx: DataGridColumnChooserContext<Row>) => ReactNode;
   /** Content above the search box (`headerTemplate`). */
   readonly renderHeader?: (ctx: DataGridColumnChooserContext<Row>) => ReactNode;
-  /** Replaces the OK / Cancel buttons (`footerTemplate`); `defaultContent` is the built-in buttons. */
+  /** Replaces the OK / Cancel buttons (`footerTemplate`); `defaultContent` is the built-in buttons (with Reset under `showResetButton`). */
   readonly renderFooter?: (ctx: DataGridColumnChooserContext<Row>) => ReactNode;
 }
 
@@ -194,6 +200,12 @@ export interface DataGridToolbarItem {
   readonly title?: string;
   readonly align?: 'start' | 'center' | 'end';
   readonly disabled?: boolean;
+  /**
+   * Busy: the grid's busy ring replaces the icon, the item sets `aria-busy` and
+   * `aria-disabled` (it keeps its tab stop) and ignores activation, also from
+   * the overflow menu. Reactive.
+   */
+  readonly loading?: boolean;
   /** Custom content; the item keeps its roving tab stop. */
   readonly render?: (ctx: { readonly disabled: boolean }) => ReactNode;
 }

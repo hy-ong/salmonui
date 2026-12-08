@@ -17,6 +17,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} element)', two: '({count} elementa)', few: '({count} elementy)', other: '({count} elementow)' },
   pageSize: 'Elementy na bok',
   allItems: 'Wšykne',
+  goToPage: 'K bokoju',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

@@ -18,6 +18,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '({count} shay)',
   pageSize: 'Tirada shay ee boggiiba',
   allItems: 'Dhammaan',
+  goToPage: 'U gudub bogga',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

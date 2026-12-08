@@ -18,6 +18,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} ንጥል)', other: '({count} ንጥሎች)' },
   pageSize: 'ንጥሎች በገጽ',
   allItems: 'ሁሉም',
+  goToPage: 'ወደ ገጽ ሂድ',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

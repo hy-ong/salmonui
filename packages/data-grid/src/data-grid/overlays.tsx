@@ -875,6 +875,17 @@ function ColumnChooser({ instance, anchor, container }: { instance: DataGridInst
     commit(draft);
     chrome.close();
   };
+  // `showResetButton`: the definition visibility (`!column.hidden`), the state without runtime overrides.
+  const reset = (): void => {
+    const shownByDefault = leafIds.filter((id) => !(columns.byId.get(id) as CompiledColumn<unknown>).def.hidden);
+    update(shownByDefault, true);
+    update(leafIds.filter((id) => !shownByDefault.includes(id)), false);
+  };
+  const resetButton: ReactNode = settings.showResetButton ? (
+    <button type="button" className="salmon-data-grid-button salmon-data-grid-column-chooser__reset" onClick={reset}>
+      {text('resetColumns')}
+    </button>
+  ) : null;
 
   const body: ReactNode = (
     <>
@@ -918,8 +929,11 @@ function ColumnChooser({ instance, anchor, container }: { instance: DataGridInst
       </div>
     </>
   );
-  const footer: ReactNode = immediate ? null : (
+  const footer: ReactNode = immediate ? (
+    resetButton && <div className="salmon-data-grid-dialog__actions">{resetButton}</div>
+  ) : (
     <div className="salmon-data-grid-dialog__actions">
+      {resetButton}
       <button type="button" className="salmon-data-grid-button salmon-data-grid-button--primary" disabled={!anyChecked} onClick={apply}>
         {text('ok')}
       </button>

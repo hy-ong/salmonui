@@ -329,6 +329,27 @@ export class DataGridEditUi<Row> {
     return this.engine.getModuleState<EditState>('edit');
   }
 
+  /**
+   * Rows of the sticky added-rows band at `edge` (`DataGridAddedRows`, the
+   * at-rest add row before the chunk loads): the always-visible add row and
+   * the added rows of that edge, not the tree rows rendered at their tree
+   * position. The frozen rows of the edge stack past the band (Body.tsx).
+   */
+  bandRows(edge: 'top' | 'bottom'): number {
+    const s = this.state();
+    if (!s) return 0;
+    const where = s.options.newRowPosition;
+    const placements = (s as { addedTreePlacements?: Readonly<Record<RowId, { readonly anchorId: RowId }>> }).addedTreePlacements;
+    const tree = (this.engine as unknown as { tree?: { getTreeRow(rowId: RowId): unknown } }).tree;
+    let n = s.newRowId != null && where === edge ? 1 : 0;
+    for (const id of s.addedRowIds) {
+      const p = placements?.[id];
+      if (p && tree && this.engine.getRowIndex(p.anchorId) >= 0 && tree.getTreeRow(p.anchorId)) continue;
+      if ((this.facade()?.getAddedRowPosition(id) ?? where) === edge) n++;
+    }
+    return n;
+  }
+
   mode(): EditMode {
     return this.state()?.options.mode ?? 'row';
   }

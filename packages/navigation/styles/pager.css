@@ -17,7 +17,8 @@
 }
 
 .salmon-pager-button,
-.salmon-pager-size-select {
+.salmon-pager-size-select,
+.salmon-pager-jump-input {
   block-size: var(--salmon-control-height-md, 32px);
   padding: 0 var(--salmon-control-padding-md, 12px);
   font: inherit;
@@ -27,7 +28,8 @@
 }
 
 .salmon-pager-button,
-.salmon-pager-size {
+.salmon-pager-size,
+.salmon-pager-jump {
   display: inline-flex;
   align-items: center;
 }
@@ -65,7 +67,8 @@
   outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
-.salmon-pager-size-select:hover:where(:not(:disabled)) {
+.salmon-pager-size-select:hover:where(:not(:disabled)),
+.salmon-pager-jump-input:hover {
   border-color: var(--salmon-border-strong);
 }
 .salmon-pager-size-select:disabled {
@@ -73,7 +76,8 @@
   background-color: var(--salmon-surface-disabled);
   color: var(--salmon-text-disabled);
 }
-.salmon-pager-size-select:focus {
+.salmon-pager-size-select:focus,
+.salmon-pager-jump-input:focus {
   border-color: var(--salmon-border-selected);
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
   outline-offset: -1px;
@@ -109,8 +113,17 @@
   scale: var(--salmon-dir, 1) 1;
 }
 
-.salmon-pager-size {
+.salmon-pager-size,
+.salmon-pager-jump {
   gap: var(--salmon-space-2);
+}
+
+/* Page field (`pageJump`): a field (default border) about five digits wide. */
+.salmon-pager-jump-input {
+  box-sizing: border-box;
+  inline-size: 64px;
+  background: var(--salmon-surface-raised);
+  border-color: var(--salmon-border-default);
 }
 
 /* Native select: the chevron box sits

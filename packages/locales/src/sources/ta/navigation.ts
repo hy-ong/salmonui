@@ -16,6 +16,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} உருப்படி)', other: '({count} உருப்படிகள்)' },
   pageSize: 'ஒரு பக்கத்திற்கான உருப்படிகள்',
   allItems: 'அனைத்தும்',
+  goToPage: 'பக்கத்திற்குச் செல்',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

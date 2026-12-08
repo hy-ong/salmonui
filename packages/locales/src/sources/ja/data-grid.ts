@@ -136,10 +136,12 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '（全 {count} 件）',
   pageSize: '表示件数',
   allRows: 'すべて',
+  goToPage: 'ページへ移動',
   // Columns, menus, toolbar
-  columnChooser: '列',
+  columnChooser: '列を選択',
   chooseColumns: '列を選択',
   searchColumns: '列を検索',
+  resetColumns: 'リセット',
   columnsShown: '{total} 列中 {shown} 列を表示',
   resizeColumn: '{column} の幅を変更',
   columnResizer: '列幅の変更ハンドル',

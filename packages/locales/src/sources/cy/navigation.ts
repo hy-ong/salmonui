@@ -16,6 +16,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '({count} eitem)',
   pageSize: 'Eitemau fesul tudalen',
   allItems: 'Y cyfan',
+  goToPage: 'Neidio i dudalen',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

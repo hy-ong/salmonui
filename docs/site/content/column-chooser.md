@@ -35,6 +35,13 @@ keep it closed). The chooser is a labelled `role="dialog"`: focus
 moves into it, Escape closes it and returns focus to the element that
 opened it.
 
+`showResetButton: true` adds a Reset button to the footer. It returns every
+listed column to the visibility of its definition (`hidden` in `columns`),
+the visibility `api.resetState()` returns to; column order and widths stay
+as they are (`api.resetState()` resets those too). In `'confirm'`
+mode Reset changes the draft and OK applies it; in `'immediate'` mode it
+applies at once. Its text is the `resetColumns` locale key.
+
 A column with `hideable: false` is left out of the list, so the chooser can
 never hide it. Under
 stacked headers the list is an indented tree of the groups and their
@@ -45,7 +52,7 @@ leaves; a group checkbox toggles all of its leaves.
 ## Templates
 
 `renderHeader` adds content above the search box and `renderFooter`
-replaces the OK / Cancel buttons; `renderChooser` replaces the search box
+replaces the OK / Cancel buttons (and Reset); `renderChooser` replaces the search box
 and the list.
 Each receives the listed `columns` (`field`, `header`, draft `hidden`,
 `matches`, and the public `column` view), the `searchText` and

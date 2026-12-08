@@ -17,6 +17,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} zapisk)', two: '({count} zapiskaj)', few: '({count} zapiski)', other: '({count} zapiskow)' },
   pageSize: 'Zapiski na stronu',
   allItems: 'Wšě',
+  goToPage: 'K stronje',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

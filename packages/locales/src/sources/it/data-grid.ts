@@ -148,10 +148,12 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} elemento)', many: '({count} di elementi)', other: '({count} elementi)' },
   pageSize: 'Righe per pagina',
   allRows: 'Tutte',
+  goToPage: 'Vai alla pagina',
   // Columns, menus, toolbar
   columnChooser: 'Colonne',
   chooseColumns: 'Scegli colonne',
   searchColumns: 'Cerca colonne',
+  resetColumns: 'Reimposta',
   columnsShown: 'Colonne visualizzate: {shown} di {total}',
   resizeColumn: 'Ridimensiona {column}',
   columnResizer: 'controllo larghezza colonna',

@@ -136,10 +136,12 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '（共 {count} 条）',
   pageSize: '每页条数',
   allRows: '全部',
+  goToPage: '跳转到页码',
   // Columns, menus, toolbar
-  columnChooser: '列',
+  columnChooser: '选择列',
   chooseColumns: '选择列',
   searchColumns: '搜索列',
+  resetColumns: '重置',
   columnsShown: '显示 {shown} 列，共 {total} 列',
   resizeColumn: '调整 {column} 的宽度',
   columnResizer: '列宽调整手柄',

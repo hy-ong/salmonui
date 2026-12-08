@@ -185,10 +185,12 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   },
   pageSize: 'عدد الصفوف في الصفحة',
   allRows: 'الكل',
+  goToPage: 'الانتقال إلى الصفحة',
   // Columns, menus, toolbar
   columnChooser: 'الأعمدة',
   chooseColumns: 'اختيار الأعمدة',
   searchColumns: 'البحث في الأعمدة',
+  resetColumns: 'إعادة تعيين',
   columnsShown: 'الأعمدة المعروضة: {shown} من {total}',
   resizeColumn: 'تغيير عرض {column}',
   columnResizer: 'أداة تغيير عرض العمود',

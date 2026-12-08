@@ -3,8 +3,8 @@ import { collectProblems, DEV_URL } from './helpers.ts';
 
 // Standalone Pager on
 // examples/vite-spa/src/pager.tsx: pointer and keyboard paging, the
-// cancellable events, the page-size clamp, an unknown total, renderPager,
-// the container-query layout, RTL and hydration.
+// cancellable events, the page-size clamp, the page field, an unknown
+// total, renderPager, the container-query layout, RTL and hydration.
 
 const nav = (page: Page, id: string) => page.locator(`#${id}`);
 const current = (page: Page, id: string) => nav(page, id).locator('[aria-current="page"]');
@@ -214,6 +214,33 @@ test.describe('Pager', () => {
     await nav(page, 'basic').getByRole('button', { name: 'Page 8', exact: true }).click();
     await basic.selectOption('5');
     await expect(info(page, 'basic')).toHaveText('17 of 200 pages (1,000 items)');
+  });
+
+  test('pageJump: Enter or blur goes to the typed page once, clamped; Escape and non-numbers restore the page', async ({ page }) => {
+    await open(page);
+    const field = nav(page, 'basic').getByRole('textbox', { name: 'Go to page' });
+    await expect(field).toHaveValue('1');
+    expect((await field.boundingBox())!.height).toBe(32);
+    await field.fill('7');
+    await field.press('Enter');
+    await expect(current(page, 'basic')).toHaveText('7');
+    await expect(field).toHaveValue('7');
+    await expect(field).toBeFocused();
+    await field.fill('999');
+    await field.blur();
+    await expect(current(page, 'basic')).toHaveText('84');
+    await expect(field).toHaveValue('84');
+    await field.fill('3');
+    await field.press('Escape');
+    await expect(field).toHaveValue('84');
+    await field.fill('x');
+    await field.press('Enter');
+    await expect(field).toHaveValue('84');
+    await expect(current(page, 'basic')).toHaveText('84');
+    expect(await events(page)).toEqual([
+      ['basic', 7, 'keyboard'],
+      ['basic', 84, 'keyboard'],
+    ]);
   });
 
   test('unknown total: Next until hasNextPage is false, no last button, "Page n" info', async ({ page }) => {

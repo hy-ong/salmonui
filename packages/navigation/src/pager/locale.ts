@@ -31,6 +31,8 @@ export interface PagerLocaleText {
   readonly pageSize: PagerLocaleMessage;
   /** The `'all'` page size option. */
   readonly allItems: PagerLocaleMessage;
+  /** Label of the page field (`pageJump`). */
+  readonly goToPage: PagerLocaleMessage;
 }
 
 export type {} from '@salmonui/core/locale';
@@ -55,6 +57,7 @@ export const PAGER_DEFAULT_LOCALE_TEXT: PagerLocaleText = Object.freeze({
   pagerItems: { one: '(1 item)', other: '({count} items)' },
   pageSize: 'Items per page',
   allItems: 'All',
+  goToPage: 'Go to page',
 });
 
 /** Formats one message: plural form by `count`, then `{param}` substitution. Never throws. */

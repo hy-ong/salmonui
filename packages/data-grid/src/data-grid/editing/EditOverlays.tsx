@@ -186,7 +186,7 @@ function DataGridTreeAddedRows({ slots }: { slots: readonly TreeSlot[] }) {
  * data source stores them). In tree mode an `above` / `below` / `child` row
  * renders at its tree position instead.
  */
-export function DataGridAddedRows({ position }: { position: 'top' | 'bottom' }) {
+export function DataGridAddedRows({ position, insetBlockEnd }: { position: 'top' | 'bottom'; insetBlockEnd?: number | undefined }) {
   const instance = useDataGridInstance<unknown>();
   const { engine, editing, layout } = instance;
   const subscribe = (onChange: () => void) => engine.subscribeModule('edit', onChange);
@@ -223,7 +223,7 @@ export function DataGridAddedRows({ position }: { position: 'top' | 'bottom' }) 
   if (mine.length === 0 && !showBlank) return placedRows;
   const top = showBlank && position === 'top';
   return (
-    <div role="rowgroup" className={`salmon-data-grid-added-rows salmon-data-grid-added-rows--${position}`}>
+    <div role="rowgroup" className={`salmon-data-grid-added-rows salmon-data-grid-added-rows--${position}`} style={insetBlockEnd ? { insetBlockEnd } : undefined}>
       {placedRows}
       {top ? <DataGridNewRow key={blank} rowId={blank} index={0} /> : null}
       {mine.map((id, i) => (

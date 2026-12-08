@@ -41,6 +41,7 @@ import type {
   DataGridInstrumentation,
   DataGridModule,
   DataGridOptions,
+  DataGridRefreshOptions,
   DataQuery,
   DataGridSnapshot,
   HeaderSnapshot,
@@ -144,6 +145,8 @@ interface CellEntry<Row> {
   readonly snap: CellSnapshot;
   readonly row: Row;
   readonly column: CompiledColumn<Row>;
+  /** `refresh()` count when the snapshot was read or last revalidated. */
+  readonly refreshes: number;
 }
 interface HeaderEntry<Row> {
   readonly snap: HeaderSnapshot;
@@ -331,10 +334,13 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
     mode: source.mode,
     performed: EMPTY_PERFORMED,
     aggregates: null,
+    paging: null,
   });
   let requestVersion = 0;
   let inFlight: InFlight | null = null;
   let lastRequestKey: string | null = null;
+  /** Reads issued now keep the data status (`refresh({ silent: true })`). */
+  let silentReads = false;
   // `deferDataSource`: no source side effect (read, subscribe) until `connect()`.
   const deferred = options.deferDataSource === true;
   let connected = !deferred;
@@ -409,6 +415,8 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
   const pendingModules = new Set<string>();
   const rowCache = new GenerationalCache<RowId, RowEntry<Row>>(ROW_CACHE_LIMIT);
   const cellCache = new GenerationalCache<RowId, Map<ColumnId, CellEntry<Row>>>(CELL_ROW_CACHE_LIMIT);
+  /** `refresh()` calls: a cell entry read before the latest one is revalidated by value and text (rows mutated in place keep their identity). */
+  let refreshes = 0;
   const headerCache = new Map<ColumnId, HeaderEntry<Row>>();
   const commandLog: DataGridCommand[] | null = options.recordCommands ? [] : null;
   const rejections = new WeakSet<object>();
@@ -417,6 +425,12 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
   const baseQuery = createDataGridQuery(options.defaultQuery);
   let query: DataQuery = baseQuery;
   const queryMemo = new Map<string, { input: DataQuery; state: unknown; output: DataQuery }>();
+  /** Query module reduces running: query changes of commands they dispatch wait for them (`queryStale`). */
+  let queryReducing = 0;
+  let queryStale = false;
+  /** `batch()` depth: a remote read for query changes made inside a batch waits for the outermost one (`readStale`). */
+  let readBatches = 0;
+  let readStale = false;
 
   let snapshot: DataGridSnapshot<Row> | null = null;
   let viewport: ViewportSnapshot | null = null;
@@ -680,6 +694,7 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
   // ------------------------------------------------------------------------
 
   function updateQuery(): void {
+    queryStale = false;
     let q = baseQuery;
     for (const module of queryModules) {
       const state = moduleStates.get(module.name);
@@ -703,7 +718,9 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
 
   function onQueryChanged(): void {
     if (remote) {
-      requestData();
+      // Several query commands in one batch (props synced together) read once, at its end.
+      if (readBatches > 0) readStale = true;
+      else requestData();
       return;
     }
     if (!dev) return;
@@ -723,7 +740,8 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
     snapshotDirty = true;
   }
 
-  function applyResult(result: DataSourceResult<Row>, version: number): void {
+  /** `paging`: the query paging of the request (the page the rows belong to when the source pages). */
+  function applyResult(result: DataSourceResult<Row>, version: number, paging: DataStatusSnapshot['paging'] = null): void {
     if (dev && result.version !== version) {
       warn('data-version-mismatch', `Data source returned version ${result.version} for request ${version}; results must echo request.version.`);
     }
@@ -740,16 +758,22 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
       version,
       performed,
       aggregates: result.aggregates ?? null,
+      paging: performed.includes('page') ? paging : null,
     });
   }
 
-  function requestData(): void {
+  /** Request identity of the current query. Expansion is view state: expanding a group never re-reads the source. */
+  function requestKey(): string {
+    return remote ? serializeDataGridQuery(query.expansion === baseQuery.expansion ? query : Object.freeze({ ...query, expansion: baseQuery.expansion })) : '';
+  }
+
+  /** `silent`: the data status does not turn to `loading` while the read is in flight (`refresh({ silent: true })`). */
+  function requestData(silent = silentReads): void {
     if (!connected && !remote && source.mode !== 'live') {
       readPending = true;
       return;
     }
-    // Expansion is view state: expanding a group never re-reads the source.
-    const key = remote ? serializeDataGridQuery(query.expansion === baseQuery.expansion ? query : Object.freeze({ ...query, expansion: baseQuery.expansion })) : '';
+    const key = requestKey();
     if (inFlight && inFlight.key === key) return; // identical request already in flight
     if (!inFlight && remote && lastRequestKey === key) return;
     inFlight?.controller.abort();
@@ -759,11 +783,12 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
       for (const module of readModules) {
         if (!module.interceptRead?.(query, moduleStates.get(module.name) as never, ctx)) continue;
         lastRequestKey = key;
-        applyResult({ version, rows: EMPTY_ROWS, totalRowCount: 0, performed: ALL_PERFORMED }, version);
+        applyResult({ version, rows: EMPTY_ROWS, totalRowCount: 0, performed: ALL_PERFORMED }, version, query.paging ?? null);
         return;
       }
     }
     const controller = createAbortController();
+    const paging = query.paging ?? null;
     lastRequestKey = key;
     if (counters) counters.dataReads++;
     let result: DataSourceResult<Row> | Promise<DataSourceResult<Row>>;
@@ -774,10 +799,10 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
       return;
     }
     if (!isPromiseLike<DataSourceResult<Row>>(result)) {
-      applyResult(result, version);
+      applyResult(result, version, paging);
       return;
     }
-    setData({ status: 'loading', error: null });
+    if (!silent) setData({ status: 'loading', error: null });
     const promise = Promise.resolve(result).then(
       (value) => {
         if (version !== requestVersion || controller.signal.aborted || disposed) {
@@ -785,7 +810,7 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
           return;
         }
         inFlight = null;
-        applyResult(value, version);
+        applyResult(value, version, paging);
         flush();
       },
       (error: unknown) => {
@@ -1115,15 +1140,16 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
     let rowCells = cellCache.get(rowId);
     const cached = rowCells?.get(columnId);
     if (cached && cached.column === column) {
-      if (cached.row === row) return cached.snap;
-      // The row object was replaced (an edit commit, a patch): a cell whose
+      if (cached.row === row && cached.refreshes === refreshes) return cached.snap;
+      // The row object was replaced (an edit commit, a patch), or refresh()
+      // re-read it (a row mutated in place keeps its identity): a cell whose
       // value and text did not change keeps its snapshot, so committing one
-      // cell re-renders that cell only.
+      // cell re-renders that cell only and a refresh the changed cells only.
       const next = column.accessor(row);
       const prev = cached.snap.value;
       if (Object.is(next, prev) || (next instanceof Date && prev instanceof Date && next.getTime() === prev.getTime())) {
         if (column.formatter(next, row) === cached.snap.formattedValue) {
-          (rowCells as Map<ColumnId, CellEntry<Row>>).set(columnId, { snap: cached.snap, row, column });
+          (rowCells as Map<ColumnId, CellEntry<Row>>).set(columnId, { snap: cached.snap, row, column, refreshes });
           return cached.snap;
         }
       }
@@ -1135,7 +1161,7 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
       rowCells = new Map();
       cellCache.set(rowId, rowCells);
     }
-    rowCells.set(columnId, { snap, row, column });
+    rowCells.set(columnId, { snap, row, column, refreshes });
     return snap;
   }
 
@@ -1191,7 +1217,7 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
         const rowCells = cellCache.get(id);
         for (const columnId of cols.keys()) {
           const cached = rowCells?.get(columnId);
-          if (!cached || cached.row !== row || cached.column !== next.columns.byId.get(columnId)) {
+          if (!cached || cached.row !== row || cached.refreshes !== refreshes || cached.column !== next.columns.byId.get(columnId)) {
             let set = pendingCells.get(id);
             if (set === undefined) {
               set = new Set();
@@ -1369,7 +1395,12 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
       }
     }
     pendingModules.add(module.name);
-    if (queryModules.includes(module)) updateQuery();
+    if (queryModules.includes(module)) {
+      // A query module's command that dispatches another query command (a filter returning to
+      // page 1) changes the query once, after its own reduce: one read for both changes.
+      if (queryReducing > 0) queryStale = true;
+      else updateQuery();
+    }
     if (compiled && columnModules.includes(module)) reextendColumns();
   }
 
@@ -1415,7 +1446,14 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
     batchDepth++;
     try {
       const previous = moduleStates.get(module.name);
-      const next = module.reduce ? module.reduce(previous, command as never, ctx) : previous;
+      const deferQuery = queryModules.includes(module);
+      let next: unknown;
+      if (deferQuery) queryReducing++;
+      try {
+        next = module.reduce ? module.reduce(previous, command as never, ctx) : previous;
+      } finally {
+        if (deferQuery) queryReducing--;
+      }
       if (typeof next === 'object' && next !== null && rejections.has(next)) {
         result = rejected((next as CommandRejection).reason);
         const partial = (next as CommandRejection).state;
@@ -1423,6 +1461,8 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
       } else if (next !== previous) {
         applyModuleChange(module, previous, next);
       }
+      // A nested query change whose outer command left its own state unchanged.
+      if (queryStale && queryReducing === 0) updateQuery();
     } finally {
       batchDepth--;
     }
@@ -1561,10 +1601,16 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
     hasCommand: (type: string) => commandIndex.has(type),
     batch(run) {
       batchDepth++;
+      readBatches++;
       try {
         run();
       } finally {
         batchDepth--;
+        readBatches--;
+        if (readBatches === 0 && readStale) {
+          readStale = false;
+          if (!disposed) requestData();
+        }
         if (batchDepth === 0) flush();
       }
     },
@@ -1625,22 +1671,46 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
       requestData();
       flush();
     },
-    refresh() {
+    refresh(options?: DataGridRefreshOptions) {
       // re-read with the current query, keep every module state.
       if (disposed) return;
-      // Rows mutated in place keep their identity: drop the snapshot caches so every rendered cell re-reads.
+      const page = options?.page;
+      const paging = moduleStates.get('paging') as { readonly enabled?: boolean; readonly page?: number } | undefined;
+      const pages = paging?.enabled === true && commandIndex.has('paging.goToPage');
+      // Silent: a read of the same query in flight is reused (a poll slower than its interval), not aborted.
+      if (options?.silent === true && inFlight && inFlight.key === requestKey() && (page === undefined || (pages && paging?.page === page))) return;
+      // Rows mutated in place keep their identity: row snapshots are dropped (rows re-render, row
+      // templates read the new fields); cell snapshots are revalidated by value and text when read,
+      // so only the changed cells re-render.
       rowCache.clear();
-      cellCache.clear();
+      refreshes++;
       // Sort, filter, and search keys are cached by the rows array identity.
       forgetColumnKeys(sourceRows);
       source.invalidate?.('all');
-      // An identical read in flight is re-issued (it may predate the change being refreshed).
-      if (inFlight) {
-        inFlight.controller.abort();
-        inFlight = null;
+      silentReads = options?.silent === true;
+      try {
+        // `page`: the page change (or the infinite scroll reload) is the re-read; no second read follows.
+        const issued = requestVersion;
+        let reset = false;
+        if (page !== undefined) {
+          if (pages) {
+            if (paging?.page !== page) dispatch({ type: 'paging.goToPage', page } as DataGridCommand);
+          } else if (page === 1 && commandIndex.has('infiniteScroll.reload')) {
+            reset = dispatch({ type: 'infiniteScroll.reload' } as DataGridCommand).status === 'applied';
+          }
+        }
+        if (!reset && requestVersion === issued) {
+          // An identical read in flight is re-issued (it may predate the change being refreshed).
+          if (inFlight) {
+            inFlight.controller.abort();
+            inFlight = null;
+          }
+          lastRequestKey = null;
+          requestData();
+        }
+      } finally {
+        silentReads = false;
       }
-      lastRequestKey = null;
-      requestData();
       snapshotDirty = true;
       flush();
     },

@@ -23,6 +23,8 @@
   padding: 0;
   overflow: visible;
   white-space: normal;
+  /* The detail content is not one row-height line: its lines keep the normal line height. */
+  line-height: var(--salmon-line-height-normal);
 }
 
 /* The content stays in view while the columns scroll horizontally (the viewport is an inline-size container). */

@@ -242,7 +242,9 @@ function GanttBody<Row>(props: GanttProps<Row>): ReactNode {
   const getRowProps = useCallback<NonNullable<DataGridProps<Row>['getRowProps']>>(
     (row, index, ctx) => {
       const base = g.props.getRowProps?.(row, index, ctx);
-      return { ...base, 'aria-describedby': `${g.props.id ?? 'gantt'}-bar-${g.keyOf(row)}` } as ReturnType<NonNullable<DataGridProps<Row>['getRowProps']>>;
+      const bar = `${g.props.id ?? 'gantt'}-bar-${g.keyOf(row)}`;
+      // A description from `getRowProps` is kept, followed by the task bar's.
+      return { ...base, 'aria-describedby': base?.['aria-describedby'] ? `${base['aria-describedby']} ${bar}` : bar };
     },
     [g],
   );

@@ -17,6 +17,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} פריט)', two: '({count} פריטים)', other: '({count} פריטים)' },
   pageSize: 'פריטים בדף',
   allItems: 'הכול',
+  goToPage: 'מעבר לדף',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

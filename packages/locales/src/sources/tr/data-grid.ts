@@ -139,10 +139,12 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} öğe)', other: '({count} öğe)' },
   pageSize: 'Sayfa başına satır',
   allRows: 'Tümü',
+  goToPage: 'Sayfaya git',
   // Columns, menus, toolbar
   columnChooser: 'Sütunlar',
   chooseColumns: 'Sütunları seç',
   searchColumns: 'Sütunlarda ara',
+  resetColumns: 'Sıfırla',
   columnsShown: 'Gösterilen sütun: {shown} / {total}',
   resizeColumn: 'Yeniden boyutlandır: {column}',
   columnResizer: 'sütun boyutlandırıcı',

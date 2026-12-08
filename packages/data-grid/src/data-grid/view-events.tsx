@@ -1,6 +1,6 @@
 'use client';
 
-// `onViewChange` and the data error row
+// `onViewChange` and the data error row and bar
 // (`renderError`).
 //
 // `onViewChange` fires once per committed change of the displayed rows:
@@ -133,16 +133,25 @@ export function errorMessage(error: unknown, text: DataGridText): string {
 }
 
 /**
- * The data error row (`data.status === 'error'`): `renderError` content, or
- * the default message with a Retry button. Retry re-reads the source.
+ * How a failed read shows (`data.status === 'error'`): `row` when there are
+ * no earlier rows (the error row stands in for the rows), `bar` when the
+ * last good rows are still in the engine (they stay, marked stale, and the
+ * error bar below them reports the failure), null without an error.
+ * `data.version` is set only when a read result is applied.
  */
-export function DataGridDataErrorRow({ instance, columnCount }: { instance: DataGridInstance<unknown>; columnCount: number }) {
+export function dataErrorView<Row>(s: DataGridSnapshot<Row>): 'row' | 'bar' | null {
+  if (s.data.status !== 'error') return null;
+  return s.data.version > 0 && s.rows.count > 0 ? 'bar' : 'row';
+}
+
+/** `renderError` content, or the default title, message and Retry button. Retry re-reads the source. */
+function DataErrorContent({ instance, stale }: { instance: DataGridInstance<unknown>; stale: boolean }): ReactNode {
   const render = useDataGridRender<unknown>();
   const error = useEngineSelector(instance, (s) => s.data.error);
   const text = render.text;
   const retry = (): void => instance.engine.reload();
-  const ctx: DataGridDataErrorContext = { error, message: errorMessage(error, text), retry };
-  const content: ReactNode = instance.props.renderError ? (
+  const ctx: DataGridDataErrorContext = { error, message: errorMessage(error, text), retry, stale };
+  return instance.props.renderError ? (
     instance.props.renderError(ctx)
   ) : (
     <>
@@ -153,10 +162,39 @@ export function DataGridDataErrorRow({ instance, columnCount }: { instance: Data
       </button>
     </>
   );
+}
+
+/** The data error row (`dataErrorView` is `row`): stands in for the rows. */
+export function DataGridDataErrorRow({ instance, columnCount }: { instance: DataGridInstance<unknown>; columnCount: number }) {
+  const render = useDataGridRender<unknown>();
   return (
     <div role="row" aria-rowindex={render.headerRows + 1} className="salmon-data-grid-row salmon-data-grid-empty salmon-data-grid-error" data-error="">
       <div role="gridcell" aria-colindex={1} aria-colspan={Math.max(1, columnCount)} className="salmon-data-grid-empty__cell salmon-data-grid-error__cell">
-        {content}
+        <DataErrorContent instance={instance} stale={false} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The data error bar (`dataErrorView` is `bar`): a one-row rowgroup after the
+ * body rows, sticky at the bottom of the viewport above the footer rows
+ * (`footerHeight`). Its row follows the body rows (`rowIndex`); the footer
+ * rows come after it. Like the footer rows, it counts as chrome for the
+ * body extent, so keyboard scrolling keeps the focused row above it.
+ */
+export function DataGridDataErrorBar({ instance, columnCount, rowIndex, footerHeight }: { instance: DataGridInstance<unknown>; columnCount: number; rowIndex: number; footerHeight: number }) {
+  const layout = instance.layout;
+  useLayoutEffect(() => {
+    layout.setErrorBarRows(1);
+    return () => layout.setErrorBarRows(0);
+  }, [layout]);
+  return (
+    <div role="rowgroup" className="salmon-data-grid-error-bar" style={{ insetBlockEnd: footerHeight }}>
+      <div role="row" aria-rowindex={rowIndex} className="salmon-data-grid-error-bar__row salmon-data-grid-error" data-error="">
+        <div role="gridcell" aria-colindex={1} aria-colspan={Math.max(1, columnCount)} className="salmon-data-grid-empty__cell salmon-data-grid-error__cell">
+          <DataErrorContent instance={instance} stale />
+        </div>
       </div>
     </div>
   );

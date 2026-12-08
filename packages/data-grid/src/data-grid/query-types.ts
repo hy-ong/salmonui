@@ -260,6 +260,12 @@ export interface DataGridPaging {
   /** Page size dropdown: `true` for `['all', 5, 10, 12, 20]`, or the options (`'all'` for every row). Default false. */
   pageSizeOptions?: boolean | readonly (number | 'all')[];
   /**
+   * Adds a "Go to page" number field to the pager (`localeText.goToPage`):
+   * Enter or blur goes to the typed page, clamped into `1..pageCount`; Escape
+   * or a value that is not a number restores the current page. Default false.
+   */
+  pageJump?: boolean;
+  /**
    * Keeps the page in the URL query string.
    * Opt-in. After mount the grid reads the parameter (default `page`) and
    * goes to that page, then writes page changes with `history.replaceState`
@@ -283,6 +289,13 @@ export interface DataGridPagerContext {
   readonly pageSize: number;
   readonly pageCount: number;
   readonly totalRowCount: number;
+  /**
+   * `false` while the total is unknown, as `getPageInfo().totalKnown`: before
+   * a remote source's first result (without `paging.totalRowCount`) or before
+   * a lazy group root loads. `pageCount` is then the current page (not the
+   * last one), `totalRowCount` is 0, and `pageSizeOptions` leaves out `'all'`.
+   */
+  readonly totalKnown: boolean;
   /** `paging.pageSizeOptions` with `'all'` resolved to the row count. */
   readonly pageSizeOptions: readonly number[];
   goToPage(page: number): void;
@@ -307,8 +320,9 @@ export interface DataGridPageChangeEvent extends DataGridEvent {
 export interface DataGridErrorEvent extends DataGridEvent {
   readonly error: Error;
   /**
-   * `data`: the data source failed to load (the body shows
-   * `renderError`). `save`: a write (save or delete) failed or was rejected
+   * `data`: the data source failed to load (`renderError` shows in place
+   * of the rows, or below the last rows, which stay, when a later read
+   * fails). `save`: a write (save or delete) failed or was rejected
    * in part; the failed rows keep their drafts (`onSave` carries the result).
    */
   readonly action: 'sort' | 'filter' | 'search' | 'page' | 'data' | 'save' | 'persistState' | (string & {});

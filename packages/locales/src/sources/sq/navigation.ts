@@ -17,6 +17,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '(1 element)', other: '({count} elemente)' },
   pageSize: 'Elemente për faqe',
   allItems: 'Të gjitha',
+  goToPage: 'Kalo te faqja',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

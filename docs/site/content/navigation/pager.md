@@ -58,6 +58,20 @@ All, 5, 10, 12 and 20 (the Data Grid defaults), an array offers
 its own values, and `'all'` makes one page of every item. A `pageSize`
 outside the options is still shown as the selected value.
 
+`pageJump` adds a "Go to page" field after the page size control. It shows
+the current page; type a page and press Enter, or leave the field, to go
+there. A number outside the pages is clamped to the first or last page
+(with an unknown total, to the next page at most), and Escape or text that
+is not a number restores the current page. The change is one
+`onBeforePageChange` / `onPageChange` pair with `source: 'keyboard'`, and
+focus stays in the field. The field is a labelled native input
+(`localeText.goToPage`) at the buttons' control height, and it stays
+visible in the narrow layout.
+
+```tsx
+<Pager totalCount={1234} pageSize={20} pageJump />
+```
+
 ## Events
 
 Every user change has a cancellable before-event and an after-event.
@@ -158,6 +172,7 @@ use the locale's number format ("(1,000 items)").
 | `pagerInfoUnknown` | `Page {page}` |
 | `pagerItems` | `(1 item)` / `({count} items)` |
 | `pageSize`, `allItems` | `Items per page`, `All` |
+| `goToPage` | `Go to page` (the label of the `pageJump` field) |
 
 `icons` (`first`, `previous`, `next`, `last`) replaces the built-in icons
 with your nodes. The built-in icons are CSS masks in the text color and
@@ -181,14 +196,14 @@ With focus on a pager button, the Data Grid pager keys apply:
 
 After a key changes the page, focus moves to the new current page button.
 Under `dir="rtl"`, ArrowLeft moves forward and ArrowRight back; PageUp and
-PageDown keep their meaning. Keys pressed on the page size control do not
-change the page.
+PageDown keep their meaning. Keys pressed on the page size control or the
+page field do not change the page.
 
 ## Narrow widths
 
 The pager is a size container. Below 480 px of its own width it hides the
 other page numbers, the `…` buttons and the item count, and keeps
-first, previous, the current page, next, last and the page info (the Data Grid layout). Put it in a block that has a width: an
+first, previous, the current page, next, last, the page size control, the page field and the page info (the Data Grid layout). Put it in a block that has a width: an
 inline-size container does not size itself from its content.
 
 ## Router-driven Pager

@@ -16,6 +16,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} into)', other: '({count} izinto)' },
   pageSize: 'Izinto ekhasini ngalinye',
   allItems: 'Konke',
+  goToPage: 'Yiya ekhasini',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

@@ -8,7 +8,7 @@ import { defineDataGridModule } from './engine.js';
 import { freezeJsonCopy, stableStringify } from '@salmonui/core/data';
 import { collatorFor, ensureColumnKeys, getColumnKeys, getRawRowValues, getRowRanks, getSortRanks, peekSortRanks } from './keys.js';
 import { aggregatedNumericColumns } from './aggregate-need.js';
-import { createRowModel } from './pipeline.js';
+import { createRowModel, requestFirstPage } from './pipeline.js';
 import { acceptMappedDeltas, deltaSize, dirtyRows, inAscendingModel, isAscendingModel, remapAndMerge } from './row-delta.js';
 import type {
   ColumnId,
@@ -78,8 +78,10 @@ function isRejection(value: unknown): value is CommandRejection {
   return typeof value === 'object' && value !== null && (value as { rejected?: unknown }).rejected === true;
 }
 
-function withSorting(state: SortState, sorting: readonly SortDescriptor[]): SortState {
+/** A changed sort returns to the first page, like filters and search. */
+function withSorting<Row>(state: SortState, sorting: readonly SortDescriptor[], ctx: ModuleContext<Row>): SortState {
   if (stableStringify(sorting) === stableStringify(state.sorting)) return state;
+  requestFirstPage(ctx);
   return Object.freeze({ ...state, sorting: sorting.length ? freezeJsonCopy([...sorting]) : EMPTY });
 }
 
@@ -300,16 +302,16 @@ function nextToggle(state: SortState, current: 'asc' | 'desc' | undefined): 'asc
   return state.allowUnsort ? null : 'asc';
 }
 
-function applyColumn(state: SortState, columnId: ColumnId, direction: 'asc' | 'desc' | null, multi: boolean): SortState {
+function applyColumn<Row>(state: SortState, columnId: ColumnId, direction: 'asc' | 'desc' | null, multi: boolean, ctx: ModuleContext<Row>): SortState {
   const isMulti = multi && state.mode === 'multiple';
-  if (!isMulti) return withSorting(state, direction ? [{ columnId, direction }] : EMPTY);
+  if (!isMulti) return withSorting(state, direction ? [{ columnId, direction }] : EMPTY, ctx);
   const list = state.sorting.filter((s) => s.columnId !== columnId);
   const at = state.sorting.findIndex((s) => s.columnId === columnId);
   if (direction) {
     if (at >= 0) list.splice(at, 0, { columnId, direction });
     else list.push({ columnId, direction });
   }
-  return withSorting(state, list);
+  return withSorting(state, list, ctx);
 }
 
 export type SortModule<Row> = DataGridModule<Row, SortState, SortCommand, 'sort', {}>;
@@ -343,10 +345,10 @@ export function createSortModule<Row>(): SortModule<Row> {
             if (isRejection(column)) return column;
             list.push({ columnId: column.columnId, direction: s.direction });
           }
-          return withSorting(state, list);
+          return withSorting(state, list, ctx);
         }
         case 'sort.clear':
-          return withSorting(state, EMPTY);
+          return withSorting(state, EMPTY, ctx);
         case 'sort.setOptions': {
           if (command.enabled !== undefined && typeof command.enabled !== 'boolean') return ctx.reject('invalidEnabled');
           if (command.mode !== undefined && command.mode !== 'single' && command.mode !== 'multiple') return ctx.reject('invalidMode');
@@ -364,6 +366,7 @@ export function createSortModule<Row>(): SortModule<Row> {
           return withSorting(
             state,
             state.sorting.filter((s) => s.columnId !== id),
+            ctx,
           );
         }
         case 'sort.toggle':
@@ -374,10 +377,10 @@ export function createSortModule<Row>(): SortModule<Row> {
           const id = column.columnId;
           if (command.type === 'sort.column') {
             if (command.direction !== 'asc' && command.direction !== 'desc') return ctx.reject('invalidDirection');
-            return applyColumn(state, id, command.direction, command.multi ?? false);
+            return applyColumn(state, id, command.direction, command.multi ?? false, ctx);
           }
           const current = state.sorting.find((s) => s.columnId === id)?.direction;
-          return applyColumn(state, id, nextToggle(state, current), command.multi ?? false);
+          return applyColumn(state, id, nextToggle(state, current), command.multi ?? false, ctx);
         }
         default:
           return state;

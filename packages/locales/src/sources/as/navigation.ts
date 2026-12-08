@@ -16,6 +16,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '({count}টা বস্তু)',
   pageSize: 'প্ৰতি পৃষ্ঠাত বস্তু',
   allItems: 'সকলো',
+  goToPage: 'পৃষ্ঠালৈ যাওক',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

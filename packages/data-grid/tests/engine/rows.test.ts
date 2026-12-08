@@ -108,7 +108,7 @@ describe('local data source', () => {
     assert.equal(fromArray.getDataSource().mode, 'local');
     assert.equal(fromArray.getSnapshot().rows.source, rows);
     assert.deepEqual(fromArray.getSnapshot().data, {
-      status: 'ready', error: null, totalRowCount: 5, version: 1, mode: 'local', performed: [], aggregates: null,
+      status: 'ready', error: null, totalRowCount: 5, version: 1, mode: 'local', performed: [], aggregates: null, paging: null,
     });
   });
 

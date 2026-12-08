@@ -185,6 +185,8 @@ export class DataGridInstance<Row> {
   private syncing = 0;
   /** @internal Source attributed to commands dispatched now (onBeforeCommand reads it). */
   pendingSource: DataGridEventSource | null = null;
+  /** @internal Page key (`query.pageKey()`) whose scroll reset is skipped: `restoreState` restored the scroll for it. */
+  keepScrollFor: string | null = null;
   /** @internal */
   readonly columnResolver = new ColumnResolver();
   /** Selection column present in the definitions (checkbox selection). */
@@ -632,6 +634,8 @@ export class DataGridInstance<Row> {
     };
     // Before connect: a read that fails while connecting reports `onError` too.
     const offDataErrors = mountDataErrorEvents(this);
+    // State that shapes the first read (the `paging.syncUrl` page), so the source is read once.
+    for (const ui of this.featureUis) ui.beforeConnect?.();
     // Data-source side effects (subscribe, loads, user callbacks) start here, after commit.
     const offSource = this.engine.connect();
     const offFeatures = this.featureUis.map((ui) => ui.mount?.() ?? noop);
@@ -723,12 +727,16 @@ export class DataGridInstance<Row> {
     });
     if (this.source && props.data !== prev.data && !isDataSource(props.data)) this.source.setRows(props.data ?? []);
     if (DEV) this.dev?.checkTemplateIdentity(prev, props);
-    this.query.sync(prev, props);
-    for (const ui of this.featureUis) ui.sync?.(props as NormalizedProps, prev as NormalizedProps);
+    // One batch: query props that change together (filters and the page) read the source once.
+    this.engine.batch(() => {
+      this.query.sync(prev, props);
+      for (const ui of this.featureUis) ui.sync?.(props as NormalizedProps, prev as NormalizedProps);
+    });
     if (!this.spanPlanner && FEATURE_TRIGGERS.spans?.(props as NormalizedProps)) this.enableSpansLate();
     if (!this.toolbarPart && FEATURE_TRIGGERS.toolbar?.(props as NormalizedProps)) this.enableToolbarLate();
     if (DEV) this.dev?.checkFeatureSet(rawProps, props);
     this.dataUi.sync();
+    this.dataUi.syncLoading(prev);
     if (props.pinnedColumns?.start !== prev.pinnedColumns?.start || props.pinnedColumns?.end !== prev.pinnedColumns?.end) {
       const next = this.frozenCountOf(props);
       const current = this.columnsState().frozenCount;
@@ -888,6 +896,18 @@ export class DataGridInstance<Row> {
 
   getViewport(): HTMLDivElement | null {
     return this.viewport;
+  }
+
+  /**
+   * Scrolls the body back to the first row (a page change, a new infinite
+   * scroll query); the horizontal position stays. The row window follows at
+   * once, before the scroll event.
+   */
+  scrollToTop(): void {
+    const viewport = this.viewport;
+    if (!viewport) return;
+    this.layout.setScroll(0, this.layout.getScroll().left);
+    if (viewport.scrollTop !== 0) viewport.scrollTop = 0;
   }
 
   private getObserver(): ResizeObserver {

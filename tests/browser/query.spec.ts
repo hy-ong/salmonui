@@ -1,12 +1,13 @@
 import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
-import { collectProblems, DEV_URL, openGrid, PROD_URL } from './helpers.ts';
+import { collectProblems, DEV_URL, openGrid, PROD_URL, scrollViewport } from './helpers.ts';
 import { expectBudget } from './budget.ts';
+import { expectClean } from './axe.ts';
 
 // Query UI (`sorting`, `filtering`, `search`, `paging` props): header sorting (click,
 // Ctrl/Cmd+click, Shift+click), filter row (Enter, input trigger, operators),
 // filter menu (menu, excel, checklist), the pager (pointer, keyboard, page
-// sizes), toolbar search, the before / after events and onError,
+// sizes, page field), toolbar search, the before / after events and onError,
 // axe-core on the new states, and the interaction budgets
 // for sort click, filter menu open, and page change.
 
@@ -256,6 +257,54 @@ test.describe('pager', () => {
     await page.evaluate(() => window.__gridApi.goToPage(999));
     expect(await events(page)).toContainEqual(expect.objectContaining({ type: 'error', action: 'page' }));
     expect(await axeViolations(page)).toEqual([]);
+    expect(problems).toEqual([]);
+  });
+
+  test('pageJump: Enter or blur goes to the typed page once, clamped; Escape and non-numbers restore the page; axe', async ({ page }) => {
+    const problems = collectProblems(page);
+    await openGrid(page, `${SMALL}&qpage=50&qjump&qevents`);
+    const pager = page.getByRole('navigation', { name: 'Pagination' });
+    const field = pager.getByRole('textbox', { name: 'Go to page' });
+    await expect(field).toHaveValue('1');
+    expect((await field.boundingBox())!.height).toBe(32);
+    // label-content-name-mismatch (needs review): the "Next pages" ellipsis button (a11y.spec.ts).
+    await expectClean(page, 'pager with a page field', ['label-content-name-mismatch']);
+    await field.fill('7');
+    await field.press('Enter');
+    await expect.poll(() => firstRowId(page)).toBe('r300');
+    await expect(pager.getByRole('button', { name: 'Page 7', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(field).toBeFocused();
+    await field.fill('999');
+    await field.blur();
+    await expect.poll(() => firstRowId(page)).toBe('r1950');
+    await expect(field).toHaveValue('40');
+    await field.fill('3');
+    await field.press('Escape');
+    await expect(field).toHaveValue('40');
+    await field.fill('x');
+    await field.press('Enter');
+    await expect(field).toHaveValue('40');
+    const changes = (await events(page)).filter((e) => e.type === 'pageChange');
+    expect(changes).toEqual([expect.objectContaining({ page: 7, previousPage: 1, source: 'keyboard' }), expect.objectContaining({ page: 40, previousPage: 7, source: 'keyboard' })]);
+    expect(problems).toEqual([]);
+  });
+});
+
+test.describe('page change scroll', () => {
+  test('a page change scrolls the body back to the first row and keeps the horizontal position', async ({ page }) => {
+    const problems = collectProblems(page);
+    await openGrid(page, `${DEV_URL}?rows=2000&cols=20&qpage=50`);
+    await scrollViewport(page, 100_000, 300);
+    const scroll = () => page.evaluate(() => {
+      const vp = document.querySelector('.salmon-data-grid-viewport') as HTMLElement;
+      return { top: vp.scrollTop, left: vp.scrollLeft };
+    });
+    const before = await scroll();
+    expect(before.top).toBeGreaterThan(0);
+    expect(before.left).toBeGreaterThan(0);
+    await page.getByRole('navigation', { name: 'Pagination' }).getByRole('button', { name: 'Next page', exact: true }).click();
+    await expect.poll(() => firstRowId(page)).toBe('r50');
+    expect(await scroll()).toEqual({ top: 0, left: before.left });
     expect(problems).toEqual([]);
   });
 });

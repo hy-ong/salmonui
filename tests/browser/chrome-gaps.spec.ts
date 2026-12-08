@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectClean } from './axe.ts';
 import { collectProblems, DEV_URL, openGrid, scrollViewport } from './helpers.ts';
 
 // Column chrome gaps in the browser: column chooser position, search
@@ -153,6 +154,32 @@ test.describe('column chooser', () => {
     await page.evaluate(() => window.__gridApi.openColumnChooser());
     await chooser(page).getByRole('searchbox', { name: 'Search columns' }).fill('Text 21');
     expect(await chooserShown(page)).toEqual(['g2', 'g2a', 's21']);
+    expect(problems).toEqual([]);
+  });
+
+  test('showResetButton: Reset returns the listed columns to their definition visibility; OK applies it', async ({ page }) => {
+    const problems = collectProblems(page);
+    await openGrid(page, `${DEV_URL}?rows=200&cols=6&chrome`);
+    // s2 is hidden by its definition.
+    await setExtra(page, `{ columnChooser: { showResetButton: true }, columns: [{ field: 'id', header: 'ID', primaryKey: true }, { field: 's1', header: 'Text 1' }, { field: 's2', header: 'Text 2', hidden: true }] }`);
+    await expect(header(page, 's2')).toHaveCount(0);
+    const item = (id: string) => chooser(page).locator(`.salmon-data-grid-column-chooser__item[data-column-id="${id}"] input`);
+    await page.evaluate(() => window.__gridApi.openColumnChooser());
+    await item('s1').uncheck();
+    await item('s2').check();
+    await chooser(page).getByRole('button', { name: 'OK' }).click();
+    await expect(header(page, 's1')).toHaveCount(0);
+    await expect(header(page, 's2')).toHaveCount(1);
+    await page.evaluate(() => window.__gridApi.openColumnChooser());
+    await chooser(page).getByRole('button', { name: 'Reset' }).click();
+    await expect(item('s1')).toBeChecked();
+    await expect(item('s2')).not.toBeChecked();
+    // A draft change in confirm mode: nothing applies before OK.
+    await expect(header(page, 's1')).toHaveCount(0);
+    await expectClean(page, 'column chooser with Reset');
+    await chooser(page).getByRole('button', { name: 'OK' }).click();
+    await expect(header(page, 's1')).toHaveCount(1);
+    await expect(header(page, 's2')).toHaveCount(0);
     expect(problems).toEqual([]);
   });
 });
@@ -502,6 +529,30 @@ test.describe('toolbar items', () => {
     expect(events.map((e) => e.type)).toEqual(['beforePrint', 'afterPrint']);
     expect(events[0]?.source).toBe('pointer');
     expect((await chromeEvents(page)).filter((e) => e.type === 'toolbar')).toEqual([{ type: 'toolbar', id: 'print', source: 'pointer' }]);
+    expect(problems).toEqual([]);
+  });
+
+  test('a loading item shows the busy ring, sets aria-busy and ignores activation until loading is off', async ({ page }) => {
+    const problems = collectProblems(page);
+    await openGrid(page, `${DEV_URL}?rows=100&cols=6&chrome`);
+    await setExtra(page, `{ toolbar: ['add', { id: 'refresh', label: 'Refresh', loading: true }] }`);
+    const item = page.locator('[data-toolbar-item="refresh"]');
+    await expect(item).toHaveAttribute('aria-busy', 'true');
+    await expect(item).toHaveAttribute('aria-disabled', 'true');
+    await expect(item.locator('.salmon-data-grid-toolbar__spinner')).toHaveCount(1);
+    await expect(page.getByRole('toolbar').getByRole('button', { name: 'Refresh Loading' })).toHaveCount(1);
+    // aria-disabled: Playwright's actionability check would wait, so the click is forced.
+    await item.click({ force: true });
+    await item.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Space');
+    expect((await chromeEvents(page)).filter((e) => e.type === 'toolbar')).toEqual([]);
+    await expectClean(page, 'loading toolbar item');
+    await setExtra(page, `{ toolbar: ['add', { id: 'refresh', label: 'Refresh' }] }`);
+    await expect(item).not.toHaveAttribute('aria-busy', 'true');
+    await expect(item.locator('.salmon-data-grid-toolbar__spinner')).toHaveCount(0);
+    await item.click();
+    expect((await chromeEvents(page)).filter((e) => e.type === 'toolbar')).toEqual([{ type: 'toolbar', id: 'refresh', source: 'pointer' }]);
     expect(problems).toEqual([]);
   });
 });

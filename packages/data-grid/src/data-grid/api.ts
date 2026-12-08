@@ -295,7 +295,7 @@ export function createReactDataGridApi<Row>(instance: DataGridInstance<Row>, sec
     // Export and print (output.ts).
     ...instance.output.api,
     // Data state (data-ui.tsx): refresh, loading, silent updates that need no `editing`.
-    refresh: () => instance.dataUi.refresh(),
+    refresh: (options) => instance.dataUi.refresh(options),
     setLoading: (loading) => instance.dataUi.setLoading(loading),
     setCellValue: (rowId, field, value) => instance.dataUi.setCellValue(rowId, field, value),
     setRowData: (rowId, row) => instance.dataUi.setRowData(rowId, row),

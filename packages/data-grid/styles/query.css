@@ -178,10 +178,17 @@
   outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
-.salmon-data-grid-pager__size {
+.salmon-data-grid-pager__size,
+.salmon-data-grid-pager__jump {
   display: inline-flex;
   align-items: center;
   gap: var(--salmon-space-2);
+}
+
+/* Page field (`paging.pageJump`): about five digits wide; the pager is outside the root's border-box rule. */
+.salmon-data-grid-pager__jump .salmon-data-grid-input {
+  box-sizing: border-box;
+  width: 64px;
 }
 
 .salmon-data-grid-pager__info {

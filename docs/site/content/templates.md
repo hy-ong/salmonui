@@ -36,6 +36,9 @@ context, and `headerProps` a value. The grid-level hooks `getRowProps(row,
 rowIndex)`, `rowClassName(row, rowIndex)` and `getCellProps(ctx)` (the equivalents of `rowDataBound` and `queryCellInfo`)
 return props instead of mutating the DOM, and run only for rendered rows and
 cells, so their cost is bounded by the viewport, not the data size.
+`getRowProps` also accepts `aria-label`, `aria-labelledby` and
+`aria-describedby` for the `role="row"` element
+([`DataGridRowAttributes`](/docs/reference/data-grid/DataGridRowAttributes)).
 
 <!-- demo: cell-templates -->
 

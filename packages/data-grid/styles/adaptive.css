@@ -47,9 +47,18 @@
   touch-action: manipulation;
 }
 
-/* Responsive pager: the page-size label and info wrap under the buttons. */
+/* Responsive pager: the page-size label leaves the row but stays the select's
+   accessible name (visually hidden, not display: none). */
 .salmon-data-grid[data-adaptive] + .salmon-data-grid-pager .salmon-data-grid-pager__size-label {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Adaptive action bar: a sibling just before the grid root (outside role="grid"). */

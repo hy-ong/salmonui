@@ -16,6 +16,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} nì)', two: '({count} nì)', few: '({count} nithean)', other: '({count} nì)' },
   pageSize: 'Nithean air gach duilleag',
   allItems: 'Na h-uile',
+  goToPage: 'Leum gu duilleag',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

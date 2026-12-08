@@ -15,6 +15,7 @@ export const pager = /* @__PURE__ */ Object.freeze({
   pagerItems: '（共 {count} 筆）',
   pageSize: '每頁筆數',
   allItems: '全部',
+  goToPage: '跳至頁碼',
 });
 
 export const breadcrumbs = /* @__PURE__ */ Object.freeze({

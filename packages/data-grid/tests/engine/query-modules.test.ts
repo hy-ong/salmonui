@@ -534,10 +534,11 @@ describe('paging module', () => {
     assert.equal(engine.paging.getInfo().page, 1);
   });
 
-  it('filter and search return to page 1; sort keeps the page', () => {
+  it('sort, filter and search return to page 1', () => {
     const { engine } = make({ paging: { pageSize: 2, page: 2 } });
     engine.sort.toggle({ columnId: 'qty' });
-    assert.equal(engine.getModuleState<{ page: number }>('paging')?.page, 2);
+    assert.equal(engine.getModuleState<{ page: number }>('paging')?.page, 1);
+    engine.paging.goToPage({ page: 2 });
     engine.filter.byColumn({ columnId: 'ok', operator: 'equal', value: true });
     assert.equal(engine.getModuleState<{ page: number }>('paging')?.page, 1);
     engine.paging.goToPage({ page: 2 });

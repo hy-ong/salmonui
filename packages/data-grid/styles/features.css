@@ -1,6 +1,6 @@
 /*
  * Features added after the code rename: the boxWithBorder range outline,
- * the row number column, the header group toggle, and the data error row.
+ * the row number column, the header group toggle, and the data error row and bar.
  * Colors come from the theme variables only.
  */
 
@@ -63,9 +63,75 @@
   color: var(--salmon-text-secondary);
 }
 
+/* Data error bar: a failed read that keeps the last rows. One row high, sticky
+   at the bottom of the viewport above the footer rows (inline inset-block-end);
+   the layout counts it like a footer row. */
+.salmon-data-grid-error-bar {
+  position: sticky;
+  z-index: 3;
+  width: var(--salmon-data-grid-total-width);
+  min-width: 100%;
+  background: var(--salmon-surface-raised);
+}
+
+.salmon-data-grid-error-bar__row {
+  display: flex;
+  height: var(--salmon-data-grid-row-height);
+  border-block-start: 1px solid var(--salmon-border-subtle);
+}
+
+.salmon-data-grid-error-bar .salmon-data-grid-error__cell {
+  flex-direction: row;
+  justify-content: center;
+  gap: var(--salmon-space-3);
+  padding-block: 0;
+  white-space: nowrap;
+}
+
+.salmon-data-grid-error-bar .salmon-data-grid-error__title {
+  flex: none;
+  font-weight: var(--salmon-font-weight-semibold);
+  color: var(--salmon-color-danger-text);
+}
+
+.salmon-data-grid-error-bar .salmon-data-grid-error__message {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The neutral button keeps its own text color (never the danger title's). */
+.salmon-data-grid-error-bar .salmon-data-grid-button {
+  flex: none;
+  height: calc(var(--salmon-data-grid-row-height) - 8px);
+  padding-inline: var(--salmon-space-3);
+}
+
+/* The rows kept under the error bar: muted, not faded. The secondary text
+   color keeps 4.5:1 on every row background (plain, striped, hovered,
+   selected); forced colors keep the cells' system colors. */
+.salmon-data-grid-body[data-stale] .salmon-data-grid-row {
+  color: var(--salmon-text-secondary);
+}
+
+@media (prefers-contrast: more) {
+  .salmon-data-grid-error-bar__row {
+    border-block-start-color: var(--salmon-border-default);
+  }
+}
+
 @media (forced-colors: active) {
   .salmon-data-grid-cell[data-range-edge] {
     --salmon-data-grid-edge-color: CanvasText;
+  }
+
+  .salmon-data-grid-error-bar {
+    color: CanvasText;
+    background: Canvas;
+  }
+
+  .salmon-data-grid-error-bar__row {
+    border-block-start-color: CanvasText;
   }
 }
 

@@ -10,7 +10,7 @@ import { ROW_SPAN_LOOKBACK } from './spans.js';
 import type { DataGridInstance } from './instance.js';
 import type { ColumnView } from './layout.js';
 import { DataGridRowRenderer } from './Row.js';
-import { DataGridDataErrorRow } from './view-events.js';
+import { DataGridDataErrorRow, dataErrorView } from './view-events.js';
 
 function useRowTemplateCheckDev(instance: DataGridInstance<unknown>, enabled: boolean): void {
   // Row templates must keep the ARIA row structure.
@@ -44,7 +44,15 @@ function DataGridBodyImpl() {
   const columnRender = useSyncExternalStore(instance.subscribeColumnRender, instance.getColumnRenderVersion, instance.getColumnRenderVersion);
   // The `spans` feature's planner (a late enable installs it and bumps the column render version).
   const spanPlanner = useSyncExternalStore(instance.subscribeColumnRender, instance.getSpanPlanner, instance.getServerSpanPlanner);
-  const failed = useEngineSelector(instance, (s) => s.data.status === 'error');
+  const dataError = useEngineSelector(instance, dataErrorView);
+  // The sticky added rows (`editing`) sit right before (top) and after (bottom) the body at the
+  // same edges: the frozen rows stack past them (DataGrid.tsx `EditSlot`).
+  const edit = instance.editing;
+  const subscribeEdit = (onChange: () => void) => engine.subscribeModule('edit', onChange);
+  const bandTop = () => (edit.active ? edit.bandRows('top') : 0);
+  const bandBottom = () => (edit.active ? edit.bandRows('bottom') : 0);
+  const addedTop = useSyncExternalStore(subscribeEdit, bandTop, bandTop);
+  const addedBottom = useSyncExternalStore(subscribeEdit, bandBottom, bandBottom);
   const emptyReason = useEngineSelector(instance, (s) =>
     // While loading, the loading indicator stands in for the empty state.
     s.rows.count > 0 || s.data.status === 'error' || s.data.status === 'loading' ? null : s.data.totalRowCount > 0 || s.query.filters.length > 0 || s.query.search !== null ? 'noMatch' : 'noData',
@@ -113,15 +121,16 @@ function DataGridBodyImpl() {
   const bottomRows: ReactNode[] = [];
   for (let i = count - bottom; i < count; i++) bottomRows.push(rowAt(i));
   return (
-    <div className="salmon-data-grid-body" ref={instance.setBody} style={{ height: instance.initialBodyHeight }} data-frozen-rows={top || bottom ? '' : undefined}>
+    <div className="salmon-data-grid-body" ref={instance.setBody} style={{ height: instance.initialBodyHeight }} data-frozen-rows={top || bottom ? '' : undefined} data-stale={dataError === 'bar' ? '' : undefined}>
       {top > 0 ? (
-        <div role="rowgroup" className="salmon-data-grid-frozen-rows salmon-data-grid-frozen-rows--top">
+        <div role="rowgroup" className="salmon-data-grid-frozen-rows salmon-data-grid-frozen-rows--top" style={addedTop ? { insetBlockStart: `calc(var(--salmon-data-grid-header-total-height, var(--salmon-data-grid-header-height)) + ${addedTop * layout.config.rowHeight}px)` } : undefined}>
           {topRows}
         </div>
       ) : null}
       <div role="rowgroup" className={render.classNames?.body ? `salmon-data-grid-rows ${render.classNames.body}` : 'salmon-data-grid-rows'} style={render.styles?.body} ref={instance.setRows}>
-        {/* A failed load replaces the (stale) rows with the error row. */}
-        {failed ? <DataGridDataErrorRow instance={instance} columnCount={columnCount} /> : rows}
+        {/* A failed first load shows the error row; after a failed later read the last rows stay
+            (`data-stale` on the body) and the error bar (DataGrid.tsx) reports it. */}
+        {dataError === 'row' ? <DataGridDataErrorRow instance={instance} columnCount={columnCount} /> : rows}
         {emptyReason ? (
           <div role="row" aria-rowindex={render.headerRows + 1} className="salmon-data-grid-row salmon-data-grid-empty">
             <div role="gridcell" aria-colindex={1} aria-colspan={Math.max(1, columnCount)} className={render.classNames?.empty ? `salmon-data-grid-empty__cell ${render.classNames.empty}` : 'salmon-data-grid-empty__cell'} style={render.styles?.empty}>
@@ -131,7 +140,7 @@ function DataGridBodyImpl() {
         ) : null}
       </div>
       {bottom > 0 ? (
-        <div role="rowgroup" className="salmon-data-grid-frozen-rows salmon-data-grid-frozen-rows--bottom" style={{ insetBlockEnd: footerRowCount(instance.props.aggregates) * layout.config.rowHeight }}>
+        <div role="rowgroup" className="salmon-data-grid-frozen-rows salmon-data-grid-frozen-rows--bottom" style={{ insetBlockEnd: (footerRowCount(instance.props.aggregates) + (dataError === 'bar' ? 1 : 0) + addedBottom) * layout.config.rowHeight }}>
           {bottomRows}
         </div>
       ) : null}

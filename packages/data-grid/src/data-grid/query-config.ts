@@ -398,6 +398,11 @@ export class DataGridQueryUi<Row> {
   private readonly pending = new Map<Feature, Pending>();
   /** A keyboard page change moves focus to the new current page button. */
   pagerFocusPending = false;
+  /**
+   * While prop-driven sort, filter and search changes sync: their return to
+   * page 1 raises the page events (source `api`), unlike a `paging.page` sync.
+   */
+  private resetEvents = false;
 
   constructor(instance: DataGridInstance<Row>) {
     this.instance = instance;
@@ -417,6 +422,11 @@ export class DataGridQueryUi<Row> {
   }
   pageInfo(): PageInfo | undefined {
     return (this.instance.engine as unknown as { paging?: { getInfo(): PageInfo } }).paging?.getInfo();
+  }
+  /** `page:pageSize` of the pager, '' without paging: a change scrolls to the first row (paging-ui.ts). */
+  pageKey(): string {
+    const info = this.pageInfo();
+    return info ? `${info.page}:${info.pageSize}` : '';
   }
   filtering(): DataGridFiltering | undefined {
     return filteringOf(this.instance.props);
@@ -447,8 +457,9 @@ export class DataGridQueryUi<Row> {
       case 'search':
         return this.searchState()?.text;
       case 'page': {
-        const info = this.pageInfo();
-        return info ? `${info.page}:${info.pageSize}` : undefined;
+        // The requested page: unclamped while a remote total is unknown or past the end.
+        const state = this.pagingState();
+        return state ? `${state.page}:${state.pageSize}` : undefined;
       }
     }
   }
@@ -512,13 +523,14 @@ export class DataGridQueryUi<Row> {
       }
       case 'page': {
         const info = this.pageInfo();
-        if (!info) return null;
+        const state = this.pagingState();
+        if (!info || !state) return null;
         if (after) {
-          const [previousPage, previousPageSize] = ((before as string | undefined) ?? `${info.page}:${info.pageSize}`).split(':').map(Number) as [number, number];
-          return gridEvent<DataGridPageChangeEvent>(type, source, { page: info.page, previousPage, pageSize: info.pageSize, previousPageSize });
+          const [previousPage, previousPageSize] = ((before as string | undefined) ?? `${state.page}:${state.pageSize}`).split(':').map(Number) as [number, number];
+          return gridEvent<DataGridPageChangeEvent>(type, source, { page: state.page, previousPage, pageSize: state.pageSize, previousPageSize });
         }
         const next = proposedPage(info, command);
-        return gridEvent<DataGridPageChangeEvent>(type, source, { page: next.page, previousPage: info.page, pageSize: next.pageSize, previousPageSize: info.pageSize });
+        return gridEvent<DataGridPageChangeEvent>(type, source, { page: next.page, previousPage: state.page, pageSize: next.pageSize, previousPageSize: state.pageSize });
       }
     }
   }
@@ -527,9 +539,11 @@ export class DataGridQueryUi<Row> {
   mount(): () => void {
     const instance = this.instance;
     const engine = instance.engine;
+    // Prop syncs raise no events, except a page reset caused by a synced query change.
+    const silent = (feature: Feature): boolean => instance.isSyncing() && !(feature === 'page' && this.resetEvents);
     const offBefore = engine.onBeforeCommand((e) => {
       const feature = COMMANDS[e.command.type];
-      if (!feature || instance.isSyncing()) return;
+      if (!feature || silent(feature)) return;
       const { before, after } = this.handlers(feature);
       const snapshot = this.snapshotOf(feature);
       if (before) {
@@ -547,7 +561,7 @@ export class DataGridQueryUi<Row> {
       if (!feature) return;
       const pending = this.pending.get(feature);
       this.pending.delete(feature);
-      if (!pending || instance.isSyncing()) return;
+      if (!pending || silent(feature)) return;
       if (e.result.status !== 'applied') {
         const onError = instance.props.onError;
         if (onError && e.result.status === 'rejected' && e.result.reason !== 'cancelled') {
@@ -575,6 +589,17 @@ export class DataGridQueryUi<Row> {
   // ------------------------------------------------------------------------
 
   sync(prev: DataGridProps<Row>, props: DataGridProps<Row>): void {
+    // A page prop that changes in the same update decides the page (paging-ui.ts): the reset raises no events then.
+    const page = pagingOf(props)?.page;
+    this.resetEvents = page === undefined || page === pagingOf(prev)?.page;
+    try {
+      this.syncQuery(prev, props);
+    } finally {
+      this.resetEvents = false;
+    }
+  }
+
+  private syncQuery(prev: DataGridProps<Row>, props: DataGridProps<Row>): void {
     const instance = this.instance;
     if (this.sortState()) {
       const s = sortingOf(props);
@@ -594,7 +619,12 @@ export class DataGridQueryUi<Row> {
       if ((f !== undefined) !== (pf !== undefined) || f?.matchCase !== pf?.matchCase || f?.ignoreAccents !== pf?.ignoreAccents) {
         instance.syncDispatch(defined({ type: 'filter.setOptions', enabled: f !== undefined, caseSensitive: f?.matchCase, ignoreAccent: f?.ignoreAccents }) as DataGridCommand);
       }
-      if (f && !sameJson(f.filters, pf?.filters)) instance.syncDispatch({ type: 'filter.set', filters: filterEntries(f.filters) as never });
+      if (f && !sameJson(f.filters, pf?.filters)) {
+        // Compared with the engine's filters in one form, like the sort: a controlled app passing back the filters
+        // of a filter row change (entries with `source: 'bar'`, public filters without it) changes nothing and reads nothing.
+        const wanted = filterEntries(f.filters);
+        if (!sameJson(wanted, filterEntries(gridFilters((this.filterState()?.filters ?? []) as readonly EntryLike[])))) instance.syncDispatch({ type: 'filter.set', filters: wanted as never });
+      }
     }
     const search = this.searchState();
     const q = searchOf(props);

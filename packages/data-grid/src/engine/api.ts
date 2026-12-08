@@ -10,6 +10,7 @@ import type {
   DataSource,
   Json,
   DataGridEngine,
+  DataGridRefreshOptions,
   RowId,
   RowSnapshot,
 } from './types.js';
@@ -101,8 +102,9 @@ export interface DataGridApi<Row> {
   getAggregates(groupId?: RowId): AggregateValues | undefined;
   /**
    * Re-reads the data with the current query and keeps the grid state: `engine.refresh()`.
+   * `{ page }` re-reads from that page, `{ silent: true }` polls without the loading state.
    */
-  refresh(): void;
+  refresh(options?: DataGridRefreshOptions): void;
   dispose(): void;
 }
 
@@ -228,7 +230,7 @@ export function createDataGridApi<Row>(engine: DataGridEngine<Row>): DataGridApi
     collapseAllGroups: () => engine.dispatch({ type: 'grouping.collapseAll' }),
     getGroup: (rowId) => facades().grouping?.getGroup(rowId),
     getAggregates: (groupId) => (groupId === undefined ? facades().aggregates?.getFooter() : facades().grouping?.getGroup(groupId)?.aggregates),
-    refresh: () => engine.refresh(),
+    refresh: (options) => engine.refresh(options),
     dispose: () => engine.dispose(),
   } satisfies DataGridApi<Row>);
 }

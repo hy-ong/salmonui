@@ -16,6 +16,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '(kipengee {count})', other: '(vipengee {count})' },
   pageSize: 'Vipengee kwa kila ukurasa',
   allItems: 'Vyote',
+  goToPage: 'Nenda kwenye ukurasa',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

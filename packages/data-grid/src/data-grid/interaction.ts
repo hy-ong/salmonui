@@ -29,6 +29,7 @@ import type { DataGridText } from './locale-text.js';
 import type { DataGridInstance } from './instance.js';
 import { gridEvent, type DataGridEventSource } from '@salmonui/core/internal/events';
 import { revealPastFixed } from './fixed-zone.js';
+import { dataErrorView } from './view-events.js';
 import type { DataGridCellKey, DataGridFocusedCell, DataGridKeyContext, DataGridKeyDownContext, DataGridKeyHandler, DataGridSelectionChangeEvent } from './types.js';
 
 /** Cell UI bits (one primitive per cell for useSyncExternalStore). */
@@ -91,6 +92,26 @@ function isEditable(el: Element): boolean {
   const tag = el.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
   return (el as HTMLElement).isContentEditable === true;
+}
+
+/**
+ * Elements whose click is their own action, not a row click. A read-only checkbox
+ * (`displayAsCheckbox` cells) only shows a value, so a click on it still clicks the row.
+ */
+export const INTERACTIVE =
+  'a, button, input, select, textarea, label, summary, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"], [role="checkbox"]:not([aria-readonly="true"]), [role="switch"], [role="radio"], [role="combobox"], [role="textbox"], [role="menuitem"], [role="option"], [role="tab"], [role="slider"], [role="spinbutton"]';
+
+/** Whether `target` is, or is inside, an interactive element that lies within `within` (the row). */
+export function isInteractiveTarget(target: Element, within: Element): boolean {
+  const el = target.closest(INTERACTIVE);
+  return el !== null && within.contains(el);
+}
+
+/** A key pressed on an element inside a body cell (a template's button or link), not on the cell itself: the element owns it. */
+function fromCellContent(event: KeyboardEvent): boolean {
+  const target = event.target as Element | null;
+  const cell = target?.closest?.('.salmon-data-grid-cell');
+  return cell != null && cell !== target;
 }
 
 /** Keys whose default action scrolls the viewport (arrows, Home / End, PageUp / PageDown, with any modifier). */
@@ -649,9 +670,9 @@ export class DataGridInteraction<Row> {
     for (const [command, direction] of extends_) {
       this.registerKeyHandler(command, () => (this.selectionEnabled ? this.moveFocus(direction, true) : this.moveFocus(direction, false)));
     }
-    this.registerKeyHandler('selection.enterDown', () => this.enterMove('down'));
-    this.registerKeyHandler('selection.enterUp', () => this.enterMove('up'));
-    this.registerKeyHandler('selection.toggle', () => this.toggleFocused());
+    this.registerKeyHandler('selection.enterDown', (ctx) => this.enterMove('down', ctx.nativeEvent));
+    this.registerKeyHandler('selection.enterUp', (ctx) => this.enterMove('up', ctx.nativeEvent));
+    this.registerKeyHandler('selection.toggle', (ctx) => this.toggleFocused(ctx.nativeEvent));
     this.registerKeyHandler('selection.selectRow', () => this.selectFocusedRow());
     this.registerKeyHandler('selection.selectColumn', () => this.selectFocusedColumn());
     this.registerKeyHandler('selection.selectAll', () => this.selectAll(false));
@@ -688,9 +709,9 @@ export class DataGridInteraction<Row> {
     return t?.kind === 'cell' && this.engine.getRowIndex(t.rowId) >= 0 ? t : null;
   }
 
-  private enterMove(direction: 'down' | 'up'): boolean {
+  private enterMove(direction: 'down' | 'up', event: KeyboardEvent): boolean {
     const state = this.selectionState();
-    if (!state || !state.options.enabled || !state.options.enterMoves) return false;
+    if (!state || !state.options.enabled || !state.options.enterMoves || fromCellContent(event)) return false;
     const before = this.focusedCell();
     if (!before) return false;
     this.act(
@@ -705,10 +726,10 @@ export class DataGridInteraction<Row> {
     return true;
   }
 
-  private toggleFocused(): boolean {
+  private toggleFocused(event: KeyboardEvent): boolean {
     const state = this.selectionState();
     const cell = this.focusedCell();
-    if (!state || !state.options.enabled || !cell) return false;
+    if (!state || !state.options.enabled || !cell || fromCellContent(event)) return false;
     this.act(
       'keyboard',
       () => {
@@ -914,8 +935,9 @@ export class DataGridInteraction<Row> {
     const context = this.contextOf(target);
     const native = event.nativeEvent;
     const command = this.keymap.resolve(native, context);
-    // Footer (aggregate) cells are an F6 stop only; every other key belongs to the page.
-    if (command !== 'focus.nextRegion' && command !== 'focus.previousRegion' && target.closest('.salmon-data-grid-footer')) return;
+    // Footer (aggregate) cells are an F6 stop only; every other key belongs to the page. So do the keys of
+    // the data error bar's content (its Retry button), which shows while the rows stay focusable.
+    if (command !== 'focus.nextRegion' && command !== 'focus.previousRegion' && target.closest('.salmon-data-grid-footer, .salmon-data-grid-error-bar')) return;
     if (this.instance.props.onKeyDown && this.keyDownHook(native, command, context)) return;
     if (command !== null && this.run(command, native, context)) {
       event.preventDefault();
@@ -1221,8 +1243,9 @@ export class DataGridInteraction<Row> {
       engine.subscribeSelector(
         (s) => s.query.paging?.page ?? 0,
         (page) => {
-          const info = (engine as unknown as { paging?: { getInfo(): { page: number; pageCount: number } } }).paging?.getInfo();
-          if (info && page) this.announce(this.text('pageOf', { page: info.page, pageCount: info.pageCount }));
+          const info = (engine as unknown as { paging?: { getInfo(): { page: number; pageCount: number; totalKnown?: false } } }).paging?.getInfo();
+          // While a remote total is unknown the page count is not: "Page 3", not "Page 3 of 3".
+          if (info && page) this.announce(info.totalKnown === false ? this.text('pageButton', { page: info.page }) : this.text('pageOf', { page: info.page, pageCount: info.pageCount }));
         },
       ),
     );
@@ -1242,8 +1265,11 @@ export class DataGridInteraction<Row> {
             this.announcedLoading = false;
             this.announce(this.text('loaded', { count: engine.getSnapshot().rows.count }));
           } else if (status === 'error') {
-            const error = engine.getSnapshot().data.error;
-            this.announce(this.text('dataError', { message: error instanceof Error ? error.message : error == null ? this.text('error') : String(error) }), true);
+            const snap = engine.getSnapshot();
+            const error = snap.data.error;
+            // Assertive while the error row replaces the rows; polite while the last rows stay (the error
+            // bar), so a failing refresh or poll does not interrupt the user each time.
+            this.announce(this.text('dataError', { message: error instanceof Error ? error.message : error == null ? this.text('error') : String(error) }), dataErrorView(snap) !== 'bar');
           }
         },
       ),

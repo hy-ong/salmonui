@@ -18,8 +18,10 @@ It has no effect when paging runs in the browser.
 `?page=` (or the parameter named by `syncUrl: { param }`), goes to that page,
 and writes later page changes with `history.replaceState` (page 1 removes
 the parameter), so the back button is not filled with pages. A value that
-is not a positive integer is ignored. With a remote source the requested
-page is applied once the first result reports the page count. Nothing runs
+is not a positive integer is ignored. The page applies before the source
+is first read, so a remote source is read once, for that page; when its
+total ends before that page, the grid goes to the last page and raises
+`onPageChange`. Nothing runs
 during render or on the server, so the URL never causes a hydration
 mismatch: the server renders `paging.page`; to server-render the requested
 page, read the parameter on the server and pass it as `paging.page`.
@@ -44,11 +46,18 @@ described under [Data sources](/docs/data-grid/data-sources).
 
 ## Load errors
 
-When a read fails, the body shows `renderError` with the error, its message
+When a read fails, the grid shows `renderError` with the error, its message
 and `retry()`, which reads the source again with the same query; without
 `renderError` the grid shows a message and a Retry button.
-`onError` reports the failure with `action: 'data'`. Use
-"Fail the next request" in the demo, then change the page.
+`onError` reports the failure with `action: 'data'`.
+
+If no rows have loaded yet, the error stands in for the rows. If a later
+read fails (a refresh, a poll, a page or sort change), the last rows and
+the total stay on screen in muted text, and the error shows in a one-row
+bar at the bottom of the grid, above any footer rows; `renderError` gets
+`stale: true` there, so it can render compact content. Screen readers hear
+that failure politely instead of being interrupted. Use "Fail the next
+request" in the demo, then change the page.
 
 <!-- demo: url-paging -->
 

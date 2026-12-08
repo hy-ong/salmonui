@@ -16,6 +16,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '({count} ەلەمەنت)',
   pageSize: 'بەتتەگى ەلەمەنتتەر سانى',
   allItems: 'بارلىعى',
+  goToPage: 'بەتكە ٴوتۋ',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

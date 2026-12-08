@@ -23,7 +23,12 @@ const orders = createJsonDataSource<Order>({ url: '/api/orders', key: 'id', fiel
 ```
 
 `data` takes either an array (reactive: a new array replaces the rows) or a
-`DataSource`, which is read once on mount.
+`DataSource`. The grid adopts a `DataSource` object once, at mount: a
+different object passed later is ignored, so create it once (`useState`,
+`useMemo` or module scope). A source that reads application input, such as
+the fields of a filter form, keeps that input in a ref and reads
+`ref.current` in `read()`; after the input changes, `api.refresh()` reads
+again (see [Loading indicator and refresh](#loading-indicator-and-refresh)).
 
 ## Remote: the Salmon UI JSON protocol
 
@@ -207,6 +212,24 @@ loads. `renderLoading({ phase })` replaces the overlay content; `phase` is
 show and hide the indicator by hand; a data load in progress shows it
 regardless.
 
+When the application loads the rows itself and passes an array, the
+`loading` prop shows the same indicator and `aria-busy` declaratively,
+from the first render (the server render included). A data source load
+shows it too: either one is enough. The prop and `api.setLoading()` set the
+same flag, and the later of a change of the prop and a `setLoading()` call
+wins.
+
+```tsx
+function Orders() {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    fetchOrders().then(setOrders).finally(() => setLoading(false));
+  }, []);
+  return <DataGrid aria-label="Orders" data={orders} columns={columns} loading={loading} />;
+}
+```
+
 `api.refresh()` re-reads the data
 with the current query and keeps sorting, filters, grouping, the page, the
 selection and the scroll position. A local array mutated in place renders
@@ -214,6 +237,53 @@ its new values; a remote source is re-read past its cache. `onViewChange`
 reports the result with `reason: 'refresh'`, and while an asynchronous read
 is in flight the indicator shows with phase `'refresh'`. There is no
 `refreshColumns()`: columns are a prop.
+
+`api.refresh({ page })` re-reads from that page instead: with paging the
+grid goes to the page (raising `onPageChange` with `source: 'api'`) and that
+read is the refresh, one read in all; a controlled `paging.page` that then
+follows reads nothing more. With infinite scroll `{ page: 1 }` re-reads
+from the start. A filter form that a custom source reads:
+
+```tsx
+function Orders() {
+  const api = useRef<DataGridApi<Order>>(null);
+  const form = useRef({ status: 'open' });
+  // Created once: the grid adopts its data source at mount.
+  const [orders] = useState<DataSource<Order>>(() => ({
+    mode: 'remote',
+    async read({ version, query, signal }) {
+      const { page, pageSize } = query.paging ?? { page: 1, pageSize: 20 };
+      const params = new URLSearchParams({ status: form.current.status, page: String(page), pageSize: String(pageSize) });
+      const response = await fetch(`/api/orders?${params}`, { signal });
+      const body = (await response.json()) as { rows: Order[]; total: number };
+      return { version, rows: body.rows, totalRowCount: body.total };
+    },
+  }));
+  const submit = (status: string) => {
+    form.current = { status };
+    api.current?.refresh({ page: 1 });
+  };
+  return (
+    <>
+      <StatusFilter onSubmit={submit} />
+      <DataGrid ref={api} data={orders} columns={columns} paging={{ pageSize: 20 }} aria-label="Orders" />
+    </>
+  );
+}
+```
+
+`api.refresh({ silent: true })` is for polling: no loading indicator and no
+`aria-busy`, the new rows replace the old ones when they arrive, and when
+the read fails the rows stay and `onError` reports it. While a read of the
+same query is still in flight, a silent refresh reuses it instead of
+aborting it, so a poll slower than its interval never starves.
+
+```tsx
+useEffect(() => {
+  const timer = setInterval(() => api.current?.refresh({ silent: true }), 30000);
+  return () => clearInterval(timer);
+}, []);
+```
 
 <!-- demo: loading-indicator -->
 

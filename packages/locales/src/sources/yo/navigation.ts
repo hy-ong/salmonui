@@ -17,6 +17,7 @@ export const pager: LocalePack['pager'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '(iye ohun: {count})',
   pageSize: 'Iye ohun lójú ìwé kọ̀ọ̀kan',
   allItems: 'Gbogbo rẹ̀',
+  goToPage: 'Lọ sí ojú ìwé',
 });
 
 export const breadcrumbs: LocalePack['breadcrumbs'] = /* @__PURE__ */ Object.freeze({

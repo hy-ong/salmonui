@@ -211,14 +211,14 @@ describe('Gantt grid pane render hooks', () => {
         { field: 'owner', header: 'Owner', renderHeader: () => h('em', null, 'Who'), headerProps: { className: 'my-header' }, renderCell: (ctx: { row: Task }) => h('strong', { className: 'my-cell' }, `#${ctx.row['id']}`) },
       ],
       getCellProps: (ctx: { column: { id: string }; row: Task }) => (ctx.column.id === 'owner' && ctx.row['id'] === 3 ? { className: 'hot-cell', 'data-hot': 'yes' } : undefined),
-      getRowProps: (row: Task) => (row['id'] === 2 ? { className: 'hot-row', 'data-kind': 'design' } : undefined),
+      getRowProps: (row: Task) => (row['id'] === 2 ? { className: 'hot-row', 'data-kind': 'design', 'aria-describedby': 'note-2' } : undefined),
     });
     assert.match(html, /<em>Who<\/em>/);
     assert.match(html, /class="salmon-data-grid-header-cell my-header"/);
     assert.match(html, /<strong class="my-cell">#2<\/strong>/);
     assert.match(html, /data-hot="yes"[^>]*class="salmon-data-grid-cell hot-cell"/);
-    // The Gantt's own row description (taskbar id) is kept next to the user's row props.
-    assert.match(html, /<div data-kind="design" aria-describedby="g-bar-2" role="row"[^>]*class="salmon-data-grid-row hot-row"/);
+    // The Gantt's own row description (taskbar id) follows the user's.
+    assert.match(html, /<div data-kind="design" aria-describedby="note-2 g-bar-2" role="row"[^>]*class="salmon-data-grid-row hot-row"/);
   });
 
   it('gridLines and highlightOnHover pass to the grid pane', () => {

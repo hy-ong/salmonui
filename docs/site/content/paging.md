@@ -35,6 +35,15 @@ count. Going to a page that does not exist is rejected and raises
 `onError` with `action: 'page'`. Changing the page size keeps the first row
 of the current page in view and clamps to a valid page.
 
+Sorting, filtering and searching return to page 1. The new query and the
+page change make one read, and the page events fire with it: `source` is
+the input that changed the query, or `'api'` when a `sorting`, `filtering`
+or `search` prop changed (unless `paging.page` changes in the same render;
+that page wins). A page change scrolls the body back to the first row once
+the new page's rows are ready and keeps the horizontal position.
+`api.refresh({ page: 1 })` re-reads from page 1; see
+[Data sources](/docs/data-grid/data-sources).
+
 `api.getPageSizeForHeight(height)` returns how many whole rows fit in `height`
 px after the toolbar, group drop area, header rows, footer aggregate rows
 and pager. Pass the
@@ -54,6 +63,13 @@ The pager shows first, previous, numbered, next and last buttons.
 the buttons before and after them move to the previous or next set.
 `paging.pageSizeOptions` adds a page size dropdown: `true` for
 `All, 5, 10, 12, 20`, or your own list where `'all'` shows every row.
+`paging.pageJump` adds a "Go to page" field after it. The field shows the
+current page; type a page and press Enter, or leave the field, to go
+there. A number past the ends is clamped into `1..pageCount` (the page
+count the pager shows), and Escape or text that is not a number restores
+the current page. The jump goes through `goToPage` like a button, so it
+raises one `onBeforePageChange` / `onPageChange` pair with
+`source: 'keyboard'`, and focus stays in the field.
 
 The pager is a `role="navigation"` landmark. Its buttons use roving focus:
 ←/PageUp and →/PageDown move to the previous or next page, Home or
@@ -64,16 +80,21 @@ region ("Page 3 of 12", `localeText.pageOf`).
 
 Every pager string comes from `localeText`: `pagerLabel`, `pagerInfo`
 ("{page} of {pageCount} pages"), `pagerItems` (with plural forms),
-`pageButton`, `pageSize` and the button labels. The pager is a
-size container: below 480 px it keeps the current page and the arrows and
-hides the other numbered buttons and the item count.
+`pageButton`, `pageSize`, `goToPage` (the page field's label) and the
+button labels. The pager is a
+size container: below 480 px it keeps the current page, the arrows, the
+page size dropdown and the page field, and hides the other numbered
+buttons and the item count.
 
 `renderPager(ctx)` replaces the pager. The context has the `page`,
-`pageSize`, `pageCount`, `totalRowCount`, the resolved `pageSizeOptions`,
-`goToPage`, `setPageSize` and the `defaultPager` element to wrap or
-decorate. The prop is reactive: switching between the built-in
-and a custom pager on a mounted grid re-renders the pager at once and keeps
-the current page, as do changes to the other `paging` options.
+`pageSize`, `pageCount`, `totalRowCount`, `totalKnown`, the resolved
+`pageSizeOptions`, `goToPage`, `setPageSize` and the `defaultPager` element
+to wrap or decorate. `totalKnown` is `false` while a remote total is unknown
+(see [Remote and cursor paging](#remote-and-cursor-paging)): `pageCount` is
+then the current page, not the last one, and `totalRowCount` is 0. The prop
+is reactive: switching between the built-in and a custom pager on a mounted
+grid re-renders the pager at once and keeps the current page, as do changes
+to the other `paging` options.
 
 <!-- demo: paging -->
 
@@ -90,7 +111,17 @@ current page (the default) or every row; see [Aggregates](/docs/data-grid/aggreg
 ## Remote and cursor paging
 
 With a remote data source the page is part of every read request; see
-[Server paging and the URL](/docs/data-grid/url-paging). A JSON data source created
+[Server paging and the URL](/docs/data-grid/url-paging). Until the first
+result reports the total, the total is unknown: any page can be requested
+(a controlled `paging.page`, `syncUrl`, `goToPage`, the next page), going to
+the last page is rejected with `pageCountUnknown`, and `getPageInfo()`
+reports the requested page with `totalKnown: false` (the page count is that
+page, the total 0). The pager hides the item count, disables the last page
+button and leaves out the `'all'` page size until then. When the total
+arrives and ends before the requested page, the grid goes to the last page
+and raises `onPageChange` with `source: 'api'`.
+
+A JSON data source created
 with `paging: { kind: 'cursor' }` pages with cursors instead of offsets:
 the server answers each page with the cursor of the next one,
 and the next request carries it. The source knows a page's cursor only

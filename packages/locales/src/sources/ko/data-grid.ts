@@ -136,10 +136,12 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '(총 {count}개)',
   pageSize: '페이지당 행 수',
   allRows: '전체',
+  goToPage: '페이지로 이동',
   // Columns, menus, toolbar
-  columnChooser: '열',
+  columnChooser: '열 선택',
   chooseColumns: '열 선택',
   searchColumns: '열 검색',
+  resetColumns: '초기화',
   columnsShown: '전체 {total}개 열 중 {shown}개 표시',
   resizeColumn: '{column} 너비 조정',
   columnResizer: '열 너비 조절기',

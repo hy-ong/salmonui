@@ -189,10 +189,14 @@ export const DEFAULT_LOCALE_TEXT = Object.freeze({
   pagerItems: { one: '(1 item)', other: '({count} items)' },
   pageSize: 'Rows per page',
   allRows: 'All',
+  /** Label of the page field (`paging.pageJump`). */
+  goToPage: 'Go to page',
   // Columns, menus, toolbar
   columnChooser: 'Columns',
   chooseColumns: 'Choose columns',
   searchColumns: 'Search columns',
+  /** Reset button of the column chooser (`columnChooser.showResetButton`). */
+  resetColumns: 'Reset',
   /** {shown} {total} */
   columnsShown: '{shown} of {total} columns shown',
   /** {column} */

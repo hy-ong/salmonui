@@ -136,10 +136,12 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   pagerItems: '({count} รายการ)',
   pageSize: 'แถวต่อหน้า',
   allRows: 'ทั้งหมด',
+  goToPage: 'ไปที่หน้า',
   // Columns, menus, toolbar
   columnChooser: 'คอลัมน์',
   chooseColumns: 'เลือกคอลัมน์',
   searchColumns: 'ค้นหาคอลัมน์',
+  resetColumns: 'รีเซ็ต',
   columnsShown: 'แสดง {shown} จาก {total} คอลัมน์',
   resizeColumn: 'ปรับความกว้างของ {column}',
   columnResizer: 'ตัวปรับความกว้างคอลัมน์',

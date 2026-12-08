@@ -92,6 +92,12 @@ export interface DataGridDataErrorContext {
   readonly message: string;
   /** Re-reads the data source with the current query. */
   retry(): void;
+  /**
+   * True when the last loaded rows stay on screen (marked stale) and the
+   * content renders in the one-row error bar below them; false when it
+   * stands in for the rows (no rows were loaded before).
+   */
+  readonly stale?: boolean;
 }
 
 // ---------------------------------------------------------------------------

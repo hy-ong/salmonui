@@ -141,10 +141,12 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   pagerItems: { one: '({count} элемент)', few: '({count} элемента)', many: '({count} элементов)', other: '({count} элемента)' },
   pageSize: 'Строк на странице',
   allRows: 'Все',
+  goToPage: 'Перейти к странице',
   // Columns, menus, toolbar
   columnChooser: 'Столбцы',
   chooseColumns: 'Выбрать столбцы',
   searchColumns: 'Поиск столбцов',
+  resetColumns: 'Сбросить',
   columnsShown: 'Показано столбцов: {shown} из {total}',
   resizeColumn: 'Изменить ширину: {column}',
   columnResizer: 'регулятор ширины столбца',

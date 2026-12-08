@@ -1,7 +1,9 @@
 // Paging module. The page stage is a zero-copy window over the order
 // array (`subarray`); totals come from the stage input. With a remote source
 // that performed paging, the stage is skipped and totals come from
-// `DataSourceResult.totalRowCount`.
+// `DataSourceResult.totalRowCount`. Before a remote source's first result
+// (and before a lazy group root loads) the total is unknown: any page is
+// accepted as requested, and `paging.last` is rejected.
 
 import { defineDataGridModule } from './engine.js';
 import { createRowModel, dataRowCount } from './pipeline.js';
@@ -33,15 +35,26 @@ export interface PagingState {
 
 export interface PageInfo {
   readonly enabled: boolean;
-  /** Effective 1-based page (clamped). */
+  /**
+   * Effective 1-based page: clamped to the page count when the page stage
+   * runs locally; the requested page when the source pages remotely or the
+   * total is unknown.
+   */
   readonly page: number;
   readonly pageSize: number;
+  /** Page count; the requested page while the total is unknown. */
   readonly pageCount: number;
-  /** Rows across all pages. */
+  /** Rows across all pages; 0 while the total is unknown. */
   readonly totalRowCount: number;
   /** First and one-past-last row index of the page within `totalRowCount`. */
   readonly start: number;
   readonly end: number;
+  /**
+   * `false` while the total is unknown: before a remote source's first result
+   * (without `PagingOptions.totalRowCount`) or before a lazy group root
+   * loads. Absent once the total is known.
+   */
+  readonly totalKnown?: false;
 }
 
 export type PagingGoToPageCommand = { type: 'paging.goToPage'; page: number };
@@ -77,20 +90,34 @@ function validInt(n: unknown, min: number): n is number {
   return typeof n === 'number' && Number.isInteger(n) && n >= min;
 }
 
-function totalRows<Row>(ctx: ModuleContext<Row>): number {
+interface Totals {
+  readonly total: number;
+  /** False before a remote source's first result and before a lazy group root loads. */
+  readonly known: boolean;
+  /** The source pages (the page stage is skipped): the requested page is not clamped. */
+  readonly remotePaged: boolean;
+}
+
+const UNKNOWN: Totals = Object.freeze({ total: 0, known: false, remotePaged: true });
+
+function totalRows<Row>(ctx: ModuleContext<Row>): Totals {
   const snapshot = ctx.getSnapshot();
-  if (snapshot.data.performed.includes('page')) {
-    const override = (ctx.getModuleState<PagingState>('paging') as PagingState | undefined)?.totalRowCount ?? null;
-    if (override !== null) return override;
-    // Lazy load grouping: the root level request pages top-level groups.
+  const data = snapshot.data;
+  const override = (ctx.getModuleState<PagingState>('paging') as PagingState | undefined)?.totalRowCount ?? null;
+  // Before the first remote result every stage counts as performed by the source (engine.ts).
+  if (data.mode === 'remote' && data.version === 0) return override !== null ? { total: override, known: true, remotePaged: true } : UNKNOWN;
+  if (data.performed.includes('page')) {
+    if (override !== null) return { total: override, known: true, remotePaged: true };
+    // Lazy load grouping: the root level request pages top-level groups (null before the root loads).
     if (snapshot.rows.view?.kind === 'lazyGrouped') {
       const lazyTotal = (ctx.getModuleState<{ readonly lazyTotal?: number | null }>('grouping'))?.lazyTotal;
-      if (lazyTotal !== undefined && lazyTotal !== null) return lazyTotal;
+      if (lazyTotal === null) return UNKNOWN;
+      if (lazyTotal !== undefined) return { total: lazyTotal, known: true, remotePaged: true };
     }
-    return snapshot.data.totalRowCount;
+    return { total: data.totalRowCount, known: true, remotePaged: true };
   }
   const input = ctx.getStageInput('page');
-  return input ? dataRowCount(input) : dataRowCount(snapshot.rows);
+  return { total: input ? dataRowCount(input) : dataRowCount(snapshot.rows), known: true, remotePaged: false };
 }
 
 function pageCountOf(total: number, pageSize: number): number {
@@ -106,20 +133,32 @@ function withPage(state: PagingState, page: number, pageSize = state.pageSize): 
  * (`PagingOptions`); `options.defaultQuery.paging` sets the initial page.
  */
 export function createPagingModule<Row>(): PagingModule<Row> {
-  const infos = new WeakMap<object, { state: PagingState; total: number; info: PageInfo }>();
+  const infos = new WeakMap<object, { state: PagingState; totals: Totals; info: PageInfo }>();
   const methods: PagingMethods<Row> = {
     getInfo(ctx) {
       const state = ctx.getModuleState<PagingState>('paging') as PagingState;
-      const total = totalRows(ctx);
+      const totals = totalRows(ctx);
       const snapshot = ctx.getSnapshot();
       const hit = infos.get(snapshot);
-      if (hit && hit.state === state && hit.total === total) return hit.info;
-      const pageCount = pageCountOf(total, state.pageSize);
-      const page = state.enabled ? Math.min(Math.max(1, state.page), pageCount) : 1;
-      const start = state.enabled ? Math.min(total, (page - 1) * state.pageSize) : 0;
-      const end = state.enabled ? Math.min(total, start + state.pageSize) : total;
-      const info: PageInfo = Object.freeze({ enabled: state.enabled, page, pageSize: state.pageSize, pageCount, totalRowCount: total, start, end });
-      infos.set(snapshot, { state, total, info });
+      if (hit && hit.state === state && hit.totals.total === totals.total && hit.totals.known === totals.known && hit.totals.remotePaged === totals.remotePaged) {
+        return hit.info;
+      }
+      const { total, known } = totals;
+      let info: PageInfo;
+      if (!known) {
+        // Unknown total: the requested page, as many pages as it needs, no rows counted.
+        const page = state.enabled ? Math.max(1, state.page) : 1;
+        const start = (page - 1) * state.pageSize;
+        info = Object.freeze({ enabled: state.enabled, page, pageSize: state.pageSize, pageCount: page, totalRowCount: 0, start, end: start, totalKnown: false as const });
+      } else {
+        const pageCount = pageCountOf(total, state.pageSize);
+        // A source that pages reports the requested page: a page past the end moves through a command (onPageChange).
+        const page = !state.enabled ? 1 : totals.remotePaged ? Math.max(1, state.page) : Math.min(Math.max(1, state.page), pageCount);
+        const start = state.enabled ? Math.min(total, (page - 1) * state.pageSize) : 0;
+        const end = state.enabled ? Math.min(total, start + state.pageSize) : total;
+        info = Object.freeze({ enabled: state.enabled, page, pageSize: state.pageSize, pageCount, totalRowCount: total, start, end });
+      }
+      infos.set(snapshot, { state, totals, info });
       return info;
     },
   };
@@ -146,9 +185,9 @@ export function createPagingModule<Row>(): PagingModule<Row> {
         case 'paging.setPageSize': {
           if (!validInt(command.pageSize, 1)) return ctx.reject('invalidPageSize');
           const firstRow = (state.page - 1) * state.pageSize;
-          const total = totalRows(ctx);
-          const page = Math.min(Math.floor(firstRow / command.pageSize) + 1, pageCountOf(total, command.pageSize));
-          return withPage(state, page, command.pageSize);
+          const { total, known } = totalRows(ctx);
+          const page = Math.floor(firstRow / command.pageSize) + 1;
+          return withPage(state, known ? Math.min(page, pageCountOf(total, command.pageSize)) : page, command.pageSize);
         }
         case 'paging.first':
           return withPage(state, 1);
@@ -164,11 +203,25 @@ export function createPagingModule<Row>(): PagingModule<Row> {
       if (command.type === 'paging.goToPage') {
         if (!validInt(command.page, 1)) return ctx.reject('invalidPage');
         if (command.page === 1) return withPage(state, 1);
-        // Out-of-range pages are rejected.
-        if (command.page > pageCountOf(totalRows(ctx), state.pageSize)) return ctx.reject('pageOutOfRange');
+        // Out-of-range pages are rejected once the total is known; before that any page is requested as is.
+        const { total, known } = totalRows(ctx);
+        if (known && command.page > pageCountOf(total, state.pageSize)) return ctx.reject('pageOutOfRange');
         return withPage(state, command.page);
       }
-      const pageCount = pageCountOf(totalRows(ctx), state.pageSize);
+      const { total, known } = totalRows(ctx);
+      if (!known) {
+        switch (command.type) {
+          case 'paging.next':
+            return withPage(state, state.page + 1);
+          case 'paging.previous':
+            return state.page <= 1 ? ctx.reject('pageOutOfRange') : withPage(state, state.page - 1);
+          case 'paging.last':
+            return ctx.reject('pageCountUnknown');
+          default:
+            return state;
+        }
+      }
+      const pageCount = pageCountOf(total, state.pageSize);
       const current = Math.min(state.page, pageCount);
       switch (command.type) {
         case 'paging.next':

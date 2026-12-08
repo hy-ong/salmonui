@@ -44,6 +44,8 @@ export type NormalizedProps<Row = unknown> = DataGridProps<Row>;
 
 /** Controller a feature builds once after the engine and the built-in controllers. */
 export interface DataGridFeatureUi {
+  /** Runs in the instance mount effect before the data source connects: state that shapes the first read. */
+  beforeConnect?(): void;
   /** Runs in the instance mount effect, after the data source connects; returns the teardown. */
   mount?(): () => void;
   /** Runs on every props change (layout effect), with the previous normalized props. */
@@ -85,8 +87,11 @@ export interface DataGridFeatureParts {
   readonly Toolbar: ComponentType<DataGridToolbarProps> | null;
   /** Span planning (`spans`): row span facts of the body, cell span plans of a row, the `cellSpans` resolver. Installed late too ("Late enable"). */
   readonly spans: DataGridSpanPlanner | null;
-  /** `editing`: the added rows (`top` / `bottom`, the at-rest add row before the chunk loads) and the dialogs (`overlays`). */
-  readonly EditSlot: ComponentType<{ readonly part: 'top' | 'bottom' | 'overlays' }> | null;
+  /**
+   * `editing`: the added rows (`top` / `bottom`, the at-rest add row before the chunk loads) and the dialogs (`overlays`).
+   * `insetBlockEnd`: `bottom` only, the height in px of the sticky rows below it (footer aggregate rows, the data error bar).
+   */
+  readonly EditSlot: ComponentType<{ readonly part: 'top' | 'bottom' | 'overlays'; readonly insetBlockEnd?: number }> | null;
   /** `rowDrag`: the drop indicator and drag preview layer. */
   readonly RowDragLayer: ComponentType | null;
   /** `rowDrag`: the drag handle utility column (its cells render the handles, also on the server). */

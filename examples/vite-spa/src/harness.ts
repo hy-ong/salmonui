@@ -57,6 +57,14 @@ export function configure(params: URLSearchParams, rows: Row[], columns: DataGri
   }
   // ?lookup: s2 holds keys 0..3 shown through a local lookup column "Status" (lookup.ts).
   if (params.has('lookup')) applyLookup(rows, columns);
+  // ?cellButton: s2 cells render a button; its clicks count in window.__cellButtonClicks.
+  if (params.has('cellButton')) {
+    const w = window as { __cellButtonClicks?: number };
+    w.__cellButtonClicks = 0;
+    const at = columns.findIndex((c) => c.field === 's2');
+    const s2 = columns[at];
+    if (s2) columns[at] = { ...s2, renderCell: ({ formattedValue }) => h('button', { type: 'button', className: 'app-cell-button', onClick: () => void (w.__cellButtonClicks = (w.__cellButtonClicks ?? 0) + 1) }, formattedValue) };
+  }
   if (params.has('wrap')) {
     const second = columns[2];
     if (second) columns[2] = { ...second, width: 120 };
@@ -198,8 +206,8 @@ export function configure(params: URLSearchParams, rows: Row[], columns: DataGri
     extra.filtering = { ...(typeof extra.filtering === 'object' ? extra.filtering : {}), builder: true };
     extra.toolbar = [...((extra.toolbar as string[] | undefined) ?? []), 'filterBuilder'] as never;
   }
-  // ?qsyncUrl[=param] adds `paging.syncUrl` (read on mount, so it is a URL switch).
-  if (params.has('qpage')) extra.paging = { pageSize: Number(params.get('qpage') || 50), ...(params.has('qsizes') ? { pageSizeOptions: [10, 50, 100, 'all' as const] } : {}), ...(params.has('qsyncUrl') ? { syncUrl: params.get('qsyncUrl') ? { param: params.get('qsyncUrl') as string } : true } : {}) };
+  // ?qsyncUrl[=param] adds `paging.syncUrl` (read on mount, so it is a URL switch); ?qjump adds `paging.pageJump`.
+  if (params.has('qpage')) extra.paging = { pageSize: Number(params.get('qpage') || 50), ...(params.has('qsizes') ? { pageSizeOptions: [10, 50, 100, 'all' as const] } : {}), ...(params.has('qsyncUrl') ? { syncUrl: params.get('qsyncUrl') ? { param: params.get('qsyncUrl') as string } : true } : {}), ...(params.has('qjump') ? { pageJump: true } : {}) };
   if (params.has('qsearch')) {
     extra.search = { text: params.get('qsearch') ?? '' };
     extra.toolbar ??= ['search'];
@@ -244,14 +252,14 @@ export function configure(params: URLSearchParams, rows: Row[], columns: DataGri
       target: (params.get('adaptiveTarget') ?? 'both') as 'both',
     };
   }
-  // Row and cell click events: ?rowEvents records them to window.__rowEvents;
-  // ?rowEvents=prevent cancels the built-in action from onRowClick / onRowDoubleClick.
+  // Row and cell click events: ?rowEvents records them to window.__rowEvents (keyboard row clicks
+  // with their `source`); ?rowEvents=prevent cancels the built-in action from onRowClick / onRowDoubleClick.
   if (params.has('rowEvents')) {
     const rowEvents: unknown[] = [];
     (window as { __rowEvents?: unknown[] }).__rowEvents = rowEvents;
     const prevent = params.get('rowEvents') === 'prevent';
-    const rec = (e: { readonly type: string; readonly rowId: string; readonly field: string | null; readonly rowIndex: number; preventDefault(): void }) => {
-      rowEvents.push({ type: e.type, rowId: e.rowId, field: e.field, rowIndex: e.rowIndex });
+    const rec = (e: { readonly type: string; readonly source: string; readonly rowId: string; readonly field: string | null; readonly rowIndex: number; preventDefault(): void }) => {
+      rowEvents.push({ type: e.type, rowId: e.rowId, field: e.field, rowIndex: e.rowIndex, ...(e.source === 'keyboard' ? { source: e.source } : {}) });
       if (prevent && e.type.startsWith('row')) e.preventDefault();
     };
     extra.onRowClick = rec;

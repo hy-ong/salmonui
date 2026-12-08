@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, use, useSyncExternalStore, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { memo, use, useRef, useSyncExternalStore, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import type { CellSnapshot, CompiledColumn, EditDisplay, RowId } from '@salmonui/data-grid/engine';
 import { columnInfo } from './column-info.js';
 
@@ -17,6 +17,15 @@ import type { DataGridCellContext, DataGridColumn, DataGridElementProps, DataGri
 // Pure per-column caches keyed by the compiled column (immutable), so cells
 // never allocate a style object on the default path.
 const widthStyles = new WeakMap<object, CSSProperties>();
+
+const noopSubscribe = (): (() => void) => () => {};
+const readNull = (): null => null;
+
+/** The row object and data version a whole-row template cell last read. */
+interface RowRead {
+  readonly row: unknown;
+  readonly version: number;
+}
 
 /** `width: var(--salmon-data-grid-cw-<leafIndex>)`; resizing writes the variable, not React props. */
 export function columnWidthStyle(column: CompiledColumn<unknown>): CSSProperties {
@@ -110,6 +119,22 @@ function DataGridCellImpl<Row>({ rowId, column, rowIndex, colIndex, colSpan, row
   const selectionColumn = interaction.isSelectionColumn(column);
   // Templates and per-cell props may depend on `isSelected`; plain cells do not re-render on row selection.
   const wantsRowSelected = def.renderCell !== undefined || typeof def.cellProps === 'function' || typeof def.cellClassName === 'function' || render.getCellProps !== undefined;
+  // They also read the whole row (`ctx.row`), so another field may change while this cell's value and
+  // text stay: they re-render when the row object is replaced (a patch, setRowData, an edit commit) or a
+  // new read lands (refresh() re-reads rows mutated in place, which keep their identity).
+  const rowRead = useRef<RowRead | null>(null);
+  const readRowRead = (): RowRead => {
+    const row = engine.getRow(rowId);
+    const version = engine.getSnapshot().data.version;
+    const last = rowRead.current;
+    if (last !== null && last.row === row && last.version === version) return last;
+    return (rowRead.current = { row, version });
+  };
+  useSyncExternalStore(
+    wantsRowSelected ? (onChange) => engine.subscribeCell(rowId, columnId, onChange) : noopSubscribe,
+    wantsRowSelected ? readRowRead : readNull,
+    wantsRowSelected ? readRowRead : readNull,
+  );
   // One primitive for focus (tab stop) and selection: a focus move re-renders the old and the new cell only.
   // `boxWithBorder` range edges use bits 4..7, below the edit bits (EDIT_SHIFT).
   const edges = render.cellRangeBorder;

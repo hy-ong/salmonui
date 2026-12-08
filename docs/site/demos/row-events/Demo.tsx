@@ -43,7 +43,7 @@ export default function RowEventsDemo() {
         onCellClick={(e) => push(`onCellClick: ${e.rowId} ${e.field} = ${String(e.value)}`)}
         onRowClick={(e) => {
           if (prevent) e.preventDefault();
-          push(`onRowClick: ${e.rowId} row ${e.rowIndex} (${e.field ?? '-'})${mark}`);
+          push(`onRowClick: ${e.rowId} row ${e.rowIndex} (${e.field ?? '-'})${mark}${e.source === 'keyboard' ? ' (keyboard)' : ''}`);
         }}
         onCellDoubleClick={(e) => push(`onCellDoubleClick: ${e.rowId} ${e.field}`)}
         onRowDoubleClick={(e) => {

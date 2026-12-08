@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { DataGridSearchBox, type DataGridColumn } from '@salmonui/data-grid';
+import { DataGridSearchBox, type DataGridColumn, type DataGridPagerContext } from '@salmonui/data-grid';
 import { count, personColumns, render, type Person } from './fixtures.ts';
 
 const rowIds = (html: string): string[] => [...html.matchAll(/role="row"[^>]*data-row-id="([^"]+)"/g)].map((m) => m[1] as string);
@@ -140,18 +140,28 @@ describe('paging prop and the pager', () => {
     assert.match(html, /salmon-data-grid-pager__first" data-page="1" aria-label="First page"/);
   });
 
+  it('before a remote total is known: "Page 3" without a page count, Next enabled, Last disabled', () => {
+    const source = { mode: 'remote', read: () => new Promise(() => {}) };
+    const html = render({ data: source as never, paging: { pageSize: 10, page: 3 } }).replaceAll('<!-- -->', '');
+    assert.match(html, /<span class="salmon-data-grid-pager__pages">Page 3<\/span><\/div>/);
+    assert.doesNotMatch(html, /of 3 pages/);
+    assert.match(html, /salmon-data-grid-pager__next" data-page="4" aria-label="Next page" title="Next page"/);
+    assert.match(html, /salmon-data-grid-pager__last" data-page="3" aria-label="Last page" aria-disabled="true"/);
+  });
+
   it('pageSizeOptions true offers All, 5, 10, 12, 20', () => {
     const html = render({ rows: 30, paging: { pageSizeOptions: true } });
     assert.match(html, /<option value="all">All<\/option><option value="5">5<\/option><option value="10">10<\/option><option value="12" selected="">12<\/option><option value="20">20<\/option>/);
   });
 
   it('renderPager replaces the pager and receives the pager model', () => {
-    const html = render({
-      rows: 25,
-      paging: { pageSize: 10 },
-      renderPager: (ctx) => createElement('span', { className: 'tpl-pager' }, `${ctx.page}/${ctx.pageCount}/${ctx.totalRowCount}`),
-    });
-    assert.match(html, /role="navigation" aria-label="Pagination"><span class="tpl-pager">1\/3\/25<\/span>/);
+    const renderPager = (ctx: DataGridPagerContext) => createElement('span', { className: 'tpl-pager' }, `${ctx.page}/${ctx.pageCount}/${ctx.totalRowCount}/${ctx.totalKnown}`);
+    const html = render({ rows: 25, paging: { pageSize: 10 }, renderPager });
+    assert.match(html, /role="navigation" aria-label="Pagination"><span class="tpl-pager">1\/3\/25\/true<\/span>/);
+    // Before a remote total is known the page count is only the current page.
+    const source = { mode: 'remote', read: () => new Promise(() => {}) };
+    const unknown = render({ data: source as never, paging: { pageSize: 10, page: 3 }, renderPager });
+    assert.match(unknown, /<span class="tpl-pager">3\/3\/0\/false<\/span>/);
   });
 
   it('paging false renders every row and no pager', () => {

@@ -59,7 +59,8 @@ variants:
 | F6 / Shift+F6 | Cycle through the toolbar, group panel, header, body, footer and pager |
 | Enter on a header | Sort; Ctrl/⌘+Enter adds to a multi-column sort, Shift+Enter removes it |
 | Alt+ArrowDown / Shift+Alt+ArrowDown on a header | Filter menu / column menu |
-| Space | Toggle the selection of the focused row |
+| Enter on a cell | With `onRowClick`, fire it; then, with selection, move to the cell below and select it |
+| Space | Toggle the selection of the focused row; without selection, fire `onRowClick` |
 | Shift+Arrow | Extend the selection |
 | Ctrl/⌘+A | Select all rows |
 | Shift+F10 | Context menu |
@@ -81,6 +82,15 @@ progress, localized through `localeText` and debounced so only the latest
 message is read. Cell content is read from the DOM; icons are
 `aria-hidden` and icon-only buttons carry `aria-label`. The demo copies the
 live region into a visible log.
+
+A row has no name of its own: screen readers read its cells. To name or
+describe rows, for example rows that open a record on Enter through
+`onRowClick`, return `aria-label`, `aria-labelledby` or `aria-describedby`
+from `getRowProps`; they land on the `role="row"` element.
+
+```tsx
+<DataGrid getRowProps={(order) => ({ 'aria-label': `Order ${order.id}, ${order.customer}` })} onRowClick={(e) => openOrder(e.row)} aria-label="Orders" data={orders} columns={columns} />
+```
 
 Every grid state is checked with axe-core, and the accessibility tree a
 screen reader reads (roles, names, states and live regions) is pinned by

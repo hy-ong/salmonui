@@ -27,6 +27,7 @@ export interface DataGridRowClickEvent<Row> extends DataGridEvent {
   readonly column: DataGridColumnInfo<Row> | null;
   /** The row element. */
   readonly element: HTMLElement;
+  /** The click; from the keyboard (`source: 'keyboard'`), a synthetic `click` that is never dispatched (`detail: 0`, the key's modifiers). */
   readonly nativeEvent: MouseEvent;
 }
 
@@ -46,11 +47,23 @@ export interface DataGridCellClickEvent<Row> extends DataGridEvent {
 
 /** `DataGrid` props of the data-state UI, the click events, and the engine dev tooling. */
 export interface DataGridDataUiProps<Row> {
+  /**
+   * Shows the loading indicator, with `aria-busy` on the grid, while true: for rows the
+   * application loads itself (an array `data` from a fetch). A data source load in progress
+   * shows it too (either one is enough). Applied from the first render, on the server as well.
+   * The prop and `api.setLoading()` set the same flag: the later of a change of this prop and a
+   * `setLoading()` call wins. Default false.
+   */
+  loading?: boolean;
   /** Built-in loading indicator. Default `spinner`. */
   loadingIndicator?: 'spinner' | 'skeleton';
   /** Replaces the content of the loading indicator (presentational: the grid announces loading itself). */
   renderLoading?: (ctx: DataGridLoadingContext) => ReactNode;
-  /** A data row was clicked. `preventDefault()` skips the built-in selection and focus. */
+  /**
+   * A data row was clicked, not on a button, link or input inside it; or Enter (Space without
+   * selection) was pressed on a focused data cell (`source: 'keyboard'`). `preventDefault()` skips
+   * the built-in selection and focus, or the Enter move. Data rows get `data-clickable` while bound.
+   */
   onRowClick?: (event: DataGridRowClickEvent<Row>) => void;
   /** A data row was double-clicked. `preventDefault()` skips the built-in edit start. */
   onRowDoubleClick?: (event: DataGridRowClickEvent<Row>) => void;
@@ -68,7 +81,8 @@ export interface DataGridDataUiProps<Row> {
 export interface DataGridDataUiApi {
   /**
    * Shows the loading indicator until `setLoading(false)`. A data load in progress shows it
-   * regardless.
+   * regardless. Sets the same flag as the `loading` prop: the later of this call and a change
+   * of the prop wins (a re-render with an unchanged `loading` keeps this call's value).
    */
   setLoading(loading: boolean): void;
 }

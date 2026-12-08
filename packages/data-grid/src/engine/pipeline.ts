@@ -80,9 +80,11 @@ export function dataRowCount<Row>(model: RowModelSnapshot<Row>): number {
 }
 
 /**
- * @internal Filter and search changes return to the first page.
+ * @internal Filter, search, and sort changes return to the first page.
  * Expressed as a `paging.goToPage` command so the paging slice is
- * only changed by its own module.
+ * only changed by its own module. Dispatched from the caller's reduce: the
+ * engine updates the query once, after that reduce, so both changes make
+ * one read.
  */
 export function requestFirstPage<Row>(ctx: ModuleContext<Row>): void {
   const paging = ctx.getModuleState<{ readonly page?: unknown }>('paging');
