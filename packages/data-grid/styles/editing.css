@@ -44,9 +44,15 @@
 }
 
 .salmon-data-grid-editor__input:focus-visible,
-.salmon-data-grid-editor__checkbox:focus-visible {
+.salmon-data-grid-clipboard-dialog__text:focus-visible {
+  border-color: var(--salmon-border-selected);
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
   outline-offset: -1px;
+}
+
+.salmon-data-grid-editor__checkbox:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
 /* Date and datetime editors: text input + calendar button, APG date picker dialog. */
@@ -169,7 +175,7 @@
 .salmon-data-grid-date__button:focus-visible,
 .salmon-data-grid-date-picker__nav:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: -1px;
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 
 @media (forced-colors: active) {
@@ -289,9 +295,9 @@
   font-size: var(--salmon-font-size-md);
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-overlay);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
-  box-shadow: var(--salmon-shadow-overlay, 0 8px 24px rgb(0 0 0 / 0.2));
+  box-shadow: var(--salmon-shadow-lg);
 }
 
 .salmon-data-grid-confirm {
@@ -445,6 +451,10 @@
   background: var(--salmon-surface-raised);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
+}
+
+.salmon-data-grid-clipboard-dialog__text:where(:hover:not(:disabled)) {
+  border-color: var(--salmon-border-strong);
 }
 
 @media (forced-colors: active) {

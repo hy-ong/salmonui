@@ -85,7 +85,7 @@
 
 .salmon-data-grid-filter-builder__group .salmon-data-grid-filter-builder__group {
   padding-inline-start: var(--salmon-space-3);
-  border-inline-start: 2px solid var(--salmon-border-default);
+  border-inline-start: 2px solid var(--salmon-border-subtle);
 }
 
 .salmon-data-grid-filter-builder__bar,
@@ -174,7 +174,7 @@
 
 .salmon-data-grid-pager__button:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: 1px;
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
 .salmon-data-grid-pager__size {
@@ -267,7 +267,7 @@
   font: inherit;
   color: inherit;
   background: transparent;
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-sm);
   cursor: pointer;
 }
@@ -280,5 +280,5 @@
 
 .salmon-data-grid-touch-sort__toggle:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: 1px;
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }

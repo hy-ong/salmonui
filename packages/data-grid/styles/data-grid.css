@@ -70,7 +70,7 @@
 .salmon-data-grid-header-row {
   height: var(--salmon-data-grid-header-height);
   background: var(--salmon-surface-header);
-  border-block-end: 1px solid var(--salmon-border-default);
+  border-block-end: 1px solid var(--salmon-border-subtle);
 }
 
 /* Center zone: the rendered column slice starts after the unrendered columns. */
@@ -361,7 +361,7 @@
   white-space: nowrap;
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-overlay);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-sm);
   box-shadow: var(--salmon-shadow-md);
 }
@@ -467,7 +467,7 @@
   width: 16px;
   height: 16px;
   vertical-align: middle;
-  border: 1px solid var(--salmon-border-strong);
+  border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-surface-base);
 }
@@ -497,7 +497,7 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  border: 1px solid var(--salmon-border-strong);
+  border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-surface-base);
   color: var(--salmon-color-primary-on);
@@ -786,7 +786,7 @@
   font-weight: normal;
   color: var(--salmon-color-primary-text);
   background: transparent;
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   cursor: pointer;
 }
@@ -821,7 +821,7 @@
   width: var(--salmon-data-grid-total-width);
   min-width: 100%;
   background: var(--salmon-surface-header);
-  border-block-start: 1px solid var(--salmon-border-default);
+  border-block-start: 1px solid var(--salmon-border-subtle);
 }
 
 .salmon-data-grid-footer-row {
@@ -881,7 +881,7 @@
   height: var(--salmon-control-height-md, 32px);
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-raised);
-  box-shadow: inset 0 0 0 1px var(--salmon-border-default);
+  box-shadow: inset 0 0 0 1px var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-sm);
   touch-action: none;
   user-select: none;
@@ -924,6 +924,7 @@
 .salmon-data-grid-group-chip__remove:focus-visible,
 .salmon-data-grid-group-toggle:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 
 @media (forced-colors: active) {
@@ -956,7 +957,7 @@
 .salmon-data-grid-header-cell[data-rowspan] {
   align-self: flex-start;
   z-index: 1;
-  border-block-end: 1px solid var(--salmon-border-default);
+  border-block-end: 1px solid var(--salmon-border-subtle);
 }
 
 .salmon-data-grid-header-group {
@@ -1040,7 +1041,7 @@
 
 /* Pinned rows head the top zone; a line closes them (no sibling combinator: row insertions stay cheap to restyle). */
 .salmon-data-grid-row[data-pinned='last'] {
-  box-shadow: inset 0 -1px 0 var(--salmon-border-default);
+  box-shadow: inset 0 -1px 0 var(--salmon-border-subtle);
 }
 
 /* Popovers and menus: portaled, fixed, positioned by one transform; hidden until placed.
@@ -1150,13 +1151,26 @@ select.salmon-data-grid-input {
   background-position-x: left var(--salmon-data-grid-select-inset), left calc(var(--salmon-data-grid-select-inset) + 5px);
 }
 
-.salmon-data-grid-input:focus-visible,
+.salmon-data-grid-input:where(:hover:not(:disabled)) {
+  border-color: var(--salmon-border-strong);
+}
+
+.salmon-data-grid-input:focus-visible {
+  border-color: var(--salmon-border-selected);
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: -1px;
+}
+
 .salmon-data-grid-button:focus-visible,
 .salmon-data-grid-toolbar__item:focus-visible,
-.salmon-data-grid-facet-list:focus-visible,
+.salmon-data-grid-facet-list:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
 .salmon-data-grid-header-button:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: 1px;
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 
 .salmon-data-grid-button {
@@ -1165,7 +1179,7 @@ select.salmon-data-grid-input {
   font: inherit;
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-raised);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   cursor: pointer;
 }

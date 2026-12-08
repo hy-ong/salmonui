@@ -72,6 +72,7 @@
 
 .salmon-data-grid-detail-toggle:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 
 /* Drag handle: a grip of dots; touch drags start here without scrolling the page. */
@@ -149,7 +150,7 @@
   pointer-events: none;
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-overlay);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-sm);
   box-shadow: var(--salmon-shadow-md);
 }

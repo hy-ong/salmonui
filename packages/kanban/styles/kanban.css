@@ -56,7 +56,7 @@
 
 .salmon-kanban-group {
   padding: var(--salmon-space-1) var(--salmon-space-2);
-  border-block-end: 2px solid var(--salmon-border-default);
+  border-block-end: 2px solid var(--salmon-border-subtle);
   color: var(--salmon-text-secondary);
   font-size: var(--salmon-font-size-sm);
   font-weight: var(--salmon-font-weight-medium);
@@ -205,12 +205,21 @@
 .salmon-kanban-toggle:focus-visible,
 .salmon-kanban-grip:focus-visible,
 .salmon-kanban-add:focus-visible,
-.salmon-kanban-picker:focus-visible,
 .salmon-kanban-card:focus-visible,
-.salmon-kanban-editor-input:focus-visible,
 .salmon-kanban-editor-button:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
   outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
+:where(.salmon-kanban-picker, .salmon-kanban-editor-input):hover:not(:disabled) {
+  border-color: var(--salmon-border-strong);
+}
+
+.salmon-kanban-picker:focus-visible,
+.salmon-kanban-editor-input:focus-visible {
+  border-color: var(--salmon-border-selected);
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: -1px;
 }
 
 .salmon-kanban-board {
@@ -592,6 +601,7 @@ textarea.salmon-kanban-editor-input {
 }
 
 .salmon-kanban-editor-button {
+  border-color: var(--salmon-border-subtle);
   color: var(--salmon-text-primary);
   cursor: pointer;
 }

@@ -266,7 +266,7 @@
 .salmon-data-grid-sheet__close:focus-visible,
 .salmon-data-grid-filter-columns__item:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 
 /*
@@ -359,6 +359,10 @@
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-sm);
   cursor: pointer;
+}
+
+.salmon-data-grid-sort-dialog__choice:where(:hover:not(:has(input:checked, input:disabled))) {
+  border-color: var(--salmon-border-strong);
 }
 
 .salmon-data-grid-sort-dialog__choice:has(input:checked) {

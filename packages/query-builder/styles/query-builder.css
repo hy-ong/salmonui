@@ -20,7 +20,7 @@
   flex-direction: column;
   gap: var(--salmon-space-3);
   padding: var(--salmon-space-3);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-raised);
 }
@@ -47,6 +47,10 @@
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
   overflow: hidden;
+}
+
+.salmon-query-builder__logic:where(:hover:not(:has(:disabled))) {
+  border-color: var(--salmon-border-strong);
 }
 
 .salmon-query-builder__logic label,
@@ -90,8 +94,8 @@
 }
 
 .salmon-query-builder__logic label:has(:focus-visible) {
-  outline: 2px solid var(--salmon-state-focus-ring);
-  outline-offset: -2px;
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 
 .salmon-query-builder__rule > .salmon-select,

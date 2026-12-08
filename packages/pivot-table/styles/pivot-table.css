@@ -129,8 +129,9 @@
   display: none;
   padding: var(--salmon-space-2) var(--salmon-space-3);
   border-radius: var(--salmon-radius-md);
+  border: 1px solid var(--salmon-border-subtle, GrayText);
   background: var(--salmon-surface-overlay, Canvas);
-  box-shadow: var(--salmon-shadow-md, 0 2px 8px rgb(0 0 0 / 0.2));
+  box-shadow: var(--salmon-shadow-md);
   white-space: nowrap;
 }
 
@@ -176,7 +177,7 @@
   box-sizing: border-box;
   min-block-size: var(--salmon-control-height-md, 32px);
   padding: 0 var(--salmon-control-padding-md, 12px);
-  border: 1px solid var(--salmon-border-default, ButtonBorder);
+  border: 1px solid var(--salmon-border-subtle, ButtonBorder);
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-surface-raised, ButtonFace);
   color: var(--salmon-text-primary, ButtonText);
@@ -250,12 +251,21 @@
 
 .salmon-pivot-table-button:focus-visible,
 .salmon-pivot-table-chip:focus-visible,
-.salmon-pivot-table-field:focus-visible,
-.salmon-pivot-table-toggle:focus-visible,
-.salmon-pivot-table-member-list:focus-visible,
-.salmon-pivot-table-input:focus-visible {
+.salmon-pivot-table-member-list:focus-visible {
   outline: var(--salmon-state-focus-ring-width, 2px) solid var(--salmon-state-focus-ring, Highlight);
-  outline-offset: 1px;
+  outline-offset: var(--salmon-state-focus-ring-offset, 2px);
+}
+
+.salmon-pivot-table-field:focus-visible,
+.salmon-pivot-table-toggle:focus-visible {
+  outline: var(--salmon-state-focus-ring-width, 2px) solid var(--salmon-state-focus-ring, Highlight);
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width, 2px));
+}
+
+.salmon-pivot-table-input:focus-visible {
+  border-color: var(--salmon-border-selected, Highlight);
+  outline: var(--salmon-state-focus-ring-width, 2px) solid var(--salmon-state-focus-ring, Highlight);
+  outline-offset: -1px;
 }
 
 .salmon-pivot-table-input {
@@ -268,6 +278,10 @@
   color: var(--salmon-text-primary, FieldText);
   font: inherit;
   font-size: var(--salmon-font-size-sm, 13px);
+}
+
+.salmon-pivot-table-input:where(:hover:not(:disabled)) {
+  border-color: var(--salmon-border-strong, GrayText);
 }
 
 /* Native select of the editors: the chevron (two 5px strokes, 10px wide) sits
@@ -430,7 +444,7 @@ textarea.salmon-pivot-table-input {
   flex: none;
   inline-size: 14px;
   block-size: 14px;
-  border: 1px solid var(--salmon-border-strong, GrayText);
+  border: 1px solid var(--salmon-border-default, GrayText);
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-surface-base, Field);
 }
@@ -512,10 +526,11 @@ textarea.salmon-pivot-table-input {
   max-block-size: calc(100dvh - 32px);
   padding: var(--salmon-space-5);
   overflow: auto;
+  border: 1px solid var(--salmon-border-subtle, GrayText);
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-overlay, Canvas);
   color: var(--salmon-text-primary, CanvasText);
-  box-shadow: var(--salmon-shadow-lg, 0 8px 24px rgb(0 0 0 / 0.3));
+  box-shadow: var(--salmon-shadow-lg);
   font-family: var(--salmon-font-sans, system-ui, sans-serif);
   font-size: var(--salmon-font-size-md, 14px);
   /* The native radios and checkboxes of the editors take the theme's primary color. */
