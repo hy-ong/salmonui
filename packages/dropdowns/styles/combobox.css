@@ -103,6 +103,18 @@
   font: inherit;
 }
 
+/* Autofill: the browser paints its own fill and text color on the inner
+   input (with !important), a block of another color inside the group. Hold
+   both at their own values so the group surface and text color show. */
+.salmon-combobox-input:autofill {
+  -webkit-text-fill-color: currentColor;
+  transition: background-color 0s 600000s, color 0s 600000s;
+}
+.salmon-combobox-input:-webkit-autofill {
+  -webkit-text-fill-color: currentColor;
+  transition: background-color 0s 600000s, color 0s 600000s;
+}
+
 .salmon-combobox-input::placeholder {
   color: var(--salmon-text-placeholder);
 }

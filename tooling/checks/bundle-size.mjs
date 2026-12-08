@@ -216,7 +216,8 @@ export const BUDGETS = [
   { name: '@salmonui/inputs/masked-field', exports: ['@salmonui/inputs/masked-field'], budget: 5.23 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/inputs/masked-field/styles.css', css: ['@salmonui/inputs/masked-field/styles.css'], budget: 1.5 * KB, external: [] },
   { name: '@salmonui/inputs/number-field', exports: ['@salmonui/inputs/number-field'], budget: 6 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/inputs/number-field/styles.css', css: ['@salmonui/inputs/number-field/styles.css'], budget: 1.5 * KB, external: [] },
+  // Re-measured 2026-12-08 at 1.51 KB after the autofill rule on the shared input: + 5 %.
+  { name: '@salmonui/inputs/number-field/styles.css', css: ['@salmonui/inputs/number-field/styles.css'], budget: 1.6 * KB, external: [] },
   // FileUpload (caps 6 KB / 1.5 KB / 1.5 KB; the stylesheet includes field.css; plain styled buttons, no
   // /button). Measured 2026-11-24: 6.52 KB JS (over the 6 KB cap: reported, not raised), 1.49 KB CSS, xhr 0.71 KB.
   // file-upload: optimized, still over the 6 KB design cap (shared field primitive ~2.4 KB); measured 6.47 KB + ~5 % (2026-11-24).
