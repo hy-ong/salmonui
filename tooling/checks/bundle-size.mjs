@@ -196,7 +196,8 @@ export const BUDGETS = [
   { name: '@salmonui/dropdowns/listbox/styles.css', css: ['@salmonui/dropdowns/listbox/styles.css'], budget: 1.6 * KB, external: [] },
   // Select and Combobox: measured + 5 % (10.77 / 12.04 KB), under the
   // 12 / 14 KB caps. Combobox all chunks measured 20.0 KB against the 18 KB cap: reported, not raised.
-  { name: '@salmonui/dropdowns/select', exports: ['@salmonui/dropdowns/select'], scope: 'initial', budget: 11.6 * KB, external: [...CORE, ...REACT] },
+  // 12 KB (2026-12-08): the trigger sizer (widest option width), measured 11.79 KB; measured + 5 % exceeds the 12 KB cap, so the row is the cap.
+  { name: '@salmonui/dropdowns/select', exports: ['@salmonui/dropdowns/select'], scope: 'initial', budget: 12 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/dropdowns/combobox', exports: ['@salmonui/dropdowns/combobox'], scope: 'initial', budget: 12.85 * KB, external: [...CORE, ...REACT] },
   // All chunks 21.35 KB (2026-12-02): controlled form reset (measured 21813 B).
   { name: '@salmonui/dropdowns/combobox, all chunks', exports: ['@salmonui/dropdowns/combobox'], budget: 21.35 * KB, external: [...CORE, ...REACT] },
@@ -391,7 +392,8 @@ export const BUDGETS = [
   // Scheduler: measured plus about 5 %; the
   // whole entry at the 60 KB budget. The editor dialog and the header calendar are lazy chunks.
   // 60.35 KB (2026-12-02): the pickers mark required segments (measured 61748 B).
-  { name: '@salmonui/scheduler', exports: ['@salmonui/scheduler'], scope: 'initial', budget: 60.35 * KB, external: [...CORE, ...REACT] },
+  // 60.6 KB (2026-12-08): Select's trigger sizer (measured 60.52 KB).
+  { name: '@salmonui/scheduler', exports: ['@salmonui/scheduler'], scope: 'initial', budget: 60.6 * KB, external: [...CORE, ...REACT] },
   // All chunks and the stylesheet re-set 2026-11-24 after the interaction features (drag, context menu, tooltip, print, keyboard, clipboard, adaptive,
   // the public Dialog core and Popover in scheduler.css): measured 115.97 KB / 8.91 KB after optimizing, plus about 5 %.
   { name: '@salmonui/scheduler, all chunks', exports: ['@salmonui/scheduler'], budget: 122 * KB, external: [...CORE, ...REACT] },
