@@ -46,7 +46,7 @@ The repository is an npm workspace:
 | `npm run docs:dev` | Docs site dev server |
 | `npm run site:verify` | Full static build of the docs site and its checks |
 | `npm run bench` | Benchmarks against the committed baseline |
-| `npm run release:verify` | Every gate (build, tests, dependency, packaging, bundle size, benchmark and release checks), in phases (see below) |
+| `npm run release:verify` | Every gate (build, tests, dependency, packaging, bundle size and release checks), in phases (see below); `-- --perf` adds the timing steps and the benchmark |
 
 Playwright needs its browsers once: `npx playwright install chromium`.
 Browser tests run a `functional` project in parallel (`PW_WORKERS` sets the
@@ -127,8 +127,11 @@ worker count) and a `timing` project of `@perf` tests on one worker.
   `mcp:index`, `test:examples`, `bundle:check`) in order; the independent
   checks concurrently; the functional `test:ssr`, `test:browser` and
   `test:a11y` projects concurrently on port bases `SALMON_UI_PORT_BASE`
-  + 100, + 0 and + 200; then each timing step (`test:perf`, the browser
-  timing project, `bench --browser`) alone. Output of concurrent steps is
+  + 100, + 0 and + 200; then, with `--perf`, each timing step
+  (`test:perf`, the browser timing project, `bench --browser`) alone. The
+  timing phase takes most of the run, so it is opt-in: pass `--perf` when a
+  change can move a measured path (rendering, scrolling, virtualization,
+  the engine's row pipeline) and before a minor release. Output of concurrent steps is
   printed whole, in step order. It calls the `:run` scripts
   (`test:ssr:run`, `test:browser:run`, `test:a11y:run`,
   `test:examples:run`, `bench:run`), which skip the build prefix of the

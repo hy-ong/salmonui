@@ -4,9 +4,10 @@
 //
 // Steps run in phases (CONTRIBUTING.md "Parallel test runs"): the build
 // steps in order, then the independent checks concurrently, then the
-// functional browser suites concurrently (each on its own port base), then
-// every timing step alone, one after another. A concurrent step's output is
-// buffered and printed whole, in step order.
+// functional browser suites concurrently (each on its own port base), then,
+// with `--perf`, every timing step alone, one after another (the timing phase
+// is opt-in: run it when a change can move a measured path). A concurrent
+// step's output is buffered and printed whole, in step order.
 // Stops after the first phase with a failure; `--keep-going` runs every
 // phase and prints a summary. `--skip=<step,...>` skips named steps (local
 // use only; a release run must not skip anything). `--serial` runs every
@@ -21,6 +22,7 @@ const root = new URL('../../', import.meta.url).pathname;
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const keepGoing = process.argv.includes('--keep-going');
 const serial = process.argv.includes('--serial');
+const perf = process.argv.includes('--perf');
 const skip = new Set((process.argv.find((a) => a.startsWith('--skip='))?.slice(7) ?? '').split(',').filter(Boolean));
 
 // Port bases of the concurrent Playwright suites (CONTRIBUTING.md): the
@@ -111,7 +113,7 @@ const PHASES = [
       // regression check against the baseline is the gate.
       ['bench --browser', run(['bench:run', '--', '--browser']), ['bench']],
     ],
-    { serial: true },
+    { serial: true, perf: true },
   ],
 ];
 
@@ -125,6 +127,11 @@ async function main() {
   for (const [phase, steps, opts = {}] of PHASES) {
     if (stopped) {
       for (const [name] of steps) results.push([name, 'not run']);
+      continue;
+    }
+    if (opts.perf && !perf) {
+      console.log(`\n=== release:verify: ${phase}: skipped (pass --perf to measure) ===`);
+      for (const [name] of steps) results.push([name, 'skipped']);
       continue;
     }
     console.log(`\n=== release:verify: ${phase} ===`);
@@ -177,7 +184,7 @@ async function main() {
     console.error(`release:verify: FAILED${failed ? ` (${failed} failing steps)` : ''}${skip.size ? ' (steps were skipped)' : ''}`);
     process.exit(1);
   }
-  console.log('release:verify: OK');
+  console.log(`release:verify: OK${perf ? '' : ' (timing phase not run; --perf measures it)'}`);
 }
 
 await main();
