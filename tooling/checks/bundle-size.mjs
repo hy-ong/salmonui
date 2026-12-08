@@ -115,7 +115,8 @@ export const BUDGETS = [
   // 132 -> 143.5 KB (2026-11-24, tree mode: optimize-first rule, measured 136.71 KB + 5 %): every lazy chunk counts.
   { name: '@salmonui/data-grid, all chunks', exports: ['@salmonui/data-grid'], budget: 143.5 * KB, external: [...CORE, ...DATA, ...REACT] },
   { name: '@salmonui/core/theme', exports: ['@salmonui/core/theme'], budget: 5 * KB, external: REACT },
-  { name: '@salmonui/core/server', exports: ['@salmonui/core/server'], budget: 5 * KB, external: REACT },
+  // 0.5.0 (2026-12-08): the 3:1 border bisection in the theme derivation, measured 5.12 KB + 5 %.
+  { name: '@salmonui/core/server', exports: ['@salmonui/core/server'], budget: 5.4 * KB, external: REACT },
   // LocaleProvider: the provider and its merge cache; measured 0.47 KB (2026-11-26) + about 5 %.
   { name: '@salmonui/core/locale', exports: ['@salmonui/core/locale'], budget: 0.5 * KB, external: REACT },
   // The whole zh-Hant pack (every family); an application that imports single families pays only those
@@ -124,7 +125,8 @@ export const BUDGETS = [
   { name: "import { pager } from '@salmonui/locales/zh-Hant'", source: "export { pager } from '@salmonui/locales/zh-Hant';\n", budget: 0.3 * KB, external: [] },
   // Standalone SVG of server-rendered visualizations: the theme derivation and the chart palette in JS.
   // Measured 4.55 KB (2026-11-24; the /server theme code is 3.99 KB of it) plus about 5 %.
-  { name: '@salmonui/charts/server', exports: ['@salmonui/charts/server'], budget: 4.8 * KB, external: REACT },
+  // 0.5.0 (2026-12-08): the 3:1 border bisection, measured 4.89 KB + 5 %.
+  { name: '@salmonui/charts/server', exports: ['@salmonui/charts/server'], budget: 5.15 * KB, external: REACT },
   { name: '@salmonui/data-grid/styles.css', css: ['@salmonui/data-grid/styles.css'], budget: 20 * KB, external: [] },
   // Buttons category: the Menu family with its positioning, overlay and /button code.
   // The navigation budgets set ContextMenu at +1.5 KB and Menubar at
@@ -190,7 +192,8 @@ export const BUDGETS = [
   // 10 KB design cap, so the row stays at the cap. The stylesheet measured 1.39 KB.
   // 10.05 KB (2026-12-02): a form reset leaves a controlled value alone (measured 10244 B).
   { name: '@salmonui/dropdowns/listbox', exports: ['@salmonui/dropdowns/listbox'], scope: 'initial', budget: 10.05 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/dropdowns/listbox/styles.css', css: ['@salmonui/dropdowns/listbox/styles.css'], budget: 1.5 * KB, external: [] },
+  // 0.5.0 (2026-12-08): field focus and hover rules, measured 1.52 KB + 5 %.
+  { name: '@salmonui/dropdowns/listbox/styles.css', css: ['@salmonui/dropdowns/listbox/styles.css'], budget: 1.6 * KB, external: [] },
   // Select and Combobox: measured + 5 % (10.77 / 12.04 KB), under the
   // 12 / 14 KB caps. Combobox all chunks measured 20.0 KB against the 18 KB cap: reported, not raised.
   { name: '@salmonui/dropdowns/select', exports: ['@salmonui/dropdowns/select'], scope: 'initial', budget: 11.6 * KB, external: [...CORE, ...REACT] },
@@ -300,7 +303,8 @@ export const BUDGETS = [
   { name: '@salmonui/inputs/form-renderer/styles.css (own rules)', css: ['@salmonui/inputs/form-renderer/styles.css'], without: cssOf(FORM_RENDERER_FAMILIES), budget: 0.16 * KB, external: [] },
   // TreeSelect: measured + 5 % (10.30 KB, CSS 2.28 KB) under the 12 KB cap; the tree popup and its keyboard are a lazy chunk.
   { name: '@salmonui/dropdowns/tree-select', exports: ['@salmonui/dropdowns/tree-select'], scope: 'initial', budget: 10.8 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/dropdowns/tree-select/styles.css', css: ['@salmonui/dropdowns/tree-select/styles.css'], budget: 2.4 * KB, external: [] },
+  // 0.5.0 (2026-12-08): field focus, clear focus and disabled border, measured 2.42 KB + 5 %.
+  { name: '@salmonui/dropdowns/tree-select/styles.css', css: ['@salmonui/dropdowns/tree-select/styles.css'], budget: 2.55 * KB, external: [] },
   // Navigation: proposed budgets, initial JS and CSS per subpath.
   { name: '@salmonui/navigation/accordion', exports: ['@salmonui/navigation/accordion'], scope: 'initial', budget: 3 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/navigation/accordion/styles.css', css: ['@salmonui/navigation/accordion/styles.css'], budget: 1.5 * KB, external: [] },
@@ -329,7 +333,8 @@ export const BUDGETS = [
   { name: '@salmonui/navigation/stepper', exports: ['@salmonui/navigation/stepper'], scope: 'initial', budget: 2.5 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/navigation/stepper/styles.css', css: ['@salmonui/navigation/stepper/styles.css'], budget: 1.5 * KB, external: [] },
   { name: '@salmonui/navigation/pager', exports: ['@salmonui/navigation/pager'], scope: 'initial', budget: 3.5 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/navigation/pager/styles.css', css: ['@salmonui/navigation/pager/styles.css'], budget: 1 * KB, external: [] },
+  // 0.5.0 (2026-12-08): the size select's hover, disabled and field focus, measured 1.06 KB + 5 %.
+  { name: '@salmonui/navigation/pager/styles.css', css: ['@salmonui/navigation/pager/styles.css'], budget: 1.12 * KB, external: [] },
   // Kanban: measured 13.18 KB first load
   // (20 KB cap; drag and drop and the editor are lazy, 4.21 KB together), 17.39 KB all chunks, CSS 2.40 KB
   // (3 KB cap), each gated at the measured size plus about 5 % (2026-11-24).
@@ -392,7 +397,8 @@ export const BUDGETS = [
   { name: '@salmonui/scheduler, all chunks', exports: ['@salmonui/scheduler'], budget: 122 * KB, external: [...CORE, ...REACT] },
   { name: "import { Scheduler } from '@salmonui/scheduler'", source: "export { Scheduler } from '@salmonui/scheduler';\n", scope: 'initial', budget: 36.5 * KB, external: [...CORE, ...REACT] },
   { name: "import { RecurrenceEditor } from '@salmonui/scheduler'", source: "export { RecurrenceEditor } from '@salmonui/scheduler';\n", scope: 'initial', budget: 32 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/scheduler/styles.css', css: ['@salmonui/scheduler/styles.css'], budget: 9.4 * KB, external: [] },
+  // 0.5.0 (2026-12-08): field focus and hover rules, measured 9.49 KB + 5 %.
+  { name: '@salmonui/scheduler/styles.css', css: ['@salmonui/scheduler/styles.css'], budget: 9.97 * KB, external: [] },
   // Gantt: the entry over the Data Grid renderer it
   // composes (`baseline`: `<DataGrid>` alone is subtracted; the tree feature and the editing chunks load on demand
   // and keep their own Data Grid rows); the stylesheet row excludes the Data Grid stylesheet it carries verbatim.
