@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/buttons",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Button, ToggleButton, button groups, Menu, MenuButton, SplitButton, ContextMenu, Menubar and TagGroup for Salmon UI.",
   "keywords": [
     "react",
@@ -61,7 +61,7 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.6.0"
+    "@salmonui/core": "0.6.1"
   },
   "peerDependencies": {
     "react": ">=19",

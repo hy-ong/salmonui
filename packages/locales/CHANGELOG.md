@@ -1,5 +1,11 @@
 # @salmonui/locales
 
+## 0.6.1
+
+### Patch Changes
+
+- 825de2d: The adaptive Data Grid's card list shows the page surface (`--salmon-surface-base`) in the 8px gap between cards again, as a grouped list does, instead of a darker `--salmon-surface-sunken` band.
+
 ## 0.6.0
 
 ### Minor Changes
