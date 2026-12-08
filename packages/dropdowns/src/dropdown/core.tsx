@@ -651,7 +651,10 @@ const noop = (): void => {};
  * The trigger's width source, like a native `<select>`: the longest option
  * labels (by length, read once per data change) and the placeholder, laid
  * out invisibly in the trigger's grid cell, so a Select without a set width
- * fits its widest option and keeps that width as the value changes.
+ * fits its widest option and keeps that width as the value changes. The
+ * labels are drawn by `::before { content: attr(data-label) }`, not text
+ * nodes, so they stay out of the control's `textContent` (and of queries by
+ * text, find in page and copy).
  */
 export function TriggerSizer(props: { className: string; count: number; labelAt: (index: number) => string; placeholder: string | undefined; clearable: boolean }) {
   const { count, labelAt, placeholder } = props;
@@ -670,7 +673,7 @@ export function TriggerSizer(props: { className: string; count: number; labelAt:
   return (
     <span className={props.className} aria-hidden="true" data-clearable={props.clearable ? '' : undefined}>
       {labels.map((label, i) => (
-        <span key={i}>{label}</span>
+        <span key={i} data-label={label} />
       ))}
     </span>
   );

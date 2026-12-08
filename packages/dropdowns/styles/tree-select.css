@@ -295,3 +295,9 @@
 .salmon-tree-select-sizer[data-clearable] {
   padding-inline-end: calc(var(--salmon-control-px, 12px) + var(--salmon-space-3) + var(--salmon-control-glyph, 16px) + var(--salmon-control-box, 24px));
 }
+
+/* The label is generated content, not a text node: it sizes the cell without
+   adding to the control's text. */
+.salmon-tree-select-sizer > span::before {
+  content: attr(data-label);
+}

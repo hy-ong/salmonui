@@ -27,10 +27,12 @@ test.describe('Control metrics', () => {
     const measure = () =>
       root.evaluate((el) => {
         const value = el.querySelector('.salmon-select-value') as HTMLElement;
-        return { width: el.getBoundingClientRect().width, clipped: value.scrollWidth > value.clientWidth, longest: el.querySelector('.salmon-select-sizer > span')!.textContent! };
+        return { width: el.getBoundingClientRect().width, clipped: value.scrollWidth > value.clientWidth, longest: el.querySelector('.salmon-select-sizer > span')!.getAttribute('data-label')! };
       });
     const before = await measure();
     expect(before.width).toBeLessThan(192);
+    // The sizer's labels are generated content: queries by text find only the visible ones.
+    expect(await root.locator('.salmon-select-sizer').evaluate((el) => el.textContent)).toBe('');
     await root.locator('.salmon-select-trigger').click();
     await page.getByRole('option', { name: before.longest, exact: true }).click();
     const after = await measure();
