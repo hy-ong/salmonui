@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { memo, useCallback, useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { getSourceIndex, type RowId, type RowModelSnapshot } from '@salmonui/data-grid/engine';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { useAdaptive } from './adaptive-view.js';
@@ -48,7 +48,7 @@ function DataGridBodyImpl() {
   // The sticky added rows (`editing`) sit right before (top) and after (bottom) the body at the
   // same edges: the frozen rows stack past them (DataGrid.tsx `EditSlot`).
   const edit = instance.editing;
-  const subscribeEdit = (onChange: () => void) => engine.subscribeModule('edit', onChange);
+  const subscribeEdit = useCallback((onChange: () => void) => engine.subscribeModule('edit', onChange), [engine]);
   const bandTop = () => (edit.active ? edit.bandRows('top') : 0);
   const bandBottom = () => (edit.active ? edit.bandRows('bottom') : 0);
   const addedTop = useSyncExternalStore(subscribeEdit, bandTop, bandTop);
