@@ -12,7 +12,9 @@
 //   renderer re-renders that column's mounted cells only (`renderChanged`).
 // - `hidden`, numeric `width`, and `pinned` are reactive runtime state: a
 //   change against the previous prop value becomes a column command, never a
-//   recompile. Column order changes likewise become `columns.setOrder`.
+//   recompile. The engine definition keeps the values the column was first
+//   defined with, also when another field recompiles it. Column order
+//   changes likewise become `columns.setOrder`.
 
 import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
 import type { DataGridCommand } from '@salmonui/data-grid/engine';
@@ -92,6 +94,11 @@ function keyOf(column: AnyColumn, path: string): string {
   return column.id ?? column.field ?? (column.header !== undefined ? `${path}h:${column.header}` : path);
 }
 
+/** Numeric (or absent) widths are runtime state; `'%'` / `'auto'` widths are part of the definition. */
+function runtimeWidth(value: unknown): boolean {
+  return typeof value === 'number' || value === undefined;
+}
+
 /** Shallow equality of the fields that need a recompile. */
 function sameStructure(a: AnyColumn, b: AnyColumn): boolean {
   const ka = Object.keys(a);
@@ -105,7 +112,7 @@ function sameStructure(a: AnyColumn, b: AnyColumn): boolean {
     const vb = (b as Record<string, unknown>)[k];
     if (REACTIVE_FIELDS.has(k)) {
       // Numeric widths are runtime state; a change to or from '%' / 'auto' recompiles.
-      if (k !== 'width' || (typeof va === 'number' || va === undefined) === (typeof vb === 'number' || vb === undefined)) continue;
+      if (k !== 'width' || runtimeWidth(va) === runtimeWidth(vb)) continue;
     }
     if (va !== vb && !(typeof va === 'object' && typeof vb === 'object' && JSON.stringify(va) === JSON.stringify(vb))) return false;
   }
@@ -166,10 +173,19 @@ export class ColumnResolver {
     const leafOrder: string[] = [];
     const renderChanges: string[] = [];
 
+    const used = new Set<string>();
     const walk = (columns: readonly AnyColumn[], path: string): AnyColumn[] =>
       columns.map((raw, index) => {
         const user = prepare(raw);
-        const key = keyOf(user, `${path}${index}.`);
+        let key = keyOf(user, `${path}${index}.`);
+        // A repeated key takes the engine's `~n` suffix for a duplicate column
+        // id: each column keeps its own entry, and its commands reach its id.
+        if (used.has(key)) {
+          let n = 2;
+          while (used.has(`${key}~${n}`)) n++;
+          key = `${key}~${n}`;
+        }
+        used.add(key);
         const children = user.columns?.length ? walk(user.columns, `${key}/`) : null;
         const previous = this.entries.get(key);
         let stable: AnyColumn;
@@ -177,6 +193,11 @@ export class ColumnResolver {
           children === null
             ? !previous?.stable.columns?.length
             : previous?.stable.columns?.length === children.length && children.every((c, i) => c === previous.stable.columns?.[i]);
+        // Leaves keep the reactive values they were first defined with (the
+        // definition state `resetState()` and the chooser's Reset return to);
+        // a later prop value applies as a command, also across a recompile.
+        const id = (user.id ?? user.field) === undefined ? undefined : key;
+        const reactive = previous !== undefined && !first && id !== undefined && !user.columns?.length && !previous.user.columns?.length;
         if (previous && childrenSame && sameStructure(previous.user, user)) {
           stable = previous.stable;
           let rendered = false;
@@ -189,22 +210,28 @@ export class ColumnResolver {
             }
           }
           if (rendered && !first) renderChanged.push(user.id ?? user.field ?? key);
-          if (!first && !user.columns?.length) {
-            const id = user.id ?? user.field;
-            if (id !== undefined) {
-              if ((previous.user.hidden ?? false) !== (user.hidden ?? false)) {
-                visibility[id] = !user.hidden;
-                changedVisibility = true;
-              }
-              if (typeof user.width === 'number' && user.width !== previous.user.width) commands.push({ type: 'columns.setWidth', columnId: id, width: user.width });
-              if (previous.user.pinned !== user.pinned) {
-                commands.push({ type: 'columns.setFreeze', columnId: id, freeze: user.pinned === 'start' ? 'left' : user.pinned === 'end' ? 'right' : user.pinned === 'center' ? 'fixed' : null });
-              }
-            }
-          }
         } else {
           stable = children ? { ...user, columns: children } : { ...user };
+          if (reactive) {
+            for (const field of REACTIVE_FIELDS) {
+              // A width that turns to or from '%' / 'auto' is a definition change.
+              if (field === 'width' && runtimeWidth(previous.user.width) !== runtimeWidth(user.width)) continue;
+              const kept = (previous.stable as Record<string, unknown>)[field];
+              if (kept === undefined) delete (stable as Record<string, unknown>)[field];
+              else (stable as Record<string, unknown>)[field] = kept;
+            }
+          }
           structural = true;
+        }
+        if (reactive) {
+          if ((previous.user.hidden ?? false) !== (user.hidden ?? false)) {
+            visibility[id] = !user.hidden;
+            changedVisibility = true;
+          }
+          if (typeof user.width === 'number' && user.width !== previous.user.width && runtimeWidth(previous.user.width)) commands.push({ type: 'columns.setWidth', columnId: id, width: user.width });
+          if (previous.user.pinned !== user.pinned) {
+            commands.push({ type: 'columns.setFreeze', columnId: id, freeze: user.pinned === 'start' ? 'left' : user.pinned === 'end' ? 'right' : user.pinned === 'center' ? 'fixed' : null });
+          }
         }
         if (!children) leafOrder.push(user.id ?? user.field ?? key);
         next.set(key, { user, stable });

@@ -395,6 +395,19 @@ export function configure(params: URLSearchParams, rows: Row[], columns: DataGri
     extra.data = source;
     extra.grouping = { groupBy: ['s0'], lazy: true };
   }
+  // ?ownColumns: the app owns `columns` (the controlled pattern of the docs): s2 is hidden by its
+  // definition, onColumnVisibilityChange writes `hidden` back, and window.__patchColumns(fn)
+  // passes every column through fn (a header, width or pin change).
+  if (params.has('ownColumns')) {
+    let owned = gridColumns.map((c) => (c.field === 's2' ? { ...c, hidden: true } : c));
+    gridColumns = owned;
+    const patch = (fn: (c: DataGridColumn<Row>) => DataGridColumn<Row>): void => {
+      owned = owned.map(fn);
+      (window as unknown as { __setExtra(p: Partial<DataGridProps<Row>>): void }).__setExtra({ columns: owned });
+    };
+    (window as { __patchColumns?: typeof patch }).__patchColumns = patch;
+    extra.onColumnVisibilityChange = (e) => patch((c) => (c.field !== undefined && e.hidden.includes(c.field) ? { ...c, hidden: true } : c.field !== undefined && e.shown.includes(c.field) ? { ...c, hidden: false } : c));
+  }
 
   return { columns: gridColumns, extra, features, secondGrid: params.has('secondGrid') };
 }

@@ -19,6 +19,8 @@ const popover = (page: Page) => page.locator('[data-salmon-popover]');
 const contextMenu = (page: Page) => page.getByRole('menu', { name: 'Context menu' });
 const chooser = (page: Page) => page.getByRole('dialog', { name: 'Choose columns' });
 const setExtra = (page: Page, patch: string) => page.evaluate((p) => (window as unknown as { __setExtra(x: unknown): void }).__setExtra(new Function(`return (${p})`)()), patch);
+/** `?ownColumns`: passes every app-owned column through the function source `fn`. */
+const patchColumns = (page: Page, fn: string) => page.evaluate((f) => (window as unknown as { __patchColumns(x: unknown): void }).__patchColumns(new Function(`return (${f})`)()), fn);
 const nextFrames = (page: Page) => page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 const headerOrder = (page: Page) => page.locator('.salmon-data-grid-header .salmon-data-grid-header-cell[data-column-id]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset['columnId']));
 const editEvents = (page: Page) => page.evaluate(() => (window as unknown as { __editEvents: { type: string; rowId?: string }[] }).__editEvents.map((e) => e.type));
@@ -157,17 +159,28 @@ test.describe('column chooser', () => {
     expect(problems).toEqual([]);
   });
 
-  test('showResetButton: Reset returns the listed columns to their definition visibility; OK applies it', async ({ page }) => {
+  test('showResetButton: Reset returns the listed columns to their definition visibility, also after a recompile; OK applies it', async ({ page }) => {
     const problems = collectProblems(page);
-    await openGrid(page, `${DEV_URL}?rows=200&cols=6&chrome`);
-    // s2 is hidden by its definition.
-    await setExtra(page, `{ columnChooser: { showResetButton: true }, columns: [{ field: 'id', header: 'ID', primaryKey: true }, { field: 's1', header: 'Text 1' }, { field: 's2', header: 'Text 2', hidden: true }] }`);
+    // `ownColumns`: s2 is hidden by its definition, and visibility changes are written back to `hidden`.
+    await openGrid(page, `${DEV_URL}?rows=200&cols=6&chrome&ownColumns`);
+    await setExtra(page, `{ columnChooser: { showResetButton: true } }`);
     await expect(header(page, 's2')).toHaveCount(0);
     const item = (id: string) => chooser(page).locator(`.salmon-data-grid-column-chooser__item[data-column-id="${id}"] input`);
+    const s0Width = async () => Math.round((await header(page, 's0').boundingBox())!.width);
+    const s0AtEnd = () => header(page, 's0').evaluate((el) => !!el.closest('.salmon-data-grid-pin--right'));
     await page.evaluate(() => window.__gridApi.openColumnChooser());
     await item('s1').uncheck();
     await item('s2').check();
     await chooser(page).getByRole('button', { name: 'OK' }).click();
+    await expect(header(page, 's1')).toHaveCount(0);
+    await expect(header(page, 's2')).toHaveCount(1);
+    // A width and a pin written back to s0 (160 px, not pinned by its definition).
+    await patchColumns(page, `(c) => (c.field === 's0' ? { ...c, width: 222, pinned: 'end' } : c)`);
+    await expect.poll(s0Width).toBe(222);
+    await expect.poll(s0AtEnd).toBe(true);
+    // New header texts (a language switch) recompile the columns; the written-back values stay runtime state.
+    await patchColumns(page, `(c) => ({ ...c, header: c.header + ' (de)' })`);
+    await expect(header(page, 's0')).toContainText('(de)');
     await expect(header(page, 's1')).toHaveCount(0);
     await expect(header(page, 's2')).toHaveCount(1);
     await page.evaluate(() => window.__gridApi.openColumnChooser());
@@ -180,6 +193,10 @@ test.describe('column chooser', () => {
     await chooser(page).getByRole('button', { name: 'OK' }).click();
     await expect(header(page, 's1')).toHaveCount(1);
     await expect(header(page, 's2')).toHaveCount(0);
+    // api.resetState() returns the width and the pin to the created ones too.
+    await page.evaluate(() => window.__gridApi.resetState());
+    await expect.poll(s0Width).toBe(160);
+    await expect.poll(s0AtEnd).toBe(false);
     expect(problems).toEqual([]);
   });
 });
