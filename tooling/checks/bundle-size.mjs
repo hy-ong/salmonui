@@ -69,7 +69,8 @@ const PDF_VIEWER_EXTERNAL = ['react', 'react-dom', ...composedPackages('@salmonu
 // Initial: measured 16.06 KB (2026-11-24) + about 5 %; all chunks gate the 30 KB budget.
 // styles.css carries the composed families: measured 5.20 KB + about 5 %.
 const PDF_VIEWER_INITIAL = 16.9 * KB;
-const PDF_VIEWER_CSS = 5.5 * KB;
+// 5.81 KB (2026-12-08): 0.6.0 surfaces, measured 5.53 KB + 5 %.
+const PDF_VIEWER_CSS = 5.81 * KB;
 const DATA = ['@salmonui/data'];
 /** What the pivot rows subtract: the Data Grid renderer they share. */
 const PIVOT_BASELINE = { source: "export { DataGrid } from '@salmonui/data-grid';\n" };
@@ -151,7 +152,8 @@ export const BUDGETS = [
     external: REACT,
   },
   { name: '@salmonui/buttons/menu', exports: ['@salmonui/buttons/menu'], budget: 14.5 * KB, external: REACT },
-  { name: '@salmonui/buttons/menu/styles.css', css: ['@salmonui/buttons/menu/styles.css'], budget: 3.15 * KB, external: [] },
+  // 3.5 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 3.33 KB + 5 %.
+  { name: '@salmonui/buttons/menu/styles.css', css: ['@salmonui/buttons/menu/styles.css'], budget: 3.5 * KB, external: [] },
   // Dropdowns: Mention, measured 8.88 KB / 0.76 KB plus about 5 % (proposal 11 KB).
   { name: '@salmonui/dropdowns/mention', exports: ['@salmonui/dropdowns/mention'], budget: 9.5 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/dropdowns/mention/styles.css', css: ['@salmonui/dropdowns/mention/styles.css'], budget: 1 * KB, external: [] },
@@ -177,10 +179,12 @@ export const BUDGETS = [
   // The design proposals (3 KB, 6 / 9 KB) exclude the composed Button / Menu and the overlay, dismiss,
   // focus, roving and press primitives; these rows count the whole entry, so they are larger.
   { name: '@salmonui/editors/inline-edit', exports: ['@salmonui/editors/inline-edit'], budget: 7.5 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/editors/inline-edit/styles.css', css: ['@salmonui/editors/inline-edit/styles.css'], budget: 3 * KB, external: [] },
+  // 3.29 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 3.13 KB + 5 %.
+  { name: '@salmonui/editors/inline-edit/styles.css', css: ['@salmonui/editors/inline-edit/styles.css'], budget: 3.29 * KB, external: [] },
   { name: '@salmonui/editors/markdown-editor', exports: ['@salmonui/editors/markdown-editor'], scope: 'initial', budget: 12.5 * KB, external: REACT },
   { name: '@salmonui/editors/markdown-editor, all chunks', exports: ['@salmonui/editors/markdown-editor'], budget: 20.5 * KB, external: REACT },
-  { name: '@salmonui/editors/markdown-editor/styles.css', css: ['@salmonui/editors/markdown-editor/styles.css'], budget: 4 * KB, external: [] },
+  // 4.43 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 4.21 KB + 5 %.
+  { name: '@salmonui/editors/markdown-editor/styles.css', css: ['@salmonui/editors/markdown-editor/styles.css'], budget: 4.43 * KB, external: [] },
   // ImageEditor (budget: <= 12 KB initial, <= 35 KB all chunks, excluding
   // react and the composed Button / Toolbar / Menu families). Panels, annotations, drawing, frames and the
   // pixel fallback are lazy chunks.
@@ -255,11 +259,13 @@ export const BUDGETS = [
   // rows sit at the caps and fail (useField and the form bridge are about 3 KB of each): reported, not raised.
   // slider: optimized, still over the 5 KB design cap (shared field primitive ~2.4 KB); measured 6.40 KB + ~5 % (2026-11-24).
   { name: '@salmonui/inputs/slider', exports: ['@salmonui/inputs/slider'], budget: 6.7 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/inputs/slider/styles.css', css: ['@salmonui/inputs/slider/styles.css'], budget: 1.4 * KB, external: [] },
+  // 1.47 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 1.4 KB + 5 %.
+  { name: '@salmonui/inputs/slider/styles.css', css: ['@salmonui/inputs/slider/styles.css'], budget: 1.47 * KB, external: [] },
   // signature-pad: optimized, still over the 6 KB design cap (shared field primitive ~2.4 KB); measured 7.01 KB + ~5 % (2026-11-24).
   { name: '@salmonui/inputs/signature-pad', exports: ['@salmonui/inputs/signature-pad'], budget: 7.35 * KB, external: [...CORE, ...REACT] },
   // Cascade layers (2026-11-26): measured with layers + 5 %.
-  { name: '@salmonui/inputs/signature-pad/styles.css', css: ['@salmonui/inputs/signature-pad/styles.css'], budget: 812, external: [] },
+  // 936 B (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 0.87 KB + 5 %.
+  { name: '@salmonui/inputs/signature-pad/styles.css', css: ['@salmonui/inputs/signature-pad/styles.css'], budget: 936, external: [] },
   // ColorPicker (caps 9 KB JS excluding Popover / 2 KB CSS including the shared field and input-group
   // parts). The popover (internal Overlay, no public Popover yet) is a lazy chunk, so the JS row counts the initial
   // chunks. Measured 2026-11-24: 11.16 KB JS initial (over the 9 KB cap: reported, not raised; popover chunk
@@ -268,7 +274,8 @@ export const BUDGETS = [
   { name: '@salmonui/inputs/color-picker', exports: ['@salmonui/inputs/color-picker'], scope: 'initial', budget: 11.8 * KB, external: [...CORE, ...REACT] },
   // Cascade layers (2026-11-26): measured with layers + 5 %. Re-measured 2026-12-08 at 2401 B after
   // the subtle popup border (TextField's reveal button had used the headroom): + 5 %.
-  { name: '@salmonui/inputs/color-picker/styles.css', css: ['@salmonui/inputs/color-picker/styles.css'], budget: 2520, external: [] },
+  // 2656 B (2026-12-08): 0.6.0 surfaces (inline panel, fills), measured 2.47 KB + 5 %.
+  { name: '@salmonui/inputs/color-picker/styles.css', css: ['@salmonui/inputs/color-picker/styles.css'], budget: 2656, external: [] },
   // Query Builder: the entry's own code. `without`
   // subtracts the composed families (Select, Combobox, Button, TextField, DateField, NumberField, Checkbox),
   // measured alone, from the entry bundled with them. Measured 9.27 KB / 0.55 KB own CSS rules / 1.33 KB toSql /
@@ -305,7 +312,8 @@ export const BUDGETS = [
   // TreeSelect: measured + 5 % (10.30 KB, CSS 2.28 KB) under the 12 KB cap; the tree popup and its keyboard are a lazy chunk.
   { name: '@salmonui/dropdowns/tree-select', exports: ['@salmonui/dropdowns/tree-select'], scope: 'initial', budget: 10.8 * KB, external: [...CORE, ...REACT] },
   // 0.5.0 (2026-12-08): field focus, clear focus and disabled border, measured 2.42 KB + 5 %.
-  { name: '@salmonui/dropdowns/tree-select/styles.css', css: ['@salmonui/dropdowns/tree-select/styles.css'], budget: 2.55 * KB, external: [] },
+  // 2.7 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 2.57 KB + 5 %.
+  { name: '@salmonui/dropdowns/tree-select/styles.css', css: ['@salmonui/dropdowns/tree-select/styles.css'], budget: 2.7 * KB, external: [] },
   // Navigation: proposed budgets, initial JS and CSS per subpath.
   { name: '@salmonui/navigation/accordion', exports: ['@salmonui/navigation/accordion'], scope: 'initial', budget: 3 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/navigation/accordion/styles.css', css: ['@salmonui/navigation/accordion/styles.css'], budget: 1.5 * KB, external: [] },
@@ -341,7 +349,8 @@ export const BUDGETS = [
   // (3 KB cap), each gated at the measured size plus about 5 % (2026-11-24).
   { name: '@salmonui/kanban', exports: ['@salmonui/kanban'], scope: 'initial', budget: 13.9 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/kanban, all chunks', exports: ['@salmonui/kanban'], budget: 18.3 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/kanban/styles.css', css: ['@salmonui/kanban/styles.css'], budget: 2.55 * KB, external: [] },
+  // 2.68 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 2.55 KB + 5 %.
+  { name: '@salmonui/kanban/styles.css', css: ['@salmonui/kanban/styles.css'], budget: 2.68 * KB, external: [] },
   {
     name: 'Full Data Grid app (local data)',
     exports: ['@salmonui/data-grid/engine', '@salmonui/data/local', '@salmonui/data-grid'],
@@ -411,7 +420,8 @@ export const BUDGETS = [
   // positioning or Data Grid code (`forbid`, matched against bundled module ids).
   { name: '@salmonui/buttons/button', exports: ['@salmonui/buttons/button'], budget: 3.5 * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
   { name: "import { Button } from '@salmonui/buttons/button'", source: "export { Button } from '@salmonui/buttons/button';\n", budget: 1.55 * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
-  { name: '@salmonui/buttons/button/styles.css', css: ['@salmonui/buttons/button/styles.css'], budget: 2.25 * KB, external: [] },
+  // 2.54 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 2.41 KB + 5 %.
+  { name: '@salmonui/buttons/button/styles.css', css: ['@salmonui/buttons/button/styles.css'], budget: 2.54 * KB, external: [] },
   // TagGroup: input chips; the pointer drag is a lazy chunk.
   // Measured 2026-11-24: 3.93 KB initial (incl. the Vite preload helper), 5.09 KB all chunks, 1.15 KB CSS; gates + about 5 %.
   { name: '@salmonui/buttons/tag-group', exports: ['@salmonui/buttons/tag-group'], scope: 'initial', budget: 4.15 * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
@@ -432,11 +442,12 @@ export const BUDGETS = [
   { name: '@salmonui/pivot-table/chart', exports: ['@salmonui/pivot-table/chart'], scope: 'initial', budget: 3.6 * KB, external: [...CORE, ...DATA, ...REACT] },
   { name: '@salmonui/pivot-table/styles.css', css: ['@salmonui/pivot-table/styles.css'], budget: 8 * KB, external: [], baseline: { css: ['@salmonui/data-grid/styles.css', '@salmonui/buttons/button/styles.css', '@salmonui/buttons/menu/styles.css'] } },
   {
+    // 157.76 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 150.24 KB + 5 %.
     // `<PivotTable data pivotModel />`: engine, Data Grid renderer, pivot parts and CSS.
     name: 'Minimal PivotTable app',
     source: "import '@salmonui/core/styles.css';\nimport '@salmonui/pivot-table/styles.css';\nexport { PivotTable } from '@salmonui/pivot-table';\n",
     scope: 'initial',
-    budget: 150 * KB,
+    budget: 157.76 * KB,
     external: REACT,
   },
   // Data Visualization: each row counts the `#viz` and
@@ -495,7 +506,8 @@ export const BUDGETS = [
     ['badge', 0.6, 1],
     ['toast', 4, 2],
     ['progress', 1.25, 1.5],
-    ['spinner', 0.58, 0.56],
+    // spinner CSS 0.59 KB (2026-12-08): 0.6.0 surfaces, measured 0.56 KB + 5 %.
+    ['spinner', 0.58, 0.59],
     ['skeleton', 0.5, 0.75],
   ].flatMap(([name, js, css]) => [
     { name: familyEntry(name), exports: [familyEntry(name)], budget: js * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
@@ -550,7 +562,8 @@ export const BUDGETS = [
   // AlertDialog composes Button (its own family, measured by the /button rows), so the
   // dialog rows keep `@salmonui/buttons/button` external like react.
   { name: '@salmonui/overlays/dialog, all chunks', exports: ['@salmonui/overlays/dialog'], budget: 7 * KB, external: [...REACT, familyEntry('button')] },
-  { name: '@salmonui/overlays/dialog/styles.css', css: ['@salmonui/overlays/dialog/styles.css'], budget: 3.1 * KB, external: [] },
+  // 3.39 KB (2026-12-08): 0.6.0 surfaces, measured 3.22 KB + 5 %.
+  { name: '@salmonui/overlays/dialog/styles.css', css: ['@salmonui/overlays/dialog/styles.css'], budget: 3.39 * KB, external: [] },
   // Drawer (no proposed budget; not part of sidebar-layout): the dialog core
   // plus the edge panel, set at about measured + 5 %.
   { name: '@salmonui/overlays/drawer', exports: ['@salmonui/overlays/drawer'], scope: 'initial', budget: 3.1 * KB, external: REACT },
