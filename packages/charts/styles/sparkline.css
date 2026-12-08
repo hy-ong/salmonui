@@ -9,7 +9,7 @@
 
 .salmon-sparkline:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: 2px;
+  outline-offset: var(--salmon-state-focus-ring-offset);
   border-radius: var(--salmon-radius-sm);
 }
 

@@ -65,7 +65,7 @@
 .salmon-range-selector-thumb:focus-visible,
 .salmon-range-selector-band-control:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: 1px;
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
 .salmon-range-selector[data-disabled] {

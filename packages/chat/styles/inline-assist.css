@@ -15,7 +15,7 @@
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-overlay, Canvas);
   border: 1px solid var(--salmon-border-subtle, GrayText);
-  border-radius: var(--salmon-radius-lg, 10px);
+  border-radius: var(--salmon-radius-lg);
   box-shadow: var(--salmon-shadow-md);
 }
 
@@ -57,14 +57,19 @@
   field-sizing: content;
   background: var(--salmon-surface-base, Field);
   border: 1px solid var(--salmon-border-default, GrayText);
-  border-radius: var(--salmon-radius-md, 6px);
+  border-radius: var(--salmon-radius-md);
 }
 
 .salmon-inline-assist__input::placeholder {
   color: var(--salmon-text-placeholder, GrayText);
 }
 
+.salmon-inline-assist__input:where(:hover:not(:disabled)) {
+  border-color: var(--salmon-border-strong, GrayText);
+}
+
 .salmon-inline-assist__input:focus-visible {
+  border-color: var(--salmon-border-selected, Highlight);
   outline: var(--salmon-state-focus-ring-width, 2px) solid var(--salmon-state-focus-ring, Highlight);
   outline-offset: -1px;
 }
@@ -103,6 +108,6 @@
     inline-size: 100%;
     transform: none !important;
     padding-block-end: max(8px, env(safe-area-inset-bottom));
-    border-radius: var(--salmon-radius-lg, 10px) var(--salmon-radius-lg, 10px) 0 0;
+    border-radius: var(--salmon-radius-lg) var(--salmon-radius-lg) 0 0;
   }
 }

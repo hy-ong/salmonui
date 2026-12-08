@@ -11,8 +11,8 @@
   box-sizing: border-box;
   min-block-size: 240px;
   block-size: 600px;
-  border: 1px solid var(--salmon-border-default);
-  border-radius: var(--salmon-radius-lg, 10px);
+  border: 1px solid var(--salmon-border-subtle);
+  border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-base);
   color: var(--salmon-text-primary);
   font-family: var(--salmon-font-sans);
@@ -44,7 +44,7 @@
   padding-block: 0;
   padding-inline: var(--salmon-space-2, 4px);
   border: 1px solid var(--salmon-border-default);
-  border-radius: var(--salmon-radius-md, 6px);
+  border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-base);
   color: var(--salmon-text-primary);
   font: inherit;
@@ -53,11 +53,17 @@
   inline-size: 3.5em;
   text-align: center;
 }
+.salmon-pdf-viewer__page-number input:where(:hover:not(:disabled)),
+.salmon-pdf-viewer__find-input:where(:hover:not(:disabled)),
+.salmon-pdf-viewer__password-field input:where(:hover:not(:disabled)) {
+  border-color: var(--salmon-border-strong);
+}
 .salmon-pdf-viewer__page-number input:focus-visible,
 .salmon-pdf-viewer__find-input:focus-visible,
 .salmon-pdf-viewer__password-field input:focus-visible {
-  outline: var(--salmon-state-focus-ring-width, 2px) solid var(--salmon-state-focus-ring);
-  outline-offset: var(--salmon-state-focus-ring-offset, 2px);
+  border-color: var(--salmon-border-selected);
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: -1px;
 }
 
 .salmon-pdf-viewer__find {
@@ -141,7 +147,7 @@
   gap: 4px;
   padding: 2px;
   border: 2px solid transparent;
-  border-radius: var(--salmon-radius-sm, 4px);
+  border-radius: var(--salmon-radius-sm);
   background: none;
   color: var(--salmon-text-secondary);
   font: inherit;
@@ -151,15 +157,15 @@
 .salmon-pdf-viewer__thumbnail canvas {
   display: block;
   background: #fff;
-  box-shadow: var(--salmon-shadow-sm, 0 1px 2px rgb(0 0 0 / 0.2));
+  box-shadow: var(--salmon-shadow-sm);
 }
 .salmon-pdf-viewer__thumbnail[aria-current='page'] {
   border-color: var(--salmon-border-selected);
   color: var(--salmon-text-primary);
 }
 .salmon-pdf-viewer__thumbnail:focus-visible {
-  outline: 2px solid var(--salmon-border-selected);
-  outline-offset: 1px;
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 .salmon-pdf-viewer__outline {
   flex: 1 1 auto;
@@ -180,8 +186,8 @@
   touch-action: pan-x pan-y;
 }
 .salmon-pdf-viewer__viewport:focus-visible {
-  outline: 2px solid var(--salmon-border-selected);
-  outline-offset: -2px;
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 .salmon-pdf-viewer[data-scroll-mode='page'] .salmon-pdf-viewer__viewport {
   overflow-x: auto;
@@ -204,7 +210,7 @@
   position: absolute;
   box-sizing: border-box;
   background: #fff;
-  box-shadow: var(--salmon-shadow-sm, 0 1px 3px rgb(0 0 0 / 0.25));
+  box-shadow: var(--salmon-shadow-sm);
   overflow: hidden;
   color-scheme: only light;
 }
@@ -231,7 +237,7 @@
 .salmon-pdf-viewer__find-match {
   margin: -1px;
   padding: 1px;
-  border-radius: var(--salmon-radius-sm, 4px);
+  border-radius: var(--salmon-radius-sm);
   background: rgb(180 0 170 / 0.25);
 }
 .salmon-pdf-viewer__find-match[data-current] {
@@ -322,7 +328,8 @@
   background: rgb(255 255 0 / 0.2);
 }
 .salmon-pdf-viewer__annotation-layer :is(.linkAnnotation) > a:focus-visible {
-  outline: 2px solid var(--salmon-border-selected);
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }
 .salmon-pdf-viewer__annotation-layer .overlaidText {
   position: absolute;
@@ -384,7 +391,7 @@
     inset-block: 0;
     inset-inline-start: 0;
     z-index: 2;
-    box-shadow: var(--salmon-shadow-md, 0 4px 12px rgb(0 0 0 / 0.2));
+    box-shadow: var(--salmon-shadow-md);
   }
   .salmon-pdf-viewer__find-option span {
     font-size: 12px;

@@ -202,7 +202,7 @@
 
 .salmon-viz-legend-button:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: 1px;
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
 .salmon-viz-legend-pager {
@@ -216,11 +216,16 @@
 
 .salmon-viz-legend-page {
   min-inline-size: 20px;
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-surface-raised);
   color: var(--salmon-text-primary);
   cursor: pointer;
+}
+
+.salmon-viz-legend-page:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
 .salmon-viz-legend-page:disabled {

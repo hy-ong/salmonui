@@ -18,7 +18,7 @@
 .salmon-stock-chart-event {
   display: inline-block;
   padding-inline: 4px;
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-surface-raised);
   color: var(--salmon-text-primary);

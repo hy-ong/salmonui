@@ -108,10 +108,16 @@ button.salmon-inline-edit-preview:hover:not([aria-disabled]) {
   resize: vertical;
 }
 
+.salmon-inline-edit-input:where(:hover:not(:disabled)),
+.salmon-inline-edit-field > :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), textarea):not([class]):where(:hover:not(:disabled)) {
+  border-color: var(--salmon-border-strong);
+}
+
 .salmon-inline-edit-field > :is(input, textarea):not([class]):focus-visible,
 .salmon-inline-edit-input:focus-visible {
+  border-color: var(--salmon-border-selected);
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: 0;
+  outline-offset: -1px;
 }
 
 .salmon-inline-edit-field > :is(input, textarea):not([class])[aria-invalid='true'],
