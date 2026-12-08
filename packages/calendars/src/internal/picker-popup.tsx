@@ -58,8 +58,21 @@ export function PickerPopup(props: PickerPopupProps) {
     if (!popup) return;
     if (!popover) {
       const dialog = popup as HTMLDialogElement;
+      const doc = dialog.ownerDocument;
+      const previous = doc.activeElement as HTMLElement | null;
       if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
-      return;
+      // The content's focus effect ran before showModal(), while the closed dialog could not take
+      // focus: focus its marked element now (the selected day); without one, showModal()'s choice stays.
+      dialog.querySelector<HTMLElement>('[data-salmon-focus]')?.focus({ preventScroll: true });
+      // As the dialog host does: close before React removes the sheet, then return focus to the
+      // element focused before showModal() (the field or its trigger). A picker's own refocus runs
+      // while the sheet is still modal (the field is inert), and removing an open dialog leaves
+      // focus on the body.
+      return () => {
+        if (dialog.open) dialog.close();
+        const active = doc.activeElement;
+        if (previous?.isConnected && (!active || active === doc.body || dialog.contains(active))) previous.focus({ preventScroll: true });
+      };
     }
     // Content that renders after the first placement (today, the time list) changes the size: place again.
     if (typeof ResizeObserver !== 'function') return;

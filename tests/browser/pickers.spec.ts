@@ -714,6 +714,17 @@ test.describe('Common behavior', () => {
     expect(log).toEqual(['focus', 'blur']);
   });
 
+  test('popupMode="modal": the sheet focuses the selected day; Escape closes it and focus returns to the trigger', async ({ page }) => {
+    await load(page);
+    const trigger = section(page, 'dp-modal').locator('.salmon-picker__trigger');
+    await trigger.click();
+    await expect(popupOf(page, 'dp-modal')).toBeVisible();
+    await expect(day(popupOf(page, 'dp-modal'), '2026-11-23')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(popupOf(page, 'dp-modal')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
   test('popupMode="modal" is a dialog sheet; "auto" picks the sheet on a coarse small screen', async ({ page, browser }) => {
     await load(page);
     const popup = await openDate(page, 'dp-modal');
