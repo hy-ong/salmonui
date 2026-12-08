@@ -781,7 +781,9 @@ export interface DataGridRefreshOptions {
    * they arrive; a failed read keeps the rows and sets the `error` status.
    * A read of the same query already in flight is reused, not aborted, so
    * its rows may predate a change made since: after a save, refresh with
-   * `force` too (or without `silent`).
+   * `force` too (or without `silent`). With infinite scroll, `page: 1`
+   * reloads from the start whatever `silent` says: the loaded rows give way
+   * to loading placeholders until the first block arrives.
    */
   readonly silent?: boolean;
   /**

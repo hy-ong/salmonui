@@ -133,7 +133,9 @@ its sorted position); the demo appends it after the last row.
 `infiniteScroll.loadNext` reads the block after the last loaded row.
 `infiniteScroll.retry` repeats a failed read,
 and `infiniteScroll.reload` re-reads from the start; `api.refresh({ page: 1 })`
-does the same (`api.refresh()` re-reads the visible blocks in place). The engine reports the
+does the same, also with `silent: true`: the loaded rows give way to loading
+placeholders until the first block arrives (`api.refresh()` re-reads the
+visible blocks in place, keeping the rows on screen). The engine reports the
 load state through `api.engine.infiniteScroll.getStatus()` (`status`,
 `totalRowCount`, `loadedRowCount`, `hasMore`, ...) and request counters
 through `getStats()` (`requests`, `aborted`, `evicted`).
