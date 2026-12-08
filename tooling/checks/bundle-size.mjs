@@ -374,9 +374,9 @@ export const BUDGETS = [
     source: "import '@salmonui/core/styles.css';\nimport '@salmonui/data-grid/styles.css';\nexport { DataGrid } from '@salmonui/data-grid';\n",
     scope: 'initial',
     featureSplit: true,
-    // 110 -> 116.1 KB (2026-12-08): keyboard row clicks, clickable rows and the `loading` prop,
-    // measured 110.54 KB + 5 %.
-    budget: 116.1 * KB,
+    // 110 -> 117.8 KB (2026-12-08): 0.6.2 grid fixes (keyboard row clicks and clickable rows,
+    // the error bar, remote paging, the `loading` prop), measured 112.18 KB + 5 %.
+    budget: 117.8 * KB,
     external: REACT,
   },
   // Calendars: each row counts the
