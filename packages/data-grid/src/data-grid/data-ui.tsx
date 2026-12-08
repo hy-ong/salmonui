@@ -269,7 +269,9 @@ export class DataGridDataUi<Row> {
    * Enter or Space on the focused cell of a data row: `onRowClick` with `source: 'keyboard'` and a
    * synthetic, never dispatched `click` (`detail: 0`, the key's modifiers). Not on the selection or
    * utility columns, nor on a row being edited. True consumes the key: Space always, Enter when
-   * the handler called `preventDefault()` (the built-in move then does not run).
+   * the handler called `preventDefault()` (the built-in move then does not run). The row click
+   * spends the Enter either way: its default action is cancelled, so the key does not also
+   * activate what the handler focused (a dialog's button, a form's submit).
    */
   private keyRowClick(event: KeyboardEvent, space: boolean): boolean {
     const onRow = this.instance.props.onRowClick;
@@ -301,6 +303,9 @@ export class DataGridDataUi<Row> {
       nativeEvent,
     });
     onRow(rowEvent);
+    // Without selection nothing else consumes the Enter, and its activation would reach the
+    // element the handler just focused. The built-in move (when selection is on) still runs.
+    if (!space) event.preventDefault();
     return space || rowEvent.defaultPrevented;
   }
 }

@@ -79,6 +79,29 @@ test.describe('row and cell click events', () => {
     await cell(page, 'r4', 's1').click();
     await page.keyboard.press('Space');
     expect(((await rowEvents(page)) as unknown[]).at(-1)).toEqual({ type: 'rowClick', rowId: 'r4', field: 's1', rowIndex: 4, source: 'keyboard' });
+
+    // The Enter is spent on the row click: a dialog it opens, focused on its close button, stays open.
+    await cell(page, 'r5', 's1').click();
+    await page.evaluate(() => {
+      const w = window as unknown as { __closeClicks: number; __setExtra(patch: object): void };
+      w.__closeClicks = 0;
+      w.__setExtra({
+        onRowClick: () => {
+          const close = document.createElement('button');
+          close.className = 'app-dialog-close';
+          close.textContent = 'Close';
+          close.onclick = () => (w.__closeClicks += 1);
+          document.body.append(close);
+          close.focus();
+        },
+      });
+    });
+    // The new handler is in once the grid has re-rendered with it.
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await expect(cell(page, 'r5', 's1')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.app-dialog-close')).toBeFocused();
+    expect(await page.evaluate(() => (window as unknown as { __closeClicks: number }).__closeClicks)).toBe(0);
     expect(problems).toEqual([]);
   });
 
