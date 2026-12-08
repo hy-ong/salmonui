@@ -53,6 +53,8 @@ export class DataGridDataUi<Row> {
   refreshCount = 0;
   /** Incremented by `refresh({ page })`: part of the page key, so the pager scrolls to the first row once that read is ready. */
   pageRefreshCount = 0;
+  /** `data.version` when the last `refresh({ page })` started: the pager scrolls once a newer result is applied (a silent read stays `ready`). */
+  pageRefreshVersion = -1;
   private readyPage = '';
   private lastSnapshot: unknown = null;
   private lastPhase: DataGridLoadingPhase | null = null;
@@ -132,6 +134,7 @@ export class DataGridDataUi<Row> {
   refresh(options?: DataGridRefreshOptions): void {
     this.refreshCount++;
     if (options?.page !== undefined) this.pageRefreshCount++;
+    if (options?.page !== undefined) this.pageRefreshVersion = this.instance.engine.getSnapshot().data.version;
     this.instance.engine.refresh(options);
   }
 

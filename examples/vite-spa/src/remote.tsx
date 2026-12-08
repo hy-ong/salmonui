@@ -12,7 +12,8 @@
 // first data row is in the DOM. window.__serverMs: time spent in the handler
 // (query + response serialization), which is server work, not client work.
 // window.__readCount counts read requests. Setting window.__failReads = true makes
-// every read reject (the default data error state).
+// every read reject (the default data error state). Setting window.__holdReads = true
+// keeps every later read pending until window.__releaseReads() answers the held ones.
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@salmonui/core/styles.css';
@@ -41,6 +42,9 @@ declare global {
     __serverMs: number;
     __readCount: number;
     __failReads?: boolean;
+    __holdReads?: boolean;
+    /** Answers the reads held so far (`__holdReads`). */
+    __releaseReads?: () => void;
   }
 }
 
@@ -59,9 +63,14 @@ const handler = createJsonQueryHandler(data, { key: 'id', fields: FIELDS, dict: 
 
 window.__serverMs = 0;
 window.__readCount = 0;
+const heldReads: (() => void)[] = [];
+window.__releaseReads = () => {
+  for (const answer of heldReads.splice(0)) answer();
+};
 // In-process transport: request and response go through JSON like a network hop; the
 // handler and its response serialization are timed as server work.
 const transport: JsonTransport = async (request, ctx) => {
+  if (window.__holdReads) await new Promise<void>((resolve) => heldReads.push(resolve));
   if (ctx.signal.aborted) throw ctx.signal.reason ?? new Error('aborted');
   if (window.__failReads) throw new Error('The orders service is unavailable');
   const wire = JSON.parse(JSON.stringify(request));

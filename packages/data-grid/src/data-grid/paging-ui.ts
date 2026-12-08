@@ -92,15 +92,18 @@ function mountPageCorrection(instance: DataGridInstance<unknown>): () => void {
  * A change of the page key (`query.pageKey()`: the page, the page size, the
  * sorting, filters and search, a `refresh({ page })`) scrolls the body back to
  * the first row once the new rows are ready (a remote read keeps the old rows
- * and position while it loads); the horizontal position stays. A sort,
- * filter or search change on page 1 scrolls too, though the page stays.
+ * and position while it loads); the horizontal position stays. A silent
+ * `refresh({ page })` keeps the status `ready`, so its key also waits for a
+ * result newer than the refresh (`data.version`). A sort, filter or search
+ * change on page 1 scrolls too, though the page stays.
  * `refresh()` without a page keeps the key, so it keeps the position.
  */
 function mountPageScroll(instance: DataGridInstance<unknown>): () => void {
   const query = instance.query;
+  const dataUi = instance.dataUi;
   let key = query.pageKey();
   return instance.engine.subscribeSelector(
-    (s) => (s.data.status === 'ready' ? query.pageKey() : key),
+    (s) => (s.data.status === 'ready' && s.data.version > dataUi.pageRefreshVersion ? query.pageKey() : key),
     (next) => {
       key = next;
       const keep = instance.keepScrollFor === next;

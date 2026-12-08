@@ -330,6 +330,31 @@ test.describe('page change scroll', () => {
     expect(await scroll()).toEqual(scrolled);
     expect(problems).toEqual([]);
   });
+
+  test('a silent refresh({ page }) scrolls back to the first row once that page arrives, not before', async ({ page }) => {
+    type Hold = { __holdReads: boolean; __releaseReads(): void };
+    const problems = collectProblems(page);
+    await openGrid(page, `${DEV_URL}remote.html?mode=paging&rows=2000`);
+    await expect.poll(() => firstRowId(page)).toBe('r0');
+    const top = () => page.evaluate(() => (document.querySelector('.salmon-data-grid-viewport') as HTMLElement).scrollTop);
+    await scrollViewport(page, 100_000, null);
+    const scrolled = await top();
+    expect(scrolled).toBeGreaterThan(0);
+    // The page 2 read is held: the status stays ready, the page 1 rows and their position stay.
+    await page.evaluate(() => {
+      (window as unknown as Hold).__holdReads = true;
+      window.__gridApi.refresh({ page: 2, silent: true });
+    });
+    await scrollViewport(page, null, null);
+    expect(await top()).toBe(scrolled);
+    await page.evaluate(() => {
+      (window as unknown as Hold).__holdReads = false;
+      (window as unknown as Hold).__releaseReads();
+    });
+    await expect.poll(() => firstRowId(page)).toBe('r50');
+    expect(await top()).toBe(0);
+    expect(problems).toEqual([]);
+  });
 });
 
 test.describe('search', () => {
