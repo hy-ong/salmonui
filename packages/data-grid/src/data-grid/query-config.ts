@@ -374,6 +374,17 @@ function proposedPage(info: PageInfo, command: DataGridCommand): { page: number;
 // Controller
 // ---------------------------------------------------------------------------
 
+const partIds = new WeakMap<object, number>();
+let partCount = 0;
+
+/** Number of a sorting, filters or search state in the page key: a new state (new identity), a new number. */
+function partId(part: object | null | undefined): number {
+  if (!part) return 0;
+  let id = partIds.get(part);
+  if (id === undefined) partIds.set(part, (id = ++partCount));
+  return id;
+}
+
 /** Engine state of a feature before a command (identity compared after it). */
 type Before = SortState['sorting'] | FilterState['filters'] | string | undefined;
 
@@ -423,10 +434,17 @@ export class DataGridQueryUi<Row> {
   pageInfo(): PageInfo | undefined {
     return (this.instance.engine as unknown as { paging?: { getInfo(): PageInfo } }).paging?.getInfo();
   }
-  /** `page:pageSize` of the pager, '' without paging: a change scrolls to the first row (paging-ui.ts). */
+  /**
+   * Key of the pager's view, '' without paging: `page:pageSize`, and while
+   * paging is enabled the sorting, filters and search and the
+   * `refresh({ page })` count. A change scrolls to the first row (paging-ui.ts).
+   */
   pageKey(): string {
     const info = this.pageInfo();
-    return info ? `${info.page}:${info.pageSize}` : '';
+    if (!info) return '';
+    const page = `${info.page}:${info.pageSize}`;
+    if (!info.enabled) return page;
+    return `${page}:${partId(this.sortState()?.sorting)}:${partId(this.filterState()?.filters)}:${partId(this.searchState()?.descriptor)}:${this.instance.dataUi.pageRefreshCount}`;
   }
   filtering(): DataGridFiltering | undefined {
     return filteringOf(this.instance.props);

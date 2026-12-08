@@ -39,10 +39,11 @@ Sorting, filtering and searching return to page 1. The new query and the
 page change make one read, and the page events fire with it: `source` is
 the input that changed the query, or `'api'` when a `sorting`, `filtering`
 or `search` prop changed (unless `paging.page` changes in the same render;
-that page wins). A page change scrolls the body back to the first row once
-the new page's rows are ready and keeps the horizontal position.
-`api.refresh({ page: 1 })` re-reads from page 1; see
-[Data sources](/docs/data-grid/data-sources).
+that page wins). A page change, a sort, filter or search change (also on
+page 1) and `api.refresh({ page })` scroll the body back to the first row
+once the new rows are ready and keep the horizontal position; `api.refresh()`
+without a page keeps the scroll position. `api.refresh({ page: 1 })`
+re-reads from page 1; see [Data sources](/docs/data-grid/data-sources).
 
 `api.getPageSizeForHeight(height)` returns how many whole rows fit in `height`
 px after the toolbar, group drop area, header rows, footer aggregate rows

@@ -51,6 +51,8 @@ export class DataGridDataUi<Row> {
   private readonly listeners = new Set<() => void>();
   /** Incremented by `refresh()`; the view tracker reports the next view change as `refresh`. */
   refreshCount = 0;
+  /** Incremented by `refresh({ page })`: part of the page key, so the pager scrolls to the first row once that read is ready. */
+  pageRefreshCount = 0;
   private readyPage = '';
   private lastSnapshot: unknown = null;
   private lastPhase: DataGridLoadingPhase | null = null;
@@ -129,6 +131,7 @@ export class DataGridDataUi<Row> {
 
   refresh(options?: DataGridRefreshOptions): void {
     this.refreshCount++;
+    if (options?.page !== undefined) this.pageRefreshCount++;
     this.instance.engine.refresh(options);
   }
 

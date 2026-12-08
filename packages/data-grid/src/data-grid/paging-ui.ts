@@ -2,8 +2,9 @@
 // registration, engine options, reactive `paging` options, the pager keys,
 // the `paging.syncUrl` binding, the move to the last page when a remote
 // total ends before the requested page, and the scroll back to the first row
-// on a page change. Reached only through the feature, so a grid without
-// `paging` never loads it or core `paging.ts`.
+// on a page, sort, filter or search change and on `refresh({ page })`. Reached
+// only through the feature, so a grid without `paging` never loads it or core
+// `paging.ts`.
 
 import { createPagingModule, type DataGridModule } from '@salmonui/data-grid/engine';
 import type { DataGridFeatureUi, NormalizedProps } from './features/types.js';
@@ -88,10 +89,12 @@ function mountPageCorrection(instance: DataGridInstance<unknown>): () => void {
 }
 
 /**
- * A page change scrolls the body back to the first row once the new page's
- * rows are ready (a remote page keeps the old rows and position while it
- * loads); the horizontal position stays. A refresh keeps the page, so it
- * keeps the position too.
+ * A change of the page key (`query.pageKey()`: the page, the page size, the
+ * sorting, filters and search, a `refresh({ page })`) scrolls the body back to
+ * the first row once the new rows are ready (a remote read keeps the old rows
+ * and position while it loads); the horizontal position stays. A sort,
+ * filter or search change on page 1 scrolls too, though the page stays.
+ * `refresh()` without a page keeps the key, so it keeps the position.
  */
 function mountPageScroll(instance: DataGridInstance<unknown>): () => void {
   const query = instance.query;

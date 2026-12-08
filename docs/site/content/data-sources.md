@@ -241,8 +241,10 @@ is in flight the indicator shows with phase `'refresh'`. There is no
 `api.refresh({ page })` re-reads from that page instead: with paging the
 grid goes to the page (raising `onPageChange` with `source: 'api'`) and that
 read is the refresh, one read in all; a controlled `paging.page` that then
-follows reads nothing more. With infinite scroll `{ page: 1 }` re-reads
-from the start. A filter form that a custom source reads:
+follows reads nothing more. With paging the body scrolls back to the first
+row once that read is ready, also when the grid is already on that page.
+With infinite scroll `{ page: 1 }` re-reads from the start. A filter form
+that a custom source reads:
 
 ```tsx
 function Orders() {

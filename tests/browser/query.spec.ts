@@ -307,6 +307,29 @@ test.describe('page change scroll', () => {
     expect(await scroll()).toEqual({ top: 0, left: before.left });
     expect(problems).toEqual([]);
   });
+
+  test('a sort change on page 1 scrolls back to the first row; a refresh keeps the position', async ({ page }) => {
+    const problems = collectProblems(page);
+    await openGrid(page, `${DEV_URL}?rows=2000&cols=20&qpage=50&qsort`);
+    const scroll = () => page.evaluate(() => {
+      const vp = document.querySelector('.salmon-data-grid-viewport') as HTMLElement;
+      return { top: vp.scrollTop, left: vp.scrollLeft };
+    });
+    await scrollViewport(page, 100_000, 300);
+    const before = await scroll();
+    expect(before.top).toBeGreaterThan(0);
+    expect(before.left).toBeGreaterThan(0);
+    await page.evaluate(() => window.__gridApi.sortColumn('s1', 'desc'));
+    await scrollViewport(page, null, null);
+    expect(await scroll()).toEqual({ top: 0, left: before.left });
+    await scrollViewport(page, 100_000, null);
+    const scrolled = await scroll();
+    expect(scrolled.top).toBeGreaterThan(0);
+    await page.evaluate(() => window.__gridApi.refresh());
+    await scrollViewport(page, null, null);
+    expect(await scroll()).toEqual(scrolled);
+    expect(problems).toEqual([]);
+  });
 });
 
 test.describe('search', () => {
