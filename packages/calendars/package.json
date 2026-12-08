@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/calendars",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "Calendar, DateField, TimeField, DatePicker, DateRangePicker and TimePicker for Salmon UI.",
   "keywords": [
     "react",
@@ -72,7 +72,7 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.4.2"
+    "@salmonui/core": "0.5.0"
   },
   "peerDependencies": {
     "react": ">=19",

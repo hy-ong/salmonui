@@ -9,16 +9,16 @@
     "start": "NODE_ENV=production node server.mjs"
   },
   "dependencies": {
-    "@salmonui/buttons": "0.4.2",
-    "@salmonui/calendars": "0.4.2",
-    "@salmonui/chat": "0.4.2",
-    "@salmonui/core": "0.4.2",
-    "@salmonui/data-grid": "0.4.2",
-    "@salmonui/dropdowns": "0.4.2",
-    "@salmonui/inputs": "0.4.2",
-    "@salmonui/kanban": "0.4.2",
-    "@salmonui/locales": "0.4.2",
-    "@salmonui/pivot-table": "0.4.2",
+    "@salmonui/buttons": "0.5.0",
+    "@salmonui/calendars": "0.5.0",
+    "@salmonui/chat": "0.5.0",
+    "@salmonui/core": "0.5.0",
+    "@salmonui/data-grid": "0.5.0",
+    "@salmonui/dropdowns": "0.5.0",
+    "@salmonui/inputs": "0.5.0",
+    "@salmonui/kanban": "0.5.0",
+    "@salmonui/locales": "0.5.0",
+    "@salmonui/pivot-table": "0.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   }

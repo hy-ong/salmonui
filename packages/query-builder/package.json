@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/query-builder",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "QueryBuilder for Salmon UI with SQL and MongoDB import and export.",
   "keywords": [
     "react",
@@ -50,11 +50,11 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.4.2",
-    "@salmonui/buttons": "0.4.2",
-    "@salmonui/dropdowns": "0.4.2",
-    "@salmonui/calendars": "0.4.2",
-    "@salmonui/inputs": "0.4.2"
+    "@salmonui/core": "0.5.0",
+    "@salmonui/buttons": "0.5.0",
+    "@salmonui/dropdowns": "0.5.0",
+    "@salmonui/calendars": "0.5.0",
+    "@salmonui/inputs": "0.5.0"
   },
   "peerDependencies": {
     "react": ">=19",

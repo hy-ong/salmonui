@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/data-grid",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "Virtualized React Data Grid for Salmon UI on a framework-agnostic engine: sorting, filtering, grouping, editing, tree, detail rows, export and server helpers.",
   "keywords": [
     "react",
@@ -172,12 +172,12 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.4.2"
+    "@salmonui/core": "0.5.0"
   },
   "peerDependencies": {
     "react": ">=19",
     "react-dom": ">=19",
-    "@salmonui/export": "0.4.2"
+    "@salmonui/export": "0.5.0"
   },
   "peerDependenciesMeta": {
     "@salmonui/export": {

@@ -1,5 +1,12 @@
 # @salmonui/export
 
+## 0.5.0
+
+### Patch Changes
+
+- Updated dependencies [0b76c99]
+  - @salmonui/core@0.5.0
+
 ## 0.4.2
 
 ### Patch Changes
