@@ -111,7 +111,7 @@ describe('neutral tint', () => {
     const secondary = rgbToOklch(rgb(t.light['--salmon-text-secondary'] as string));
     assert.ok(secondary.c > 0.02, `mid-tone chroma ${secondary.c}`);
     assert.ok(Math.abs(secondary.h - primaryHue) < 6, `hue ${secondary.h} vs ${primaryHue}`);
-    assert.equal(t.light['--salmon-surface-base'], '#ffffff');
+    assert.equal(t.light['--salmon-surface-raised'], '#ffffff');
     const untinted = rgbToOklch(rgb(resolveTheme({ colors: { primary: '#0e4d5c' } }).light['--salmon-text-secondary'] as string));
     assert.ok(untinted.c < 0.01);
     const hued = rgbToOklch(rgb(resolveTheme({ neutral: { hue: 30, chroma: 0.03 } }).light['--salmon-border-default'] as string));

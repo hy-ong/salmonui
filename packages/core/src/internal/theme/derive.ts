@@ -269,7 +269,9 @@ function schemeTokens(scales: Readonly<Record<SemanticColor, Scale>>, neutral: r
   const n = (step: (typeof NEUTRAL_STEPS)[number]) => neutral[NEUTRAL_STEPS.indexOf(step)] as Swatch;
   const surfaces: SchemeSurfaces = dark
     ? { base: n(950), raised: n(900), overlay: n(800), sunken: n(1000), header: n(800), hover: n(800), disabled: n(800) }
-    : { base: n(0), raised: n(0), overlay: n(0), sunken: n(100), header: n(50), hover: n(50), disabled: n(100) };
+    : // Apple grouped model: a light gray page (about #f5f5f7) under white
+      // content and overlays; sunken and disabled fills a step below the page.
+      { base: n(100), raised: n(0), overlay: n(0), sunken: n(200), header: n(50), hover: n(50), disabled: n(200) };
   const tokens: Tokens = {};
   const contrast: Tokens = {};
   const results = {} as Record<SemanticColor, ReturnType<typeof semanticTokens>>;
@@ -294,7 +296,7 @@ function schemeTokens(scales: Readonly<Record<SemanticColor, Scale>>, neutral: r
 
   // Control boundaries sit at 3:1 exactly (WCAG 1.4.11), not at the next ramp step.
   const borderDefault = refine(neutral, towardText, all, 3);
-  const borderStrong = pick(neutral, towardText, all, 4.5);
+  const borderStrong = refine(neutral, towardText, all, 4.5);
   tokens['--salmon-border-default'] = borderDefault.hex;
   tokens['--salmon-border-subtle'] = n(dark ? 700 : 200).hex;
   tokens['--salmon-border-strong'] = borderStrong.hex;
@@ -303,7 +305,7 @@ function schemeTokens(scales: Readonly<Record<SemanticColor, Scale>>, neutral: r
   const textPrimary = pick(neutral, dark ? range(1, 0) : range(10, 12), surfaceBackgrounds, 7);
   tokens['--salmon-text-primary'] = textPrimary.hex;
   tokens['--salmon-text-secondary'] = pick(neutral, towardText, surfaceBackgrounds, 4.5).hex;
-  tokens['--salmon-text-placeholder'] = pick(neutral, towardText, all, 4.5).hex;
+  tokens['--salmon-text-placeholder'] = refine(neutral, towardText, all, 4.5).hex;
   tokens['--salmon-text-disabled'] = n(dark ? 600 : 400).hex;
   tokens['--salmon-text-link'] = tokens['--salmon-color-primary-text'] as string;
   tokens['--salmon-text-inverse'] = (dark ? n(950) : n(0)).hex;
