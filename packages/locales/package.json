@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/locales",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Locale packs for Salmon UI: the text of every component family, one tree-shakable entry per CLDR locale.",
   "keywords": [
     "react",

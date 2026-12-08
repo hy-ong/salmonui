@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/inputs",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Form, text, masked and number fields, FileUpload, Checkbox, RadioGroup, Switch, Rating, OtpField, Slider, SignaturePad, ColorPicker, SpeechToText and FormRenderer for Salmon UI.",
   "keywords": [
     "react",
@@ -129,9 +129,9 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.6.1",
-    "@salmonui/buttons": "0.6.1",
-    "@salmonui/dropdowns": "0.6.1"
+    "@salmonui/core": "0.6.2",
+    "@salmonui/buttons": "0.6.2",
+    "@salmonui/dropdowns": "0.6.2"
   },
   "peerDependencies": {
     "react": ">=19",

@@ -1,5 +1,48 @@
 # @salmonui/data-grid
 
+## 0.6.2
+
+### Patch Changes
+
+- a50b534: The adaptive (narrow) Data Grid pager keeps the page-size select's accessible name: its "Rows per page" label is now visually hidden instead of removed with `display: none`, which had left the select unnamed for screen readers.
+- de17b16: Every container draws a subtle edge again (`--salmon-border-subtle`), on the page and inside other containers, in light and dark: Card (and a Card inside a Card), Data Grid with its toolbar, group panel, adaptive bar and pager, Accordion (and a nested Accordion), dashboard panels, inline Menu and Menubar, standalone Listbox and Calendar, the inline color picker panel, Gantt, Scheduler, PDF viewer, Conversation and its attachments, Image editor, Query-builder groups, pivot dialog fieldsets, Kanban columns and cards, File upload items and the Signature pad surface. Surfaces still carry the layering (the gray page, raised content, sunken insets); the 0.6.0 `--salmon-nested-edge` property is gone. Under `prefers-contrast: more` containers keep `--salmon-border-default`.
+- 10f150c: Escape closes an open Select, Combobox, TreeSelect or TimePicker popup wherever focus is, not only on the trigger: a popup opened through the controlled `open` prop while focus stays on another control (a button that opened it) closed only on an outside click, and inside a Dialog the same Escape closed the whole Dialog. The popup now takes Escape as the top layer (`onOpenChange(false)` once, reason `escape`), and focus returns to the trigger only when it was inside the popup or lost, so the control that opened it keeps focus.
+- a50b534: Measured rows (`estimatedRowHeight`, row templates) space multi-line cell content by the normal line height instead of one row height per line, and centre cell content in the row: two lines take 43 px instead of 71 px, and a one-line cell keeps its place. With `textWrap: 'content'`, a short cell next to a wrapped one is now centred in the taller row. Detail row content uses the normal line height too (it took the row height as its line height in fixed-height grids).
+  
+  With `textWrap: 'content'` or `'both'`, rows of controls stay one row high: group captions, inline editors, command buttons, tree toggles and detail rows no longer take the wrapped-text padding (a 36 px row grew to 42 px for a caption and 46 px while editing, so a row jumped when editing started).
+  
+  Rows sized by `getRowHeight` centre their cell text in their own height instead of the grid's `rowHeight` (a 64 px row put the text near the top, a 32 px row overflowed by 4 px), and a row span drawn from a later row keeps its text centred in the span's first row.
+- a50b534: The pagers can show a "Go to page" field: `paging.pageJump` on the Data Grid and `pageJump` on the standalone `Pager`. Type a page and press Enter, or leave the field, to go there; a number past the ends is clamped to the first or last page, and Escape or text that is not a number restores the current page. The jump raises one `onBeforePageChange` / `onPageChange` pair with `source: 'keyboard'` and keeps focus in the field. Its label is the new `goToPage` locale key ("Go to page") of `dataGrid` and `pager`, translated in every locale of `@salmonui/locales`.
+- a50b534: `renderPager` receives `totalKnown`: `false` while a remote total is unknown (as `getPageInfo().totalKnown`), when `pageCount` is the current page and `totalRowCount` is 0.
+  
+  Frozen rows (`stickyRows`, `stickyBottomRows`) no longer cover or hide behind the sticky added rows of editing (`showNewRow`, added unsaved rows): the frozen top rows stick below the top added rows, the frozen bottom rows above the bottom ones.
+- a50b534: Follow-up fixes for remote paging and editing:
+  
+  - While a remote total is not known yet, the pager info reads "Page 3" instead of "3 of 3 pages", Next stays enabled (the page is requested as given), the page field is not capped, and the page change announces "Page 3".
+  - Query props that change in the same render (filters with the page, a sort with filters) read the data source once; `engine.batch()` now reads a remote source once for the query changes made inside it. A controlled app passing back the filters of a filter row change no longer re-reads the source and aborts the first read.
+  - Row numbers follow the rows shown: while the next remote page loads, or after its read fails and the rows stay, they keep their page's numbers. New `snapshot.data.paging`: the page of the current rows when the source pages.
+  - Rows added at the bottom in editing stay above the footer aggregate rows and the data error bar instead of covering them.
+- a50b534: Paging and refresh fixes for server data:
+  
+  - A remote source's page can be set before its first result (a controlled `paging.page`, `paging.syncUrl`, `goToPage`, next): until the total arrives the page is requested as given, `getPageInfo()` reports `totalKnown: false`, the pager hides the item count, the last page button and the `'all'` size, and going to the last page is rejected with `pageCountUnknown`. When the total ends before the requested page, the grid goes to the last page and raises `onPageChange` (`source: 'api'`). A controlled `paging.page` set back to 1 now applies, and the `syncUrl` page is applied before the first read, so the source is read once.
+  - A page change scrolls the body back to the first row once the new rows are ready; the horizontal position stays. Refreshes and `restoreState` scroll positions are kept.
+  - `api.refresh({ page })` re-reads from that page in one read (with paging it raises `onPageChange`; with infinite scroll `page: 1` reloads from the start). `api.refresh({ silent: true })` polls without the loading indicator or `aria-busy`, keeps the rows when the read fails (`onError` still fires) and reuses a read of the same query still in flight.
+  - Changing the sort now returns to page 1, like filters and search, and a sort, filter or search change on a later page reads the source once instead of twice.
+  - A `sorting`, `filtering` or `search` prop change that returns to page 1 raises `onPageChange` (`source: 'api'`), so a page kept in the URL stays in step.
+- a50b534: `api.refresh()` no longer re-renders every visible cell. Cell snapshots are kept across a refresh and revalidated by value and formatted text, so a cell whose value did not change does not re-render, while rows mutated in place still show their new values. Rows, and cells with `renderCell`, a function `cellProps` / `cellClassName`, or a grid-level `getCellProps` (they can read any field of the row), still re-render on each refresh.
+  
+  Fixed: cells with `renderCell`, a function `cellProps` / `cellClassName`, or a grid-level `getCellProps` now re-render when their row object is replaced (a data source patch, `setRowData`, an edit commit). Before, a template that read another field of the row kept showing the old value until its own value changed.
+- a50b534: `onRowClick` also fires from the keyboard: Enter on a focused data cell (Space too while selection is off) raises it with `source: 'keyboard'`, and `preventDefault()` cancels the Enter move. A click on a button, link or input inside a row no longer raises `onRowClick` (`onCellClick` still fires), and Enter or Space on a focused button inside a cell now reaches the button instead of moving or toggling the selection. While `onRowClick` is bound, data rows carry `data-clickable` with `cursor: pointer`. `getRowProps` accepts `aria-label`, `aria-labelledby` and `aria-describedby` for the row (new `DataGridRowAttributes` type). The new `loading` prop shows the loading indicator and `aria-busy` declaratively from the first render, the server render included; it sets the same flag as `api.setLoading()`, and the later of the two wins.
+- e572a4c: Select and TreeSelect draw the option labels that size their trigger as generated content (`::before` with `content: attr(data-label)`) instead of hidden text nodes, so the labels no longer show up in the control's `textContent`, in queries by text (Testing Library or Playwright `getByText` found the placeholder twice), in find in page or in copied text.
+- a50b534: A failed read no longer clears rows that already loaded. When a refresh, a poll, or a page or sort change fails, the last rows and the total stay on screen in muted text, and the error shows in a one-row bar at the bottom of the grid (above any footer rows) with its Retry button; `renderError` receives `stale: true` there so it can render compact content. Screen readers hear that failure politely instead of being interrupted. When the first read fails, the error still stands in for the rows.
+- a50b534: DataGrid: toolbar items take `loading` (a busy ring in the icon slot, `aria-busy` and `aria-disabled`, activation ignored, disabled in the overflow menu), and `columnChooser.showResetButton` adds a Reset button that returns the listed columns to the visibility of their definition (`hidden`); new locale key `resetColumns`.
+  Locales: `resetColumns` in every locale; zh-Hant uses 欄位 / 選擇欄位 / 搜尋欄位 for the column chooser, and the one-character column chooser labels of zh-Hans, yue, yue-Hans, ja and ko are replaced.
+- Updated dependencies [de17b16]
+- Updated dependencies [10f150c]
+- Updated dependencies [e572a4c]
+  - @salmonui/core@0.6.2
+  - @salmonui/export@0.6.2
+
 ## 0.6.1
 
 ### Patch Changes
