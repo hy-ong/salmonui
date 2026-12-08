@@ -218,6 +218,17 @@ test.describe('ContextMenu placement and API', () => {
     expect(await events(page)).toContainEqual(['controlled', false, 'escape']);
   });
 
+  test('controlled open while another control has focus: Escape returns focus to that control', async ({ page }) => {
+    await open(page);
+    await page.locator('#long').focus();
+    await page.evaluate(() => (window as unknown as { __ctx: (o: boolean) => void }).__ctx(true));
+    const m = page.locator('[role="menu"][aria-label="Context menu"]');
+    await expect(m).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(m).toHaveCount(0);
+    await expect(page.locator('#long')).toBeFocused();
+  });
+
   test('near the viewport edges the menu flips above the point and shifts inside', async ({ page }) => {
     await page.setViewportSize({ width: 800, height: 600 });
     await open(page);

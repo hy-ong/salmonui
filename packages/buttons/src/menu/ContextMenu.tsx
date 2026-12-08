@@ -273,15 +273,19 @@ export function ContextMenu(props: ContextMenuProps): ReactElement | null {
     const el = target.current;
     if (open) {
       if (point || !el) return;
+      // The control that set `open` (often outside the target) gets focus back; the target only
+      // when nothing had focus.
       const active = el.ownerDocument.activeElement as HTMLElement | null;
-      returnTo.current = active && el.contains(active) ? active : el;
+      returnTo.current = active && active !== el.ownerDocument.body ? active : el;
       setPoint(keyboardPoint(el));
       return;
     }
     if (point) setPoint(null);
     if (restore.current) {
       restore.current = false;
-      returnTo.current?.focus({ preventScroll: true });
+      // An element removed while the menu was open: back to the target, as a menu returns to its trigger.
+      const to = returnTo.current;
+      (to?.isConnected ? to : el)?.focus({ preventScroll: true });
     }
     // `point` is read, not tracked: it only changes together with `open` here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
