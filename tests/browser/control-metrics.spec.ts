@@ -20,6 +20,24 @@ const box = (page: Page, selector: string): Promise<Box> =>
   });
 
 test.describe('Control metrics', () => {
+  test('a Select without a set width fits its widest option (no fixed 12rem) and keeps that width as the value changes', async ({ page }) => {
+    await page.goto(`${DEV_URL}dropdowns.html`);
+    await page.waitForFunction(() => window.__dd?.ready === true);
+    const root = page.locator('[data-fixture="select-required"] .salmon-select');
+    const measure = () =>
+      root.evaluate((el) => {
+        const value = el.querySelector('.salmon-select-value') as HTMLElement;
+        return { width: el.getBoundingClientRect().width, clipped: value.scrollWidth > value.clientWidth, longest: el.querySelector('.salmon-select-sizer > span')!.textContent! };
+      });
+    const before = await measure();
+    expect(before.width).toBeLessThan(192);
+    await root.locator('.salmon-select-trigger').click();
+    await page.getByRole('option', { name: before.longest, exact: true }).click();
+    const after = await measure();
+    expect(after.width).toBe(before.width);
+    expect(after.clipped).toBe(false);
+  });
+
   test('Select and Combobox are 32px md controls with the md radius and symmetric padding', async ({ page }) => {
     await page.goto(`${DEV_URL}dropdowns.html`);
     await page.waitForFunction(() => window.__dd?.ready === true);

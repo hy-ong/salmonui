@@ -10,7 +10,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import type { DropdownValue } from '../dropdown/types.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { createTypeahead, isTypeaheadKey, typeahead as typeaheadMatch, TYPEAHEAD_MS } from '@salmonui/core/internal/roving';
-import { assignRef, changeEvent, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, ICON_CHEVRON, ICON_X, rootClass, joinLabels, partClass, partStyle, preventFocusLoss, sourceOf, useDropdownController, type DropdownController } from '../dropdown/core.js';
+import { assignRef, changeEvent, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, TriggerSizer, ICON_CHEVRON, ICON_X, rootClass, joinLabels, partClass, partStyle, preventFocusLoss, sourceOf, useDropdownController, type DropdownController } from '../dropdown/core.js';
 import { DROPDOWN_DEFAULT_LOCALE_TEXT } from '../dropdown/locale.js';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 
@@ -383,6 +383,8 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
   // Value display. Labels are read for the shown values only, so a large
   // selection (select all over 100,000 items) costs nothing here.
   const labelAt = (v: DropdownValue): string => ctl.labelFor(v);
+  const collection = ctl.collection;
+  const sizerLabel = useCallback((i: number) => collection.label(i), [collection]);
   let display: ReactNode;
   const empty = values.length === 0;
   if (renderValue && !empty) display = renderValue({ items: ctl.itemsFor(values), labels: values.map(labelAt) });
@@ -490,6 +492,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
           {ctl.loading ? <span className="salmon-dropdown-spinner" /> : <Icon d={ICON_CHEVRON} />}
         </span>
       </button>
+      <TriggerSizer className="salmon-select-sizer" count={ctl.collection.size} labelAt={sizerLabel} placeholder={placeholder} clearable={clearable} />
       {clearable && !empty && !disabled && !readOnly ? (
         <button type="button" tabIndex={-1} className="salmon-select-clear" aria-label={text.clear} onPointerDown={preventFocusLoss} onClick={(event) => ctl.clear(sourceOf(event))}>
           <Icon d={ICON_X} />

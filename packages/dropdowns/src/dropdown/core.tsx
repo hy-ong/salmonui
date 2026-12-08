@@ -647,6 +647,35 @@ const noop = (): void => {};
  * constraint validation. Visually hidden, out of the tab order and the
  * accessibility tree; an invalid submit moves focus to the visible control.
  */
+/**
+ * The trigger's width source, like a native `<select>`: the longest option
+ * labels (by length, read once per data change) and the placeholder, laid
+ * out invisibly in the trigger's grid cell, so a Select without a set width
+ * fits its widest option and keeps that width as the value changes.
+ */
+export function TriggerSizer(props: { className: string; count: number; labelAt: (index: number) => string; placeholder: string | undefined; clearable: boolean }) {
+  const { count, labelAt, placeholder } = props;
+  const labels = useMemo(() => {
+    const keep = 8;
+    const out: string[] = placeholder ? [placeholder] : [];
+    for (let i = 0; i < count; i++) {
+      const label = labelAt(i);
+      if (out.length >= keep && label.length <= out[keep - 1]!.length) continue;
+      out.splice(keep - 1, 1, label);
+      out.sort((x, y) => y.length - x.length);
+    }
+    return out;
+  }, [count, labelAt, placeholder]);
+  if (labels.length === 0) return null;
+  return (
+    <span className={props.className} aria-hidden="true" data-clearable={props.clearable ? '' : undefined}>
+      {labels.map((label, i) => (
+        <span key={i}>{label}</span>
+      ))}
+    </span>
+  );
+}
+
 export function HiddenSelect(props: HiddenSelectProps) {
   const ref = useRef<HTMLSelectElement | null>(null);
   const onReset = useRef(props.onReset);

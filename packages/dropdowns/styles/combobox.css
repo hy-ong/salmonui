@@ -6,7 +6,6 @@
   position: relative;
   display: inline-flex;
   box-sizing: border-box;
-  min-inline-size: 12rem;
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-normal);

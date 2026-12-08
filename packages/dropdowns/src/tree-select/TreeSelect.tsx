@@ -11,7 +11,7 @@
 // a lazy chunk loaded after mount.
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
-import { assignRef, changeEvent, HiddenSelect, Icon, ICON_CHEVRON, ICON_X, joinLabels, preventFocusLoss, resolvePopupContext, rootClass, sourceOf, type PopupContext } from '../dropdown/core.js';
+import { assignRef, changeEvent, HiddenSelect, Icon, ICON_CHEVRON, TriggerSizer, ICON_X, joinLabels, preventFocusLoss, resolvePopupContext, rootClass, sourceOf, type PopupContext } from '../dropdown/core.js';
 import type { DropdownEventSource, DropdownOpenChangeEvent, DropdownOpenChangeReason, DropdownValueChangeEvent, DropdownValueChangeReason } from '../dropdown/types.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { createCollectionStore, type CollectionStore } from '@salmonui/core/internal/collection/store';
@@ -602,6 +602,9 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
 
   const setRef = useCallback((el: HTMLButtonElement | null) => assignRef(triggerRef, ref, el), [ref]);
 
+  const model = store.model;
+  const sizerLabel = useCallback((i: number) => labelOf(model.items[i] as Item), [model, labelOf]);
+
   // --- value display (labels of the shown values only) ---------------------------
   let display: ReactNode;
   const empty = values.length === 0;
@@ -713,6 +716,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
           </span>
         ) : null}
       </button>
+      <TriggerSizer className="salmon-tree-select-sizer" count={model.count} labelAt={sizerLabel} placeholder={placeholder} clearable={clearable} />
       {clearable && !empty && !disabled && !readOnly ? (
         <button type="button" tabIndex={-1} className="salmon-tree-select-clear" aria-label={text.clear} onPointerDown={preventFocusLoss} onClick={(event) => clear(sourceOf(event))}>
           <Icon d={ICON_X} />

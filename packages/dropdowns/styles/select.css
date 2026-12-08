@@ -4,9 +4,12 @@
   --salmon-control-h: var(--salmon-control-height-md, 32px);
   --salmon-control-px: var(--salmon-control-padding-md, 12px);
   position: relative;
-  display: inline-flex;
+  /* One grid cell holds the trigger and the sizer: without a set width the
+     Select is as wide as its widest option (like a native select);
+     a set or stretched width wins, and the value ellipsizes. */
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
   box-sizing: border-box;
-  min-inline-size: 12rem;
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-normal);
@@ -38,6 +41,7 @@
 }
 
 .salmon-select-trigger {
+  grid-area: 1 / 1;
   display: flex;
   flex: 1 1 auto;
   align-items: center;
@@ -174,4 +178,24 @@
   .salmon-select-trigger {
     border-color: ButtonText;
   }
+}
+
+/* Invisible, zero-height copy of the longest labels with the trigger's inline
+   chrome (padding, border, gap and chevron; the clear button when clearable). */
+.salmon-select-sizer {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+  padding-inline: var(--salmon-control-px, 12px) calc(var(--salmon-control-px, 12px) + var(--salmon-space-3) + var(--salmon-control-glyph, 16px));
+  border-inline: 1px solid transparent;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.salmon-select-sizer[data-clearable] {
+  padding-inline-end: calc(var(--salmon-control-px, 12px) + var(--salmon-space-3) + var(--salmon-control-glyph, 16px) + var(--salmon-control-box, 24px));
 }
