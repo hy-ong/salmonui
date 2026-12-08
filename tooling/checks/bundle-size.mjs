@@ -261,8 +261,9 @@ export const BUDGETS = [
   // 2.93 KB), 2.00 KB CSS.
   // color-picker: optimized, still over the 9 KB design cap (shared field primitive ~2.4 KB); measured 11.27 KB + ~5 % (2026-11-24).
   { name: '@salmonui/inputs/color-picker', exports: ['@salmonui/inputs/color-picker'], scope: 'initial', budget: 11.8 * KB, external: [...CORE, ...REACT] },
-  // Cascade layers (2026-11-26): measured with layers + 5 %.
-  { name: '@salmonui/inputs/color-picker/styles.css', css: ['@salmonui/inputs/color-picker/styles.css'], budget: 2400, external: [] },
+  // Cascade layers (2026-11-26): measured with layers + 5 %. Re-measured 2026-12-08 at 2401 B after
+  // the subtle popup border (TextField's reveal button had used the headroom): + 5 %.
+  { name: '@salmonui/inputs/color-picker/styles.css', css: ['@salmonui/inputs/color-picker/styles.css'], budget: 2520, external: [] },
   // Query Builder: the entry's own code. `without`
   // subtracts the composed families (Select, Combobox, Button, TextField, DateField, NumberField, Checkbox),
   // measured alone, from the entry bundled with them. Measured 9.27 KB / 0.55 KB own CSS rules / 1.33 KB toSql /
