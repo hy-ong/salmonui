@@ -60,7 +60,7 @@
 
 // The release version: source stays at the previous version (0.4.2) until
 // `changeset version` applies the pending changesets (release-plan.mjs).
-export const VERSION = '0.4.3';
+export const VERSION = '0.5.0';
 
 const family = (name, own, more = {}) => ({ name, entry: `${name}.ts`, styles: own, ...more });
 // Reasons shared by several `notCarried` entries.
