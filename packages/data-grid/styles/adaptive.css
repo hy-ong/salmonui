@@ -133,9 +133,9 @@
   /* Matches cardHeight(): fields x row height + 2 x 8 px padding + 8 px gap. */
   height: var(--salmon-data-grid-card-height);
   padding-block: 8px;
-  /* The row line closes the card; the gap below is a sunken band (spacing on
-     the raised grid, not a frame). */
-  border-block-end: 8px solid var(--salmon-surface-sunken);
+  /* The row line closes the card; the gap below shows the page layer
+     (surface-base), as grouped lists do: raised cards on the gray page. */
+  border-block-end: 8px solid var(--salmon-surface-base);
 }
 
 .salmon-data-grid[data-measure-rows] .salmon-data-grid-card {
