@@ -157,7 +157,7 @@
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   background: var(--salmon-surface-overlay);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   box-shadow: var(--salmon-shadow-lg);
   overflow: auto;

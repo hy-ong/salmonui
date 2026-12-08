@@ -24,6 +24,7 @@
   inset: 0 auto auto 0;
   margin: 0;
   z-index: 1000;
+  border-color: var(--salmon-border-subtle);
   box-shadow: var(--salmon-shadow-md);
 }
 

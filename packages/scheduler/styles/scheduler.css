@@ -426,7 +426,7 @@ select.salmon-scheduler__select {
 .salmon-scheduler__date-popup {
   z-index: 30;
   padding: var(--salmon-space-3);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-overlay);
   color: inherit;

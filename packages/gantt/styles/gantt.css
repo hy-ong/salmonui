@@ -342,7 +342,7 @@
   padding: var(--salmon-space-1) var(--salmon-space-2);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-overlay);
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   box-shadow: var(--salmon-shadow-md);
   white-space: nowrap;
   pointer-events: none;

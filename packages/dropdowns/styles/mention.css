@@ -18,7 +18,7 @@
   line-height: var(--salmon-line-height-tight, 1.25);
   color: var(--salmon-text-primary, CanvasText);
   background: var(--salmon-surface-overlay, Canvas);
-  border: 1px solid var(--salmon-border-default, GrayText);
+  border: 1px solid var(--salmon-border-subtle, GrayText);
   border-radius: var(--salmon-radius-lg);
   box-shadow: var(--salmon-shadow-md, none);
 }

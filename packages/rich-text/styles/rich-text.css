@@ -398,7 +398,7 @@
 .salmon-rich-text__popup {
   z-index: 1000;
   box-sizing: border-box;
-  border: 1px solid var(--salmon-border-default);
+  border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg, 10px);
   background: var(--salmon-surface-overlay);
   box-shadow: var(--salmon-shadow-md);
