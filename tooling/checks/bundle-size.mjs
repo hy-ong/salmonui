@@ -414,7 +414,9 @@ export const BUDGETS = [
   { name: "import { Scheduler } from '@salmonui/scheduler'", source: "export { Scheduler } from '@salmonui/scheduler';\n", scope: 'initial', budget: 36.5 * KB, external: [...CORE, ...REACT] },
   { name: "import { RecurrenceEditor } from '@salmonui/scheduler'", source: "export { RecurrenceEditor } from '@salmonui/scheduler';\n", scope: 'initial', budget: 32 * KB, external: [...CORE, ...REACT] },
   // 0.5.0 (2026-12-08): field focus and hover rules, measured 9.49 KB + 5 %.
-  { name: '@salmonui/scheduler/styles.css', css: ['@salmonui/scheduler/styles.css'], budget: 10.09 * KB, external: [] },
+  // 10.6 KB (2026-12-10): the carried dialog core (safe area, Spacer, form flex), Button and picker fullWidth
+  // and the ButtonGroup gap token, measured 10.09 KB + 5 %.
+  { name: '@salmonui/scheduler/styles.css', css: ['@salmonui/scheduler/styles.css'], budget: 10.6 * KB, external: [] },
   // Gantt: the entry over the Data Grid renderer it
   // composes (`baseline`: `<DataGrid>` alone is subtracted; the tree feature and the editing chunks load on demand
   // and keep their own Data Grid rows); the stylesheet row excludes the Data Grid stylesheet it carries verbatim.
