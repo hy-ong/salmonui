@@ -565,18 +565,21 @@ export const BUDGETS = [
   // Layout.
   { name: '@salmonui/overlays/popover', exports: ['@salmonui/overlays/popover'], budget: 4.5 * KB, external: REACT },
   { name: '@salmonui/overlays/popover/styles.css', css: ['@salmonui/overlays/popover/styles.css'], budget: 1 * KB, external: [] },
-  { name: '@salmonui/overlays/dialog (initial)', exports: ['@salmonui/overlays/dialog'], scope: 'initial', budget: 4.7 * KB, external: [...REACT, familyEntry('button')] },
+  // 4.99 KB (2026-12-10): the title endAdornment, measured 4.75 KB + 5 %.
+  { name: '@salmonui/overlays/dialog (initial)', exports: ['@salmonui/overlays/dialog'], scope: 'initial', budget: 4.99 * KB, external: [...REACT, familyEntry('button')] },
   // The drag and resize chunk (≤ 3 KB) is lazy: initial 4 KB plus the chunk.
   // AlertDialog composes Button (its own family, measured by the /button rows), so the
   // dialog rows keep `@salmonui/buttons/button` external like react.
   { name: '@salmonui/overlays/dialog, all chunks', exports: ['@salmonui/overlays/dialog'], budget: 7 * KB, external: [...REACT, familyEntry('button')] },
-  // 3.39 KB (2026-12-08): 0.6.0 surfaces, measured 3.22 KB + 5 %.
-  { name: '@salmonui/overlays/dialog/styles.css', css: ['@salmonui/overlays/dialog/styles.css'], budget: 3.43 * KB, external: [] },
+  // 3.64 KB (2026-12-10): the title endAdornment, measured 3.47 KB + 5 %.
+  { name: '@salmonui/overlays/dialog/styles.css', css: ['@salmonui/overlays/dialog/styles.css'], budget: 3.64 * KB, external: [] },
   // Drawer (no proposed budget; not part of sidebar-layout): the dialog core
   // plus the edge panel, set at about measured + 5 %.
-  { name: '@salmonui/overlays/drawer', exports: ['@salmonui/overlays/drawer'], scope: 'initial', budget: 3.13 * KB, external: REACT },
+  // 3.36 KB (2026-12-10): the title endAdornment, measured 3.20 KB + 5 %.
+  { name: '@salmonui/overlays/drawer', exports: ['@salmonui/overlays/drawer'], scope: 'initial', budget: 3.36 * KB, external: REACT },
   // The drawer stylesheet carries the dialog core and the edge panel rules.
-  { name: '@salmonui/overlays/drawer/styles.css', css: ['@salmonui/overlays/drawer/styles.css'], budget: 1.7 * KB, external: [] },
+  // 1.83 KB (2026-12-10): the title endAdornment, measured 1.74 KB + 5 %.
+  { name: '@salmonui/overlays/drawer/styles.css', css: ['@salmonui/overlays/drawer/styles.css'], budget: 1.83 * KB, external: [] },
   { name: '@salmonui/overlays/tooltip', exports: ['@salmonui/overlays/tooltip'], budget: 4 * KB, external: REACT },
   { name: '@salmonui/overlays/tooltip/styles.css', css: ['@salmonui/overlays/tooltip/styles.css'], budget: 1 * KB, external: [] },
   // Container (frame + stepped box + fill): measured 0.34 KB JS and 0.34 KB CSS, plus about 5 % (2026-12-10).

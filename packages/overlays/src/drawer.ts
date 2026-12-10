@@ -7,7 +7,7 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 export { Drawer } from './drawer/Drawer.js';
 export type { DrawerProps } from './drawer/Drawer.js';
 export { DialogTrigger as DrawerTrigger, DialogClose as DrawerClose, DialogTitle as DrawerTitle, DialogDescription as DrawerDescription, DialogBody as DrawerBody, DialogFooter as DrawerFooter, DialogSpacer as DrawerSpacer } from '@salmonui/core/internal/dialog-core/Dialog';
-export type { DialogOpenChangeEvent as DrawerOpenChangeEvent, DialogOpenChangeReason as DrawerOpenChangeReason } from '@salmonui/core/internal/dialog-core/Dialog';
+export type { DialogOpenChangeEvent as DrawerOpenChangeEvent, DialogOpenChangeReason as DrawerOpenChangeReason, DialogTitleProps as DrawerTitleProps } from '@salmonui/core/internal/dialog-core/Dialog';
 
 // Development: warns once when this family renders without its stylesheet. A textual
 // NODE_ENV test, so production bundles drop the call even across chunks.

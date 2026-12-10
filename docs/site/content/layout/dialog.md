@@ -47,7 +47,7 @@ export function EditOrder() {
 | --- | --- | --- |
 | `Dialog` | the open state and `<dialog class="salmon-dialog">` | `ref` is the `HTMLDialogElement` |
 | `Dialog.Trigger` | `<button type="button">` | Pass it in `trigger` (it is rendered before the dialog with its context); `aria-haspopup="dialog"`, `aria-expanded`; `render` swaps the element |
-| `Dialog.Title` | `<h2>` | Labels the dialog (`aria-labelledby`); the `title` prop is a shorthand |
+| `Dialog.Title` | `<h2>` | Labels the dialog (`aria-labelledby`); the `title` prop is a shorthand; `endAdornment` puts content such as badges after the text |
 | `Dialog.Description` | `<p>` | Describes the dialog (`aria-describedby`) |
 | `Dialog.Body` | `<div>` | The scrolling region |
 | `Dialog.Footer` | `<div>` | The action row: put `Button` elements here; they sit at the end |
@@ -55,6 +55,18 @@ export function EditOrder() {
 | `Dialog.Close` | `<button type="button">` | Closes with `reason: 'close'` |
 
 Every part is also exported flat (`DialogTrigger`, `DialogTitle`, ...).
+
+`Dialog.Title` takes `endAdornment` for status next to the title, such as
+an "Unsaved" badge: it sits after the text, spaced from it by `--salmon-space-3` and between
+its items by `--salmon-space-2`, and centered on the text line. A title too
+long for its line still wraps, and the adornment moves below it. The
+adornment is part of the heading, so it is read in the dialog's name.
+
+```tsx
+<Dialog.Title endAdornment={<><Badge tone="info">v3</Badge>{dirty ? <Badge tone="warning">Unsaved</Badge> : null}</>}>
+  Edit order
+</Dialog.Title>
+```
 Footer buttons are ordinary `Button` elements in `Dialog.Footer` rather
 than a button configuration array: they take every Button prop,
 their own handlers and loading state, and `Dialog.Close` wraps a cancel

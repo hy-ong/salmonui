@@ -91,6 +91,29 @@
   line-height: var(--salmon-line-height-tight);
 }
 
+/* Title with endAdornment: the text, then the adornment (status badges)
+   spaced and centered on it; a title too long for the line keeps wrapping
+   and the adornment moves below it. */
+.salmon-dialog-title[data-adorned] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--salmon-space-1) var(--salmon-space-3);
+}
+
+.salmon-dialog-title-text {
+  min-inline-size: 0;
+}
+
+.salmon-dialog-title-adornment {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--salmon-space-2);
+  font-size: var(--salmon-font-size-md);
+  font-weight: var(--salmon-font-weight-regular);
+}
+
 .salmon-dialog[data-draggable] .salmon-dialog-title {
   cursor: move;
   touch-action: none;

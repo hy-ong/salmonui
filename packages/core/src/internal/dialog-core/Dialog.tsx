@@ -399,10 +399,27 @@ export function DialogClose(props: DialogTriggerProps): ReactElement {
   return dialogButton(props, 'salmon-dialog-close', {}, (e) => ctx.request(false, 'close', pressSource(e)));
 }
 
+export interface DialogTitleProps extends HTMLAttributes<HTMLHeadingElement> {
+  /**
+   * Content after the title text, such as status badges: spaced from the
+   * text and from each other and centered on it, wrapping below a title too
+   * long for the line. Part of the heading, so it is read in the dialog's
+   * accessible name.
+   */
+  readonly endAdornment?: ReactNode;
+}
+
 /** Heading (`<h2 class="salmon-dialog-title">`); labels the dialog and is the default drag handle. */
-export function DialogTitle(props: HTMLAttributes<HTMLHeadingElement>): ReactElement {
+export function DialogTitle(props: DialogTitleProps): ReactElement {
   const ctx = useDialogContext();
-  return <h2 id={`${ctx.id}-title`} {...props} className={cx('salmon-dialog-title', props.className)} />;
+  const { endAdornment, children, ...rest } = props;
+  if (endAdornment == null || endAdornment === false) return <h2 id={`${ctx.id}-title`} {...rest} className={cx('salmon-dialog-title', props.className)}>{children}</h2>;
+  return (
+    <h2 id={`${ctx.id}-title`} {...rest} className={cx('salmon-dialog-title', props.className)} data-adorned="">
+      <span className="salmon-dialog-title-text">{children}</span>
+      <span className="salmon-dialog-title-adornment">{endAdornment}</span>
+    </h2>
+  );
 }
 
 /** Description (`<p class="salmon-dialog-description">`); describes the dialog. */

@@ -10,6 +10,7 @@ export { DialogTrigger, DialogClose, DialogTitle, DialogDescription, DialogBody,
 export type {
   DialogProps,
   DialogTriggerProps,
+  DialogTitleProps,
   DialogTriggerRenderProps,
   DialogOpenChangeEvent,
   DialogOpenChangeReason,
