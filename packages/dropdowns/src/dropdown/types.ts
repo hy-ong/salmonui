@@ -207,8 +207,10 @@ export interface DropdownFieldProps {
    * the enclosing `Form` on the selected value (`null` or an empty array is
    * empty): errors show below the control like a TextField's, and a submit
    * validates and focuses it with the other fields. `required` marks the
-   * control required. Server errors (`Form validationErrors`) for its `name`
-   * show too. Outside a `Form` the rules do not run.
+   * control required. Outside a `Form` the rules do not run. Server errors
+   * (`Form validationErrors`) for its `name` show with or without
+   * `validation`, until the value changes (inside a `Field`, the Field shows
+   * them).
    */
   readonly validation?: FieldValidation | undefined;
 }

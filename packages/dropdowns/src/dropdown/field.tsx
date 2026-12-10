@@ -5,7 +5,8 @@
 // (`@salmonui/dropdowns/internal/select`, `.../internal/combobox`) and label it
 // themselves carry none of this code.
 
-import { useId, useState, type ComponentType, type FocusEvent, type MouseEvent, type ReactNode } from 'react';
+import { use, useId, useState, type ComponentType, type FocusEvent, type MouseEvent, type ReactNode } from 'react';
+import { FieldStateContext } from '@salmonui/core/internal/field/context';
 import { requiredBy, useFormField } from '@salmonui/core/internal/field/form-field';
 import type { DropdownFieldProps } from './types.js';
 
@@ -19,7 +20,7 @@ export interface FieldAria {
 // Pressing the label focuses the control, as a native <label for> does; the popup listbox lives in a portal.
 const focusControl = (event: MouseEvent<HTMLElement>): void => event.currentTarget.parentElement?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
 
-/** The control props `FieldParts` reads for `validation` inside a `Form`. */
+/** The control props `FieldParts` reads for `validation` and `name` inside a `Form`. */
 interface ControlProps {
   readonly id?: string | undefined;
   readonly name?: string | undefined;
@@ -36,7 +37,8 @@ interface ControlProps {
  * Renders `control` (the field ARIA, then every other prop) inside
  * `.salmon-dropdown-field` with the label, description and error parts, or
  * alone when none of them is set. Inside a `Form`, `validation` runs there
- * like a TextField's: the control gets an id, its value is tracked and its
+ * like a TextField's and server errors (`validationErrors`) for `name` show
+ * with or without it: the control gets an id, its value is tracked and its
  * blur reported.
  */
 export function FieldParts<P extends object>(props: DropdownFieldProps & P & { readonly control: ComponentType<P> }): ReactNode {
@@ -45,7 +47,11 @@ export function FieldParts<P extends object>(props: DropdownFieldProps & P & { r
   const base = useId();
   const id = own.id ?? `${base}c`;
   const [inner, setInner] = useState(own.defaultValue);
-  const [errors, blur] = useFormField({ name: validation ? own.name : undefined, value: own.value !== undefined ? own.value : inner, validation, disabled: own.disabled, element: () => document.getElementById(id) });
+  // A named field takes part even without rules, so its server errors show and clear on change as a TextField's
+  // do; inside a `Field` (its `inputProps` carry the `name`) the Field shows them instead.
+  const inField = use(FieldStateContext) != null;
+  const tracked = validation != null || (own.name != null && !inField);
+  const [errors, blur] = useFormField({ name: tracked ? own.name : undefined, value: own.value !== undefined ? own.value : inner, validation, disabled: own.disabled, element: () => document.getElementById(id) });
   const bad = invalid || errors.length > 0;
   const message = bad ? (errorMessage ?? errors[0]) : null;
   const error = message != null;
@@ -55,7 +61,7 @@ export function FieldParts<P extends object>(props: DropdownFieldProps & P & { r
       aria-describedby={[description != null && `${base}d`, error && `${base}e`].filter(Boolean).join(' ') || undefined}
       aria-invalid={bad || undefined}
       {...(rest as unknown as P)}
-      {...(validation
+      {...(tracked
         ? {
             id,
             required: own.required || requiredBy(validation),

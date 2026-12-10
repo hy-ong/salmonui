@@ -89,11 +89,16 @@ no wrapping `Field` or hand-written `<label>`:
 - Explicit props win: `aria-labelledby`, `aria-describedby` and
   `aria-invalid` props replace the generated values (the visible parts
   still render).
+- Inside a [`Form`](/docs/inputs/form), `validationErrors` for the
+  control's `name` show as its error until the value changes, with or
+  without `validation` (the `TextField` rules, run by the `Form`), as on a
+  `TextField`.
 - Inside a `Field` (`@salmonui/inputs/form`), let the `Field` render the
   label, description and error and pass its `inputProps` (`id`,
   `aria-describedby`, `aria-invalid`, `aria-errormessage`) to the
   control; they pass through unchanged. Do not also set `label` here, or
-  the control is named by its own label instead of the Field's. A `Form` with `requiredMark` marks
+  the control is named by its own label instead of the Field's. The `Field`
+  also shows the `Form`'s server errors for that `name`. A `Form` with `requiredMark` marks
   the label of a `required` Select or Combobox as well.
 
 <!-- demo: select-labels -->

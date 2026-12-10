@@ -202,10 +202,12 @@ export const BUDGETS = [
   // 12 / 14 KB caps. Combobox all chunks measured 20.0 KB against the 18 KB cap: reported, not raised.
   // 12 KB (2026-12-08): the trigger sizer (widest option width), measured 11.79 KB; measured + 5 % exceeds the 12 KB cap, so the row is the cap.
   { name: '@salmonui/dropdowns/select', exports: ['@salmonui/dropdowns/select'], scope: 'initial', budget: 12 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/dropdowns/combobox', exports: ['@salmonui/dropdowns/combobox'], scope: 'initial', budget: 12.85 * KB, external: [...CORE, ...REACT] },
+  // Combobox initial 12.9 KB (2026-12-10): server errors for a named field without validation, measured 12.87 KB.
+  { name: '@salmonui/dropdowns/combobox', exports: ['@salmonui/dropdowns/combobox'], scope: 'initial', budget: 12.9 * KB, external: [...CORE, ...REACT] },
   // All chunks 21.35 KB (2026-12-02): controlled form reset (measured 21813 B).
   // 21.4 KB (2026-12-10): highlightMatches with a function searchOperator, measured 21.38 KB.
-  { name: '@salmonui/dropdowns/combobox, all chunks', exports: ['@salmonui/dropdowns/combobox'], budget: 21.4 * KB, external: [...CORE, ...REACT] },
+  // 21.45 KB (2026-12-10): server errors without validation and the popup's overlay marker, measured 21.40 KB.
+  { name: '@salmonui/dropdowns/combobox, all chunks', exports: ['@salmonui/dropdowns/combobox'], budget: 21.45 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/dropdowns/select/styles.css', css: ['@salmonui/dropdowns/select/styles.css'], budget: 5 * KB, external: [] },
   { name: '@salmonui/dropdowns/combobox/styles.css', css: ['@salmonui/dropdowns/combobox/styles.css'], budget: 5 * KB, external: [] },
   // Inputs and Forms: @salmonui/data-grid/engine is counted where used.

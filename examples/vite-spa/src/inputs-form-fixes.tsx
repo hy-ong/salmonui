@@ -146,6 +146,9 @@ export function FormFixesSection() {
         <TextField id="ff-blur" name="blur" label="Blur" validation={{ required: true }} />
         <PressCounter />
       </Form>
+      <Form id="ff-server-form" validationErrors={{ parent: 'Pick another parent.' }}>
+        <Select id="ff-server-select" name="parent" label="Parent" data={FRUITS} />
+      </Form>
       <Form id="ff-custom-form" onSubmit={submitTo('ff-custom')}>
         <Field id="ff-custom" name="custom" label="Custom" value="x" validation={{ validate: [() => false, 'Custom error'] }}>
           {(f) => <div {...f.inputProps} ref={f.inputProps.ref as never} tabIndex={-1} role="group" />}

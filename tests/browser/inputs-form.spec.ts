@@ -255,6 +255,18 @@ test.describe('Form fields beyond TextField', () => {
     await expect(errorIn(page, '#ff-date')).toHaveCount(0);
   });
 
+  test('a Select without validation shows server errors for its name until the value changes', async ({ page }) => {
+    await openFields(page);
+    const select = page.locator('#ff-server-select');
+    const error = page.locator('#ff-server-form .salmon-dropdown-field-error');
+    await expect(error).toHaveText('Pick another parent.');
+    await expect(select).toHaveAttribute('aria-invalid', 'true');
+    await select.click();
+    await page.getByRole('listbox', { name: 'Parent' }).getByRole('option', { name: 'kiwi' }).click();
+    await expect(error).toHaveCount(0);
+    await expect(select).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
   test('a form reset leaves a controlled field to its parent', async ({ page }) => {
     await openFields(page);
     await clear(page);
