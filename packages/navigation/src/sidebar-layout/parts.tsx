@@ -77,6 +77,21 @@ export function SidebarPanel(props: SidebarPanelProps): ReactElement {
   );
 }
 
+export interface SidebarHeaderProps extends HTMLAttributes<HTMLElement> {
+  children?: ReactNode;
+  ref?: Ref<HTMLElement> | undefined;
+}
+
+/**
+ * A top bar (`<header>`) across the whole layout, above the panel and the main area. It adds no
+ * look of its own: put an app bar in it (the `.salmon-app-bar` toolbar recipe) or your own content.
+ */
+export function SidebarHeader(props: SidebarHeaderProps): ReactElement {
+  const { className, ...rest } = props;
+  useSidebar('SidebarHeader');
+  return <header {...rest} className={cls('salmon-sidebar-header', className)} />;
+}
+
 export interface SidebarMainProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
   ref?: Ref<HTMLDivElement> | undefined;

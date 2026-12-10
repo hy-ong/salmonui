@@ -102,6 +102,12 @@ export interface SidebarLayoutProps extends Omit<HTMLAttributes<HTMLDivElement>,
   size?: number | string | undefined;
   /** Inline size of the collapsed rail (CSS length or px). Default `56px`. */
   railSize?: number | string | undefined;
+  /**
+   * Block size of the layout (CSS length or px), such as `'100dvh'` for a
+   * full-height app frame; the panel and the main area then scroll on their
+   * own. Default auto: as tall as the content.
+   */
+  height?: number | string | undefined;
   open?: boolean | undefined;
   /** Default `true` in push mode, `false` in overlay mode. */
   defaultOpen?: boolean | undefined;
@@ -158,6 +164,7 @@ export function SidebarLayout(props: SidebarLayoutProps): ReactElement {
     side = 'start',
     size,
     railSize,
+    height,
     open: openProp,
     defaultOpen,
     onOpenChange,
@@ -234,6 +241,9 @@ export function SidebarLayout(props: SidebarLayoutProps): ReactElement {
   const vars: Record<string, string> = {};
   if (size !== undefined) vars['--salmon-sidebar-size'] = length(size);
   if (railSize !== undefined) vars['--salmon-sidebar-rail-size'] = length(railSize);
+  // Inline, not a stylesheet rule: an auto default in the stylesheet would override a height an
+  // application sets with its own class, and a variable would leak into a nested layout.
+  if (height !== undefined) vars['blockSize'] = length(height);
   const setRef = (el: HTMLDivElement | null): void => {
     rootRef.current = el;
     if (typeof ref === 'function') ref(el);
@@ -249,7 +259,7 @@ export function SidebarLayout(props: SidebarLayoutProps): ReactElement {
         {...rest}
         ref={setRef}
         className={className ? `salmon-sidebar-layout ${className}` : 'salmon-sidebar-layout'}
-        style={size !== undefined || railSize !== undefined ? { ...vars, ...style } : style}
+        style={size !== undefined || railSize !== undefined || height !== undefined ? { ...vars, ...style } : style}
         data-layout={id}
         data-side={side}
         data-mode={mode}

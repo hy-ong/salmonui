@@ -19,6 +19,25 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
+/* SidebarHeader: a first row across both columns; the panel and the main area
+   move to the second row, which takes the height left. An overlay panel placed
+   in the layout (before the drawer loads) is positioned in its grid area, so it
+   starts below the header too. */
+.salmon-sidebar-layout:has(> .salmon-sidebar-header) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.salmon-sidebar-header {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.salmon-sidebar-layout:has(> .salmon-sidebar-header) > .salmon-sidebar-panel,
+.salmon-sidebar-layout:has(> .salmon-sidebar-header) > .salmon-sidebar-main {
+  grid-row: 2;
+}
+
 .salmon-sidebar-main {
   grid-row: 1;
   grid-column: 2;

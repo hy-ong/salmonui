@@ -14,7 +14,7 @@ for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'requestAn
 
 const { createElement: h } = await import('react');
 const { renderToString } = await import('react-dom/server');
-const { SidebarLayout, SidebarPanel, SidebarMain, SidebarTrigger, SIDEBAR_LAYOUT_DEFAULT_LOCALE_TEXT } = await import('@salmonui/navigation/sidebar-layout');
+const { SidebarLayout, SidebarHeader, SidebarPanel, SidebarMain, SidebarTrigger, SIDEBAR_LAYOUT_DEFAULT_LOCALE_TEXT } = await import('@salmonui/navigation/sidebar-layout');
 
 type Props = Record<string, unknown>;
 const layout = (props: Props = {}, panel: Props = {}, trigger: Props = {}) =>
@@ -96,6 +96,18 @@ describe('push mode, size, rail and side', () => {
     const root = tag(layout({ size: 240, railSize: '4rem' }), /<div[^>]*salmon-sidebar-layout[^>]*>/);
     assert.match(root, /style="--salmon-sidebar-size:240px;--salmon-sidebar-rail-size:4rem"/);
     assert.doesNotMatch(tag(layout(), /<div[^>]*salmon-sidebar-layout[^>]*>/), /style=/, 'defaults live in the CSS');
+  });
+
+  it('height sets the block size inline (numbers are px); style still wins', () => {
+    assert.match(tag(layout({ height: '100dvh' }), /<div[^>]*salmon-sidebar-layout[^>]*>/), /style="block-size:100dvh"/);
+    assert.match(tag(layout({ height: 480, style: { blockSize: 300 } }), /<div[^>]*salmon-sidebar-layout[^>]*>/), /style="block-size:300px"/);
+  });
+
+  it('SidebarHeader renders a <header> before the panel; without one the markup is unchanged', () => {
+    const html = renderToString(h(SidebarLayout, null, h(SidebarHeader, { id: 'top' }, 'App'), h(SidebarPanel), h(SidebarMain, null, 'Content')));
+    assert.match(html, /<header id="top" class="salmon-sidebar-header">App<\/header><aside/);
+    assert.doesNotMatch(layout(), /<header/);
+    assert.throws(() => renderToString(h(SidebarHeader)), /SidebarHeader must be rendered inside a SidebarLayout/);
   });
 
   it('defaultCollapsed marks the rail; a collapse trigger reports aria-expanded="false" and its own name', () => {

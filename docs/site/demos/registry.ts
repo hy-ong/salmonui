@@ -375,6 +375,7 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'pager-basics': () => import('./pager-basics/Demo'),
   'pager-router': () => import('./pager-router/Demo'),
   'sidebar-layout-basics': () => import('./sidebar-layout-basics/Demo'),
+  'sidebar-layout-header': () => import('./sidebar-layout-header/Demo'),
   'sidebar-menu-admin': () => import('./sidebar-menu-admin/Demo'),
   'sidebar-menu-rail': () => import('./sidebar-menu-rail/Demo'),
   'sidebar-menu-dark': () => import('./sidebar-menu-dark/Demo'),

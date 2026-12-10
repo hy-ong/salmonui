@@ -3,14 +3,14 @@ title: Sidebar Layout
 description: SidebarLayout places a SidebarPanel beside SidebarMain - push mode with a CSS grid track, an icon rail, start or end side, a cancellable open state, and a container or media breakpoint that switches to the overlay presentation without hydration differences.
 category: Sidebar
 order: 60
-demos: [sidebar-layout-basics, sidebar-layout-modes]
+demos: [sidebar-layout-basics, sidebar-layout-modes, sidebar-layout-header]
 ---
 
 ```tsx
 import { SidebarLayout, SidebarMain, SidebarPanel, SidebarTrigger } from '@salmonui/navigation/sidebar-layout';
 import '@salmonui/navigation/sidebar-layout/styles.css';
 
-<SidebarLayout collapseBelow={768} side="start" style={{ blockSize: '100dvh' }}>
+<SidebarLayout collapseBelow={768} side="start" height="100dvh">
   <SidebarPanel navigation aria-label="Main navigation">…</SidebarPanel>
   <SidebarMain render={(props) => <main {...props} />}>
     <SidebarTrigger />
@@ -18,6 +18,10 @@ import '@salmonui/navigation/sidebar-layout/styles.css';
   </SidebarMain>
 </SidebarLayout>
 ```
+
+`height` (a number of pixels or a CSS length) sets the height of the layout.
+Without it the layout is as tall as its content; with a height, the panel
+and the main area scroll on their own.
 
 A sidebar can be a layout column (push, or a docked icon rail) or a modal
 overlay. Salmon UI keeps the two apart: `SidebarLayout` is the layout, and
@@ -39,6 +43,35 @@ stylesheet ([Overlay mode](#overlay-mode)).
 | `SidebarTrigger` | `<button type="button">` | `aria-expanded` and `aria-controls` (the panel id). `action="open"` (default) toggles the panel, `action="collapse"` the icon rail. Without text content it is named by `localeText.toggle` / `localeText.collapse`; `icon` replaces the built-in icon; `render` keeps ARIA and handlers |
 
 `className`, `style` and DOM props reach each part's element.
+
+## Header
+
+`SidebarHeader` renders a `<header>` across the whole layout, above the
+panel and the main area. With a header the layout has two rows: the header
+(auto height) and the rest, which takes the remaining height. So with
+`height="100dvh"` the main area is the viewport minus the header.
+
+It is the `<header>` itself and has no look of its own: give it the
+`.salmon-app-bar` class around a Toolbar for an app bar (see [App Bar](/docs/navigation/app-bar) and
+[Toolbar](/docs/navigation/toolbar)).
+
+```tsx
+<SidebarLayout height="100dvh">
+  <SidebarHeader className="salmon-app-bar">
+    <Toolbar aria-label="Application">…</Toolbar>
+  </SidebarHeader>
+  <SidebarPanel navigation aria-label="Sections">…</SidebarPanel>
+  <SidebarMain>…</SidebarMain>
+</SidebarLayout>
+```
+
+<!-- demo: sidebar-layout-header -->
+
+It works with `side="end"`, the collapsed rail and `collapseBelow`. In the
+overlay presentation (`mode="overlay"`, or below `collapseBelow`) the panel
+opens as a modal drawer over the whole viewport, header included, like a
+[Drawer](/docs/layout/dialog#drawer): that is the existing drawer
+behavior.
 
 ## Push mode, size, rail and side
 

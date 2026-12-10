@@ -6,7 +6,7 @@ describeExportSurface('@salmonui/navigation', {
   './accordion': ['Accordion', 'AccordionItem'],
   './breadcrumbs': ['Breadcrumbs', 'BreadcrumbItem', 'BREADCRUMBS_DEFAULT_LOCALE_TEXT'],
   './carousel': ['Carousel', 'CarouselSlide', 'CAROUSEL_DEFAULT_LOCALE_TEXT'],
-  './sidebar-layout': ['SidebarLayout', 'SidebarPanel', 'SidebarMain', 'SidebarTrigger', 'SIDEBAR_LAYOUT_DEFAULT_LOCALE_TEXT'],
+  './sidebar-layout': ['SidebarLayout', 'SidebarHeader', 'SidebarPanel', 'SidebarMain', 'SidebarTrigger', 'SIDEBAR_LAYOUT_DEFAULT_LOCALE_TEXT'],
   './sidebar-menu': ['SidebarMenu', 'SIDEBAR_MENU_DEFAULT_LOCALE_TEXT'],
   './tabs': ['Tabs', 'TabList', 'Tab', 'TabPanel', 'TABS_DEFAULT_LOCALE_TEXT'],
   './toolbar': ['Toolbar', 'ToolbarItem', 'ToolbarGroup', 'ToolbarSeparator', 'ToolbarSpacer', 'TOOLBAR_DEFAULT_LOCALE_TEXT'],

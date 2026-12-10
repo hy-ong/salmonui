@@ -1,7 +1,7 @@
 'use client';
 import { expectStylesheet } from '@salmonui/core/internal/dev';
-// `@salmonui/navigation/sidebar-layout`: SidebarLayout, SidebarPanel, SidebarMain,
-// SidebarTrigger.
+// `@salmonui/navigation/sidebar-layout`: SidebarLayout, SidebarHeader, SidebarPanel,
+// SidebarMain, SidebarTrigger.
 // Render-safe: width and focus are read only in effects and handlers; the
 // overlay presentation is a lazy chunk (sidebar-layout/overlay.tsx).
 export { SidebarLayout, SIDEBAR_LAYOUT_DEFAULT_LOCALE_TEXT } from './sidebar-layout/SidebarLayout.js';
@@ -15,8 +15,8 @@ export type {
   SidebarPresentation,
   SidebarSource,
 } from './sidebar-layout/SidebarLayout.js';
-export { SidebarPanel, SidebarMain, SidebarTrigger } from './sidebar-layout/parts.js';
-export type { SidebarPanelProps, SidebarMainProps, SidebarTriggerProps, SidebarRenderProps } from './sidebar-layout/parts.js';
+export { SidebarHeader, SidebarPanel, SidebarMain, SidebarTrigger } from './sidebar-layout/parts.js';
+export type { SidebarHeaderProps, SidebarPanelProps, SidebarMainProps, SidebarTriggerProps, SidebarRenderProps } from './sidebar-layout/parts.js';
 
 // Development: warns once when this family renders without its stylesheet. A textual
 // NODE_ENV test, so production bundles drop the call even across chunks.
