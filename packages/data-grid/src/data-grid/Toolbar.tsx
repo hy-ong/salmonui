@@ -69,6 +69,10 @@ function DataGridToolbarImpl({ width, dir, renderToolbar, columnChooser }: DataG
     const el = ref.current;
     if (!el) return;
     const measure = (): void => {
+      // No layout (a `display: none` or detached container, or a DOM without layout such as jsdom): a width of 0
+      // is not "nothing fits". Keep the items as they are and the cached widths (they would all read 0); the
+      // observer measures again once the toolbar has a size.
+      if (el.clientWidth === 0) return;
       // Read phase only: cached item widths, one container width read.
       for (const child of el.querySelectorAll<HTMLElement>('[data-toolbar-item]')) {
         if (!child.hidden) widths.current.set(child.dataset['toolbarItem'] as string, child.offsetWidth + 4);

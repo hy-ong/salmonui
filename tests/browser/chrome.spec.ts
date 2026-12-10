@@ -121,6 +121,23 @@ test.describe('toolbar keyboard and overflow', () => {
     expect(await page.locator('.salmon-data-grid-toolbar [data-toolbar-item][hidden]').count()).toBe(0);
     expect(problems).toEqual([]);
   });
+
+  test('a toolbar without layout (display: none) keeps every item; shown again in a narrow container it overflows', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await openGrid(page, CHROME);
+    const toolbar = page.locator('.salmon-data-grid-toolbar');
+    const hiddenItems = toolbar.locator('[data-toolbar-item][hidden]');
+    // A width of 0 is no layout, not "nothing fits": the items stay and no overflow button appears.
+    await toolbar.evaluate((el) => ((el as HTMLElement).style.display = 'none'));
+    await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+    expect(await hiddenItems.count()).toBe(0);
+    await expect(page.locator('.salmon-data-grid-toolbar__more')).toHaveCount(0);
+    // Shown again at a narrow width: measured with real item widths, the trailing items overflow.
+    await page.setViewportSize({ width: 520, height: 800 });
+    await toolbar.evaluate((el) => ((el as HTMLElement).style.display = ''));
+    await expect(page.locator('.salmon-data-grid-toolbar__more')).toBeVisible();
+    expect(await hiddenItems.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset['toolbarItem']))).toContain('custom');
+  });
 });
 
 test.describe('column menu', () => {
