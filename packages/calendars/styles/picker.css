@@ -21,6 +21,12 @@
   cursor: default;
 }
 
+/* fullWidth: the whole inline size of the container. */
+.salmon-picker[data-full-width] {
+  display: flex;
+  inline-size: 100%;
+}
+
 .salmon-picker__control {
   position: relative;
   display: flex;

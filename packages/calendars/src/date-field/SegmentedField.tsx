@@ -156,6 +156,7 @@ export function SegmentedField(props: SegmentedFieldProps) {
     localeText: ownText,
     className,
     style,
+    fullWidth,
     ref,
     ...rest
   } = props;
@@ -397,7 +398,7 @@ export function SegmentedField(props: SegmentedFieldProps) {
   });
 
   return (
-    <div className={className} style={style} data-disabled={disabled || undefined} data-invalid={invalid || undefined} data-readonly={readOnly || undefined}>
+    <div className={className} style={style} data-full-width={fullWidth ? '' : undefined} data-disabled={disabled || undefined} data-invalid={invalid || undefined} data-readonly={readOnly || undefined}>
       {label ? (
         <span id={labelId} className="salmon-date-field__label">
           {label}

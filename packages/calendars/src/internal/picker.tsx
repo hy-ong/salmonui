@@ -247,6 +247,8 @@ export interface PickerFieldProps extends PickerOpenProps, PickerDomProps {
   readonly hourCycle?: 'h12' | 'h23' | undefined;
   /** Control size: `'sm'` 24px, `'md'` 32px (default), `'lg'` 40px tall. */
   readonly size?: 'sm' | 'md' | 'lg' | undefined;
+  /** Fills the inline size of the container (`data-full-width` on the root, label and help text included). Default `false`. */
+  readonly fullWidth?: boolean | undefined;
   readonly id?: string | undefined;
   readonly className?: string | undefined;
   readonly style?: CSSProperties | undefined;

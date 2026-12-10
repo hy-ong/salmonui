@@ -33,6 +33,8 @@ export interface FieldBaseProps extends GroupProps {
   readonly ref?: Ref<HTMLDivElement>;
   /** Control size: `'sm'` 24px, `'md'` 32px (default), `'lg'` 40px tall; `data-size` on the group. */
   readonly size?: 'sm' | 'md' | 'lg' | undefined;
+  /** Fills the inline size of the container (`data-full-width` on the root, label and help text included). Default `false`. */
+  readonly fullWidth?: boolean | undefined;
   /** Visible label above the segments; also names the group. */
   readonly label?: ReactNode;
   readonly description?: ReactNode;

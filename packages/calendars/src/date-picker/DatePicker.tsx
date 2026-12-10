@@ -248,6 +248,7 @@ export function DatePicker(props: DatePickerProps) {
       style={props.style}
       dir={props.dir}
       data-size={props.size ?? 'md'}
+      data-full-width={props.fullWidth ? '' : undefined}
       data-open={open ? '' : undefined}
       data-disabled={props.disabled ? '' : undefined}
       data-readonly={props.readOnly ? '' : undefined}

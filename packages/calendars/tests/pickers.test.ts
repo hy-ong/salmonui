@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { DatePicker } from '@salmonui/calendars/date-picker';
+import { DateField, DatePicker } from '@salmonui/calendars/date-picker';
+import { TimeField } from '@salmonui/calendars/time-picker';
 import { DateRangePicker, getRangeDays } from '@salmonui/calendars/date-range-picker';
 import { TimePicker } from '@salmonui/calendars/time-picker';
 import { isoOf } from '../dist/date-picker/DatePicker.js';
@@ -86,6 +87,15 @@ describe('picker helpers', () => {
 });
 
 describe('picker server rendering', () => {
+  it('fullWidth: data-full-width on the picker and field root, never a DOM attribute', () => {
+    for (const [type, cls] of [[DatePicker, 'salmon-date-picker'], [TimePicker, 'salmon-time-picker'], [DateRangePicker, 'salmon-date-range-picker'], [DateField, 'salmon-date-field'], [TimeField, 'salmon-time-field']] as const) {
+      const out = render(createElement(type as never, { label: 'When', fullWidth: true }));
+      assert.match(out, new RegExp(`^<div class="${cls}[^"]*"[^>]*data-full-width=""`));
+      assert.doesNotMatch(out, /fullwidth=/i);
+      assert.doesNotMatch(render(createElement(type as never, { label: 'When' })), /data-full-width/);
+    }
+  });
+
   it('deterministic markup, segments from the value, no popup', () => {
     const el = createElement(DatePicker, { label: 'Arrival', defaultValue: '2026-11-23', name: 'arrival' });
     const a = render(el);

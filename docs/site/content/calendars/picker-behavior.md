@@ -44,7 +44,9 @@ and `TimePicker`.
   (`aria-labelledby`, `aria-describedby`). There is no floating label.
 - `className` and `style` go on the root; other DOM props (`data-*`,
   `aria-*`, `title`, DOM event handlers) go on the field group.
-  There is no `width` prop: size the root with `style` or a class.
+  There is no `width` prop: size the root with `style` or a class, or set
+  `fullWidth` (`boolean`, default `false`) to fill the container's inline
+  size with the label and help text (`data-full-width` on the root).
 - `size` (`'sm' | 'md' | 'lg'`, default `'md'`) sets the control to 24,
   32 or 40 px tall with the Button metrics; see
   [Theme and sizing](/docs/calendars/platform#theme-and-sizing).

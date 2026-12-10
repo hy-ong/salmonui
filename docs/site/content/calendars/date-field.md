@@ -98,6 +98,9 @@ display text. With `timeZone`, a date-time value's `details` also carries
 32 or 40 px with 8, 12 or 16 px of inline padding and puts `data-size` on
 the group; `TimeField` takes the same prop
 ([Theme and sizing](/docs/calendars/platform#theme-and-sizing)).
+`fullWidth` (`boolean`, default `false`, also on `TimeField`) fills the
+container's inline size with the label, group and help text and puts
+`data-full-width` on the root.
 
 ## Performance
 

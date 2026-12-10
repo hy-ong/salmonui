@@ -11,10 +11,10 @@
  */
 export const EDITOR_PROPS = {
   tnbsc: 'classNames validation',
-  tnsc: 'clearable fullWidth',
+  tnsc: 'clearable',
   tn: 'endAdornment startAdornment',
   tndbsc: 'description errorMessage invalid localeText',
-  tndsc: 'onValueChange',
+  tndsc: 'fullWidth onValueChange',
   tnb: 'validateOn',
   t: 'reveal trim',
   n: 'clampBehavior currency decimals formatOptions incrementOnWheel restrictDecimals showStepper',
