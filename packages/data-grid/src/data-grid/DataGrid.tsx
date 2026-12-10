@@ -149,6 +149,7 @@ export function DataGridPlaceholder({ props }: { readonly props: DataGridProps<u
   if (width !== undefined) style.width = width;
   const height = props.height ?? 400;
   if (height !== 'auto') style.height = cssLength(height);
+  if (typeof height === 'string' && height.includes('%') && props.minHeight !== undefined) style.minBlockSize = cssLength(props.minHeight);
   return (
     <div
       className={joinClass('salmon-data-grid', props.classNames?.root, props.className)}
@@ -373,7 +374,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
     </>
   );
   const framed: ReactNode = fillHeight ? (
-    <div className="salmon-data-grid-fill" style={{ height }}>
+    <div className="salmon-data-grid-fill" style={props.minHeight === undefined ? { height } : { height, minBlockSize: cssLength(props.minHeight) }}>
       {parts}
     </div>
   ) : (

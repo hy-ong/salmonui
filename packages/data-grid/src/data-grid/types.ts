@@ -531,6 +531,14 @@ export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQu
    * toolbar and pager included. `'auto'` grows with the rows (no row virtualization). Default 400.
    */
   height?: number | string;
+  /**
+   * Minimum height of a percentage-`height` grid, toolbar and pager included: px or a
+   * CSS length. When the parent leaves less room (a `Stack.Item grow` under tall
+   * content), the grid keeps this height and overflows its parent instead of shrinking
+   * to a sliver, so the scrolling ancestor scrolls. Ignored for a px, length or
+   * `'auto'` height. Default: none (the grid can shrink to 0).
+   */
+  minHeight?: number | string;
   width?: number | string;
   /** Fixed row height in px. Default 36. */
   rowHeight?: number;

@@ -18,7 +18,17 @@ per viewport.
 renders every row and column. `height` (default 400 px) sets the viewport;
 a percentage such as `height="100%"` sizes the whole grid, toolbar and pager
 included; `height="auto"` grows the grid with its rows and turns row
-virtualization off.
+virtualization off. `minHeight` (px or a CSS length) keeps a percentage-height
+grid at least that tall: in a parent that leaves it less room, such as a
+`Stack.Item grow` below content taller than the screen, the grid keeps that
+height and its scrolling ancestor scrolls, instead of the grid shrinking to a
+sliver. It has no effect on other heights.
+
+```tsx
+<Stack.Item grow>
+  <DataGrid data={rows} columns={columns} height="100%" minHeight={240} />
+</Stack.Item>
+```
 
 | Option | Default | Meaning |
 | --- | --- | --- |
