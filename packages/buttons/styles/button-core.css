@@ -256,7 +256,7 @@
 .salmon-button-group,
 .salmon-toggle-button-group {
   display: inline-flex;
-  gap: 8px;
+  gap: var(--salmon-space-3);
   vertical-align: middle;
 }
 .salmon-button-group:not([data-attached]),
