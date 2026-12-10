@@ -35,3 +35,21 @@
   flex: 1 1 0%;
   min-block-size: 0;
 }
+
+/* verticalBelow: while the row is narrower than the given width, every child
+   takes at least the full line, so the children wrap one per line (a column).
+   (width - 100%) * 999 is negative (clamped to 0) from that width up and
+   large (clamped to 100%) below it. An element cannot query its own size;
+   this needs no extra element and takes any length. */
+.salmon-stack[data-direction='horizontal'][data-vertical-below] { flex-wrap: wrap; }
+.salmon-stack[data-direction='horizontal'][data-vertical-below] > * {
+  min-inline-size: clamp(0px, (var(--salmon-stack-own-vertical-below) - 100%) * 999, 100%);
+}
+
+/* Full screen (requestFullscreen on the Stack): the page surface behind the
+   children instead of the browser's black, padding, and scrolling. */
+.salmon-stack:fullscreen {
+  padding: var(--salmon-stack-fullscreen-padding, var(--salmon-space-5));
+  background: var(--salmon-surface-base);
+  overflow: auto;
+}

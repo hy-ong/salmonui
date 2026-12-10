@@ -43,6 +43,7 @@ export function Form() {
 | `align` | `'start'`, `'center'`, `'end'`, `'stretch'`, `'baseline'` | `'stretch'` |
 | `justify` | `'start'`, `'center'`, `'end'`, `'between'` | `'start'` |
 | `wrap` | `boolean` | off |
+| `verticalBelow` | a number of pixels, or a CSS length | off |
 
 ## Gap
 
@@ -56,6 +57,36 @@ but `--salmon-space-3` is 8px. To use a token, pass it as a string:
 `gap="var(--salmon-space-5)"`.
 
 The `--salmon-stack-gap` variable changes the default gap for a subtree.
+
+## Rows that turn into columns
+
+With `direction="horizontal"`, `verticalBelow` puts every child on its own
+full line while the Stack itself is narrower than the given width, so a
+side-by-side layout stacks up in a narrow column, a dialog or a small
+screen. It measures the space the Stack gets, not the viewport.
+
+```tsx
+<Stack direction="horizontal" verticalBelow="48rem" gap={6}>
+  <Stack.Item grow>
+    <LayoutEditor />
+  </Stack.Item>
+  <SlotPanel />
+</Stack>
+```
+
+It is pure CSS: the row wraps, and below the width each child's minimum
+inline size is the full line. Two things follow. Below the width the
+children are full width but keep their own height (`Stack.Item grow` does
+not fill a height as it does in a vertical Stack). In the row, each child's
+minimum inline size is 0, so children shrink below their content width
+instead of overflowing; pick a width at which the row fits.
+
+## Full screen
+
+A Stack shown full screen (`requestFullscreen()` on its `ref`) gets the
+page surface (`--salmon-surface-base`) behind it instead of the browser's
+black, 16px of padding (`--salmon-stack-fullscreen-padding`, any `padding`
+value) and scrolls when its content is taller than the screen.
 
 ## Fields
 

@@ -22,13 +22,25 @@ export interface StackProps extends HTMLAttributes<HTMLDivElement> {
   readonly justify?: 'start' | 'center' | 'end' | 'between' | undefined;
   /** Wraps the children onto more lines when they do not fit. */
   readonly wrap?: boolean | undefined;
+  /**
+   * With `direction="horizontal"`: while the Stack's own inline size is below
+   * this width (a number of pixels or a CSS length, `'40rem'`), every child
+   * takes a full line, as in a vertical Stack. Pure CSS: the children wrap,
+   * so it follows the space the Stack gets, not the viewport. In the row,
+   * the children's minimum inline size is 0.
+   */
+  readonly verticalBelow?: number | string | undefined;
   readonly ref?: Ref<HTMLDivElement> | undefined;
 }
 
 /** Stack (`.salmon-stack`): a flex column or row with a gap. */
 export function Stack(props: StackProps): ReactElement {
-  const { direction, gap, align, justify, wrap, className, style, ...rest } = props;
-  const computed: CSSProperties | undefined = gap === undefined ? style : { gap: spacing(gap), ...style };
+  const { direction, gap, align, justify, wrap, verticalBelow, className, style, ...rest } = props;
+  const own: Record<string, string> = {};
+  if (gap !== undefined) own['gap'] = spacing(gap);
+  // Own variable: set on this Stack only, so a nested Stack keeps its own rule.
+  if (verticalBelow !== undefined) own['--salmon-stack-own-vertical-below'] = typeof verticalBelow === 'number' ? `${verticalBelow}px` : verticalBelow;
+  const computed = gap === undefined && verticalBelow === undefined ? style : ({ ...own, ...style } as CSSProperties);
   return (
     <div
       {...rest}
@@ -38,6 +50,7 @@ export function Stack(props: StackProps): ReactElement {
       data-align={align}
       data-justify={justify}
       data-wrap={wrap ? '' : undefined}
+      data-vertical-below={verticalBelow === undefined ? undefined : ''}
     />
   );
 }

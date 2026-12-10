@@ -54,3 +54,11 @@
   flex: 1 1 0%;
   min-block-size: 0;
 }
+
+/* Full screen (requestFullscreen on the Container's ref): the page surface
+   behind the content instead of the browser's black, and scrolling. The
+   browser makes the element the full screen size; the padding stays. */
+.salmon-container:fullscreen {
+  background: var(--salmon-surface-base);
+  overflow: auto;
+}

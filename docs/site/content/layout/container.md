@@ -142,4 +142,12 @@ Who scrolls: a Data Grid with `height="100%"` inside a `Stack.Item grow`
 scrolls its own rows. Content taller than the Container otherwise
 overflows, and the SidebarLayout main area scrolls.
 
+## Full screen
+
+A Container shown full screen (`requestFullscreen()` on its `ref`, the
+inner `.salmon-container`) gets the page surface (`--salmon-surface-base`)
+behind it instead of the browser's black and scrolls when its content is
+taller than the screen. The browser makes it the full screen size, so the
+width steps do not apply; the padding stays.
+
 API reference: [`@salmonui/layout/container`](/docs/reference/layout/container).
