@@ -193,6 +193,16 @@ test.describe('collapseBelow', () => {
     expect(problems).toEqual([]);
   });
 
+  test('without StrictMode a narrow container still switches to the overlay presentation; the trigger opens the drawer', async ({ page }) => {
+    // StrictMode reruns effects, which hid a root ref missing when the lazy measurement mounted.
+    const problems = await open(page, '?w=400&strict=off');
+    await expect(panel(page, 'adaptive')).toHaveAttribute('data-presentation', 'overlay');
+    await page.click('#adaptive-trigger');
+    await expect(panel(page, 'adaptive')).toBeVisible();
+    await expect.poll(() => page.locator('#adaptive dialog.salmon-drawer').evaluate((el) => el.matches(':modal'))).toBe(true);
+    expect(problems).toEqual([]);
+  });
+
   test('a media query string follows the viewport', async ({ page }) => {
     await page.setViewportSize({ width: 1000, height: 900 });
     await open(page);

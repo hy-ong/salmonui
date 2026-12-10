@@ -5,6 +5,7 @@
 //   ?mode=hydrate       server-renders the page with renderToString, then hydrates it (window.__ssrHtml, __hydrated)
 //   ?w=<px>             inline size of the #adaptive layout's host (default 900)
 //   ?warnings           a layout that switches from uncontrolled to controlled (development warning)
+//   ?strict=off         renders without StrictMode (effects run once, as in production)
 //
 // Every open / collapsed callback appends to window.__events; window.__veto = true
 // makes #push's onBeforeOpenChange cancel; window.__setOpen(bool) drives #controlled.
@@ -230,8 +231,12 @@ if (root && mode === "hydrate") {
   );
 } else if (root) {
   createRoot(root).render(
-    <StrictMode>
+    params.get("strict") === "off" ? (
       <Page />
-    </StrictMode>,
+    ) : (
+      <StrictMode>
+        <Page />
+      </StrictMode>
+    ),
   );
 }

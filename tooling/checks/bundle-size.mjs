@@ -321,7 +321,7 @@ export const BUDGETS = [
   { name: '@salmonui/navigation/breadcrumbs/styles.css', css: ['@salmonui/navigation/breadcrumbs/styles.css'], budget: 1 * KB, external: [] },
   { name: '@salmonui/navigation/carousel', exports: ['@salmonui/navigation/carousel'], scope: 'initial', budget: 4 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/navigation/carousel/styles.css', css: ['@salmonui/navigation/carousel/styles.css'], budget: 2 * KB, external: [] },
-  // SidebarLayout: 3.35 KB until the height prop and SidebarHeader; measured 3.40 KB plus about 4 % (2026-12-10).
+  // SidebarLayout: 3.35 KB until the height prop, SidebarHeader and the stable root ref; measured 3.43 KB plus about 3 % (2026-12-10).
   { name: '@salmonui/navigation/sidebar-layout', exports: ['@salmonui/navigation/sidebar-layout'], scope: 'initial', budget: 3.55 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/navigation/sidebar-layout/styles.css', css: ['@salmonui/navigation/sidebar-layout/styles.css'], budget: 1.5 * KB, external: [] },
   // SidebarMenu: measured 4.49 KB initial, rail popups chunk 2.54 KB (loaded once
