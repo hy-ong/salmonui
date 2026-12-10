@@ -38,6 +38,16 @@
   overflow-y: auto;
 }
 
+/* rows with autoResize: field-sizing: content ignores the rows attribute, so
+   the textarea keeps that many lines as its minimum height (never above the
+   maxRows cap) and grows from there. */
+.salmon-text-area[data-auto-resize][rows] {
+  min-block-size: calc(var(--salmon-text-area-rows) * var(--salmon-line-height-normal) * 1em);
+}
+.salmon-text-area[data-auto-resize][data-max-rows][rows] {
+  min-block-size: min(calc(var(--salmon-text-area-rows) * var(--salmon-line-height-normal) * 1em), var(--salmon-text-area-max-block-size));
+}
+
 .salmon-text-area-count {
   align-self: flex-end;
   font-size: var(--salmon-font-size-sm);

@@ -91,6 +91,13 @@ test.describe('TextField and TextArea', () => {
     expect(after).toBeGreaterThan(before + 20);
   });
 
+  test('autoResize keeps rows as the minimum height', async ({ page }) => {
+    await open(page);
+    // Both rows={2}; #ta-count does not autoResize, so the attribute sizes it.
+    const height = (id: string) => page.locator(id).evaluate((el) => el.getBoundingClientRect().height);
+    expect(await height('#ta-auto')).toBe(await height('#ta-count'));
+  });
+
   test('showCount shows n / maxLength, updates on typing and describes the textarea', async ({ page }) => {
     await open(page);
     const ta = page.locator('#ta-count');

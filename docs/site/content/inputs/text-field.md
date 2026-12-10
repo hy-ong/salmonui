@@ -76,9 +76,11 @@ while the field is disabled and stays on a read-only field.
 - `autoResize` grows the textarea with its content. Browsers with
   `field-sizing: content` size it in CSS; elsewhere the component reads
   `scrollHeight` once per value change and writes the height once.
-  `maxRows` caps the growth at that many lines (`data-max-rows`); longer
-  content scrolls inside the textarea. Without `autoResize` it does
-  nothing.
+  `rows` is then the minimum height in lines: the textarea starts that
+  tall and grows past it with longer content. `maxRows` caps the growth at
+  that many lines (`data-max-rows`); longer content scrolls inside the
+  textarea, and the cap wins over a larger `rows`. Without `autoResize`
+  `maxRows` does nothing.
 - Adornments lay themselves out; there are no flow or orientation options
   (see [Design notes](#design-notes)).
 - `showCount` shows the length below the textarea: `12 / 100` with a

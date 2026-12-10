@@ -70,7 +70,7 @@ export interface TextFieldProps extends TextBaseProps, NativeInput {
 export interface TextAreaProps extends TextBaseProps, NativeTextArea {
   /** Native resize handle. Default `'both'`. */
   readonly resize?: 'vertical' | 'horizontal' | 'both' | 'none' | undefined;
-  /** Grows with its content: `field-sizing: content`, one `scrollHeight` read per input where unsupported. */
+  /** Grows with its content: `field-sizing: content`, one `scrollHeight` read per input where unsupported. `rows` is then the minimum height in lines. */
   readonly autoResize?: boolean | undefined;
   /** With `autoResize`, the most rows it grows to (`data-max-rows`); longer content scrolls inside it. Default no limit. */
   readonly maxRows?: number | undefined;
@@ -195,6 +195,11 @@ export function TextArea(props: TextAreaProps): ReactNode {
   const { inputRef, value } = state;
   const autoResize = props.autoResize === true;
   const maxRows = autoResize && props.maxRows !== undefined && props.maxRows > 0 ? props.maxRows : undefined;
+  // field-sizing: content ignores `rows`; the stylesheet keeps it as the minimum height.
+  const minRows = autoResize && props.rows !== undefined && props.rows > 0 ? props.rows : undefined;
+  const vars: Record<string, number> = {};
+  if (maxRows !== undefined) vars['--salmon-text-area-max-rows'] = maxRows;
+  if (minRows !== undefined) vars['--salmon-text-area-rows'] = minRows;
   // fallback: one scrollHeight read, then one write, after each value change
   // (the `maxRows` cap is the stylesheet's max-block-size on both paths).
   useLayoutEffect(() => {
@@ -222,7 +227,7 @@ export function TextArea(props: TextAreaProps): ReactNode {
         data-resize={props.resize ?? 'both'}
         data-auto-resize={autoResize ? '' : undefined}
         data-max-rows={maxRows}
-        style={maxRows === undefined ? undefined : ({ '--salmon-text-area-max-rows': maxRows } as CSSProperties)}
+        style={maxRows === undefined && minRows === undefined ? undefined : (vars as CSSProperties)}
       />
     </Frame>
   );
