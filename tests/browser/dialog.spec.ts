@@ -371,6 +371,29 @@ test.describe('Drawer', () => {
     expect(await activeId(page)).toBe('inner-trigger');
   });
 
+  test('StrictMode: a required autofocus field in a Form is not blurred on open (no required error); closing returns focus', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => {
+      const w = window as { __focusLog?: string[] };
+      w.__focusLog = [];
+      for (const type of ['focusin', 'focusout']) document.addEventListener(type, (e) => w.__focusLog?.push(`${type} ${(e.target as Element).id}`), true);
+    });
+    for (const [triggerId, test, field] of [
+      ['autofocus-trigger', 'autofocus', 'autofocus-name'],
+      ['autofocus-drawer-trigger', 'autofocus-drawer', 'autofocus-drawer-name'],
+    ] as const) {
+      await page.locator(`#${triggerId}`).click();
+      await expect(dialog(page, test)).toBeVisible();
+      await expect(page.locator(`#${field}`)).toBeFocused();
+      const focusLog = await page.evaluate(() => (window as { __focusLog?: string[] }).__focusLog?.splice(0) ?? []);
+      expect(focusLog.filter((e) => e === `focusout ${field}`)).toEqual([]);
+      expect(await page.locator(`#${field}`).getAttribute('aria-invalid')).toBeNull();
+      await page.keyboard.press('Escape');
+      await expect(dialog(page, test)).toHaveCount(0);
+      expect(await activeId(page)).toBe(triggerId);
+    }
+  });
+
   test('a form around Body and Footer (native form in a Dialog, Form in a Drawer): Body scrolls, the title and Footer stay in view', async ({ page }) => {
     await open(page);
     for (const id of ['long', 'long-drawer']) {

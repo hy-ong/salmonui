@@ -10,6 +10,7 @@
 
 import { use, useId, useMemo, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { closeFocusReturn, openFocusReturn } from '@salmonui/core/internal/focus-return';
 import type { ColumnId, EditTarget, RowId } from '@salmonui/data-grid/engine';
 import { columnInfo } from '../column-info.js';
 import { customIcon, useDataGridIcons } from '../icons.js';
@@ -234,17 +235,23 @@ export function DataGridAddedRows({ position, insetBlockEnd }: { position: 'top'
   );
 }
 
-/** Opens a native dialog as modal on mount and closes it on unmount. */
+/**
+ * Opens a native dialog as modal on mount and closes it on unmount. The close waits for a
+ * microtask (focus-return.ts): StrictMode's extra ref cleanup and setup take it back, so the
+ * focused field is not blurred.
+ */
 function openModal(el: HTMLDialogElement | null): (() => void) | void {
   if (!el) return;
+  openFocusReturn(el, [el], el.ownerDocument);
   if (!el.open && typeof el.showModal === 'function') {
     el.showModal();
     // showModal focuses the first focusable element: move focus to the intended one (first field, Cancel).
     el.querySelector<HTMLElement>('[data-salmon-focused], [data-autofocus]')?.focus({ preventScroll: true });
   }
-  return () => {
-    if (el.open) el.close();
-  };
+  return () =>
+    closeFocusReturn(el, el, [el], null, () => {
+      if (el.open) el.close();
+    });
 }
 
 function cssWidth(value: number | string | undefined): string | undefined {

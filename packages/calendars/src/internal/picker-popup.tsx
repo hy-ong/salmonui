@@ -7,6 +7,7 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { useDismiss } from '@salmonui/core/internal/dismiss';
 import { useFocusScope } from '@salmonui/core/internal/focus-scope';
+import { closeFocusReturn, openFocusReturn, settleFocusReturn } from '@salmonui/core/internal/focus-return';
 import { useOverlayPosition, useTopLayer } from '@salmonui/core/internal/overlay';
 
 export interface PickerPopupProps {
@@ -53,27 +54,32 @@ export function PickerPopup(props: PickerPopupProps) {
   // top layer (focus on the control that opened it through `open` or `ref.open()`) closes it here.
   useDismiss(ref, { onDismiss: (reason) => dismiss.current(reason === 'focus-outside' ? 'tab' : reason), insideRefs: [insideRef], outsidePress: popover, focusOutside: popover });
   useFocusScope(ref, { autoFocus: false, tab: popover ? 'leave' : 'contain', restoreFocus: false });
+  const session = useRef({});
   useLayoutEffect(() => {
     const popup = ref.current;
     if (!popup) return;
     if (!popover) {
       const dialog = popup as HTMLDialogElement;
       const doc = dialog.ownerDocument;
-      const previous = doc.activeElement as HTMLElement | null;
+      // Closing and returning focus wait for a microtask (focus-return.ts): StrictMode's remount
+      // takes them back, so focus does not leave the sheet and come back.
+      const key = [dialog];
+      const previous = openFocusReturn(session.current, key, doc);
       if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
       // The content's focus effect ran before showModal(), while the closed dialog could not take
       // focus: focus its marked element now (the selected day); without one, showModal()'s choice stays.
       dialog.querySelector<HTMLElement>('[data-salmon-focus]')?.focus({ preventScroll: true });
-      // As the dialog host does: close before React removes the sheet, then return focus to the
-      // element focused before showModal() (the field or its trigger). A picker's own refocus runs
-      // while the sheet is still modal (the field is inert), and removing an open dialog leaves
-      // focus on the body.
-      return () => {
-        if (dialog.open) dialog.close();
-        const active = doc.activeElement;
-        if (previous?.isConnected && (!active || active === doc.body || dialog.contains(active))) previous.focus({ preventScroll: true });
-      };
+      // As the dialog host does: close, then return focus to the element focused before showModal()
+      // (the field or its trigger). A picker's own refocus runs while the sheet is still modal (the
+      // field is inert); on an unmount this runs after React removed the sheet, with focus on the body.
+      return () =>
+        closeFocusReturn(session.current, dialog, key, previous, () => {
+          if (dialog.open) dialog.close();
+          const active = doc.activeElement;
+          if (previous?.isConnected && (!active || active === doc.body || dialog.contains(active))) previous.focus({ preventScroll: true });
+        });
     }
+    settleFocusReturn(session.current);
     // Content that renders after the first placement (today, the time list) changes the size: place again.
     if (typeof ResizeObserver !== 'function') return;
     const observer = new ResizeObserver(() => place());

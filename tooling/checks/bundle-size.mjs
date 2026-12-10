@@ -179,7 +179,8 @@ export const BUDGETS = [
   // Editors: measured + about 5 %.
   // The design proposals (3 KB, 6 / 9 KB) exclude the composed Button / Menu and the overlay, dismiss,
   // focus, roving and press primitives; these rows count the whole entry, so they are larger.
-  { name: '@salmonui/editors/inline-edit', exports: ['@salmonui/editors/inline-edit'], budget: 7.52 * KB, external: [...CORE, ...REACT] },
+  // 7.72 KB (2026-12-10): the StrictMode-safe focus return (core focus-return.ts), measured 7.70 KB.
+  { name: '@salmonui/editors/inline-edit', exports: ['@salmonui/editors/inline-edit'], budget: 7.72 * KB, external: [...CORE, ...REACT] },
   // 3.29 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 3.13 KB + 5 %.
   { name: '@salmonui/editors/inline-edit/styles.css', css: ['@salmonui/editors/inline-edit/styles.css'], budget: 3.29 * KB, external: [] },
   { name: '@salmonui/editors/markdown-editor', exports: ['@salmonui/editors/markdown-editor'], scope: 'initial', budget: 12.5 * KB, external: REACT },
@@ -403,7 +404,8 @@ export const BUDGETS = [
   { name: '@salmonui/calendars/date-range-picker, all chunks', exports: ['@salmonui/calendars/date-range-picker'], budget: 23.5 * KB, external: REACT },
   { name: '@salmonui/calendars/time-picker', exports: ['@salmonui/calendars/time-picker'], scope: 'initial', budget: 13.1 * KB, external: REACT },
   { name: '@salmonui/calendars/time-picker, all chunks', exports: ['@salmonui/calendars/time-picker'], budget: 17.5 * KB, external: REACT },
-  { name: 'Calendars together (calendar, date-picker, date-range-picker, time-picker)', exports: ['@salmonui/calendars/calendar', '@salmonui/calendars/date-picker', '@salmonui/calendars/date-range-picker', '@salmonui/calendars/time-picker'], budget: 33 * KB, external: REACT },
+  // 33.12 KB (2026-12-10): the StrictMode-safe focus return (core focus-return.ts), measured 33.09 KB.
+  { name: 'Calendars together (calendar, date-picker, date-range-picker, time-picker)', exports: ['@salmonui/calendars/calendar', '@salmonui/calendars/date-picker', '@salmonui/calendars/date-range-picker', '@salmonui/calendars/time-picker'], budget: 33.12 * KB, external: REACT },
   // `shareOf`: the gzip bytes the private imports add to the entry (the entry measured with and without them external).
   ...['calendar', 'date-picker', 'date-range-picker', 'time-picker'].map((e) => ({ name: `#dates share of ${familyEntry(e)}`, exports: [familyEntry(e)], shareOf: ['@salmonui/core/dates', '@salmonui/core/internal/dates'], budget: e === 'calendar' ? 4 * KB : e === 'time-picker' ? 4.35 * KB : 5.65 * KB, external: REACT })),
   { name: '@salmonui/calendars/calendar/styles.css', css: ['@salmonui/calendars/calendar/styles.css'], budget: 5 * KB, external: [] },
@@ -571,20 +573,23 @@ export const BUDGETS = [
   },
   { name: '@salmonui/charts/stock-chart/styles.css', css: ['@salmonui/charts/stock-chart/styles.css'], budget: 1 * KB, external: [] },
   // Layout.
-  { name: '@salmonui/overlays/popover', exports: ['@salmonui/overlays/popover'], budget: 4.5 * KB, external: REACT },
+  // 4.7 KB (2026-12-10): the StrictMode-safe focus return (core focus-return.ts), measured 4.67 KB.
+  { name: '@salmonui/overlays/popover', exports: ['@salmonui/overlays/popover'], budget: 4.7 * KB, external: REACT },
   { name: '@salmonui/overlays/popover/styles.css', css: ['@salmonui/overlays/popover/styles.css'], budget: 1 * KB, external: [] },
   // 4.99 KB (2026-12-10): the title endAdornment, measured 4.75 KB + 5 %.
   { name: '@salmonui/overlays/dialog (initial)', exports: ['@salmonui/overlays/dialog'], scope: 'initial', budget: 4.99 * KB, external: [...REACT, familyEntry('button')] },
   // The drag and resize chunk (≤ 3 KB) is lazy: initial 4 KB plus the chunk.
   // AlertDialog composes Button (its own family, measured by the /button rows), so the
   // dialog rows keep `@salmonui/buttons/button` external like react.
-  { name: '@salmonui/overlays/dialog, all chunks', exports: ['@salmonui/overlays/dialog'], budget: 7 * KB, external: [...REACT, familyEntry('button')] },
+  // 7.08 KB (2026-12-10): the StrictMode-safe focus return (core focus-return.ts), measured 7.05 KB.
+  { name: '@salmonui/overlays/dialog, all chunks', exports: ['@salmonui/overlays/dialog'], budget: 7.08 * KB, external: [...REACT, familyEntry('button')] },
   // 3.64 KB (2026-12-10): the title endAdornment, measured 3.47 KB + 5 %.
   { name: '@salmonui/overlays/dialog/styles.css', css: ['@salmonui/overlays/dialog/styles.css'], budget: 3.64 * KB, external: [] },
   // Drawer (no proposed budget; not part of sidebar-layout): the dialog core
   // plus the edge panel, set at about measured + 5 %.
   // 3.36 KB (2026-12-10): the title endAdornment, measured 3.20 KB + 5 %.
-  { name: '@salmonui/overlays/drawer', exports: ['@salmonui/overlays/drawer'], scope: 'initial', budget: 3.36 * KB, external: REACT },
+  // 3.42 KB (2026-12-10): the StrictMode-safe focus return (core focus-return.ts), measured 3.40 KB.
+  { name: '@salmonui/overlays/drawer', exports: ['@salmonui/overlays/drawer'], scope: 'initial', budget: 3.42 * KB, external: REACT },
   // The drawer stylesheet carries the dialog core and the edge panel rules.
   // 1.85 KB (2026-12-10): the title endAdornment and fullScreen, measured 1.76 KB + 5 %.
   { name: '@salmonui/overlays/drawer/styles.css', css: ['@salmonui/overlays/drawer/styles.css'], budget: 1.85 * KB, external: [] },

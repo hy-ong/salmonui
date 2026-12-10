@@ -1,5 +1,6 @@
 // Dialog family browser page (tests/browser/dialog.spec.ts):
-// Dialog (modal, modeless, draggable, resizable, a form dialog opening a form drawer, long forms), AlertDialog,
+// Dialog (modal, modeless, draggable, resizable, a form dialog opening a form drawer, long forms, a Form with a
+// required autofocus field in a Dialog and a Drawer), AlertDialog,
 // DialogProvider + useConfirm / useAlert, Drawer.
 //
 //   ?dir=rtl  ?scheme=dark  ?hydrate (server-render, then hydrate)
@@ -13,10 +14,12 @@ import '@salmonui/buttons/button/styles.css';
 import '@salmonui/overlays/dialog/styles.css';
 import '@salmonui/overlays/drawer/styles.css';
 import '@salmonui/inputs/form/styles.css';
+import '@salmonui/inputs/text-field/styles.css';
 import { Button } from '@salmonui/buttons/button';
 import { AlertDialog, Dialog, DialogProvider, useAlert, useConfirm, type DialogOpenChangeEvent } from '@salmonui/overlays/dialog';
 import { Drawer } from '@salmonui/overlays/drawer';
 import { Form } from '@salmonui/inputs/form';
+import { TextField } from '@salmonui/inputs/text-field';
 import { ThemeProvider } from '@salmonui/core/theme';
 
 declare global {
@@ -207,6 +210,29 @@ function LongForms() {
   );
 }
 
+function AutofocusForms() {
+  // A required field with data-autofocus in a Form (blur validation), in a Dialog and a Drawer:
+  // StrictMode's effect remount on open must not blur it (that would show the required error).
+  return (
+    <>
+      <Dialog trigger={trigger('autofocus-trigger', 'New customer')} data-test="autofocus" title="New customer">
+        <Form>
+          <Dialog.Body>
+            <TextField id="autofocus-name" name="name" label="Name" validation={{ required: true }} data-autofocus />
+          </Dialog.Body>
+        </Form>
+      </Dialog>
+      <Drawer trigger={trigger('autofocus-drawer-trigger', 'New supplier')} data-test="autofocus-drawer" side="end" title="New supplier">
+        <Form>
+          <Drawer.Body>
+            <TextField id="autofocus-drawer-name" name="name" label="Name" validation={{ required: true }} data-autofocus />
+          </Drawer.Body>
+        </Form>
+      </Drawer>
+    </>
+  );
+}
+
 function Page() {
   const name = useRef<HTMLInputElement>(null);
   return (
@@ -308,6 +334,7 @@ function Page() {
       <Contained />
       <NestedForm />
       <LongForms />
+      <AutofocusForms />
       <a href="#after" id="after">
         After
       </a>

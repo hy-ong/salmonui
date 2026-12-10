@@ -5,6 +5,7 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 
 import { FOCUSABLE, focusableIn } from './focusable.js';
+import { closeFocusReturn, openFocusReturn, settleFocusReturn } from './focus-return.js';
 
 export { FOCUSABLE, focusableIn };
 
@@ -76,11 +77,18 @@ export function useFocusScope(ref: RefObject<HTMLElement | null>, options: Focus
     latest.current = options;
   });
   const enabled = options.enabled !== false;
+  const session = useRef({});
   useLayoutEffect(() => {
     const root = ref.current;
-    if (!enabled || !root) return;
+    if (!enabled || !root) {
+      settleFocusReturn(session.current);
+      return;
+    }
     const doc = root.ownerDocument;
-    const previous = doc.activeElement as HTMLElement | null;
+    // The restore waits for a microtask (focus-return.ts): StrictMode's remount takes it back,
+    // so focus does not leave the scope and come back.
+    const key = [root];
+    const previous = openFocusReturn(session.current, key, doc);
     const auto = latest.current.autoFocus ?? 'first';
     if (auto === 'first') focusFirst(root);
     else if (auto === 'container') {
@@ -96,12 +104,14 @@ export function useFocusScope(ref: RefObject<HTMLElement | null>, options: Focus
     root.addEventListener('keydown', onKeyDown);
     return () => {
       root.removeEventListener('keydown', onKeyDown);
-      const restore = latest.current.restoreFocus ?? true;
-      if (restore === false) return;
-      const target = restore === true ? previous : restore.current;
-      const active = doc.activeElement;
-      const lost = !active || active === doc.body || root.contains(active);
-      if (lost && target && target !== root && target.isConnected) target.focus({ preventScroll: true });
+      closeFocusReturn(session.current, root, key, previous, () => {
+        const restore = latest.current.restoreFocus ?? true;
+        if (restore === false) return;
+        const target = restore === true ? previous : restore.current;
+        const active = doc.activeElement;
+        const lost = !active || active === doc.body || root.contains(active);
+        if (lost && target && target !== root && target.isConnected) target.focus({ preventScroll: true });
+      });
     };
   }, [ref, enabled]);
 }

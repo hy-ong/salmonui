@@ -18,6 +18,7 @@
 
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { dismissLayers } from './dismiss.js';
+import { closeFocusReturn, openFocusReturn, settleFocusReturn } from './focus-return.js';
 
 export type DialogHostReason = 'escape' | 'outside' | 'submit';
 
@@ -51,12 +52,18 @@ export function useDialogHost(ref: RefObject<HTMLDialogElement | null>, options:
     latest.current = options;
   });
   const { open, modal } = options;
-  // Open / close with focus handling.
+  const session = useRef({});
+  // Open / close with focus handling. Closing and returning focus wait for a microtask
+  // (focus-return.ts): StrictMode's remount takes them back, so the focused field is not blurred.
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || !open) return;
+    if (!el || !open) {
+      settleFocusReturn(session.current);
+      return;
+    }
     const doc = el.ownerDocument;
-    const previous = doc.activeElement as HTMLElement | null;
+    const key = [el, modal];
+    const previous = openFocusReturn(session.current, key, doc);
     if (!el.open) {
       if (modal && typeof el.showModal === 'function') el.showModal();
       else if (typeof el.show === 'function') el.show();
@@ -73,9 +80,11 @@ export function useDialogHost(ref: RefObject<HTMLDialogElement | null>, options:
     );
     return () => {
       cancelled = true;
-      if (el.open) el.close();
-      const active = doc.activeElement;
-      if (latest.current.returnFocus !== false && previous?.isConnected && (!active || active === doc.body || el.contains(active))) previous.focus({ preventScroll: true });
+      closeFocusReturn(session.current, el, key, previous, () => {
+        if (el.open) el.close();
+        const active = doc.activeElement;
+        if (latest.current.returnFocus !== false && previous?.isConnected && (!active || active === doc.body || el.contains(active))) previous.focus({ preventScroll: true });
+      });
     };
   }, [ref, open, modal]);
   // Platform events, bound once per element.
