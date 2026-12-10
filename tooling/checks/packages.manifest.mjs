@@ -275,7 +275,8 @@ export const PACKAGES = [
     deps: ['@salmonui/core'],
     optionalPeers: [],
     react: 'required',
-    families: ['container', 'stack', 'grid', 'empty-state', 'splitter', 'card', 'avatar', 'timeline', 'list', 'dashboard-layout'].map((n) => family(n, n === 'dashboard-layout' ? [A11Y, n] : [n])),
+    // container carries stack: `fill` gives a Stack directly inside the height left.
+    families: ['container', 'stack', 'grid', 'empty-state', 'splitter', 'card', 'avatar', 'timeline', 'list', 'dashboard-layout'].map((n) => family(n, n === 'dashboard-layout' ? [A11Y, n] : n === 'container' ? ['stack', n] : [n])),
     extra: {},
     classes: { container: ['salmon-container'], stack: ['salmon-stack'], grid: ['salmon-grid'], 'empty-state': ['salmon-empty-state'], splitter: ['salmon-splitter'], card: ['salmon-card'], avatar: ['salmon-avatar'], timeline: ['salmon-timeline'], list: ['salmon-list'], 'dashboard-layout': ['salmon-dashboard'] },
     thirdParty: [],

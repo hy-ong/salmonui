@@ -8,17 +8,13 @@
   align-items: center;
   justify-content: center;
   gap: var(--salmon-space-3);
-  padding: var(--salmon-space-6) var(--salmon-space-4);
+  /* A container that pads its content already (the Data Grid's empty cell) sets the variable to 0. */
+  padding: var(--salmon-empty-state-padding, var(--salmon-space-6) var(--salmon-space-4));
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-normal);
   text-align: center;
   color: var(--salmon-text-secondary);
-}
-
-/* In a Data Grid renderEmpty the cell is padded already. */
-.salmon-data-grid-empty__cell > .salmon-empty-state {
-  padding: 0;
 }
 
 .salmon-empty-state-icon {

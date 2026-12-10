@@ -610,6 +610,8 @@
   white-space: normal;
   color: var(--salmon-text-secondary);
   border-block-end: 0;
+  /* The cell is padded already: an EmptyState from renderEmpty drops its own padding. */
+  --salmon-empty-state-padding: 0;
 }
 
 /* Offscreen measurer for autofit. */

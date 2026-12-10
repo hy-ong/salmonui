@@ -115,7 +115,7 @@ opt out.
 `fill` makes the frame and the Container take the full height of their
 parent, and the Container becomes a flex column. A [`Stack`](/docs/layout/stack)
 directly inside takes the height left (a `Stack.Item grow` also works as a
-direct child).
+direct child). The Container stylesheet carries the Stack rules for this.
 
 The parent needs a definite height, for example the main area of
 `<SidebarLayout height="100dvh">`.

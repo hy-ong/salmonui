@@ -581,7 +581,8 @@ export const BUDGETS = [
   { name: '@salmonui/overlays/tooltip/styles.css', css: ['@salmonui/overlays/tooltip/styles.css'], budget: 1 * KB, external: [] },
   // Container (frame + stepped box + fill): measured 0.34 KB JS and 0.34 KB CSS, plus about 5 % (2026-12-10).
   { name: '@salmonui/layout/container', exports: ['@salmonui/layout/container'], budget: 0.36 * KB, external: REACT },
-  { name: '@salmonui/layout/container/styles.css', css: ['@salmonui/layout/container/styles.css'], budget: 0.36 * KB, external: [] },
+  // 0.55 KB (2026-12-10): the stylesheet carries the Stack rules for `fill`, measured 0.52 KB + 5 %.
+  { name: '@salmonui/layout/container/styles.css', css: ['@salmonui/layout/container/styles.css'], budget: 0.55 * KB, external: [] },
   // Stack: measured 0.43 KB JS and 0.31 KB CSS, plus about 5 % (2026-12-10).
   { name: '@salmonui/layout/stack', exports: ['@salmonui/layout/stack'], budget: 0.45 * KB, external: REACT },
   { name: '@salmonui/layout/stack/styles.css', css: ['@salmonui/layout/stack/styles.css'], budget: 0.33 * KB, external: [] },

@@ -36,7 +36,9 @@ own empty row.
 ## In a Data Grid
 
 Pass it to the Data Grid's `renderEmpty`. Inside it the padding drops to 0,
-because the grid's empty cell is already padded:
+because the grid's empty cell is already padded: the cell sets the
+`--salmon-empty-state-padding` variable, which any container that pads its
+content can set the same way.
 
 ```tsx
 <DataGrid
