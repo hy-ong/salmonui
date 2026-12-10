@@ -16,6 +16,7 @@ import { Grid, GridItem } from '@salmonui/layout/grid';
 import { List, ListItem } from '@salmonui/layout/list';
 import { Section } from '@salmonui/layout/section';
 import { Stack, StackItem } from '@salmonui/layout/stack';
+import { Table } from '@salmonui/layout/table';
 import { Timeline, TimelineItem } from '@salmonui/layout/timeline';
 
 // React 19 hoists an image preload <link> before the markup; it is not the component's output.
@@ -148,6 +149,16 @@ describe('Section', () => {
   });
 });
 
+describe('Table', () => {
+  it('wraps a native table in a scroll frame and passes the props to the table', () => {
+    assert.equal(
+      html(h(Table, { 'aria-label': 'Lines', className: 'x' }, h('tbody', null, h('tr', null, h('td', null, 'a'))))),
+      '<div class="salmon-table-scroll"><table aria-label="Lines" class="salmon-table x"><tbody><tr><td>a</td></tr></tbody></table></div>',
+    );
+    assert.match(html(h(Table, null, h('tbody'))), /^<div class="salmon-table-scroll"><table class="salmon-table"><tbody><\/tbody><\/table><\/div>$/);
+  });
+});
+
 describe('Card', () => {
   const card = (props: Record<string, unknown> = {}) =>
     html(
@@ -239,7 +250,7 @@ describe('List', () => {
 describe('stylesheets', () => {
   it('each family has a self-contained stylesheet with logical properties, included in styles.css', () => {
     const all = readFileSync(new URL('../dist/styles.css', import.meta.url), 'utf8');
-    for (const name of ['container', 'stack', 'grid', 'empty-state', 'section', 'card', 'avatar', 'timeline', 'list']) {
+    for (const name of ['container', 'stack', 'grid', 'empty-state', 'section', 'table', 'card', 'avatar', 'timeline', 'list']) {
       const css = readFileSync(new URL(`../dist/${name}.css`, import.meta.url), 'utf8');
       assert.match(css, new RegExp(`\\.salmon-${name}\\b`));
       assert.doesNotMatch(css, /@import/);

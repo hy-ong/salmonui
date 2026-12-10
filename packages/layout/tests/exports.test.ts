@@ -8,6 +8,7 @@ describeExportSurface('@salmonui/layout', {
   './grid': ['Grid', 'GridItem'],
   './empty-state': ['EmptyState'],
   './section': ['Section'],
+  './table': ['Table'],
   './splitter': ['Splitter', 'SplitterPane'],
   './card': ['Card', 'CardHeader', 'CardTitle', 'CardDescription', 'CardBody', 'CardMedia', 'CardActions', 'CardSeparator'],
   './avatar': ['Avatar', 'AvatarGroup'],

@@ -1,0 +1,52 @@
+/* @salmonui/layout/table: Table. Self-contained; logical properties only.
+   Sizes match the Data Grid: 36px rows, 40px header, the same borders and text. */
+
+.salmon-table-scroll {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--salmon-border-subtle);
+  border-radius: var(--salmon-radius-lg);
+  background: var(--salmon-surface-raised);
+}
+
+.salmon-table {
+  inline-size: 100%;
+  /* Separate borders: each cell owns its row line, so a row is exactly its block-size high. */
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-cell, var(--salmon-font-size-md));
+  line-height: var(--salmon-line-height-tight);
+  color: var(--salmon-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Child combinators: a table nested in a cell is not affected. */
+.salmon-table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+  /* Heights include the padding and the row line, as the Data Grid's rows do. */
+  box-sizing: border-box;
+  block-size: 36px;
+  /* No block padding, as the Data Grid's fixed-height cells: a 32px (md) control fits a 36px row. */
+  padding-block: 0;
+  padding-inline: var(--salmon-control-padding-md, 12px);
+  text-align: start;
+  vertical-align: middle;
+  border-block-end: 1px solid var(--salmon-border-subtle);
+}
+
+.salmon-table > thead > tr > th {
+  block-size: 40px;
+  background: var(--salmon-surface-header);
+  font-weight: var(--salmon-font-weight-semibold);
+  border-block-end-color: var(--salmon-border-default);
+}
+
+.salmon-table > tbody > tr > th {
+  font-weight: var(--salmon-font-weight-semibold);
+}
+
+/* The frame already has a border. */
+.salmon-table > :last-child > tr:last-child > :is(th, td) {
+  border-block-end: 0;
+}

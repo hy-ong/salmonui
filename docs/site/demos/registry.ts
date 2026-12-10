@@ -433,6 +433,7 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'grid': () => import('./grid/Demo'),
   'layout-empty-state': () => import('./layout-empty-state/Demo'),
   'layout-section': () => import('./layout-section/Demo'),
+  'layout-table': () => import('./layout-table/Demo'),
   'card-padding': () => import('./card-padding/Demo'),
   'admin-page': () => import('./admin-page/Demo'),
   'dashboard-layout': () => import('./dashboard-layout/Demo'),
