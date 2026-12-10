@@ -297,6 +297,7 @@ function TooltipContent(props: ContentProps): ReactNode {
       className={cx(cx('salmon-tooltip', className), classNames?.content)}
       style={{ position: 'fixed', top: 0, left: 0, margin: 0, ...style, ...styles?.content }}
       data-arrow={arrow === false ? undefined : ''}
+      data-salmon-overlay=""
       onPointerEnter={props.onEnter}
       onPointerLeave={props.onLeave}
     >

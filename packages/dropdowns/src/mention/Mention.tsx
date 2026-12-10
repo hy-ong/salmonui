@@ -559,6 +559,7 @@ function MentionPopup<T>({ store, ctl, props, baseId, popupId }: PopupProps<T>):
       style={{ ...POPUP_BOX, ...styles?.popup }}
       dir={dir}
       data-salmon-mention-popup=""
+      data-salmon-overlay=""
       aria-busy={status === 'loading' || undefined}
     >
       {body}

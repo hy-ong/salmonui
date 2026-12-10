@@ -151,6 +151,7 @@ export function DataGridPopover(props: DataGridPopoverProps) {
       aria-modal={props.role === 'dialog' && props.modal !== false ? true : undefined}
       dir={rtl ? 'rtl' : 'ltr'}
       data-salmon-popover=""
+      data-salmon-overlay=""
       data-sheet={sheet ? (props.role === 'menu' ? 'menu' : 'dialog') : undefined}
       onKeyDown={onKeyDown}
       {...props.dataAttributes}

@@ -155,7 +155,8 @@ export const BUDGETS = [
   // 3.5 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 3.33 KB + 5 %.
   { name: '@salmonui/buttons/menu/styles.css', css: ['@salmonui/buttons/menu/styles.css'], budget: 3.5 * KB, external: [] },
   // Dropdowns: Mention, measured 8.88 KB / 0.76 KB plus about 5 % (proposal 11 KB).
-  { name: '@salmonui/dropdowns/mention', exports: ['@salmonui/dropdowns/mention'], budget: 9.5 * KB, external: [...CORE, ...REACT] },
+  // 9.55 KB (2026-12-10): the public data-salmon-overlay marker on the popup, measured 9.50 KB.
+  { name: '@salmonui/dropdowns/mention', exports: ['@salmonui/dropdowns/mention'], budget: 9.55 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/dropdowns/mention/styles.css', css: ['@salmonui/dropdowns/mention/styles.css'], budget: 1 * KB, external: [] },
   // Conversation: chat variant initial (composer, feed virtualizer,
   // store) measured 13.13 KB + 5 % (16 KB proposal); the Mention composition is a lazy chunk (8.66 KB). CSS 3.29 KB.

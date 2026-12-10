@@ -96,6 +96,7 @@ export function PickerPopup(props: PickerPopupProps) {
     'aria-modal': props.role === 'dialog' && !popover ? true : undefined,
     className: props.className,
     'data-mode': mode,
+    'data-salmon-overlay': '',
     onKeyDown,
   };
   if (!popover) {

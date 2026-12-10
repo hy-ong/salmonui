@@ -87,7 +87,7 @@ export default function KanbanEditor({ text, isNew, card, fields, renderEditor, 
 
   const title = isNew ? text.newTitle : text.editTitle;
   return (
-    <dialog ref={ref} className="salmon-kanban-editor" aria-labelledby={`${id}-title`}>
+    <dialog ref={ref} className="salmon-kanban-editor" data-salmon-overlay="" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className="salmon-kanban-editor-title">
         {title}
       </h2>

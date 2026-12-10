@@ -65,7 +65,7 @@ export function PivotDialog({ title, onClose, children, footer, wide, closeLabel
   // ThemeProvider around the table apply; the body only without one.
   return (
     <Portal container={() => themeScopeOf(anchor?.())}>
-      <div className="salmon-pivot-table-backdrop">
+      <div className="salmon-pivot-table-backdrop" data-salmon-overlay="">
         <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className="salmon-pivot-table-dialog" data-wide={wide ? '' : undefined}>
           <div className="salmon-pivot-table-dialog-header">
             <h2 id={titleId} className="salmon-pivot-table-dialog-title">

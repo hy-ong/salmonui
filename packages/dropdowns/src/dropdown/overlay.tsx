@@ -66,6 +66,7 @@ export function Popup(props: PopupProps) {
       className={props.className}
       style={props.style ? { ...BOX, ...props.style } : BOX}
       data-mode={context.mode}
+      data-salmon-overlay=""
       role={props.role}
       aria-modal={props.role === 'dialog' ? true : undefined}
       aria-label={props['aria-label']}

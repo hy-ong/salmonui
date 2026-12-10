@@ -112,6 +112,35 @@ frame; it never re-renders React.
 physical side) and `data-placement`. Without the Popover API the content is
 portaled into `container` (default `document.body`).
 
+## Telling an element is inside an overlay
+
+Every open Salmon overlay carries `data-salmon-overlay` on its root
+element. This is a public contract, kept across releases; the overlay
+classes (`.salmon-dropdown-popup`, `.salmon-picker__popup`, ...) are not.
+It covers the Popover, Tooltip, Dialog, Drawer and AlertDialog; the menus
+of MenuButton, SplitButton, ContextMenu and Menubar; the popups of Select,
+Combobox, TreeSelect, Mention, the date and time pickers and ColorPicker;
+the Data Grid column menu, filter, sheet, date and confirm popups; and the
+popups, dialogs and tooltips of the other components (charts, Kanban,
+Scheduler, Gantt, Pivot Table, Rich Text, Markdown Editor, Inline Edit,
+Inline Assist, the Tabs and Toolbar overflow menus, the SidebarMenu
+flyout). Overlays are portaled, so
+`contains()` on the component root misses them; use `closest()`:
+
+```ts
+// Focus moved into a Salmon popup, menu or dialog (a blur that is not a real exit).
+const intoOverlay = (event: FocusEvent) => !!(event.relatedTarget as Element | null)?.closest('[data-salmon-overlay]');
+
+// The user is in the middle of something: an overlay is open.
+const busy = () => document.querySelector('[data-salmon-overlay]') !== null;
+```
+
+A closed overlay has no element or no attribute (a `keepMounted` Dialog or
+Drawer drops it while closed), so the second check sees only open ones.
+Hover hints drawn by CSS inside a cell (the Pivot Table value tooltip, the
+Scheduler resource tooltip) and the toast region are not overlays and do
+not carry it.
+
 ## Bundle
 
 `@salmonui/overlays/popover` is 4.5 KB gzip including the positioning,

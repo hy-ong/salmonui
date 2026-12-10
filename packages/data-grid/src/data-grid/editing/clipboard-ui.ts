@@ -350,6 +350,7 @@ export class DataGridClipboardController<Row> {
     const dialog = doc.createElement('dialog');
     dialog.className = 'salmon-data-grid-confirm salmon-data-grid-clipboard-dialog';
     dialog.dataset['clipboard'] = kind;
+    dialog.dataset['salmonOverlay'] = '';
     dialog.setAttribute('aria-labelledby', `${id}-title`);
     dialog.setAttribute('aria-describedby', `${id}-hint`);
     const title = doc.createElement('h2');

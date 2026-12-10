@@ -1244,7 +1244,7 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
         {loading ? text.loading : status === 'error' ? text.loadError : null}
       </div>
       {tip && tipContent !== null ? (
-        <div id={tipId} role="tooltip" className="salmon-kanban-tooltip" data-above={tip.above ? '' : undefined} style={{ left: tip.x, top: tip.y }}>
+        <div id={tipId} role="tooltip" className="salmon-kanban-tooltip" data-salmon-overlay="" data-above={tip.above ? '' : undefined} style={{ left: tip.x, top: tip.y }}>
           {tipContent}
         </div>
       ) : null}

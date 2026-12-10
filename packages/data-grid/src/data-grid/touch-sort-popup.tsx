@@ -92,7 +92,7 @@ export function TouchSortPopup({ instance, state }: { instance: DataGridInstance
   if (!root) return null;
   const container = portalScopeOf(root);
   return createPortal(
-    <div ref={ref} className="salmon-data-grid-touch-sort" data-grid-id={instance.gridId} dir={instance.rtl ? 'rtl' : 'ltr'}>
+    <div ref={ref} className="salmon-data-grid-touch-sort" data-salmon-overlay="" data-grid-id={instance.gridId} dir={instance.rtl ? 'rtl' : 'ltr'}>
       <button
         type="button"
         className="salmon-data-grid-touch-sort__toggle"

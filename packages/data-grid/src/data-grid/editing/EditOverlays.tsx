@@ -388,6 +388,7 @@ function DataGridConfirmDialog() {
       ref={openModal}
       role="alertdialog"
       className="salmon-data-grid-confirm"
+      data-salmon-overlay=""
       aria-labelledby={titleId}
       aria-describedby={messageId}
       data-kind={prompt.kind}

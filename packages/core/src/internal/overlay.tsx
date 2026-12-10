@@ -8,6 +8,9 @@
 // from `DataGridPopover` in `data-grid/popover.tsx`.
 //
 // The overlay writes on its element:
+// - `data-salmon-overlay`, the public marker every open Salmon overlay root
+//   carries (docs: layout/popover, "Telling an element is inside an
+//   overlay"); components with their own popup roots set it too,
 // - `transform: translate(x, y)` with `top: 0; left: 0` (viewport coordinates),
 // - `data-placement` (resolved physical placement, `bottom-start`) and
 //   `data-placed` once positioned (CSS can hide the box until then),

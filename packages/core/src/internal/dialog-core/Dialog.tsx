@@ -335,6 +335,7 @@ function DialogSurface(props: RootProps & { readonly open: boolean; readonly req
       className={cx(kind === 'drawer' && 'salmon-drawer', 'salmon-dialog', className)}
       data-kind={kind}
       data-side={side}
+      data-salmon-overlay={open ? '' : undefined}
       data-placement={kind === 'drawer' ? undefined : placement}
       data-modal={modal ? '' : undefined}
       data-contained={!modal && props.container ? '' : undefined}

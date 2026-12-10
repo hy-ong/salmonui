@@ -42,7 +42,7 @@ export function FlyoutPanel(props: FlyoutPanelProps): ReactElement {
     if (focusFirst) ref.current?.querySelector<HTMLElement>('.salmon-sidebar-menu-link:not(:disabled):not([aria-disabled="true"])')?.focus();
   }, [focusFirst]);
   return (
-    <div ref={ref} id={props.id} className="salmon-sidebar-menu-flyout" style={FLOATING}>
+    <div ref={ref} id={props.id} className="salmon-sidebar-menu-flyout" style={FLOATING} data-salmon-overlay="">
       <div className="salmon-sidebar-menu-flyout-title" aria-hidden="true">
         {props.title}
       </div>
@@ -57,7 +57,7 @@ export function Tip(props: { readonly anchor: RefObject<HTMLLIElement | null>; r
   useOverlayPosition(ref, props.anchor, { placement: 'end', offset: 6 });
   // Decorative: the link's own (visually hidden) label already names it.
   return (
-    <span ref={ref} className="salmon-sidebar-menu-tooltip" aria-hidden="true" style={FLOATING}>
+    <span ref={ref} className="salmon-sidebar-menu-tooltip" aria-hidden="true" style={FLOATING} data-salmon-overlay="">
       {props.children}
     </span>
   );

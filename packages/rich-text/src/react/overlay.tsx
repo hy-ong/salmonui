@@ -117,7 +117,7 @@ export function Dialog(props: DialogProps): ReactElement {
     first?.focus();
   }, []);
   return (
-    <div className="salmon-rich-text__backdrop" onMouseDown={(event) => event.target === event.currentTarget && props.onClose()}>
+    <div className="salmon-rich-text__backdrop" data-salmon-overlay="" onMouseDown={(event) => event.target === event.currentTarget && props.onClose()}>
       <div
         ref={ref}
         role="dialog"
@@ -201,7 +201,7 @@ export function Popover(props: PopoverProps): ReactElement {
     };
   });
   return (
-    <div {...rest} ref={ref} className={className} style={{ position: 'fixed', top: 0, left: 0, visibility: 'hidden' }}>
+    <div {...rest} ref={ref} className={className} data-salmon-overlay="" style={{ position: 'fixed', top: 0, left: 0, visibility: 'hidden' }}>
       {children}
     </div>
   );

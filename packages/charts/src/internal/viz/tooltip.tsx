@@ -40,7 +40,7 @@ export function VizTooltip(props: VizTooltipProps): ReactNode {
     el.style.visibility = 'visible';
   });
   return (
-    <div ref={ref} id={props.id} role="tooltip" className="salmon-viz-tooltip" style={{ visibility: 'hidden', left: 0, top: 0 }}>
+    <div ref={ref} id={props.id} role="tooltip" className="salmon-viz-tooltip" data-salmon-overlay="" style={{ visibility: 'hidden', left: 0, top: 0 }}>
       {props.children}
     </div>
   );

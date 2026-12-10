@@ -67,6 +67,7 @@ function DialogBody(props: MarkdownDialogProps): ReactElement {
       ref={ref}
       dir={props.dir}
       className="salmon-markdown-editor-dialog"
+      data-salmon-overlay=""
       aria-labelledby={`${id}-title`}
       onCancel={(event) => {
         event.preventDefault();

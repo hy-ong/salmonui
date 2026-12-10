@@ -303,6 +303,7 @@ function MenuListElement(props: MenuListProps) {
       aria-labelledby={props.labelledBy}
       aria-orientation="vertical"
       data-salmon-menu-root={popup ? root?.rootId : undefined}
+      data-salmon-overlay={popup ? '' : undefined}
       data-popup={popup ? '' : undefined}
       onKeyDown={onKeyDown}
       onFocus={onFocus}
