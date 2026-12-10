@@ -109,6 +109,13 @@ describe('lazy popups', () => {
 });
 
 describe('Menu entries', () => {
+  it('tone="danger" marks an item (props and items data) with data-tone; neutral adds nothing', () => {
+    const html = render(h(Menu, { 'aria-label': 'M' }, h(MenuItem, { id: 'del', tone: 'danger' }, 'Delete'), h(MenuItem, { id: 'n', tone: 'neutral' }, 'Keep')));
+    assert.match(tag(html, /<div[^>]*data-item-id="del"[^>]*>/), /data-tone="danger"/);
+    assert.doesNotMatch(tag(html, /<div[^>]*data-item-id="n"[^>]*>/), /data-tone/);
+    assert.match(render(h(Menu, { 'aria-label': 'M', items: [{ id: 'del', label: 'Delete', tone: 'danger' }] })), /data-item-id="del" data-tone="danger"/);
+  });
+
   it('a standalone Menu forwards id and DOM props to the role="menu" element', () => {
     const html = render(h(Menu, { id: 'm1', 'aria-label': 'M', title: 'T' }, h(MenuItem, { id: 'a' }, 'A')));
     const menu = tag(html, /<div[^>]*role="menu"[^>]*>/);

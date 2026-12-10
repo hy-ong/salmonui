@@ -66,6 +66,15 @@
   outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 
+/* Danger tone: destructive commands; a disabled item keeps the disabled look below. */
+.salmon-menu-item[data-tone='danger']:not([data-disabled]) {
+  color: var(--salmon-color-danger-text);
+}
+
+.salmon-menu-item[data-tone='danger']:not([data-disabled]):is([data-highlighted], :active) {
+  background: var(--salmon-color-danger-subtle);
+}
+
 .salmon-menu-item[data-disabled] {
   color: var(--salmon-text-disabled);
   background: none;

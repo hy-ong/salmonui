@@ -115,7 +115,7 @@ export function renderMenuItems(items: readonly MenuItemData[], renderItem: ((it
     }
     if (DEV && item.id === undefined) warnOnce(`menu-item-id:${index}`, 'A menu item in `items` has no `id`; ids are required and reported in onAction.');
     return (
-      <MenuItem key={key} id={item.id ?? key} item={item} icon={item.icon} disabled={item.disabled} textValue={item.textValue} href={item.href} target={item.target} title={item.title}>
+      <MenuItem key={key} id={item.id ?? key} item={item} icon={item.icon} disabled={item.disabled} textValue={item.textValue} href={item.href} target={item.target} title={item.title} tone={item.tone}>
         {renderItem ? renderItem(item) : item.label}
       </MenuItem>
     );
@@ -191,6 +191,7 @@ export type MenuItemRenderProps = HTMLAttributes<HTMLElement> & {
   readonly role: string;
   readonly tabIndex: number;
   readonly 'data-item-id'?: string;
+  readonly 'data-tone'?: 'danger' | undefined;
   readonly href?: string;
   readonly target?: string;
 };
@@ -219,6 +220,8 @@ export interface MenuItemProps extends ItemCommonProps {
   /** Renders `<a role="menuitem" href>`. */
   readonly href?: string | undefined;
   readonly target?: string | undefined;
+  /** Color role (`data-tone`), named as in Button: `'danger'` paints the text, the icon and the highlight in the danger colors, for destructive commands. Default `'neutral'`. */
+  readonly tone?: 'neutral' | 'danger' | undefined;
   /** This item was chosen; `event.preventDefault()` keeps the menu open. Runs before the menu's `onAction`. */
   readonly onAction?: (event: MenuActionEvent) => void;
   /** Custom element (router links): `render={(props) => <Link {...props} to="/x" />}`. */
@@ -252,7 +255,7 @@ function ItemContent(props: { icon: ReactNode; check?: 'checkbox' | 'radio' | un
 
 export function MenuItem(props: MenuItemProps): ReactElement {
   const root = useMenuRoot('MenuItem');
-  const { id, item, icon, disabled, textValue, href, target, onAction, render, className, style, ref, onClick, children, ...rest } = props;
+  const { id, item, icon, disabled, textValue, href, target, tone, onAction, render, className, style, ref, onClick, children, ...rest } = props;
   const handleClick = (event: MouseEvent<HTMLElement>): void => {
     onClick?.(event);
     if (event.defaultPrevented) return;
@@ -272,6 +275,7 @@ export function MenuItem(props: MenuItemProps): ReactElement {
     style,
     'aria-disabled': disabled ? true : undefined,
     'data-item-id': id,
+    'data-tone': tone === 'danger' ? tone : undefined,
     ...dataAttrs(disabled, undefined, textValue),
     onClick: handleClick,
     children: <ItemContent icon={icon}>{children}</ItemContent>,

@@ -47,7 +47,7 @@ renders the same list in place, without a button, with JSX
 
 | Component | Role | Notes |
 | --- | --- | --- |
-| `MenuItem` | `menuitem` | `id` (required, stable, reported in `onAction`, rendered as `data-item-id`), `icon`, `disabled`, `href` / `target` render `<a role="menuitem">`, `render` for router links, `textValue` for typeahead |
+| `MenuItem` | `menuitem` | `id` (required, stable, reported in `onAction`, rendered as `data-item-id`), `icon`, `disabled`, `tone` (`'neutral'` default or `'danger'` for destructive commands: danger text, icon and highlight, `data-tone`), `href` / `target` render `<a role="menuitem">`, `render` for router links, `textValue` for typeahead |
 | `MenuCheckboxItem` | `menuitemcheckbox` | `checked` / `defaultChecked` / `onCheckedChange(checked, event)`; optional `id` for `onAction`, whose item handler runs after the toggle |
 | `MenuRadioGroup` + `MenuRadioItem` | `group` + `menuitemradio` | `value` / `defaultValue` / `onValueChange(value, event)` and an optional visible `label` on the group; `value` per item (also its `onAction` id unless `id` is set) |
 | `MenuGroup` | `group` | `label` is visible and names the group through `aria-labelledby` |
@@ -55,7 +55,7 @@ renders the same list in place, without a button, with JSX
 | `Submenu` | `menuitem` with `aria-haspopup="menu"` | `label`, `icon`, `disabled`, `textValue`; `menuClassName` / `menuStyle` style the nested popup; its children are the nested entries |
 
 Item content is any `ReactNode`. The `items` form takes
-`MenuItemData` entries: `{ id, label, icon, disabled, href, target, title,
+`MenuItemData` entries: `{ id, label, icon, disabled, tone, href, target, title,
 textValue }`, `{ type: 'separator' }`, `{ type: 'group', label, items }`, and
 an entry with `items` is a submenu; `renderItem(item)` customizes the content
 of each entry. Router links use `render`, which receives every computed prop
@@ -66,7 +66,7 @@ of each entry. Router links use `render`, which receives every computed prop
 ```
 
 Styling hooks: `.salmon-menu` on the popup, `.salmon-menu-item` with
-`data-highlighted`, `data-disabled` and `data-checked`, `.salmon-menu-separator`,
+`data-highlighted`, `data-disabled`, `data-checked` and `data-tone`, `.salmon-menu-separator`,
 `.salmon-menu-group`, `.salmon-menu-group-label`. `className` and
 `style` reach each item; `classNames.menu` / `styles.menu` reach the popup,
 whose default minimum width is the trigger width.

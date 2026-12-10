@@ -37,6 +37,8 @@ export interface MenuItemData {
   readonly textValue?: string;
   readonly icon?: ReactNode;
   readonly disabled?: boolean;
+  /** Color role of an item (not a submenu or group): `'danger'` for destructive commands. Default `'neutral'`. */
+  readonly tone?: 'neutral' | 'danger';
   /** Renders the item as a link (`<a role="menuitem">`). */
   readonly href?: string;
   readonly target?: string;

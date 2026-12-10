@@ -35,6 +35,10 @@ export default function MenuButtonDemo() {
                 <MenuItem id="report">report.xlsx</MenuItem>
                 <MenuItem id="notes">notes.md</MenuItem>
               </MenuGroup>
+              <MenuSeparator />
+              <MenuItem id="delete" tone="danger">
+                Delete file
+              </MenuItem>
             </>
           }
         >
