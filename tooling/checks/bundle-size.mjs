@@ -597,6 +597,9 @@ export const BUDGETS = [
   // EmptyState: measured 0.36 KB JS and 0.34 KB CSS, plus about 5 % (2026-12-10).
   { name: '@salmonui/layout/empty-state', exports: ['@salmonui/layout/empty-state'], budget: 0.38 * KB, external: REACT },
   { name: '@salmonui/layout/empty-state/styles.css', css: ['@salmonui/layout/empty-state/styles.css'], budget: 0.36 * KB, external: [] },
+  // Section: measured 0.35 KB JS and 0.28 KB CSS, plus about 5 % (2026-12-10).
+  { name: '@salmonui/layout/section', exports: ['@salmonui/layout/section'], budget: 0.37 * KB, external: REACT },
+  { name: '@salmonui/layout/section/styles.css', css: ['@salmonui/layout/section/styles.css'], budget: 0.3 * KB, external: [] },
   { name: '@salmonui/layout/splitter', exports: ['@salmonui/layout/splitter'], budget: 3.5 * KB, external: REACT },
   { name: '@salmonui/layout/splitter/styles.css', css: ['@salmonui/layout/splitter/styles.css'], budget: 1 * KB, external: [] },
   { name: '@salmonui/layout/card', exports: ['@salmonui/layout/card'], budget: 0.65 * KB, external: REACT },

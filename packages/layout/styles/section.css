@@ -1,0 +1,36 @@
+/* @salmonui/layout/section: Section. Self-contained; logical properties only.
+   The same values as Form.Section in @salmonui/inputs/form, so a page and a
+   form beside it read alike. */
+
+.salmon-section {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.salmon-section + .salmon-section {
+  margin-block-start: var(--salmon-space-6);
+}
+
+.salmon-section-title {
+  margin: 0 0 var(--salmon-space-4);
+  padding: 0;
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-lg);
+  font-weight: var(--salmon-font-weight-semibold);
+  line-height: var(--salmon-line-height-tight);
+  color: var(--salmon-text-primary);
+}
+
+.salmon-section-title:has(+ .salmon-section-description) {
+  margin-block-end: var(--salmon-space-2);
+}
+
+.salmon-section-description {
+  margin: 0 0 var(--salmon-space-4);
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-sm);
+  line-height: var(--salmon-line-height-normal);
+  color: var(--salmon-text-secondary);
+}

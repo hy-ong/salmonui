@@ -1,5 +1,5 @@
 // Server markup of the Layout display components:
-// Container, Stack, Grid, EmptyState, Card, Avatar, Timeline and List render
+// Container, Stack, Grid, EmptyState, Section, Card, Avatar, Timeline and List render
 // complete HTML on the server. All but Avatar are server components
 // (no hooks; tooling/checks/server-boundary.mjs asserts their graphs).
 import assert from 'node:assert/strict';
@@ -14,6 +14,7 @@ import { Container } from '@salmonui/layout/container';
 import { EmptyState } from '@salmonui/layout/empty-state';
 import { Grid, GridItem } from '@salmonui/layout/grid';
 import { List, ListItem } from '@salmonui/layout/list';
+import { Section } from '@salmonui/layout/section';
 import { Stack, StackItem } from '@salmonui/layout/stack';
 import { Timeline, TimelineItem } from '@salmonui/layout/timeline';
 
@@ -136,6 +137,17 @@ describe('EmptyState', () => {
   });
 });
 
+describe('Section', () => {
+  it('a section with a heading title (h3 by default) and a description', () => {
+    assert.equal(html(h(Section, null, 'x')), '<section class="salmon-section">x</section>');
+    assert.equal(
+      html(h(Section, { title: 'Payment', description: 'Paid by card.', id: 's' }, 'x')),
+      '<section id="s" class="salmon-section"><h3 class="salmon-section-title">Payment</h3><p class="salmon-section-description">Paid by card.</p>x</section>',
+    );
+    assert.match(html(h(Section, { title: 'Lights', level: 2 })), /<h2 class="salmon-section-title">Lights<\/h2>/);
+  });
+});
+
 describe('Card', () => {
   const card = (props: Record<string, unknown> = {}) =>
     html(
@@ -227,7 +239,7 @@ describe('List', () => {
 describe('stylesheets', () => {
   it('each family has a self-contained stylesheet with logical properties, included in styles.css', () => {
     const all = readFileSync(new URL('../dist/styles.css', import.meta.url), 'utf8');
-    for (const name of ['container', 'stack', 'grid', 'empty-state', 'card', 'avatar', 'timeline', 'list']) {
+    for (const name of ['container', 'stack', 'grid', 'empty-state', 'section', 'card', 'avatar', 'timeline', 'list']) {
       const css = readFileSync(new URL(`../dist/${name}.css`, import.meta.url), 'utf8');
       assert.match(css, new RegExp(`\\.salmon-${name}\\b`));
       assert.doesNotMatch(css, /@import/);

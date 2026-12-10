@@ -208,6 +208,7 @@ const SERVER_COMPONENT_ENTRIES = {
   '@salmonui/layout/stack': 'server-safe',
   '@salmonui/layout/grid': 'server-safe',
   '@salmonui/layout/empty-state': 'server-safe',
+  '@salmonui/layout/section': 'server-safe',
   '@salmonui/layout/card': 'server-safe',
   '@salmonui/layout/timeline': 'server-safe',
   '@salmonui/layout/list': 'server-safe',
