@@ -104,7 +104,8 @@ test.describe('Combobox', () => {
     await expect(input).toHaveValue('blueberry');
     const selection = await input.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd]);
     expect(selection).toEqual([2, 9]);
-    expect(await activeLabel(page)).toBe('Blueberry');
+    // The completion is rendered at once; the active option waits for the lazy popup chunk.
+    await expect.poll(() => activeLabel(page)).toBe('Blueberry');
     // Deleting does not autofill.
     await page.keyboard.press('Backspace');
     await expect(input).toHaveValue('bl');
