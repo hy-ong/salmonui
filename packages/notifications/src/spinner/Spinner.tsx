@@ -13,6 +13,12 @@ export interface SpinnerProps extends Omit<HTMLAttributes<HTMLElement>, 'childre
    * container (`aria-busy`).
    */
   label?: string;
+  /**
+   * Shows `label` next to the indicator (below it in an overlay) instead of
+   * only to assistive technology. The text is still the status content, so
+   * it is announced once. Default `false`.
+   */
+  showLabel?: boolean;
   /** `'sm'` (16 px), `'md'` (24 px, default), `'lg'` (32 px) or a diameter in pixels. */
   size?: SpinnerSize | number;
   /**
@@ -36,7 +42,7 @@ export interface SpinnerProps extends Omit<HTMLAttributes<HTMLElement>, 'childre
  * label; `<Spinner loading={pending}>{content}</Spinner>` covers content while
  * `loading` is true.
  */
-export function Spinner({ label, size = 'md', loading = true, overlay, indicator, children, className, style, ref, ...rest }: SpinnerProps) {
+export function Spinner({ label, showLabel, size = 'md', loading = true, overlay, indicator, children, className, style, ref, ...rest }: SpinnerProps) {
   // `own`: no children, so the spinner itself is the root and takes the DOM props.
   const own = children == null || children === false;
   const custom = typeof size === 'number' ? ({ '--salmon-spinner-size': `${size}px` } as CSSProperties) : undefined;
@@ -48,11 +54,12 @@ export function Spinner({ label, size = 'md', loading = true, overlay, indicator
       style={own ? { ...style, ...custom } : custom}
       data-size={custom ? undefined : size}
       data-overlay={overlay || !own ? '' : undefined}
+      data-show-label={label && showLabel ? '' : undefined}
       role={label ? 'status' : undefined}
       aria-hidden={label ? undefined : true}
     >
       {indicator ?? <span className="salmon-spinner__ring" />}
-      {label ? <span className="salmon-visually-hidden">{label}</span> : null}
+      {label ? <span className={showLabel ? 'salmon-spinner__label' : 'salmon-visually-hidden'}>{label}</span> : null}
     </span>
   ) : null;
   return own ? (

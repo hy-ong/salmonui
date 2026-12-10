@@ -25,6 +25,10 @@ stopped under `prefers-reduced-motion`.
 - With `label` the spinner is a `role="status"` element whose visually hidden
   text is the label. Render it when loading starts so the label is
   announced once.
+- `showLabel` shows the label as text after the ring (below it in an
+  overlay), for example `<Spinner label="Scanning…" showLabel />`. The
+  visible text replaces the visually hidden one, so it is still the status
+  content and is announced once.
 - Without `label` the spinner is decorative (`aria-hidden="true"`). Put
   `aria-busy="true"` on the region that is loading and announce the state once
   elsewhere.

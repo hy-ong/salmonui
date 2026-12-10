@@ -514,8 +514,8 @@ export const BUDGETS = [
     ['badge', 0.6, 1],
     ['toast', 4, 2],
     ['progress', 1.25, 1.5],
-    // spinner CSS 0.59 KB (2026-12-08): 0.6.0 surfaces, measured 0.56 KB + 5 %.
-    ['spinner', 0.58, 0.59],
+    // spinner CSS 0.66 KB (2026-12-10): the visible label (showLabel), measured 0.63 KB + 5 %.
+    ['spinner', 0.58, 0.66],
     ['skeleton', 0.5, 0.75],
   ].flatMap(([name, js, css]) => [
     { name: familyEntry(name), exports: [familyEntry(name)], budget: js * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
