@@ -9,7 +9,7 @@ export interface ContainerProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Maximum inline size, padding included: a number of pixels or a CSS
    * length (`'72rem'`), or `'none'` for the full width. Default the
-   * `--salmon-container-max-inline-size` variable, else `1600px`.
+   * `--salmon-container-max-inline-size` variable, else `1536px`.
    */
   readonly maxWidth?: number | string | undefined;
   readonly ref?: Ref<HTMLDivElement> | undefined;

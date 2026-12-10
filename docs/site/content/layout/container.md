@@ -7,9 +7,9 @@ demos: [container]
 ---
 
 `Container` spaces a page: it pads its content on both axes and caps its
-inline size, centered, at 1600px by default. Below the cap it fills its
+inline size, centered, at 1536px by default. Below the cap it fills its
 parent; on ultrawide screens (2560, 3440, 3840px wide) the content stays
-1600px wide in the middle instead of stretching. Layout inside it, a grid
+1536px wide in the middle instead of stretching. Layout inside it, a grid
 or a flex row, is your own CSS. It is a plain `<div>` with no JavaScript,
 so it renders in React Server Components. It lives in
 `@salmonui/layout/container` with its own stylesheet.
@@ -52,7 +52,7 @@ export function Page() {
 
 The cap is the `max-inline-size` of `.salmon-container`, which uses
 `box-sizing: border-box`: **the cap includes the padding**, so at the
-default 1600px the content is 1600px minus the inline padding.
+default 1536px the content is 1536px minus the inline padding.
 
 - `maxWidth` sets another cap for one Container: a number of pixels or a
   CSS length (`maxWidth={1200}`, `maxWidth="72rem"`).
@@ -68,7 +68,7 @@ margins are zero, so on ordinary screens it only adds padding.
 
 | Variable | Default |
 | --- | --- |
-| `--salmon-container-max-inline-size` | `1600px` |
+| `--salmon-container-max-inline-size` | `1536px` |
 | `--salmon-container-padding-block` | `var(--salmon-space-6)` (24px) |
 | `--salmon-container-padding-inline` | `clamp(var(--salmon-space-5), 4cqi, var(--salmon-space-7))` (16px to 32px) |
 

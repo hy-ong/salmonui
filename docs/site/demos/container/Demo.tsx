@@ -20,7 +20,7 @@ export default function ContainerDemo() {
                 <Card.Header>
                   <Card.Title>{title}</Card.Title>
                 </Card.Header>
-                <Card.Body>Default Container: padded, capped at 1600px.</Card.Body>
+                <Card.Body>Default Container: padded, capped at 1536px.</Card.Body>
               </Card>
             ))}
           </div>

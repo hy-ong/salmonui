@@ -7,7 +7,7 @@
   /* Full width of the parent up to the cap, centered past it (block, grid and flex parents alike). */
   inline-size: 100%;
   /* The cap includes the padding (border-box). Keeps content readable on ultrawide screens. */
-  max-inline-size: var(--salmon-container-max-inline-size, 1600px);
+  max-inline-size: var(--salmon-container-max-inline-size, 1536px);
   margin-inline: auto;
   /* Inline padding narrows with the nearest size container (the viewport when there is none):
      16px on narrow screens, 32px from 800px up. */
