@@ -52,6 +52,16 @@ Titles are `<h3>` by default, as `CardTitle`; set `level` to fit the
 page's heading outline (`level={2}` for a section right under the page's
 `<h1>`). The size does not change with the level.
 
+## Accessibility
+
+The title names the section, so it is a `region` landmark with that name.
+With an `id` on the Section, the heading gets the id `<id>-title` and the
+section points at it with `aria-labelledby`. Without an `id`, a string or
+number title becomes the section's `aria-label` (Section renders on the
+server without hooks, so it does not generate ids); give a title that is
+other markup an `id`. An `aria-label` or `aria-labelledby` you pass wins
+over both.
+
 ## Styling
 
 Classes are `.salmon-section`, `.salmon-section-title` and

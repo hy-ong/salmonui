@@ -143,9 +143,10 @@ describe('Section', () => {
     assert.equal(html(h(Section, null, 'x')), '<section class="salmon-section">x</section>');
     assert.equal(
       html(h(Section, { title: 'Payment', description: 'Paid by card.', id: 's' }, 'x')),
-      '<section id="s" class="salmon-section"><h3 class="salmon-section-title">Payment</h3><p class="salmon-section-description">Paid by card.</p>x</section>',
+      '<section id="s" aria-labelledby="s-title" class="salmon-section"><h3 id="s-title" class="salmon-section-title">Payment</h3><p class="salmon-section-description">Paid by card.</p>x</section>',
     );
-    assert.match(html(h(Section, { title: 'Lights', level: 2 })), /<h2 class="salmon-section-title">Lights<\/h2>/);
+    assert.match(html(h(Section, { title: 'Lights', level: 2 })), /^<section aria-label="Lights" class="salmon-section"><h2 class="salmon-section-title">Lights<\/h2>/);
+    assert.match(html(h(Section, { title: 'Lights', id: 's', 'aria-label': 'Status' })), /^<section id="s" aria-label="Status" class="salmon-section"><h3 id="s-title" class="salmon-section-title">/);
   });
 });
 
