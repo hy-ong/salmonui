@@ -3,7 +3,7 @@ title: Container
 description: A server-component page wrapper that pads its content and steps its width by the space it gets, centered, so pages stay readable on ultrawide screens.
 category: Containers
 order: 5
-demos: [container, admin-page]
+demos: [container, admin-page, sign-in-page]
 ---
 
 `Container` spaces a page: it pads its content on both axes and, by
@@ -141,6 +141,60 @@ The parent needs a definite height, for example the main area of
 Who scrolls: a Data Grid with `height="100%"` inside a `Stack.Item grow`
 scrolls its own rows. Content taller than the Container otherwise
 overflows, and the SidebarLayout main area scrolls.
+
+## Centered card (sign-in page)
+
+A sign-in, sign-up or password-reset page is a narrow Card in the middle
+of the viewport. `minHeight` gives the Container a minimum height (a
+number of pixels or a CSS length, padding included), so with `fill` it
+is a flex column at least that tall whatever its parent's height; a
+`Stack justify="center"` inside centers the Card in it. `maxWidth` keeps
+the Card narrow (28rem, padding included) and centers it across; below
+that width it fills the screen.
+
+```tsx
+import { Button } from '@salmonui/buttons/button';
+import { Form } from '@salmonui/inputs/form';
+import { TextField } from '@salmonui/inputs/text-field';
+import { Card } from '@salmonui/layout/card';
+import { Container } from '@salmonui/layout/container';
+import { Stack } from '@salmonui/layout/stack';
+
+export function SignInPage() {
+  return (
+    <Container fill minHeight="100dvh" maxWidth="28rem">
+      <Stack justify="center">
+        <Card padding="lg">
+          <Card.Header>
+            <Card.Title>Sign in</Card.Title>
+          </Card.Header>
+          <Card.Body>
+            <Form action={signIn}>
+              <Stack>
+                <TextField fullWidth name="email" label="Email" type="email" autoComplete="username" />
+                <TextField fullWidth name="password" label="Password" type="password" autoComplete="current-password" />
+                <Button fullWidth type="submit" tone="primary">Sign in</Button>
+              </Stack>
+            </Form>
+          </Card.Body>
+        </Card>
+      </Stack>
+    </Container>
+  );
+}
+```
+
+`Form` renders a bare `<form>` and lays nothing out: without the `Stack`
+the fields and the button are inline boxes that sit side by side, each
+as wide as its content (a password field is wider than an email field by
+its reveal button), with no space between them. The `Stack` puts them in
+a column 1rem apart and `fullWidth` makes each as wide as the Card.
+
+`100dvh` includes the Container's block padding, so the page does not
+scroll unless the Card is taller than the viewport, as long as the
+document body has no margin of its own.
+
+<!-- demo: sign-in-page -->
 
 ## Full screen
 

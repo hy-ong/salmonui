@@ -588,7 +588,8 @@ export const BUDGETS = [
   { name: '@salmonui/overlays/tooltip', exports: ['@salmonui/overlays/tooltip'], budget: 4 * KB, external: REACT },
   { name: '@salmonui/overlays/tooltip/styles.css', css: ['@salmonui/overlays/tooltip/styles.css'], budget: 1 * KB, external: [] },
   // Container (frame + stepped box + fill): measured 0.34 KB JS and 0.34 KB CSS, plus about 5 % (2026-12-10).
-  { name: '@salmonui/layout/container', exports: ['@salmonui/layout/container'], budget: 0.36 * KB, external: REACT },
+  // 0.40 KB (2026-12-10): minHeight, measured 0.38 KB + 5 %.
+  { name: '@salmonui/layout/container', exports: ['@salmonui/layout/container'], budget: 0.4 * KB, external: REACT },
   // 0.71 KB (2026-12-10): the stylesheet carries the Stack rules for `fill`, the full-screen
   // surface and Stack.Item minSize, measured 0.67 KB + 5 %.
   { name: '@salmonui/layout/container/styles.css', css: ['@salmonui/layout/container/styles.css'], budget: 0.71 * KB, external: [] },

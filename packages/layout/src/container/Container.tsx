@@ -28,14 +28,25 @@ export interface ContainerProps extends HTMLAttributes<HTMLDivElement> {
    * height (the main area of a SidebarLayout with `height`).
    */
   readonly fill?: boolean | undefined;
+  /**
+   * Minimum block size, padding included: a number of pixels or a CSS
+   * length (`'100dvh'`). With `fill` the Container is a flex column at
+   * least this tall whatever its parent's height, so a Stack inside with
+   * `justify="center"` centers its content in it: a sign-in card in the
+   * middle of the viewport. Default none.
+   */
+  readonly minHeight?: number | string | undefined;
   /** The inner `.salmon-container` element (the padded, capped box). */
   readonly ref?: Ref<HTMLDivElement> | undefined;
 }
 
 /** Page content wrapper (`.salmon-container` in `.salmon-container-frame`): padding, and a centered maximum inline size stepped by the available width. */
 export function Container(props: ContainerProps): ReactElement {
-  const { maxWidth, fill, className, style, ...rest } = props;
-  const computed: CSSProperties | undefined = maxWidth === undefined ? style : { maxInlineSize: maxWidth, ...style };
+  const { maxWidth, minHeight, fill, className, style, ...rest } = props;
+  const computed: CSSProperties | undefined =
+    maxWidth === undefined && minHeight === undefined
+      ? style
+      : { ...(maxWidth === undefined ? null : { maxInlineSize: maxWidth }), ...(minHeight === undefined ? null : { minBlockSize: minHeight }), ...style };
   const filled = fill ? '' : undefined;
   return (
     <div className="salmon-container-frame" data-fill={filled}>

@@ -27,6 +27,14 @@ const [state, action] = useActionState(saveUser, { errors: {} });
 
 <!-- demo: form-validation -->
 
+`Form` lays nothing out: fields and buttons are inline boxes, so directly
+inside a `Form` they sit side by side, each as wide as its content. Put a
+[`Stack`](/docs/layout/stack) (a column with a gap) or a
+[`Grid`](/docs/layout/grid) inside, and `fullWidth` on the fields and
+buttons that should fill the column; the
+[sign-in page](/docs/layout/container#centered-card-sign-in-page) shows
+the whole pattern.
+
 ## Sections
 
 `Form.Section` (also exported as `FormSection`) groups related fields under
