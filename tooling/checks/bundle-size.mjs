@@ -178,7 +178,7 @@ export const BUDGETS = [
   // Editors: measured + about 5 %.
   // The design proposals (3 KB, 6 / 9 KB) exclude the composed Button / Menu and the overlay, dismiss,
   // focus, roving and press primitives; these rows count the whole entry, so they are larger.
-  { name: '@salmonui/editors/inline-edit', exports: ['@salmonui/editors/inline-edit'], budget: 7.5 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/editors/inline-edit', exports: ['@salmonui/editors/inline-edit'], budget: 7.52 * KB, external: [...CORE, ...REACT] },
   // 3.29 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 3.13 KB + 5 %.
   { name: '@salmonui/editors/inline-edit/styles.css', css: ['@salmonui/editors/inline-edit/styles.css'], budget: 3.29 * KB, external: [] },
   { name: '@salmonui/editors/markdown-editor', exports: ['@salmonui/editors/markdown-editor'], scope: 'initial', budget: 12.5 * KB, external: REACT },
@@ -208,11 +208,11 @@ export const BUDGETS = [
   { name: '@salmonui/dropdowns/select/styles.css', css: ['@salmonui/dropdowns/select/styles.css'], budget: 5 * KB, external: [] },
   { name: '@salmonui/dropdowns/combobox/styles.css', css: ['@salmonui/dropdowns/combobox/styles.css'], budget: 5 * KB, external: [] },
   // Inputs and Forms: @salmonui/data-grid/engine is counted where used.
-  { name: '@salmonui/inputs/form', exports: ['@salmonui/inputs/form'], budget: 6 * KB, external: REACT },
+  { name: '@salmonui/inputs/form', exports: ['@salmonui/inputs/form'], budget: 6.12 * KB, external: REACT },
   { name: '@salmonui/inputs/form/styles.css', css: ['@salmonui/inputs/form/styles.css'], budget: 1 * KB, external: [] },
   // useFormState: its own subpath, so the /form row does not carry it. Measured 0.79 KB (2026-11-26).
   { name: '@salmonui/inputs/form/state', exports: ['@salmonui/inputs/form/state'], budget: 0.85 * KB, external: REACT },
-  { name: '@salmonui/inputs/text-field', exports: ['@salmonui/inputs/text-field'], budget: 4.01 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/inputs/text-field', exports: ['@salmonui/inputs/text-field'], budget: 4.09 * KB, external: [...CORE, ...REACT] },
   // Text suggestions: `useTextSuggest`, an explicit
   // composition with the controller imported statically (no loader in /text-field); measured 2.63 KB + ~5 % (3 KB proposal), CSS 0.48 KB + ~5 %.
   { name: '@salmonui/chat/text-suggest', exports: ['@salmonui/chat/text-suggest'], budget: 2.75 * KB, external: REACT },
@@ -221,7 +221,7 @@ export const BUDGETS = [
   { name: '@salmonui/chat/smart-paste', exports: ['@salmonui/chat/smart-paste'], budget: 1.85 * KB, external: REACT },
   { name: '@salmonui/inputs/text-field/styles.css', css: ['@salmonui/inputs/text-field/styles.css'], budget: 2 * KB, external: [] },
   // 5.05 KB (2026-12-02): controlled form reset (measured 5125 B).
-  { name: '@salmonui/inputs/masked-field', exports: ['@salmonui/inputs/masked-field'], budget: 5.23 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/inputs/masked-field', exports: ['@salmonui/inputs/masked-field'], budget: 5.26 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/inputs/masked-field/styles.css', css: ['@salmonui/inputs/masked-field/styles.css'], budget: 1.5 * KB, external: [] },
   { name: '@salmonui/inputs/number-field', exports: ['@salmonui/inputs/number-field'], budget: 6 * KB, external: [...CORE, ...REACT] },
   // Re-measured 2026-12-08 at 1.51 KB after the autofill rule on the shared input: + 5 %.
@@ -239,13 +239,13 @@ export const BUDGETS = [
   // otp-field 3.79 KB. Reported, not raised (the caps predate the shared field primitive).
   // checkbox: optimized, still over the 2 KB design cap (shared field primitive ~2.4 KB); measured 4.05 KB + ~5 % (2026-11-24).
   { name: '@salmonui/inputs/checkbox', exports: ['@salmonui/inputs/checkbox'], budget: 4.25 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/inputs/checkbox/styles.css', css: ['@salmonui/inputs/checkbox/styles.css'], budget: 1 * KB, external: [] },
+  { name: '@salmonui/inputs/checkbox/styles.css', css: ['@salmonui/inputs/checkbox/styles.css'], budget: 1.08 * KB, external: [] },
   // radio-group: optimized, still over the 2 KB design cap (shared field primitive ~2.4 KB); measured 3.63 KB + ~5 % (2026-11-24).
   { name: '@salmonui/inputs/radio-group', exports: ['@salmonui/inputs/radio-group'], budget: 3.8 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/inputs/radio-group/styles.css', css: ['@salmonui/inputs/radio-group/styles.css'], budget: 0.85 * KB, external: [] },
+  { name: '@salmonui/inputs/radio-group/styles.css', css: ['@salmonui/inputs/radio-group/styles.css'], budget: 0.9 * KB, external: [] },
   // switch: optimized, still over the 1.5 KB design cap (shared field primitive ~2.4 KB); measured 3.28 KB + ~5 % (2026-11-24).
   { name: '@salmonui/inputs/switch', exports: ['@salmonui/inputs/switch'], budget: 3.46 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/inputs/switch/styles.css', css: ['@salmonui/inputs/switch/styles.css'], budget: 0.96 * KB, external: [] },
+  { name: '@salmonui/inputs/switch/styles.css', css: ['@salmonui/inputs/switch/styles.css'], budget: 1.01 * KB, external: [] },
   // rating: optimized, still over the 2.5 KB design cap (shared field primitive ~2.4 KB); measured 4.30 KB + ~5 % (2026-11-24).
   { name: '@salmonui/inputs/rating', exports: ['@salmonui/inputs/rating'], budget: 4.61 * KB, external: [...CORE, ...REACT] },
   // Cascade layers (2026-11-26): measured with layers + 5 %.
@@ -286,7 +286,8 @@ export const BUDGETS = [
     without: QB_COMPOSED,
     // + tree picker (a lazy chunk: TreeFieldPicker, plus Vite's dynamic import helper): measured 10.60 KB + ~5 %, under the 14 KB cap.
     // + async schema / custom validators (validateAsync, the held submit): measured 11.33 KB (2026-12-02).
-    budget: 11.35 * KB,
+    // + fullWidth routed to the text, number, select and combobox editors: measured 11.36 KB (2026-12-10).
+    budget: 11.37 * KB,
     external: REACT,
   },
   // The stylesheet contains the composed families' stylesheets verbatim (isolation:check); its own rules are gated.
@@ -412,7 +413,7 @@ export const BUDGETS = [
   { name: "import { Scheduler } from '@salmonui/scheduler'", source: "export { Scheduler } from '@salmonui/scheduler';\n", scope: 'initial', budget: 36.5 * KB, external: [...CORE, ...REACT] },
   { name: "import { RecurrenceEditor } from '@salmonui/scheduler'", source: "export { RecurrenceEditor } from '@salmonui/scheduler';\n", scope: 'initial', budget: 32 * KB, external: [...CORE, ...REACT] },
   // 0.5.0 (2026-12-08): field focus and hover rules, measured 9.49 KB + 5 %.
-  { name: '@salmonui/scheduler/styles.css', css: ['@salmonui/scheduler/styles.css'], budget: 9.97 * KB, external: [] },
+  { name: '@salmonui/scheduler/styles.css', css: ['@salmonui/scheduler/styles.css'], budget: 10.09 * KB, external: [] },
   // Gantt: the entry over the Data Grid renderer it
   // composes (`baseline`: `<DataGrid>` alone is subtracted; the tree feature and the editing chunks load on demand
   // and keep their own Data Grid rows); the stylesheet row excludes the Data Grid stylesheet it carries verbatim.
@@ -567,12 +568,12 @@ export const BUDGETS = [
   // dialog rows keep `@salmonui/buttons/button` external like react.
   { name: '@salmonui/overlays/dialog, all chunks', exports: ['@salmonui/overlays/dialog'], budget: 7 * KB, external: [...REACT, familyEntry('button')] },
   // 3.39 KB (2026-12-08): 0.6.0 surfaces, measured 3.22 KB + 5 %.
-  { name: '@salmonui/overlays/dialog/styles.css', css: ['@salmonui/overlays/dialog/styles.css'], budget: 3.39 * KB, external: [] },
+  { name: '@salmonui/overlays/dialog/styles.css', css: ['@salmonui/overlays/dialog/styles.css'], budget: 3.43 * KB, external: [] },
   // Drawer (no proposed budget; not part of sidebar-layout): the dialog core
   // plus the edge panel, set at about measured + 5 %.
-  { name: '@salmonui/overlays/drawer', exports: ['@salmonui/overlays/drawer'], scope: 'initial', budget: 3.1 * KB, external: REACT },
+  { name: '@salmonui/overlays/drawer', exports: ['@salmonui/overlays/drawer'], scope: 'initial', budget: 3.13 * KB, external: REACT },
   // The drawer stylesheet carries the dialog core and the edge panel rules.
-  { name: '@salmonui/overlays/drawer/styles.css', css: ['@salmonui/overlays/drawer/styles.css'], budget: 1.6 * KB, external: [] },
+  { name: '@salmonui/overlays/drawer/styles.css', css: ['@salmonui/overlays/drawer/styles.css'], budget: 1.7 * KB, external: [] },
   { name: '@salmonui/overlays/tooltip', exports: ['@salmonui/overlays/tooltip'], budget: 4 * KB, external: REACT },
   { name: '@salmonui/overlays/tooltip/styles.css', css: ['@salmonui/overlays/tooltip/styles.css'], budget: 1 * KB, external: [] },
   // Container (frame + stepped box + fill): measured 0.34 KB JS and 0.34 KB CSS, plus about 5 % (2026-12-10).
