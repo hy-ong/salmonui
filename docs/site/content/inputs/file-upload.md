@@ -216,6 +216,7 @@ Every exported symbol and type is listed in the reference:
 | `showToolbar` | `boolean` | `true` |
 | `renderFile`, `renderTrigger` | see above | |
 | `label`, `description`, `errorMessage`, `invalid`, `validation`, `validateOn`, `size` | as in [Field](/docs/inputs/field) | |
+| `requiredMark` | `boolean`: the required asterisk without the native constraint ([Required marks](/docs/inputs/form#marking-without-validation)) | the `Form`'s |
 | `localeText` | `{ browse, uploadAll, clearAll, removeFile, cancelFile, retryFile, filesAdded, queued, uploading, uploaded, error, canceled, type, tooSmall, tooLarge, tooMany, upload, remove, validation* }` | English |
 | `onBeforeFilesAdd`, `onBeforeUpload`, `onBeforeRemove`, `onBeforeClear`, `onUploadProgress`, `onUploadSuccess`, `onUploadError`, `onUploadComplete` | see [Events](#events) | |
 | `locale` | `string` | `'en-US'` |

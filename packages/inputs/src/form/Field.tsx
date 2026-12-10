@@ -33,7 +33,13 @@ export interface FieldProps extends FieldCommonProps, FieldWidthProps {
   /** The control's current value, for `validation` rules. */
   readonly value?: unknown;
   readonly required?: boolean | undefined;
-  /** `true` marks the label while the control is required (as `Form requiredMark` does); `false` opts out under a marking `Form`. */
+  /**
+   * `true` marks the label with the required asterisk whether or not
+   * `required` is set, without native or rule validation, and sets
+   * `inputProps['aria-required']`; `false` opts out under a marking `Form`.
+   * Default: the `Form`'s `requiredMark`, which marks the label while the
+   * control is required.
+   */
   readonly requiredMark?: boolean | undefined;
   readonly disabled?: boolean | undefined;
   readonly localeText?: FieldValidationText | undefined;
@@ -51,6 +57,7 @@ export function Field(props: FieldProps): ReactNode {
   const render: FieldRenderProps = {
     inputProps: {
       ...field.inputProps,
+      'aria-required': field.inputProps['aria-required'] || props.requiredMark || undefined,
       name: props.name,
       required: props.required,
       disabled: props.disabled,

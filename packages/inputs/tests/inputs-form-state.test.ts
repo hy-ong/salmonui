@@ -51,7 +51,7 @@ describe('requiredMark', () => {
 
   it('the rule is a decorative ::before with empty alternative text, in the /form stylesheet only', () => {
     const css = dist('form.css');
-    assert.match(css, /:has\(:required, \[aria-required='true'\]\), \[aria-required='true'\], \[data-required\]\) > :is\(\.salmon-field-label, \.salmon-dropdown-field-label\)::before \{[^}]*content: '\*' \/ '';[^}]*margin-inline-end: 4px;/);
+    assert.match(css, /:has\(:required, \[aria-required='true'\]\), \[aria-required='true'\], \[data-required\]\) > :is\(\.salmon-field-label, \.salmon-dropdown-field-label\)::before,\s*\.salmon-field\[data-required-mark='true'\] > \.salmon-field-label::before,\s*\.salmon-form-section\[data-required-mark='true'\] > \.salmon-form-section-title::before \{[^}]*content: '\*' \/ '';[^}]*margin-inline-end: 4px;/);
     assert.doesNotMatch(dist('text-field.css'), /data-required-mark/);
   });
 });

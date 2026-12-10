@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref, type TextareaHTMLAttributes } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState, type AriaAttributes, type ChangeEvent, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref, type TextareaHTMLAttributes } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { assignRef, useFormReset } from '@salmonui/core/internal/form';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
@@ -40,6 +40,14 @@ interface TextBaseProps extends FieldCommonProps, FieldWidthProps {
   readonly startAdornment?: ReactNode;
   readonly endAdornment?: ReactNode;
   readonly localeText?: TextFieldLocaleText | undefined;
+  /**
+   * `true` marks the label with the required asterisk
+   * (`@salmonui/inputs/form/styles.css`) and sets `aria-required` on the
+   * control, without the native `required` constraint, also outside a
+   * `Form`; `false` opts out under a `Form requiredMark`. Default: the
+   * `Form`'s, which marks the label while the field is `required`.
+   */
+  readonly requiredMark?: boolean | undefined;
   /** Root class and style (the input gets every other prop). */
   readonly className?: string | undefined;
   readonly style?: CSSProperties | undefined;
@@ -74,7 +82,7 @@ export interface TextAreaProps extends TextBaseProps, NativeTextArea {
 
 type Control = HTMLInputElement | HTMLTextAreaElement;
 
-function useTextField<E extends Control>(props: TextBaseProps & { readonly name?: string | undefined; readonly disabled?: boolean | undefined; readonly readOnly?: boolean | undefined; readonly id?: string | undefined; readonly required?: boolean | undefined; readonly onChange?: ((event: ChangeEvent<E>) => void) | undefined; readonly onBlur?: ((event: FocusEvent<E>) => void) | undefined; readonly onKeyDown?: ((event: KeyboardEvent<E>) => void) | undefined; readonly ref?: Ref<E> | undefined }) {
+function useTextField<E extends Control>(props: TextBaseProps & { readonly name?: string | undefined; readonly disabled?: boolean | undefined; readonly readOnly?: boolean | undefined; readonly id?: string | undefined; readonly required?: boolean | undefined; readonly 'aria-required'?: AriaAttributes['aria-required']; readonly onChange?: ((event: ChangeEvent<E>) => void) | undefined; readonly onBlur?: ((event: FocusEvent<E>) => void) | undefined; readonly onKeyDown?: ((event: KeyboardEvent<E>) => void) | undefined; readonly ref?: Ref<E> | undefined }) {
   const initial = useRef(props.defaultValue ?? '');
   const [value, setValue] = useControllableState<string, [TextChangeDetails]>(props.value, initial.current, props.onValueChange, 'TextField value');
   const inputRef = useRef<E | null>(null);
@@ -102,6 +110,8 @@ function useTextField<E extends Control>(props: TextBaseProps & { readonly name?
   const canClear = props.clearable === true && value !== '' && !props.disabled && !props.readOnly;
   const control = {
     ...field.inputProps,
+    // A `validation.required` rule or `requiredMark`; else the `aria-required` the caller passed.
+    'aria-required': field.inputProps['aria-required'] || (props.requiredMark ? true : props['aria-required']),
     ref: (el: E | null) => {
       inputRef.current = el;
       assignRef(props.ref as never, el);
@@ -123,7 +133,7 @@ function useTextField<E extends Control>(props: TextBaseProps & { readonly name?
   return { field, value, control, canClear, clear, inputRef, localeText };
 }
 
-const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'value', 'defaultValue', 'onValueChange', 'clearable', 'trim', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onKeyDown', 'type', 'reveal', 'resize', 'autoResize', 'maxRows', 'showCount', 'fullWidth'];
+const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'value', 'defaultValue', 'onValueChange', 'clearable', 'trim', 'startAdornment', 'endAdornment', 'localeText', 'requiredMark', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onKeyDown', 'type', 'reveal', 'resize', 'autoResize', 'maxRows', 'showCount', 'fullWidth'];
 
 /** Props that go to the native element: everything the component does not own. */
 function nativeOf(props: object): Record<string, unknown> {
@@ -138,7 +148,7 @@ function Frame(props: TextBaseProps & { readonly state: ReturnType<typeof useTex
   const { state, classNames } = props;
   return (
     <FieldStateContext value={state.field}>
-      <div className={cx('salmon-field salmon-text-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} {...state.field.rootProps}>
+      <div className={cx('salmon-field salmon-text-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} data-required-mark={props.requiredMark} {...state.field.rootProps}>
         <FieldLabel field={state.field} className={classNames?.label}>{props.label}</FieldLabel>
         <InputGroup
           size={props.size}

@@ -8,6 +8,13 @@ export interface FormSectionProps extends Omit<FieldsetHTMLAttributes<HTMLFieldS
   readonly title?: ReactNode;
   /** Text below the title, referenced by `aria-describedby`. */
   readonly description?: ReactNode;
+  /**
+   * Marks the title with the required asterisk
+   * (`data-required-mark="true"`), for a group that needs an answer as a
+   * whole; validation stays the application's. Like any marking ancestor it
+   * also marks the required fields inside. Default `false`.
+   */
+  readonly requiredMark?: boolean | undefined;
   readonly children?: ReactNode;
   /** The `<fieldset>`. */
   readonly ref?: Ref<HTMLFieldSetElement> | undefined;
@@ -21,11 +28,12 @@ export interface FormSectionProps extends Omit<FieldsetHTMLAttributes<HTMLFieldS
  * pass through.
  */
 export function FormSection(props: FormSectionProps): ReactNode {
-  const { title, description, children, className, ref, ...rest } = props;
+  const { title, description, requiredMark, children, className, ref, ...rest } = props;
   const descriptionId = `${useId()}d`;
   const hasDescription = description != null && description !== false;
   return (
     <fieldset
+      data-required-mark={requiredMark ? 'true' : undefined}
       {...rest}
       aria-describedby={hasDescription ? cx(descriptionId, rest['aria-describedby']) : rest['aria-describedby']}
       ref={ref}

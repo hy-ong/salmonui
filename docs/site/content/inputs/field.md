@@ -98,7 +98,7 @@ the rules can check it. Every built-in field is controlled with `value` /
 | `label`, `description`, `errorMessage`, `invalid`, `validation`, `validateOn`, `size`, `localeText` | shared field props |
 | `errorPlacement` | `'auto' \| 'manual'` (`'manual'` when the children render `FieldError`) |
 | `fullWidth` | `boolean`: the field fills the inline size of its container (`data-full-width`), as on `TextField`; default `false`, as wide as its content |
-| `requiredMark` | `boolean`: `true` marks the label while the control is required, `false` opts out under a `Form requiredMark` ([Required marks](/docs/inputs/form#required-marks)) |
+| `requiredMark` | `boolean`: `true` marks the label whether or not the control is required, without validation, and sets `inputProps['aria-required']`; `false` opts out under a `Form requiredMark`; unset, a marking `Form` marks the label while the control is required ([Required marks](/docs/inputs/form#marking-without-validation)) |
 
 `useFieldContext()` returns the enclosing field's state (`errors`,
 `invalid`, `validating`, ids); `FieldError` and `FieldDescription` are the

@@ -1,16 +1,21 @@
-/* Required mark (`requiredMark` on Form and Field): a
-   decorative asterisk before the label of a field whose control is required
-   (`required` or `aria-required`, on the control or a radiogroup root;
-   `data-required` on a Slider or SignaturePad, whose roles take no
-   `aria-required`). The mark's alternative text is empty, so the
-   requirement is announced once, from the control itself. A
-   `data-required-mark="true"` ancestor (Form) marks every field inside it; a
-   field opts out with `data-required-mark="false"` (Field
-   `requiredMark={false}`).
-   Select and Combobox labels are marked too; the pickers of
-   @salmonui/calendars carry the same rule in their own stylesheet. */
+/* Required mark (`requiredMark` on Form, Field, TextField, TextArea,
+   FileUpload and Form.Section): a decorative asterisk before a label. The
+   mark's alternative text is empty, so the requirement is announced once,
+   from the control itself.
+   - A `data-required-mark="true"` ancestor (Form, Form.Section) marks every
+     field inside it whose control is required (`required` or
+     `aria-required`, on the control or a radiogroup root; `data-required` on
+     a Slider or SignaturePad, whose roles take no `aria-required`); a field
+     opts out with `data-required-mark="false"` (`requiredMark={false}`).
+     Select and Combobox labels are marked too; the pickers of
+     @salmonui/calendars carry the same rule in their own stylesheet.
+   - `data-required-mark="true"` on a field root (`requiredMark` on the
+     field) marks its label whether or not the control is required, and on
+     a Form.Section marks its title: the mark without native validation. */
 
-:is([data-required-mark='true'] :is(.salmon-field, .salmon-dropdown-field):not([data-required-mark='false']), .salmon-field[data-required-mark='true']):is(:has(:required, [aria-required='true']), [aria-required='true'], [data-required]) > :is(.salmon-field-label, .salmon-dropdown-field-label)::before {
+[data-required-mark='true'] :is(.salmon-field, .salmon-dropdown-field):not([data-required-mark='false']):is(:has(:required, [aria-required='true']), [aria-required='true'], [data-required]) > :is(.salmon-field-label, .salmon-dropdown-field-label)::before,
+.salmon-field[data-required-mark='true'] > .salmon-field-label::before,
+.salmon-form-section[data-required-mark='true'] > .salmon-form-section-title::before {
   content: '*';
   content: '*' / '';
   margin-inline-end: 4px;

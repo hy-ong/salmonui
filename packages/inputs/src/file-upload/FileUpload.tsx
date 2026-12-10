@@ -128,6 +128,14 @@ export interface FileUploadProps extends FieldCommonProps, NativeInput {
   /** Content of the drop zone button. */
   readonly renderTrigger?: ((ctx: { readonly open: () => void; readonly text: string }) => ReactNode) | undefined;
   readonly localeText?: FileUploadLocaleText | undefined;
+  /**
+   * `true` marks the label with the required asterisk
+   * (`@salmonui/inputs/form/styles.css`) without the native `required`
+   * constraint, for a field that must hold a file but may keep the one it
+   * already has; `false` opts out under a `Form requiredMark`. Default: the
+   * `Form`'s, which marks the label while the field is `required`.
+   */
+  readonly requiredMark?: boolean | undefined;
   /** Locale of file sizes. Default `'en-US'`. */
   readonly locale?: string | undefined;
   readonly onBeforeFilesAdd?: ((event: BeforeFilesAddEvent) => void) | undefined;
@@ -206,7 +214,7 @@ const FileItem = memo(function FileItem({ entry, shared }: { readonly entry: Fil
 
 const DRAG = ['dragenter', 'dragover', 'dragleave', 'drop'] as const;
 /** Props the component owns; the rest go to the native input. */
-const OWN = 'label description errorMessage invalid validation validateOn size files defaultFiles onFilesChange accept multiple directory minSize maxSize maxFiles upload remove autoUpload concurrency dropTarget dropEffect showFileList showToolbar renderFile renderTrigger localeText locale onBeforeFilesAdd onBeforeUpload onUploadProgress onUploadSuccess onUploadError onUploadComplete onBeforeRemove onBeforeClear className style classNames ref onChange disabled'.split(' ');
+const OWN = 'label description errorMessage invalid validation validateOn size files defaultFiles onFilesChange accept multiple directory minSize maxSize maxFiles upload remove autoUpload concurrency dropTarget dropEffect showFileList showToolbar renderFile renderTrigger localeText requiredMark locale onBeforeFilesAdd onBeforeUpload onUploadProgress onUploadSuccess onUploadError onUploadComplete onBeforeRemove onBeforeClear className style classNames ref onChange disabled'.split(' ');
 
 /**
  * File picker with a drop zone, validation, a file list and an optional
@@ -329,7 +337,7 @@ export function FileUpload(props: FileUploadProps): ReactNode {
 
   return (
     <FieldStateContext value={field}>
-      <div ref={rootRef} className={cx('salmon-field salmon-file-upload', props.className)} style={props.style} data-size={props.size ?? 'md'} {...field.rootProps}>
+      <div ref={rootRef} className={cx('salmon-field salmon-file-upload', props.className)} style={props.style} data-size={props.size ?? 'md'} data-required-mark={props.requiredMark} {...field.rootProps}>
         <FieldLabel field={field} className={classNames?.label}>{props.label}</FieldLabel>
         <input
           {...native}

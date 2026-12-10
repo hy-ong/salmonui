@@ -132,6 +132,7 @@ is listed on [Field](/docs/inputs/field#design-notes).
 | `startAdornment`, `endAdornment` | `ReactNode` | |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
 | `fullWidth` | `boolean` | `false` |
+| `requiredMark` | `boolean`: the required asterisk and `aria-required` without the native constraint ([Required marks](/docs/inputs/form#marking-without-validation)) | the `Form`'s |
 | `localeText` | `{ clear, showPassword, validation* }` | English |
 | `classNames` | `{ group, input, label, description, error }` | |
 | `type` (TextField) | text input types | `'text'` |

@@ -192,11 +192,46 @@ sets `aria-required` on the control, so it marks the label too. A
   with empty alternative text in the danger text color, at the inline
   start of the label (so it moves to the right under `dir="rtl"`). It is
   never announced; screen readers hear "required" once, from the control.
-- `Field requiredMark` marks one custom field; `requiredMark={false}`
-  opts a field out under a marking `Form`. The rule follows the control's
-  `required` state live, so a field that becomes optional loses the mark.
+- `requiredMark={false}` on a field opts it out under a marking `Form`.
+  The rule follows the control's `required` state live, so a field that
+  becomes optional loses the mark.
 - Any element with `data-required-mark="true"` (a `<fieldset>`, a
   section of a page) marks the fields inside it the same way.
+
+### Marking without validation
+
+`requiredMark` on `Field`, `TextField`, `TextArea`, `FileUpload` or
+`Form.Section` marks that one label (or section title) whether or not the
+control is `required`, inside a `Form` or not. It adds no native
+`required` constraint and no rule, so nothing blocks the submit: the check
+is yours (a `validate` rule, the submit handler, the server). Use it when
+the native constraint does not fit, for example a file upload that keeps
+the file it already has, a list whose control is a button, or a field
+outside a `Form`:
+
+```tsx
+<TextField name="title" label="Title" requiredMark />
+<FileUpload name="photo" label="Photo" requiredMark defaultFiles={existing} />
+<Form.Section title="Slots" requiredMark>
+  <SlotList />
+</Form.Section>
+```
+
+The asterisk stays decorative; the requirement is announced from the
+control where its role takes `aria-required`:
+
+- `TextField` and `TextArea` set `aria-required="true"` on the input, so
+  screen readers announce "required" while the native validity is
+  untouched.
+- `Field` sets `inputProps['aria-required']`; spread it on a control whose
+  role takes it (a text input, `combobox`, `listbox`, `radiogroup`).
+- `FileUpload` (a button opens the picker) and `Form.Section` (a group)
+  have no role that takes `aria-required`, so their mark is visual only:
+  say the requirement in the `description` when it matters, and show an
+  error when it is not met.
+
+The mark is in `@salmonui/inputs/form/styles.css`; import it also for a
+field used outside a `Form`.
 
 ## Unsaved changes: useFormState
 
@@ -314,6 +349,7 @@ hydrated.
 | --- | --- | --- |
 | `title` | `ReactNode` (the `<legend>`) | |
 | `description` | `ReactNode` | |
+| `requiredMark` | `boolean`: marks the title ([without validation](#marking-without-validation)) | `false` |
 | `children`, `ref` (the `<fieldset>`), native fieldset props | | |
 
 `ref` is the `<form>`. Salmon sets `noValidate` so the browser's own bubbles
