@@ -172,6 +172,13 @@ only its children follow `panelMount`. The server renders the selected
 panel's content (all panels with `'eager'`), so server HTML matches the
 first client render.
 
+Panels have 12px (`--salmon-space-4`) of padding on every side, so their
+content clears the tab list in every placement (above it with the default
+placement, beside it with `start` and `end`). The `--salmon-tab-panel-padding`
+variable replaces it for a subtree, with any `padding` value:
+`--salmon-tab-panel-padding: var(--salmon-space-5) 0` keeps 16px above and
+below and none at the sides; `0` removes it.
+
 Panel height is CSS: it is layout, expressed without JavaScript
 measurement, so you set it with CSS on `TabPanel` (`className`). Panels size
 to their content by default. To fill a fixed area, give `Tabs` a height (the

@@ -145,7 +145,9 @@
 .salmon-tab-list-strip[data-reordering] .salmon-tab:not([data-dragging]) { transition: transform var(--salmon-motion-duration-fast) var(--salmon-motion-easing); }
 .salmon-tab[data-dragging] { z-index: 2; background: var(--salmon-surface-raised); box-shadow: var(--salmon-shadow-sm); cursor: grabbing; }
 
-.salmon-tab-panel { grid-area: panel; min-width: 0; padding: var(--salmon-space-4); }
+/* 12px on every side, so the content clears the tab list in any placement.
+   --salmon-tab-panel-padding replaces it (any padding shorthand, 0 for none). */
+.salmon-tab-panel { grid-area: panel; min-width: 0; padding: var(--salmon-tab-panel-padding, var(--salmon-space-4)); }
 .salmon-tab-panel[hidden] { display: none; }
 .salmon-tab-panel:focus-visible { outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring); outline-offset: calc(-1 * var(--salmon-state-focus-ring-width)); }
 
