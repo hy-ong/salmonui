@@ -578,8 +578,8 @@ export const BUDGETS = [
   // 3.36 KB (2026-12-10): the title endAdornment, measured 3.20 KB + 5 %.
   { name: '@salmonui/overlays/drawer', exports: ['@salmonui/overlays/drawer'], scope: 'initial', budget: 3.36 * KB, external: REACT },
   // The drawer stylesheet carries the dialog core and the edge panel rules.
-  // 1.83 KB (2026-12-10): the title endAdornment, measured 1.74 KB + 5 %.
-  { name: '@salmonui/overlays/drawer/styles.css', css: ['@salmonui/overlays/drawer/styles.css'], budget: 1.83 * KB, external: [] },
+  // 1.85 KB (2026-12-10): the title endAdornment and fullScreen, measured 1.76 KB + 5 %.
+  { name: '@salmonui/overlays/drawer/styles.css', css: ['@salmonui/overlays/drawer/styles.css'], budget: 1.85 * KB, external: [] },
   { name: '@salmonui/overlays/tooltip', exports: ['@salmonui/overlays/tooltip'], budget: 4 * KB, external: REACT },
   { name: '@salmonui/overlays/tooltip/styles.css', css: ['@salmonui/overlays/tooltip/styles.css'], budget: 1 * KB, external: [] },
   // Container (frame + stepped box + fill): measured 0.34 KB JS and 0.34 KB CSS, plus about 5 % (2026-12-10).

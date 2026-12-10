@@ -10,11 +10,13 @@ import type { CSSProperties, ReactElement } from 'react';
 import { css, DialogRoot, PARTS, type DialogParts, type DialogProps } from '@salmonui/core/internal/dialog-core/Dialog';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 
-export interface DrawerProps extends Omit<DialogProps, 'placement' | 'position' | 'defaultPosition' | 'onPositionChange' | 'draggable' | 'dragHandle' | 'onMoveStart' | 'onMove' | 'onMoveEnd' | 'resizable' | 'onResizeStart' | 'onResize' | 'onResizeEnd' | 'fullScreen'> {
+export interface DrawerProps extends Omit<DialogProps, 'placement' | 'position' | 'defaultPosition' | 'onPositionChange' | 'draggable' | 'dragHandle' | 'onMoveStart' | 'onMove' | 'onMoveEnd' | 'resizable' | 'onResizeStart' | 'onResize' | 'onResizeEnd'> {
   /** Edge the panel slides from: logical `'start'` (default) / `'end'`, or `'top'` / `'bottom'`. */
   readonly side?: 'start' | 'end' | 'top' | 'bottom' | undefined;
   /** Inline size (start / end) or block size (top / bottom), number px or CSS length. Default 320 px. */
   readonly size?: number | string | undefined;
+  /** Fill the screen whatever `side` and `size` are (`true`), or only below the mobile width (`'mobile'`, 640 px, as Dialog). */
+  readonly fullScreen?: boolean | 'mobile' | undefined;
 }
 
 /**

@@ -31,6 +31,25 @@
 .salmon-drawer[data-side='top'] { margin-block-end: auto; border-block-start: 0; border-end-start-radius: var(--salmon-radius-lg); border-end-end-radius: var(--salmon-radius-lg); }
 .salmon-drawer[data-side='bottom'] { margin-block-start: auto; border-block-end: 0; border-start-start-radius: var(--salmon-radius-lg); border-start-end-radius: var(--salmon-radius-lg); }
 
+/* Full screen (fullScreen, the dialog-core.css breakpoint): the panel fills
+   the screen whatever its side and size; dialog-core.css pads all four
+   edges by the safe-area insets. It still slides in from its side. */
+.salmon-dialog.salmon-drawer[data-full-screen='always'] {
+  inline-size: 100vw;
+  block-size: 100dvh;
+  border: 0;
+  border-radius: 0;
+}
+
+@media (max-width: 640px) {
+  .salmon-dialog.salmon-drawer[data-full-screen='mobile'] {
+    inline-size: 100vw;
+    block-size: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
 @starting-style {
   .salmon-drawer[open][data-side='start'] { translate: calc(-100% * var(--salmon-dir, 1)) 0; }
   .salmon-drawer[open][data-side='end'] { translate: calc(100% * var(--salmon-dir, 1)) 0; }
