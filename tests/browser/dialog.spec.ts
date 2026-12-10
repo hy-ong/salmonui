@@ -371,6 +371,27 @@ test.describe('Drawer', () => {
     expect(await activeId(page)).toBe('inner-trigger');
   });
 
+  test('a form around Body and Footer (native form in a Dialog, Form in a Drawer): Body scrolls, the title and Footer stay in view', async ({ page }) => {
+    await open(page);
+    for (const id of ['long', 'long-drawer']) {
+      await page.locator(`#${id}-trigger`).click();
+      const d = dialog(page, id);
+      await expect(d).toBeVisible();
+      const m = await d.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const body = el.querySelector('.salmon-dialog-body')!;
+        const title = el.querySelector('.salmon-dialog-title')!.getBoundingClientRect();
+        const footer = el.querySelector('.salmon-dialog-footer')!.getBoundingClientRect();
+        return { scrolls: body.scrollHeight > body.clientHeight, dialogScrollTop: el.scrollTop, titleTop: title.top - box.top, footerBottom: box.bottom - footer.bottom, viewport: footer.bottom <= innerHeight };
+      });
+      expect(m).toEqual({ scrolls: true, dialogScrollTop: 0, titleTop: expect.any(Number), footerBottom: expect.any(Number), viewport: true });
+      expect(m.titleTop).toBeGreaterThanOrEqual(0);
+      expect(m.footerBottom).toBeGreaterThanOrEqual(0);
+      await page.keyboard.press('Escape');
+      await expect(d).toHaveCount(0);
+    }
+  });
+
   test('visual metrics: the close button is a square md icon button with a 16px glyph; surface radius lg; drawer rounds only its inner edge', async ({ page }) => {
     await open(page);
     await page.locator('#basic-trigger').click();

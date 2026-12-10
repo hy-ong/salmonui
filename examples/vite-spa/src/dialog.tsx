@@ -1,5 +1,5 @@
 // Dialog family browser page (tests/browser/dialog.spec.ts):
-// Dialog (modal, modeless, draggable, resizable, a form dialog opening a form drawer), AlertDialog,
+// Dialog (modal, modeless, draggable, resizable, a form dialog opening a form drawer, long forms), AlertDialog,
 // DialogProvider + useConfirm / useAlert, Drawer.
 //
 //   ?dir=rtl  ?scheme=dark  ?hydrate (server-render, then hydrate)
@@ -12,9 +12,11 @@ import '@salmonui/core/styles.css';
 import '@salmonui/buttons/button/styles.css';
 import '@salmonui/overlays/dialog/styles.css';
 import '@salmonui/overlays/drawer/styles.css';
+import '@salmonui/inputs/form/styles.css';
 import { Button } from '@salmonui/buttons/button';
 import { AlertDialog, Dialog, DialogProvider, useAlert, useConfirm, type DialogOpenChangeEvent } from '@salmonui/overlays/dialog';
 import { Drawer } from '@salmonui/overlays/drawer';
+import { Form } from '@salmonui/inputs/form';
 import { ThemeProvider } from '@salmonui/core/theme';
 
 declare global {
@@ -180,6 +182,31 @@ function NestedForm() {
   );
 }
 
+function LongForms() {
+  // A form around Body and Footer whose content is taller than the screen: Body scrolls, Footer stays in view.
+  const content = <div style={{ blockSize: 2000 }}>Long content</div>;
+  return (
+    <>
+      <Dialog trigger={trigger('long-trigger', 'Long form')} data-test="long" title="Long form">
+        <form method="dialog">
+          <Dialog.Body>{content}</Dialog.Body>
+          <Dialog.Footer>
+            <Button type="submit">Save</Button>
+          </Dialog.Footer>
+        </form>
+      </Dialog>
+      <Drawer trigger={trigger('long-drawer-trigger', 'Long drawer form')} data-test="long-drawer" side="end" title="Long drawer form">
+        <Form method="dialog">
+          <Drawer.Body>{content}</Drawer.Body>
+          <Drawer.Footer>
+            <Button type="submit">Save</Button>
+          </Drawer.Footer>
+        </Form>
+      </Drawer>
+    </>
+  );
+}
+
 function Page() {
   const name = useRef<HTMLInputElement>(null);
   return (
@@ -280,6 +307,7 @@ function Page() {
       <Imperative />
       <Contained />
       <NestedForm />
+      <LongForms />
       <a href="#after" id="after">
         After
       </a>

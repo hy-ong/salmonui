@@ -95,6 +95,17 @@
   color: var(--salmon-text-secondary);
 }
 
+/* A form around Body and Footer (`<form method="dialog">`, Form): it takes
+   the place of Body as the shrinking flex item, so Body still scrolls and
+   Footer stays in view. :where() keeps it below class rules such as the
+   AlertDialog form's. */
+.salmon-dialog > :where(form) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
 .salmon-dialog-body {
   flex: 1 1 auto;
   min-block-size: 0;
