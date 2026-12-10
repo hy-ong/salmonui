@@ -11,7 +11,7 @@
  */
 export const EDITOR_PROPS = {
   tnbsc: 'classNames validation',
-  tnsc: 'clearable',
+  tnsc: 'clearable fullWidth',
   tn: 'endAdornment startAdornment',
   tndbsc: 'description errorMessage invalid localeText',
   tndsc: 'onValueChange',

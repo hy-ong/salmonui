@@ -119,6 +119,12 @@
   --salmon-button-c-border: var(--salmon-color-info-border);
 }
 
+/* fullWidth: the whole inline size of the container. */
+.salmon-button[data-full-width] {
+  display: flex;
+  inline-size: 100%;
+}
+
 /* Sizes: the density control metrics. */
 .salmon-button[data-size='sm'] {
   --salmon-button-h: var(--salmon-control-height-sm, 24px);

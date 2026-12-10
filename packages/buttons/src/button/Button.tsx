@@ -47,6 +47,8 @@ export interface ButtonBaseProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   iconStart?: ReactNode;
   /** Decorative icon after the label (inline-end; follows `dir`). */
   iconEnd?: ReactNode;
+  /** Fills the inline size of its container (`data-full-width`). Default `false`. */
+  fullWidth?: boolean | undefined;
   /** Square metrics for a button that shows only an icon; requires `aria-label` or `aria-labelledby`. */
   iconOnly?: boolean | undefined;
   /** Shows a spinner, sets `aria-busy` and `aria-disabled` (focus is kept) and ignores activation. */
@@ -80,7 +82,7 @@ const prevent = (event: MouseEvent) => event.preventDefault();
 /**
  * Button (APG Button, native `<button>`). `type` defaults to `"button"`.
  * Styling hooks: `.salmon-button` with `data-variant`, `data-tone`,
- * `data-size`, `data-icon-only`, `data-loading`, `data-progress`,
+ * `data-size`, `data-icon-only`, `data-full-width`, `data-loading`, `data-progress`,
  * `data-floating`.
  */
 export function Button(props: ButtonProps): ReactElement {
@@ -93,6 +95,7 @@ export function Button(props: ButtonProps): ReactElement {
     iconStart,
     iconEnd,
     iconOnly,
+    fullWidth,
     loading,
     loadingLabel,
     spinner,
@@ -142,6 +145,7 @@ export function Button(props: ButtonProps): ReactElement {
     'data-tone': tone ?? group?.tone ?? (position ? 'primary' : 'neutral'),
     'data-size': size ?? group?.size ?? 'md',
     'data-icon-only': iconOnly ? '' : undefined,
+    'data-full-width': fullWidth ? '' : undefined,
     'data-loading': loading ? '' : undefined,
     'data-progress': value,
     'data-floating': position,

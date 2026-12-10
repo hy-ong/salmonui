@@ -80,6 +80,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
     className,
     style,
     size,
+    fullWidth,
     searchable = false,
     searchPlaceholder,
     onSearchChange,
@@ -443,6 +444,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
 
   const dataAttrs = {
     'data-size': size ?? 'md',
+    'data-full-width': fullWidth ? '' : undefined,
     'data-open': open ? '' : undefined,
     'data-disabled': disabled ? '' : undefined,
     'data-readonly': readOnly ? '' : undefined,

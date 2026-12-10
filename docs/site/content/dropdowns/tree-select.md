@@ -215,6 +215,10 @@ or 40 px with 8, 12 or 16 px of inline padding and 14, 16 or 20 px icons,
 as on [Select](/docs/dropdowns/select#size); chips follow the size and the
 tree rows keep one size.
 
+`fullWidth` (`boolean`, default `false`) makes the root fill the inline size
+of its container; the root carries `data-full-width`. Without it the control
+keeps its own width.
+
 ## Data ownership
 
 There is no method that returns the tree's data: the application already owns `data`, the value and the

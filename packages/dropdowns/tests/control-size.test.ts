@@ -55,6 +55,16 @@ describe('size prop (control sizes)', () => {
     });
   }
 
+  it('fullWidth: data-full-width on the Select, Combobox and TreeSelect root and on the field around it, never a DOM attribute', () => {
+    for (const [, type, cls, props] of cases.slice(0, 3)) {
+      const bare = render(type, { ...props, fullWidth: true });
+      assert.match(bare, new RegExp(`<div[^>]*class="${cls}[^"]*"[^>]*data-full-width=""`));
+      assert.doesNotMatch(bare, /fullwidth=/i);
+      assert.doesNotMatch(render(type, props), /data-full-width/);
+    }
+    assert.match(render(Select, { data: FRUITS, label: 'Fruit', fullWidth: true }), /^<div class="salmon-dropdown-field" data-full-width="">/);
+  });
+
   it('a picker keeps its inner field at md: the picker root sizes the control', () => {
     const html = render(DatePicker, { label: 'Date', size: 'sm' });
     assert.equal(rootSize(html, 'salmon-date-picker'), 'sm');

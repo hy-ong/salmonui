@@ -2,7 +2,7 @@
 
 import { useRef, useState, type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
-import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { cx, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
 import { assignRef, useFormReset } from '@salmonui/core/internal/form';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { clearOnEscape, InputGroup } from '../internal/input-group/input-group.js';
@@ -30,7 +30,7 @@ declare module '@salmonui/core/locale' {
 
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'size' | 'type' | 'className' | 'style' | 'children'>;
 
-export interface ColorFieldProps extends FieldCommonProps, NativeInput {
+export interface ColorFieldProps extends FieldCommonProps, FieldWidthProps, NativeInput {
   readonly value?: ColorInput | null | undefined;
   readonly defaultValue?: ColorInput | null | undefined;
   /** Called with the entry in `valueFormat` after it parses (blur or Enter), or null when emptied. */
@@ -49,7 +49,7 @@ export interface ColorFieldProps extends FieldCommonProps, NativeInput {
   readonly ref?: Ref<HTMLInputElement> | undefined;
 }
 
-const OWN = new Set(['value', 'defaultValue', 'onValueChange', 'valueFormat', 'clearable', 'showSwatch', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'name', 'form', 'onBlur', 'onKeyDown', 'onChange']);
+const OWN = new Set(['fullWidth', 'value', 'defaultValue', 'onValueChange', 'valueFormat', 'clearable', 'showSwatch', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'name', 'form', 'onBlur', 'onKeyDown', 'onChange']);
 
 /**
  * A text field for a color: accepts hex, `rgb()` and
@@ -86,7 +86,7 @@ export function ColorField(props: ColorFieldProps): ReactNode {
 
   return (
     <FieldStateContext value={field}>
-      <div className={cx('salmon-field salmon-color-field', props.className)} style={props.style} data-size={props.size ?? 'md'} {...field.rootProps}>
+      <div className={cx('salmon-field salmon-color-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} {...field.rootProps}>
         <FieldLabel field={field} className={props.classNames?.label}>{props.label}</FieldLabel>
         <InputGroup
           size={props.size}

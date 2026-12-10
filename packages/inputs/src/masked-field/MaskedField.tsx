@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
-import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { cx, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
 import { assignRef, useFormReset } from '@salmonui/core/internal/form';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { clearOnEscape, InputGroup } from '../internal/input-group/input-group.js';
@@ -30,7 +30,7 @@ declare module '@salmonui/core/locale' {
 
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'size' | 'type' | 'className' | 'style' | 'children' | 'placeholder'>;
 
-export interface MaskedFieldProps extends FieldCommonProps, NativeInput {
+export interface MaskedFieldProps extends FieldCommonProps, FieldWidthProps, NativeInput {
   /** The mask; an empty mask is plain text. */
   readonly mask: string;
   /** Custom mask characters: allowed characters or a RegExp per character. */
@@ -56,7 +56,7 @@ export interface MaskedFieldProps extends FieldCommonProps, NativeInput {
   readonly ref?: Ref<HTMLInputElement> | undefined;
 }
 
-const OWN = new Set(['mask', 'tokens', 'placeholderChar', 'placeholder', 'value', 'defaultValue', 'onValueChange', 'submitValue', 'clearable', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'name', 'form', 'onBlur', 'onFocus', 'onKeyDown', 'onChange']);
+const OWN = new Set(['fullWidth', 'mask', 'tokens', 'placeholderChar', 'placeholder', 'value', 'defaultValue', 'onValueChange', 'submitValue', 'clearable', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'name', 'form', 'onBlur', 'onFocus', 'onKeyDown', 'onChange']);
 
 /**
  * Text input with an input mask. The
@@ -163,7 +163,7 @@ export function MaskedField(props: MaskedFieldProps): ReactNode {
 
   return (
     <FieldStateContext value={field}>
-      <div className={cx('salmon-field salmon-text-field salmon-masked-field', props.className)} style={props.style} data-size={props.size ?? 'md'} {...field.rootProps}>
+      <div className={cx('salmon-field salmon-text-field salmon-masked-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} {...field.rootProps}>
         <FieldLabel field={field} className={props.classNames?.label}>{props.label}</FieldLabel>
         <InputGroup size={props.size} start={props.startAdornment} end={props.endAdornment} clear={canClear ? { label: localeText?.clear ?? 'Clear', onClear: () => clear('pointer') } : null} className={props.classNames?.group}>
           <input

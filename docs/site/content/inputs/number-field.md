@@ -100,6 +100,7 @@ input submits the number.
 | `clampBehavior` | `'blur' \| 'none'` | `'blur'` |
 | `showStepper`, `incrementOnWheel` | `boolean` | `true`, `false` |
 | `localeText` | `{ increment, decrement, clear, validation* }` | English |
+| `fullWidth` | `boolean` | `false` |
 | shared field props | `label`, `description`, `errorMessage`, `invalid`, `validation`, `validateOn`, `size`, `clearable`, adornments | |
 
 `ref` is the visible native `<input>`; unknown props go to it. Full

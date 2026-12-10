@@ -35,10 +35,12 @@ imperative focus and activation; there are no component methods.
   `density: 'compact'` tightens each of them by 4 px (see
   [Density](/docs/data-grid/appearance#density)); use `size="lg"` for
   larger touch targets.
+- `fullWidth`: `boolean` (default `false`). The button fills the inline size
+  of its container and carries `data-full-width`.
 
 Every state is a `data-*` styling hook on `.salmon-button`: `data-variant`,
-`data-tone`, `data-size`, `data-icon-only`, `data-loading`, `data-pressed`,
-`data-floating`. Keyboard focus shows a `:focus-visible` ring from the
+`data-tone`, `data-size`, `data-icon-only`, `data-full-width`, `data-loading`,
+`data-pressed`, `data-floating`. Keyboard focus shows a `:focus-visible` ring from the
 theme's focus color; `:hover` and `:active` change the fill.
 
 <!-- demo: button-basics -->

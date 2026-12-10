@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { formatValue, parseNumber } from '@salmonui/core/format';
 import { useControllableState } from '@salmonui/core/internal/controllable';
-import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { cx, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
 import { assignRef, useFormReset } from '@salmonui/core/internal/form';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { DEFAULT_VALIDATION_MESSAGES as MESSAGES } from '@salmonui/core/validation';
@@ -30,7 +30,7 @@ declare module '@salmonui/core/locale' {
 
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'size' | 'type' | 'className' | 'style' | 'children' | 'min' | 'max' | 'step'>;
 
-export interface NumberFieldProps extends FieldCommonProps, NativeInput {
+export interface NumberFieldProps extends FieldCommonProps, FieldWidthProps, NativeInput {
   readonly value?: number | null | undefined;
   readonly defaultValue?: number | null | undefined;
   readonly onValueChange?: ((value: number | null, details: NumberChangeDetails) => void) | undefined;
@@ -67,7 +67,7 @@ export interface NumberFieldProps extends FieldCommonProps, NativeInput {
   readonly ref?: Ref<HTMLInputElement> | undefined;
 }
 
-const OWN = new Set(['value', 'defaultValue', 'onValueChange', 'min', 'max', 'step', 'showStepper', 'formatOptions', 'format', 'currency', 'locale', 'decimals', 'restrictDecimals', 'clampBehavior', 'incrementOnWheel', 'clearable', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'name', 'form', 'onBlur', 'onFocus', 'onKeyDown', 'onChange', 'onWheel']);
+const OWN = new Set(['fullWidth', 'value', 'defaultValue', 'onValueChange', 'min', 'max', 'step', 'showStepper', 'formatOptions', 'format', 'currency', 'locale', 'decimals', 'restrictDecimals', 'clampBehavior', 'incrementOnWheel', 'clearable', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'name', 'form', 'onBlur', 'onFocus', 'onKeyDown', 'onChange', 'onWheel']);
 
 const formats = new Map<string, Intl.NumberFormat>();
 function numberFormat(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
@@ -178,7 +178,7 @@ export function NumberField(props: NumberFieldProps): ReactNode {
 
   return (
     <FieldStateContext value={field}>
-      <div className={cx('salmon-field salmon-number-field', props.className)} style={props.style} data-size={props.size ?? 'md'} {...field.rootProps}>
+      <div className={cx('salmon-field salmon-number-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} {...field.rootProps}>
         <FieldLabel field={field} className={props.classNames?.label}>{props.label}</FieldLabel>
         <InputGroup
           size={props.size}

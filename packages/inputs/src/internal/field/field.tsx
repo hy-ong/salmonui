@@ -376,6 +376,15 @@ export interface FieldCommonProps {
   readonly size?: FieldSize | undefined;
 }
 
+/** Width of the text-entry fields (TextField, TextArea, NumberField, MaskedField, ColorField). */
+export interface FieldWidthProps {
+  /** Fills the inline size of the container (`data-full-width` on the root). Default `false`: as wide as the control's own size. */
+  readonly fullWidth?: boolean | undefined;
+}
+
+/** `data-full-width` of a field root. */
+export const fullWidthAttr = (fullWidth: boolean | undefined): '' | undefined => (fullWidth ? '' : undefined);
+
 /** Text of the error part: `errorMessage` (node or function) or the first error. */
 export function errorContent(field: FieldState): ReactNode {
   const custom = field.errorMessage;

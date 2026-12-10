@@ -120,6 +120,11 @@ of inline padding, and 14, 16 or 20 px icons. The root carries
 the same prop, so a row of mixed controls lines up. The popup and its
 option rows keep one size at every control size.
 
+`fullWidth` (`boolean`, default `false`) makes the root fill the inline size
+of its container; the root carries `data-full-width`. With a label or other
+field parts, the outer `.salmon-dropdown-field` carries `data-full-width` and
+fills the container too. Without it the control keeps its own width.
+
 <!-- demo: control-sizes -->
 
 ## Server rendering

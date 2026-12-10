@@ -29,6 +29,7 @@ interface ControlProps {
   readonly required?: boolean | undefined;
   readonly disabled?: boolean | undefined;
   readonly onBlur?: ((event: FocusEvent<HTMLElement>) => void) | undefined;
+  readonly fullWidth?: boolean | undefined;
 }
 
 /**
@@ -73,7 +74,7 @@ export function FieldParts<P extends object>(props: DropdownFieldProps & P & { r
   );
   if (label == null && description == null && !error) return control;
   return (
-    <div className="salmon-dropdown-field">
+    <div className="salmon-dropdown-field" data-full-width={own.fullWidth ? '' : undefined}>
       {label != null && (
         <label className="salmon-dropdown-field-label" id={`${base}l`} onClick={focusControl}>
           {label}

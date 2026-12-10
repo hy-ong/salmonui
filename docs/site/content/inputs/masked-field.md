@@ -102,6 +102,7 @@ rule: a static `<label>` above the input.
 | `onValueChange` | `(raw, { masked, complete, source, reason }) => void` | |
 | `submitValue` | `'raw' \| 'masked'` | `'raw'` |
 | `localeText` | `{ incomplete, clear, validation* }` | English |
+| `fullWidth` | `boolean` | `false` |
 | shared field props | `label`, `description`, `errorMessage`, `invalid`, `validation`, `validateOn`, `size`, `clearable`, adornments | |
 
 `ref` is the visible native `<input>`. Full signatures:

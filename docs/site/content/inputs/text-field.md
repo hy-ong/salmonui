@@ -128,6 +128,7 @@ is listed on [Field](/docs/inputs/field#design-notes).
 | `trim` | `boolean` | `false` |
 | `startAdornment`, `endAdornment` | `ReactNode` | |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
+| `fullWidth` | `boolean` | `false` |
 | `localeText` | `{ clear, showPassword, validation* }` | English |
 | `classNames` | `{ group, input, label, description, error }` | |
 | `type` (TextField) | text input types | `'text'` |

@@ -16,6 +16,12 @@
   color: var(--salmon-text-primary);
 }
 
+/* fullWidth: the whole inline size of the container. */
+.salmon-select[data-full-width] {
+  display: grid;
+  inline-size: 100%;
+}
+
 /* Control sizes: the trigger
    rules read these variables with the `md` metrics as fallbacks; the popup
    rows keep one size. */

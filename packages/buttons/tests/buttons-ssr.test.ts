@@ -41,6 +41,11 @@ describe('Button markup', () => {
     for (const size of ['sm', 'md', 'lg'] as const) assert.equal(attr(button({ size, children: 'x' }), 'data-size'), size);
   });
 
+  it('fullWidth is the data-full-width hook, absent by default', () => {
+    assert.equal(attr(button({ fullWidth: true, children: 'x' }), 'data-full-width'), '');
+    assert.equal(attr(button({ children: 'x' }), 'data-full-width'), null);
+  });
+
   it('disabled is the native attribute', () => {
     const out = button({ disabled: true, children: 'x' });
     assert.match(out, /\sdisabled=""/);

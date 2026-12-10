@@ -214,7 +214,9 @@ Every exported symbol and type is listed in the
 Color`), `onValueChange`, `onValueCommit`, `name`, `form`, `valueFormat`,
 `step`, `disabled`, `localeText`, `aria-label`, `aria-labelledby`, `id`,
 `className`, `style` and `ref` (the root); `ColorSlider` adds `channel`
-and `orientation`. `ColorField` takes the TextField props plus
+and `orientation`. `ColorField` takes the TextField props (including
+`fullWidth`, default `false`, which fills the container's inline size and
+sets `data-full-width` on the root) plus
 `valueFormat`, `showSwatch` and `onValueChange(value, { source, reason,
 color })`. `ColorSwatchPicker` takes `colors`, `columns`, `value`,
 `defaultValue`, `onValueChange(value, { source, reason, color })`,

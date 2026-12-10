@@ -171,6 +171,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
     className,
     style,
     size,
+    fullWidth,
     classNames,
     styles,
     ref,
@@ -668,6 +669,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
 
   const dataAttrs = {
     'data-size': size ?? 'md',
+    'data-full-width': fullWidth ? '' : undefined,
     'data-open': open ? '' : undefined,
     'data-disabled': disabled ? '' : undefined,
     'data-readonly': readOnly ? '' : undefined,

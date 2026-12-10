@@ -4,7 +4,7 @@ import { useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, ty
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { assignRef, useFormReset } from '@salmonui/core/internal/form';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
-import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { cx, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
 import { clearOnEscape, InputGroup } from '../internal/input-group/input-group.js';
 
 /** Second argument of `onValueChange`. */
@@ -24,7 +24,7 @@ declare module '@salmonui/core/locale' {
   }
 }
 
-interface TextBaseProps extends FieldCommonProps {
+interface TextBaseProps extends FieldCommonProps, FieldWidthProps {
   readonly value?: string | undefined;
   readonly defaultValue?: string | undefined;
   readonly onValueChange?: ((value: string, details: TextChangeDetails) => void) | undefined;
@@ -121,7 +121,7 @@ function useTextField<E extends Control>(props: TextBaseProps & { readonly name?
   return { field, value, control, canClear, clear, inputRef, localeText };
 }
 
-const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'value', 'defaultValue', 'onValueChange', 'clearable', 'trim', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onKeyDown', 'type', 'reveal', 'resize', 'autoResize', 'showCount'];
+const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'value', 'defaultValue', 'onValueChange', 'clearable', 'trim', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onKeyDown', 'type', 'reveal', 'resize', 'autoResize', 'showCount', 'fullWidth'];
 
 /** Props that go to the native element: everything the component does not own. */
 function nativeOf(props: object): Record<string, unknown> {
@@ -136,7 +136,7 @@ function Frame(props: TextBaseProps & { readonly state: ReturnType<typeof useTex
   const { state, classNames } = props;
   return (
     <FieldStateContext value={state.field}>
-      <div className={cx('salmon-field salmon-text-field', props.className)} style={props.style} data-size={props.size ?? 'md'} {...state.field.rootProps}>
+      <div className={cx('salmon-field salmon-text-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} {...state.field.rootProps}>
         <FieldLabel field={state.field} className={classNames?.label}>{props.label}</FieldLabel>
         <InputGroup
           size={props.size}

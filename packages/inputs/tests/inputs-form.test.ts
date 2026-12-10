@@ -7,6 +7,8 @@ import { renderToString } from 'react-dom/server';
 import { compileValidationRules, NO_ERRORS, type FieldValidation, type FieldValidatorContext } from '@salmonui/core/validation';
 import { Field, FieldDescription, FieldError, Form, type FieldRenderProps } from '@salmonui/inputs/form';
 import { TextArea, TextField } from '@salmonui/inputs/text-field';
+import { NumberField } from '@salmonui/inputs/number-field';
+import { MaskedField } from '@salmonui/inputs/masked-field';
 import { assertBudget } from '../../../tooling/bench/budget.mjs';
 
 const html = (element: ReactElement) => renderToString(element);
@@ -75,6 +77,15 @@ describe('TextField markup', () => {
     assert.ok(errId);
     assert.match(bad, new RegExp(`class="salmon-field-error" id="${errId}">Wrong<`));
     assert.match(attr(bad, 'input', 'aria-describedby') ?? '', new RegExp(errId!));
+  });
+
+  it('fullWidth marks the field root (TextField, TextArea, NumberField, MaskedField) with data-full-width and never reaches the control', () => {
+    for (const el of [h(TextField, { 'aria-label': 'x', fullWidth: true }), h(TextArea, { 'aria-label': 'x', fullWidth: true }), h(NumberField, { 'aria-label': 'x', fullWidth: true }), h(MaskedField, { 'aria-label': 'x', mask: '000', fullWidth: true })]) {
+      const out = html(el);
+      assert.match(out, /^<div class="salmon-field[^"]*"[^>]*data-full-width=""/);
+      assert.doesNotMatch(out, /fullwidth=/i);
+    }
+    assert.doesNotMatch(html(h(TextField, { 'aria-label': 'x' })), /data-full-width/);
   });
 
   it('server markup is deterministic and ids come from useId', () => {

@@ -178,6 +178,8 @@ export interface DropdownCommonProps<Item> {
 
   /** Control size: `'sm'` 24px, `'md'` 32px (default), `'lg'` 40px tall. */
   readonly size?: 'sm' | 'md' | 'lg' | undefined;
+  /** Fills the inline size of the container (`data-full-width` on the root and on the field around it). Default `false`. */
+  readonly fullWidth?: boolean | undefined;
   readonly localeText?: Partial<DropdownLocaleText>;
   readonly className?: string | undefined;
   readonly style?: CSSProperties | undefined;

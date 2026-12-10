@@ -99,6 +99,11 @@ variants take it too. Chips and their remove buttons are 20, 24 or 28 px;
 at `sm` the remove button's hit area still covers 24 × 24 px, so touch
 targets stay at the WCAG minimum. The popup keeps one size.
 
+`fullWidth` (`boolean`, default `false`) makes the root fill the inline size
+of its container; the root carries `data-full-width`. With a label or other
+field parts, the outer `.salmon-dropdown-field` carries `data-full-width` and
+fills the container too. Without it the control keeps its own width.
+
 ## Server rendering
 
 The server renders the input, the selected label and, with `name`, the
