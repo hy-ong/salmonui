@@ -589,13 +589,13 @@ export const BUDGETS = [
   { name: '@salmonui/overlays/tooltip/styles.css', css: ['@salmonui/overlays/tooltip/styles.css'], budget: 1 * KB, external: [] },
   // Container (frame + stepped box + fill): measured 0.34 KB JS and 0.34 KB CSS, plus about 5 % (2026-12-10).
   { name: '@salmonui/layout/container', exports: ['@salmonui/layout/container'], budget: 0.36 * KB, external: REACT },
-  // 0.65 KB (2026-12-10): the stylesheet carries the Stack rules for `fill` and the full-screen
-  // surface, measured 0.62 KB + 5 %.
-  { name: '@salmonui/layout/container/styles.css', css: ['@salmonui/layout/container/styles.css'], budget: 0.65 * KB, external: [] },
-  // Stack (with verticalBelow and the full-screen surface): measured 0.50 KB JS and 0.42 KB CSS,
-  // plus about 5 % (2026-12-10).
-  { name: '@salmonui/layout/stack', exports: ['@salmonui/layout/stack'], budget: 0.53 * KB, external: REACT },
-  { name: '@salmonui/layout/stack/styles.css', css: ['@salmonui/layout/stack/styles.css'], budget: 0.44 * KB, external: [] },
+  // 0.71 KB (2026-12-10): the stylesheet carries the Stack rules for `fill`, the full-screen
+  // surface and Stack.Item minSize, measured 0.67 KB + 5 %.
+  { name: '@salmonui/layout/container/styles.css', css: ['@salmonui/layout/container/styles.css'], budget: 0.71 * KB, external: [] },
+  // Stack (with verticalBelow, the full-screen surface and Stack.Item minSize): measured 0.55 KB JS
+  // and 0.47 KB CSS, plus about 5 % (2026-12-10).
+  { name: '@salmonui/layout/stack', exports: ['@salmonui/layout/stack'], budget: 0.58 * KB, external: REACT },
+  { name: '@salmonui/layout/stack/styles.css', css: ['@salmonui/layout/stack/styles.css'], budget: 0.50 * KB, external: [] },
   // Grid: measured 0.43 KB JS and 0.32 KB CSS, plus about 5 % (2026-12-10).
   { name: '@salmonui/layout/grid', exports: ['@salmonui/layout/grid'], budget: 0.45 * KB, external: REACT },
   { name: '@salmonui/layout/grid/styles.css', css: ['@salmonui/layout/grid/styles.css'], budget: 0.34 * KB, external: [] },

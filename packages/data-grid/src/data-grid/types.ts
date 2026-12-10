@@ -544,7 +544,9 @@ export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQu
    * CSS length. When the parent leaves less room (a `Stack.Item grow` under tall
    * content), the grid keeps this height and overflows its parent instead of shrinking
    * to a sliver, so the scrolling ancestor scrolls. Ignored for a px, length or
-   * `'auto'` height. Default: none (the grid can shrink to 0).
+   * `'auto'` height. Default: none (the grid can shrink to 0). In a `Stack.Item grow`
+   * with more content after it, set `minSize` on the `Stack.Item` instead; otherwise
+   * the grid overflows onto that content.
    */
   minHeight?: number | string;
   width?: number | string;

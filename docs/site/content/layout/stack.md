@@ -118,6 +118,29 @@ fills the rest.
 </Stack>
 ```
 
+Because the item may shrink to 0, a short Stack squeezes it when the
+content around it needs the room. `minSize` (a number of pixels or a CSS
+length) keeps the item at least that size on the main axis (its height in
+a vertical Stack, its width in a horizontal one); the Stack then overflows
+and its scrolling ancestor scrolls, so the content after the item stays
+below it instead of being covered.
+
+```tsx
+<Stack style={{ blockSize: '100%' }}>
+  <Filters />
+  <Stack.Item grow minSize={240}>
+    <DataGrid height="100%" … />
+  </Stack.Item>
+  <Footer />
+</Stack>
+```
+
+Set the minimum on the item rather than the grid's `minHeight` when other
+content follows the item: a grid's `minHeight` only keeps the grid tall, so
+the item stays small and the grid overflows onto that content. With
+`verticalBelow`, an item with `minSize` takes the larger of the two minimum
+widths.
+
 ## A row of buttons
 
 `<ButtonGroup attached={false}>` from `@salmonui/buttons/button` spaces

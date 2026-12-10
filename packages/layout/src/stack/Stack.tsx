@@ -58,13 +58,31 @@ export function Stack(props: StackProps): ReactElement {
 export interface StackItemProps extends HTMLAttributes<HTMLDivElement> {
   /** Takes the space left on the main axis (and lets its content shrink into it). */
   readonly grow?: boolean | undefined;
+  /**
+   * Minimum size on the Stack's main axis (block size in a vertical Stack,
+   * inline size in a horizontal one): a number of pixels or a CSS length.
+   * A `grow` item otherwise shrinks to 0 when the Stack is short of room;
+   * with `minSize` it keeps this size and the Stack overflows, so its
+   * scrolling ancestor scrolls. Default: none.
+   */
+  readonly minSize?: number | string | undefined;
   readonly ref?: Ref<HTMLDivElement> | undefined;
 }
 
 /** A Stack child (`.salmon-stack-item`); `grow` makes it fill the space left. */
 export function StackItem(props: StackItemProps): ReactElement {
-  const { grow, className, ...rest } = props;
-  return <div {...rest} className={className ? `salmon-stack-item ${className}` : 'salmon-stack-item'} data-grow={grow ? '' : undefined} />;
+  const { grow, minSize, className, style, ...rest } = props;
+  // Own variable, gated by data-min-size: a nested Stack.Item that inherits it ignores it.
+  const computed = minSize === undefined ? style : ({ '--salmon-stack-item-own-min-size': typeof minSize === 'number' ? `${minSize}px` : minSize, ...style } as CSSProperties);
+  return (
+    <div
+      {...rest}
+      className={className ? `salmon-stack-item ${className}` : 'salmon-stack-item'}
+      style={computed}
+      data-grow={grow ? '' : undefined}
+      data-min-size={minSize === undefined ? undefined : ''}
+    />
+  );
 }
 
 Stack.Item = StackItem;

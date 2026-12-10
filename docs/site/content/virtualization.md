@@ -22,7 +22,9 @@ virtualization off. `minHeight` (px or a CSS length) keeps a percentage-height
 grid at least that tall: in a parent that leaves it less room, such as a
 `Stack.Item grow` below content taller than the screen, the grid keeps that
 height and its scrolling ancestor scrolls, instead of the grid shrinking to a
-sliver. It has no effect on other heights.
+sliver. It has no effect on other heights. When other content follows the
+`Stack.Item grow`, set `minSize` on the `Stack.Item` instead: the grid's
+`minHeight` keeps only the grid tall, and it overflows onto that content.
 
 ```tsx
 <Stack.Item grow>
