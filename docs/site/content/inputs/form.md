@@ -48,8 +48,36 @@ inside keep the layout you give them. Native fieldset attributes such as
 </Form>
 ```
 
-The hooks are `.salmon-form-section`, `.salmon-form-section-title` and
-`.salmon-form-section-description` (`@salmonui/inputs/form/styles.css`).
+The hooks are `.salmon-form-section`, `.salmon-form-section-title`,
+`.salmon-form-section-description` and `.salmon-form-section-error`
+(`@salmonui/inputs/form/styles.css`).
+
+### Section errors
+
+`error` on `Form.Section` shows an error of the whole group, such as a
+rule across its fields or a list that needs at least one entry, below the
+title and description. It has the look of a field error
+(`.salmon-field-error`), is announced when it appears (`role="alert"`)
+and describes the group (`aria-describedby`). The check is yours: set
+`error` from your state or the submit handler and clear it when the group
+is valid.
+
+```tsx
+<Form.Section title="Slots" requiredMark error={slots.length ? null : 'Assign at least one slot.'}>
+  <SlotList value={slots} onChange={setSlots} />
+</Form.Section>
+```
+
+For an error that belongs to no field and no section (a failed save, a
+rule across sections), render `FieldError` outside any field: it shows its
+children in the same look with `role="alert"`, and nothing while they are
+null.
+
+```tsx
+import { FieldError } from '@salmonui/inputs/form';
+
+<FieldError>{saveError}</FieldError>
+```
 
 ## Rules
 
@@ -227,8 +255,8 @@ control where its role takes `aria-required`:
   role takes it (a text input, `combobox`, `listbox`, `radiogroup`).
 - `FileUpload` (a button opens the picker) and `Form.Section` (a group)
   have no role that takes `aria-required`, so their mark is visual only:
-  say the requirement in the `description` when it matters, and show an
-  error when it is not met.
+  say the requirement in the `description` when it matters, and show a
+  [section error](#section-errors) when it is not met.
 
 The mark is in `@salmonui/inputs/form/styles.css`; import it also for a
 field used outside a `Form`.
@@ -312,7 +340,9 @@ dragging a Slider or drawing a signature causes no React render.
 Every field renders its error below the control with the id its
 `aria-errormessage` points at; `errorMessage` replaces the text or receives
 `{ errors }`. For a custom layout, render `FieldError` yourself in
-a [`Field`](/docs/inputs/field) with `errorPlacement="manual"`.
+a [`Field`](/docs/inputs/field) with `errorPlacement="manual"`. Errors of a
+group or of the whole form go in `Form.Section error` or a `FieldError`
+outside any field ([Section errors](#section-errors)).
 
 ## SSR
 
@@ -350,6 +380,7 @@ hydrated.
 | `title` | `ReactNode` (the `<legend>`) | |
 | `description` | `ReactNode` | |
 | `requiredMark` | `boolean`: marks the title ([without validation](#marking-without-validation)) | `false` |
+| `error` | `ReactNode`: an error of the whole group ([Section errors](#section-errors)) | |
 | `children`, `ref` (the `<fieldset>`), native fieldset props | | |
 
 `ref` is the `<form>`. Salmon sets `noValidate` so the browser's own bubbles

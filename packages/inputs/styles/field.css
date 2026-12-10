@@ -37,8 +37,12 @@
   color: var(--salmon-text-secondary);
 }
 
+/* The font is set here too, so an error outside a field root (Form.Section
+   `error`, a standalone FieldError) looks the same as one inside. */
 .salmon-field-error {
+  font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-sm);
+  line-height: var(--salmon-line-height-normal);
   color: var(--salmon-color-danger-text);
 }
 

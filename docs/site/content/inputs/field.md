@@ -102,7 +102,9 @@ the rules can check it. Every built-in field is controlled with `value` /
 
 `useFieldContext()` returns the enclosing field's state (`errors`,
 `invalid`, `validating`, ids); `FieldError` and `FieldDescription` are the
-error and description parts for custom layouts.
+error and description parts for custom layouts. Outside a field,
+`FieldError` is a standalone error in the same look (`role="alert"`) for
+errors that belong to no single field ([Section errors](/docs/inputs/form#section-errors)).
 
 Full signatures: [`@salmonui/inputs/form` API reference](/docs/reference/inputs/form)
 (`Field`, `FieldError`, `FieldDescription`, `useFieldContext`, `FieldCommonProps`).

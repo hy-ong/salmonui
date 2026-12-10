@@ -15,6 +15,13 @@ export interface FormSectionProps extends Omit<FieldsetHTMLAttributes<HTMLFieldS
    * also marks the required fields inside. Default `false`.
    */
   readonly requiredMark?: boolean | undefined;
+  /**
+   * An error of the whole group ("Pick at least one slot"), shown below the
+   * title and description in the field error's look, announced
+   * (`role="alert"`) and referenced by `aria-describedby`. Nothing renders
+   * while it is null or `false`.
+   */
+  readonly error?: ReactNode;
   readonly children?: ReactNode;
   /** The `<fieldset>`. */
   readonly ref?: Ref<HTMLFieldSetElement> | undefined;
@@ -28,14 +35,17 @@ export interface FormSectionProps extends Omit<FieldsetHTMLAttributes<HTMLFieldS
  * pass through.
  */
 export function FormSection(props: FormSectionProps): ReactNode {
-  const { title, description, requiredMark, children, className, ref, ...rest } = props;
-  const descriptionId = `${useId()}d`;
+  const { title, description, requiredMark, error, children, className, ref, ...rest } = props;
+  const base = useId();
+  const descriptionId = `${base}d`;
+  const errorId = `${base}e`;
   const hasDescription = description != null && description !== false;
+  const hasError = error != null && error !== false;
   return (
     <fieldset
       data-required-mark={requiredMark ? 'true' : undefined}
       {...rest}
-      aria-describedby={hasDescription ? cx(descriptionId, rest['aria-describedby']) : rest['aria-describedby']}
+      aria-describedby={cx(hasDescription && descriptionId, hasError && errorId, rest['aria-describedby']) || undefined}
       ref={ref}
       className={cx('salmon-form-section', className)}
     >
@@ -44,6 +54,11 @@ export function FormSection(props: FormSectionProps): ReactNode {
         <p className="salmon-form-section-description" id={descriptionId}>
           {description}
         </p>
+      ) : null}
+      {hasError ? (
+        <div className="salmon-field-error salmon-form-section-error" id={errorId} role="alert">
+          {error}
+        </div>
       ) : null}
       {children}
     </fieldset>

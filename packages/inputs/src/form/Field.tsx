@@ -86,10 +86,21 @@ export { useFieldContext } from '@salmonui/core/internal/field/context';
 /**
  * The error part for custom layouts: renders the enclosing field's
  * error (or `children`) with the id its control points at.
+ * Outside a field it is a standalone error in the same look: it renders
+ * `children` (nothing while they are null or `false`) with `role="alert"`,
+ * for an error that belongs to no single field.
  */
 export function FieldError({ children, className, style }: { readonly children?: ReactNode; readonly className?: string; readonly style?: CSSProperties }): ReactNode {
   const field = use(FieldStateContext);
-  if (!field || !field.invalid) return null;
+  if (!field) {
+    if (children == null || children === false) return null;
+    return (
+      <div className={cx('salmon-field-error', className)} style={style} role="alert">
+        {children}
+      </div>
+    );
+  }
+  if (!field.invalid) return null;
   return (
     <div className={cx('salmon-field-error', className)} style={style} id={field.errorId}>
       {children ?? errorContent(field)}
