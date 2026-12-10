@@ -5,6 +5,8 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 // error / description parts. CSS: `@salmonui/inputs/form/styles.css`.
 export { Form } from './form/Form.js';
 export type { FormProps, FormValidateEvent, FormValidationResult } from './form/Form.js';
+export { FormSection } from './form/FormSection.js';
+export type { FormSectionProps } from './form/FormSection.js';
 export { Field, FieldDescription, FieldError, useFieldContext } from './form/Field.js';
 export type { FieldProps, FieldRenderProps } from './form/Field.js';
 export type { FieldCommonProps, FieldSize, FieldState, FieldValidationText } from './internal/field/field.js';

@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { compileValidationRules, NO_ERRORS, type FieldValidation, type FieldValidatorContext } from '@salmonui/core/validation';
-import { Field, FieldDescription, FieldError, Form, type FieldRenderProps } from '@salmonui/inputs/form';
+import { Field, FieldDescription, FieldError, Form, FormSection, type FieldRenderProps } from '@salmonui/inputs/form';
 import { TextArea, TextField } from '@salmonui/inputs/text-field';
 import { NumberField } from '@salmonui/inputs/number-field';
 import { MaskedField } from '@salmonui/inputs/masked-field';
@@ -116,6 +116,15 @@ describe('Form and Field', () => {
   it('Form renders a native form; Salmon shows the messages (noValidate)', () => {
     const out = html(h(Form, { action: '/save', method: 'post' }, h(TextField, { name: 'a', label: 'A' })));
     assert.match(out, /^<form noValidate="" action="\/save" method="post">/);
+  });
+
+  it('Form.Section is a fieldset named by its legend title and described by its description', () => {
+    assert.equal(Form.Section, FormSection);
+    const out = html(h(Form, null, h(Form.Section, { title: 'Contact', description: 'How we reach you.' }, h(TextField, { name: 'a', label: 'A' }))));
+    const id = /<p class="salmon-form-section-description" id="([^"]+)">How we reach you\.<\/p>/.exec(out)?.[1];
+    assert.ok(id);
+    assert.match(out, new RegExp(`<fieldset aria-describedby="${id}" class="salmon-form-section"><legend class="salmon-form-section-title">Contact</legend><p`));
+    assert.match(html(h(FormSection, null, 'x')), /^<fieldset class="salmon-form-section">x<\/fieldset>$/);
   });
 
   it('server errors keyed by name show as field errors', () => {

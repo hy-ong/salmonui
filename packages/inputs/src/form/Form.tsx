@@ -6,6 +6,7 @@ import { assignRef } from '@salmonui/core/internal/form';
 import { LocaleContext, useLocaleText } from '@salmonui/core/internal/locale';
 import { compileValidationRules, firstMessage, NO_ERRORS, type FieldValidation, type StandardSchemaV1 } from '@salmonui/core/validation';
 import { messagesOf } from '../internal/field/field.js';
+import { FormSection } from './FormSection.js';
 
 /** `onBeforeValidate` event: `preventDefault()` skips client validation for this submit. */
 export interface FormValidateEvent {
@@ -358,3 +359,9 @@ export function Form(props: FormProps): ReactNode {
     </FormContext>
   );
 }
+
+// eslint-disable-next-line @typescript-eslint/no-namespace
+export declare namespace Form {
+  export const Section: typeof FormSection;
+}
+Object.assign(Form, { Section: FormSection });

@@ -27,6 +27,30 @@ const [state, action] = useActionState(saveUser, { errors: {} });
 
 <!-- demo: form-validation -->
 
+## Sections
+
+`Form.Section` (also exported as `FormSection`) groups related fields under
+a title: a `<fieldset>` named by its `<legend>` (`title`), with an optional
+`description` below it that describes the group (`aria-describedby`).
+Sections are spaced from each other and from their title; the fields
+inside keep the layout you give them. Native fieldset attributes such as
+`disabled` pass through.
+
+```tsx
+<Form>
+  <Form.Section title="Contact" description="How we reach you.">
+    <TextField name="email" label="Email" />
+    <TextField name="phone" label="Phone" />
+  </Form.Section>
+  <Form.Section title="Address">
+    <TextField name="street" label="Street" />
+  </Form.Section>
+</Form>
+```
+
+The hooks are `.salmon-form-section`, `.salmon-form-section-title` and
+`.salmon-form-section-description` (`@salmonui/inputs/form/styles.css`).
+
 ## Rules
 
 `validation` takes the Data Grid `column.validation` vocabulary, compiled by
@@ -285,6 +309,12 @@ hydrated.
 | `requiredMark` | `boolean` | `false` |
 | `schema` | Standard Schema of `{ [name]: value }` | |
 | `action`, `onSubmit`, `onReset`, native form props | | |
+
+| `Form.Section` prop | Type | Default |
+| --- | --- | --- |
+| `title` | `ReactNode` (the `<legend>`) | |
+| `description` | `ReactNode` | |
+| `children`, `ref` (the `<fieldset>`), native fieldset props | | |
 
 `ref` is the `<form>`. Salmon sets `noValidate` so the browser's own bubbles
 stay off; pass `noValidate={false}` to get them back.
