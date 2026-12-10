@@ -29,6 +29,16 @@
   min-inline-size: 0;
 }
 
+/* A vertical Stack with a set height (Container fill, a block-size) does not
+   squeeze the children that do not grow below their content height: a child
+   with overflow other than visible (a Card) has a minimum height of 0 and
+   would be clipped. The Stack overflows instead and its scrolling ancestor
+   scrolls. Stack.Item grow keeps shrinking (to 0 or its minSize). :where()
+   keeps the specificity of .salmon-stack. */
+.salmon-stack:where(:not([data-direction='horizontal'], [data-wrap])) > :where(:not(.salmon-stack-item[data-grow])) {
+  flex-shrink: 0;
+}
+
 /* Fills the space left on the main axis; its content may shrink into it
    (a block-size: 100% child, such as a Data Grid, then fills it). */
 .salmon-stack-item[data-grow] {

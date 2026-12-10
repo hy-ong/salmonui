@@ -6,6 +6,9 @@
 //   ?w=<px>             inline size of the #adaptive layout's host (default 900)
 //   ?warnings           a layout that switches from uncontrolled to controlled (development warning)
 //   ?strict=off         renders without StrictMode (effects run once, as in production)
+//   ?fill               only a full-viewport admin page instead: SidebarLayout height="100dvh",
+//                       Container fill, a vertical Stack with two Cards and a
+//                       Stack.Item grow minSize={240} holding a DataGrid height="100%"
 //
 // Every open / collapsed callback appends to window.__events; window.__veto = true
 // makes #push's onBeforeOpenChange cancel; window.__setOpen(bool) drives #controlled.
@@ -16,6 +19,11 @@ import "@salmonui/core/styles.css";
 import "@salmonui/navigation/sidebar-layout/styles.css";
 // The overlay presentation renders the dialog core and drawer markup.
 import "@salmonui/overlays/drawer/styles.css";
+import "@salmonui/layout/container/styles.css";
+import "@salmonui/layout/stack/styles.css";
+import "@salmonui/layout/card/styles.css";
+import "@salmonui/buttons/button/styles.css";
+import "@salmonui/data-grid/styles.css";
 import { ThemeProvider } from "@salmonui/core/theme";
 import {
   SidebarLayout,
@@ -23,6 +31,11 @@ import {
   SidebarPanel,
   SidebarTrigger,
 } from "@salmonui/navigation/sidebar-layout";
+import { Container } from "@salmonui/layout/container";
+import { Stack } from "@salmonui/layout/stack";
+import { Card } from "@salmonui/layout/card";
+import { Button } from "@salmonui/buttons/button";
+import { DataGrid, type DataGridColumn } from "@salmonui/data-grid";
 
 const params = new URLSearchParams(location.search);
 const dir = params.get("dir") === "rtl" ? "rtl" : "ltr";
@@ -91,6 +104,71 @@ function Warnings() {
       <SidebarPanel aria-label="Switching panel" />
       <SidebarMain />
     </SidebarLayout>
+  );
+}
+
+type Payment = { id: number; amount: number };
+const payments: Payment[] = Array.from({ length: 60 }, (_, i) => ({ id: i + 1, amount: (i * 37) % 500 }));
+const paymentColumns: DataGridColumn<Payment>[] = [
+  { field: "id", header: "No.", primaryKey: true, width: 100 },
+  { field: "amount", header: "Amount", type: "number", width: 140 },
+];
+
+function FillPage() {
+  return (
+    <ThemeProvider theme={{ colorScheme: "light" }}>
+      <SidebarLayout id="fill" height="100dvh" size={200}>
+        <SidebarPanel aria-label="Fill panel">
+          <Links prefix="fill" />
+        </SidebarPanel>
+        <SidebarMain>
+          <Container fill maxWidth="none">
+            <Stack id="fill-stack">
+              <Card id="fill-filters">
+                <Card.Header>
+                  <Card.Title>Filters</Card.Title>
+                  <Card.Description>Pick a station and a period.</Card.Description>
+                </Card.Header>
+                <Card.Body>
+                  <Stack gap={2}>
+                    {["Station", "Locker", "Status", "Method", "Period"].map((label) => (
+                      <label key={label}>
+                        {label}{" "}
+                        <select id={`fill-${label.toLowerCase()}`}>
+                          <option>All</option>
+                        </select>
+                      </label>
+                    ))}
+                  </Stack>
+                </Card.Body>
+                <Card.Actions>
+                  <Button id="fill-search">Search</Button>
+                </Card.Actions>
+              </Card>
+              <Card id="fill-total">
+                <Card.Header>
+                  <Card.Title>Total</Card.Title>
+                  <Card.Description>Paid in the period.</Card.Description>
+                </Card.Header>
+                <Card.Body>NT$ 12,345</Card.Body>
+              </Card>
+              <Stack.Item id="fill-records" grow minSize={240}>
+                <DataGrid<Payment>
+                  aria-label="Records"
+                  data={payments}
+                  columns={paymentColumns}
+                  height="100%"
+                  toolbar={["search"]}
+                  search
+                  paging={{ pageSize: 20 }}
+                  locale="en-US"
+                />
+              </Stack.Item>
+            </Stack>
+          </Container>
+        </SidebarMain>
+      </SidebarLayout>
+    </ThemeProvider>
   );
 }
 
@@ -228,6 +306,13 @@ if (root && mode === "hydrate") {
   );
   requestAnimationFrame(
     () => ((window as unknown as { __hydrated: boolean }).__hydrated = true),
+  );
+} else if (root && params.has("fill")) {
+  document.body.style.margin = "0";
+  createRoot(root).render(
+    <StrictMode>
+      <FillPage />
+    </StrictMode>,
   );
 } else if (root) {
   createRoot(root).render(

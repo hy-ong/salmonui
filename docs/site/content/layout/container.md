@@ -139,8 +139,9 @@ The parent needs a definite height, for example the main area of
 <!-- demo: admin-page -->
 
 Who scrolls: a Data Grid with `height="100%"` inside a `Stack.Item grow`
-scrolls its own rows. Content taller than the Container otherwise
-overflows, and the SidebarLayout main area scrolls.
+scrolls its own rows. The Stack's other children keep their content
+height, so when they and the item's `minSize` are taller than the
+Container, the content overflows and the SidebarLayout main area scrolls.
 
 ## Centered card (sign-in page)
 

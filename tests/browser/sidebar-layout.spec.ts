@@ -286,3 +286,33 @@ test.describe('overlay mode through the Layout Drawer', () => {
     await expect(page.locator('#overlay-trigger')).toBeFocused();
   });
 });
+
+test.describe('Container fill with a Stack', () => {
+  // ?fill: SidebarLayout height="100dvh", Container fill, a vertical Stack with two
+  // Cards (no grow) and a Stack.Item grow minSize={240} holding a DataGrid height="100%".
+  const heights = (page: Page) =>
+    page.evaluate(() => {
+      const h = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().height;
+      const main = document.querySelector('#fill .salmon-sidebar-main')!;
+      return { filters: h('#fill-filters'), total: h('#fill-total'), records: h('#fill-records'), overflow: main.scrollHeight - main.clientHeight };
+    });
+
+  test('a short window keeps the Cards at their content height and scrolls the main area to the pager', async ({ page }) => {
+    const problems = collectProblems(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${URL}?fill`);
+    await expect(page.locator('#fill-records [role="grid"]')).toBeVisible();
+    const tall = await heights(page);
+    expect(tall.overflow).toBe(0);
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await expect.poll(async () => (await heights(page)).records).toBe(240);
+    const short = await heights(page);
+    expect(short.filters).toBe(tall.filters);
+    expect(short.total).toBe(tall.total);
+    expect(short.overflow).toBeGreaterThan(0);
+    await page.locator('#fill .salmon-sidebar-main').evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    const pager = await page.locator('#fill-records .salmon-data-grid-pager').boundingBox();
+    expect(pager!.y + pager!.height).toBeLessThanOrEqual(600);
+    expect(problems).toEqual([]);
+  });
+});

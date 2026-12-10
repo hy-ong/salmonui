@@ -135,6 +135,11 @@ below it instead of being covered.
 </Stack>
 ```
 
+Only a `Stack.Item grow` shrinks: in a vertical Stack the other children
+keep their content height (a Card, which hides its overflow, is not
+clipped). When they and the items' `minSize` need more than the Stack's
+height, the Stack overflows and its scrolling ancestor scrolls.
+
 Set the minimum on the item rather than the grid's `minHeight` when other
 content follows the item: a grid's `minHeight` only keeps the grid tall, so
 the item stays small and the grid overflows onto that content. With
