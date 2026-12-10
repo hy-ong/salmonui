@@ -87,7 +87,9 @@ picker; `capture` passes through for camera capture.
 
 ## File list
 
-`showFileList` (default `true`) shows the list. `renderFile(ctx)`
+`showFileList` (default `true`) shows the list and `showToolbar` (default
+`true`) the row of **Upload all** and **Clear all** buttons above it while
+there are files. `renderFile(ctx)`
 renders the content of each item with `{ file, status, progress, error,
 statusText, sizeText, remove, retry, cancel }`. `renderTrigger({ open, text })`
 replaces the drop zone content and `localeText` renames every string.
@@ -211,6 +213,7 @@ Every exported symbol and type is listed in the reference:
 | `dropTarget` | `RefObject<Element \| null>` | the drop zone |
 | `dropEffect` | `'copy' \| 'move' \| 'link' \| 'none'` | `'copy'` |
 | `showFileList` | `boolean` | `true` |
+| `showToolbar` | `boolean` | `true` |
 | `renderFile`, `renderTrigger` | see above | |
 | `label`, `description`, `errorMessage`, `invalid`, `validation`, `validateOn`, `size` | as in [Field](/docs/inputs/field) | |
 | `localeText` | `{ browse, uploadAll, clearAll, removeFile, cancelFile, retryFile, filesAdded, queued, uploading, uploaded, error, canceled, type, tooSmall, tooLarge, tooMany, upload, remove, validation* }` | English |

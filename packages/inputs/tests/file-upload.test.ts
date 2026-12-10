@@ -343,6 +343,12 @@ describe('FileUpload markup', () => {
     assert.doesNotMatch(renderToString(h(FileUpload, { label: 'Files', defaultFiles, showFileList: false })), /<ul/);
   });
 
+  it('showToolbar false hides the Upload all / Clear all row', () => {
+    const defaultFiles = [{ name: 'report.pdf', size: 1536 }];
+    assert.match(renderToString(h(FileUpload, { label: 'Files', defaultFiles })), /class="salmon-file-upload-toolbar"/);
+    assert.doesNotMatch(renderToString(h(FileUpload, { label: 'Files', defaultFiles, showToolbar: false })), /salmon-file-upload-toolbar/);
+  });
+
   it('renderFile renders each item from its context', () => {
     const out = renderToString(h(FileUpload, { 'aria-label': 'x', defaultFiles: [{ name: 'a.txt', size: 2 }], renderFile: (c) => h('b', null, `${c.file.name}|${c.status}|${c.progress}|${c.sizeText}|${typeof c.retry}`) }));
     assert.match(out, /<b>a\.txt\|uploaded\|1\|2 bytes\|function<\/b>/);

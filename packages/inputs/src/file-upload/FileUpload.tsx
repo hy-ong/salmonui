@@ -121,6 +121,8 @@ export interface FileUploadProps extends FieldCommonProps, NativeInput {
   readonly dropEffect?: 'copy' | 'move' | 'link' | 'none' | undefined;
   /** Default `true`. */
   readonly showFileList?: boolean | undefined;
+  /** The row of "Upload all" and "Clear all" buttons shown while there are files. Default `true`. */
+  readonly showToolbar?: boolean | undefined;
   /** Content of one list item. */
   readonly renderFile?: ((ctx: FileRenderContext) => ReactNode) | undefined;
   /** Content of the drop zone button. */
@@ -204,7 +206,7 @@ const FileItem = memo(function FileItem({ entry, shared }: { readonly entry: Fil
 
 const DRAG = ['dragenter', 'dragover', 'dragleave', 'drop'] as const;
 /** Props the component owns; the rest go to the native input. */
-const OWN = 'label description errorMessage invalid validation validateOn size files defaultFiles onFilesChange accept multiple directory minSize maxSize maxFiles upload remove autoUpload concurrency dropTarget dropEffect showFileList renderFile renderTrigger localeText locale onBeforeFilesAdd onBeforeUpload onUploadProgress onUploadSuccess onUploadError onUploadComplete onBeforeRemove onBeforeClear className style classNames ref onChange disabled'.split(' ');
+const OWN = 'label description errorMessage invalid validation validateOn size files defaultFiles onFilesChange accept multiple directory minSize maxSize maxFiles upload remove autoUpload concurrency dropTarget dropEffect showFileList showToolbar renderFile renderTrigger localeText locale onBeforeFilesAdd onBeforeUpload onUploadProgress onUploadSuccess onUploadError onUploadComplete onBeforeRemove onBeforeClear className style classNames ref onChange disabled'.split(' ');
 
 /**
  * File picker with a drop zone, validation, a file list and an optional
@@ -356,7 +358,7 @@ export function FileUpload(props: FileUploadProps): ReactNode {
         >
           <span id={`${base}t`}>{renderTrigger ? renderTrigger({ open, text: text.browse }) : text.browse}</span>
         </button>
-        {files.length > 0 ? (
+        {props.showToolbar !== false && files.length > 0 ? (
           <div className="salmon-file-upload-toolbar">
             {button('uploadAll', () => store.upload(), transport && autoUpload === false && files.some((e) => e.status === 'queued'))}
             {button('clearAll', () => store.clear(), true)}
