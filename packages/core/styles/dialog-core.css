@@ -2,13 +2,20 @@
    drag and resize handles, full-screen sheets. Carried by /dialog/styles.css
    and /drawer/styles.css. Logical properties only. */
 
-/* Direction sign: -1 under the nearest dir="rtl", 1 under dir="ltr". */
-:where([dir='rtl']) { --salmon-dir: -1; }
-:where([dir='ltr']) { --salmon-dir: 1; }
+/* Direction sign: -1 under the nearest dir="rtl", 1 under dir="ltr"; the
+   safe-area insets (env(), physical) at the logical inline start and end. */
+:where([dir='rtl']) { --salmon-dir: -1; --salmon-safe-area-inline-start: env(safe-area-inset-right); --salmon-safe-area-inline-end: env(safe-area-inset-left); }
+:where([dir='ltr']) { --salmon-dir: 1; --salmon-safe-area-inline-start: env(safe-area-inset-left); --salmon-safe-area-inline-end: env(safe-area-inset-right); }
 
 .salmon-dialog {
   --salmon-dialog-x: 0px;
   --salmon-dialog-y: 0px;
+  /* Safe-area padding of the edges that touch the screen (full-screen
+     dialogs, drawers); 0 elsewhere and without viewport-fit=cover. */
+  --salmon-dialog-safe-top: 0px;
+  --salmon-dialog-safe-bottom: 0px;
+  --salmon-dialog-safe-start: 0px;
+  --salmon-dialog-safe-end: 0px;
   box-sizing: border-box;
   display: none;
   flex-direction: column;
@@ -16,7 +23,8 @@
   max-inline-size: calc(100vw - 32px);
   max-block-size: calc(100dvh - 32px);
   margin: auto;
-  padding: 0;
+  padding-block: var(--salmon-dialog-safe-top) var(--salmon-dialog-safe-bottom);
+  padding-inline: var(--salmon-dialog-safe-start) var(--salmon-dialog-safe-end);
   overflow: hidden;
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
@@ -128,8 +136,8 @@
 
 .salmon-dialog-close-button {
   position: absolute;
-  inset-block-start: 6px;
-  inset-inline-end: 6px;
+  inset-block-start: calc(6px + var(--salmon-dialog-safe-top));
+  inset-inline-end: calc(6px + var(--salmon-dialog-safe-end));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -188,8 +196,13 @@
 .salmon-dialog-resize-handle[data-edge='start'] { inset-inline-start: 0; }
 .salmon-dialog-resize-handle[data-edge='end'] { inset-inline-end: 0; }
 
-/* Full screen: always, or below the mobile width (the Data Grid adaptive sheet rule). */
+/* Full screen: always, or below the mobile width (the Data Grid adaptive sheet rule).
+   Every edge touches the screen: safe-area padding on all four. */
 .salmon-dialog[data-full-screen='always'] {
+  --salmon-dialog-safe-top: env(safe-area-inset-top);
+  --salmon-dialog-safe-bottom: env(safe-area-inset-bottom);
+  --salmon-dialog-safe-start: var(--salmon-safe-area-inline-start, env(safe-area-inset-left));
+  --salmon-dialog-safe-end: var(--salmon-safe-area-inline-end, env(safe-area-inset-right));
   inline-size: 100vw;
   max-inline-size: none;
   block-size: 100dvh;
@@ -201,6 +214,10 @@
 
 @media (max-width: 640px) {
   .salmon-dialog[data-full-screen='mobile'] {
+    --salmon-dialog-safe-top: env(safe-area-inset-top);
+    --salmon-dialog-safe-bottom: env(safe-area-inset-bottom);
+    --salmon-dialog-safe-start: var(--salmon-safe-area-inline-start, env(safe-area-inset-left));
+    --salmon-dialog-safe-end: var(--salmon-safe-area-inline-end, env(safe-area-inset-right));
     inline-size: 100vw;
     max-inline-size: none;
     block-size: 100dvh;

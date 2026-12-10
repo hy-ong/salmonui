@@ -125,6 +125,10 @@ dialogs and modeless dialogs without `container` render in place.
 - `width`, `height`, `minHeight`: numbers (px) or CSS lengths.
 - `fullScreen`: `true`, or `'mobile'` to fill the screen below 640 px (the
   Data Grid adaptive sheet rule).
+  A full-screen dialog pads its content by the safe-area insets
+  (`env(safe-area-inset-*)`) on every edge, and moves the close button in
+  with them, so a page with `viewport-fit=cover` keeps it clear of a notch
+  or home indicator; without `viewport-fit=cover` the insets are 0.
 - Modal dialogs live in the top layer, which the browser stacks above the
   whole page in opening order, so there is no z-index setting.
 - A modal dialog cannot be confined to a target element: the
@@ -209,7 +213,9 @@ import '@salmonui/overlays/drawer/styles.css';
 `onAfterClose` and the parts (`Drawer.Title`, `Drawer.Body`,
 `Drawer.Footer`, `Drawer.Spacer`, `Drawer.Close`, `Drawer.Trigger`) behave as in Dialog.
 The panel slides in from its edge (off under `prefers-reduced-motion`);
-the hooks are `.salmon-drawer[data-side]`.
+the hooks are `.salmon-drawer[data-side]`. A drawer pads the edges that touch the screen
+by the safe-area insets, as a full-screen dialog does (in RTL the inline
+start and end follow `dir`).
 
 API reference: [`@salmonui/overlays/dialog`](/docs/reference/overlays/dialog) and
 [`@salmonui/overlays/drawer`](/docs/reference/overlays/drawer).

@@ -23,6 +23,11 @@
   block-size: min(var(--salmon-drawer-size), 100dvh);
   border-inline: 0;
 }
+/* Safe-area padding (dialog-core.css) on the edges that touch the screen. */
+.salmon-drawer[data-side='start'] { --salmon-dialog-safe-top: env(safe-area-inset-top); --salmon-dialog-safe-bottom: env(safe-area-inset-bottom); --salmon-dialog-safe-start: var(--salmon-safe-area-inline-start, env(safe-area-inset-left)); }
+.salmon-drawer[data-side='end'] { --salmon-dialog-safe-top: env(safe-area-inset-top); --salmon-dialog-safe-bottom: env(safe-area-inset-bottom); --salmon-dialog-safe-end: var(--salmon-safe-area-inline-end, env(safe-area-inset-right)); }
+.salmon-drawer[data-side='top'] { --salmon-dialog-safe-top: env(safe-area-inset-top); --salmon-dialog-safe-start: var(--salmon-safe-area-inline-start, env(safe-area-inset-left)); --salmon-dialog-safe-end: var(--salmon-safe-area-inline-end, env(safe-area-inset-right)); }
+.salmon-drawer[data-side='bottom'] { --salmon-dialog-safe-bottom: env(safe-area-inset-bottom); --salmon-dialog-safe-start: var(--salmon-safe-area-inline-start, env(safe-area-inset-left)); --salmon-dialog-safe-end: var(--salmon-safe-area-inline-end, env(safe-area-inset-right)); }
 .salmon-drawer[data-side='top'] { margin-block-end: auto; border-block-start: 0; border-end-start-radius: var(--salmon-radius-lg); border-end-end-radius: var(--salmon-radius-lg); }
 .salmon-drawer[data-side='bottom'] { margin-block-start: auto; border-block-end: 0; border-start-start-radius: var(--salmon-radius-lg); border-start-end-radius: var(--salmon-radius-lg); }
 
