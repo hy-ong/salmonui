@@ -204,6 +204,7 @@ const SERVER_COMPONENT_ENTRIES = {
   '@salmonui/notifications/spinner': 'server-safe',
   '@salmonui/notifications/skeleton': 'server-safe',
   '@salmonui/notifications/message': 'island',
+  '@salmonui/layout/container': 'server-safe',
   '@salmonui/layout/card': 'server-safe',
   '@salmonui/layout/timeline': 'server-safe',
   '@salmonui/layout/list': 'server-safe',

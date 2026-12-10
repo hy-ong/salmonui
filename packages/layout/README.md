@@ -1,6 +1,6 @@
 # @salmonui/layout
 
-Splitter, Card, Avatar, Timeline, List and DashboardLayout for Salmon UI.
+Container, Splitter, Card, Avatar, Timeline, List and DashboardLayout for Salmon UI.
 
 ```sh
 npm install @salmonui/layout @salmonui/core react react-dom
@@ -12,6 +12,7 @@ version (they are released together and exact-pinned to each other);
 `@salmonui/core` warns in development when a second copy loads.
 
 ```tsx
+import { Container } from '@salmonui/layout/container';
 import { Splitter, SplitterPane } from '@salmonui/layout/splitter';
 import { Card, CardHeader, CardBody } from '@salmonui/layout/card';
 import { DashboardLayout, DashboardLayoutPanel } from '@salmonui/layout/dashboard-layout';
@@ -31,6 +32,7 @@ module it renders, so it is the only stylesheet that family needs.
 
 Public entry points:
 
+- `@salmonui/layout/container`
 - `@salmonui/layout/splitter`
 - `@salmonui/layout/card`
 - `@salmonui/layout/avatar`

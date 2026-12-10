@@ -427,6 +427,7 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'timeline': () => import('./timeline/Demo'),
   'avatar': () => import('./avatar/Demo'),
   'card': () => import('./card/Demo'),
+  'container': () => import('./container/Demo'),
   'dashboard-layout': () => import('./dashboard-layout/Demo'),
   // Data Visualization category: Kanban.
   'kanban-basics': () => import('./kanban-basics/Demo'),

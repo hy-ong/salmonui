@@ -271,13 +271,13 @@ export const PACKAGES = [
   {
     name: '@salmonui/layout',
     dir: 'packages/layout',
-    description: 'Splitter, Card, Avatar, Timeline, List and DashboardLayout for Salmon UI.',
+    description: 'Container, Splitter, Card, Avatar, Timeline, List and DashboardLayout for Salmon UI.',
     deps: ['@salmonui/core'],
     optionalPeers: [],
     react: 'required',
-    families: ['splitter', 'card', 'avatar', 'timeline', 'list', 'dashboard-layout'].map((n) => family(n, n === 'dashboard-layout' ? [A11Y, n] : [n])),
+    families: ['container', 'splitter', 'card', 'avatar', 'timeline', 'list', 'dashboard-layout'].map((n) => family(n, n === 'dashboard-layout' ? [A11Y, n] : [n])),
     extra: {},
-    classes: { splitter: ['salmon-splitter'], card: ['salmon-card'], avatar: ['salmon-avatar'], timeline: ['salmon-timeline'], list: ['salmon-list'], 'dashboard-layout': ['salmon-dashboard'] },
+    classes: { container: ['salmon-container'], splitter: ['salmon-splitter'], card: ['salmon-card'], avatar: ['salmon-avatar'], timeline: ['salmon-timeline'], list: ['salmon-list'], 'dashboard-layout': ['salmon-dashboard'] },
     thirdParty: [],
   },
   {

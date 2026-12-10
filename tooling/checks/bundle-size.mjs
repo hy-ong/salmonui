@@ -574,6 +574,9 @@ export const BUDGETS = [
   { name: '@salmonui/overlays/drawer/styles.css', css: ['@salmonui/overlays/drawer/styles.css'], budget: 1.6 * KB, external: [] },
   { name: '@salmonui/overlays/tooltip', exports: ['@salmonui/overlays/tooltip'], budget: 4 * KB, external: REACT },
   { name: '@salmonui/overlays/tooltip/styles.css', css: ['@salmonui/overlays/tooltip/styles.css'], budget: 1 * KB, external: [] },
+  // Container: measured 0.30 KB JS plus about 5 %; CSS 0.19 KB, rounded up to 0.25 KB (2026-12-10).
+  { name: '@salmonui/layout/container', exports: ['@salmonui/layout/container'], budget: 0.32 * KB, external: REACT },
+  { name: '@salmonui/layout/container/styles.css', css: ['@salmonui/layout/container/styles.css'], budget: 0.25 * KB, external: [] },
   { name: '@salmonui/layout/splitter', exports: ['@salmonui/layout/splitter'], budget: 3.5 * KB, external: REACT },
   { name: '@salmonui/layout/splitter/styles.css', css: ['@salmonui/layout/splitter/styles.css'], budget: 1 * KB, external: [] },
   { name: '@salmonui/layout/card', exports: ['@salmonui/layout/card'], budget: 0.65 * KB, external: REACT },

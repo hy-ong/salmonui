@@ -1,6 +1,6 @@
 // Server markup of the Layout display components:
-// Card, Avatar, Timeline and List render
-// complete HTML on the server. Card, Timeline and List are server components
+// Container, Card, Avatar, Timeline and List render
+// complete HTML on the server. Container, Card, Timeline and List are server components
 // (no hooks; tooling/checks/server-boundary.mjs asserts their graphs).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,6 +10,7 @@ import { renderToString } from 'react-dom/server';
 import { Avatar, AvatarGroup, initialsOf } from '@salmonui/layout/avatar';
 import { Badge } from '@salmonui/notifications/badge';
 import { Card, CardActions, CardBody, CardDescription, CardHeader, CardMedia, CardSeparator, CardTitle } from '@salmonui/layout/card';
+import { Container } from '@salmonui/layout/container';
 import { List, ListItem } from '@salmonui/layout/list';
 import { Timeline, TimelineItem } from '@salmonui/layout/timeline';
 
@@ -75,6 +76,14 @@ describe('Avatar', () => {
     // Avatar and Badge stay independent families: neither stylesheet carries the other.
     const avatarCss = readFileSync(new URL('../dist/avatar.css', import.meta.url), 'utf8');
     assert.doesNotMatch(avatarCss, /salmon-badge/);
+  });
+});
+
+describe('Container', () => {
+  it('capped by the stylesheet by default; maxWidth overrides the cap or turns it off', () => {
+    assert.equal(html(h(Container, { id: 'page' }, 'x')), '<div id="page" class="salmon-container">x</div>');
+    assert.equal(html(h(Container, { maxWidth: 'none' }, 'x')), '<div class="salmon-container" style="max-inline-size:none">x</div>');
+    assert.equal(html(h(Container, { maxWidth: 960, className: 'p', style: { color: 'red' } })), '<div class="salmon-container p" style="max-inline-size:960px;color:red"></div>');
   });
 });
 
@@ -165,7 +174,7 @@ describe('List', () => {
 describe('stylesheets', () => {
   it('each family has a self-contained stylesheet with logical properties, included in styles.css', () => {
     const all = readFileSync(new URL('../dist/styles.css', import.meta.url), 'utf8');
-    for (const name of ['card', 'avatar', 'timeline', 'list']) {
+    for (const name of ['container', 'card', 'avatar', 'timeline', 'list']) {
       const css = readFileSync(new URL(`../dist/${name}.css`, import.meta.url), 'utf8');
       assert.match(css, new RegExp(`\\.salmon-${name}\\b`));
       assert.doesNotMatch(css, /@import/);
