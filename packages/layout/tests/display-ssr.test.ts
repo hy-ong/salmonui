@@ -90,6 +90,12 @@ describe('Container', () => {
   });
 });
 
+describe('Container fill', () => {
+  it('fill marks the frame and the box', () => {
+    assert.equal(html(h(Container, { fill: true }, 'x')), '<div class="salmon-container-frame" data-fill=""><div class="salmon-container" data-fill="">x</div></div>');
+  });
+});
+
 describe('Stack', () => {
   it('defaults live in the CSS; props write data hooks; a number gap counts 0.25rem steps, a string is as is', () => {
     assert.equal(html(h(Stack, null, 'x')), '<div class="salmon-stack">x</div>');
@@ -151,6 +157,9 @@ describe('Card', () => {
     assert.match(card({ render: (p: object) => h('a', { ...p, href: '/ada' }) }), /^<a class="salmon-card" data-orientation="vertical" href="\/ada">/);
   });
 
+  it('padding writes data-padding; none without the prop', () => {
+    assert.match(card({ padding: 'lg' }), /^<div class="salmon-card" data-orientation="vertical" data-padding="lg">/);
+  });
 
   it('header with media, caption, title heading and description', () => {
     const out = card();

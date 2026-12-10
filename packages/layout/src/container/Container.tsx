@@ -20,17 +20,26 @@ export interface ContainerProps extends HTMLAttributes<HTMLDivElement> {
    * 1280 and 1536px.
    */
   readonly maxWidth?: number | string | undefined;
+  /**
+   * Fills the parent's height: the frame and the Container take the full
+   * height and the Container becomes a flex column, so a Stack (or a
+   * `Stack.Item grow`) inside fills what the other children leave and a
+   * `height="100%"` Data Grid scrolls inside it. The parent needs a definite
+   * height (the main area of a SidebarLayout with `height`).
+   */
+  readonly fill?: boolean | undefined;
   /** The inner `.salmon-container` element (the padded, capped box). */
   readonly ref?: Ref<HTMLDivElement> | undefined;
 }
 
 /** Page content wrapper (`.salmon-container` in `.salmon-container-frame`): padding, and a centered maximum inline size stepped by the available width. */
 export function Container(props: ContainerProps): ReactElement {
-  const { maxWidth, className, style, ...rest } = props;
+  const { maxWidth, fill, className, style, ...rest } = props;
   const computed: CSSProperties | undefined = maxWidth === undefined ? style : { maxInlineSize: maxWidth, ...style };
+  const filled = fill ? '' : undefined;
   return (
-    <div className="salmon-container-frame">
-      <div {...rest} className={className ? `salmon-container ${className}` : 'salmon-container'} style={computed} />
+    <div className="salmon-container-frame" data-fill={filled}>
+      <div {...rest} className={className ? `salmon-container ${className}` : 'salmon-container'} style={computed} data-fill={filled} />
     </div>
   );
 }

@@ -3,7 +3,7 @@ title: Container
 description: A server-component page wrapper that pads its content and steps its width by the space it gets, centered, so pages stay readable on ultrawide screens.
 category: Containers
 order: 5
-demos: [container]
+demos: [container, admin-page]
 ---
 
 `Container` spaces a page: it pads its content on both axes and, by
@@ -109,5 +109,37 @@ Container behave as anywhere else. Two limits follow from it:
 The inline padding follows the width available to the Container: 16px up
 to 400px wide, 32px from 800px up. Set a variable to a fixed length to
 opt out.
+
+## Fill the height
+
+`fill` makes the frame and the Container take the full height of their
+parent, and the Container becomes a flex column. A [`Stack`](/docs/layout/stack)
+directly inside takes the height left (a `Stack.Item grow` also works as a
+direct child).
+
+The parent needs a definite height, for example the main area of
+`<SidebarLayout height="100dvh">`.
+
+```tsx
+<SidebarLayout height="100dvh">
+  <SidebarPanel navigation aria-label="Sections">…</SidebarPanel>
+  <SidebarMain>
+    <Container fill maxWidth="none">
+      <Stack>
+        <h2>Orders</h2>
+        <Stack.Item grow>
+          <DataGrid height="100%" … />
+        </Stack.Item>
+      </Stack>
+    </Container>
+  </SidebarMain>
+</SidebarLayout>
+```
+
+<!-- demo: admin-page -->
+
+Who scrolls: a Data Grid with `height="100%"` inside a `Stack.Item grow`
+scrolls its own rows. Content taller than the Container otherwise
+overflows, and the SidebarLayout main area scrolls.
 
 API reference: [`@salmonui/layout/container`](/docs/reference/layout/container).

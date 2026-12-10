@@ -38,3 +38,19 @@
 @container salmon-container (min-width: 1536px) {
   .salmon-container { max-inline-size: var(--salmon-container-max-inline-size, 1536px); }
 }
+
+/* fill: the frame and the Container take the parent's (definite) height; the
+   Container is a flex column whose direct Stack child takes the height left
+   (Stack.Item grow does the same). Content taller than that scrolls the parent. */
+.salmon-container-frame[data-fill] {
+  block-size: 100%;
+}
+.salmon-container[data-fill] {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+.salmon-container[data-fill] > .salmon-stack {
+  flex: 1 1 0%;
+  min-block-size: 0;
+}

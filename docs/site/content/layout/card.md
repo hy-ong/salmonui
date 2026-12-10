@@ -3,7 +3,7 @@ title: Card
 description: A server-component card with header, media, body, actions and separator parts, vertical or horizontal, rendered as a div, an article or a link.
 category: Containers
 order: 10
-demos: [card]
+demos: [card, card-padding]
 ---
 
 `Card` groups content about one subject. It ships as stable CSS classes
@@ -63,6 +63,24 @@ markup with `.salmon-card` classes also works.
 - A whole-card link is `render={(p) => <a {...p} href="/ada" />}`; keep
   buttons out of a linked card.
 
-The stylesheet is 0.70 KB gzip; the JavaScript is 0.62 KB.
+## Padding
+
+`padding` sets the padding of the header, the body and the actions on both
+axes: `'none'`, `'sm'` (0.75rem, 12px), `'md'` (1rem, 16px) or `'lg'`
+(1.5rem, 24px).
+
+```tsx
+<Card padding="lg">…</Card>
+```
+
+<!-- demo: card-padding -->
+
+Without the prop the padding comes from the `--salmon-card-padding-block`
+and `--salmon-card-padding-inline` variables, and without those it is 8px
+block and 12px inline (the default is unchanged). A body after a header
+still has no top padding. A nested card does not inherit its parent's
+`padding`.
+
+The stylesheet is 0.85 KB gzip; the JavaScript is 0.64 KB.
 
 API reference: [`@salmonui/layout/card`](/docs/reference/layout/card) and [`@salmonui/layout/avatar`](/docs/reference/layout/avatar).

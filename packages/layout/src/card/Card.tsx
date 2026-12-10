@@ -7,19 +7,29 @@ import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
 const cx = (base: string, extra: string | undefined): string => (extra ? `${base} ${extra}` : base);
 
 /** Props `Card` computes for its root (spread them in `render`). */
-export type CardRenderProps = HTMLAttributes<HTMLElement> & { readonly 'data-orientation': 'vertical' | 'horizontal' };
+export type CardRenderProps = HTMLAttributes<HTMLElement> & {
+  readonly 'data-orientation': 'vertical' | 'horizontal';
+  readonly 'data-padding'?: 'none' | 'sm' | 'md' | 'lg' | undefined;
+};
 
 export interface CardProps extends HTMLAttributes<HTMLElement> {
   /** `'vertical'` (default) stacks the parts; `'horizontal'` puts media and content side by side. */
   readonly orientation?: 'vertical' | 'horizontal' | undefined;
+  /**
+   * Padding of the header, body and actions: `'none'`, `'sm'` (0.75rem),
+   * `'md'` (1rem) or `'lg'` (1.5rem) on both axes. Default the
+   * `--salmon-card-padding-block` / `--salmon-card-padding-inline`
+   * variables, else 8px block and 12px inline.
+   */
+  readonly padding?: 'none' | 'sm' | 'md' | 'lg' | undefined;
   /** Renders another root element (`<article>`, a link) with the computed props. Default `<div>`. */
   readonly render?: ((props: CardRenderProps) => ReactElement) | undefined;
 }
 
 /** Card root (`.salmon-card`). */
 export function Card(props: CardProps): ReactElement {
-  const { orientation = 'vertical', render, className, ...rest } = props;
-  const computed: CardRenderProps = { ...rest, className: cx('salmon-card', className), 'data-orientation': orientation };
+  const { orientation = 'vertical', padding, render, className, ...rest } = props;
+  const computed: CardRenderProps = { ...rest, className: cx('salmon-card', className), 'data-orientation': orientation, 'data-padding': padding };
   return render ? render(computed) : <div {...computed} />;
 }
 

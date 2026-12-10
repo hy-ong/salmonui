@@ -15,7 +15,18 @@
   border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   text-decoration: none;
+  /* Padding of the header, body and actions. The padding prop picks a step; the
+     public variables set the default for a subtree. Reset on every card, so a
+     nested card does not inherit its parent's step. */
+  --salmon-card-own-padding-block: var(--salmon-card-padding-block, var(--salmon-space-3));
+  --salmon-card-own-padding-inline: var(--salmon-card-padding-inline, var(--salmon-space-4));
 }
+
+/* Padding steps: 0, 0.75rem, 1rem, 1.5rem (3, 4 and 6 spacing steps of 0.25rem). */
+.salmon-card[data-padding='none'] { --salmon-card-own-padding-block: 0px; --salmon-card-own-padding-inline: 0px; }
+.salmon-card[data-padding='sm'] { --salmon-card-own-padding-block: 0.75rem; --salmon-card-own-padding-inline: 0.75rem; }
+.salmon-card[data-padding='md'] { --salmon-card-own-padding-block: 1rem; --salmon-card-own-padding-inline: 1rem; }
+.salmon-card[data-padding='lg'] { --salmon-card-own-padding-block: 1.5rem; --salmon-card-own-padding-inline: 1.5rem; }
 
 /* A card inside a card sits on the raised surface already: an inset fill. */
 .salmon-card .salmon-card {
@@ -56,7 +67,7 @@ a.salmon-card:focus-visible {
   display: flex;
   align-items: center;
   gap: var(--salmon-space-3);
-  padding: var(--salmon-space-3) var(--salmon-space-4);
+  padding: var(--salmon-card-own-padding-block) var(--salmon-card-own-padding-inline);
 }
 
 .salmon-card-header-media {
@@ -107,7 +118,7 @@ a.salmon-card:focus-visible {
 
 .salmon-card-body {
   flex: 1 1 auto;
-  padding: var(--salmon-space-3) var(--salmon-space-4);
+  padding: var(--salmon-card-own-padding-block) var(--salmon-card-own-padding-inline);
 }
 
 .salmon-card-header + .salmon-card-body {
@@ -118,7 +129,7 @@ a.salmon-card:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: var(--salmon-space-2);
-  padding: var(--salmon-space-3) var(--salmon-space-4);
+  padding: var(--salmon-card-own-padding-block) var(--salmon-card-own-padding-inline);
 }
 
 .salmon-card-actions[data-orientation='vertical'] {
