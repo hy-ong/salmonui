@@ -58,10 +58,17 @@ cell or keystroke.
 ## Custom items
 
 An item object is a `DataGridToolbarItem`: `id`, `label`, `icon`,
-`title` (tooltip), `align`, `disabled`, `loading` and `render` for custom content. An
+`title` (tooltip), `align`, `tone`, `disabled`, `loading` and `render` for custom content. An
 object whose `id` is a built-in id keeps the built-in behavior and takes the
-new label, icon, title, alignment, `disabled` or `loading`. `disabled` and
+new label, icon, title, alignment, tone, `disabled` or `loading`. `disabled` and
 `loading` are reactive: pass a new value and the item updates.
+
+`tone: 'primary'` marks the toolbar's main action: the item is drawn as a
+filled primary button, with the colors a `@salmonui/buttons` Button with
+`tone="primary"` uses for its rest, hover, pressed and disabled states,
+instead of the borderless look of the other items. It changes only the look:
+the item keeps its place in the roving tab order, and its overflow menu entry
+is the same as any other item's. The `search` item ignores it.
 
 `loading: true` marks a running action: a busy ring takes the icon's place,
 the button gets `aria-busy` and `aria-disabled` and "Loading" (the

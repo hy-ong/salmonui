@@ -207,6 +207,8 @@
   /* One line, centred by a line box as high as the row; a `getRowHeight` row sets its own height (Row.tsx). */
   line-height: calc(var(--salmon-data-grid-own-row-height, var(--salmon-data-grid-row-height)) - 1px);
   text-overflow: ellipsis;
+  /* Digits of every cell (data, aggregate, group caption, row number) share one width, so numbers, times and dates line up down a column. */
+  font-variant-numeric: tabular-nums;
 }
 
 .salmon-data-grid-cell[data-align='center'] { text-align: center; }
@@ -230,9 +232,10 @@
   line-height: var(--salmon-line-height-normal);
 }
 
-/* Text wrap: content wrap implies measured row heights. */
+/* Text wrap: content wrap, and a column with `overflow: 'wrap'`, imply measured row heights. */
 .salmon-data-grid[data-text-wrap='content'] .salmon-data-grid-cell,
-.salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-cell {
+.salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-cell,
+.salmon-data-grid-cell[data-clip='wrap'] {
   white-space: normal;
   overflow-wrap: anywhere;
   line-height: var(--salmon-line-height-normal);
@@ -245,22 +248,26 @@
  * tree text taking it back, so these rows stay one row high.
  */
 .salmon-data-grid[data-text-wrap='content'] .salmon-data-grid-cell:is([data-editing], .salmon-data-grid-group-caption__cell, .salmon-data-grid-detail-row__cell),
-.salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-cell:is([data-editing], .salmon-data-grid-group-caption__cell, .salmon-data-grid-detail-row__cell) {
+.salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-cell:is([data-editing], .salmon-data-grid-group-caption__cell, .salmon-data-grid-detail-row__cell),
+.salmon-data-grid-cell[data-clip='wrap'][data-editing] {
   padding-block: 0;
 }
 
 .salmon-data-grid[data-text-wrap='content'] :is(.salmon-data-grid-command, .salmon-data-grid-tree-cell),
-.salmon-data-grid[data-text-wrap='both'] :is(.salmon-data-grid-command, .salmon-data-grid-tree-cell) {
+.salmon-data-grid[data-text-wrap='both'] :is(.salmon-data-grid-command, .salmon-data-grid-tree-cell),
+.salmon-data-grid-cell[data-clip='wrap'] :is(.salmon-data-grid-command, .salmon-data-grid-tree-cell) {
   margin-block: calc((var(--salmon-data-grid-row-height) - 1px - 1.5em) / -2);
 }
 
 .salmon-data-grid[data-text-wrap='content'] .salmon-data-grid-tree-content,
-.salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-tree-content {
+.salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-tree-content,
+.salmon-data-grid-cell[data-clip='wrap'] .salmon-data-grid-tree-content {
   padding-block: calc((var(--salmon-data-grid-row-height) - 1px - 1.5em) / 2);
 }
 
 .salmon-data-grid[data-text-wrap='header'] .salmon-data-grid-header-cell__content,
-.salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-header-cell__content {
+.salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-header-cell__content,
+.salmon-data-grid-header-cell[data-clip='wrap'] .salmon-data-grid-header-cell__content {
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -1459,6 +1466,33 @@ select.salmon-data-grid-input {
 .salmon-data-grid-toolbar__item[aria-busy='true'] {
   color: var(--salmon-text-primary);
   cursor: progress;
+}
+
+/* `tone: 'primary'`: the main action, filled like a primary solid Button
+   (@salmonui/buttons) with the same theme colors per state. A busy item keeps
+   its fill (as Button's `loading`); a disabled one takes Button's disabled fill. */
+.salmon-data-grid-toolbar__item[data-tone='primary'] {
+  color: var(--salmon-color-primary-on);
+  background: var(--salmon-color-primary);
+}
+
+.salmon-data-grid-toolbar__item[data-tone='primary']:hover {
+  background: var(--salmon-color-primary-hover);
+}
+
+.salmon-data-grid-toolbar__item[data-tone='primary']:active {
+  background: var(--salmon-color-primary-active);
+}
+
+.salmon-data-grid-toolbar__item[data-tone='primary'][aria-disabled='true']:not([aria-busy='true']) {
+  color: var(--salmon-text-disabled);
+  background: var(--salmon-surface-disabled);
+  border-color: var(--salmon-border-subtle);
+}
+
+.salmon-data-grid-toolbar__item[data-tone='primary'] .salmon-data-grid-toolbar__spinner {
+  border-color: currentColor;
+  border-inline-end-color: transparent;
 }
 
 .salmon-data-grid-toolbar__spinner {

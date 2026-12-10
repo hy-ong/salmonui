@@ -704,7 +704,8 @@ const FEATURE_CLOSURES = [
   { name: 'lookup', budget: 2.25 * KB },
   { name: 'rowPinning', budget: 2 * KB },
   { name: 'infiniteScroll', budget: 2.25 * KB },
-  { name: 'toolbar', budget: 3 * KB },
+  // 3 -> 3.15 KB (2026-12-10): the item `tone` (`data-tone` on the item button), measured 3.01 KB + 5 %.
+  { name: 'toolbar', budget: 3.15 * KB },
   // Tree mode. 5 -> 19.25 KB (2026-11-24, tree mode: optimize-first
   // rule, measured 18.29 KB + 5 %): the closure includes the core ./tree entry, not only the React UI.
   // 19.25 -> 20.5 KB (2026-11-24, same rule: measured 19.50 KB + 5 % with the move splice).

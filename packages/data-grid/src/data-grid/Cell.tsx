@@ -41,9 +41,9 @@ export function alignOf(align: string | undefined): 'center' | 'end' | 'justify'
   return align === 'center' || align === 'end' || align === 'justify' ? align : undefined;
 }
 
-export function clipOf(column: CompiledColumn<unknown>, fallback?: DataGridOverflow): 'clip' | 'tooltip' | undefined {
+export function clipOf(column: CompiledColumn<unknown>, fallback?: DataGridOverflow): 'clip' | 'tooltip' | 'wrap' | undefined {
   const mode = (column.def as DataGridColumn<unknown>).overflow ?? fallback;
-  return mode === 'clip' ? 'clip' : mode === 'ellipsisWithTooltip' ? 'tooltip' : undefined;
+  return mode === 'clip' ? 'clip' : mode === 'ellipsisWithTooltip' ? 'tooltip' : mode === 'wrap' ? 'wrap' : undefined;
 }
 
 /** @internal Space-joined truthy class names (shared by the static row, header and root renders). */

@@ -43,7 +43,6 @@
 /* Row number column (type: 'rowNumber'). */
 .salmon-data-grid-cell[data-row-number] {
   color: var(--salmon-text-secondary);
-  font-variant-numeric: tabular-nums;
 }
 
 /* Header group toggle (grouping.showHeaderToggle). */

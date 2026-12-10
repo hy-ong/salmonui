@@ -49,7 +49,7 @@ export default function ToolbarDemo() {
     'exportCsv',
     'exportExcel',
     'print',
-    { id: 'refresh', label: 'Refresh', title: 'Reload the orders', disabled: frozen },
+    { id: 'refresh', label: 'Refresh', title: 'Reload the orders', tone: 'primary', disabled: frozen },
     { id: 'status', label: frozen ? 'Status: Frozen' : 'Status: Live', align: 'center', render: ({ disabled }) => <span className="demo-badge" data-tone={disabled ? undefined : 'success'}>{frozen ? 'Frozen' : 'Live'}</span>, disabled: frozen },
     'search',
   ];

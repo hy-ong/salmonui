@@ -103,6 +103,14 @@ describe('columns', () => {
     assert.match(html, /role="checkbox" aria-checked="true" aria-readonly="true" aria-label="active"/);
   });
 
+  it("overflow: 'wrap' marks the column's header and cells and turns on measured rows", () => {
+    const html = render({ columns: [{ field: 'id', primaryKey: true }, { field: 'name', overflow: 'wrap' }], rows: 1 });
+    assert.match(html, /role="columnheader"[^>]*data-column-id="name" data-clip="wrap"/);
+    assert.match(html, /role="gridcell"[^>]*data-column-id="name" data-clip="wrap"/);
+    assert.match(html, /role="grid"[^>]*data-measure-rows=""/);
+    assert.doesNotMatch(render({ columns: [{ field: 'id', primaryKey: true }, { field: 'name' }], rows: 1 }), /data-measure-rows/);
+  });
+
   it('column hidden, width and array order apply on the server', () => {
     const byField = (field: string) => personColumns.find((c) => c.field === field)!;
     const html = render({

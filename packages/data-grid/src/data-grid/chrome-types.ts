@@ -199,6 +199,13 @@ export interface DataGridToolbarItem {
   /** Tooltip (`title`). */
   readonly title?: string;
   readonly align?: 'start' | 'center' | 'end';
+  /**
+   * `'primary'` marks the main action: the item is drawn as a filled primary
+   * button (the colors of a `@salmonui/buttons` Button with `tone="primary"`)
+   * instead of a borderless one. Its overflow menu entry is unchanged. Ignored
+   * by the `search` item.
+   */
+  readonly tone?: 'primary';
   readonly disabled?: boolean;
   /**
    * Busy: the grid's busy ring replaces the icon, the item sets `aria-busy` and

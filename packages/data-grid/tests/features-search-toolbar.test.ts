@@ -63,6 +63,12 @@ describe('toolbar render feature (static registry, SSR)', () => {
     assert.doesNotMatch(html, /aria-busy="true"/);
   });
 
+  it("tone: 'primary' marks the item's button; other items carry no tone", () => {
+    const html = render({ rows: 5, toolbar: ['print', { id: 'save-all', label: 'Save all', tone: 'primary' }] });
+    assert.match(html, /<button[^>]*data-toolbar-item="save-all"[^>]*data-tone="primary"/);
+    assert.doesNotMatch(html, /data-toolbar-item="print"[^>]*data-tone/);
+  });
+
   it('renderToolbar alone requires the feature', () => {
     const html = render({ rows: 5, renderToolbar: ({ defaultToolbar }) => defaultToolbar });
     assert.match(html, /role="toolbar"/);

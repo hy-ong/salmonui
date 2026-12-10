@@ -102,8 +102,13 @@ export interface DataGridColumn<Row = unknown> extends ColumnDef<Row>, DataGridQ
   readonly editor?: NonNullable<DataGridEditColumn<Row>['editor']>;
   /** Props of the built-in editor. */
   readonly editorProps?: DataGridEditorProps;
-  /** Overflow behavior of cell and header text. Default: the grid `overflow` (`ellipsis`). */
-  readonly overflow?: DataGridOverflow;
+  /**
+   * Overflow behavior of cell and header text. Default: the grid `overflow` (`ellipsis`).
+   * `'wrap'` wraps this column's text instead, as the grid `textWrap: 'both'` does for
+   * every column: its content cells grow the row (any `'wrap'` column turns on measured
+   * row heights, read when the grid mounts) and its header text wraps within the header height.
+   */
+  readonly overflow?: DataGridOverflow | 'wrap';
   /** Cell content. Receives a stable context; must not hold engine state. */
   readonly renderCell?: (ctx: DataGridCellContext<Row>) => ReactNode;
   /** Header content (`headerTemplate`); sort, menu, and resize affordances stay. */

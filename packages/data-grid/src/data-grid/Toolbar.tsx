@@ -193,6 +193,7 @@ function DataGridToolbarImpl({ width, dir, renderToolbar, columnChooser }: DataG
           data-toolbar-item={item.id}
           data-stop={stop}
           data-align={item.align ?? 'start'}
+          data-tone={item.tone}
           data-builtin={item.builtIn}
           hidden={hidden}
           onFocus={() => setActive(stop)}

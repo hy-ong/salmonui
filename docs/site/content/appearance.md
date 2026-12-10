@@ -271,8 +271,10 @@ below); an explicit prop wins over the density.
   per-row `getRowHeight` function, and `headerHeight` per header level
   (default 40 px, 36 px at compact density).
 - `textWrap`: `'header'`, `'content'` or `'both'` (`true`) wraps text instead
-  of truncating it. Content wrap needs measured rows: set
-  `estimatedRowHeight` (see [Virtualization](/docs/data-grid/virtualization)).
+  of truncating it. Content wrap turns on measured rows (see
+  [Virtualization](/docs/data-grid/virtualization)); to wrap only some
+  columns, set `overflow: 'wrap'` on them instead (see
+  [Columns](/docs/data-grid/columns)).
 - `className` and `style` on the grid, and attributes on cells and headers,
   merge after the system classes. `classNames` and `styles` take
   one entry per part: `root`, `toolbar`, `header`, `headerCell`, `body`,

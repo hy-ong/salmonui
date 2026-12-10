@@ -21,8 +21,13 @@ text align with logical directions, so alignment mirrors in RTL.
 Typed columns format numbers, currency, percentages and dates
 through the platform `Intl` API using the grid locale, currency and time
 zone. Boolean columns can render as checkboxes. Overflowing
-text is clipped, truncated with an ellipsis, or truncated with a tooltip
-(`overflow: 'clip' | 'ellipsis' | 'ellipsisWithTooltip'`).
+text is clipped, truncated with an ellipsis, truncated with a tooltip, or
+wrapped (`overflow: 'clip' | 'ellipsis' | 'ellipsisWithTooltip' | 'wrap'`).
+`'wrap'` does for one column what the grid `textWrap: 'both'` does for all
+of them: its cells wrap and grow their row (a `'wrap'` column turns on
+measured row heights when the grid mounts, frozen columns included), and its
+header text wraps within the header height. Cell digits use tabular
+(equal-width) figures, so numbers, times and dates line up down a column.
 A `primaryKey` column derives the stable row id.
 
 ```tsx

@@ -1,6 +1,6 @@
 ---
 title: Toolbar
-description: Built-in items (search, column chooser, expand and collapse all, export, print), built-ins with a custom label, custom items with reactive `disabled`, a centered custom `render` item, the overflow menu at a narrow width, `renderToolbar`, and `onToolbarItemClick` with `preventDefault()`.
+description: Built-in items (search, column chooser, expand and collapse all, export, print), built-ins with a custom label, custom items with reactive `disabled` (Refresh is the primary-tone main action), a centered custom `render` item, the overflow menu at a narrow width, `renderToolbar`, and `onToolbarItemClick` with `preventDefault()`.
 ---
 
 CSV export and print are served by command handlers the demo registers in

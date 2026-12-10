@@ -276,7 +276,8 @@ export class DataGridInstance<Row> {
       frozenCount: frozenCount.left || frozenCount.right ? frozenCount : undefined,
     }) as ColumnsStateInit;
     const rowHeight = props.rowHeight ?? DEFAULT_ROW_HEIGHT;
-    const measureRows = props.estimatedRowHeight !== undefined || props.textWrap === true || props.textWrap === 'content' || props.textWrap === 'both' || props.renderRow !== undefined;
+    // A column with `overflow: 'wrap'` grows its rows like content text wrap.
+    const measureRows = props.estimatedRowHeight !== undefined || props.textWrap === true || props.textWrap === 'content' || props.textWrap === 'both' || props.renderRow !== undefined || leafColumns(columns).some((c) => c.overflow === 'wrap');
     // Stand-ins of lazily loaded feature modules (editing, row drag) until their chunks load.
     const deferred: DeferredModule<unknown>[] = [];
     const userModules = withLocaleTextModule((withQueryModules(props, props.modules) ?? []) as readonly DataGridModule<Row>[]);
