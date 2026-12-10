@@ -222,47 +222,54 @@
 [dir='rtl'] .salmon-data-grid-cell[data-align='end'] { text-align: left; }
 
 /*
- * Measured rows (`estimatedRowHeight`, content wrap, row templates) grow with their content:
- * its lines keep the normal line height (a row-height line box would put each line of
- * multi-line content a whole row apart), and the cell centres them in the row, so one line
- * sits where it does in a fixed row.
+ * Measured rows (`estimatedRowHeight`, content wrap, `overflow: 'wrap'` columns, row
+ * templates) grow with their content: its lines keep the normal line height (a row-height
+ * line box would put each line of multi-line content a whole row apart), the cell centres
+ * them, and a block inset of half the row's spare height keeps multi-line content (wrapped
+ * text or a `renderCell` that breaks into lines) off the row lines. One line plus that inset
+ * is exactly one row, so a one-line row stays one row high.
  */
-.salmon-data-grid[data-measure-rows] .salmon-data-grid-cell {
-  align-content: center;
-  line-height: var(--salmon-line-height-normal);
-}
-
-/* Text wrap: content wrap, and a column with `overflow: 'wrap'`, imply measured row heights. */
+.salmon-data-grid[data-measure-rows] .salmon-data-grid-cell,
 .salmon-data-grid[data-text-wrap='content'] .salmon-data-grid-cell,
 .salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-cell,
 .salmon-data-grid-cell[data-clip='wrap'] {
-  white-space: normal;
-  overflow-wrap: anywhere;
+  align-content: center;
   line-height: var(--salmon-line-height-normal);
   padding-block: calc((var(--salmon-data-grid-row-height) - 1px - 1.5em) / 2);
 }
 
 /*
- * That block inset is for wrapped text: cells of editors, group captions and detail rows take
+ * That block inset is for text: cells of editors, group captions and detail rows take
  * none (align-content centres them), and the command buttons and the tree cell cancel it, the
  * tree text taking it back, so these rows stay one row high.
  */
+.salmon-data-grid[data-measure-rows] .salmon-data-grid-cell:is([data-editing], .salmon-data-grid-group-caption__cell, .salmon-data-grid-detail-row__cell),
 .salmon-data-grid[data-text-wrap='content'] .salmon-data-grid-cell:is([data-editing], .salmon-data-grid-group-caption__cell, .salmon-data-grid-detail-row__cell),
 .salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-cell:is([data-editing], .salmon-data-grid-group-caption__cell, .salmon-data-grid-detail-row__cell),
 .salmon-data-grid-cell[data-clip='wrap'][data-editing] {
   padding-block: 0;
 }
 
+.salmon-data-grid[data-measure-rows] :is(.salmon-data-grid-command, .salmon-data-grid-tree-cell),
 .salmon-data-grid[data-text-wrap='content'] :is(.salmon-data-grid-command, .salmon-data-grid-tree-cell),
 .salmon-data-grid[data-text-wrap='both'] :is(.salmon-data-grid-command, .salmon-data-grid-tree-cell),
 .salmon-data-grid-cell[data-clip='wrap'] :is(.salmon-data-grid-command, .salmon-data-grid-tree-cell) {
   margin-block: calc((var(--salmon-data-grid-row-height) - 1px - 1.5em) / -2);
 }
 
+.salmon-data-grid[data-measure-rows] .salmon-data-grid-tree-content,
 .salmon-data-grid[data-text-wrap='content'] .salmon-data-grid-tree-content,
 .salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-tree-content,
 .salmon-data-grid-cell[data-clip='wrap'] .salmon-data-grid-tree-content {
   padding-block: calc((var(--salmon-data-grid-row-height) - 1px - 1.5em) / 2);
+}
+
+/* Text wrap: content wrap and `overflow: 'wrap'` columns (both imply measured rows). */
+.salmon-data-grid[data-text-wrap='content'] .salmon-data-grid-cell,
+.salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-cell,
+.salmon-data-grid-cell[data-clip='wrap'] {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .salmon-data-grid[data-text-wrap='header'] .salmon-data-grid-header-cell__content,

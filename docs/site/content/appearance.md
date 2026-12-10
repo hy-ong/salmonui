@@ -275,6 +275,13 @@ below); an explicit prop wins over the density.
   [Virtualization](/docs/data-grid/virtualization)); to wrap only some
   columns, set `overflow: 'wrap'` on them instead (see
   [Columns](/docs/data-grid/columns)).
+- Measured rows (`estimatedRowHeight`, content wrap or a `'wrap'` column)
+  give their cells the same block inset as a fixed row's text, so content
+  that grows to several lines, wrapped text or a `renderCell` that breaks
+  into lines, keeps clear of the row lines. A row of one text line stays one
+  row high; content taller than a text line (a control in a `renderCell`)
+  takes the inset too, so its row grows by that much (built-in editors,
+  command buttons, tree cells, group captions and detail rows do not).
 - `className` and `style` on the grid, and attributes on cells and headers,
   merge after the system classes. `classNames` and `styles` take
   one entry per part: `root`, `toolbar`, `header`, `headerCell`, `body`,
