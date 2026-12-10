@@ -25,17 +25,14 @@
 /* Form.Section: a titled <fieldset> group of fields. The fieldset frame is
    reset (no border, padding or margin, no min-content minimum width); the
    title takes the dialog title's level, the description the field
-   description's, the error (`error`) the field error's. Sections are spaced from each other; the fields inside
-   are laid out by the application. */
+   description's, the error (`error`) the field error's. The space between sections and
+   the layout of the fields inside are left to the application (a Stack or a
+   Grid). */
 .salmon-form-section {
   min-inline-size: 0;
   margin: 0;
   padding: 0;
   border: 0;
-}
-
-.salmon-form-section + .salmon-form-section {
-  margin-block-start: var(--salmon-space-6);
 }
 
 .salmon-form-section-title {

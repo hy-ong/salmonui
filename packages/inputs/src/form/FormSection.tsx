@@ -29,9 +29,9 @@ export interface FormSectionProps extends Omit<FieldsetHTMLAttributes<HTMLFieldS
 
 /**
  * A titled group of fields in a form (`Form.Section`): a `<fieldset>` named
- * by its `<legend>` title, with an optional description, spaced from the
- * sections around it. It does not lay the fields out: arrange the children
- * as the form needs. Native fieldset attributes (`disabled`, `name`, `form`)
+ * by its `<legend>` title, with an optional description. It does not space
+ * itself from other sections or lay the fields out: put sections and fields
+ * in a Stack or a Grid. Native fieldset attributes (`disabled`, `name`, `form`)
  * pass through.
  */
 export function FormSection(props: FormSectionProps): ReactNode {

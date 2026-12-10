@@ -40,19 +40,24 @@ the whole pattern.
 `Form.Section` (also exported as `FormSection`) groups related fields under
 a title: a `<fieldset>` named by its `<legend>` (`title`), with an optional
 `description` below it that describes the group (`aria-describedby`).
-Sections are spaced from each other and from their title; the fields
-inside keep the layout you give them. Native fieldset attributes such as
+The title is spaced from the fields; the space between sections and the
+layout of the fields inside are yours, so put the sections in a `Stack`
+like any other fields. Native fieldset attributes such as
 `disabled` pass through.
 
 ```tsx
 <Form>
-  <Form.Section title="Contact" description="How we reach you.">
-    <TextField name="email" label="Email" />
-    <TextField name="phone" label="Phone" />
-  </Form.Section>
-  <Form.Section title="Address">
-    <TextField name="street" label="Street" />
-  </Form.Section>
+  <Stack gap={6}>
+    <Form.Section title="Contact" description="How we reach you.">
+      <Stack>
+        <TextField name="email" label="Email" fullWidth />
+        <TextField name="phone" label="Phone" fullWidth />
+      </Stack>
+    </Form.Section>
+    <Form.Section title="Address">
+      <TextField name="street" label="Street" fullWidth />
+    </Form.Section>
+  </Stack>
 </Form>
 ```
 

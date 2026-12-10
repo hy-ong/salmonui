@@ -3,7 +3,7 @@ import { Stack } from '@salmonui/layout/stack';
 
 export default function LayoutSectionDemo() {
   return (
-    <div>
+    <Stack gap={6}>
       <Section title="Payment" description="Charged when the locker closes.">
         <Stack gap={1}>
           <span>Card ending 4242</span>
@@ -16,6 +16,6 @@ export default function LayoutSectionDemo() {
           <span>Power: on</span>
         </Stack>
       </Section>
-    </div>
+    </Stack>
   );
 }

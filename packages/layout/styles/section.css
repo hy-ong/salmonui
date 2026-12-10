@@ -1,16 +1,13 @@
 /* @salmonui/layout/section: Section. Self-contained; logical properties only.
    The same values as Form.Section in @salmonui/inputs/form, so a page and a
-   form beside it read alike. */
+   form beside it read alike. The space between sections is the parent's
+   (a Stack or a Grid). */
 
 .salmon-section {
   box-sizing: border-box;
   min-inline-size: 0;
   margin: 0;
   padding: 0;
-}
-
-.salmon-section + .salmon-section {
-  margin-block-start: var(--salmon-space-6);
 }
 
 .salmon-section-title {

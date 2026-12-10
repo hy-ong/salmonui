@@ -7,15 +7,15 @@ demos: [layout-section]
 ---
 
 `Section` is a titled part of a page or a dialog: a `<section>` with a
-heading title, an optional description and its children, spaced from the
-sections next to it. It lives in `@salmonui/layout/section` with its own
+heading title, an optional description and its children. It lives in `@salmonui/layout/section` with its own
 stylesheet and renders in React Server Components; section attributes and
 `ref` go to the `<section>`.
 
 It looks like [`Form.Section`](/docs/inputs/form) but is not a form part:
 `Form.Section` is a `<fieldset>` that groups fields, `Section` groups
 anything else (payment details, a list of status lights). It does not lay
-its children out: put a Stack or a Grid inside.
+its children out and does not space itself from the sections next to it:
+put the sections in a Stack or a Grid, and their children too.
 
 ```tsx
 import { Section } from '@salmonui/layout/section';
@@ -25,7 +25,7 @@ import '@salmonui/layout/stack/styles.css';
 
 export function Payment() {
   return (
-    <>
+    <Stack gap={6}>
       <Section title="Payment" description="Charged when the locker closes.">
         <Stack gap={2}>
           <span>Card ending 4242</span>
@@ -33,7 +33,7 @@ export function Payment() {
         </Stack>
       </Section>
       <Section title="Status lights">…</Section>
-    </>
+    </Stack>
   );
 }
 ```
@@ -57,7 +57,7 @@ page's heading outline (`level={2}` for a section right under the page's
 Classes are `.salmon-section`, `.salmon-section-title` and
 `.salmon-section-description`. The values match `Form.Section`: the title
 is the large size in the semibold weight, the description the small size
-in the secondary text color, and a section that follows another is 24px
-(`--salmon-space-6`) below it.
+in the secondary text color. The space between sections comes from the
+Stack or Grid around them.
 
 API reference: [`@salmonui/layout/section`](/docs/reference/layout/section).

@@ -19,9 +19,9 @@ export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>
 
 /**
  * A titled section (`.salmon-section`): a `<section>` with a heading title,
- * an optional description and its children, spaced from the sections around
- * it. It looks like `Form.Section` but is not a fieldset. It does not lay the
- * children out: arrange them as the content needs.
+ * an optional description and its children. It looks like `Form.Section` but
+ * is not a fieldset. It does not space itself from other sections or lay the
+ * children out: put sections and children in a Stack or a Grid.
  */
 export function Section(props: SectionProps): ReactElement {
   const { title, description, level = 3, className, children, ...rest } = props;
