@@ -13,6 +13,20 @@
   cursor: pointer;
 }
 
+/* A standalone Checkbox or Switch is as wide as its content: a grid cell or
+   a column flexbox would otherwise stretch the field and its label across
+   the row, and a press on the empty space would toggle it. In a field that
+   a description or an error makes wider, and in a vertical CheckboxGroup or
+   RadioGroup, the label (the hit area) keeps its own width too. */
+.salmon-field:has(> .salmon-toggle) {
+  inline-size: fit-content;
+}
+
+.salmon-field > .salmon-toggle,
+.salmon-field[data-orientation='vertical'] > * > .salmon-toggle {
+  align-self: flex-start;
+}
+
 .salmon-toggle[data-disabled] {
   color: var(--salmon-text-disabled);
   cursor: not-allowed;

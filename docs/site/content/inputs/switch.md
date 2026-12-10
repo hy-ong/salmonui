@@ -41,6 +41,10 @@ Without `checked` the switch is uncontrolled and a form reset restores
 Children are the label and `labelPlacement: 'start' | 'end'` places it.
 `thumbIcon` draws a decorative icon inside the thumb.
 
+The switch is as wide as its track and label, also in a grid cell or a
+column flexbox, which do not stretch it: text placed after it in a row
+follows it, and only the track and the label toggle it.
+
 ## Form submission
 
 `name`, `value` (default `'on'`), `form` and `required` are native: an on switch submits `name=value`.

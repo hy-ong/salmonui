@@ -57,7 +57,10 @@ Children are the label; without children, name the
 checkbox with `aria-label`. `labelPlacement: 'start' | 'end'` (default
 `'end'`) also reorders the DOM, so reading order matches the visual order.
 The 16px box answers clicks inside a 26px area (a pseudo-element, WCAG 2.2
-target size) and the whole label is clickable.
+target size) and the whole label is clickable. A standalone checkbox is as
+wide as its box and label, also in a grid cell or a column flexbox, and the
+labels of a vertical CheckboxGroup keep their own width, so a press on the
+empty space beside them does nothing.
 
 ## Form submission
 
