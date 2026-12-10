@@ -28,6 +28,16 @@
   overflow: hidden;
 }
 
+/* maxRows: grows up to that many lines (the textarea has no padding or
+   border; its line height is --salmon-line-height-normal), then scrolls.
+   The three-line minimum never exceeds the cap. */
+.salmon-text-area[data-auto-resize][data-max-rows] {
+  --salmon-text-area-max-block-size: calc(var(--salmon-text-area-max-rows) * var(--salmon-line-height-normal) * 1em);
+  min-block-size: min(4.5em, var(--salmon-text-area-max-block-size));
+  max-block-size: var(--salmon-text-area-max-block-size);
+  overflow-y: auto;
+}
+
 .salmon-text-area-count {
   align-self: flex-end;
   font-size: var(--salmon-font-size-sm);

@@ -64,6 +64,8 @@ export interface TextAreaProps extends TextBaseProps, NativeTextArea {
   readonly resize?: 'vertical' | 'horizontal' | 'both' | 'none' | undefined;
   /** Grows with its content: `field-sizing: content`, one `scrollHeight` read per input where unsupported. */
   readonly autoResize?: boolean | undefined;
+  /** With `autoResize`, the most rows it grows to (`data-max-rows`); longer content scrolls inside it. Default no limit. */
+  readonly maxRows?: number | undefined;
   /** Shows the length below the field, `12 / 100` with a `maxLength`; counted in UTF-16 code units like `maxLength`. */
   readonly showCount?: boolean | undefined;
   /** The native `<textarea>`. */
@@ -121,7 +123,7 @@ function useTextField<E extends Control>(props: TextBaseProps & { readonly name?
   return { field, value, control, canClear, clear, inputRef, localeText };
 }
 
-const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'value', 'defaultValue', 'onValueChange', 'clearable', 'trim', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onKeyDown', 'type', 'reveal', 'resize', 'autoResize', 'showCount', 'fullWidth'];
+const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'value', 'defaultValue', 'onValueChange', 'clearable', 'trim', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onKeyDown', 'type', 'reveal', 'resize', 'autoResize', 'maxRows', 'showCount', 'fullWidth'];
 
 /** Props that go to the native element: everything the component does not own. */
 function nativeOf(props: object): Record<string, unknown> {
@@ -182,7 +184,9 @@ export function TextArea(props: TextAreaProps): ReactNode {
   const state = useTextField<HTMLTextAreaElement>(props);
   const { inputRef, value } = state;
   const autoResize = props.autoResize === true;
-  // fallback: one scrollHeight read, then one write, after each value change.
+  const maxRows = autoResize && props.maxRows !== undefined && props.maxRows > 0 ? props.maxRows : undefined;
+  // fallback: one scrollHeight read, then one write, after each value change
+  // (the `maxRows` cap is the stylesheet's max-block-size on both paths).
   useLayoutEffect(() => {
     const el = inputRef.current;
     if (!autoResize || !el || (typeof CSS !== 'undefined' && CSS.supports('field-sizing', 'content'))) return;
@@ -207,6 +211,8 @@ export function TextArea(props: TextAreaProps): ReactNode {
         className={cx('salmon-input salmon-text-area', props.classNames?.input)}
         data-resize={props.resize ?? 'both'}
         data-auto-resize={autoResize ? '' : undefined}
+        data-max-rows={maxRows}
+        style={maxRows === undefined ? undefined : ({ '--salmon-text-area-max-rows': maxRows } as CSSProperties)}
       />
     </Frame>
   );

@@ -76,6 +76,9 @@ while the field is disabled and stays on a read-only field.
 - `autoResize` grows the textarea with its content. Browsers with
   `field-sizing: content` size it in CSS; elsewhere the component reads
   `scrollHeight` once per value change and writes the height once.
+  `maxRows` caps the growth at that many lines (`data-max-rows`); longer
+  content scrolls inside the textarea. Without `autoResize` it does
+  nothing.
 - Adornments lay themselves out; there are no flow or orientation options
   (see [Design notes](#design-notes)).
 - `showCount` shows the length below the textarea: `12 / 100` with a
@@ -134,6 +137,7 @@ is listed on [Field](/docs/inputs/field#design-notes).
 | `type` (TextField) | text input types | `'text'` |
 | `reveal` (TextField) | `boolean`, for `type="password"` | `true` |
 | `resize`, `autoResize` (TextArea) | see above | `'both'`, `false` |
+| `maxRows` (TextArea, with `autoResize`) | `number` | no limit |
 | `showCount` (TextArea) | `boolean` | `false` |
 
 `ref` is the native `<input>` (TextField) or `<textarea>` (TextArea); every

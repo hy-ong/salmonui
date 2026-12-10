@@ -105,6 +105,11 @@ describe('TextArea markup', () => {
     for (const resize of ['vertical', 'horizontal', 'none'] as const) assert.equal(attr(html(h(TextArea, { 'aria-label': 'x', resize })), 'textarea', 'data-resize'), resize);
     assert.match(html(h(TextArea, { 'aria-label': 'x', autoResize: true })), /data-auto-resize=""/);
   });
+
+  it('maxRows with autoResize sets data-max-rows and the row variable; ignored without autoResize', () => {
+    assert.match(html(h(TextArea, { 'aria-label': 'x', autoResize: true, maxRows: 5 })), /<textarea[^>]*data-auto-resize="" data-max-rows="5" style="--salmon-text-area-max-rows:5"/);
+    assert.doesNotMatch(html(h(TextArea, { 'aria-label': 'x', maxRows: 5 })), /max-rows/);
+  });
 });
 
 describe('Form and Field', () => {
