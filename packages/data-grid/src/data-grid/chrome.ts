@@ -570,6 +570,17 @@ export class DataGridChrome<Row> {
 
   /** Runs a toolbar item: `onToolbarItemClick` (cancellable), then the built-in behavior. */
   runToolbarItem(item: ResolvedToolbarItem, anchorEl: Element | null, source: Source): void {
+    if (DEV && item.builtIn) {
+      // A custom item that reuses a built-in id gets the built-in behavior: shown disabled while nothing serves its command.
+      const command = ITEM_COMMANDS[item.builtIn];
+      if (command && !this.commandAvailable(command)) {
+        const id = this.instance.gridId;
+        warnOnce(
+          `${id}:toolbar-builtin:${item.id}`,
+          `DataGrid "${id}": toolbar item "${item.id}" uses a built-in id, so it runs the built-in "${command}" command, which nothing serves here; the item stays disabled. Register a handler with api.registerCommandHandler("${command}", ...), or give a custom item an id that is not built in (${[...TOOLBAR_IDS].join(', ')}).`,
+        );
+      }
+    }
     if (!this.toolbarItemClick(item, source) || !item.builtIn) return;
     const builtIn = item.builtIn;
     if (builtIn === 'columnChooser' || builtIn === 'filterBuilder') {

@@ -43,6 +43,15 @@ items are `aria-disabled` and do nothing until the state changes; the
 toolbar re-renders only when an item's enablement can change, never per
 cell or keystroke.
 
+A disabled item (built-in or `disabled: true`) sets `aria-disabled`, not the
+`disabled` attribute, on purpose: it stays in the toolbar's roving tab order,
+so ArrowLeft and ArrowRight do not skip it and a screen reader still finds it
+and announces it as unavailable, its tooltip can explain why, and an item
+that becomes disabled while it has focus (Save after the edit is saved) keeps
+the focus instead of dropping it to the page. Activation does nothing until
+it is enabled again. This follows the WAI-ARIA Authoring Practices guidance
+for disabled controls inside a toolbar.
+
 ```tsx
 <DataGrid
   aria-label="Orders"
@@ -62,6 +71,15 @@ An item object is a `DataGridToolbarItem`: `id`, `label`, `icon`,
 object whose `id` is a built-in id keeps the built-in behavior and takes the
 new label, icon, title, alignment, tone, `disabled` or `loading`. `disabled` and
 `loading` are reactive: pass a new value and the item updates.
+
+The built-in ids are reserved: `add`, `edit`, `save`, `delete`, `cancel`,
+`search`, `print`, `columnChooser`, `exportExcel`, `exportPdf`, `exportCsv`,
+`expandAll`, `collapseAll`, `copy`, `filterBuilder`, `indent` and `outdent`.
+A custom item with one of these ids is treated as that built-in: it runs the
+built-in command and, while nothing serves the command, it is disabled even
+though `onToolbarItemClick` still reports the click. Give custom items other
+ids (for example `exportCsvReport`). Development builds warn once when such an
+item is activated while its command has no handler.
 
 `tone: 'primary'` marks the toolbar's main action: the item is drawn as a
 filled primary button, with the colors a `@salmonui/buttons` Button with
