@@ -285,6 +285,19 @@
   overflow-wrap: anywhere;
 }
 
+/*
+ * Column `maxLines`: wrapped text stops after that many lines with an ellipsis (the line count is the
+ * box's inline -webkit-line-clamp). The box clips at its own edge, so neither the cell's block inset
+ * nor a taller row shows the cut lines; measured rows read the clamped height.
+ */
+.salmon-data-grid[data-text-wrap='content'] .salmon-data-grid-cell__lines,
+.salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-cell__lines,
+.salmon-data-grid-cell[data-clip='wrap'] .salmon-data-grid-cell__lines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .salmon-data-grid[data-text-wrap='header'] .salmon-data-grid-header-cell__content,
 .salmon-data-grid[data-text-wrap='both'] .salmon-data-grid-header-cell__content,
 .salmon-data-grid-header-cell[data-clip='wrap'] .salmon-data-grid-header-cell__content {

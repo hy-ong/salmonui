@@ -26,7 +26,11 @@ wrapped (`overflow: 'clip' | 'ellipsis' | 'ellipsisWithTooltip' | 'wrap'`).
 `'wrap'` does for one column what the grid `textWrap: 'both'` does for all
 of them: its cells wrap and grow their row (a `'wrap'` column turns on
 measured row heights when the grid mounts, frozen columns included), and its
-header text wraps within the header height. Cell digits use tabular
+header text wraps within the header height. `maxLines` caps wrapped text
+(a `'wrap'` column, or every column under content `textWrap`): after that
+many lines the text ends in an ellipsis, hovering the cell shows its full
+text as the tooltip, and measured rows grow no taller than the limit
+(`{ field: 'note', overflow: 'wrap', maxLines: 3 }`). Cell digits use tabular
 (equal-width) figures, so numbers, times and dates line up down a column.
 A `primaryKey` column derives the stable row id.
 

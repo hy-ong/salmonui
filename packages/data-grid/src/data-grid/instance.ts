@@ -1342,12 +1342,18 @@ export class DataGridInstance<Row> {
     el?.focus({ preventScroll: true });
   }
 
-  /** Delegated overflow tooltip for `overflow: 'ellipsisWithTooltip'` (no per-cell listeners). */
+  /**
+   * Delegated overflow tooltip (no per-cell listeners) for `overflow: 'ellipsisWithTooltip'`
+   * (text wider than the cell) and column `maxLines` (wrapped text cut after its last line).
+   */
   readonly onPointerOver = (event: ReactPointerEvent<HTMLElement>): void => {
-    const cell = (event.target as Element).closest('[data-clip="tooltip"]');
+    const cell = (event.target as Element).closest('[data-clip="tooltip"], [data-max-lines]');
     if (!cell || cell === this.tooltipCell) return;
     this.tooltipCell = cell;
-    if (cell.scrollWidth > cell.clientWidth) cell.setAttribute('title', cell.textContent ?? '');
+    const lines = cell.hasAttribute('data-max-lines') ? cell.querySelector(':scope > .salmon-data-grid-cell__lines') : null;
+    // The lines box is a block only while the cell wraps (an inline box has no client height).
+    const cut = lines && lines.clientHeight > 0 ? lines.scrollHeight > lines.clientHeight : cell.matches('[data-clip="tooltip"]') && cell.scrollWidth > cell.clientWidth;
+    if (cut) cell.setAttribute('title', cell.textContent ?? '');
     else cell.removeAttribute('title');
   };
 

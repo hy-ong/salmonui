@@ -109,6 +109,14 @@ export interface DataGridColumn<Row = unknown> extends ColumnDef<Row>, DataGridQ
    * row heights, read when the grid mounts) and its header text wraps within the header height.
    */
   readonly overflow?: DataGridOverflow | 'wrap';
+  /**
+   * Line limit of wrapped cell text (`overflow: 'wrap'`, or the grid `textWrap`
+   * `'content'` / `'both'`): longer content ends in an ellipsis after this many lines,
+   * and hovering a cut-off cell shows its full text as the tooltip (`title`). Measured
+   * rows grow up to the limit. No effect on text that does not wrap, editors,
+   * tree cells or the header.
+   */
+  readonly maxLines?: number;
   /** Cell content. Receives a stable context; must not hold engine state. */
   readonly renderCell?: (ctx: DataGridCellContext<Row>) => ReactNode;
   /** Header content (`headerTemplate`); sort, menu, and resize affordances stay. */

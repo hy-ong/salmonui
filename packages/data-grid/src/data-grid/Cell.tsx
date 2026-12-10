@@ -37,6 +37,18 @@ export function columnWidthStyle(column: CompiledColumn<unknown>): CSSProperties
   return style;
 }
 
+const clampStyles = new Map<number, CSSProperties>();
+
+/** `-webkit-line-clamp` of a `maxLines` cell, one frozen object per line count. */
+function clampStyle(lines: number): CSSProperties {
+  let style = clampStyles.get(lines);
+  if (!style) {
+    style = Object.freeze({ WebkitLineClamp: lines });
+    clampStyles.set(lines, style);
+  }
+  return style;
+}
+
 export function alignOf(align: string | undefined): 'center' | 'end' | 'justify' | undefined {
   return align === 'center' || align === 'end' || align === 'justify' ? align : undefined;
 }
@@ -208,6 +220,10 @@ function DataGridCellImpl<Row>({ rowId, column, rowIndex, colIndex, colSpan, row
             ? render.searchHighlight.render(formattedValue) // `search.highlight`
             : formattedValue;
   }
+  // `maxLines`: the content goes in a line-clamped box (CSS clamps it only while the cell wraps).
+  const maxLines = def.maxLines;
+  const clamped = maxLines !== undefined && maxLines > 0 && !selectionColumn && !rowNumberColumn && !inTree && !editView?.content;
+  if (clamped) content = <span className="salmon-data-grid-cell__lines" style={clampStyle(maxLines)}>{content}</span>;
   if (inTree) content = <treeCell.Cell rowId={rowId} column={column as never} context={context as never} content={content} />;
   const columnProps: DataGridElementProps | undefined = typeof def.cellProps === 'function' ? def.cellProps(context()) : def.cellProps;
   const gridProps = render.getCellProps ? render.getCellProps(context()) : undefined;
@@ -242,6 +258,7 @@ function DataGridCellImpl<Row>({ rowId, column, rowIndex, colIndex, colSpan, row
       data-selection-column={selectionColumn ? '' : undefined}
       data-align={alignOf(def.align)}
       data-clip={clipOf(column as CompiledColumn<unknown>, render.overflow)}
+      data-max-lines={clamped ? '' : undefined}
       {...editView?.attrs}
     >
       {content}
