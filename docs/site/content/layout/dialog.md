@@ -204,7 +204,7 @@ import '@salmonui/overlays/drawer/styles.css';
 | Prop | Values | Default |
 | --- | --- | --- |
 | `side` | `'start' \| 'end' \| 'top' \| 'bottom'` (`start` / `end` follow `dir`) | `'start'` |
-| `size` | inline size for start / end, block size for top / bottom (number px or CSS length) | 320 px |
+| `size` | inline size for start / end, block size for top / bottom (number px or CSS length); never wider or taller than the screen | 320 px |
 | `modal` | `true`: backdrop, inert page, focus containment; `false`: no backdrop | `true` |
 | `dismissible` | Escape and backdrop press | `true` (both) |
 
