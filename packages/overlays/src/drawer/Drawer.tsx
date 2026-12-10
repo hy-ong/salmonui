@@ -30,6 +30,7 @@ export declare namespace Drawer {
   export const Description: DialogParts['Description'];
   export const Body: DialogParts['Body'];
   export const Footer: DialogParts['Footer'];
+  export const Spacer: DialogParts['Spacer'];
 }
 export function Drawer(props: DrawerProps): ReactElement {
   const { side = 'start', size, style, dismissible = true, ...rest } = props;

@@ -110,6 +110,11 @@
   padding: var(--salmon-space-3) var(--salmon-space-4) var(--salmon-space-4);
 }
 
+.salmon-dialog-spacer {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
 .salmon-dialog-close-button {
   position: absolute;
   inset-block-start: 6px;

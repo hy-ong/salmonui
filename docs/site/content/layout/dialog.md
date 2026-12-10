@@ -28,6 +28,8 @@ export function EditOrder() {
       <form method="dialog">
         <Dialog.Body>…fields…</Dialog.Body>
         <Dialog.Footer>
+          <Button type="submit" value="delete" tone="danger" variant="ghost">Delete</Button>
+          <Dialog.Spacer />
           <Dialog.Close render={(p) => <Button {...p} variant="outline" />}>Cancel</Dialog.Close>
           <Button type="submit" value="save" tone="primary">Save</Button>
         </Dialog.Footer>
@@ -48,7 +50,8 @@ export function EditOrder() {
 | `Dialog.Title` | `<h2>` | Labels the dialog (`aria-labelledby`); the `title` prop is a shorthand |
 | `Dialog.Description` | `<p>` | Describes the dialog (`aria-describedby`) |
 | `Dialog.Body` | `<div>` | The scrolling region |
-| `Dialog.Footer` | `<div>` | The action row: put `Button` elements here |
+| `Dialog.Footer` | `<div>` | The action row: put `Button` elements here; they sit at the end |
+| `Dialog.Spacer` | `<div aria-hidden>` | Flexible space in `Dialog.Footer`: the actions before it stay at the start, the ones after it go to the end |
 | `Dialog.Close` | `<button type="button">` | Closes with `reason: 'close'` |
 
 Every part is also exported flat (`DialogTrigger`, `DialogTitle`, ...).
@@ -204,7 +207,7 @@ import '@salmonui/overlays/drawer/styles.css';
 `open` / `defaultOpen` / `onOpenChange(open, event)`, `closeButton`,
 `initialFocus`, `returnFocus`, `keepMounted`, `onAfterOpen` /
 `onAfterClose` and the parts (`Drawer.Title`, `Drawer.Body`,
-`Drawer.Footer`, `Drawer.Close`, `Drawer.Trigger`) behave as in Dialog.
+`Drawer.Footer`, `Drawer.Spacer`, `Drawer.Close`, `Drawer.Trigger`) behave as in Dialog.
 The panel slides in from its edge (off under `prefers-reduced-motion`);
 the hooks are `.salmon-drawer[data-side]`.
 

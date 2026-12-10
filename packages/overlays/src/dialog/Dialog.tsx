@@ -30,5 +30,6 @@ export declare namespace Dialog {
   export const Description: DialogParts['Description'];
   export const Body: DialogParts['Body'];
   export const Footer: DialogParts['Footer'];
+  export const Spacer: DialogParts['Spacer'];
 }
 Object.assign(Dialog, PARTS);

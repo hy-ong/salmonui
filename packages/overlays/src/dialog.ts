@@ -6,7 +6,7 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 // dialog renders nothing; drag and resize are a lazy chunk. AlertDialog
 // composes `Button` from `@salmonui/buttons/button`.
 export { Dialog } from './dialog/Dialog.js';
-export { DialogTrigger, DialogClose, DialogTitle, DialogDescription, DialogBody, DialogFooter } from '@salmonui/core/internal/dialog-core/Dialog';
+export { DialogTrigger, DialogClose, DialogTitle, DialogDescription, DialogBody, DialogFooter, DialogSpacer } from '@salmonui/core/internal/dialog-core/Dialog';
 export type {
   DialogProps,
   DialogTriggerProps,

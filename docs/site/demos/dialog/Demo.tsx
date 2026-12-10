@@ -11,7 +11,7 @@ export default function DialogDemo() {
       <Dialog
         trigger={<Dialog.Trigger render={(p) => <Button {...p}>Edit order</Button>} />}
         closeButton
-        onOpenChange={(open, e) => !open && setResult(e.reason === 'submit' ? 'Saved' : `Closed (${e.reason})`)}
+        onOpenChange={(open, e) => !open && setResult(e.reason === 'submit' ? (e.returnValue === 'delete' ? 'Deleted' : 'Saved') : `Closed (${e.reason})`)}
       >
         <Dialog.Title>Edit order</Dialog.Title>
         <Dialog.Description>Changes are saved on submit.</Dialog.Description>
@@ -20,6 +20,10 @@ export default function DialogDemo() {
             <TextField label="Customer" name="customer" data-autofocus="" defaultValue="Ada Lovelace" style={{ inlineSize: '100%' }} />
           </Dialog.Body>
           <Dialog.Footer>
+            <Button type="submit" value="delete" tone="danger" variant="ghost" formNoValidate>
+              Delete
+            </Button>
+            <Dialog.Spacer />
             <Dialog.Close render={(p) => <Button {...p} variant="outline" />}>Cancel</Dialog.Close>
             <Button type="submit" value="save" tone="primary">
               Save

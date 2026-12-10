@@ -26,6 +26,12 @@ describe('Dialog markup', () => {
     assert.match(out, /<div class="salmon-dialog-body">Body<\/div><div class="salmon-dialog-footer"><button type="button" class="salmon-dialog-close">Cancel<\/button><\/div>/);
   });
 
+  it('Spacer: an aria-hidden flexible space in the footer, shared with Drawer', () => {
+    const out = html(h(Dialog, { keepMounted: true }, h(DialogFooter, null, h('button', null, 'Delete'), h(Dialog.Spacer), h('button', null, 'Save'))));
+    assert.match(out, /<div class="salmon-dialog-footer"><button>Delete<\/button><div aria-hidden="true" class="salmon-dialog-spacer"><\/div><button>Save<\/button><\/div>/);
+    assert.equal(Drawer.Spacer, Dialog.Spacer);
+  });
+
   it('SSR: a modal defaultOpen dialog renders <dialog> without open (showModal after hydration); a modeless one renders open', () => {
     const modal = html(h(Dialog, { defaultOpen: true }, 'x'));
     assert.match(modal, /^<dialog class="salmon-dialog"/);

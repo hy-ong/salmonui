@@ -193,6 +193,7 @@ export interface DialogParts {
   Description: typeof DialogDescription;
   Body: typeof DialogBody;
   Footer: typeof DialogFooter;
+  Spacer: typeof DialogSpacer;
 }
 
 /** @internal */
@@ -420,5 +421,10 @@ export function DialogFooter(props: HTMLAttributes<HTMLDivElement>): ReactElemen
   return <div {...props} className={cx('salmon-dialog-footer', props.className)} />;
 }
 
+/** Flexible space in `Footer` (`.salmon-dialog-spacer`, `aria-hidden`): the actions after it go to the end, the ones before it stay at the start. */
+export function DialogSpacer(props: HTMLAttributes<HTMLDivElement>): ReactElement {
+  return <div aria-hidden {...props} className={cx('salmon-dialog-spacer', props.className)} />;
+}
+
 /** @internal The dot-form parts, shared with `Drawer`. */
-export const PARTS = { Trigger: DialogTrigger, Close: DialogClose, Title: DialogTitle, Description: DialogDescription, Body: DialogBody, Footer: DialogFooter };
+export const PARTS = { Trigger: DialogTrigger, Close: DialogClose, Title: DialogTitle, Description: DialogDescription, Body: DialogBody, Footer: DialogFooter, Spacer: DialogSpacer };
