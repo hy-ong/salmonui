@@ -1,0 +1,81 @@
+---
+title: Grid
+description: A server-component layout grid for form fields and cards that drops columns as its own width shrinks.
+category: Containers
+order: 7
+demos: [grid]
+---
+
+`Grid` is a layout grid for form fields and cards, not a data table; for
+tabular data see [Data Grid](/docs/data-grid/columns). It lives in
+`@salmonui/layout/grid` with its own stylesheet.
+
+```tsx
+import { Grid } from '@salmonui/layout/grid';
+import { TextArea, TextField } from '@salmonui/inputs/text-field';
+import '@salmonui/layout/grid/styles.css';
+
+export function Profile() {
+  return (
+    <Grid>
+      <TextField label="First name" />
+      <TextField label="Last name" />
+      <Grid.Item span="full">
+        <TextArea label="Notes" rows={3} />
+      </Grid.Item>
+    </Grid>
+  );
+}
+```
+
+<!-- demo: grid -->
+
+## Columns
+
+`columns` is the most columns (default 2) and `gap` the space between
+rows and columns (the same numbering as [Stack](/docs/layout/stack#gap),
+default `4`, 1rem).
+
+Grid drops columns as **its own width** shrinks, not the viewport's, so
+the same form works in a Dialog, a Drawer or the page. Each column is at
+least 16rem (256px) wide. With the defaults (2 columns, 1rem gap) the grid
+has two columns from 528px wide (2 x 256 + 16) and one column below.
+
+| Variable | Effect |
+| --- | --- |
+| `--salmon-grid-min-column-size` | the minimum column width, default 16rem |
+| `--salmon-grid-columns` | the default for `columns` in a subtree |
+| `--salmon-grid-gap` | the default for `gap` in a subtree |
+
+It is pure CSS: a single `<div class="salmon-grid">` and a server
+component.
+
+## Grid.Item
+
+`Grid.Item` (also exported as `GridItem`) is a cell for spanning a row or
+aligning one item.
+
+- `span="full"` takes a whole row at every column count (a `TextArea`, a
+  section heading) and never overflows a single column. Numeric spans are
+  not offered: a span wider than the current column count would add a
+  column and overflow.
+- `align` (`'start'`, `'center'`, `'end'`, `'stretch'`) is the block
+  alignment of one cell in its row. By default the cell is as tall as the
+  row with its content at the top, so labelled fields in a row line their
+  inputs up even when one shows a description or an error below.
+
+For a `Switch` or `Checkbox`, which has no label above it, beside a
+labelled `TextField`, wrap it in `<Grid.Item align="end">` so it sits level
+with the input instead of at the top of the row:
+
+```tsx
+<Grid.Item align="end">
+  <Switch>Active</Switch>
+</Grid.Item>
+```
+
+`end` aligns with the bottom of the row, so when a neighbour shows a
+message below its input (an error or a description) the Switch moves down
+with it. Put such fields in their own row.
+
+API reference: [`@salmonui/layout/grid`](/docs/reference/layout/grid).

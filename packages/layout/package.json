@@ -1,7 +1,7 @@
 {
   "name": "@salmonui/layout",
   "version": "0.6.3",
-  "description": "Container, Splitter, Card, Avatar, Timeline, List and DashboardLayout for Salmon UI.",
+  "description": "Container, Stack, Grid, EmptyState, Splitter, Card, Avatar, Timeline, List and DashboardLayout for Salmon UI.",
   "keywords": [
     "react",
     "react19",
@@ -10,6 +10,9 @@
     "salmonui",
     "layout",
     "container",
+    "stack",
+    "grid",
+    "empty-state",
     "splitter",
     "card",
     "avatar",
@@ -36,6 +39,18 @@
       "types": "./dist/container.d.ts",
       "import": "./dist/container.js"
     },
+    "./stack": {
+      "types": "./dist/stack.d.ts",
+      "import": "./dist/stack.js"
+    },
+    "./grid": {
+      "types": "./dist/grid.d.ts",
+      "import": "./dist/grid.js"
+    },
+    "./empty-state": {
+      "types": "./dist/empty-state.d.ts",
+      "import": "./dist/empty-state.js"
+    },
     "./splitter": {
       "types": "./dist/splitter.d.ts",
       "import": "./dist/splitter.js"
@@ -61,6 +76,9 @@
       "import": "./dist/dashboard-layout.js"
     },
     "./container/styles.css": "./dist/container.css",
+    "./stack/styles.css": "./dist/stack.css",
+    "./grid/styles.css": "./dist/grid.css",
+    "./empty-state/styles.css": "./dist/empty-state.css",
     "./splitter/styles.css": "./dist/splitter.css",
     "./card/styles.css": "./dist/card.css",
     "./avatar/styles.css": "./dist/avatar.css",

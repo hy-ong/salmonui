@@ -1,6 +1,6 @@
 // Server markup of the Layout display components:
-// Container, Card, Avatar, Timeline and List render
-// complete HTML on the server. Container, Card, Timeline and List are server components
+// Container, Stack, Grid, EmptyState, Card, Avatar, Timeline and List render
+// complete HTML on the server. All but Avatar are server components
 // (no hooks; tooling/checks/server-boundary.mjs asserts their graphs).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,7 +11,10 @@ import { Avatar, AvatarGroup, initialsOf } from '@salmonui/layout/avatar';
 import { Badge } from '@salmonui/notifications/badge';
 import { Card, CardActions, CardBody, CardDescription, CardHeader, CardMedia, CardSeparator, CardTitle } from '@salmonui/layout/card';
 import { Container } from '@salmonui/layout/container';
+import { EmptyState } from '@salmonui/layout/empty-state';
+import { Grid, GridItem } from '@salmonui/layout/grid';
 import { List, ListItem } from '@salmonui/layout/list';
+import { Stack, StackItem } from '@salmonui/layout/stack';
 import { Timeline, TimelineItem } from '@salmonui/layout/timeline';
 
 // React 19 hoists an image preload <link> before the markup; it is not the component's output.
@@ -87,6 +90,46 @@ describe('Container', () => {
   });
 });
 
+describe('Stack', () => {
+  it('defaults live in the CSS; props write data hooks; a number gap counts 0.25rem steps, a string is as is', () => {
+    assert.equal(html(h(Stack, null, 'x')), '<div class="salmon-stack">x</div>');
+    assert.equal(
+      html(h(Stack, { direction: 'horizontal', gap: 6, align: 'center', justify: 'between', wrap: true, id: 's' })),
+      '<div id="s" class="salmon-stack" style="gap:1.5rem" data-direction="horizontal" data-align="center" data-justify="between" data-wrap=""></div>',
+    );
+    assert.match(html(h(Stack, { gap: '12px', style: { color: 'red' } })), /style="gap:12px;color:red"/);
+    assert.match(html(h(Stack, { gap: 0 })), /style="gap:0rem"/);
+  });
+
+  it('Stack.Item grow', () => {
+    assert.equal(Stack.Item, StackItem);
+    assert.equal(html(h(StackItem, { grow: true }, 'x')), '<div class="salmon-stack-item" data-grow="">x</div>');
+    assert.equal(html(h(StackItem, null)), '<div class="salmon-stack-item"></div>');
+  });
+});
+
+describe('Grid', () => {
+  it('columns and gap write own variables; defaults live in the CSS', () => {
+    assert.equal(html(h(Grid, null, 'x')), '<div class="salmon-grid">x</div>');
+    assert.equal(html(h(Grid, { columns: 3, gap: 2 })), '<div class="salmon-grid" style="--salmon-grid-own-columns:3;--salmon-grid-own-gap:0.5rem"></div>');
+  });
+
+  it('Grid.Item span and align', () => {
+    assert.equal(Grid.Item, GridItem);
+    assert.equal(html(h(GridItem, { span: 'full', align: 'end' }, 'x')), '<div class="salmon-grid-item" data-span="full" data-align="end">x</div>');
+  });
+});
+
+describe('EmptyState', () => {
+  it('renders only the parts it gets; the icon is decorative', () => {
+    assert.equal(html(h(EmptyState, null)), '<div class="salmon-empty-state"></div>');
+    assert.equal(
+      html(h(EmptyState, { title: 'No orders', icon: h('svg'), action: h('button', null, 'New'), role: 'status' }, 'Create one.')),
+      '<div role="status" class="salmon-empty-state"><div class="salmon-empty-state-icon" aria-hidden="true"><svg></svg></div><div class="salmon-empty-state-title">No orders</div><div class="salmon-empty-state-description">Create one.</div><div class="salmon-empty-state-action"><button>New</button></div></div>',
+    );
+  });
+});
+
 describe('Card', () => {
   const card = (props: Record<string, unknown> = {}) =>
     html(
@@ -107,6 +150,7 @@ describe('Card', () => {
     assert.match(card({ render: (p: object) => h('article', p) }), /^<article class="salmon-card" data-orientation="vertical">/);
     assert.match(card({ render: (p: object) => h('a', { ...p, href: '/ada' }) }), /^<a class="salmon-card" data-orientation="vertical" href="\/ada">/);
   });
+
 
   it('header with media, caption, title heading and description', () => {
     const out = card();
@@ -174,7 +218,7 @@ describe('List', () => {
 describe('stylesheets', () => {
   it('each family has a self-contained stylesheet with logical properties, included in styles.css', () => {
     const all = readFileSync(new URL('../dist/styles.css', import.meta.url), 'utf8');
-    for (const name of ['container', 'card', 'avatar', 'timeline', 'list']) {
+    for (const name of ['container', 'stack', 'grid', 'empty-state', 'card', 'avatar', 'timeline', 'list']) {
       const css = readFileSync(new URL(`../dist/${name}.css`, import.meta.url), 'utf8');
       assert.match(css, new RegExp(`\\.salmon-${name}\\b`));
       assert.doesNotMatch(css, /@import/);

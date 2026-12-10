@@ -1,0 +1,49 @@
+/* @salmonui/layout/grid: Grid and Grid.Item. Self-contained; logical properties only. */
+
+.salmon-grid {
+  /* The props write the own variables inline; every grid resets them here, so
+     a nested grid does not inherit its parent's props. The public variables
+     set the defaults for a subtree. */
+  --salmon-grid-own-columns: var(--salmon-grid-columns, 2);
+  /* 1rem: 4 spacing steps of 0.25rem. */
+  --salmon-grid-own-gap: var(--salmon-grid-gap, 1rem);
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--salmon-grid-own-gap);
+  /* Up to `columns` equal columns, never narrower than the minimum column
+     width (16rem by default): each track is at least the larger of the
+     minimum and the width that fits exactly `columns`, so auto-fill makes at
+     most `columns` tracks and drops to fewer, down to one, as the grid's own
+     width shrinks. min(100%, ...) keeps one column inside a grid narrower
+     than the minimum. The 0.5px slack keeps rounding from losing a column. */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(
+      min(
+        100%,
+        max(
+          var(--salmon-grid-min-column-size, 16rem),
+          (100% - (var(--salmon-grid-own-columns) - 1) * var(--salmon-grid-own-gap)) / var(--salmon-grid-own-columns) - 0.5px
+        )
+      ),
+      1fr
+    )
+  );
+}
+
+/* Grid children may shrink to their column; wide content wraps or scrolls inside. */
+.salmon-grid > * {
+  min-inline-size: 0;
+}
+
+.salmon-grid-item {
+  box-sizing: border-box;
+}
+
+/* A whole row at any column count, so it never overflows a single column. */
+.salmon-grid-item[data-span='full'] { grid-column: 1 / -1; }
+
+.salmon-grid-item[data-align='start'] { align-self: start; }
+.salmon-grid-item[data-align='center'] { align-self: center; }
+.salmon-grid-item[data-align='end'] { align-self: end; }
+.salmon-grid-item[data-align='stretch'] { align-self: stretch; }

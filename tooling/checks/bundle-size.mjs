@@ -575,9 +575,18 @@ export const BUDGETS = [
   { name: '@salmonui/overlays/drawer/styles.css', css: ['@salmonui/overlays/drawer/styles.css'], budget: 1.6 * KB, external: [] },
   { name: '@salmonui/overlays/tooltip', exports: ['@salmonui/overlays/tooltip'], budget: 4 * KB, external: REACT },
   { name: '@salmonui/overlays/tooltip/styles.css', css: ['@salmonui/overlays/tooltip/styles.css'], budget: 1 * KB, external: [] },
-  // Container (frame + stepped box): measured 0.32 KB JS plus about 5 %; CSS 0.28 KB, rounded up to 0.30 KB (2026-12-10).
-  { name: '@salmonui/layout/container', exports: ['@salmonui/layout/container'], budget: 0.34 * KB, external: REACT },
-  { name: '@salmonui/layout/container/styles.css', css: ['@salmonui/layout/container/styles.css'], budget: 0.3 * KB, external: [] },
+  // Container (frame + stepped box + fill): measured 0.34 KB JS and 0.34 KB CSS, plus about 5 % (2026-12-10).
+  { name: '@salmonui/layout/container', exports: ['@salmonui/layout/container'], budget: 0.36 * KB, external: REACT },
+  { name: '@salmonui/layout/container/styles.css', css: ['@salmonui/layout/container/styles.css'], budget: 0.36 * KB, external: [] },
+  // Stack: measured 0.43 KB JS and 0.31 KB CSS, plus about 5 % (2026-12-10).
+  { name: '@salmonui/layout/stack', exports: ['@salmonui/layout/stack'], budget: 0.45 * KB, external: REACT },
+  { name: '@salmonui/layout/stack/styles.css', css: ['@salmonui/layout/stack/styles.css'], budget: 0.33 * KB, external: [] },
+  // Grid: measured 0.43 KB JS and 0.32 KB CSS, plus about 5 % (2026-12-10).
+  { name: '@salmonui/layout/grid', exports: ['@salmonui/layout/grid'], budget: 0.45 * KB, external: REACT },
+  { name: '@salmonui/layout/grid/styles.css', css: ['@salmonui/layout/grid/styles.css'], budget: 0.34 * KB, external: [] },
+  // EmptyState: measured 0.36 KB JS and 0.34 KB CSS, plus about 5 % (2026-12-10).
+  { name: '@salmonui/layout/empty-state', exports: ['@salmonui/layout/empty-state'], budget: 0.38 * KB, external: REACT },
+  { name: '@salmonui/layout/empty-state/styles.css', css: ['@salmonui/layout/empty-state/styles.css'], budget: 0.36 * KB, external: [] },
   { name: '@salmonui/layout/splitter', exports: ['@salmonui/layout/splitter'], budget: 3.5 * KB, external: REACT },
   { name: '@salmonui/layout/splitter/styles.css', css: ['@salmonui/layout/splitter/styles.css'], budget: 1 * KB, external: [] },
   { name: '@salmonui/layout/card', exports: ['@salmonui/layout/card'], budget: 0.65 * KB, external: REACT },

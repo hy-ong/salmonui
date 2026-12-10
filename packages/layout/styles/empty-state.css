@@ -1,0 +1,43 @@
+/* @salmonui/layout/empty-state: EmptyState. Self-contained; logical properties only.
+   Matches the Data Grid's built-in empty row: centered, secondary text, the same padding. */
+
+.salmon-empty-state {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--salmon-space-3);
+  padding: var(--salmon-space-6) var(--salmon-space-4);
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-md);
+  line-height: var(--salmon-line-height-normal);
+  text-align: center;
+  color: var(--salmon-text-secondary);
+}
+
+/* In a Data Grid renderEmpty the cell is padded already. */
+.salmon-data-grid-empty__cell > .salmon-empty-state {
+  padding: 0;
+}
+
+.salmon-empty-state-icon {
+  display: flex;
+}
+
+.salmon-empty-state-title {
+  font-weight: 600;
+  color: var(--salmon-text-primary);
+}
+
+.salmon-empty-state-description {
+  max-inline-size: 40rem;
+}
+
+.salmon-empty-state-action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--salmon-space-3);
+  margin-block-start: var(--salmon-space-2);
+}

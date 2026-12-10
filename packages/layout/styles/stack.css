@@ -1,0 +1,37 @@
+/* @salmonui/layout/stack: Stack and Stack.Item. Self-contained; logical properties only. */
+
+.salmon-stack {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  /* 1rem: 4 spacing steps of 0.25rem. The gap prop writes an inline gap. */
+  gap: var(--salmon-stack-gap, 1rem);
+  min-inline-size: 0;
+}
+
+.salmon-stack[data-direction='horizontal'] { flex-direction: row; }
+.salmon-stack[data-wrap] { flex-wrap: wrap; }
+
+/* Cross axis. The default (stretch) makes inline-flex fields fill a column. */
+.salmon-stack[data-align='start'] { align-items: flex-start; }
+.salmon-stack[data-align='center'] { align-items: center; }
+.salmon-stack[data-align='end'] { align-items: flex-end; }
+.salmon-stack[data-align='stretch'] { align-items: stretch; }
+.salmon-stack[data-align='baseline'] { align-items: baseline; }
+
+/* Main axis. */
+.salmon-stack[data-justify='center'] { justify-content: center; }
+.salmon-stack[data-justify='end'] { justify-content: flex-end; }
+.salmon-stack[data-justify='between'] { justify-content: space-between; }
+
+.salmon-stack-item {
+  box-sizing: border-box;
+  min-inline-size: 0;
+}
+
+/* Fills the space left on the main axis; its content may shrink into it
+   (a block-size: 100% child, such as a Data Grid, then fills it). */
+.salmon-stack-item[data-grow] {
+  flex: 1 1 0%;
+  min-block-size: 0;
+}
