@@ -582,7 +582,8 @@ function MentionOption<T>({ item, index, store, ctl, props, baseId, text, trigge
   const label = (props.getItemLabel ?? defaultLabel)(item);
   const disabled = (props.isItemDisabled ?? defaultDisabled)(item);
   const operator = props.searchOperator ?? 'contains';
-  const matches = props.highlightMatches && typeof operator !== 'function' ? (matchRanges(label, text, operator, { matchCase: props.matchCase, ignoreAccents: props.ignoreAccents })[0] ?? null) : null;
+  // A function `searchOperator` may match anywhere: its matches are marked where the text occurs.
+  const matches = props.highlightMatches ? (matchRanges(label, text, typeof operator === 'function' ? 'contains' : operator, { matchCase: props.matchCase, ignoreAccents: props.ignoreAccents })[0] ?? null) : null;
   const ref = useRef<HTMLLIElement | null>(null);
   useLayoutEffect(() => {
     if (active) ref.current?.scrollIntoView?.({ block: 'nearest' });

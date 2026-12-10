@@ -97,7 +97,9 @@ into it, `aria-activedescendant` moves with it, typing filters with
 `(item, text) => boolean`), `matchCase` and `ignoreAccents`, and the first
 match becomes active. `searchPlaceholder` labels the field and
 `onSearchChange(text, event)` reports the text. `highlightMatches` marks the
-matched characters.
+matched characters; with a function `searchOperator` (for example
+`() => true` when the server filters) it marks the first occurrence of the
+search text, as `'contains'` would.
 
 ## Popup
 

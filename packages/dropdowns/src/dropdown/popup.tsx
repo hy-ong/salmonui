@@ -319,7 +319,9 @@ function Option<Item>({ ctl, row, item, position, onChoose }: OptionProps<Item>)
   const label = ctl.labelOf(item);
   const selected = ctl.selected.has(value);
   const disabled = ctl.isDisabled(item) || (ctl.limitReached && !selected);
-  const matches = ctl.searchText && ctl.matchRanges && (p.highlightMatches || p.renderItem) ? ctl.matchRanges(label, ctl.searchText, ctl.operator, { matchCase: p.matchCase, ignoreAccents: p.ignoreAccents }) : NO_MATCHES;
+  // A function `searchOperator` may match anywhere: its matches are marked where the text occurs.
+  const operator = typeof p.searchOperator === 'function' ? 'contains' : ctl.operator;
+  const matches = ctl.searchText && ctl.matchRanges && (p.highlightMatches || p.renderItem) ? ctl.matchRanges(label, ctl.searchText, operator, { matchCase: p.matchCase, ignoreAccents: p.ignoreAccents }) : NO_MATCHES;
   const extra = p.getItemProps?.(item);
   const indicator = p.indicator ?? 'check';
   const icon = p.getItemIcon?.(item);

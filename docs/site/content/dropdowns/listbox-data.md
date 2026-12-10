@@ -39,7 +39,7 @@ Enter in the field act on the list, and Escape clears the text.
 | `ignoreAccents` | `false` | Accent-insensitive matching: `cafe` matches `Café`; labels are folded once into the search index |
 | `searchPlaceholder` | none | Placeholder of the search field |
 | `onSearchChange({ text })` | | Reports the search text |
-| `highlightMatches` | `false` | Wraps the matched text of each label in `<mark>` |
+| `highlightMatches` | `false` | Wraps the matched text of each label in `<mark>`; with a function `searchOperator`, the first occurrence of the search text (as `'contains'`) |
 | `maxResults` | none | Caps the number of listed items |
 
 Local data filters synchronously on every keystroke. For custom filtering,

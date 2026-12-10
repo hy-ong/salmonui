@@ -162,7 +162,7 @@ export interface ListboxBaseProps<T> extends ListboxDomProps {
   readonly virtualization?: boolean;
   /** List height in items. Default 8. */
   readonly maxVisibleItems?: number;
-  /** Mark the search text in labels (`<mark>`). */
+  /** Mark the search text in labels (`<mark>`). With a function `searchOperator` the first occurrence of the search text is marked (as `'contains'`). */
   readonly highlightMatches?: boolean;
   readonly renderItem?: (state: ListboxItemState<T>) => ReactNode;
   readonly renderGroupHeader?: (state: { readonly group: string }) => ReactNode;

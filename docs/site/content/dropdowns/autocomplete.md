@@ -42,7 +42,7 @@ rendering.
 | --- | --- |
 | Characters before suggestions show | `minSearchLength` (default 0; the recipe sets 1) |
 | Cap the number of suggestions | `maxResults`; for a remote source, the read range |
-| Highlight the matched text | `highlightMatches`: `<mark class="salmon-dropdown__match">`; `renderItem` gets `matches` |
+| Highlight the matched text | `highlightMatches`: `<mark class="salmon-dropdown__match">`; `renderItem` gets `matches`; a function `searchOperator` marks the first occurrence of the text (as `'contains'`) |
 | Show a dropdown button | `showTrigger` |
 
 Keys: typing filters and opens the suggestions once the text is

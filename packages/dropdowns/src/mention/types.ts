@@ -166,7 +166,7 @@ export interface MentionProps<T = MentionItem> {
   readonly searchFields?: readonly string[];
   /** Delay in ms before a remote read (default 300); local data filters on every keystroke. */
   readonly debounce?: number;
-  /** Mark the matched text in each suggestion (`<mark>`). */
+  /** Mark the matched text in each suggestion (`<mark>`). With a function `searchOperator` the first occurrence of the search text is marked (as `'contains'`). */
   readonly highlightMatches?: boolean;
   readonly getItemValue?: (item: T) => string | number;
   readonly getItemLabel?: (item: T) => string;

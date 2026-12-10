@@ -124,7 +124,8 @@ by default, `'contains'`, `'endsWith'` or `(item, text) => boolean`),
 `matchCase` and `ignoreAccents`. Matches keep their ancestors visible, so a
 match always appears under its path. `searchPlaceholder` labels the field,
 `onSearchChange(text, event)` reports the text and `highlightMatches` marks
-the matched characters.
+the matched characters (with a function `searchOperator`, the first
+occurrence of the search text, as `'contains'` would).
 
 ## Templates and per-node props
 

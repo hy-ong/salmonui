@@ -929,7 +929,8 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
   // --- render --------------------------------------------------------------------
   const busy = loadingProp === true || (snapshot?.loading ?? false) || (remoteSource !== null && snapshot === null);
   const setsize = view.itemCount;
-  const highlight = highlightMatches && typeof searchOperator === 'string' ? searchOperator : null;
+  // A function `searchOperator` may match anywhere: its matches are marked where the text occurs.
+  const highlight = highlightMatches ? (typeof searchOperator === 'string' ? searchOperator : 'contains') : null;
   const limitHit = multiple && maxSelected !== undefined && values.length >= maxSelected;
   const renderOption = (entry: number, top: number | null): ReactNode => {
     const code = view.code(entry);

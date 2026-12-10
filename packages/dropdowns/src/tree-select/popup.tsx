@@ -87,8 +87,9 @@ const TreeRow = memo(function TreeRow({ rc, id, node, item, label, level, setsiz
   const active = (bits & BIT_FOCUSED) !== 0;
   const loading = (bits & BIT_LOADING) !== 0;
   const failed = (bits & BIT_ERROR) !== 0;
-  const operator = typeof p.searchOperator === 'string' ? p.searchOperator : 'startsWith';
-  const matches = rc.searchText && (p.highlightMatches || p.renderItem) && typeof p.searchOperator !== 'function' ? matchRanges(label, rc.searchText, operator, { matchCase: p.matchCase, ignoreAccents: p.ignoreAccents }) : NO_MATCHES;
+  // A function `searchOperator` may match anywhere: its matches are marked where the text occurs.
+  const operator = typeof p.searchOperator === 'string' ? p.searchOperator : typeof p.searchOperator === 'function' ? 'contains' : 'startsWith';
+  const matches = rc.searchText && (p.highlightMatches || p.renderItem) ? matchRanges(label, rc.searchText, operator, { matchCase: p.matchCase, ignoreAccents: p.ignoreAccents }) : NO_MATCHES;
   const content = p.renderItem ? p.renderItem({ item, label, level, selected, checked, expanded, active, disabled, matches }) : p.highlightMatches ? <Highlighted label={label} matches={matches} /> : label;
   const icon = p.getItemIcon?.(item);
   const extra = p.getItemProps?.(item);

@@ -169,7 +169,7 @@ export interface DropdownCommonProps<Item> {
   readonly popupFooter?: ReactNode;
   readonly getItemProps?: (item: Item) => DropdownPartProps | undefined;
   readonly getChipProps?: (item: Item) => DropdownPartProps | undefined;
-  /** Marks the matched characters with `<mark>`. */
+  /** Marks the matched characters with `<mark>`. With a function `searchOperator` the first occurrence of the search text is marked (as `'contains'`). */
   readonly highlightMatches?: boolean;
 
   /** Forces the loading state (set automatically while a remote read is pending). */

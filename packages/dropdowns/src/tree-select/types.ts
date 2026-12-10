@@ -124,6 +124,7 @@ interface TreeSelectOwnProps<Item> extends Omit<HTMLAttributes<HTMLElement>, 'de
   readonly renderLoading?: (props: { readonly item: Item }) => ReactNode;
   readonly popupHeader?: ReactNode;
   readonly popupFooter?: ReactNode;
+  /** Marks the matched characters with `<mark>`. With a function `searchOperator` the first occurrence of the search text is marked (as `'contains'`). */
   readonly highlightMatches?: boolean;
 
   /** Control size: `'sm'` 24px, `'md'` 32px (default), `'lg'` 40px tall. */

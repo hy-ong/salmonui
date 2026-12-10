@@ -81,7 +81,9 @@ The text typed after the trigger filters the list.
   itself).
 - `maxResults` caps the list (default 25).
 - `highlightMatches` wraps the matched text of each suggestion in
-  `<mark class="salmon-mention-mark">` (the row closes with the shared highlight).
+  `<mark class="salmon-mention-mark">` (the row closes with the shared highlight);
+  with a function `searchOperator` it marks the first occurrence of the
+  search text, as `'contains'` would.
 - `onSearchChange({ text, trigger })` reports each search text.
 
 Items default to `{ value, label, disabled }`; a string or number is its
