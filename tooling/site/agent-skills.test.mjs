@@ -152,7 +152,7 @@ describe('helpers', () => {
     const { allFamilies } = await import('../checks/packages.manifest.mjs');
     const fam = (name) => allFamilies().find((f) => f.family.name === name).family;
     assert.deepEqual(alsoImportOf(fam('pdf-viewer')), [{ sheet: '@salmonui/buttons/button/styles.css', when: null }]);
-    assert.deepEqual(alsoImportOf(fam('sidebar-layout')).map((x) => x.sheet), ['@salmonui/overlays/drawer/styles.css']);
+    assert.deepEqual(alsoImportOf(fam('sidebar-layout')).map((x) => x.sheet), ['@salmonui/overlays/drawer/styles.css', '@salmonui/navigation/toolbar/styles.css']);
     assert.deepEqual(alsoImportOf(fam('dialog')), []);
   });
 

@@ -24,7 +24,7 @@ const DEMO_ANCHOR = '#demo-admin-page-title';
 export default function AdminPageDemo() {
   return (
     <SidebarLayout size="11rem" height={420} style={{ border: '1px solid var(--salmon-border-default)', borderRadius: 'var(--salmon-radius-lg)' }}>
-      <SidebarHeader className="salmon-app-bar">
+      <SidebarHeader appBar>
         <Toolbar aria-label="Application">
           <SidebarTrigger />
           <strong>Acme</strong>

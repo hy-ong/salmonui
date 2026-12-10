@@ -79,17 +79,24 @@ export function SidebarPanel(props: SidebarPanelProps): ReactElement {
 
 export interface SidebarHeaderProps extends HTMLAttributes<HTMLElement> {
   children?: ReactNode;
+  /**
+   * Gives the header the App Bar look (the `.salmon-app-bar` recipe: surface color, block-end
+   * border, inline padding, 48px minimum height); its rules ship in
+   * `@salmonui/navigation/toolbar/styles.css`. `data-tone` and `data-salmon-surface` work as on the
+   * recipe.
+   */
+  appBar?: boolean | undefined;
   ref?: Ref<HTMLElement> | undefined;
 }
 
 /**
- * A top bar (`<header>`) across the whole layout, above the panel and the main area. It adds no
- * look of its own: put an app bar in it (the `.salmon-app-bar` toolbar recipe) or your own content.
+ * A top bar (`<header>`) across the whole layout, above the panel and the main area. Without
+ * `appBar` it adds no look of its own; with it, it is an app bar around a Toolbar.
  */
 export function SidebarHeader(props: SidebarHeaderProps): ReactElement {
-  const { className, ...rest } = props;
+  const { appBar, className, ...rest } = props;
   useSidebar('SidebarHeader');
-  return <header {...rest} className={cls('salmon-sidebar-header', className)} />;
+  return <header {...rest} className={cls(appBar ? 'salmon-sidebar-header salmon-app-bar' : 'salmon-sidebar-header', className)} />;
 }
 
 export interface SidebarMainProps extends HTMLAttributes<HTMLDivElement> {

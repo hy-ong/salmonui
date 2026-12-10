@@ -31,6 +31,16 @@ class ships in `@salmonui/navigation/toolbar/styles.css`. The toolbar gives the
 bar its keyboard model, its alignment (`ToolbarGroup align`,
 `ToolbarSpacer`) and its overflow.
 
+In a [Sidebar Layout](/docs/navigation/sidebar-layout#header) the bar is
+the layout's `SidebarHeader` with `appBar`: a `<header>` with the
+`salmon-app-bar` class, so no `className` is needed:
+
+```tsx
+<SidebarHeader appBar>
+  <Toolbar aria-label="Application">…</Toolbar>
+</SidebarHeader>
+```
+
 ## Variants
 
 | Variant | Salmon UI |

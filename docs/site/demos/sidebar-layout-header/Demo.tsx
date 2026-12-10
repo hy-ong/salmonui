@@ -8,7 +8,7 @@ const DEMO_ANCHOR = '#demo-sidebar-layout-header-title';
 export default function SidebarLayoutHeaderDemo() {
   return (
     <SidebarLayout size="12rem" height={360} style={{ border: '1px solid var(--salmon-border-default)', borderRadius: 'var(--salmon-radius-lg)' }}>
-      <SidebarHeader className="salmon-app-bar">
+      <SidebarHeader appBar>
         <Toolbar aria-label="Application">
           <SidebarTrigger />
           <strong>Acme</strong>

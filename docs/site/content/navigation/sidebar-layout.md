@@ -38,6 +38,7 @@ stylesheet ([Overlay mode](#overlay-mode)).
 | Component | Element | Notes |
 | --- | --- | --- |
 | `SidebarLayout` | `<div class="salmon-sidebar-layout">` | The grid and the state owner; `ref` is this element. `data-side`, `data-mode`, `data-presentation`, `data-state`, `data-collapsed` |
+| `SidebarHeader` | `<header class="salmon-sidebar-header">` | The first row across the whole layout ([Header](#header)); `appBar` adds the App Bar look (`salmon-app-bar`) |
 | `SidebarPanel` | `<aside>`, or `<nav>` with `navigation` | Landmark named by `aria-label` / `aria-labelledby`, `localeText.panel` (`'Sidebar'`) by default. A closed panel is `inert` and `visibility: hidden`, so it leaves the tab order and the accessibility tree. Carries `data-salmon-surface="sidebar"` ([Theme surface](#theme-surface)) |
 | `SidebarMain` | `<div class="salmon-sidebar-main">` | The content; `render` returns another element (`<main>`, `<section>`) with the computed props |
 | `SidebarTrigger` | `<button type="button">` | `aria-expanded` and `aria-controls` (the panel id). `action="open"` (default) toggles the panel, `action="collapse"` the icon rail. Without text content it is named by `localeText.toggle` / `localeText.collapse`; `icon` replaces the built-in icon; `render` keeps ARIA and handlers |
@@ -51,13 +52,19 @@ panel and the main area. With a header the layout has two rows: the header
 (auto height) and the rest, which takes the remaining height. So with
 `height="100dvh"` the main area is the viewport minus the header.
 
-It is the `<header>` itself and has no look of its own: give it the
-`.salmon-app-bar` class around a Toolbar for an app bar (see [App Bar](/docs/navigation/app-bar) and
-[Toolbar](/docs/navigation/toolbar)).
+It is the `<header>` itself and has no look of its own. `appBar` gives it
+the [App Bar](/docs/navigation/app-bar) look (surface color, block-end
+border, inline padding, 48px minimum height); put a
+[Toolbar](/docs/navigation/toolbar) in it. The App Bar rules ship in
+`@salmonui/navigation/toolbar/styles.css`, which the Toolbar needs anyway.
+`data-tone="primary"` and `data-salmon-surface="app-bar"` work on it as on
+the App Bar recipe.
 
 ```tsx
+import '@salmonui/navigation/toolbar/styles.css';
+
 <SidebarLayout height="100dvh">
-  <SidebarHeader className="salmon-app-bar">
+  <SidebarHeader appBar>
     <Toolbar aria-label="Application">…</Toolbar>
   </SidebarHeader>
   <SidebarPanel navigation aria-label="Sections">…</SidebarPanel>

@@ -292,7 +292,7 @@ export const PACKAGES = [
     // and drawer markup; its rules are not carried (the sidebar budget), the
     // application imports @salmonui/overlays/drawer/styles.css with it.
     families: ['accordion', 'breadcrumbs', 'carousel', 'sidebar-layout', 'sidebar-menu', 'tabs', 'toolbar', 'tree-view', 'stepper', 'pager'].map((n) =>
-      family(n, [n], ['breadcrumbs', 'tabs', 'toolbar'].includes(n) ? { notCarried: { menu: LAZY_MENU }, alsoImport: { menu: OVERFLOW_MENU } } : n === 'sidebar-layout' ? { alsoImport: { drawer: 'with the overlay presentation (`mode="overlay"` or below `collapseBelow`)' } } : {}),
+      family(n, [n], ['breadcrumbs', 'tabs', 'toolbar'].includes(n) ? { notCarried: { menu: LAZY_MENU }, alsoImport: { menu: OVERFLOW_MENU } } : n === 'sidebar-layout' ? { alsoImport: { drawer: 'with the overlay presentation (`mode="overlay"` or below `collapseBelow`)', toolbar: 'with `SidebarHeader appBar`' } } : {}),
     ),
     extra: {},
     classes: { accordion: ['salmon-accordion'], breadcrumbs: ['salmon-breadcrumbs'], carousel: ['salmon-carousel'], 'sidebar-layout': ['salmon-sidebar'], 'sidebar-menu': ['salmon-sidebar-menu'], tabs: ['salmon-tabs', 'salmon-tab'], toolbar: ['salmon-toolbar', 'salmon-app-bar'], 'tree-view': ['salmon-tree-view'], stepper: ['salmon-stepper'], pager: ['salmon-pager'] },
