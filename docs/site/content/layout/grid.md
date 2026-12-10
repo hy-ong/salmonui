@@ -50,6 +50,15 @@ has two columns from 528px wide (2 x 256 + 16) and one column below.
 It is pure CSS: a single `<div class="salmon-grid">` and a server
 component.
 
+## Fields fill the column
+
+A direct child of the Grid and the content of a `Grid.Item` fill the
+column, so fields need no `fullWidth`. A `Switch` or `Checkbox` keeps the
+width of its control and label in both places, so a press beside it does
+not toggle it. Several children in one `Grid.Item` stack one per row, each
+as wide as the cell, with no gap between them (put a
+[`Stack`](/docs/layout/stack) inside for a gap).
+
 ## Grid.Item
 
 `Grid.Item` (also exported as `GridItem`) is a cell for spanning a row or

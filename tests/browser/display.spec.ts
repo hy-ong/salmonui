@@ -122,3 +122,35 @@ test.describe('Display components', () => {
     }
   });
 });
+
+test.describe('Grid', () => {
+  test('fields fill the column directly in the Grid and inside a Grid.Item; a Switch keeps its width', async ({ page }) => {
+    const problems = collectProblems(page);
+    await open(page, '?grid');
+    const widths = await page.evaluate(() => {
+      const w = (el: Element | null) => el!.getBoundingClientRect().width;
+      const field = (id: string) => document.getElementById(id)!.closest('.salmon-field');
+      const items = document.querySelectorAll('#page > .salmon-grid-item');
+      return {
+        column: w(items[0]!),
+        row: w(document.getElementById('page')),
+        name: w(field('grid-name')),
+        select: w(items[0]!.firstElementChild),
+        notes: w(field('grid-notes')),
+        auto: w(field('grid-auto')),
+        autoInput: w(document.getElementById('grid-auto')),
+        notesInput: w(document.getElementById('grid-notes')),
+        switch: w(field('grid-switch')),
+        itemSwitch: w(field('grid-item-switch')),
+      };
+    });
+    expect(widths.name).toBe(widths.column);
+    expect(widths.select).toBe(widths.column);
+    expect(widths.notes).toBe(widths.row);
+    expect(widths.auto).toBe(widths.row);
+    expect(widths.autoInput).toBe(widths.notesInput);
+    expect(widths.switch).toBeLessThan(widths.column / 2);
+    expect(widths.itemSwitch).toBeLessThan(widths.column / 2);
+    expect(problems).toEqual([]);
+  });
+});

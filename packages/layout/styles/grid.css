@@ -36,8 +36,14 @@
   min-inline-size: 0;
 }
 
+/* A one-column grid, so its content fills the column as a direct child of the
+   Grid does (an inline-flex field stretches; one with a fit-content width, a
+   Switch, keeps it). Children stack one per row at the top of the cell. */
 .salmon-grid-item {
   box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
 }
 
 /* A whole row at any column count, so it never overflows a single column. */

@@ -95,8 +95,9 @@ dropdown fields, `.salmon-dropdown-field`) are inline-flex. In a vertical
 Stack the default `align="stretch"` makes each field fill the width, the
 usual vertical form. In a horizontal Stack they keep their content width;
 `align="end"` lines a row of fields and a button up at the bottom. A field
-inside a wrapper element, such as a `Stack.Item grow` in a horizontal
-Stack, takes `fullWidth` to fill that element.
+inside a wrapper element, such as a `Stack.Item` (in either direction),
+takes `fullWidth` to fill that element. (In a [`Grid`](/docs/layout/grid)
+a field fills the column also inside a `Grid.Item`.)
 
 A standalone `Switch` or `Checkbox` is the exception: it stays as wide as
 its control and label in a vertical Stack too, so a press on the empty

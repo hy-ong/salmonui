@@ -30,8 +30,11 @@ const [state, action] = useActionState(saveUser, { errors: {} });
 `Form` lays nothing out: fields and buttons are inline boxes, so directly
 inside a `Form` they sit side by side, each as wide as its content. Put a
 [`Stack`](/docs/layout/stack) (a column with a gap) or a
-[`Grid`](/docs/layout/grid) inside, and `fullWidth` on the fields and
-buttons that should fill the column; the
+[`Grid`](/docs/layout/grid) inside. A field directly in a vertical Stack,
+directly in a Grid or in a `Grid.Item` fills the column without
+`fullWidth` (a `Switch` or `Checkbox` keeps its own width); a field in
+another wrapper, such as a `Stack.Item` or a horizontal Stack, and a
+button that should fill the column take `fullWidth`; the
 [sign-in page](/docs/layout/container#centered-card-sign-in-page) shows
 the whole pattern.
 

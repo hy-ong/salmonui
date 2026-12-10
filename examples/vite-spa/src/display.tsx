@@ -2,6 +2,7 @@
 // Avatar, AvatarGroup, Timeline and List.
 //
 //   ?dir=rtl  ?scheme=dark  ?hydrate (server-render, then hydrate)
+//   ?grid     only a Grid of fields instead (direct children and Grid.Item)
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
@@ -12,6 +13,10 @@ import '@salmonui/layout/card/styles.css';
 import '@salmonui/layout/list/styles.css';
 import '@salmonui/layout/timeline/styles.css';
 import '@salmonui/notifications/badge/styles.css';
+import '@salmonui/layout/grid/styles.css';
+import '@salmonui/inputs/text-field/styles.css';
+import '@salmonui/inputs/switch/styles.css';
+import '@salmonui/dropdowns/select/styles.css';
 import { Avatar, AvatarGroup } from '@salmonui/layout/avatar';
 import { Badge } from '@salmonui/notifications/badge';
 import { Button } from '@salmonui/buttons/button';
@@ -19,6 +24,10 @@ import { Card } from '@salmonui/layout/card';
 import { List, ListItem } from '@salmonui/layout/list';
 import { ThemeProvider } from '@salmonui/core/theme';
 import { Timeline } from '@salmonui/layout/timeline';
+import { Grid } from '@salmonui/layout/grid';
+import { TextArea, TextField } from '@salmonui/inputs/text-field';
+import { Switch } from '@salmonui/inputs/switch';
+import { Select } from '@salmonui/dropdowns/select';
 
 const params = new URLSearchParams(location.search);
 const dir = params.get('dir') === 'rtl' ? 'rtl' : 'ltr';
@@ -106,10 +115,31 @@ function Page() {
   );
 }
 
+function GridPage() {
+  return (
+    <Grid id="page" style={{ inlineSize: 800 }}>
+      <TextField id="grid-name" label="Name" />
+      <Switch id="grid-switch">Active</Switch>
+      <Grid.Item>
+        <Select id="grid-select" label="Station" data={['A', 'B']} />
+      </Grid.Item>
+      <Grid.Item align="end">
+        <Switch id="grid-item-switch">Notify</Switch>
+      </Grid.Item>
+      <Grid.Item span="full">
+        <TextArea id="grid-notes" label="Notes" />
+      </Grid.Item>
+      <Grid.Item span="full">
+        <TextArea id="grid-auto" label="Auto notes" autoResize />
+      </Grid.Item>
+    </Grid>
+  );
+}
+
 const app = (
   <StrictMode>
     <ThemeProvider theme={{ colorScheme: params.get('scheme') === 'dark' ? 'dark' : 'light' }}>
-      <Page />
+      {params.has('grid') ? <GridPage /> : <Page />}
     </ThemeProvider>
   </StrictMode>
 );
