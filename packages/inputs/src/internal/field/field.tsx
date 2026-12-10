@@ -376,7 +376,7 @@ export interface FieldCommonProps {
   readonly size?: FieldSize | undefined;
 }
 
-/** Width of the text-entry fields (TextField, TextArea, NumberField, MaskedField, ColorField). */
+/** Width of the text-entry fields (TextField, TextArea, NumberField, MaskedField, ColorField) and of `Field`. */
 export interface FieldWidthProps {
   /** Fills the inline size of the container (`data-full-width` on the root). Default `false`: as wide as the control's own size. */
   readonly fullWidth?: boolean | undefined;

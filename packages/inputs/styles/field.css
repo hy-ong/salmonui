@@ -10,7 +10,7 @@
   color: var(--salmon-text-primary);
 }
 
-/* fullWidth (the text-entry fields): the whole inline size of the container. */
+/* fullWidth (the text-entry fields and Field): the whole inline size of the container. */
 .salmon-field[data-full-width] {
   display: flex;
   inline-size: 100%;

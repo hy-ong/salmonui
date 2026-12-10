@@ -1,7 +1,7 @@
 'use client';
 
 import { use, useRef, type CSSProperties, type ReactNode } from 'react';
-import { cx, errorContent, FieldHelp, FieldLabel, FieldStateContext, useField, type FieldCommonProps, type FieldState, type FieldValidationText } from '../internal/field/field.js';
+import { cx, errorContent, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldState, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
 
 /** What a custom control receives from `Field`. */
 export interface FieldRenderProps {
@@ -23,7 +23,7 @@ export interface FieldRenderProps {
   readonly validating: boolean;
 }
 
-export interface FieldProps extends FieldCommonProps {
+export interface FieldProps extends FieldCommonProps, FieldWidthProps {
   readonly children: (field: FieldRenderProps) => ReactNode;
   readonly name?: string | undefined;
   /** `'manual'` when the children render `FieldError` themselves. Default `'auto'`. */
@@ -65,7 +65,7 @@ export function Field(props: FieldProps): ReactNode {
   };
   return (
     <FieldStateContext value={field}>
-      <div className={cx('salmon-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-required-mark={props.requiredMark} {...field.rootProps}>
+      <div className={cx('salmon-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} data-required-mark={props.requiredMark} {...field.rootProps}>
         <FieldLabel field={field}>{props.label}</FieldLabel>
         {props.children(render)}
         <FieldHelp field={field} description={props.description} error={props.errorPlacement !== 'manual'} />
