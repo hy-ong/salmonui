@@ -204,15 +204,18 @@ export const BUDGETS = [
   { name: '@salmonui/dropdowns/select', exports: ['@salmonui/dropdowns/select'], scope: 'initial', budget: 12 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/dropdowns/combobox', exports: ['@salmonui/dropdowns/combobox'], scope: 'initial', budget: 12.85 * KB, external: [...CORE, ...REACT] },
   // All chunks 21.35 KB (2026-12-02): controlled form reset (measured 21813 B).
-  { name: '@salmonui/dropdowns/combobox, all chunks', exports: ['@salmonui/dropdowns/combobox'], budget: 21.35 * KB, external: [...CORE, ...REACT] },
+  // 21.4 KB (2026-12-10): highlightMatches with a function searchOperator, measured 21.38 KB.
+  { name: '@salmonui/dropdowns/combobox, all chunks', exports: ['@salmonui/dropdowns/combobox'], budget: 21.4 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/dropdowns/select/styles.css', css: ['@salmonui/dropdowns/select/styles.css'], budget: 5 * KB, external: [] },
   { name: '@salmonui/dropdowns/combobox/styles.css', css: ['@salmonui/dropdowns/combobox/styles.css'], budget: 5 * KB, external: [] },
   // Inputs and Forms: @salmonui/data-grid/engine is counted where used.
-  { name: '@salmonui/inputs/form', exports: ['@salmonui/inputs/form'], budget: 6.12 * KB, external: REACT },
+  // 6.25 KB (2026-12-10): requiredMark without validation, Field fullWidth, Form.Section error and the standalone FieldError, measured 6.23 KB.
+  { name: '@salmonui/inputs/form', exports: ['@salmonui/inputs/form'], budget: 6.25 * KB, external: REACT },
   { name: '@salmonui/inputs/form/styles.css', css: ['@salmonui/inputs/form/styles.css'], budget: 1 * KB, external: [] },
   // useFormState: its own subpath, so the /form row does not carry it. Measured 0.79 KB (2026-11-26).
   { name: '@salmonui/inputs/form/state', exports: ['@salmonui/inputs/form/state'], budget: 0.85 * KB, external: REACT },
-  { name: '@salmonui/inputs/text-field', exports: ['@salmonui/inputs/text-field'], budget: 4.09 * KB, external: [...CORE, ...REACT] },
+  // 4.14 KB (2026-12-10): requiredMark (mark and aria-required without the native constraint), measured 4.12 KB.
+  { name: '@salmonui/inputs/text-field', exports: ['@salmonui/inputs/text-field'], budget: 4.14 * KB, external: [...CORE, ...REACT] },
   // Text suggestions: `useTextSuggest`, an explicit
   // composition with the controller imported statically (no loader in /text-field); measured 2.63 KB + ~5 % (3 KB proposal), CSS 0.48 KB + ~5 %.
   { name: '@salmonui/chat/text-suggest', exports: ['@salmonui/chat/text-suggest'], budget: 2.75 * KB, external: REACT },
@@ -242,7 +245,8 @@ export const BUDGETS = [
   { name: '@salmonui/inputs/checkbox/styles.css', css: ['@salmonui/inputs/checkbox/styles.css'], budget: 1.08 * KB, external: [] },
   // radio-group: optimized, still over the 2 KB design cap (shared field primitive ~2.4 KB); measured 3.63 KB + ~5 % (2026-11-24).
   { name: '@salmonui/inputs/radio-group', exports: ['@salmonui/inputs/radio-group'], budget: 3.8 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/inputs/radio-group/styles.css', css: ['@salmonui/inputs/radio-group/styles.css'], budget: 0.9 * KB, external: [] },
+  // 0.92 KB (2026-12-10): the field error sets its own font (shared field.css), measured 0.90 KB.
+  { name: '@salmonui/inputs/radio-group/styles.css', css: ['@salmonui/inputs/radio-group/styles.css'], budget: 0.92 * KB, external: [] },
   // switch: optimized, still over the 1.5 KB design cap (shared field primitive ~2.4 KB); measured 3.28 KB + ~5 % (2026-11-24).
   { name: '@salmonui/inputs/switch', exports: ['@salmonui/inputs/switch'], budget: 3.46 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/inputs/switch/styles.css', css: ['@salmonui/inputs/switch/styles.css'], budget: 1.01 * KB, external: [] },
@@ -287,7 +291,8 @@ export const BUDGETS = [
     // + tree picker (a lazy chunk: TreeFieldPicker, plus Vite's dynamic import helper): measured 10.60 KB + ~5 %, under the 14 KB cap.
     // + async schema / custom validators (validateAsync, the held submit): measured 11.33 KB (2026-12-02).
     // + fullWidth routed to the text, number, select and combobox editors: measured 11.36 KB (2026-12-10).
-    budget: 11.37 * KB,
+    // + requiredMark routed to the text editor: measured 11.38 KB (2026-12-10).
+    budget: 11.39 * KB,
     external: REACT,
   },
   // The stylesheet contains the composed families' stylesheets verbatim (isolation:check); its own rules are gated.
