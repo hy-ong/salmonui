@@ -1,17 +1,17 @@
 ---
 title: Container
-description: A server-component page wrapper that pads its content and caps its width, centered, so pages stay readable on ultrawide screens.
+description: A server-component page wrapper that pads its content and steps its width by the space it gets, centered, so pages stay readable on ultrawide screens.
 category: Containers
 order: 5
 demos: [container]
 ---
 
-`Container` spaces a page: it pads its content on both axes and caps its
-inline size, centered, at 1536px by default. Below the cap it fills its
-parent; on ultrawide screens (2560, 3440, 3840px wide) the content stays
+`Container` spaces a page: it pads its content on both axes and, by
+default, steps its width through fixed sizes, centered, by the space it
+gets. On ultrawide screens (2560, 3440, 3840px wide) the content stays
 1536px wide in the middle instead of stretching. Layout inside it, a grid
-or a flex row, is your own CSS. It is a plain `<div>` with no JavaScript,
-so it renders in React Server Components. It lives in
+or a flex row, is your own CSS. It is plain markup and CSS with no
+JavaScript, so it renders in React Server Components. It lives in
 `@salmonui/layout/container` with its own stylesheet.
 
 The usual place is the main area of a `SidebarLayout`, which has no
@@ -50,32 +50,64 @@ export function Page() {
 
 ## Width
 
-The cap is the `max-inline-size` of `.salmon-container`, which uses
-`box-sizing: border-box`: **the cap includes the padding**, so at the
-default 1536px the content is 1536px minus the inline padding.
+By default the width steps: once the space the Container gets is at least
+a step wide, the Container is exactly that step wide, centered; below the
+first step it fills the space.
 
-- `maxWidth` sets another cap for one Container: a number of pixels or a
-  CSS length (`maxWidth={1200}`, `maxWidth="72rem"`).
-- `maxWidth="none"` turns the cap off, for pages that should use the full
-  width, such as a wide Data Grid.
-- To change the default everywhere, set the variable (on `:root` or on any
+| Available width | Container width |
+| --- | --- |
+| under 640px | the full width |
+| 640px and up | 640px |
+| 768px and up | 768px |
+| 1024px and up | 1024px |
+| 1280px and up | 1280px |
+| 1536px and up | 1536px, however wide the screen |
+
+The steps follow **the width available to the Container, not the
+viewport**. In the main area of a `SidebarLayout` that is the viewport
+minus the sidebar, and it changes when the sidebar collapses: with a 16rem
+sidebar on a 1600px screen the main area is 1344px wide, so the Container
+is 1280px. Each width includes the padding (`box-sizing: border-box`), so
+the content is the step minus the inline padding.
+
+- `maxWidth` sets one fixed cap instead of the steps: a number of pixels
+  or a CSS length (`maxWidth={1200}`, `maxWidth="72rem"`). Below the cap
+  the Container fills the space.
+- `maxWidth="none"` uses the full width, for pages such as a wide Data
+  Grid.
+- To use a fixed cap everywhere, set the variable (on `:root` or on any
   ancestor): `--salmon-container-max-inline-size: 1280px`.
 
-Below the cap the Container is as wide as its parent and its auto inline
-margins are zero, so on ordinary screens it only adds padding.
+### Markup
+
+To measure the space it gets, a Container renders two elements: an outer
+`.salmon-container-frame`, as wide as its parent, and the padded, centered
+`.salmon-container` inside it. `className`, `style`, `ref` and every other
+prop go to the inner `.salmon-container`, so a grid or flex class on the
+Container lays out its children.
+
+The frame is a CSS size container (`container-type: inline-size`). It
+does not affect fixed, absolute or sticky descendants, stacking or
+overflow, so overlays, sticky table headers and a Data Grid inside a
+Container behave as anywhere else. Two limits follow from it:
+
+- The frame takes its width from its parent, never from its content.
+  Inside a parent that sizes to its content (`display: inline-block`, a
+  float, `width: max-content`) the Container collapses; give such a parent
+  a width.
+- CSS counters (`counter-increment`, `counter-set`) and quotes inside a
+  Container do not continue the ones outside it.
 
 ## Padding
 
 | Variable | Default |
 | --- | --- |
-| `--salmon-container-max-inline-size` | `1536px` |
+| `--salmon-container-max-inline-size` | unset: the steps above |
 | `--salmon-container-padding-block` | `var(--salmon-space-6)` (24px) |
 | `--salmon-container-padding-inline` | `clamp(var(--salmon-space-5), 4cqi, var(--salmon-space-7))` (16px to 32px) |
 
-The inline padding follows the width of the nearest size container
-(`SidebarLayout` is one), or of the viewport when there is none: 16px up
+The inline padding follows the width available to the Container: 16px up
 to 400px wide, 32px from 800px up. Set a variable to a fixed length to
-opt out. `className` and `style` work as on any `<div>`, and `ref`
-reaches the element.
+opt out.
 
 API reference: [`@salmonui/layout/container`](/docs/reference/layout/container).

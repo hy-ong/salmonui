@@ -2,15 +2,39 @@
    Every value reads a --salmon-container-* variable with a default, so a theme
    or an ancestor sets them for a whole subtree. */
 
+/* The frame measures the space the Container gets (not the viewport): a size
+   container as wide as its parent, so a sidebar or a column narrows the steps. */
+.salmon-container-frame {
+  container: salmon-container / inline-size;
+  inline-size: 100%;
+}
+
 .salmon-container {
   box-sizing: border-box;
-  /* Full width of the parent up to the cap, centered past it (block, grid and flex parents alike). */
+  /* Full width of the frame up to the cap, centered past it. */
   inline-size: 100%;
-  /* The cap includes the padding (border-box). Keeps content readable on ultrawide screens. */
-  max-inline-size: var(--salmon-container-max-inline-size, 1536px);
+  /* The cap includes the padding (border-box). The variable sets one fixed cap;
+     without it the cap steps with the frame width (the rules below). */
+  max-inline-size: var(--salmon-container-max-inline-size, none);
   margin-inline: auto;
-  /* Inline padding narrows with the nearest size container (the viewport when there is none):
-     16px on narrow screens, 32px from 800px up. */
+  /* Inline padding narrows with the frame width: 16px up to 400px, 32px from 800px up. */
   padding-block: var(--salmon-container-padding-block, var(--salmon-space-6));
   padding-inline: var(--salmon-container-padding-inline, clamp(var(--salmon-space-5), 4cqi, var(--salmon-space-7)));
+}
+
+/* Steps: once the frame is at least a step wide, the Container is exactly that wide. */
+@container salmon-container (min-width: 640px) {
+  .salmon-container { max-inline-size: var(--salmon-container-max-inline-size, 640px); }
+}
+@container salmon-container (min-width: 768px) {
+  .salmon-container { max-inline-size: var(--salmon-container-max-inline-size, 768px); }
+}
+@container salmon-container (min-width: 1024px) {
+  .salmon-container { max-inline-size: var(--salmon-container-max-inline-size, 1024px); }
+}
+@container salmon-container (min-width: 1280px) {
+  .salmon-container { max-inline-size: var(--salmon-container-max-inline-size, 1280px); }
+}
+@container salmon-container (min-width: 1536px) {
+  .salmon-container { max-inline-size: var(--salmon-container-max-inline-size, 1536px); }
 }

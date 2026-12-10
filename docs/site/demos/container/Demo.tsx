@@ -20,13 +20,13 @@ export default function ContainerDemo() {
                 <Card.Header>
                   <Card.Title>{title}</Card.Title>
                 </Card.Header>
-                <Card.Body>Default Container: padded, capped at 1536px.</Card.Body>
+                <Card.Body>Default Container: padded, its width stepped by the main area.</Card.Body>
               </Card>
             ))}
           </div>
         </Container>
         <Container maxWidth={480} style={{ background: 'var(--salmon-surface-sunken)' }}>
-          maxWidth=&#123;480&#125;: capped and centered once the main area is wider than 480px.
+          maxWidth=&#123;480&#125;: one fixed cap instead of the steps, centered once the main area is wider than 480px.
         </Container>
       </SidebarMain>
     </SidebarLayout>

@@ -80,10 +80,10 @@ describe('Avatar', () => {
 });
 
 describe('Container', () => {
-  it('capped by the stylesheet by default; maxWidth overrides the cap or turns it off', () => {
-    assert.equal(html(h(Container, { id: 'page' }, 'x')), '<div id="page" class="salmon-container">x</div>');
-    assert.equal(html(h(Container, { maxWidth: 'none' }, 'x')), '<div class="salmon-container" style="max-inline-size:none">x</div>');
-    assert.equal(html(h(Container, { maxWidth: 960, className: 'p', style: { color: 'red' } })), '<div class="salmon-container p" style="max-inline-size:960px;color:red"></div>');
+  it('a frame around the box; the stylesheet steps the cap by default; maxWidth sets a fixed cap or turns it off', () => {
+    assert.equal(html(h(Container, { id: 'page' }, 'x')), '<div class="salmon-container-frame"><div id="page" class="salmon-container">x</div></div>');
+    assert.equal(html(h(Container, { maxWidth: 'none' }, 'x')), '<div class="salmon-container-frame"><div class="salmon-container" style="max-inline-size:none">x</div></div>');
+    assert.equal(html(h(Container, { maxWidth: 960, className: 'p', style: { color: 'red' } })), '<div class="salmon-container-frame"><div class="salmon-container p" style="max-inline-size:960px;color:red"></div></div>');
   });
 });
 
