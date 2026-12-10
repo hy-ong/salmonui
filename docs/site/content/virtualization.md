@@ -16,8 +16,9 @@ per viewport.
 
 `virtualization` is `true` by default; an object tunes it and `false`
 renders every row and column. `height` (default 400 px) sets the viewport;
-`height="auto"` grows the grid with its rows and turns row virtualization
-off.
+a percentage such as `height="100%"` sizes the whole grid, toolbar and pager
+included; `height="auto"` grows the grid with its rows and turns row
+virtualization off.
 
 | Option | Default | Meaning |
 | --- | --- | --- |

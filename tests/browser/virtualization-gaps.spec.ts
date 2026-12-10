@@ -110,6 +110,21 @@ test.describe('grid height and row virtualization', () => {
     expect(problems).toEqual([]);
   });
 
+  test("height: '100%' with a toolbar and a pager fits the parent; a px height still sets the viewport alone", async ({ page }) => {
+    await openGrid(page, `${LAYOUT}?rows=1000&cols=5&height=100%25&parent=700x500&chrome`);
+    const parent = await box(page, '#parent');
+    const toolbar = await box(page, '.salmon-data-grid-toolbar');
+    const grid = await box(page, '[role="grid"]');
+    const pager = await box(page, '.salmon-data-grid-pager');
+    // The parent's 1 px border sits outside its 700 x 500 content box.
+    expect(toolbar.y).toBe(parent.y + 1);
+    expect(toolbar.height + grid.height + pager.height).toBe(500);
+    expect(pager.y + pager.height).toBe(parent.y + 1 + 500);
+
+    await openGrid(page, `${LAYOUT}?rows=1000&cols=5&height=300&chrome`);
+    expect((await box(page, '.salmon-data-grid-viewport')).height).toBe(300);
+  });
+
   test('a non-default rowHeight sets the row height and renders more rows per viewport', async ({ page }) => {
     await openGrid(page, `${LAYOUT}?rows=10000&cols=5`);
     const defaultRows = await page.evaluate(() => {

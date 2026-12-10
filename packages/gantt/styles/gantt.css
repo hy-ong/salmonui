@@ -120,7 +120,7 @@
   overflow: hidden;
 }
 
-.salmon-gantt__grid-pane > .salmon-data-grid { border: 0; border-radius: 0; }
+.salmon-gantt__grid-pane > .salmon-data-grid-fill > .salmon-data-grid { border: 0; border-radius: 0; }
 
 /* Chart pane: one horizontal scroller; the timeline header is sticky, the rows window is moved by a transform. */
 .salmon-gantt__chart { position: relative; block-size: 100%; }

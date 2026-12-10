@@ -10,6 +10,7 @@
 //   ?pinEnd              pins the last column to the end
 //   ?detail              renderDetail on every row
 //   ?child               childGrid (three orders per row for the first 500 rows)
+//   ?chrome              a search toolbar and a pager (paging, 50 rows a page)
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@salmonui/core/styles.css';
@@ -84,6 +85,7 @@ function Page() {
       {...(params.has('rowTpl') ? { renderRow } : {})}
       {...(params.has('detail') ? { renderDetail } : {})}
       {...(params.has('child') ? { childGrid } : {})}
+      {...(params.has('chrome') ? { search: true, toolbar: ['search'] as const, paging: { pageSize: 50 } } : {})}
       onReady={(api) => {
         win.__gridApi = api;
       }}

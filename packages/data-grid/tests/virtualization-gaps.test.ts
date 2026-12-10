@@ -42,9 +42,10 @@ describe('grid height and row virtualization on the server', () => {
     assert.ok(count(rowsOnly, /role="gridcell"/) < 300 * columns.length);
   });
 
-  it("height '100%' sizes the root from the parent and lets the viewport fill it", () => {
+  it("height '100%' sizes the fill box from the parent and lets the viewport fill it", () => {
     const html = render({ rows: 1000, height: '100%' });
-    assert.match(html, /role="grid"[^>]*style="[^"]*height:100%/);
+    assert.match(html, /^<div class="salmon-data-grid-fill" style="height:100%"><div [^>]*role="grid"/);
+    assert.doesNotMatch(html, /role="grid"[^>]*style="(?:[^"]*;)?height:/);
     assert.equal(viewportStyle(html), ' style="flex:1 1 0;min-height:0"');
     assert.equal(rowsIn(html), 20, 'still row-virtualized');
   });

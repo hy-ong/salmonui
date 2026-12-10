@@ -525,7 +525,11 @@ export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQu
    */
   dir?: 'ltr' | 'rtl' | 'auto';
 
-  /** Viewport height: px, any CSS length (`'100%'` needs a fixed-height parent), or `'auto'` (no row virtualization). Default 400. */
+  /**
+   * Height. px or a CSS length sets the viewport (the toolbar and pager add to it).
+   * A percentage (`'100%'`, needs a parent with a definite height) sizes the whole grid,
+   * toolbar and pager included. `'auto'` grows with the rows (no row virtualization). Default 400.
+   */
   height?: number | string;
   width?: number | string;
   /** Fixed row height in px. Default 36. */

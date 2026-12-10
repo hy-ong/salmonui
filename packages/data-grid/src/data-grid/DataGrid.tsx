@@ -279,10 +279,11 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   const width = cssLength(props.width);
   if (width !== undefined) rootStyle.width = width;
   const height = props.height ?? 400;
-  // A percentage height resolves against the parent: the root takes it and the viewport fills the root
-  // (a percentage on the size-contained viewport alone would resolve against the auto-height root, i.e. 0 px).
+  // A percentage height resolves against the parent and covers the whole grid: a fill box takes it, the
+  // toolbar, adaptive bar, group drop area and pager keep their own height, the root takes the rest and
+  // the viewport fills the root (a percentage on the size-contained viewport alone would resolve against
+  // the auto-height root, i.e. 0 px). A length sets the viewport alone.
   const fillHeight = typeof height === 'string' && height.includes('%');
-  if (fillHeight) rootStyle.height = height;
   const wrap = textWrap === true ? 'both' : textWrap || undefined;
   // The `editing` and `rowDrag` features own these parts (inert `null` without them).
   const { EditSlot, RowDragLayer } = instance.features.parts;
@@ -361,6 +362,23 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   // The `paging` render feature owns the part (inert `null` without it).
   const Pager = instance.features.parts.Pager;
   const pager: ReactNode = Pager && instance.query.pagingState() ? <Pager pagerProps={pagerProps} /> : null;
+  // The grid and its chrome; a percentage height puts them in one fill box (the parts stay siblings).
+  const parts: ReactNode = (
+    <>
+      {toolbarPart}
+      {adaptiveBar}
+      {groupPanel}
+      {grid}
+      {pager}
+    </>
+  );
+  const framed: ReactNode = fillHeight ? (
+    <div className="salmon-data-grid-fill" style={{ height }}>
+      {parts}
+    </div>
+  ) : (
+    parts
+  );
   // Live regions are siblings of role="grid": grid may only own rows and rowgroups (axe aria-required-children).
   const regions: ReactNode = (
     <>
@@ -386,22 +404,14 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
       <DataGridAdaptiveContext value={adaptive}>
         {DEV ? (
           <Profiler id={instance.gridId} onRender={(instance.dev as DataGridInstanceDev<Row>).onProfilerRender}>
-            {toolbarPart}
-            {adaptiveBar}
-            {groupPanel}
-            {grid}
-            {pager}
+            {framed}
             {regions}
             {overlays}
             {props.onViewChange ? <DataGridViewEvents /> : null}
           </Profiler>
         ) : (
           <>
-            {toolbarPart}
-            {adaptiveBar}
-            {groupPanel}
-            {grid}
-            {pager}
+            {framed}
             {regions}
             {overlays}
             {props.onViewChange ? <DataGridViewEvents /> : null}
