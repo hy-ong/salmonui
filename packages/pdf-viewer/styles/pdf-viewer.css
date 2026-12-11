@@ -31,7 +31,7 @@
   flex: none;
   padding: var(--salmon-space-1, 2px);
   border-block-end: 1px solid var(--salmon-border-subtle);
-  background: var(--salmon-surface-header);
+  background: var(--salmon-surface-raised);
 }
 .salmon-pdf-viewer__page-number {
   display: inline-flex;
@@ -81,7 +81,7 @@
   gap: var(--salmon-space-1, 2px) var(--salmon-space-3, 8px);
   padding: var(--salmon-space-1, 2px) var(--salmon-space-2, 4px);
   border-block-end: 1px solid var(--salmon-border-subtle);
-  background: var(--salmon-surface-header);
+  background: var(--salmon-surface-raised);
 }
 .salmon-pdf-viewer__find-input {
   inline-size: 14em;

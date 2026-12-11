@@ -249,20 +249,22 @@ function semanticTokens(
   const active = steps[clampIndex(dark ? index - 2 : index + 2)] as Swatch;
   const subtle = steps[dark ? 10 : 0] as Swatch;
   const subtleHover = steps[dark ? 9 : 1] as Swatch;
-  // Selected rows and items sit one step past the subtle fill (100 light, 900 dark), so a selection stays
-  // apart from the neutral hover and striped rows even for a low-chroma seed. Selected-hover moves on
-  // away from the page in light (200) and back to 950 in dark, where a lighter step would push the
-  // secondary text past its 4.5:1.
-  const selected = steps[dark ? 9 : 1] as Swatch;
-  const selectedHover = steps[dark ? 10 : 2] as Swatch;
+  // Selected rows and items sit past the neutral row ladder (200 light, 900 dark), so a selection stays
+  // apart from the hover and striped rows even for a low-chroma seed. Hovering a selected row keeps the
+  // selected fill in both schemes: the next step away (300 light, 800 dark) would push the secondary
+  // text under 4.5:1.
+  const selected = steps[dark ? 9 : 2] as Swatch;
+  const selectedHover = selected;
   const boundaryOrder = dark ? range(6, 0) : range(4, 10);
   const border = pick(steps, boundaryOrder, [...textBackgrounds, subtle], 3);
   // The selection edge and focus ring also keep 3:1 on the selected fills they mark.
   const strong = pick(steps, boundaryOrder, [...textBackgrounds, subtle, selected, selectedHover], 3);
   const textOrder = dark ? range(4, 0) : range(6, 10);
   // The text color also sits on the subtle-hover fill (a hovered subtle control, a selected item).
-  const text = pick(steps, textOrder, [...textBackgrounds, subtle, subtleHover], 4.5);
-  const textMore = pick(steps, textOrder, [...textBackgrounds, subtle, subtleHover], 7);
+  // The primary text also marks the selected item (SidebarMenu) on the selection fill.
+  const textOn = name === 'primary' ? [...textBackgrounds, subtle, subtleHover, selected] : [...textBackgrounds, subtle, subtleHover];
+  const text = pick(steps, textOrder, textOn, 4.5);
+  const textMore = pick(steps, textOrder, textOn, 7);
   const p = `--salmon-color-${name}` as const;
   tokens[p] = fill.hex;
   tokens[`${p}-hover`] = hover.hex;
@@ -282,11 +284,13 @@ function schemeTokens(scales: Readonly<Record<SemanticColor, Scale>>, neutral: r
   const n = (step: (typeof NEUTRAL_STEPS)[number]) => neutral[NEUTRAL_STEPS.indexOf(step)] as Swatch;
   const surfaces: SchemeSurfaces = dark
     ? // Page 950 under 900 panels; header and hover 800; striped rows step down to 950 (the ramp has no step
-      // between 900 and 800, and a lighter stripe would equal the hover).
+      // between 900 and 800, a lighter stripe would equal the hover, and 700 would push the secondary
+      // text under 4.5:1).
       { base: n(950), raised: n(900), overlay: n(800), sunken: n(1000), header: n(800), hover: n(800), striped: n(950), disabled: n(800) }
-    : // A gray-100 page under white content and overlays; headers and hover take 100 too (one step off
-      // the white rows), striped rows 50 (half a step, below the hover); sunken and disabled fills 200.
-      { base: n(100), raised: n(0), overlay: n(0), sunken: n(200), header: n(100), hover: n(100), striped: n(50), disabled: n(200) };
+    : // A gray-100 page under white content and overlays. Rows climb one step each: white, striped 100,
+      // hover 200, then the selection (primary 200); the header band sits a step past the hover (300).
+      // Sunken and disabled fills 200.
+      { base: n(100), raised: n(0), overlay: n(0), sunken: n(200), header: n(300), hover: n(200), striped: n(100), disabled: n(200) };
   const tokens: Tokens = {};
   const contrast: Tokens = {};
   const results = {} as Record<SemanticColor, ReturnType<typeof semanticTokens>>;
@@ -310,18 +314,22 @@ function schemeTokens(scales: Readonly<Record<SemanticColor, Scale>>, neutral: r
   tokens['--salmon-surface-disabled'] = surfaces.disabled.hex;
   tokens['--salmon-surface-backdrop'] = dark ? 'rgb(0 0 0 / 0.6)' : 'rgb(0 0 0 / 0.4)';
 
-  // Control boundaries sit at 3:1 exactly (WCAG 1.4.11), not at the next ramp step.
-  const borderDefault = refine(neutral, towardText, all, 3);
-  const borderStrong = refine(neutral, towardText, all, 4.5);
+  // Control boundaries sit at 3:1 exactly (WCAG 1.4.11), not at the next ramp step, on the page, panel
+  // and striped-row surfaces. A field on the header band or a hovered row has its own raised fill, so the
+  // boundary keeps 3:1 against that fill.
+  const fields = [surfaces.base, surfaces.raised, surfaces.overlay, surfaces.striped];
+  const borderDefault = refine(neutral, towardText, fields, 3);
+  const borderStrong = refine(neutral, towardText, fields, 4.5);
   tokens['--salmon-border-default'] = borderDefault.hex;
-  tokens['--salmon-border-subtle'] = n(dark ? 700 : 200).hex;
+  // Dividers and panel edges: 300 light, 600 dark (white panels keep a visible edge on the gray page).
+  tokens['--salmon-border-subtle'] = n(dark ? 600 : 300).hex;
   tokens['--salmon-border-strong'] = borderStrong.hex;
   tokens['--salmon-border-selected'] = primary.strong.hex;
 
   const textPrimary = pick(neutral, dark ? range(1, 0) : range(10, 12), surfaceBackgrounds, 7);
   tokens['--salmon-text-primary'] = textPrimary.hex;
   tokens['--salmon-text-secondary'] = pick(neutral, towardText, surfaceBackgrounds, 4.5).hex;
-  tokens['--salmon-text-placeholder'] = refine(neutral, towardText, all, 4.5).hex;
+  tokens['--salmon-text-placeholder'] = refine(neutral, towardText, fields, 4.5).hex;
   tokens['--salmon-text-disabled'] = n(dark ? 600 : 400).hex;
   tokens['--salmon-text-link'] = tokens['--salmon-color-primary-text'] as string;
   tokens['--salmon-text-inverse'] = (dark ? n(950) : n(0)).hex;
@@ -339,9 +347,10 @@ function schemeTokens(scales: Readonly<Record<SemanticColor, Scale>>, neutral: r
   tokens['--salmon-shadow-pinned'] = `rgb(${shadow} / ${dark ? 0.55 : 0.14})`;
 
   contrast['--salmon-text-secondary'] = pick(neutral, towardText, surfaceBackgrounds, 7).hex;
-  contrast['--salmon-text-placeholder'] = pick(neutral, towardText, all, 7).hex;
-  contrast['--salmon-border-subtle'] = borderDefault.hex;
-  contrast['--salmon-border-default'] = borderStrong.hex;
+  contrast['--salmon-text-placeholder'] = pick(neutral, towardText, fields, 7).hex;
+  // High contrast: dividers and the header's bottom boundary hold 3:1 and 4.5:1 on the header band too.
+  contrast['--salmon-border-subtle'] = refine(neutral, towardText, all, 3).hex;
+  contrast['--salmon-border-default'] = refine(neutral, towardText, all, 4.5).hex;
   contrast['--salmon-border-strong'] = textPrimary.hex;
   contrast['--salmon-state-focus-ring-width'] = '3px';
   return { tokens, contrast };

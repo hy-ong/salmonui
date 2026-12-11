@@ -26,6 +26,12 @@
   vertical-align: middle;
   text-decoration: none;
 }
+/* Neutral soft badge: a raised chip with the divider edge, apart from every row fill (plain, striped,
+   hovered, selected). The solid and outline rules below override it. */
+.salmon-badge:not([data-tone]) {
+  border-color: var(--salmon-border-subtle);
+  background: var(--salmon-surface-raised);
+}
 .salmon-badge[data-tone='primary'] { --salmon-badge-c: var(--salmon-color-primary); --salmon-badge-c-on: var(--salmon-color-primary-on); --salmon-badge-c-subtle: var(--salmon-color-primary-subtle); --salmon-badge-c-text: var(--salmon-color-primary-text); }
 .salmon-badge[data-tone='info'] { --salmon-badge-c: var(--salmon-color-info); --salmon-badge-c-on: var(--salmon-color-info-on); --salmon-badge-c-subtle: var(--salmon-color-info-subtle); --salmon-badge-c-text: var(--salmon-color-info-text); }
 .salmon-badge[data-tone='success'] { --salmon-badge-c: var(--salmon-color-success); --salmon-badge-c-on: var(--salmon-color-success-on); --salmon-badge-c-subtle: var(--salmon-color-success-subtle); --salmon-badge-c-text: var(--salmon-color-success-text); }

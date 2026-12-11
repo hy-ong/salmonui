@@ -31,11 +31,14 @@ const ratio = (a: string, b: string) => contrastRatio(rgb(a), rgb(b));
 function checkContrast(tokens: Record<string, string>, label: string): void {
   const v = (name: string) => tokens[name] as string;
   const surfaces = ['--salmon-surface-base', '--salmon-surface-raised', '--salmon-surface-overlay', '--salmon-surface-header', '--salmon-surface-hover', '--salmon-surface-striped'];
+  // Fields (placeholder, border-default, border-strong) sit on these; on the header band and hovered rows
+  // they carry their own raised fill.
+  const fields = new Set(['--salmon-surface-base', '--salmon-surface-raised', '--salmon-surface-overlay', '--salmon-surface-striped']);
   for (const s of surfaces) {
     assert.ok(ratio(v('--salmon-text-primary'), v(s)) >= 7, `${label}: text-primary on ${s}`);
     assert.ok(ratio(v('--salmon-text-secondary'), v(s)) >= 4.5, `${label}: text-secondary on ${s}`);
-    assert.ok(ratio(v('--salmon-text-placeholder'), v(s)) >= 4.5, `${label}: placeholder on ${s}`);
-    for (const b of ['--salmon-border-default', '--salmon-border-strong', '--salmon-border-selected', '--salmon-state-focus-ring']) {
+    if (fields.has(s)) assert.ok(ratio(v('--salmon-text-placeholder'), v(s)) >= 4.5, `${label}: placeholder on ${s}`);
+    for (const b of fields.has(s) ? ['--salmon-border-default', '--salmon-border-strong', '--salmon-border-selected', '--salmon-state-focus-ring'] : ['--salmon-border-selected', '--salmon-state-focus-ring']) {
       assert.ok(ratio(v(b), v(s)) >= 3, `${label}: ${b} on ${s} = ${ratio(v(b), v(s)).toFixed(2)}`);
     }
   }
@@ -99,7 +102,10 @@ describe('theme derivation', () => {
         }
         for (const s of surfaces) {
           const at = (a: string) => ratio(v(a), v(s)).toFixed(2);
-          assert.ok(ratio(v('--salmon-text-placeholder'), v(s)) >= 7, `${label}: placeholder on ${s} = ${at('--salmon-text-placeholder')}`);
+          // Fields on the header band and hovered rows carry their own raised fill.
+          if (s !== '--salmon-surface-header' && s !== '--salmon-surface-hover') {
+            assert.ok(ratio(v('--salmon-text-placeholder'), v(s)) >= 7, `${label}: placeholder on ${s} = ${at('--salmon-text-placeholder')}`);
+          }
           assert.ok(ratio(v('--salmon-border-default'), v(s)) >= 4.5, `${label}: border-default on ${s} = ${at('--salmon-border-default')}`);
           assert.ok(ratio(v('--salmon-border-subtle'), v(s)) >= 3, `${label}: border-subtle on ${s} = ${at('--salmon-border-subtle')}`);
         }

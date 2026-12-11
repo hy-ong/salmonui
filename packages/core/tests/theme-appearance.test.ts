@@ -38,8 +38,10 @@ function checkRoles(tokens: Record<string, string>, label: string): void {
   for (const s of ['--salmon-surface-base', '--salmon-surface-raised', '--salmon-surface-overlay', '--salmon-surface-header', '--salmon-surface-hover']) {
     assert.ok(ratio(v('--salmon-text-primary'), v(s)) >= 7, `${label}: text-primary on ${s}`);
     assert.ok(ratio(v('--salmon-text-secondary'), v(s)) >= 4.5, `${label}: text-secondary on ${s}`);
-    assert.ok(ratio(v('--salmon-text-placeholder'), v(s)) >= 4.5, `${label}: placeholder on ${s}`);
-    for (const b of ['--salmon-border-default', '--salmon-border-strong', '--salmon-state-focus-ring']) {
+    // Fields on the header band and hovered rows carry their own raised fill.
+    const field = s !== '--salmon-surface-header' && s !== '--salmon-surface-hover';
+    if (field) assert.ok(ratio(v('--salmon-text-placeholder'), v(s)) >= 4.5, `${label}: placeholder on ${s}`);
+    for (const b of field ? ['--salmon-border-default', '--salmon-border-strong', '--salmon-state-focus-ring'] : ['--salmon-state-focus-ring']) {
       assert.ok(ratio(v(b), v(s)) >= 3, `${label}: ${b} on ${s}`);
     }
   }

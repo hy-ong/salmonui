@@ -39,7 +39,7 @@
   gap: 2px;
   padding: var(--salmon-space-1);
   border-block-end: 1px solid var(--salmon-border-subtle);
-  background: var(--salmon-surface-header);
+  background: var(--salmon-surface-raised);
   border-start-start-radius: inherit;
   border-start-end-radius: inherit;
   overflow: hidden;
