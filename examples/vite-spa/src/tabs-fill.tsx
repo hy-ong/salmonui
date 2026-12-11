@@ -9,6 +9,7 @@
 //   ?tab=history|basic             the initial tab (default history)
 //   ?placement=top|bottom|start|end
 //   ?dialogHeight=<css>|none       Dialog height (default 80dvh; none: no height, the content height)
+//   ?dialogPlacement=center|top    Dialog placement (default center)
 //   ?fixed                         Tabs block-size: 100% on every tab (a set height)
 //   ?bare                          the grid at height="100%" without Tabs
 import { StrictMode } from 'react';
@@ -73,7 +74,7 @@ function Content() {
 function Page() {
   if (where === 'dialog')
     return (
-      <Dialog defaultOpen data-test="parent" width={720} {...(auto || params.get('dialogHeight') === 'none' ? {} : { height: params.get('dialogHeight') ?? '80dvh' })} dismissible={false}>
+      <Dialog defaultOpen data-test="parent" width={720} placement={params.get('dialogPlacement') === 'top' ? 'top' : 'center'} {...(auto || params.get('dialogHeight') === 'none' ? {} : { height: params.get('dialogHeight') ?? '80dvh' })} dismissible={false}>
         <Dialog.Title>Locker</Dialog.Title>
         <Dialog.Body>
           <Content />

@@ -131,7 +131,11 @@ dialogs and modeless dialogs without `container` render in place.
 ## Placement, position and size
 
 - `placement`: `'center'` (default) or `'top'`. Centering is CSS, so the
-  position never needs refreshing.
+  position never needs refreshing. A Dialog stays 16px clear of the bottom
+  of the screen: at `'center'` it is at most the screen height less 32px
+  (16px above and below); at `'top'` it sits 48px from the top and is at
+  most the screen height less 64px. A contained modeless Dialog keeps the
+  same top margin inside its container, and a full-screen one has none.
 - `position` / `defaultPosition` / `onPositionChange` (`{ x, y }`, `x` along
   the inline axis, mirrored in RTL) offset the dialog from its placement.
 - `width`, `height`, `minHeight`: numbers (px) or CSS lengths.
@@ -258,7 +262,8 @@ them.
 ```
 
 A Drawer has the screen's height, and the table fills it. A Dialog without
-a `height` sizes to its content, up to the screen height less 32px: with
+a `height` sizes to its content, up to its maximum (the screen height less
+32px, or 64px with `placement="top"`): with
 few rows it stays at its content height and the table is as tall as its
 rows; with more it grows to that maximum, then the rows scroll inside the
 table and its pager stays at the bottom, above the footer, while Body does

@@ -16,12 +16,18 @@
   --salmon-dialog-safe-bottom: 0px;
   --salmon-dialog-safe-start: 0px;
   --salmon-dialog-safe-end: 0px;
+  /* The space kept to the viewport (or container) edges: --salmon-dialog-gap
+     below and, at the default placement, above; --salmon-dialog-start is the
+     space above (placement top sets it as its top margin). The max height
+     takes both off, so no placement runs past the bottom edge. */
+  --salmon-dialog-gap: 16px;
+  --salmon-dialog-start: var(--salmon-dialog-gap);
   box-sizing: border-box;
   display: none;
   flex-direction: column;
   inline-size: min(560px, calc(100vw - 32px));
   max-inline-size: calc(100vw - 32px);
-  max-block-size: calc(100dvh - 32px);
+  max-block-size: calc(100dvh - var(--salmon-dialog-start) - var(--salmon-dialog-gap));
   margin: auto;
   padding-block: var(--salmon-dialog-safe-top) var(--salmon-dialog-safe-bottom);
   padding-inline: var(--salmon-dialog-safe-start) var(--salmon-dialog-safe-end);
@@ -68,13 +74,15 @@
 }
 
 .salmon-dialog[data-contained] {
+  --salmon-dialog-gap: 0px;
   position: absolute;
   max-inline-size: 100%;
-  max-block-size: 100%;
+  max-block-size: calc(100% - var(--salmon-dialog-start) - var(--salmon-dialog-gap));
 }
 
 .salmon-dialog[data-placement='top'] {
-  margin-block-start: 48px;
+  --salmon-dialog-start: 48px;
+  margin-block-start: var(--salmon-dialog-start);
 }
 
 .salmon-dialog:focus-visible {
@@ -261,8 +269,10 @@
 .salmon-dialog-resize-handle[data-edge='end'] { inset-inline-end: 0; }
 
 /* Full screen: always, or below the mobile width (the Data Grid adaptive sheet rule).
-   Every edge touches the screen: safe-area padding on all four. */
+   Every edge touches the screen (no space above, placement top included):
+   safe-area padding on all four. */
 .salmon-dialog[data-full-screen='always'] {
+  --salmon-dialog-start: 0px;
   --salmon-dialog-safe-top: env(safe-area-inset-top);
   --salmon-dialog-safe-bottom: env(safe-area-inset-bottom);
   --salmon-dialog-safe-start: var(--salmon-safe-area-inline-start, env(safe-area-inset-left));
@@ -278,6 +288,7 @@
 
 @media (max-width: 640px) {
   .salmon-dialog[data-full-screen='mobile'] {
+    --salmon-dialog-start: 0px;
     --salmon-dialog-safe-top: env(safe-area-inset-top);
     --salmon-dialog-safe-bottom: env(safe-area-inset-bottom);
     --salmon-dialog-safe-start: var(--salmon-safe-area-inline-start, env(safe-area-inset-left));

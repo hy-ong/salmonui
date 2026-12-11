@@ -104,6 +104,24 @@ test.describe('TabPanel fill', () => {
     });
   }
 
+  for (const height of [900, 600]) {
+    test(`dialog placement top ${height}px: tall content stops 16px above the viewport bottom with the footer in view`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height });
+      // The fill panel's grid with many rows, and a long panel without fill (the body scrolls).
+      for (const query of ['rows=60', 'tab=basic']) {
+        await open(page, `in=dialog&dialogHeight=none&dialogPlacement=top&${query}`);
+        const d = await page.evaluate(() => ({
+          top: document.querySelector('.salmon-dialog')!.getBoundingClientRect().top,
+          bottom: document.querySelector('.salmon-dialog')!.getBoundingClientRect().bottom,
+          footerBottom: document.querySelector('.salmon-dialog-footer')!.getBoundingClientRect().bottom,
+        }));
+        expect(Math.round(d.top)).toBe(48);
+        expect(Math.round(d.bottom)).toBe(height - 16);
+        expect(d.footerBottom).toBeLessThanOrEqual(height - 16 + 0.5);
+      }
+    });
+  }
+
   test('in a Dialog or Drawer body the panel content shares the 12px inset with the title and the tab list', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const where of ['drawer', 'dialog'] as const) {
