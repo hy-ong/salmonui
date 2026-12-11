@@ -20,6 +20,8 @@ export type DataGridIconName =
   | 'filter'
   /** Header marker of a filtered column without a filter button. */
   | 'filtered'
+  /** "Clear filter" item of the Excel filter (its sort items use `sortAscending` / `sortDescending`). */
+  | 'clearFilter'
   /** Header column menu button. */
   | 'columnMenu'
   /** Header group-by toggle (`grouping.showHeaderToggle`). */

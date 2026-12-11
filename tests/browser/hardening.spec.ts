@@ -100,9 +100,10 @@ test.describe('filter menu open events', () => {
     await page.evaluate(() => ((window as unknown as { __cancelMenu: boolean }).__cancelMenu = false));
     await button.click();
     await expect(page.locator('.salmon-data-grid-filter-menu')).toHaveCount(1);
-    await page.locator('.salmon-data-grid-filter-menu__custom > summary').click();
-    await expect(page.locator('.salmon-data-grid-filter-menu__custom')).toHaveAttribute('open', '');
-    // The details `toggle` event is dispatched as a task after the click.
+    // The conditions submenu opens the custom filter dialog in place of the Excel dialog.
+    await page.getByRole('menuitem', { name: 'Text filters' }).click();
+    await page.getByRole('menuitem', { name: 'Custom filter…' }).click();
+    await expect(page.getByRole('dialog', { name: 'Custom filter' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => (window as unknown as { __menuEvents: unknown[] }).__menuEvents.length)).toBe(5);
     const events = await page.evaluate(() => (window as unknown as { __menuEvents: unknown[] }).__menuEvents);
     expect(events).toEqual([
@@ -115,7 +116,7 @@ test.describe('filter menu open events', () => {
     expect(problems).toEqual([]);
   });
 
-  test("preventDefault for dialog 'custom' keeps the Excel custom-condition section closed and the menu open", async ({ page }) => {
+  test("preventDefault for dialog 'custom' keeps the custom filter dialog closed and the Excel dialog open", async ({ page }) => {
     const problems = collectProblems(page);
     await openGrid(page, `${DEV_URL}?rows=200&cols=6&filter&filterUi=excel`);
     await page.evaluate(() => {
@@ -132,17 +133,17 @@ test.describe('filter menu open events', () => {
     });
     const events = () => page.evaluate(() => (window as unknown as { __menuEvents: string[] }).__menuEvents);
     await page.locator('.salmon-data-grid-header-cell[data-column-id="s0"] .salmon-data-grid-filter-button').click();
-    const custom = page.locator('.salmon-data-grid-filter-menu__custom');
-    await expect(custom).not.toHaveAttribute('open', '');
-    await custom.locator('> summary').click();
+    const custom = page.getByRole('dialog', { name: 'Custom filter' });
+    const customItem = page.getByRole('menu', { name: 'Text filters' }).getByRole('menuitem', { name: 'Custom filter…' });
+    await page.getByRole('menuitem', { name: 'Text filters' }).click();
+    await customItem.click();
     await expect.poll(events).toEqual(['beforeFilterMenuOpen:menu', 'filterMenuOpen:menu', 'beforeFilterMenuOpen:custom']);
-    await expect(custom).not.toHaveAttribute('open', '');
-    await expect(custom.locator('select').first()).toBeHidden();
-    await expect(page.locator('.salmon-data-grid-filter-menu')).toHaveCount(1);
-    // Allowed: the section opens and the after-event follows.
+    await expect(custom).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Filter Text 0' })).toBeVisible();
+    // Allowed: the custom filter dialog opens and the after-event follows.
     await page.evaluate(() => ((window as unknown as { __cancelDialog: string | null }).__cancelDialog = null));
-    await custom.locator('> summary').click();
-    await expect(custom).toHaveAttribute('open', '');
+    await customItem.click();
+    await expect(custom).toBeVisible();
     await expect.poll(events).toEqual(['beforeFilterMenuOpen:menu', 'filterMenuOpen:menu', 'beforeFilterMenuOpen:custom', 'beforeFilterMenuOpen:custom', 'filterMenuOpen:custom']);
     expect(problems).toEqual([]);
   });

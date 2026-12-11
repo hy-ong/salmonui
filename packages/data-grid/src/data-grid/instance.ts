@@ -1411,6 +1411,13 @@ export class DataGridInstance<Row> {
           for (const n of clone.querySelectorAll('[id]')) n.removeAttribute('id');
           clone.classList.add('salmon-data-grid-measure-clone');
           clone.setAttribute('aria-hidden', 'true');
+          // A sortable heading shows its arrow once sorted: measure it with one, so sorting never truncates the title.
+          if (clone.hasAttribute('data-sortable') && !clone.querySelector('.salmon-data-grid-sort-indicator')) {
+            const arrow = clone.ownerDocument.createElement('span');
+            arrow.className = 'salmon-data-grid-sort-indicator';
+            arrow.dataset['direction'] = 'asc';
+            clone.querySelector('.salmon-data-grid-header-cell__content')?.after(arrow);
+          }
           el.parentElement.appendChild(clone);
           list.push(clone);
         }

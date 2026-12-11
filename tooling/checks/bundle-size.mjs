@@ -114,7 +114,8 @@ export const BUDGETS = [
   { name: '@salmonui/data-grid', exports: ['@salmonui/data-grid'], scope: 'initial', budget: 80 * KB, external: [...CORE, ...DATA, ...REACT] },
   // 115 -> 120 KB (2026-11-23): the one approved raise for the feature chunk split.
   // 132 -> 143.5 KB (2026-11-24, tree mode: optimize-first rule, measured 136.71 KB + 5 %): every lazy chunk counts.
-  { name: '@salmonui/data-grid, all chunks', exports: ['@salmonui/data-grid'], budget: 143.5 * KB, external: [...CORE, ...DATA, ...REACT] },
+  // 143.5 -> 152.3 KB (2026-12-11, Excel filter panel, custom filter dialog and filter row clear button: measured 145.02 KB + 5 %).
+  { name: '@salmonui/data-grid, all chunks', exports: ['@salmonui/data-grid'], budget: 152.3 * KB, external: [...CORE, ...DATA, ...REACT] },
   { name: '@salmonui/core/theme', exports: ['@salmonui/core/theme'], budget: 5 * KB, external: REACT },
   // 0.5.0 (2026-12-08): the 3:1 border bisection in the theme derivation, measured 5.12 KB + 5 %.
   // 5.4 -> 5.75 KB (2026-12-11): the default table header surface and its prefers-contrast variant, measured 5.48 KB + 5 %.
@@ -377,10 +378,11 @@ export const BUDGETS = [
   {
     // Every lazy feature chunk too (editing, overlays, export, print): the cost of a grid with every feature on.
     // 254 -> 283 KB (2026-11-24, tree mode: optimize-first rule, measured 269.40 KB + 5 %).
+    // 283 -> 298 KB (2026-12-11, Excel filter panel and custom filter dialog: measured 283.83 KB + 5 %).
     name: 'Full Data Grid app (local data), all chunks',
     exports: ['@salmonui/data-grid/engine', '@salmonui/data/local', '@salmonui/data-grid'],
     css: ['@salmonui/core/styles.css', '@salmonui/data-grid/styles.css'],
-    budget: 283 * KB,
+    budget: 298 * KB,
     external: REACT,
   },
   {

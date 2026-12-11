@@ -12,6 +12,7 @@ import { columnWidthStyle } from './Cell.js';
 import { centerZone } from './fixed-zone.js';
 import { columnInfo } from './column-info.js';
 import { useEngineSelector, useDataGridInstance, useDataGridRender, useDataGridText } from './context.js';
+import { customIcon, useDataGridIcons } from './icons.js';
 import { barOperatorFor, barPrefixOf, conditionsCommand, editorClassName, filterEditorProps, filterSource, formatFilterValue, inputTypeOf, NO_VALUE_OPERATORS, operatorLabel, operatorsFor, parseBarExpression, valueTypeOf } from './filter-ui.js';
 import { DEFAULT_FILTER_DEBOUNCE, filteringOf } from './query-config.js';
 import type { ColumnView } from './layout.js';
@@ -60,6 +61,14 @@ function FilterBarCellImpl({ column, colIndex }: { column: CompiledColumn<unknow
   const [draftOperator, setDraftOperator] = useState<string>(() => appliedOperator ?? barOperatorFor(column, settings));
   const operator = showOperator ? draftOperator : barOperatorFor(column, settings);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const cellRef = useRef<HTMLDivElement | null>(null);
+  const icons = useDataGridIcons();
+  // `data-has-value` on the cell shows the clear button while the input holds text. Typing never re-renders, so the
+  // flag is written on the cell directly (React never sets it).
+  const markValue = (): void => {
+    const cell = cellRef.current;
+    if (cell) cell.toggleAttribute('data-has-value', (inputRef.current?.value ?? '') !== '');
+  };
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Key of the condition this cell last applied; any other applied key came from elsewhere and is shown. */
   const own = useRef<string | null>(null);
@@ -77,6 +86,7 @@ function FilterBarCellImpl({ column, colIndex }: { column: CompiledColumn<unknow
     shown.current = appliedOperator === null ? null : next;
     // The applied condition changed elsewhere (menu, API, clear): the row shows it, even while focused.
     if (input && input.value !== next) input.value = next;
+    markValue();
     if (showOperator && appliedOperator !== null && appliedOperator !== draftOperator && operators.includes(appliedOperator)) setDraftOperator(appliedOperator);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -118,10 +128,12 @@ function FilterBarCellImpl({ column, colIndex }: { column: CompiledColumn<unknow
     const text = appliedText();
     shown.current = appliedOperator === null ? null : text;
     if (input) input.value = text;
+    markValue();
     // The operator dropdown may have just set another draft operator (same event): set the applied one back.
     if (showOperator && appliedOperator !== null && operators.includes(appliedOperator)) setDraftOperator(appliedOperator);
   };
   const onInput = (raw: string): void => {
+    markValue();
     if (onEnter) return;
     if (delay <= 0) {
       apply(raw);
@@ -137,8 +149,31 @@ function FilterBarCellImpl({ column, colIndex }: { column: CompiledColumn<unknow
     } else if (event.key === 'Escape' && event.currentTarget.value !== '') {
       event.preventDefault();
       event.currentTarget.value = '';
+      markValue();
       apply('');
     }
+  };
+  /** The clear button: empties the input and removes the column's filter (a no-value operator's too), focus back in the input. */
+  const clearCell = (): void => {
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+    const input = inputRef.current;
+    if (input) {
+      input.value = '';
+      input.removeAttribute('aria-invalid');
+    }
+    markValue();
+    shown.current = null;
+    own.current = '';
+    if (!dispatch(null)) {
+      // Rejected: the applied filter stays and shows again.
+      own.current = null;
+      const text = appliedText();
+      shown.current = appliedOperator === null ? null : text;
+      if (input) input.value = text;
+      markValue();
+    }
+    input?.focus({ preventScroll: true });
   };
 
   let content: ReactNode = null;
@@ -197,11 +232,21 @@ function FilterBarCellImpl({ column, colIndex }: { column: CompiledColumn<unknow
           {...editorProps}
           className={editorClassName('salmon-data-grid-input salmon-data-grid-filter-bar__input', editorProps)}
         />
+        {/* Shown while the cell has text, is filtered or holds focus (CSS); a renderFilterCell template brings its own. */}
+        <button
+          type="button"
+          className="salmon-data-grid-filter-bar__clear"
+          aria-label={text('filterBarClear', { column: column.headerText })}
+          data-custom-icon={customIcon(icons, 'close')}
+          onClick={clearCell}
+        >
+          {icons?.close}
+        </button>
       </>
     );
   }
   return (
-    <div role="gridcell" aria-colindex={colIndex} className="salmon-data-grid-filter-bar__cell" style={columnWidthStyle(column)} data-column-id={columnId} data-filtered={appliedOperator !== null ? '' : undefined}>
+    <div ref={cellRef} role="gridcell" aria-colindex={colIndex} className="salmon-data-grid-filter-bar__cell" style={columnWidthStyle(column)} data-column-id={columnId} data-filtered={appliedOperator !== null ? '' : undefined}>
       {content}
     </div>
   );

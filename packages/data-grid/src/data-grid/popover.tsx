@@ -100,12 +100,20 @@ export function DataGridPopover(props: DataGridPopoverProps) {
       return;
     }
     // Read phase, then a single write (no layout thrash).
-    const win = el.ownerDocument.defaultView;
-    const viewport = { width: win?.innerWidth ?? 1024, height: win?.innerHeight ?? 768 };
-    const size = { width: el.offsetWidth, height: el.offsetHeight };
-    const { x, y } = placeBox(anchor, size, viewport, rtl, side);
-    el.style.transform = `translate(${x}px, ${y}px)`;
-    el.dataset['placed'] = '';
+    const place = (): void => {
+      const win = el.ownerDocument.defaultView;
+      const viewport = { width: win?.innerWidth ?? 1024, height: win?.innerHeight ?? 768 };
+      const size = { width: el.offsetWidth, height: el.offsetHeight };
+      const { x, y } = placeBox(anchor, size, viewport, rtl, side);
+      el.style.transform = `translate(${x}px, ${y}px)`;
+      el.dataset['placed'] = '';
+    };
+    place();
+    // Content that grows or shrinks after the first placement (a list that loads, the Excel filter's custom
+    // dialog replacing its panel) places the box again, so it stays inside the viewport.
+    const observer = new ResizeObserver(place);
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [anchor, rtl, side, ref, sheet]);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -117,11 +125,16 @@ export function DataGridPopover(props: DataGridPopoverProps) {
       for (const r of insideRefs ?? []) if (r.current?.contains(target)) return;
       // Nested popovers (submenus) are separate portals: they count as inside.
       if ((target as Element).closest?.('[data-salmon-popover]')) return;
+      // So do the popups of controls inside (a renderFilter Select's list, a DatePicker's calendar): every Salmon
+      // overlay root carries `data-salmon-overlay`. An overlay that holds this popover's container (a modal Dialog
+      // around the grid) is not one of them: a press in it is outside.
+      const overlay = (target as Element).closest?.('[data-salmon-overlay]');
+      if (overlay && !overlay.contains(container)) return;
       onDismiss('outside');
     };
     doc.addEventListener('pointerdown', onPointerDown, true);
     return () => doc.removeEventListener('pointerdown', onPointerDown, true);
-  }, [ref, onDismiss, insideRefs]);
+  }, [ref, onDismiss, insideRefs, container]);
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
     props.onKeyDown?.(event);
     if (event.defaultPrevented) return;

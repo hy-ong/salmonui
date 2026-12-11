@@ -26,9 +26,12 @@ import {
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import type { DataGridColumnChooser, DataGridMenuItem } from './chrome-types.js';
 import type { DataGridColumnChooserContext } from './feature-types.js';
-import { barOperatorFor, conditionsCommand, editableConditions, editorClassName, filterEditorProps, filterSource, formatFilterValue, inputTypeOf, NO_VALUE_OPERATORS, operatorLabel, operatorsFor, parseFilterValue, valueTypeOf, type FilterCondition } from './filter-ui.js';
+import { barOperatorFor, conditionsCommand, editableConditions, editorClassName, filterEditorProps, filterSource, formatFilterValue, inputTypeOf, LIST_OPERATORS, NO_VALUE_OPERATORS, operatorLabel, operatorsFor, parseFilterValue, valueTypeOf, type FilterCondition } from './filter-ui.js';
 import { FilterValuesLoading } from './filter-loading.js';
-import { filteringOf } from './query-config.js';
+import { filteringOf, sortingOf } from './query-config.js';
+import type { DateEditorProps } from './editing/date-picker.js';
+import type { DataGridEditorContext, DataGridEditorProps } from './editing/edit-types.js';
+import { customIcon, useDataGridIcons } from './icons.js';
 import type { DataGridColumn } from './types.js';
 import type { OverlayState } from './chrome.js';
 import type { DataGridEventSource } from '@salmonui/core/internal/events';
@@ -36,7 +39,7 @@ import { columnInfo } from './column-info.js';
 import { useEngineSelector, useDataGridInstance, useDataGridText } from './context.js';
 import type { DataGridInstance } from './instance.js';
 import { menuAction } from './menu-action.js';
-import { DataGridMenu, DataGridPopover, type AnchorRect } from './popover.js';
+import { DataGridMenu, DataGridPopover, rectOf, SUBMENU_HOVER_MS, type AnchorRect } from './popover.js';
 import { hasRemoteSelection, isRemoteFacet, readRemoteFacet, useRemoteFacet } from './remote-facet.js';
 
 function joinClass(...parts: (string | undefined | false | null)[]): string {
@@ -51,7 +54,7 @@ function closeSource(reason: 'outside' | 'escape' | 'tab' | 'action' | 'collapse
 }
 
 /** The open overlay (rendered by `DataGridOverlays` in overlay-slot.tsx once this chunk is loaded). */
-export function OverlayContent({ instance, overlay, loadBuilder }: { instance: DataGridInstance<unknown>; overlay: OverlayState; loadBuilder: BuilderLoader }) {
+export function OverlayContent({ instance, overlay, loadBuilder, loadDatePicker }: { instance: DataGridInstance<unknown>; overlay: OverlayState; loadBuilder: BuilderLoader; loadDatePicker: DatePickerLoader }) {
   const chrome = instance.chrome;
   const props = instance.props;
   const text = useDataGridText();
@@ -110,7 +113,7 @@ export function OverlayContent({ instance, overlay, loadBuilder }: { instance: D
         />
       );
     case 'filterMenu':
-      return <FilterMenu instance={instance} columnId={overlay.columnId} anchor={overlay.anchor} container={overlay.container} source={overlay.source} />;
+      return <FilterMenu instance={instance} columnId={overlay.columnId} anchor={overlay.anchor} container={overlay.container} source={overlay.source} loadDatePicker={loadDatePicker} />;
     case 'columnChooser':
       return <ColumnChooser instance={instance} anchor={overlay.anchor} container={overlay.container} />;
     case 'filterBuilder':
@@ -169,6 +172,51 @@ function FilterBuilderOverlay({ instance, anchor, container, load }: { instance:
 }
 
 // ---------------------------------------------------------------------------
+// Date value editor: the editing chunk's date picker, loaded on demand
+// ---------------------------------------------------------------------------
+
+type DatePickerChunk = typeof import('./date-picker-chunk.js');
+/**
+ * `() => import('./date-picker-chunk.js')`, passed in by overlay-slot.tsx
+ * like `BuilderLoader`: the filter dialogs edit date and date-time values with
+ * the grid's own date editor (text in the locale's date order plus a calendar).
+ */
+export type DatePickerLoader = () => Promise<DatePickerChunk>;
+
+// One load per page (a load cache, not render state).
+let pickerLoad: Promise<DatePickerChunk> | null = null;
+let loadedPicker: DatePickerChunk | null = null;
+const pickerListeners = new Set<() => void>();
+
+function preloadDatePicker(load: DatePickerLoader): Promise<DatePickerChunk> {
+  return (pickerLoad ??= load().then((chunk) => {
+    loadedPicker = chunk;
+    for (const l of pickerListeners) l();
+    return chunk;
+  }));
+}
+
+const subscribePicker = (listener: () => void): (() => void) => {
+  pickerListeners.add(listener);
+  return () => {
+    pickerListeners.delete(listener);
+  };
+};
+const getPicker = (): DatePickerChunk | null => loadedPicker;
+const getServerPicker = (): DatePickerChunk | null => null;
+
+type DateEditorInput = DateEditorProps['input'];
+
+const pad2 = (n: number): string => String(n).padStart(2, '0');
+
+/** Editor text of a date the date editor chose: `YYYY-MM-DD` (its UTC day) for dates, the local `YYYY-MM-DDTHH:mm` for date-times. */
+function dateDraftText(value: unknown, withTime: boolean): string {
+  if (!(value instanceof Date) || Number.isNaN(value.getTime())) return '';
+  if (!withTime) return value.toISOString().slice(0, 10);
+  return `${value.getFullYear()}-${pad2(value.getMonth() + 1)}-${pad2(value.getDate())}T${pad2(value.getHours())}:${pad2(value.getMinutes())}`;
+}
+
+// ---------------------------------------------------------------------------
 // Filter menu
 // ---------------------------------------------------------------------------
 
@@ -180,6 +228,8 @@ const LIST_HEIGHT = 256;
 const OVERSCAN = 6;
 /** `filtering.checklistPageSize` default. */
 export const DEFAULT_CHECKLIST_PAGE_SIZE = 100;
+/** A formatted code column with more distinct values than this keeps the text editor (no dropdown). */
+const CODE_OPTION_LIMIT = 200;
 
 /**
  * Checklist draft over a paged facet: `base` is the checked
@@ -244,7 +294,55 @@ function conditionOf(column: CompiledColumn<unknown>, d: ConditionDraft, templat
   return value === undefined ? null : { operator: d.operator, value };
 }
 
-function FilterMenu({ instance, columnId, anchor, container, source: openSource }: { instance: DataGridInstance<unknown>; columnId: ColumnId; anchor: AnchorRect; container: Element; source: DataGridEventSource }) {
+/** One choice of a code column's value dropdown: the filter value as editor text, and the text the cell shows. */
+interface CodeOption {
+  readonly text: string;
+  readonly label: string;
+}
+
+/** Operators a code dropdown edits: the ones that compare one whole value. */
+const CODE_OPERATORS: ReadonlySet<string> = new Set(['equal', 'notEqual']);
+
+/** Group of an operator in the Excel filter's operator submenu (a separator between groups). */
+function operatorGroup(op: string): number {
+  if (op === 'equal' || op === 'notEqual') return 0;
+  if (op === 'greaterThan' || op === 'greaterThanOrEqual' || op === 'lessThan' || op === 'lessThanOrEqual' || op === 'between') return 1;
+  if (NO_VALUE_OPERATORS.has(op)) return 3;
+  return 2;
+}
+
+/** Catalog keys of the Excel filter's sort items and condition submenu, by the column's value type. */
+function excelKeys(column: CompiledColumn<unknown>): { asc: 'sortAtoZ' | 'sortSmallestToLargest' | 'sortOldestToNewest' | 'sortAscending'; desc: 'sortZtoA' | 'sortLargestToSmallest' | 'sortNewestToOldest' | 'sortDescending'; conditions: 'textFilter' | 'numberFilter' | 'dateFilter' | 'dateTimeFilter' | null } {
+  switch (valueTypeOf(column)) {
+    case 'string':
+      return { asc: 'sortAtoZ', desc: 'sortZtoA', conditions: 'textFilter' };
+    case 'number':
+      return { asc: 'sortSmallestToLargest', desc: 'sortLargestToSmallest', conditions: 'numberFilter' };
+    case 'date':
+      return { asc: 'sortOldestToNewest', desc: 'sortNewestToOldest', conditions: column.type === 'datetime' ? 'dateTimeFilter' : 'dateFilter' };
+    default:
+      // Boolean columns: the checklist is the whole filter (no condition submenu), as in Excel.
+      return { asc: 'sortAscending', desc: 'sortDescending', conditions: null };
+  }
+}
+
+const DEFAULT_SORT_ORDER: readonly ('asc' | 'desc' | null)[] = ['asc', 'desc', null];
+
+function FilterMenu({
+  instance,
+  columnId,
+  anchor,
+  container,
+  source: openSource,
+  loadDatePicker,
+}: {
+  instance: DataGridInstance<unknown>;
+  columnId: ColumnId;
+  anchor: AnchorRect;
+  container: Element;
+  source: DataGridEventSource;
+  loadDatePicker: DatePickerLoader;
+}) {
   const chrome = instance.chrome;
   const engine = instance.engine;
   const text = useDataGridText();
@@ -253,13 +351,18 @@ function FilterMenu({ instance, columnId, anchor, container, source: openSource 
   const rawUi = chrome.filterUi(column);
   // A filter row column opened through the column menu gets the operator menu.
   const ui = rawUi === 'row' ? 'menu' : rawUi;
-  const checklist = ui === 'excel' || ui === 'checklist';
+  const excel = ui === 'excel';
+  const checklist = excel || ui === 'checklist';
   const facetApi = (engine as unknown as { filter?: FacetApi }).filter;
   const id = useId();
-  const operators = operatorsFor(column, settings);
+  const valueType = valueTypeOf(column);
+  // The condition editors and the Excel operator submenu offer the column's operators (`filter.operators`,
+  // `filtering.operators`), list operators left to the checklist.
+  const operators = useMemo(() => operatorsFor(column, settings).filter((op) => !LIST_OPERATORS.has(op)), [column, settings]);
   const fallback = barOperatorFor(column, settings);
-  const initialOperator = operators.includes(fallback) ? fallback : (operators[0] as string);
+  const initialOperator = operators.includes(fallback) ? fallback : ((operators[0] ?? fallback) as string);
   const existing = useMemo(() => editableConditions(engine.getSnapshot().query.filters, columnId), [engine, columnId]);
+  const filtered = useMemo(() => getColumnFilters(engine.getSnapshot().query.filters, columnId).length > 0, [engine, columnId]);
   const [search, setSearch] = useState('');
   // Values load `checklistPageSize` at a time (more as the list scrolls to its end), never all at once by default.
   const pageSize = Math.max(1, Math.floor(settings?.checklistPageSize ?? DEFAULT_CHECKLIST_PAGE_SIZE));
@@ -273,6 +376,8 @@ function FilterMenu({ instance, columnId, anchor, container, source: openSource 
     [checklist, remote, facetApi, columnId, search, limit],
   );
   const facet = remote ? remoteFacet.facet : localFacet;
+  // A source without facets (or a core that cannot list them): no value list, only what still works.
+  const unavailable = facet?.status === 'unavailable';
   // The unsearched draft starts from the column's current filter; a search starts with every match checked.
   const [draft, setDraft] = useState<Draft>(() => {
     if (remote) return { base: hasRemoteSelection(engine as never, column) ? 'current' : 'all', flips: new Map() };
@@ -287,14 +392,59 @@ function FilterMenu({ instance, columnId, anchor, container, source: openSource 
   const [first, setFirst] = useState<ConditionDraft>(() => draftOf(column, existing.conditions[0], initialOperator));
   const [second, setSecond] = useState<ConditionDraft>(() => draftOf(column, existing.conditions[1], initialOperator));
   const [predicate, setPredicate] = useState<'and' | 'or'>(existing.predicate);
+  const defaultMatchCase = settings?.matchCase === true;
+  const [matchCase, setMatchCase] = useState(existing.matchCase ?? defaultMatchCase);
   const [templateValue, setTemplateValue] = useState<Json | undefined>(undefined);
-  const [custom, setCustom] = useState(ui === 'menu' || existing.conditions.length > 0);
+  const [templateValue2, setTemplateValue2] = useState<Json | undefined>(undefined);
+  // The Excel filter is a panel (sort, clear, conditions submenu, checklist) that hands over to the custom filter dialog.
+  const [view, setView] = useState<'panel' | 'custom'>('panel');
+  const custom = view === 'custom';
+  const customSource = useRef<DataGridEventSource>('pointer');
+  const [submenu, setSubmenu] = useState<AnchorRect | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
   const firstRef = useRef<HTMLSelectElement | null>(null);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
+  const itemsRef = useRef<HTMLDivElement | null>(null);
+  const conditionsItemRef = useRef<HTMLDivElement | null>(null);
+
+  // Date and date-time values use the grid's date editor (its chunk loads with the dialog).
+  const dateColumn = valueType === 'date';
+  const pickerChunk = useSyncExternalStore(subscribePicker, getPicker, getServerPicker);
+  useEffect(() => {
+    if (dateColumn && !pickerChunk && ui !== 'checklist') void preloadDatePicker(loadDatePicker).catch(() => undefined);
+  }, [dateColumn, pickerChunk, ui, loadDatePicker]);
+  const def = column.def as DataGridColumn<unknown>;
+  // A column that stores codes and shows them through `valueFormatter` (or a lookup's display text) picks Equal /
+  // Not equal values from a dropdown of its values, so nobody types a raw code. The values are the column's facet:
+  // the local core facet, or the remote one the checklist already loaded.
+  const codeOptions = useMemo((): readonly CodeOption[] | null => {
+    if (ui === 'checklist' || valueType === 'boolean' || valueType === 'date' || (!def.valueFormatter && !column.lookup)) return null;
+    let values: readonly FacetValue[] | undefined;
+    if (remote) values = !search && remoteFacet.facet && !remoteFacet.facet.truncated && remoteFacet.facet.status !== 'unavailable' ? remoteFacet.facet.values : undefined;
+    else {
+      const all = facetApi?.getFacet(columnId, { limit: CODE_OPTION_LIMIT });
+      values = all && all.status !== 'unavailable' && !all.truncated ? all.values : undefined;
+    }
+    if (!values) return null;
+    const out: CodeOption[] = [];
+    // A lookup column filters by its display text; a formatted column by the stored value.
+    for (const v of values) if (!v.blank) out.push({ text: column.lookup ? v.label : formatFilterValue(column, v.value), label: v.label });
+    return out;
+  }, [ui, valueType, def.valueFormatter, column, remote, search, remoteFacet.facet, facetApi, columnId]);
 
   useLayoutEffect(() => {
-    (checklist ? searchRef.current : firstRef.current)?.focus({ preventScroll: true });
-  }, [checklist]);
+    if (custom) {
+      const root = popoverRef.current;
+      (root?.querySelector<HTMLElement>('[data-index="0"] [data-filter-value]') ?? firstRef.current)?.focus({ preventScroll: true });
+      return;
+    }
+    if (checklist && !unavailable) searchRef.current?.focus({ preventScroll: true });
+    else if (excel) itemsRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true });
+    else if (checklist) popoverRef.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    else firstRef.current?.focus({ preventScroll: true });
+    // Focus moves once per view (and when the value list turns out to be unavailable), not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checklist, custom, unavailable]);
   // onFilterMenuOpen once per opening, after the menu rendered (the ref survives StrictMode's effect replay).
   const announced = useRef(false);
   useLayoutEffect(() => {
@@ -302,6 +452,13 @@ function FilterMenu({ instance, columnId, anchor, container, source: openSource 
     announced.current = true;
     chrome.filterMenuOpened(columnId, 'menu', openSource);
   }, [chrome, columnId, openSource]);
+  // ...and once when the custom filter dialog rendered.
+  const announcedCustom = useRef(false);
+  useLayoutEffect(() => {
+    if (!custom || announcedCustom.current) return;
+    announcedCustom.current = true;
+    chrome.filterMenuOpened(columnId, 'custom', customSource.current);
+  }, [chrome, columnId, custom]);
 
   const values = facet?.values ?? [];
   const searched = search !== '';
@@ -320,18 +477,20 @@ function FilterMenu({ instance, columnId, anchor, container, source: openSource 
   const toggleAll = (): void => setActive({ base: allState !== true ? 'all' : 'none', flips: new Map() });
   const toggle = (v: FacetValue): void => setActive(flipped(active, v));
 
-  const def = column.def as DataGridColumn<unknown>;
   const c1 = conditionOf(column, first, def.renderFilter ? templateValue : undefined);
-  const c2 = ui === 'excel' ? conditionOf(column, second, undefined) : null;
+  const c2 = excel ? conditionOf(column, second, def.renderFilter ? templateValue2 : undefined) : null;
   const source = filterSource(ui);
-  const useConditions = custom && ui !== 'checklist';
+  const useConditions = ui === 'menu' || custom;
 
-  const apply = (override?: Json): void => {
+  const apply = (override?: Json, override2?: Json): void => {
     const filters = engine.getSnapshot().query.filters;
     if (useConditions) {
       const head = override !== undefined ? conditionOf(column, first, override) : c1;
       if (!head) return;
-      instance.dispatchFrom('pointer', conditionsCommand(filters, columnId, c2 ? [head, c2] : [head], predicate, source));
+      const tail = override2 !== undefined ? conditionOf(column, second, override2) : c2;
+      // Match case is written when the box differs from the grid default, or the condition already had its own.
+      const caseFlag = custom && valueType === 'string' && (matchCase !== defaultMatchCase || existing.matchCase !== undefined) ? matchCase : undefined;
+      instance.dispatchFrom('pointer', conditionsCommand(filters, columnId, tail ? [head, tail] : [head], predicate, source, caseFlag));
     } else if (checklist) {
       if (!searched && draft.base === 'all' && draft.flips.size === 0) instance.dispatchFrom('pointer', { type: 'filter.remove', columnId });
       else {
@@ -372,66 +531,194 @@ function FilterMenu({ instance, columnId, anchor, container, source: openSource 
     }
     chrome.close();
   };
-  const clear = (): void => {
-    instance.dispatchFrom('pointer', { type: 'filter.remove', columnId });
-    chrome.close();
+  const clear = (eventSource: DataGridEventSource = 'pointer'): void => {
+    instance.dispatchFrom(eventSource, { type: 'filter.remove', columnId });
+    chrome.close(true, eventSource);
   };
   const canApply = useConditions ? c1 !== null : checkedCount > 0;
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
-    if (event.key === 'Enter' && (event.target as HTMLElement).tagName === 'INPUT' && (event.target as HTMLInputElement).type !== 'checkbox' && canApply) {
+    if (event.key === 'Enter' && (event.target as HTMLElement).tagName === 'INPUT' && (event.target as HTMLInputElement).type !== 'checkbox' && (event.target as HTMLInputElement).type !== 'radio' && canApply) {
       event.preventDefault();
       apply();
     }
   };
-  const template = def.renderFilter
-    ? def.renderFilter({
-        column: columnInfo(column),
-        field: columnId,
-        editorProps: filterEditorProps(column),
-        operators,
-        operator: first.operator,
-        value: templateValue ?? c1?.value ?? null,
-        setOperator: (operator) => setFirst({ ...first, operator }),
-        setValue: (value) => setTemplateValue(value),
-        apply: (value) => apply(value),
-        clear,
-      })
-    : null;
-  const editorProps = { column, operators, text };
-  const conditions = (
-    <>
-      <ConditionEditor {...editorProps} draft={first} onChange={setFirst} selectRef={firstRef} template={template} index={0} />
-      {ui === 'excel' ? (
-        <>
-          <div className="salmon-data-grid-filter-menu__predicate" role="radiogroup" aria-label={`${text('and')} / ${text('or')}`}>
-            <label>
-              <input type="radio" className="salmon-data-grid-check" name={`${id}-predicate`} checked={predicate === 'and'} onChange={() => setPredicate('and')} />
-              {text('and')}
-            </label>
-            <label>
-              <input type="radio" className="salmon-data-grid-check" name={`${id}-predicate`} checked={predicate === 'or'} onChange={() => setPredicate('or')} />
-              {text('or')}
-            </label>
-          </div>
-          <ConditionEditor {...editorProps} draft={second} onChange={setSecond} selectRef={null} template={null} index={1} />
-        </>
+
+  /** Opens the custom filter dialog (a condition submenu item), after `onBeforeFilterMenuOpen` with `dialog: 'custom'`. */
+  const openCustom = (operator: string | null, eventSource: DataGridEventSource): void => {
+    if (!chrome.beforeFilterMenuOpen(columnId, 'custom', eventSource)) return;
+    if (operator !== null) {
+      // An operator item starts the first condition with that operator; the applied value stays when it is the same.
+      setFirst((d) => (d.operator === operator ? d : { operator, text: '', text2: '' }));
+      setTemplateValue(undefined);
+    }
+    customSource.current = eventSource;
+    setSubmenu(null);
+    setView('custom');
+  };
+  const keys = excelKeys(column);
+  const sortOrder = sortingOf(instance.props)?.order ?? DEFAULT_SORT_ORDER;
+  const sortable = excel && chrome.sortable(column);
+  const sortDirection = chrome.sortDirection(columnId);
+  const panelItems: PanelItem[] = [];
+  if (sortable && sortOrder.includes('asc')) panelItems.push({ id: 'sortAscending', label: text(keys.asc), checked: sortDirection === 'asc' });
+  if (sortable && sortOrder.includes('desc')) panelItems.push({ id: 'sortDescending', label: text(keys.desc), checked: sortDirection === 'desc' });
+  panelItems.push({ id: 'clearFilter', label: text('clearFilter'), disabled: !filtered, separator: panelItems.length > 0 });
+  if (keys.conditions && operators.length > 0) panelItems.push({ id: 'conditions', label: text(keys.conditions), submenu: true, marked: existing.conditions.length > 0 });
+  const runPanelItem = (itemId: PanelItem['id'], eventSource: DataGridEventSource, el: HTMLElement): void => {
+    switch (itemId) {
+      case 'sortAscending':
+      case 'sortDescending':
+        // Sorting closes the panel, like a column menu sort item; the pending checklist draft is dropped.
+        chrome.close(true, eventSource);
+        instance.dispatchFrom(eventSource, { type: 'sort.column', columnId, direction: itemId === 'sortAscending' ? 'asc' : 'desc', multi: false });
+        return;
+      case 'clearFilter':
+        clear(eventSource);
+        return;
+      case 'conditions':
+        setSubmenu(rectOf(el));
+        return;
+    }
+  };
+  // Operator submenu: the column's operators, then "Custom filter…"; the applied condition's item is checked.
+  const single = existing.conditions.length === 1 ? (existing.conditions[0] as FilterCondition).operator : null;
+  const anyCustom = existing.conditions.length > 0;
+  const submenuItems: DataGridMenuItem[] = [];
+  for (const op of operators) {
+    const prev = submenuItems[submenuItems.length - 1];
+    if (prev && !prev.separator && operatorGroup(prev.id.slice(3)) !== operatorGroup(op)) submenuItems.push({ id: `__sep${submenuItems.length}`, separator: true });
+    submenuItems.push({ id: `op:${op}`, label: `${operatorLabel(text, op)}…`, ...(anyCustom ? { checked: single === op } : {}) });
+  }
+  submenuItems.push({ id: '__sepCustom', separator: true }, { id: 'customFilter', label: `${text('customFilter')}…`, ...(anyCustom ? { checked: single === null } : {}) });
+  const closeSubmenu = (refocus: boolean): void => {
+    setSubmenu(null);
+    if (refocus) conditionsItemRef.current?.focus({ preventScroll: true });
+  };
+
+  const template = (index: 0 | 1): ReactNode => {
+    if (!def.renderFilter || (index === 1 && !custom)) return null;
+    const d = index === 0 ? first : second;
+    const set = index === 0 ? setFirst : setSecond;
+    const tv = index === 0 ? templateValue : templateValue2;
+    const c = index === 0 ? c1 : c2;
+    return def.renderFilter({
+      column: columnInfo(column),
+      field: columnId,
+      editorProps: filterEditorProps(column),
+      operators,
+      operator: d.operator,
+      value: tv ?? c?.value ?? null,
+      setOperator: (operator) => set({ ...d, operator }),
+      setValue: (value) => (index === 0 ? setTemplateValue : setTemplateValue2)(value),
+      apply: (value) => (index === 0 ? apply(value) : apply(undefined, value)),
+      clear: () => clear(),
+    });
+  };
+  const editorProps = { column, operators, text, codeOptions, picker: dateColumn ? (pickerChunk?.DateEditor ?? null) : null, layout: custom ? ('row' as const) : ('stack' as const) };
+  const predicateChoice = (
+    <div className="salmon-data-grid-filter-menu__predicate" role="radiogroup" aria-label={`${text('and')} / ${text('or')}`}>
+      <label>
+        <input type="radio" className="salmon-data-grid-check" name={`${id}-predicate`} checked={predicate === 'and'} onChange={() => setPredicate('and')} />
+        {text('and')}
+      </label>
+      <label>
+        <input type="radio" className="salmon-data-grid-check" name={`${id}-predicate`} checked={predicate === 'or'} onChange={() => setPredicate('or')} />
+        {text('or')}
+      </label>
+      {valueType === 'string' ? (
+        <label className="salmon-data-grid-filter-menu__match-case">
+          <input type="checkbox" className="salmon-data-grid-check" checked={matchCase} onChange={(e) => setMatchCase(e.currentTarget.checked)} />
+          {text('matchCase')}
+        </label>
       ) : null}
-    </>
+    </div>
   );
+  const okButton = (
+    <button type="button" className="salmon-data-grid-button salmon-data-grid-button--primary" disabled={!canApply} onClick={() => apply()}>
+      {text('ok')}
+    </button>
+  );
+  const cancelButton = (
+    <button type="button" className="salmon-data-grid-button" onClick={() => chrome.close()}>
+      {text('cancel')}
+    </button>
+  );
+  const clearButton = (
+    <button type="button" className="salmon-data-grid-button" onClick={() => clear()}>
+      {text('clear')}
+    </button>
+  );
+  const popoverProps = {
+    anchor,
+    container,
+    rtl: instance.rtl,
+    role: 'dialog' as const,
+    style: instance.props.styles?.filterMenu,
+    onDismiss: (reason: 'outside' | 'escape' | 'tab') => chrome.close(reason !== 'outside'),
+    onKeyDown,
+    elementRef: popoverRef,
+  };
+
+  if (custom) {
+    return (
+      <DataGridPopover
+        {...popoverProps}
+        label={text('customFilter')}
+        className={joinClass('salmon-data-grid-filter-menu salmon-data-grid-custom-filter', instance.props.classNames?.filterMenu)}
+        dataAttributes={{ 'data-ui': ui, 'data-column-id': columnId, 'data-dialog': 'custom' }}
+      >
+        <h2 className="salmon-data-grid-custom-filter__title">{text('customFilter')}</h2>
+        <div className="salmon-data-grid-custom-filter__caption">
+          <p>{text('customFilterCaption')}</p>
+          <p className="salmon-data-grid-custom-filter__column">{column.headerText}</p>
+        </div>
+        <ConditionEditor {...editorProps} draft={first} onChange={setFirst} selectRef={firstRef} template={template(0)} index={0} />
+        {predicateChoice}
+        <ConditionEditor {...editorProps} draft={second} onChange={setSecond} selectRef={null} template={template(1)} index={1} />
+        <div className="salmon-data-grid-dialog__actions">
+          {okButton}
+          {cancelButton}
+        </div>
+      </DataGridPopover>
+    );
+  }
+
   return (
     <DataGridPopover
-      anchor={anchor}
-      container={container}
-      rtl={instance.rtl}
-      role="dialog"
+      {...popoverProps}
       label={text('filterMenuLabel', { column: column.headerText })}
       className={joinClass('salmon-data-grid-filter-menu', instance.props.classNames?.filterMenu)}
-      style={instance.props.styles?.filterMenu}
-      onDismiss={(reason) => chrome.close(reason !== 'outside')}
-      onKeyDown={onKeyDown}
-      dataAttributes={{ 'data-ui': ui, 'data-column-id': columnId }}
+      dataAttributes={{ 'data-ui': ui, 'data-column-id': columnId, ...(unavailable ? { 'data-values': 'unavailable' } : {}) }}
     >
-      {checklist ? (
+      {excel ? (
+        <PanelMenu
+          items={panelItems}
+          label={text('filterMenuLabel', { column: column.headerText })}
+          rtl={instance.rtl}
+          menuRef={itemsRef}
+          submenuRef={conditionsItemRef}
+          submenuOpen={submenu !== null}
+          onActivate={runPanelItem}
+          onHoverSubmenu={(el) => setSubmenu(el ? rectOf(el) : null)}
+        />
+      ) : null}
+      {excel && submenu ? (
+        <DataGridMenu
+          items={submenuItems}
+          anchor={submenu}
+          container={container}
+          rtl={instance.rtl}
+          label={keys.conditions ? text(keys.conditions) : ''}
+          className="salmon-data-grid-filter-menu__operators"
+          side="inline"
+          insideRefs={[conditionsItemRef]}
+          onAction={(item, eventSource) => openCustom(item.id === 'customFilter' ? null : item.id.slice(3), eventSource)}
+          onClose={(reason) => closeSubmenu(reason !== 'outside')}
+        />
+      ) : null}
+      {checklist && unavailable ? (
+        <p className="salmon-data-grid-filter-menu__empty salmon-data-grid-filter-menu__unavailable">{text('filterValuesUnavailable')}</p>
+      ) : checklist ? (
         <>
           <input
             ref={searchRef}
@@ -442,21 +729,7 @@ function FilterMenu({ instance, columnId, anchor, container, source: openSource 
             value={search}
             onChange={(e) => onSearch(e.target.value)}
           />
-          <label className="salmon-data-grid-filter-menu__all">
-            <input
-              type="checkbox"
-              className="salmon-data-grid-check"
-              checked={allState === true}
-              ref={(el) => {
-                if (el) el.indeterminate = allState === 'mixed';
-              }}
-              onChange={toggleAll}
-            />
-            {text('selectAll')}
-          </label>
-          {facet?.status === 'unavailable' ? (
-            <p className="salmon-data-grid-filter-menu__empty">{text('unavailable', { feature: text('filter') })}</p>
-          ) : remote && remoteFacet.error !== null && !facet ? (
+          {remote && remoteFacet.error !== null && !facet ? (
             <p className="salmon-data-grid-filter-menu__empty" role="alert">
               {text('dataErrorTitle')}{' '}
               <button type="button" className="salmon-data-grid-button" onClick={remoteFacet.retry}>
@@ -466,59 +739,200 @@ function FilterMenu({ instance, columnId, anchor, container, source: openSource 
           ) : remote && !facet ? (
             <FilterValuesLoading indicator={settings?.loadingIndicator} label={`${text('loading')}…`} />
           ) : (
-            <FacetList
-              id={id}
-              values={values}
-              total={total}
-              resetKey={search}
-              draft={active}
-              blankLabel={text('blank')}
-              emptyLabel={text('noMatches')}
-              label={text('filterMenuLabel', { column: column.headerText })}
-              onToggle={toggle}
-              onLoadMore={canLoadMore ? loadMore : undefined}
-            />
+            <>
+              <label className="salmon-data-grid-filter-menu__all">
+                <input
+                  type="checkbox"
+                  className="salmon-data-grid-check"
+                  checked={allState === true}
+                  ref={(el) => {
+                    if (el) el.indeterminate = allState === 'mixed';
+                  }}
+                  onChange={toggleAll}
+                />
+                {text('selectAll')}
+              </label>
+              <FacetList
+                id={id}
+                values={values}
+                total={total}
+                resetKey={search}
+                draft={active}
+                blankLabel={text('blank')}
+                emptyLabel={text('noMatches')}
+                label={text('filterMenuLabel', { column: column.headerText })}
+                onToggle={toggle}
+                onLoadMore={canLoadMore ? loadMore : undefined}
+              />
+            </>
           )}
         </>
-      ) : null}
-      {ui === 'excel' ? (
-        <details
-          className="salmon-data-grid-filter-menu__custom"
-          open={custom}
-          onToggle={(e) => {
-            const el = e.currentTarget as HTMLDetailsElement;
-            if (el.open === custom) return;
-            // Opening the custom-condition section raises the filter menu events with dialog 'custom'.
-            if (el.open && !chrome.beforeFilterMenuOpen(columnId, 'custom', 'pointer')) {
-              el.open = false;
-              return;
-            }
-            setCustom(el.open);
-            if (el.open) chrome.filterMenuOpened(columnId, 'custom', 'pointer');
-          }}
-        >
-          <summary>{text('filter')}…</summary>
-          {conditions}
-        </details>
-      ) : ui === 'menu' ? (
-        conditions
-      ) : null}
+      ) : (
+        <ConditionEditor {...editorProps} draft={first} onChange={setFirst} selectRef={firstRef} template={template(0)} index={0} />
+      )}
+      {/* Excel: OK / Cancel (Clear is the "Clear filter" item); checklist: OK / Clear, as Syncfusion's CheckBox filter;
+          menu: OK / Clear / Cancel. Without a value list only the button that still does something stays. */}
       <div className="salmon-data-grid-dialog__actions">
-        <button type="button" className="salmon-data-grid-button salmon-data-grid-button--primary" disabled={!canApply} onClick={() => apply()}>
-          {text('ok')}
-        </button>
-        <button type="button" className="salmon-data-grid-button" onClick={clear}>
-          {text('clear')}
-        </button>
-        <button type="button" className="salmon-data-grid-button" onClick={() => chrome.close()}>
-          {text('cancel')}
-        </button>
+        {checklist && unavailable ? null : okButton}
+        {ui === 'checklist' || ui === 'menu' ? clearButton : null}
+        {ui === 'checklist' ? null : cancelButton}
       </div>
     </DataGridPopover>
   );
 }
 
-/** Operator select plus the typed value editor(s): number, date, datetime, boolean, text; two inputs for `between`. */
+/** One item of the Excel filter panel's menu. */
+interface PanelItem {
+  readonly id: 'sortAscending' | 'sortDescending' | 'clearFilter' | 'conditions';
+  readonly label: string;
+  readonly disabled?: boolean;
+  /** Sort items: the column's current direction (`menuitemradio`). */
+  readonly checked?: boolean;
+  /** A separator above the item. */
+  readonly separator?: boolean;
+  /** Opens the operator submenu. */
+  readonly submenu?: boolean;
+  /** The conditions item while a custom condition is applied (a check in its icon slot). */
+  readonly marked?: boolean;
+}
+
+/**
+ * The menu at the top of the Excel filter panel (sort items, Clear filter,
+ * the conditions submenu): a `role="menu"` inside the dialog with a roving
+ * tab stop, ArrowUp/Down (Home/End) between items, Enter/Space to run one,
+ * ArrowRight (ArrowLeft in RTL) or Enter to open the submenu. Tab leaves it for
+ * the search box, the list and the buttons.
+ */
+function PanelMenu(props: {
+  items: readonly PanelItem[];
+  label: string;
+  rtl: boolean;
+  menuRef: React.RefObject<HTMLDivElement | null>;
+  submenuRef: React.RefObject<HTMLDivElement | null>;
+  submenuOpen: boolean;
+  onActivate: (id: PanelItem['id'], source: DataGridEventSource, el: HTMLElement) => void;
+  onHoverSubmenu: (el: HTMLElement | null) => void;
+}) {
+  const { items, rtl } = props;
+  const icons = useDataGridIcons();
+  const enabledAt = (i: number): boolean => !(items[i] as PanelItem).disabled;
+  const [active, setActive] = useState(() => Math.max(0, items.findIndex((_, i) => enabledAt(i))));
+  const refs = useRef<(HTMLDivElement | null)[]>([]);
+  // Hover intent of the submenu item (pointer transient: a ref, never React state).
+  const hover = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(hover.current), []);
+  const focusAt = (i: number): void => {
+    setActive(i);
+    refs.current[i]?.focus({ preventScroll: true });
+  };
+  const move = (from: number, step: 1 | -1): number => {
+    const n = items.length;
+    for (let k = 1; k <= n; k++) {
+      const i = (((from + step * k) % n) + n) % n;
+      if (enabledAt(i)) return i;
+    }
+    return from;
+  };
+  const run = (i: number, source: DataGridEventSource): void => {
+    const item = items[i];
+    const el = refs.current[i];
+    if (!item || item.disabled || !el) return;
+    clearTimeout(hover.current);
+    props.onActivate(item.id, source, el);
+  };
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
+    const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+    let handled = true;
+    switch (event.key) {
+      case 'ArrowDown':
+        focusAt(move(active, 1));
+        break;
+      case 'ArrowUp':
+        focusAt(move(active, -1));
+        break;
+      case 'Home':
+        focusAt(move(-1, 1));
+        break;
+      case 'End':
+        focusAt(move(items.length, -1));
+        break;
+      case 'Enter':
+      case ' ':
+        run(active, 'keyboard');
+        break;
+      default:
+        if (event.key === forward && items[active]?.submenu) run(active, 'keyboard');
+        else handled = false;
+    }
+    if (handled) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
+  return (
+    <div ref={props.menuRef} role="menu" aria-label={props.label} className="salmon-data-grid-filter-menu__items" onKeyDown={onKeyDown}>
+      {items.map((item, i) => {
+        const radio = item.checked !== undefined;
+        const icon = item.id === 'conditions' ? (item.marked ? 'check' : null) : item.id === 'clearFilter' ? 'clearFilter' : item.id;
+        return (
+          <div key={item.id} role="none" className="salmon-data-grid-filter-menu__item-row" data-separator={item.separator ? '' : undefined}>
+            <div
+              ref={(el) => {
+                refs.current[i] = el;
+                if (item.submenu) props.submenuRef.current = el;
+              }}
+              role={radio ? 'menuitemradio' : 'menuitem'}
+              aria-checked={radio ? item.checked : undefined}
+              aria-disabled={item.disabled ? true : undefined}
+              aria-haspopup={item.submenu ? 'menu' : undefined}
+              aria-expanded={item.submenu ? props.submenuOpen : undefined}
+              tabIndex={i === active ? 0 : -1}
+              className="salmon-data-grid-menu__item"
+              data-item-id={item.id}
+              data-checked={item.checked ? '' : undefined}
+              onFocus={() => setActive(i)}
+              onPointerEnter={(event) => {
+                if (event.pointerType === 'touch') return;
+                clearTimeout(hover.current);
+                const el = event.currentTarget;
+                // Resting on the conditions item opens its submenu; another item closes an open one.
+                if (item.submenu) hover.current = setTimeout(() => props.onHoverSubmenu(el), SUBMENU_HOVER_MS);
+                else if (props.submenuOpen) hover.current = setTimeout(() => props.onHoverSubmenu(null), SUBMENU_HOVER_MS);
+              }}
+              onPointerLeave={() => clearTimeout(hover.current)}
+              onClick={(event) => {
+                setActive(i);
+                run(i, event.detail === 0 ? 'keyboard' : (event.nativeEvent as PointerEvent).pointerType === 'touch' ? 'touch' : 'pointer');
+              }}
+            >
+              <span className="salmon-data-grid-menu__icon salmon-data-grid-filter-menu__icon" aria-hidden="true" data-icon={icon ?? undefined} data-custom-icon={icon ? customIcon(icons, icon) : undefined}>
+                {icon ? icons?.[icon] : null}
+              </span>
+              <span className="salmon-data-grid-menu__text">{item.label}</span>
+              {item.submenu ? (
+                <span className="salmon-data-grid-menu__submenu-arrow" aria-hidden="true" data-custom-icon={customIcon(icons, 'submenu')}>
+                  {icons?.submenu}
+                </span>
+              ) : radio ? (
+                <span className="salmon-data-grid-menu__check" aria-hidden="true" data-checked={item.checked ? '' : undefined} data-custom-icon={customIcon(icons, 'check')}>
+                  {item.checked ? icons?.check : null}
+                </span>
+              ) : null}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Operator select plus the typed value editor(s): text, number, date and date
+ * time (the grid's date editor once its chunk loaded), a true/false select for
+ * booleans, a dropdown of the column's values for a formatted code column's
+ * Equal / Not equal, two editors for `between`. `layout: 'row'` (the custom
+ * filter dialog) puts the operator and the value side by side.
+ */
 function ConditionEditor(props: {
   column: CompiledColumn<unknown>;
   operators: readonly string[];
@@ -528,17 +942,48 @@ function ConditionEditor(props: {
   selectRef: React.RefObject<HTMLSelectElement | null> | null;
   template: ReactNode;
   index: number;
+  codeOptions: readonly CodeOption[] | null;
+  picker: DatePickerChunk['DateEditor'] | null;
+  layout: 'stack' | 'row';
 }) {
-  const { column, text, draft, onChange } = props;
+  const { column, text, draft, onChange, picker: Picker } = props;
   const bool = valueTypeOf(column) === 'boolean';
   const type = inputTypeOf(column);
   const suffix = props.index === 0 ? '' : ' 2';
   const editorProps = filterEditorProps(column);
-  const input = (value: string, label: string, set: (v: string) => void) => (
-    <input aria-label={label} type={type} step={type === 'number' ? 'any' : undefined} value={value} onChange={(e) => set(e.target.value)} {...editorProps} className={editorClassName('salmon-data-grid-input', editorProps)} />
-  );
+  const withTime = column.type === 'datetime';
+  const input = (value: string, label: string, placeholder: string, set: (v: string) => void, key: string) =>
+    Picker ? (
+      <Picker
+        key={key}
+        ctx={{
+          value: value === '' ? null : value,
+          setValue: (v: unknown) => set(dateDraftText(v, withTime)),
+          placement: 'dialog',
+          editorProps: editorProps as DataGridEditorProps,
+        } as unknown as DataGridEditorContext<unknown>}
+        input={{ 'aria-label': label, 'data-filter-value': '', ...editorProps, className: editorClassName('salmon-data-grid-input', editorProps) } as DateEditorInput}
+        withTime={withTime}
+        // Date-only values are UTC days (the column parser's ISO dates); date-times are wall times, as typed before.
+        utc={!withTime}
+      />
+    ) : (
+      <input
+        key={key}
+        aria-label={label}
+        type={type}
+        step={type === 'number' ? 'any' : undefined}
+        placeholder={placeholder}
+        data-filter-value=""
+        value={value}
+        onChange={(e) => set(e.target.value)}
+        {...editorProps}
+        className={editorClassName('salmon-data-grid-input', editorProps)}
+      />
+    );
+  const codes = props.codeOptions && CODE_OPERATORS.has(draft.operator) ? props.codeOptions : null;
   return (
-    <div className="salmon-data-grid-filter-menu__condition" data-index={props.index}>
+    <div className="salmon-data-grid-filter-menu__condition" data-index={props.index} data-layout={props.layout}>
       <select ref={props.selectRef ?? undefined} className="salmon-data-grid-input" aria-label={`${text('filterOperator')}${suffix}`} value={draft.operator} onChange={(e) => onChange({ ...draft, operator: e.target.value })}>
         {props.operators.map((op) => (
           <option key={op} value={op}>
@@ -549,17 +994,27 @@ function ConditionEditor(props: {
       {NO_VALUE_OPERATORS.has(draft.operator) ? null : props.template ? (
         <div className="salmon-data-grid-filter-menu__template">{props.template}</div>
       ) : bool ? (
-        <select aria-label={`${text('filterValue')}${suffix}`} value={draft.text || 'true'} onChange={(e) => onChange({ ...draft, text: e.target.value })} {...editorProps} className={editorClassName('salmon-data-grid-input', editorProps)}>
+        <select aria-label={`${text('filterValue')}${suffix}`} data-filter-value="" value={draft.text || 'true'} onChange={(e) => onChange({ ...draft, text: e.target.value })} {...editorProps} className={editorClassName('salmon-data-grid-input', editorProps)}>
           <option value="true">{text('true')}</option>
           <option value="false">{text('false')}</option>
         </select>
+      ) : codes ? (
+        <select aria-label={`${text('filterValue')}${suffix}`} data-filter-value="" value={draft.text} onChange={(e) => onChange({ ...draft, text: e.target.value })} {...editorProps} className={editorClassName('salmon-data-grid-input', editorProps)}>
+          {/* An empty first choice: the condition stays incomplete (OK disabled) until a value is picked. */}
+          <option value="">{typeof editorProps['placeholder'] === 'string' ? editorProps['placeholder'] : text('filterValuePlaceholder')}</option>
+          {codes.map((o) => (
+            <option key={o.text} value={o.text}>
+              {o.label}
+            </option>
+          ))}
+        </select>
       ) : draft.operator === 'between' ? (
         <div className="salmon-data-grid-filter-menu__range">
-          {input(draft.text, `${text('filterFrom')}${suffix}`, (v) => onChange({ ...draft, text: v }))}
-          {input(draft.text2, `${text('filterTo')}${suffix}`, (v) => onChange({ ...draft, text2: v }))}
+          {input(draft.text, `${text('filterFrom')}${suffix}`, text('filterFrom'), (v) => onChange({ ...draft, text: v }), 'from')}
+          {input(draft.text2, `${text('filterTo')}${suffix}`, text('filterTo'), (v) => onChange({ ...draft, text2: v }), 'to')}
         </div>
       ) : (
-        input(draft.text, `${text('filterValue')}${suffix}`, (v) => onChange({ ...draft, text: v }))
+        input(draft.text, `${text('filterValue')}${suffix}`, text('filterValuePlaceholder'), (v) => onChange({ ...draft, text: v }), 'value')
       )}
     </div>
   );

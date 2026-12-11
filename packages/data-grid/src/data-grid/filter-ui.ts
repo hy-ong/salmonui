@@ -9,7 +9,7 @@ import type { DataGridFilterOperator, DataGridFilterUi, DataGridFiltering, DataG
 export type DataGridFilterValueType = 'string' | 'number' | 'date' | 'boolean';
 
 // The operator lists are shared with the Query Builder (internal/query).
-export { BOOLEAN_OPERATORS, NO_VALUE_OPERATORS, STRING_OPERATORS, VALUE_OPERATORS } from '@salmonui/core/internal/query/operators';
+export { BOOLEAN_OPERATORS, LIST_OPERATORS, NO_VALUE_OPERATORS, STRING_OPERATORS, VALUE_OPERATORS } from '@salmonui/core/internal/query/operators';
 import { BOOLEAN_OPERATORS, NO_VALUE_OPERATORS, STRING_OPERATORS, VALUE_OPERATORS } from '@salmonui/core/internal/query/operators';
 
 export function valueTypeOf(column: CompiledColumn<unknown>): DataGridFilterValueType {
@@ -227,6 +227,8 @@ function plainEntries(entries: readonly FilterEntry[]): Json[] {
 /**
  * Command that replaces the column's top-level conditions with `conditions`
  * (combined by `predicate`); other columns' filters are kept in place.
+ * `matchCase`, when given, is written on every condition (the custom filter's
+ * Match case box); otherwise the conditions take the grid's default.
  */
 export function conditionsCommand(
   filters: readonly FilterEntry[],
@@ -234,26 +236,32 @@ export function conditionsCommand(
   conditions: readonly FilterCondition[],
   predicate: 'and' | 'or',
   source: FilterSource,
+  matchCase?: boolean,
 ): DataGridCommand {
   if (conditions.length === 0) return { type: 'filter.remove', columnId };
+  const caseField = matchCase === undefined ? {} : { matchCase };
   if (conditions.length === 1) {
     const c = conditions[0] as FilterCondition;
-    return { type: 'filter.byColumn', columnId, operator: c.operator, value: c.value, source };
+    return { type: 'filter.byColumn', columnId, operator: c.operator, value: c.value, source, ...caseField };
   }
   const own = getColumnFilters(filters, columnId);
   const at = own.length ? filters.indexOf(own[0] as FilterEntry) : -1;
   const kept = filters.filter((e) => !own.includes(e as never));
   const next: Json[] = plainEntries(kept);
-  const added: Json[] = conditions.map((c, i) => ({ columnId, operator: c.operator, value: c.value, predicate: i === 0 ? 'and' : predicate, source }));
+  const added: Json[] = conditions.map((c, i) => ({ columnId, operator: c.operator, value: c.value, predicate: i === 0 ? 'and' : predicate, source, ...caseField }));
   next.splice(at < 0 ? next.length : Math.min(at, next.length), 0, ...added);
   return { type: 'filter.set', filters: next };
 }
 
-/** Conditions of a column that a condition editor can show (not checklist `in` / `notIn`). */
-export function editableConditions(filters: readonly FilterEntry[], columnId: ColumnId): { conditions: FilterCondition[]; predicate: 'and' | 'or' } {
+/**
+ * Conditions of a column that a condition editor can show (not checklist `in` / `notIn`), their
+ * predicate, and the first condition's own `matchCase` (undefined when it takes the grid's default).
+ */
+export function editableConditions(filters: readonly FilterEntry[], columnId: ColumnId): { conditions: FilterCondition[]; predicate: 'and' | 'or'; matchCase: boolean | undefined } {
   const own = getColumnFilters(filters, columnId).filter((f) => f.operator !== 'in' && f.operator !== 'notIn');
   return {
     conditions: own.slice(0, 2).map((f) => ({ operator: f.operator, value: f.value })),
     predicate: own[1]?.predicate ?? 'and',
+    matchCase: own[0]?.matchCase,
   };
 }

@@ -7,6 +7,8 @@
 //   ?mode=paging      server paging, page size 50 (default)
 //   ?mode=infinite    infiniteScroll, blockSize 100
 //   ?rows=<n>         fixture rows (default 1,000,000)
+//   ?filter=<ui>      sorting and filtering with that filter UI (excel, checklist, menu, row)
+//   ?nofacets         a source without `capabilities.facets` (no checklist values)
 //
 // window.__firstPageMs: from `root.render()` to the painted frame after the
 // first data row is in the DOM. window.__serverMs: time spent in the handler
@@ -81,7 +83,8 @@ const transport: JsonTransport = async (request, ctx) => {
   return JSON.parse(body);
 };
 
-const source = createJsonDataSource<Item>({ transport, key: 'id' });
+const source = createJsonDataSource<Item>({ transport, key: 'id', ...(params.has('nofacets') ? { capabilities: { facets: false } } : {}) });
+const filterUi = params.get('filter') as 'excel' | 'checklist' | 'menu' | 'row' | null;
 
 const columns: DataGridColumn<Item>[] = [
   { field: 'id', header: 'ID', primaryKey: true, width: 110 },
@@ -118,6 +121,7 @@ createRoot(host).render(
       timeZone="UTC"
       locale="en-US"
       {...(mode === 'infinite' ? { infiniteScroll: { blockSize: 100 } } : { paging: { pageSize: 50 } })}
+      {...(filterUi ? { sorting: true, filtering: { ui: filterUi } } : {})}
       onReady={(api) => {
         window.__gridApi = api;
       }}

@@ -52,8 +52,9 @@ test.describe('filter wildcards in the menu and the Excel custom filter', () => 
     const problems = collectProblems(page);
     await openGrid(page, `${SMALL}&qfilter=excel`);
     await header(page, 's1').locator('.salmon-data-grid-filter-button').click();
-    const dialog = page.getByRole('dialog', { name: 'Filter Text 1' });
-    await dialog.locator('summary').click();
+    await page.getByRole('dialog', { name: 'Filter Text 1' }).getByRole('menuitem', { name: 'Text filters' }).click();
+    await page.getByRole('menu', { name: 'Text filters' }).getByRole('menuitem', { name: 'Custom filter…' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Custom filter' });
     await dialog.getByRole('combobox', { name: 'Operator', exact: true }).selectOption('like');
     await dialog.getByRole('textbox', { name: 'Value', exact: true }).fill('word-1*');
     await dialog.getByRole('radio', { name: 'Or' }).check();

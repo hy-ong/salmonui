@@ -929,7 +929,8 @@ test.describe('lookup column filter UI', () => {
     await expect.poll(() => statuses(page)).toEqual([0, 3]);
     await header(page, 's2').locator('.salmon-data-grid-filter-button').click();
     await dialog.getByRole('combobox', { name: 'Operator' }).selectOption('equal');
-    await dialog.getByRole('textbox', { name: 'Value' }).fill('closed');
+    // Equal on a lookup column picks one of the shown values.
+    await dialog.getByRole('combobox', { name: 'Value' }).selectOption({ label: 'Closed' });
     await dialog.getByRole('button', { name: 'OK' }).click();
     await expect.poll(() => statuses(page)).toEqual([1]);
     expect(problems).toEqual([]);

@@ -126,10 +126,10 @@ test('filter row: a renderFilterCell Select fills its cell and lines up with the
       return { left: r.left, right: r.right, top: r.top, height: r.height, padding: s.paddingInlineStart, font: s.fontSize };
     });
   const cell = await box('.salmon-data-grid-filter-bar__cell[data-column-id="country"]');
-  // The demo's Select has no style: it spans the cell inside the 4px inset.
+  // The demo's Select has no style: it spans the cell, its frame on the column's text line (the 12px cell padding).
   const select = await box('.salmon-data-grid-filter-bar__cell[data-column-id="country"] [role="combobox"]');
   const input = await box('.salmon-data-grid-filter-bar__cell[data-column-id="customer"] input');
-  expect([select.left - cell.left, cell.right - select.right]).toEqual([4, 4]);
+  expect([select.left - cell.left, cell.right - select.right]).toEqual([12, 12]);
   expect([select.top, select.height, select.padding, select.font]).toEqual([input.top, input.height, input.padding, input.font]);
   expect(problems).toEqual([]);
 });

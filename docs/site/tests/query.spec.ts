@@ -234,10 +234,12 @@ test.describe('filter menus demo', () => {
     dialog = await openFilter(page, 'customer');
     await dialog.getByRole('button', { name: 'Clear' }).click();
     await expect.poll(async () => new Set(await texts(page, 'customer')).size).toBeGreaterThan(1);
-    // renderFilter: the Category dropdown editor.
+    // renderFilter: the Category Select editor; picking in its popup keeps the dialog open.
     dialog = await openFilter(page, 'category');
     await dialog.getByRole('combobox', { name: 'Operator' }).selectOption('equal');
-    await dialog.getByRole('combobox', { name: 'Category value' }).selectOption('Tea');
+    await dialog.getByRole('combobox', { name: 'Category value' }).click();
+    await page.getByRole('option', { name: 'Tea' }).click();
+    await expect(dialog.getByRole('combobox', { name: 'Category value' })).toHaveText(/Tea/);
     await dialog.getByRole('button', { name: 'OK' }).click();
     await expect.poll(async () => [...new Set(await texts(page, 'category'))]).toEqual(['Tea']);
     // Number editor with the column's operators and editorProps.
@@ -253,11 +255,13 @@ test.describe('filter menus demo', () => {
     await expect(dialog.getByRole('combobox', { name: 'Operator' }).locator('option')).toHaveText(['Contains', 'Starts with', 'Ends with', 'Equal', 'Not equal', 'Like', 'Empty', 'Not empty']);
     await page.keyboard.press('Escape');
     // Date, date-time and boolean editors.
+    // The grid's date editor (a lazy chunk): a text field with a calendar button.
     dialog = await openFilter(page, 'placed');
-    await expect(dialog.getByLabel('Value')).toHaveAttribute('type', 'date');
+    await expect(dialog.getByRole('button', { name: 'Choose a date' })).toBeVisible();
+    await expect(dialog.getByRole('textbox', { name: 'Value' })).toHaveAttribute('placeholder', 'mm/dd/yyyy');
     await page.keyboard.press('Escape');
     dialog = await openFilter(page, 'placedAt');
-    await expect(dialog.getByLabel('Value')).toHaveAttribute('type', 'datetime-local');
+    await expect(dialog.getByRole('button', { name: 'Choose a date' })).toBeVisible();
     await page.keyboard.press('Escape');
     dialog = await openFilter(page, 'shipped');
     await dialog.getByRole('combobox', { name: 'Value' }).selectOption('true');
@@ -269,6 +273,44 @@ test.describe('filter menus demo', () => {
     await expect(filterDialog(page)).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(header(page, 'amount')).toBeFocused();
+    expect(problems).toEqual([]);
+  });
+});
+
+test.describe('Excel custom filter dialog', () => {
+  test('renderFilter edits both conditions, fills their width, and the buttons stay in a 600px window', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    const problems = await open(page, 'filter-menus');
+    const panel = await openFilter(page, 'category');
+    // Tall content keeps the dialog inside the window, its buttons in view.
+    const inView = async (box: Locator) => {
+      const r = (await box.boundingBox())!;
+      return r.y >= 0 && r.y + r.height <= 600;
+    };
+    await expect.poll(() => inView(panel)).toBe(true);
+    await expect.poll(() => inView(panel.getByRole('button', { name: 'OK' }))).toBe(true);
+    await panel.getByRole('menuitem', { name: 'Text filters' }).click();
+    await page.getByRole('menu', { name: 'Text filters' }).getByRole('menuitem', { name: 'Equal…', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Custom filter' });
+    const values = dialog.getByRole('combobox', { name: 'Category value' });
+    await expect(values).toHaveCount(2);
+    await expect.poll(() => inView(dialog)).toBe(true);
+    // Each Select's field (the template's root) is as wide and as tall as its condition's operator field.
+    for (const [i, suffix] of [[0, ''], [1, ' 2']] as const) {
+      const op = (await dialog.getByRole('combobox', { name: `Operator${suffix}`, exact: true }).boundingBox())!;
+      const value = (await dialog.locator('.salmon-data-grid-filter-menu__template > *').nth(i).boundingBox())!;
+      expect(Math.abs(value.width - op.width)).toBeLessThanOrEqual(1);
+      expect(Math.abs(value.height - op.height)).toBeLessThanOrEqual(1);
+    }
+    await values.nth(0).click();
+    await page.getByRole('option', { name: 'Tea' }).click();
+    await dialog.getByRole('radio', { name: 'Or' }).check();
+    await dialog.getByRole('combobox', { name: 'Operator 2', exact: true }).selectOption('equal');
+    await values.nth(1).click();
+    await page.getByRole('option', { name: 'Coffee' }).click();
+    await expect.poll(() => inView(dialog.getByRole('button', { name: 'OK' }))).toBe(true);
+    await dialog.getByRole('button', { name: 'OK' }).click();
+    await expect.poll(async () => [...new Set(await texts(page, 'category'))].sort()).toEqual(['Coffee', 'Tea']);
     expect(problems).toEqual([]);
   });
 });

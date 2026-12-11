@@ -413,14 +413,15 @@ import { ArrowUp, ArrowDown, Menu } from './my-icons';
 
 | Name | Where |
 | --- | --- |
-| `sortAscending`, `sortDescending` | Sorted header and group chip |
+| `sortAscending`, `sortDescending` | Sorted header and group chip; the Excel filter's sort items |
 | `filter`, `filtered` | Header filter button; marker of a filtered column without one |
+| `clearFilter` | The Excel filter's Clear filter item |
 | `columnMenu` | Header column menu button |
 | `groupByColumn`, `ungroup` | Header group toggle; group chip remove button |
 | `expanded`, `collapsed` | Group caption and detail row toggles |
 | `pagerFirst`, `pagerPrevious`, `pagerNext`, `pagerLast` | Pager buttons |
 | `submenu`, `check` | Menu items with a submenu; checked menu items |
-| `close`, `overflow`, `dragHandle` | Dialog and sheet close; toolbar overflow; row drag handle |
+| `close`, `overflow`, `dragHandle` | Dialog and sheet close and the filter row's clear button; toolbar overflow; row drag handle |
 
 - A node replaces the built-in inside its button, which keeps its
   accessible name, so mark the icon `aria-hidden`. `null` hides an icon; a

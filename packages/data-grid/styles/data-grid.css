@@ -1136,7 +1136,18 @@
 }
 
 .salmon-data-grid-filter-button[data-active] {
-  color: var(--salmon-color-primary-text);
+  /* A filtered column: the full-strength header foreground (the inactive funnel is the secondary text color) and
+     another glyph, a solid funnel with a dot (icons.css), so the state reads without color too. */
+  color: var(--salmon-text-primary);
+}
+
+/*
+ * The last action button of a heading (filter, group or column menu) lines its glyph up with the column's text
+ * line, as end-aligned cell text and the sort arrow do: its hover box reaches 4px into the cell's end padding,
+ * still inside the resize handle's 8px.
+ */
+.salmon-data-grid-header-cell > .salmon-data-grid-header-button:last-of-type {
+  margin-inline-end: calc((14px - 22px) / 2);
 }
 
 /* Spans: a spanning cell covers its neighbours (and the rows below for row spans). */
@@ -1295,6 +1306,11 @@ select.salmon-data-grid-input {
   background-position-x: left var(--salmon-data-grid-select-inset), left calc(var(--salmon-data-grid-select-inset) + 5px);
 }
 
+.salmon-data-grid-input::placeholder {
+  color: var(--salmon-text-placeholder);
+  opacity: 1;
+}
+
 .salmon-data-grid-input:where(:hover:not(:disabled)) {
   border-color: var(--salmon-border-strong);
 }
@@ -1359,6 +1375,21 @@ select.salmon-data-grid-input {
   margin-block-start: var(--salmon-space-4);
 }
 
+/*
+ * A dialog popover taller than the viewport scrolls (its max-height); the
+ * button row stays in view at its bottom, over the content that scrolls under
+ * it. The row reaches into the dialog's 12px end padding and pads it back, so
+ * it sits where it does without scrolling.
+ */
+[data-salmon-popover]:where([role='dialog']):not([data-sheet]) .salmon-data-grid-dialog__actions {
+  position: sticky;
+  inset-block-end: calc(-1 * var(--salmon-space-4));
+  z-index: 1;
+  margin: 0 calc(-1 * var(--salmon-space-4)) calc(-1 * var(--salmon-space-4));
+  padding: var(--salmon-space-4);
+  background: var(--salmon-surface-overlay);
+}
+
 /* Filter menu. */
 .salmon-data-grid-filter-menu {
   width: 300px;
@@ -1391,9 +1422,110 @@ select.salmon-data-grid-input {
   margin-block-start: var(--salmon-space-4);
 }
 
-.salmon-data-grid-filter-menu__custom summary {
-  cursor: pointer;
-  padding-block: var(--salmon-space-2);
+/*
+ * Excel filter: the menu at the top (sort items, Clear filter, the conditions submenu) is a list in the dialog:
+ * its rows reach to 4px from the dialog's edges, as a menu's do, so their icons start on the dialog's 12px inset,
+ * the line of the search box and the checkboxes below. 12px to the search box.
+ */
+.salmon-data-grid-filter-menu__items {
+  margin: calc(-1 * var(--salmon-space-3)) calc(-1 * var(--salmon-space-3)) var(--salmon-space-4);
+}
+
+.salmon-data-grid-filter-menu__item-row[data-separator] {
+  margin-block-start: var(--salmon-space-2);
+  padding-block-start: var(--salmon-space-2);
+  border-block-start: 1px solid var(--salmon-border-subtle);
+}
+
+.salmon-data-grid-filter-menu__items .salmon-data-grid-menu__item[aria-disabled='true']:hover {
+  background: none;
+}
+
+/* Without a value list (a source without facets): the explanation in place of the list, left-aligned. */
+.salmon-data-grid-filter-menu__empty.salmon-data-grid-filter-menu__unavailable {
+  margin: 0;
+  padding: 0;
+  text-align: start;
+}
+
+/* Custom filter dialog: title, caption and column name, two conditions with the And / Or / Match case row. */
+.salmon-data-grid-custom-filter {
+  width: 420px;
+}
+
+.salmon-data-grid-custom-filter__title {
+  margin: 0 0 var(--salmon-space-4);
+  font-size: var(--salmon-font-size-lg);
+  font-weight: var(--salmon-font-weight-semibold);
+  line-height: var(--salmon-line-height-tight);
+}
+
+/* The adaptive sheet has a title bar of its own. */
+[data-sheet] .salmon-data-grid-custom-filter__title {
+  display: none;
+}
+
+.salmon-data-grid-custom-filter__caption p {
+  margin: 0;
+}
+
+/* The column name under the caption: a label to its field, 4px. */
+.salmon-data-grid-custom-filter__column {
+  margin-block-start: var(--salmon-space-2) !important;
+  font-weight: var(--salmon-font-weight-semibold);
+}
+
+/*
+ * Value editors of the filter dialogs, built-in or from renderFilter (Select,
+ * Combobox, DatePicker, ...), fill the condition's width, as in a filter row
+ * cell, and read the same control metrics: the dialog's font size is
+ * --salmon-font-size-md and its fields' height --salmon-control-height-md,
+ * and the built-in fields pad by --salmon-control-padding-md, as the input
+ * components do, so a template lines up with them under either density.
+ */
+.salmon-data-grid-filter-menu__template {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.salmon-data-grid-filter-menu__template > * {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.salmon-data-grid-filter-menu .salmon-data-grid-input {
+  padding-inline: var(--salmon-control-padding-md, 12px);
+}
+
+.salmon-data-grid-filter-menu select.salmon-data-grid-input {
+  --salmon-data-grid-select-inset: var(--salmon-control-padding-md, 12px);
+  padding-inline-end: calc(var(--salmon-data-grid-select-inset) + 14px);
+}
+
+/* An operator and its value side by side in two equal columns, 8px apart (the controls of one condition).
+   Grid tracks, not flex: a flex basis of 0 still keeps each item's padding, so the padded operator select would
+   come out wider than a value template without padding. */
+.salmon-data-grid-filter-menu__condition[data-layout='row'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--salmon-space-3);
+}
+
+.salmon-data-grid-filter-menu__condition[data-layout='row'] > * {
+  min-width: 0;
+}
+
+/* The grid's date editor in a filter dialog: its text field fills the row next to the calendar button. */
+.salmon-data-grid-filter-menu .salmon-data-grid-date > .salmon-data-grid-input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.salmon-data-grid-custom-filter .salmon-data-grid-filter-menu__predicate {
+  margin-block-start: var(--salmon-space-4);
 }
 
 .salmon-data-grid-facet-list {
@@ -1468,17 +1600,60 @@ select.salmon-data-grid-input {
 .salmon-data-grid-filter-bar__cell {
   /* The controls of the cell, built-in or from renderFilterCell (Select,
      TextField, DatePicker, ...), read the control metrics from these
-     variables: they fill the row inside the 4px inset (the row's height
+     variables: they fill the row inside the 4px block inset (the row's height
      less its 1px bottom border), use the cells' font size, and keep the
-     control padding, so a template lines up with the built-in input. */
+     control padding, so a template lines up with the built-in input. Their
+     frame starts and ends on the column's text line (the cells' inline
+     padding, which density sets), as buttons line up by their box: the frame
+     is the edge you see. */
   --salmon-control-height-md: calc(var(--salmon-data-grid-header-height) - 1px - 2 * var(--salmon-space-2));
   --salmon-font-size-md: var(--salmon-data-grid-font-size);
   display: flex;
   align-items: center;
   flex: none;
+  position: relative;
   height: 100%;
-  padding: var(--salmon-space-2);
+  padding: var(--salmon-space-2) var(--salmon-data-grid-cell-padding-inline);
   background: var(--salmon-surface-header);
+}
+
+/*
+ * Clear button of a built-in cell: inside the input's end, shown while the
+ * cell has text, is filtered or holds focus; the input keeps its text clear
+ * of it. A ghost icon button as tall as the control's text line.
+ */
+.salmon-data-grid-filter-bar__clear {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(var(--salmon-data-grid-cell-padding-inline) + 1px + var(--salmon-space-2));
+  display: none;
+  width: 20px;
+  height: 20px;
+  margin-block: auto;
+  padding: 0;
+  color: var(--salmon-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--salmon-radius-sm);
+  cursor: pointer;
+}
+
+.salmon-data-grid-filter-bar__clear:hover {
+  color: var(--salmon-text-primary);
+  background: var(--salmon-surface-hover);
+}
+
+.salmon-data-grid-filter-bar__clear:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
+}
+
+.salmon-data-grid-filter-bar__cell:is([data-has-value], [data-filtered], :focus-within) > .salmon-data-grid-filter-bar__clear {
+  display: block;
+}
+
+.salmon-data-grid-filter-bar__cell:is([data-has-value], [data-filtered], :focus-within) > .salmon-data-grid-filter-bar__input {
+  padding-inline-end: calc(var(--salmon-space-2) + 20px + var(--salmon-space-2));
 }
 
 /* In-row control: fills the filter row inside the cell's 4px inset. */

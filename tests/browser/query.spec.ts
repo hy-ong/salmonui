@@ -208,8 +208,9 @@ test.describe('filter menu', () => {
     await expect.poll(async () => (await viewValues(page, 'b9')).every((v) => v === true)).toBe(true);
     // Custom filter: n4 < 1000 OR n4 > 99000.
     await header(page, 'n4').locator('.salmon-data-grid-filter-button').click();
-    const custom = page.getByRole('dialog', { name: 'Filter Number 4' });
-    await custom.locator('summary').click();
+    await page.getByRole('dialog', { name: 'Filter Number 4' }).getByRole('menuitem', { name: 'Number filters' }).click();
+    await page.getByRole('menu', { name: 'Number filters' }).getByRole('menuitem', { name: 'Custom filter…' }).click();
+    const custom = page.getByRole('dialog', { name: 'Custom filter' });
     await custom.getByRole('combobox', { name: 'Operator', exact: true }).selectOption('lessThan');
     await custom.getByRole('spinbutton', { name: 'Value', exact: true }).fill('1000');
     await custom.getByRole('radio', { name: 'Or' }).check();

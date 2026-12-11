@@ -312,11 +312,12 @@ export class DataGridChrome<Row> {
     return p.columnChooser === false;
   }
 
-  private sortable(column: CompiledColumn<Row>): boolean {
+  /** The grid sorts and the column allows it (column menu sort items, the Excel filter's sort items). */
+  sortable(column: CompiledColumn<Row>): boolean {
     return this.instance.sortable && column.flags.allowSorting;
   }
 
-  private sortDirection(columnId: ColumnId): 'asc' | 'desc' | null {
+  sortDirection(columnId: ColumnId): 'asc' | 'desc' | null {
     return this.engine.getSnapshot().query.sorting.find((s) => s.columnId === columnId)?.direction ?? null;
   }
 

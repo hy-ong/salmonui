@@ -117,6 +117,12 @@ Some components keep tighter spacing on purpose:
   their segments 2px apart or joined.
 - Tooltips are 4px by 8px; the Slider value label and the Rating tooltip
   are 2px by 8px.
+- The last icon button of a Data Grid heading (the filter funnel or the
+  column menu) lines up by its glyph, not its box: the glyph ends on the
+  column's text line, as end-aligned cell text and the sort arrow do, and
+  its hover box reaches 4px into the heading's end padding. The menu at the
+  top of the Excel filter dialog is a list, so its rows reach 4px from the
+  dialog's edges and their icons start on the 12px inset.
 - An EmptyState and the Data Grid's empty row keep a 24px block padding.
 - Badges keep a 6px inline padding, so a one-digit count stays square in
   its 20px height.

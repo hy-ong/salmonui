@@ -23,7 +23,9 @@ or a `from..to` range picks its operator only when the column offers it
 [Operators](#operators)); otherwise the whole text is the value of the
 default operator, so in a column that offers only `contains`, `=abc` finds
 the text "=abc". Escape clears
-the cell. Invalid text, for example letters in a number column, marks the
+the cell, and so does the cell's clear button, shown while the cell has
+text, is filtered or holds focus (Tab from the input reaches it; its name
+is "Clear {column} filter", `localeText.filterBarClear`). Invalid text, for example letters in a number column, marks the
 input `aria-invalid` and keeps the previous filter. A change that
 `onBeforeFilterChange` cancels keeps the previous filter too, and the cell
 shows that filter's text again, as a controlled input shows its value when
@@ -44,7 +46,11 @@ context carries the column, the applied value and operator, and `apply`,
 `TextField`, `NumberField`, `DatePicker` and the like, without a `size`)
 fills the cell's width and shrinks with a narrow column, and takes the
 height, font size and padding of the built-in input, under either density;
-it needs no `style`.
+it needs no `style`. A `renderFilterCell` cell has no built-in clear
+button; the template clears with `ctx.clear()` (a `clearable` select, as
+below). The input's frame starts and ends on the column's text line, the
+cells' inline padding of either density, so the typed text sits one
+control padding inside the cell text above and below it.
 
 ```tsx
 const columns: DataGridColumn<User>[] = [
@@ -92,9 +98,26 @@ belongs to the pager: a grid without paging, a
 
 `filtering.ui: 'menu'` puts a filter button in each header that opens a
 filter dialog with an operator and a typed value.
-`'checklist'` lists the column's distinct values with checkboxes,
-and `'excel'` combines the checklist with a custom filter of up to two
-conditions joined by And or Or. Alt+↓ on a focused header opens
+`'checklist'` lists the column's distinct values with checkboxes and
+applies with OK or removes the column's filter with Clear. `'excel'` puts a
+menu above the checklist:
+
+- the two sort items of the column, worded for its type ("Sort A to Z",
+  "Sort smallest to largest", "Sort oldest to newest"), when the grid sorts
+  and the column is sortable; the current direction is checked, and an item
+  sorts the column as a header click would (`sorting.order` decides whether
+  the other direction is offered) and closes the dialog;
+- Clear filter, disabled while the column has no filter;
+- a Text, Number, Date or Date and time filters submenu (none for
+  booleans) with the column's operators (`filter.operators` /
+  `filtering.operators`, list operators left out) and Custom filter…, checked
+  while the column has a condition filter. An item opens the custom filter
+  dialog with that operator: two conditions joined by And or Or, and Match
+  case for text columns.
+
+↑ and ↓ move in the menu, → or Enter opens the submenu, ← or Escape returns
+to its item; Tab moves on to the search box, the list and OK / Cancel.
+Alt+↓ on a focused header opens
 the dialog; Escape closes it and returns focus to the header. A column's
 `filter.ui` overrides the grid-wide UI, and
 `filtering.headerButton: false` hides the header buttons when the dialogs
@@ -114,10 +137,17 @@ are opened only from the column menu or `api.openFilterMenu(field)`.
 ```
 
 The value editors follow the column type: text, number (with From and To
-for `between`), date, date and time, and a true/false select for booleans.
-A column's `filter.editorProps` passes attributes such as `min`,
-`max` and `placeholder` to the built-in editors, and `renderFilter(ctx)`
-replaces the value editor with your own, for example a dropdown.
+for `between`), the grid's date editor (a text field with a calendar
+button, loaded with the first date filter dialog) for dates, date and
+time, and a true/false select for booleans. Each shows an "Enter value"
+placeholder. A column whose values are shown through `valueFormatter` or a
+lookup gets a select of its shown values for Equal and Not equal. The grid
+depends on `@salmonui/core` only, so these are its own editors, not the
+input packages' components. A column's `filter.editorProps` passes
+attributes such as `min`, `max` and `placeholder` to the built-in editors,
+and `renderFilter(ctx)` replaces the value editor with your own, for
+example a `Select` or a `DatePicker`, in the menu dialog and in both
+conditions of the custom filter dialog.
 
 The checklist has a search box that narrows the list, a Select All
 checkbox with a mixed state, one Blanks entry for empty and missing values,
@@ -277,7 +307,10 @@ the limit by a page as the list scrolls to its end; typing in its search box
 sends a narrowed request after 250 ms, each request aborts the previous one,
 and closing the dialog aborts the last. OK with values that are not loaded
 yet sends one more facet request for every value before applying. A source
-without `capabilities.facets` shows "Filter is not available".
+without `capabilities.facets` has no value list: the dialog shows "The list
+of values is not available" in its place, without the search box, Select
+All and OK; the Excel filter's sort items, Clear filter and custom filter
+dialog work as usual and filter on the server.
 While the first values load, the dialog shows placeholder value rows;
 `filtering.loadingIndicator: 'spinner'` shows a spinner instead.
 Both are one
@@ -296,7 +329,8 @@ opens and cancels the opening with `preventDefault()`; `onFilterMenuOpen`
 fires once the dialog rendered. Both receive `{ field, ui, dialog }`: `ui`
 is the dialog's filter UI (`'menu'`, `'checklist'` or `'excel'`) and
 `dialog` is `'menu'` for the dialog itself or `'custom'` when the Excel
-filter's custom-condition section opens. The filter menus demo above logs both
+filter's custom filter dialog opens from its submenu (it replaces the
+Excel dialog, so `preventDefault()` keeps the Excel dialog open). The filter menus demo above logs both
 events and can cancel the Note column's menu.
 
 ## API reference

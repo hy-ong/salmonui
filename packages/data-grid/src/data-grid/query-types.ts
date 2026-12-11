@@ -218,6 +218,7 @@ export interface DataGridFilterMenuOpenEvent extends DataGridEvent {
   readonly field: string;
   /** The menu's filter UI (a filter row column opened from the column menu shows `'menu'`). */
   readonly ui: Exclude<DataGridFilterUi, 'row'>;
+  /** `'menu'`: the filter dialog; `'custom'`: the Excel filter's custom filter dialog, opened from its submenu. */
   readonly dialog: 'menu' | 'custom';
 }
 
@@ -366,6 +367,7 @@ export interface DataGridQueryProps {
 /** Column additions of the query UI. */
 export interface DataGridQueryColumn<Row> {
   readonly filter?: DataGridColumnFilter;
+  /** Replaces the value editor of the menu dialog and of both conditions in the Excel custom filter dialog. */
   readonly renderFilter?: (ctx: DataGridFilterContext<Row>) => ReactNode;
   readonly renderFilterCell?: (ctx: DataGridFilterContext<Row>) => ReactNode;
 }

@@ -59,6 +59,13 @@ export const DEFAULT_LOCALE_TEXT = Object.freeze({
   /** {column} {direction} (`ascending` / `descending` text) */
   sortedBy: 'Sorted by {column} {direction}',
   sortCleared: 'Sort cleared',
+  /** Sort items of the Excel filter, by the column's value type: text, number, date. */
+  sortAtoZ: 'Sort A to Z',
+  sortZtoA: 'Sort Z to A',
+  sortSmallestToLargest: 'Sort smallest to largest',
+  sortLargestToSmallest: 'Sort largest to smallest',
+  sortOldestToNewest: 'Sort oldest to newest',
+  sortNewestToOldest: 'Sort newest to oldest',
   /** Touch multi-sort toggle: shown after a header tap when `sorting.multiple` is on. */
   touchMultiSort: 'Multi-sort',
   // Filtering
@@ -76,6 +83,23 @@ export const DEFAULT_LOCALE_TEXT = Object.freeze({
   filtered: { one: '{filters} filter active, {shown} of {total} rows shown', other: '{filters} filters active, {shown} of {total} rows shown' },
   filterOperator: 'Operator',
   filterValue: 'Value',
+  /** Placeholder of the filter dialogs' value fields. */
+  filterValuePlaceholder: 'Enter value',
+  /** The Excel and checklist filters when the data source lists no values (no `capabilities.facets`). */
+  filterValuesUnavailable: 'The list of values is not available',
+  /** Excel filter item that removes the column's filter. */
+  clearFilter: 'Clear filter',
+  /** Excel filter submenu of conditions, by the column's value type. */
+  textFilter: 'Text filters',
+  numberFilter: 'Number filters',
+  dateFilter: 'Date filters',
+  dateTimeFilter: 'Date and time filters',
+  /** Last item of that submenu, and the title of the dialog it opens. */
+  customFilter: 'Custom filter',
+  /** First line of the custom filter dialog, above the column name. */
+  customFilterCaption: 'Show rows where:',
+  /** {column}: clear button of a filter row cell. */
+  filterBarClear: 'Clear {column} filter',
   // Filter builder; `filterBuilder` is also the toolbar item label.
   filterBuilder: 'Filter builder',
   filterField: 'Field',

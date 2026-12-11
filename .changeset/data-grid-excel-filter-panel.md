@@ -1,0 +1,20 @@
+---
+'@salmonui/data-grid': patch
+'@salmonui/locales': patch
+---
+
+The Excel filter dialog (`filtering.ui: 'excel'`) is laid out as a spreadsheet's filter: a menu at the top with the column's two sort items ("Sort A to Z" / "Sort Z to A", "Sort smallest to largest" / "Sort largest to smallest", "Sort oldest to newest" / "Sort newest to oldest"; shown when the grid sorts and the column is sortable, the current direction checked, `sorting.order` respected, a controlled `sorting` raises the usual sort events), Clear filter (disabled while the column has no filter), and a Text, Number, Date or Date and time filters submenu (none for booleans) with the column's operators and Custom filter…. A submenu item opens a custom filter dialog in place of the Excel dialog: "Show rows where:", the column name, two operator and value rows joined by And or Or, and Match case for text columns (the conditions carry `matchCase`). ↑ ↓ move in the menu, → or Enter open the submenu, ← or Escape return. The Excel dialog's buttons are OK and Cancel (Clear moved into the menu as Clear filter); the checklist keeps OK and Clear. `onBeforeFilterMenuOpen` / `onFilterMenuOpen` report the custom filter dialog with `dialog: 'custom'` (before, it was the custom-condition section inside the dialog); preventing it keeps the Excel dialog open.
+
+The filter dialogs' value fields show an "Enter value" placeholder; date and date-time conditions use the grid's own date editor (a text field with a calendar button, loaded with the first date filter dialog) instead of the native date input; a column shown through `valueFormatter` or a lookup offers a select of its shown values for Equal and Not equal; and `renderFilter` now also replaces the value editor of both conditions in the custom filter dialog.
+
+The value editors of the filter dialogs, built-in or from `renderFilter` (a `Select`, `Combobox`, `DatePicker`, ...), fill the condition's width without a `style` and take the built-in fields' height, font size and padding, as in a filter row cell. Picking in such a control's popup (a `Select` list) no longer closes the filter dialog: a press inside any Salmon overlay that does not hold the grid counts as inside. The grid's popovers place themselves again when their content grows or shrinks (a list that loads, the custom filter dialog), so they stay inside the window; a dialog taller than the window scrolls with its button row kept in view at the bottom.
+
+Auto-fit (double-clicking a resize handle, `autoSizeColumns`) measures a sortable heading with its sort arrow, so sorting the column later does not truncate the title.
+
+A remote source without `capabilities.facets` no longer shows "Filter is not available" in the checklist and Excel dialogs: the dialog says "The list of values is not available" in place of the search box, Select All and the list, and the sort items, Clear filter and the custom filter dialog work as usual.
+
+A filtered column's header button shows a solid funnel with a dot (was the outline funnel in the primary text color), so the state reads without color, also in forced colors; the idle funnel is drawn as an outline. The last button of a heading ends its glyph on the column's text line.
+
+The filter row's built-in cells have a clear button at the input's end, shown while the cell has text, is filtered or holds focus; it removes the column's filter, is reachable with Tab and is named "Clear {column} filter". A `renderFilterCell` cell gets none. The filter row inputs now start and end on the column's text line (the cells' inline padding, 12px, or 10px under compact density) instead of 4px from the cell edges.
+
+New `localeText` keys, translated in every locale of `@salmonui/locales`: `sortAtoZ`, `sortZtoA`, `sortSmallestToLargest`, `sortLargestToSmallest`, `sortOldestToNewest`, `sortNewestToOldest`, `filterValuePlaceholder`, `filterValuesUnavailable`, `clearFilter`, `textFilter`, `numberFilter`, `dateFilter`, `dateTimeFilter`, `customFilter`, `customFilterCaption` and `filterBarClear`. The `clearFilter` icon name of the `icons` prop replaces the Clear filter item's icon.

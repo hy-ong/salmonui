@@ -15,15 +15,27 @@ const FILTER_UIS = [
   { value: 'excel', label: 'Excel' },
 ];
 
-/** Menu value editor template (`renderFilter`): a dropdown of the categories. */
+const CATEGORIES = [
+  { value: 'Coffee', label: 'Coffee' },
+  { value: 'Tea', label: 'Tea' },
+  { value: 'Equipment', label: 'Equipment' },
+];
+
+/**
+ * Value editor template (`renderFilter`): a Select of the categories, in the menu dialog and in both conditions
+ * of the Excel custom filter dialog. It fills the condition's width and takes the built-in fields' metrics
+ * without a `style`.
+ */
 function CategoryFilter(ctx: DataGridFilterContext<Order>) {
   return (
-    <select className="salmon-data-grid-input" style={{ inlineSize: '100%' }} aria-label="Category value" value={typeof ctx.value === 'string' ? ctx.value : ''} onChange={(event) => ctx.setValue(event.target.value)}>
-      <option value="">Any category</option>
-      <option value="Coffee">Coffee</option>
-      <option value="Tea">Tea</option>
-      <option value="Equipment">Equipment</option>
-    </select>
+    <Select
+      aria-label="Category value"
+      placeholder="Any category"
+      clearable
+      data={CATEGORIES}
+      value={typeof ctx.value === 'string' && ctx.value !== '' ? ctx.value : null}
+      onValueChange={(value) => ctx.setValue(value == null ? '' : String(value))}
+    />
   );
 }
 
@@ -102,6 +114,8 @@ export default function FilterMenusDemo() {
         aria-label="Orders with filter menus"
         data={orders}
         columns={columns}
+        // Sorting on: the Excel filter starts with the column's sort items.
+        sorting
         filtering={{ ui, operators, checklistPageSize: 50 }}
         height={380}
         locale="en-US"
