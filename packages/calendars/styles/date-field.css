@@ -6,7 +6,8 @@
 .salmon-date-field {
   display: inline-flex;
   flex-direction: column;
-  gap: var(--salmon-space-1);
+  /* Label to field: 4px. */
+  gap: var(--salmon-space-2);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   color: var(--salmon-text-primary);

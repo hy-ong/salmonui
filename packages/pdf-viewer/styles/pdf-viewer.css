@@ -388,7 +388,7 @@
     min-block-size: 40px;
   }
   .salmon-pdf-viewer__thumbnail {
-    padding: 6px;
+    padding: var(--salmon-space-3, 8px);
   }
 }
 @container (max-width: 480px) {

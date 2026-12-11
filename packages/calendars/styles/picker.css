@@ -8,7 +8,8 @@
   --salmon-control-px: var(--salmon-control-padding-md, 12px);
   display: inline-flex;
   flex-direction: column;
-  gap: var(--salmon-space-1);
+  /* Label to field: 4px. */
+  gap: var(--salmon-space-2);
   min-inline-size: 0;
   color: var(--salmon-text-primary);
   font-family: var(--salmon-font-sans);
@@ -223,7 +224,7 @@
 .salmon-picker__popup {
   box-sizing: border-box;
   margin: 0;
-  padding: var(--salmon-space-3);
+  padding: var(--salmon-space-4);
   color: var(--salmon-text-primary);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
@@ -258,8 +259,9 @@
 .salmon-picker__actions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--salmon-space-2);
-  padding-block-start: var(--salmon-space-2);
+  /* A button row (8px), 12px below the content above it. */
+  gap: var(--salmon-space-3);
+  padding-block-start: var(--salmon-space-4);
 }
 
 /* Neutral buttons follow Button's neutral solid (Apple's bordered button): the

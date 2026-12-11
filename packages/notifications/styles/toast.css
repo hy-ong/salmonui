@@ -68,9 +68,9 @@
 .salmon-toast-body {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding-block: 12px;
-  padding-inline: 12px;
+  /* Icon to text 8px; a container's 12px inset on every side. */
+  gap: var(--salmon-space-3);
+  padding: var(--salmon-space-4);
 }
 .salmon-toast-icon {
   display: inline-flex;
@@ -91,12 +91,12 @@
 .salmon-toast-main {
   display: grid;
   flex: 1 1 auto;
-  gap: 2px;
+  gap: var(--salmon-space-1);
   min-inline-size: 0;
 }
 .salmon-toast-title { font-weight: var(--salmon-font-weight-semibold); }
 .salmon-toast-description { color: var(--salmon-text-secondary); }
-.salmon-toast-actions { display: flex; flex: none; gap: 6px; }
+.salmon-toast-actions { display: flex; flex: none; gap: var(--salmon-space-3); }
 .salmon-toast button {
   display: inline-flex;
   flex: none;

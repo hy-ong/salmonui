@@ -120,7 +120,10 @@ test.describe('drag and drop', () => {
     await warm(page, m);
     const day = (d: number) => m.locator('.salmon-scheduler__month-cell').nth(d);
     // Month grid starts Sun 2026-11-01: index 23 is Tue 24, 25 is Thu 26.
-    await drag(page, await center(event(m, 1)), await center(day(25)));
+    // The target is read first: reading it scrolls the week into view, and the
+    // event in that week then reads without scrolling the page again.
+    const to = await center(day(25));
+    await drag(page, await center(event(m, 1)), to);
     expect((await logs(page, 'drag-month', 'save'))[0]?.value).toEqual([{ id: 1, start: '2026-11-26T09:00:00', end: '2026-11-26T10:00:00' }]);
   });
 
@@ -198,14 +201,16 @@ test.describe('resize', () => {
     const m = scope(page, 'drag-month');
     await warm(page, m);
     const day = (d: number) => m.locator('.salmon-scheduler__month-cell').nth(d);
-    // "Trip" (Wednesday 25) start edge to Monday 23.
+    // "Trip" (Wednesday 25) start edge to Monday 23 (the target first, as above).
+    const to = await center(day(22));
     const bar = await box(event(m, 2));
-    await drag(page, { x: bar.x + 2, y: bar.y + bar.height / 2 }, await center(day(22)));
+    await drag(page, { x: bar.x + 2, y: bar.y + bar.height / 2 }, to);
     expect((await logs(page, 'drag-month', 'resizeStart'))[0]).toMatchObject({ value: 2, details: 'start' });
     expect((await logs(page, 'drag-month', 'resizeEnd'))[0]?.value).toEqual({ id: 2, start: '2026-11-23T00:00:00.000Z', end: '2026-11-26T00:00:00.000Z', status: 'applied' });
     // The end edge over Thursday 26 runs into the "Lunch" block: rejected with the alert.
+    const to2 = await center(day(27));
     const bar2 = await box(event(m, 2));
-    await drag(page, { x: bar2.x + bar2.width - 2, y: bar2.y + bar2.height / 2 }, await center(day(27)));
+    await drag(page, { x: bar2.x + bar2.width - 2, y: bar2.y + bar2.height / 2 }, to2);
     expect((await logs(page, 'drag-month', 'resizeEnd'))[1]?.value).toMatchObject({ end: '2026-11-29T00:00:00.000Z', status: 'rejected' });
     await expect(page.getByRole('alertdialog', { name: 'Time slot not available' })).toBeVisible();
   });

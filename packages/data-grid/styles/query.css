@@ -49,7 +49,7 @@
 .salmon-data-grid-filter-builder__logic {
   display: flex;
   gap: var(--salmon-space-4);
-  margin-block-start: var(--salmon-space-2);
+  margin-block-start: var(--salmon-space-3);
 }
 
 .salmon-data-grid-filter-menu__predicate label,
@@ -57,12 +57,13 @@
 .salmon-data-grid-filter-builder__not {
   display: inline-flex;
   align-items: center;
-  gap: var(--salmon-space-1);
+  /* A radio or checkbox to its label: 8px, as Checkbox. */
+  gap: var(--salmon-space-3);
 }
 
 .salmon-data-grid-filter-menu__range {
   display: flex;
-  gap: var(--salmon-space-2);
+  gap: var(--salmon-space-3);
 }
 
 .salmon-data-grid-filter-menu__range .salmon-data-grid-input {
@@ -80,7 +81,7 @@
 .salmon-data-grid-filter-builder__group {
   display: flex;
   flex-direction: column;
-  gap: var(--salmon-space-2);
+  gap: var(--salmon-space-3);
 }
 
 .salmon-data-grid-filter-builder__group .salmon-data-grid-filter-builder__group {
@@ -93,10 +94,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--salmon-space-2);
-}
-
-.salmon-data-grid-filter-builder__bar {
+  /* A row of controls: 8px. */
   gap: var(--salmon-space-3);
 }
 
@@ -128,8 +126,13 @@
   flex: none;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--salmon-space-2) var(--salmon-space-4);
-  padding: var(--salmon-space-2) var(--salmon-space-3);
+  gap: var(--salmon-space-3) var(--salmon-space-4);
+  /* The toolbar's metrics: one 32px control row with 8px above and below
+     and the 1px bottom border (as tall as the toolbar), and the cells'
+     inline padding, so the first button and the page information line up
+     with the header and cell text. */
+  min-height: calc(var(--salmon-control-height-md, 32px) + 2 * var(--salmon-space-3) + 1px);
+  padding: var(--salmon-space-3) var(--salmon-data-grid-cell-padding-inline, var(--salmon-control-padding-md, 12px));
   color: var(--salmon-text-secondary);
   /* Part of the grid's raised panel (like the toolbar), not a header band. */
   background: var(--salmon-surface-raised);
@@ -149,7 +152,7 @@
   justify-content: center;
   min-width: var(--salmon-control-height-md, 32px);
   height: var(--salmon-control-height-md, 32px);
-  padding: 0 var(--salmon-space-4);
+  padding: 0 var(--salmon-control-padding-md, 12px);
   font: inherit;
   color: var(--salmon-text-primary);
   background: transparent;

@@ -33,8 +33,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--salmon-space-2);
-  padding: var(--salmon-space-2) var(--salmon-space-3);
+  /* A toolbar band: controls 8px apart, 8px above and below, the 12px
+     container inset at the sides. */
+  gap: var(--salmon-space-3);
+  padding: var(--salmon-space-3) var(--salmon-space-4);
   border-block-end: 1px solid var(--salmon-border-subtle);
 }
 
@@ -369,7 +371,8 @@
   position: absolute;
   z-index: 5;
   inset-block-end: calc(100% + 2px);
-  padding: var(--salmon-space-1) var(--salmon-space-2);
+  /* The Tooltip's padding. */
+  padding: var(--salmon-space-2) var(--salmon-space-3);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-overlay);
   border: 1px solid var(--salmon-border-subtle);
@@ -386,11 +389,11 @@
 .salmon-gantt__notes[data-inline] { white-space: normal; }
 
 /* Dialog. */
-.salmon-gantt-dialog__tabs { display: flex; gap: var(--salmon-space-1); border-block-end: 1px solid var(--salmon-border-subtle); margin-block-end: var(--salmon-space-3); }
+.salmon-gantt-dialog__tabs { display: flex; gap: var(--salmon-space-1); border-block-end: 1px solid var(--salmon-border-subtle); margin-block-end: var(--salmon-space-4); }
 .salmon-gantt-dialog__tab { font: inherit; color: inherit; padding: var(--salmon-space-1) var(--salmon-space-2); border: 0; border-block-end: 2px solid transparent; background: none; cursor: pointer; }
 .salmon-gantt-dialog__tab[aria-selected='true'] { border-block-end-color: var(--salmon-color-primary); font-weight: var(--salmon-font-weight-semibold); }
-.salmon-gantt-dialog__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--salmon-space-3); }
-.salmon-gantt-dialog__field { display: flex; flex-direction: column; gap: var(--salmon-space-1); }
+.salmon-gantt-dialog__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--salmon-space-4); }
+.salmon-gantt-dialog__field { display: flex; flex-direction: column; gap: var(--salmon-space-2); }
 .salmon-gantt-dialog__label { font-weight: var(--salmon-font-weight-medium); }
 .salmon-gantt-dialog__field > [type='checkbox'] { align-self: flex-start; }
 .salmon-gantt-dialog__textarea { inline-size: 100%; padding-block: var(--salmon-space-3); resize: vertical; }

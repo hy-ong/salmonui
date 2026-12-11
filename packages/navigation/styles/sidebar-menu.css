@@ -14,10 +14,11 @@
   --salmon-sidebar-menu-group-fg: color-mix(in srgb, var(--salmon-sidebar-menu-fg) 72%, var(--salmon-sidebar-menu-surface));
   /* 36px at the default density, 34px at compact (half the control-height step). */
   --salmon-sidebar-menu-item-height: calc(var(--salmon-control-height-md, 32px) / 2 + 20px);
-  --salmon-sidebar-menu-indent: 26px;
+  /* One level starts under the parent's label: the 16px icon and its 8px gap. */
+  --salmon-sidebar-menu-indent: calc(16px + var(--salmon-space-3));
   /* Row metrics, set on the menu to override (fallbacks at the use sites):
      --salmon-sidebar-menu-item-inset (8px), -item-padding (12px),
-     -group-inset (20px), -group-font-size. */
+     -group-inset (their sum, 20px), -group-font-size. */
   --salmon-sidebar-menu-level: 1;
   box-sizing: border-box;
   padding-block: var(--salmon-space-2);
@@ -50,7 +51,8 @@
 .salmon-sidebar-menu-group-label,
 .salmon-sidebar-menu-flyout-title {
   padding-block: var(--salmon-space-2);
-  padding-inline: var(--salmon-sidebar-menu-group-inset, 20px);
+  /* In line with the item text: the item inset plus the item padding (20px). */
+  padding-inline: var(--salmon-sidebar-menu-group-inset, calc(var(--salmon-sidebar-menu-item-inset, 8px) + var(--salmon-sidebar-menu-item-padding, 12px)));
   font-size: var(--salmon-sidebar-menu-group-font-size, var(--salmon-font-size-sm));
   font-weight: var(--salmon-font-weight-medium);
   color: var(--salmon-sidebar-menu-group-fg);
@@ -68,7 +70,7 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--salmon-space-3);
   inline-size: calc(100% - 2 * var(--salmon-sidebar-menu-item-inset, 8px));
   min-block-size: var(--salmon-sidebar-menu-item-height);
   margin-block: var(--salmon-space-1);

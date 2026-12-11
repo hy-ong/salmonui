@@ -76,8 +76,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--salmon-space-2);
-  padding: var(--salmon-space-2);
+  gap: var(--salmon-space-3);
+  padding: var(--salmon-space-4);
   border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-raised, var(--salmon-surface-base));
@@ -87,7 +87,8 @@
 .salmon-image-editor-field {
   display: inline-flex;
   align-items: center;
-  gap: var(--salmon-space-1);
+  /* Label to control: 4px. */
+  gap: var(--salmon-space-2);
   font-size: var(--salmon-font-size-sm);
 }
 

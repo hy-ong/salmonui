@@ -55,10 +55,14 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--salmon-space-2);
-  padding-block-start: var(--salmon-space-2);
+  /* The action row: buttons 8px apart, 12px below the calendars. */
+  gap: var(--salmon-space-3);
+  padding-block-start: var(--salmon-space-4);
   border-block-start: 1px solid var(--salmon-border-subtle);
 }
+
+/* The footer already sits 12px below the calendars. */
+.salmon-date-range-picker__footer > .salmon-picker__actions { padding-block-start: 0; }
 
 .salmon-date-range-picker__summary { display: flex; gap: var(--salmon-space-2); color: var(--salmon-text-secondary); font-size: var(--salmon-font-size-sm); }
 .salmon-date-range-picker__summary-range { color: var(--salmon-text-primary); }

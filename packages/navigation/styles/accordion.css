@@ -35,7 +35,7 @@
   box-sizing: border-box;
   margin: 0;
   padding-block: var(--salmon-space-4);
-  padding-inline: var(--salmon-space-5);
+  padding-inline: var(--salmon-space-4);
   border: 0;
   background: transparent;
   color: inherit;
@@ -90,8 +90,10 @@
   visibility: hidden;
 }
 .salmon-accordion-content {
-  padding-block: 0 var(--salmon-space-5);
-  padding-inline: var(--salmon-space-5);
+  padding-block: 0 var(--salmon-space-4);
+  padding-inline: var(--salmon-space-4);
+  /* Groups inside a container are 12px apart (Stack, Grid, FormRenderer). */
+  --salmon-group-gap: var(--salmon-space-4);
   color: var(--salmon-text-secondary);
 }
 /* A nested Accordion sits inside the padded panel: one radius level lower,

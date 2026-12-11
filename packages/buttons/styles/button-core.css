@@ -30,7 +30,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  /* Icon to text: 8px (4px at sm). */
+  gap: var(--salmon-space-3);
   box-sizing: border-box;
   min-block-size: var(--salmon-button-h);
   margin: 0;
@@ -129,13 +130,13 @@
 .salmon-button[data-size='sm'] {
   --salmon-button-h: var(--salmon-control-height-sm, 24px);
   --salmon-button-pad: var(--salmon-control-padding-sm, 8px);
-  gap: 4px;
+  gap: var(--salmon-space-2);
   font-size: var(--salmon-font-size-sm);
 }
 .salmon-button[data-size='lg'] {
   --salmon-button-h: var(--salmon-control-height-lg, 40px);
   --salmon-button-pad: var(--salmon-control-padding-lg, 16px);
-  gap: 8px;
+  gap: var(--salmon-space-3);
   font-size: var(--salmon-font-size-lg);
 }
 .salmon-button[data-icon-only] {

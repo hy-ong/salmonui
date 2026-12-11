@@ -243,14 +243,14 @@ test.describe('QueryBuilder', () => {
     expect(problems).toEqual([]);
   });
 
-  test('a group is a container: lg radius and 8px padding around md-radius controls', async ({ page }) => {
+  test('a group is a container: lg radius and 12px padding around md-radius controls', async ({ page }) => {
     await open(page);
     const group = qb(page).locator('.salmon-query-builder__group').first();
     const box = await group.evaluate((el) => {
       const s = getComputedStyle(el);
       return { radius: s.borderTopLeftRadius, padding: s.paddingTop, gap: s.rowGap };
     });
-    expect(box).toEqual({ radius: '12px', padding: '8px', gap: '8px' });
+    expect(box).toEqual({ radius: '12px', padding: '12px', gap: '12px' });
     // The rule editors inside keep the control radius, one level lower than the group.
     const select = group.locator('.salmon-query-builder__rule .salmon-select-trigger, .salmon-query-builder__rule [role="combobox"]').first();
     expect(await select.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe('8px');

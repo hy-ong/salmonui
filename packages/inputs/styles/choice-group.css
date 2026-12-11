@@ -11,7 +11,8 @@
 
 .salmon-choice-group > legend {
   padding: 0;
-  margin-block-end: var(--salmon-space-1);
+  /* Label to options: 4px, as a field's label. */
+  margin-block-end: var(--salmon-space-2);
 }
 
 .salmon-choice-group-items {

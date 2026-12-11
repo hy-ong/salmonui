@@ -354,7 +354,7 @@
 }
 .salmon-rich-text__uploading {
   display: inline-block;
-  padding: 0 6px;
+  padding: 0 4px;
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-surface-sunken);
   color: var(--salmon-text-secondary);
@@ -449,7 +449,7 @@
   box-sizing: border-box;
   inline-size: 100%;
   margin-block-end: 4px;
-  padding: 4px 6px;
+  padding: 4px 8px;
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-raised);
@@ -484,19 +484,21 @@
   box-shadow: var(--salmon-shadow-lg);
 }
 .salmon-rich-text__dialog-title {
-  margin: 0 0 var(--salmon-space-3, 8px);
+  margin: 0 0 var(--salmon-space-4, 12px);
   font-size: var(--salmon-font-size-lg, 16px);
 }
 .salmon-rich-text__field {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 4px;
-  margin-block-end: var(--salmon-space-2, 4px);
+  /* Label to field 4px; fields 12px apart. */
+  gap: var(--salmon-space-2, 4px);
+  margin-block-end: var(--salmon-space-4, 12px);
 }
 .salmon-rich-text__field :where(input:not([type='file']), textarea) {
   box-sizing: border-box;
-  padding: 6px 8px;
+  min-block-size: var(--salmon-control-height-md, 32px);
+  padding: var(--salmon-space-2, 4px) var(--salmon-control-padding-md, 12px);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-raised);
@@ -516,20 +518,20 @@
 }
 .salmon-rich-text__row {
   display: flex;
-  gap: var(--salmon-space-2, 4px);
+  gap: var(--salmon-space-4, 12px);
 }
 .salmon-rich-text__check {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-block-end: var(--salmon-space-2, 4px);
+  gap: var(--salmon-space-3, 8px);
+  margin-block-end: var(--salmon-space-4, 12px);
 }
 .salmon-rich-text__dialog-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--salmon-space-2, 4px);
-  margin-block-start: var(--salmon-space-3, 8px);
+  gap: var(--salmon-space-3, 8px);
+  margin-block-start: var(--salmon-space-4, 12px);
 }
 .salmon-rich-text__status-line {
   min-block-size: 1.5em;

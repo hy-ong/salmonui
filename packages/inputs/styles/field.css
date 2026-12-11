@@ -2,7 +2,8 @@
 .salmon-field {
   display: inline-flex;
   flex-direction: column;
-  gap: var(--salmon-space-1);
+  /* Label to control, control to description or error: 4px. */
+  gap: var(--salmon-space-2);
   min-inline-size: 0;
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);

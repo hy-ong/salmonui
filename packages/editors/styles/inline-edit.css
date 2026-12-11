@@ -73,7 +73,8 @@ button.salmon-inline-edit-preview:hover:not([aria-disabled]) {
   flex-wrap: wrap;
   /* Save / Cancel line up with the top of a multi-line editor (32px rows match). */
   align-items: flex-start;
-  gap: var(--salmon-space-2);
+  /* A row of controls: 8px. */
+  gap: var(--salmon-space-3);
   flex: 1 1 auto;
   min-inline-size: 0;
 }
@@ -127,7 +128,7 @@ button.salmon-inline-edit-preview:hover:not([aria-disabled]) {
 
 .salmon-inline-edit-actions {
   display: inline-flex;
-  gap: var(--salmon-space-2);
+  gap: var(--salmon-space-3);
   margin-inline-start: auto;
 }
 
@@ -142,7 +143,7 @@ button.salmon-inline-edit-preview:hover:not([aria-disabled]) {
   box-sizing: border-box;
   inline-size: max(16rem, var(--salmon-overlay-anchor-width, 0px));
   max-inline-size: calc(100vw - 16px);
-  padding: var(--salmon-space-3);
+  padding: var(--salmon-space-4);
   overflow: visible;
   border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);

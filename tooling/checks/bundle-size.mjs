@@ -567,7 +567,7 @@ export const BUDGETS = [
   // although an application shares them with /chart) plus about 5 %.
   { name: '@salmonui/charts/chart/bullet (own code)', exports: ['@salmonui/charts/chart/bullet'], budget: 2.5 * KB, external: [...CORE, ...REACT, '@salmonui/charts/chart!'], forbid: VIZ_FORBIDDEN },
   { name: '@salmonui/charts/range-selector', exports: ['@salmonui/charts/range-selector'], budget: 14 * KB, external: [...CORE, ...REACT, '@salmonui/buttons/button'], forbid: VIZ_FORBIDDEN },
-  { name: '@salmonui/charts/range-selector/styles.css', css: ['@salmonui/charts/range-selector/styles.css'], budget: 2 * KB, external: [] },
+  { name: '@salmonui/charts/range-selector/styles.css', css: ['@salmonui/charts/range-selector/styles.css'], budget: 2.1 * KB, external: [] },
   {
     name: '@salmonui/charts/stock-chart (own code)',
     exports: ['@salmonui/charts/stock-chart'],
@@ -596,7 +596,7 @@ export const BUDGETS = [
   { name: '@salmonui/overlays/drawer', exports: ['@salmonui/overlays/drawer'], scope: 'initial', budget: 3.42 * KB, external: REACT },
   // The drawer stylesheet carries the dialog core and the edge panel rules.
   // 1.85 KB (2026-12-10): the title endAdornment and fullScreen, measured 1.76 KB + 5 %.
-  { name: '@salmonui/overlays/drawer/styles.css', css: ['@salmonui/overlays/drawer/styles.css'], budget: 1.85 * KB, external: [] },
+  { name: '@salmonui/overlays/drawer/styles.css', css: ['@salmonui/overlays/drawer/styles.css'], budget: 1.95 * KB, external: [] },
   { name: '@salmonui/overlays/tooltip', exports: ['@salmonui/overlays/tooltip'], budget: 4 * KB, external: REACT },
   { name: '@salmonui/overlays/tooltip/styles.css', css: ['@salmonui/overlays/tooltip/styles.css'], budget: 1 * KB, external: [] },
   // Container (frame + stepped box + fill): measured 0.34 KB JS and 0.34 KB CSS, plus about 5 % (2026-12-10).
@@ -608,10 +608,10 @@ export const BUDGETS = [
   // Stack (with verticalBelow, the full-screen surface and Stack.Item minSize): measured 0.55 KB JS
   // and 0.47 KB CSS, plus about 5 % (2026-12-10).
   { name: '@salmonui/layout/stack', exports: ['@salmonui/layout/stack'], budget: 0.58 * KB, external: REACT },
-  { name: '@salmonui/layout/stack/styles.css', css: ['@salmonui/layout/stack/styles.css'], budget: 0.50 * KB, external: [] },
+  { name: '@salmonui/layout/stack/styles.css', css: ['@salmonui/layout/stack/styles.css'], budget: 0.54 * KB, external: [] },
   // Grid: measured 0.43 KB JS and 0.32 KB CSS, plus about 5 % (2026-12-10).
   { name: '@salmonui/layout/grid', exports: ['@salmonui/layout/grid'], budget: 0.45 * KB, external: REACT },
-  { name: '@salmonui/layout/grid/styles.css', css: ['@salmonui/layout/grid/styles.css'], budget: 0.34 * KB, external: [] },
+  { name: '@salmonui/layout/grid/styles.css', css: ['@salmonui/layout/grid/styles.css'], budget: 0.37 * KB, external: [] },
   // EmptyState: measured 0.36 KB JS and 0.34 KB CSS, plus about 5 % (2026-12-10).
   { name: '@salmonui/layout/empty-state', exports: ['@salmonui/layout/empty-state'], budget: 0.38 * KB, external: REACT },
   { name: '@salmonui/layout/empty-state/styles.css', css: ['@salmonui/layout/empty-state/styles.css'], budget: 0.36 * KB, external: [] },

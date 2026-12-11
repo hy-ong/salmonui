@@ -4,7 +4,7 @@
 .salmon-stock-chart {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--salmon-space-3);
   min-inline-size: 0;
 }
 
@@ -12,7 +12,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  /* A button row. */
+  gap: var(--salmon-space-3);
 }
 
 .salmon-stock-chart-event {

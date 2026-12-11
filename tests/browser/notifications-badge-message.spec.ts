@@ -133,8 +133,8 @@ test.describe('Badge and Message accessibility and SSR', () => {
       expect(info.bg).not.toBe('rgba(0, 0, 0, 0)');
       // Plain inherited text color: the tone is carried by the dot only.
       expect(info.color).toBe(info.parent);
-      // The dot plus its gap (12px) precede the text on the inline-start side.
-      expect(dir === 'ltr' ? info.before : info.after).toBeGreaterThanOrEqual(11);
+      // The dot plus its 4px gap (10px) precede the text on the inline-start side.
+      expect(dir === 'ltr' ? info.before : info.after).toBeGreaterThanOrEqual(9);
       expect(dir === 'ltr' ? info.after : info.before).toBeLessThan(1);
     }
     const snapshot = await page.locator('#status').ariaSnapshot();

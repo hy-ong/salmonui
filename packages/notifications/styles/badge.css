@@ -47,7 +47,8 @@
 /* Status dot: plain inherited text after a dot in the tone color. The dot is
    an empty pseudo-element, so assistive technology reads only the text. */
 .salmon-badge[data-variant='dot'] {
-  gap: 6px;
+  /* A status mark to its text: 4px. */
+  gap: var(--salmon-space-2);
   min-inline-size: 0;
   block-size: auto;
   padding: 0;

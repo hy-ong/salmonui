@@ -224,5 +224,5 @@
 .salmon-chart-bullet-legend li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--salmon-space-2);
 }

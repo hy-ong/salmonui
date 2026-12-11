@@ -13,13 +13,13 @@
   container-type: inline-size;
 }
 
-/* A group is a container: radius lg with 8px padding, so the md-radius
-   controls inside sit one level lower. */
+/* A group is a container: radius lg with the 12px container inset, so the
+   md-radius controls inside sit one level lower; its rows are 12px apart. */
 .salmon-query-builder__group {
   display: flex;
   flex-direction: column;
-  gap: var(--salmon-space-3);
-  padding: var(--salmon-space-3);
+  gap: var(--salmon-space-4);
+  padding: var(--salmon-space-4);
   border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-raised);
@@ -42,7 +42,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--salmon-space-2);
+  /* A row of controls: 8px. */
+  gap: var(--salmon-space-3);
 }
 
 /* And / Or is a segmented control: a gray track, the chosen segment a raised
@@ -120,7 +121,7 @@
 .salmon-query-builder__range {
   display: inline-flex;
   flex: 2 1 16em;
-  gap: var(--salmon-space-2);
+  gap: var(--salmon-space-3);
   min-inline-size: 0;
 }
 

@@ -84,7 +84,8 @@
 
 .salmon-dashboard-panel-header {
   flex: 0 0 auto;
-  padding: var(--salmon-space-2) var(--salmon-space-3);
+  /* A header band: 8px above and below, the 12px container inset at the sides. */
+  padding: var(--salmon-space-3) var(--salmon-space-4);
   font-weight: var(--salmon-font-weight-semibold);
   border-block-end: 1px solid var(--salmon-border-subtle);
 }
@@ -92,8 +93,10 @@
 .salmon-dashboard-panel-content {
   flex: 1 1 auto;
   min-block-size: 0;
-  padding: var(--salmon-space-3);
+  padding: var(--salmon-space-4);
   overflow: auto;
+  /* Groups inside a container are 12px apart (Stack, Grid, FormRenderer). */
+  --salmon-group-gap: var(--salmon-space-4);
 }
 
 .salmon-dashboard-placeholder {

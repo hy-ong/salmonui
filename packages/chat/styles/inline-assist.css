@@ -6,9 +6,10 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  /* A container: 12px inset, 12px between its groups. */
+  gap: var(--salmon-space-4);
   inline-size: min(420px, calc(100vw - 16px));
-  padding: 8px;
+  padding: var(--salmon-space-4);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   line-height: 1.5;
@@ -40,7 +41,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  /* A row of controls: 8px. */
+  gap: var(--salmon-space-3);
+}
+
+/* Icon buttons sit close together, like a Toolbar's. */
+.salmon-inline-assist__toolbar {
+  gap: var(--salmon-space-2);
 }
 
 .salmon-inline-assist__input {
@@ -82,8 +89,8 @@
 .salmon-inline-assist__response {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-block-start: 8px;
+  gap: var(--salmon-space-4);
+  padding-block-start: var(--salmon-space-4);
   border-block-start: 1px solid var(--salmon-border-subtle, GrayText);
 }
 
@@ -107,7 +114,7 @@
     inset: auto 0 0 0 !important;
     inline-size: 100%;
     transform: none !important;
-    padding-block-end: max(8px, env(safe-area-inset-bottom));
+    padding-block-end: max(var(--salmon-space-4), env(safe-area-inset-bottom));
     border-radius: var(--salmon-radius-lg) var(--salmon-radius-lg) 0 0;
   }
 }

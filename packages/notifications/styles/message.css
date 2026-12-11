@@ -14,10 +14,10 @@
   --salmon-message-icon: var(--salmon-message-c);
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  /* Icon to text 8px; a container's 12px inset on every side. */
+  gap: var(--salmon-space-3);
   box-sizing: border-box;
-  padding-block: 10px;
-  padding-inline: 12px;
+  padding: var(--salmon-space-4);
   border: 1px solid var(--salmon-message-bd);
   border-radius: var(--salmon-radius-lg);
   background: var(--salmon-message-bg);
@@ -62,7 +62,7 @@
 .salmon-message-body {
   display: grid;
   flex: 1 1 auto;
-  gap: 2px;
+  gap: var(--salmon-space-1);
   min-inline-size: 0;
 }
 .salmon-message-title { font-weight: var(--salmon-font-weight-semibold); }
@@ -71,7 +71,7 @@
 .salmon-message-action {
   display: flex;
   flex: none;
-  gap: 8px;
+  gap: var(--salmon-space-3);
   align-items: center;
 }
 .salmon-message-dismiss {

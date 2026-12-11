@@ -9,8 +9,10 @@
 
 .salmon-pager {
   flex-wrap: wrap;
-  gap: var(--salmon-space-2) var(--salmon-space-4);
-  padding: var(--salmon-space-2) var(--salmon-space-3);
+  /* The Data Grid pager's metrics: 8px above and below the 32px controls,
+     the control inline padding at the sides (in line with table cell text). */
+  gap: var(--salmon-space-3) var(--salmon-space-4);
+  padding: var(--salmon-space-3) var(--salmon-control-padding-md, 12px);
   font: var(--salmon-font-size-md) var(--salmon-font-sans);
   color: var(--salmon-text-secondary);
   container-type: inline-size;

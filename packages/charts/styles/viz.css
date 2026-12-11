@@ -242,7 +242,8 @@
   z-index: 2;
   box-sizing: border-box;
   max-inline-size: 280px;
-  padding: 6px 8px;
+  /* The Tooltip's padding. */
+  padding: var(--salmon-space-2) var(--salmon-space-3);
   border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-overlay);
@@ -262,7 +263,7 @@
 .salmon-viz-tooltip-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--salmon-space-2);
 }
 
 .salmon-viz-tooltip-swatch {

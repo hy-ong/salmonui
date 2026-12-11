@@ -52,7 +52,7 @@
 
 .salmon-signature-pad-toolbar {
   display: flex;
-  gap: var(--salmon-space-2);
+  gap: var(--salmon-space-3);
 }
 
 .salmon-signature-pad-button {
@@ -99,7 +99,8 @@
 .salmon-signature-pad-type {
   display: flex;
   flex-direction: column;
-  gap: var(--salmon-space-1);
+  /* Label to input: 4px. */
+  gap: var(--salmon-space-2);
   font-size: var(--salmon-font-size-sm);
 }
 

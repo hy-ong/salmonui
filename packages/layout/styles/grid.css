@@ -5,8 +5,9 @@
      a nested grid does not inherit its parent's props. The public variables
      set the defaults for a subtree. */
   --salmon-grid-own-columns: var(--salmon-grid-columns, 2);
-  /* 1rem: 4 spacing steps of 0.25rem. */
-  --salmon-grid-own-gap: var(--salmon-grid-gap, 1rem);
+  /* 1rem (4 spacing steps of 0.25rem) on the page; 12px inside a container,
+     which sets --salmon-group-gap. */
+  --salmon-grid-own-gap: var(--salmon-grid-gap, var(--salmon-group-gap, 1rem));
   box-sizing: border-box;
   display: grid;
   gap: var(--salmon-grid-own-gap);

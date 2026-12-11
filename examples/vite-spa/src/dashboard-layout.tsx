@@ -51,9 +51,8 @@ function Main() {
       <DashboardLayout.Panel id="traffic" header="Traffic">
         <button type="button">Refresh</button>
       </DashboardLayout.Panel>
-      <DashboardLayout.Panel id="pinned" header="Pinned">
-        Static
-      </DashboardLayout.Panel>
+      {/* No body text: a 60px row holds the header band and the 12px content inset, not a line of text too. */}
+      <DashboardLayout.Panel id="pinned" header="Pinned" />
       <DashboardLayout.Panel id="notes" aria-label="Notes">
         Notes
       </DashboardLayout.Panel>

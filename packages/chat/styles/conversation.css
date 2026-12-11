@@ -76,7 +76,7 @@
 
 .salmon-conversation-pinned-bar__button {
   display: flex;
-  gap: 6px;
+  gap: var(--salmon-space-3);
   min-inline-size: 0;
   inline-size: 100%;
   padding: 4px;
@@ -225,7 +225,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px;
+  gap: var(--salmon-space-2);
   font-size: 12px;
   color: var(--salmon-text-secondary);
 }
@@ -242,7 +242,7 @@
 }
 
 .salmon-conversation-item__bubble {
-  padding: 6px 10px;
+  padding: var(--salmon-space-3) var(--salmon-space-4);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   border-radius: var(--salmon-radius-md);
@@ -312,7 +312,7 @@
 .salmon-conversation-attachment {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--salmon-space-3);
   max-inline-size: 240px;
   padding: 4px 8px;
   font-size: 12px;
@@ -332,7 +332,7 @@
 .salmon-conversation-attachment__remove,
 .salmon-conversation-retry {
   display: inline-flex;
-  gap: 6px;
+  gap: var(--salmon-space-3);
   padding: 0;
   border: 0;
   background: none;
@@ -442,7 +442,7 @@
 .salmon-conversation-typing {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--salmon-space-2);
   padding: 2px 12px;
   font-size: 12px;
   color: var(--salmon-text-secondary);
@@ -489,8 +489,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: var(--salmon-space-3);
+  padding: var(--salmon-space-3) var(--salmon-space-4);
 }
 
 .salmon-conversation-suggestions__heading {
@@ -500,7 +500,7 @@
 }
 
 .salmon-conversation-suggestion {
-  padding: 4px 10px;
+  padding: var(--salmon-space-2) var(--salmon-space-3);
   color: var(--salmon-color-primary-text);
   border: 1px solid var(--salmon-color-primary-border);
   border-radius: var(--salmon-radius-full);
@@ -553,7 +553,7 @@
 .salmon-conversation-composer__reply {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--salmon-space-3);
   padding: 4px 8px;
   font-size: 12px;
   border-inline-start: 3px solid var(--salmon-color-primary-border);
@@ -653,7 +653,7 @@
 }
 
 .salmon-conversation-footer {
-  padding: 6px 12px;
+  padding: var(--salmon-space-3) var(--salmon-space-4);
   border-block-start: 1px solid var(--salmon-border-subtle);
 }
 

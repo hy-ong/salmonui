@@ -34,7 +34,8 @@
   box-sizing: border-box;
   width: 100cqi;
   max-width: 100%;
-  padding: var(--salmon-space-3) var(--salmon-space-4);
+  /* The cells' inline padding: the content starts in line with the cell text. */
+  padding: var(--salmon-space-3) var(--salmon-data-grid-cell-padding-inline);
 }
 
 .salmon-data-grid[data-grouped] .salmon-data-grid-detail {

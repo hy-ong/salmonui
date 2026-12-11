@@ -6,7 +6,8 @@
 .salmon-tag-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  /* A row of controls: 8px. */
+  gap: var(--salmon-space-3);
   align-items: center;
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
@@ -121,9 +122,9 @@
 .salmon-tag-cell {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--salmon-space-2);
   min-inline-size: 0;
-  padding-inline: 10px;
+  padding-inline: var(--salmon-space-3);
 }
 .salmon-tag:has(.salmon-tag-remove) .salmon-tag-cell {
   padding-inline-end: 3px;
@@ -175,7 +176,7 @@
   z-index: 2147483647;
   inset-block-start: 0;
   inset-inline-start: 0;
-  padding: 2px 10px;
+  padding: var(--salmon-space-1) var(--salmon-space-3);
   border: 1px solid var(--salmon-border-selected);
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-surface-overlay);

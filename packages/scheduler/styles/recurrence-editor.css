@@ -5,7 +5,8 @@
 .salmon-recurrence-editor {
   display: flex;
   flex-direction: column;
-  gap: var(--salmon-space-3);
+  /* Rows of labelled controls: 12px apart, the controls in a row 8px. */
+  gap: var(--salmon-space-4);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-normal);
@@ -16,13 +17,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--salmon-space-2);
+  gap: var(--salmon-space-3);
 }
 
 .salmon-recurrence-editor__choice {
   display: flex;
   flex-direction: column;
-  gap: var(--salmon-space-2);
+  gap: var(--salmon-space-3);
 }
 
 .salmon-recurrence-editor__label {

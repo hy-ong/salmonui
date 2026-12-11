@@ -11,6 +11,8 @@
   max-height: var(--salmon-overlay-available-height, calc(100vh - 16px));
   overflow: visible;
   padding: var(--salmon-space-4);
+  /* Groups inside a container are 12px apart (Stack, Grid, FormRenderer). */
+  --salmon-group-gap: var(--salmon-space-4);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-normal);
@@ -46,15 +48,26 @@
 }
 
 .salmon-popover-title {
-  margin: 0 0 var(--salmon-space-1);
+  /* Title to the content 12px, to a description 4px (as Dialog). */
+  margin: 0 0 var(--salmon-space-4);
   font-size: var(--salmon-font-size-md);
   font-weight: 600;
   line-height: var(--salmon-line-height-tight);
 }
 
 .salmon-popover-description {
-  margin: 0 0 var(--salmon-space-2);
+  /* Title to description 4px, description to the content 12px (as Dialog). */
+  margin: 0 0 var(--salmon-space-4);
   color: var(--salmon-text-secondary);
+}
+
+.salmon-popover-title:has(+ .salmon-popover-description) {
+  margin-block-end: var(--salmon-space-2);
+}
+
+/* Nothing after it but the arrow: the popover's padding is the space. */
+:is(.salmon-popover-title, .salmon-popover-description):not(:has(~ :not(.salmon-popover-arrow))) {
+  margin-block-end: 0;
 }
 
 .salmon-popover-close:focus-visible {

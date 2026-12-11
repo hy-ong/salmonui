@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: center;
   min-block-size: 72px;
-  padding: var(--salmon-space-3);
+  padding: var(--salmon-space-4);
   border: 1px dashed var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-raised);
@@ -43,9 +43,9 @@
 
 .salmon-file-upload-toolbar {
   display: flex;
-  /* Spaced from the drop zone above and the list below (the field gap is 2px). */
+  /* 8px from the drop zone above and the list below (with the field's 4px gap). */
   margin-block: var(--salmon-space-2);
-  gap: var(--salmon-space-2);
+  gap: var(--salmon-space-3);
   justify-content: flex-end;
 }
 

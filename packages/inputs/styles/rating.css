@@ -116,7 +116,8 @@
   inset-block-end: calc(100% + 4px);
   left: 50%;
   translate: -50%;
-  padding: 2px 6px;
+  /* The Slider value label's padding. */
+  padding: var(--salmon-space-1) var(--salmon-space-3);
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-text-primary);
   color: var(--salmon-surface-base);

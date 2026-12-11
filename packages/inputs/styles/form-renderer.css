@@ -5,13 +5,14 @@
 .salmon-form-renderer {
   container-type: inline-size;
   display: grid;
-  gap: 16px;
+  /* 16px on the page, 12px inside a container (--salmon-group-gap). */
+  gap: var(--salmon-group-gap, var(--salmon-space-5));
 }
 
 .salmon-form-renderer-row {
   display: grid;
   grid-template-columns: repeat(var(--salmon-form-renderer-columns, 1), minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--salmon-group-gap, var(--salmon-space-5));
   align-items: start;
 }
 
@@ -23,5 +24,5 @@
 
 .salmon-form-renderer-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--salmon-space-3);
 }

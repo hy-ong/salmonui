@@ -314,7 +314,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--salmon-space-2);
-  margin-block-end: var(--salmon-space-3);
+  margin-block-end: var(--salmon-space-4);
 }
 
 .salmon-data-grid-edit-dialog__title {
@@ -333,12 +333,13 @@
 
 .salmon-data-grid-edit-dialog__body {
   display: grid;
-  gap: var(--salmon-space-3);
+  gap: var(--salmon-space-4);
 }
 
 .salmon-data-grid-edit-dialog__field {
   display: grid;
-  gap: var(--salmon-space-1);
+  /* Label to editor: 4px. */
+  gap: var(--salmon-space-2);
 }
 
 .salmon-data-grid-edit-dialog__label {
@@ -350,7 +351,7 @@
 .salmon-data-grid-edit-dialog .salmon-data-grid-editor {
   flex-direction: column;
   align-items: stretch;
-  gap: var(--salmon-space-1);
+  gap: var(--salmon-space-2);
 }
 
 .salmon-data-grid-edit-dialog .salmon-data-grid-editor__input {
@@ -380,7 +381,7 @@
 }
 
 .salmon-data-grid-confirm__message {
-  margin: var(--salmon-space-2) 0 var(--salmon-space-3);
+  margin: var(--salmon-space-2) 0 0;
 }
 
 /* Fill handle: a square at the bottom-right of the selected range; the drag draws a dashed preview. */
@@ -444,7 +445,7 @@
 .salmon-data-grid-clipboard-dialog__text {
   box-sizing: border-box;
   width: 100%;
-  margin-block-end: var(--salmon-space-3);
+  margin-block-end: 0;
   font-family: var(--salmon-font-mono, monospace);
   font-size: var(--salmon-font-size-sm);
   color: var(--salmon-text-primary);

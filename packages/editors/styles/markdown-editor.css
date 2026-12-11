@@ -239,7 +239,7 @@
 
 .salmon-markdown-editor-dialog form {
   display: grid;
-  gap: var(--salmon-space-3);
+  gap: var(--salmon-space-4);
 }
 
 .salmon-markdown-editor-dialog-title {
@@ -250,13 +250,14 @@
 
 .salmon-markdown-editor-dialog-field {
   display: grid;
-  gap: var(--salmon-space-1);
+  /* Label to field: 4px. */
+  gap: var(--salmon-space-2);
 }
 
 .salmon-markdown-editor-dialog-field input {
   box-sizing: border-box;
   min-block-size: var(--salmon-control-height-md, 32px);
-  padding-inline: var(--salmon-space-2);
+  padding-inline: var(--salmon-control-padding-md, 12px);
   border: 1px solid var(--salmon-border-default);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-raised);
@@ -282,5 +283,5 @@
 .salmon-markdown-editor-dialog-actions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--salmon-space-2);
+  gap: var(--salmon-space-3);
 }

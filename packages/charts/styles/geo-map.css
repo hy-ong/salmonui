@@ -163,7 +163,7 @@
   position: absolute;
   inset-block-end: 0;
   inset-inline-end: 0;
-  padding: 1px 6px;
+  padding: var(--salmon-space-1) var(--salmon-space-2);
   background: color-mix(in srgb, var(--salmon-surface-raised) 80%, transparent);
   color: var(--salmon-text-secondary);
   font-size: var(--salmon-font-size-xs, 11px);

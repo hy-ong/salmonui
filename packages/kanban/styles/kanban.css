@@ -488,7 +488,8 @@
   box-sizing: border-box;
   max-inline-size: 20rem;
   margin-block-start: var(--salmon-space-1);
-  padding: var(--salmon-space-1) var(--salmon-space-2);
+  /* The Tooltip's padding. */
+  padding: var(--salmon-space-2) var(--salmon-space-3);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-text-primary);
   color: var(--salmon-surface-raised);
@@ -556,7 +557,7 @@
 }
 
 .salmon-kanban-editor-title {
-  margin: 0 0 var(--salmon-space-3);
+  margin: 0 0 var(--salmon-space-4);
   font-size: var(--salmon-font-size-lg);
   font-weight: var(--salmon-font-weight-medium);
 }
@@ -564,13 +565,14 @@
 .salmon-kanban-editor-form {
   display: flex;
   flex-direction: column;
-  gap: var(--salmon-space-3);
+  gap: var(--salmon-space-4);
 }
 
 .salmon-kanban-editor-field {
   display: flex;
   flex-direction: column;
-  gap: var(--salmon-space-1);
+  /* Label to field: 4px. */
+  gap: var(--salmon-space-2);
 }
 
 .salmon-kanban-editor-input,
@@ -601,7 +603,7 @@ textarea.salmon-kanban-editor-input {
 .salmon-kanban-editor-actions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--salmon-space-2);
+  gap: var(--salmon-space-3);
 }
 
 .salmon-kanban-editor-button {

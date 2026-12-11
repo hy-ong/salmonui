@@ -165,7 +165,7 @@
 
 /* 12px on every side, so the content clears the tab list in any placement.
    --salmon-tab-panel-padding replaces it (any padding shorthand, 0 for none). */
-.salmon-tab-panel { grid-area: panel; min-width: 0; padding: var(--salmon-tab-panel-padding, var(--salmon-space-4)); }
+.salmon-tab-panel { grid-area: panel; min-width: 0; padding: var(--salmon-tab-panel-padding, var(--salmon-space-4)); --salmon-group-gap: var(--salmon-space-4); }
 /* A fill panel scrolls content taller than its height (the parent does not). */
 .salmon-tab-panel[data-fill] { overflow: auto; }
 .salmon-tab-panel[hidden] { display: none; }

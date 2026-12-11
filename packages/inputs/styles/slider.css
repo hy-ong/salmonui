@@ -38,9 +38,9 @@
 
 /* An always-visible value label above the thumb gets its own space, so it
    never covers the field label or the content above (bubble line height,
-   its block padding and the 6px gap). */
+   its block padding and the 8px gap). */
 .salmon-slider[data-value-label='always']:not([data-orientation='vertical']) .salmon-slider-control:has(.salmon-slider-value-label[data-placement='before']) {
-  padding-block-start: calc(var(--salmon-slider-thumb-size) / 2 + var(--salmon-font-size-sm) * 1.4 + 10px);
+  padding-block-start: calc(var(--salmon-slider-thumb-size) / 2 + var(--salmon-font-size-sm) * 1.4 + 2 * var(--salmon-space-1) + var(--salmon-space-3));
 }
 
 .salmon-slider[data-orientation='vertical'] .salmon-slider-control {
@@ -142,10 +142,10 @@
 .salmon-slider-value-label {
   position: absolute;
   inset-inline-start: 50%;
-  inset-block-end: calc(100% + 6px);
+  inset-block-end: calc(100% + var(--salmon-space-3));
   translate: -50%;
   visibility: hidden;
-  padding: 2px 6px;
+  padding: var(--salmon-space-1) var(--salmon-space-3);
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-text-primary);
   color: var(--salmon-surface-base);

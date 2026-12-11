@@ -346,10 +346,7 @@ textarea.salmon-pivot-table-input {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--salmon-space-2);
-}
-
-.salmon-pivot-table-axis-bar {
+  /* A row of controls (buttons, chips): 8px. */
   gap: var(--salmon-space-3);
 }
 
@@ -543,7 +540,7 @@ textarea.salmon-pivot-table-input {
   box-sizing: border-box;
   inline-size: min(480px, 100%);
   max-block-size: calc(100dvh - 32px);
-  padding: var(--salmon-space-5);
+  padding: var(--salmon-space-4);
   overflow: auto;
   border: 1px solid var(--salmon-border-subtle, GrayText);
   border-radius: var(--salmon-radius-lg);
@@ -576,7 +573,7 @@ textarea.salmon-pivot-table-input {
 .salmon-pivot-table-dialog-body {
   display: flex;
   flex-direction: column;
-  gap: var(--salmon-space-3);
+  gap: var(--salmon-space-4);
   min-block-size: 0;
 }
 
@@ -587,20 +584,21 @@ textarea.salmon-pivot-table-input {
 .salmon-pivot-table-form {
   display: flex;
   flex-direction: column;
-  gap: var(--salmon-space-3);
+  gap: var(--salmon-space-4);
 }
 
 .salmon-pivot-table-form label:not(.salmon-pivot-table-check) {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  /* Label to field: 4px. */
+  gap: var(--salmon-space-2);
   font-size: var(--salmon-font-size-sm, 13px);
 }
 
 .salmon-pivot-table-fieldset {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--salmon-space-3);
+  gap: var(--salmon-space-4);
   /* A group inside the raised dialog, with a subtle edge. */
   border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-md);
@@ -609,7 +607,7 @@ textarea.salmon-pivot-table-input {
 .salmon-pivot-table-rules {
   display: flex;
   flex-direction: column;
-  gap: var(--salmon-space-3);
+  gap: var(--salmon-space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -619,13 +617,13 @@ textarea.salmon-pivot-table-input {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--salmon-space-3);
+  gap: var(--salmon-space-4);
 }
 
 .salmon-pivot-table-rule label {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--salmon-space-2);
   font-size: var(--salmon-font-size-sm, 12px);
 }
 

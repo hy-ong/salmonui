@@ -84,7 +84,11 @@
 
 .salmon-dialog-title {
   margin: 0;
-  padding: var(--salmon-space-4) var(--salmon-space-4) var(--salmon-space-2);
+  /* The parts pad the inline sides and the top by the 12px container inset
+     and the Footer (or a Body without one) pads the bottom, so the edges,
+     Title to Body and Body to Footer are all 12px; Title to Description is
+     4px. */
+  padding: var(--salmon-space-4) var(--salmon-space-4) 0;
   padding-inline-end: 48px;
   font-size: var(--salmon-font-size-lg);
   font-weight: 600;
@@ -122,7 +126,7 @@
 
 .salmon-dialog-description {
   margin: 0;
-  padding: 0 var(--salmon-space-4) var(--salmon-space-2);
+  padding: var(--salmon-space-2) var(--salmon-space-4) 0;
   color: var(--salmon-text-secondary);
 }
 
@@ -140,8 +144,18 @@
 .salmon-dialog-body {
   flex: 1 1 auto;
   min-block-size: 0;
-  padding: var(--salmon-space-2) var(--salmon-space-4);
+  /* 4px at the bottom (the Footer adds 8px) keeps a focus ring at the end
+     of the scrolling Body in view. */
+  padding: var(--salmon-space-4) var(--salmon-space-4) var(--salmon-space-2);
   overflow: auto;
+  /* Groups inside a container are 12px apart: the default gap of a Stack,
+     Grid or FormRenderer without a gap of its own. */
+  --salmon-group-gap: var(--salmon-space-4);
+}
+
+/* Without a Footer after it, the Body pads the bottom. */
+.salmon-dialog-body:not(:has(~ .salmon-dialog-footer)) {
+  padding-block-end: var(--salmon-space-4);
 }
 
 /* A child that fills the body (data-salmon-fill: a Data Grid at a percentage
@@ -169,8 +183,12 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--salmon-space-2);
-  padding: var(--salmon-space-3) var(--salmon-space-4) var(--salmon-space-4);
+  gap: var(--salmon-space-3);
+  padding: var(--salmon-space-4);
+}
+
+.salmon-dialog-body ~ .salmon-dialog-footer {
+  padding-block-start: var(--salmon-space-3);
 }
 
 .salmon-dialog-spacer {
