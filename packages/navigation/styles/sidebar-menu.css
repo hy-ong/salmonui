@@ -8,7 +8,7 @@
   --salmon-sidebar-menu-bg: var(--salmon-surface-sidebar-bg, transparent);
   --salmon-sidebar-menu-fg: var(--salmon-surface-sidebar-fg, var(--salmon-text-primary));
   --salmon-sidebar-menu-hover-bg: var(--salmon-surface-sidebar-hover, var(--salmon-surface-hover));
-  --salmon-sidebar-menu-selected-bg: var(--salmon-surface-sidebar-selected-bg, var(--salmon-color-primary-subtle));
+  --salmon-sidebar-menu-selected-bg: var(--salmon-surface-sidebar-selected-bg, var(--salmon-surface-selected));
   --salmon-sidebar-menu-selected-fg: var(--salmon-surface-sidebar-selected-fg, var(--salmon-color-primary-text));
   --salmon-sidebar-menu-border: var(--salmon-surface-sidebar-border, var(--salmon-border-subtle));
   --salmon-sidebar-menu-group-fg: color-mix(in srgb, var(--salmon-sidebar-menu-fg) 72%, var(--salmon-sidebar-menu-surface));

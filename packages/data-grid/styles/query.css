@@ -131,7 +131,8 @@
   gap: var(--salmon-space-2) var(--salmon-space-4);
   padding: var(--salmon-space-2) var(--salmon-space-3);
   color: var(--salmon-text-secondary);
-  background: var(--salmon-surface-header);
+  /* Part of the grid's raised panel (like the toolbar), not a header band. */
+  background: var(--salmon-surface-raised);
   container-type: inline-size;
 }
 

@@ -13,7 +13,7 @@ const DOCUMENTED = [
   ...['primary', 'success', 'warning', 'danger', 'info'].flatMap((n) =>
     ['', '-hover', '-active', '-subtle', '-subtle-hover', '-border', '-text', '-on'].map((s) => `--salmon-color-${n}${s}`),
   ),
-  ...['base', 'raised', 'overlay', 'sunken', 'header', 'hover', 'selected', 'selected-hover', 'disabled', 'backdrop'].map((s) => `--salmon-surface-${s}`),
+  ...['base', 'raised', 'overlay', 'sunken', 'header', 'hover', 'striped', 'selected', 'selected-hover', 'disabled', 'backdrop'].map((s) => `--salmon-surface-${s}`),
   ...['default', 'subtle', 'strong', 'selected'].map((s) => `--salmon-border-${s}`),
   ...['primary', 'secondary', 'placeholder', 'disabled', 'link', 'inverse'].map((s) => `--salmon-text-${s}`),
   '--salmon-state-focus-ring', '--salmon-state-focus-ring-width', '--salmon-state-focus-ring-offset', '--salmon-state-invalid', '--salmon-state-drag-indicator',
@@ -30,7 +30,7 @@ const ratio = (a: string, b: string) => contrastRatio(rgb(a), rgb(b));
 
 function checkContrast(tokens: Record<string, string>, label: string): void {
   const v = (name: string) => tokens[name] as string;
-  const surfaces = ['--salmon-surface-base', '--salmon-surface-raised', '--salmon-surface-overlay', '--salmon-surface-header', '--salmon-surface-hover'];
+  const surfaces = ['--salmon-surface-base', '--salmon-surface-raised', '--salmon-surface-overlay', '--salmon-surface-header', '--salmon-surface-hover', '--salmon-surface-striped'];
   for (const s of surfaces) {
     assert.ok(ratio(v('--salmon-text-primary'), v(s)) >= 7, `${label}: text-primary on ${s}`);
     assert.ok(ratio(v('--salmon-text-secondary'), v(s)) >= 4.5, `${label}: text-secondary on ${s}`);
@@ -91,7 +91,7 @@ describe('theme derivation', () => {
         // The overrides keep every standard guarantee and raise text to 7:1, boundaries to 4.5:1.
         assert.equal(v('--salmon-state-focus-ring-width'), '3px', label);
         checkContrast(tokens, label);
-        const surfaces = ['--salmon-surface-base', '--salmon-surface-raised', '--salmon-surface-overlay', '--salmon-surface-header', '--salmon-surface-hover'];
+        const surfaces = ['--salmon-surface-base', '--salmon-surface-raised', '--salmon-surface-overlay', '--salmon-surface-header', '--salmon-surface-hover', '--salmon-surface-striped'];
         for (const s of [...surfaces, '--salmon-surface-selected', '--salmon-surface-selected-hover']) {
           const at = (a: string) => ratio(v(a), v(s)).toFixed(2);
           assert.ok(ratio(v('--salmon-text-secondary'), v(s)) >= 7, `${label}: text-secondary on ${s} = ${at('--salmon-text-secondary')}`);
