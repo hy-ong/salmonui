@@ -1,5 +1,30 @@
 # @salmonui/layout
 
+## 0.7.0
+
+### Minor Changes
+
+- 67172a7: Add `padding` (`'none' | 'sm' | 'md' | 'lg'`, 0 to 1.5rem) to `Card`; without it the padding is unchanged. Add `fill` to `Container`: it takes the full height of its parent and becomes a flex column, so a `Stack` inside fills the height left.
+- 0eddf3e: Container: `minHeight` (px or a CSS length, padding included) sets a minimum height. With `fill` the Container is then a flex column at least that tall whatever its parent's height, so a `Stack justify="center"` inside centers its content, such as a sign-in Card in the middle of the viewport (`<Container fill minHeight="100dvh" maxWidth="28rem">`). Without it nothing changes.
+- bb17fc7: Add `Container` (`@salmonui/layout/container`), a server-component page wrapper: it pads its content and steps its width by the space it gets (not the viewport), centered: the full width below 640px, then 640, 768, 1024, 1280 and 1536px, which also holds on ultrawide screens. `maxWidth` sets one fixed cap instead (`'none'` for the full width); the `--salmon-container-max-inline-size`, `--salmon-container-padding-block` and `--salmon-container-padding-inline` variables change the defaults.
+- e67207f: Add `Section` (`@salmonui/layout/section`), a server component: a titled part of a page that is not a form, rendered as a `<section>` with a heading `title` (`<h3>` by default, `level` to change it) and an optional `description`. The title names the section (`aria-labelledby` the heading when the Section has an `id`, otherwise a string title as `aria-label`; an `aria-label` or `aria-labelledby` passed in wins). It looks like `Form.Section`; like it, it adds no space between sections and does not lay the children out (put them in a `Stack` or a `Grid`).
+- 987998d: Add `Stack` (`@salmonui/layout/stack`), `Grid` (`@salmonui/layout/grid`) and `EmptyState` (`@salmonui/layout/empty-state`), all server components. `Stack` lays children in a column or a row with a `gap`, `align`, `justify` and `wrap`; `Stack.Item grow` takes the space left, and in a vertical Stack with a set height the other children keep their content height (the Stack overflows instead of clipping a Card). `Grid` is a layout grid for fields and cards that drops columns as its own width shrinks (`columns`, `gap`; `Grid.Item` with `span="full"` and `align`); fields directly in the Grid and inside a `Grid.Item` fill the column without `fullWidth`. `EmptyState` is a centered placeholder with a `title`, an `icon`, an `action` and a description.
+- 89b7f5f: Stack.Item: `minSize` (px or a CSS length) keeps the item at least that size on the Stack's main axis (block size in a vertical Stack, inline size in a horizontal one). A `Stack.Item grow` holding a `height="100%"` Data Grid, with content after it, keeps that height and the scrolling ancestor scrolls, instead of the item shrinking and the grid covering that content. With `verticalBelow` the larger minimum applies; without it nothing changes.
+- 04d532b: Add `verticalBelow` to `Stack`: a horizontal Stack lays every child on its own full line while its own inline size is below the given width (pixels or a CSS length), pure CSS. `Stack` and `Container` get the page surface (`--salmon-surface-base`) as their background and scroll when they are shown full screen with `requestFullscreen`; a full-screen Stack also gets 16px of padding (`--salmon-stack-fullscreen-padding`).
+- dbd6709: Add `Table` (`@salmonui/layout/table`), a server component: a native semantic `<table>` in a horizontally scrolling frame, styled to match the Data Grid (36px rows, 40px header, same borders and text). Write the children as native `thead`, `tbody`, `tr`, `th` and `td`; cells can hold input fields such as `TextField`, and Tab follows the native order. It has no sorting, paging, virtualization or selection: use the Data Grid for those.
+
+### Patch Changes
+
+- 9250b7f: `Container fill` keeps its bottom padding below the content when the content is taller than the parent: the Container had the parent's fixed height, so a Stack whose children overflowed it ran past the padding and, scrolled to the end, the last child touched the bottom of the scrolling area. The Container now starts at its content height (a `Stack.Item grow` counts only its `minSize`) and fills the parent when the content is shorter, so the Data Grid in a `Stack.Item grow` still fills the height left. With `minHeight` too, the Container is at least that tall and grows past it the same way.
+- Updated dependencies [0002615]
+- Updated dependencies [0fcb067]
+- Updated dependencies [8f9f9e8]
+- Updated dependencies [ec6503e]
+- Updated dependencies [78ee60b]
+- Updated dependencies [3ccadb5]
+- Updated dependencies [63e1a1b]
+  - @salmonui/core@0.7.0
+
 ## 0.6.3
 
 ### Patch Changes

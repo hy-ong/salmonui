@@ -1,5 +1,24 @@
 # @salmonui/calendars
 
+## 0.7.0
+
+### Minor Changes
+
+- 146d682: Add `fullWidth` (output as `data-full-width`): the control fills the inline size of its container. On `Button`; on the text-entry fields of `@salmonui/inputs` (`TextField`, `TextArea`, `NumberField`, `MaskedField`, `ColorField`); on `Select`, `Combobox` and `TreeSelect`; and on the pickers and fields of `@salmonui/calendars` (`DatePicker`, including its date-time granularities, `TimePicker`, `DateRangePicker`, `DateField`, `TimeField`), where a labelled field fills the width with its control. Without it every control keeps its own width. QueryBuilder passes `fullWidth` in `editorProps.value` to its text, number, date, select and combobox editors.
+- ec6503e: Every open overlay root carries `data-salmon-overlay`, now a documented public contract: `element.closest('[data-salmon-overlay]')` tells whether focus or an event is inside a Salmon popup, menu, dialog or tooltip, and `document.querySelector('[data-salmon-overlay]')` whether one is open, without relying on internal classes such as `.salmon-dropdown-popup`. Before, only the overlays built on the shared popover primitive had it; the Select, Combobox, TreeSelect and Mention popups, the date and time picker popups, menus, Tooltip, Dialog, Drawer and AlertDialog (only while open), the Data Grid popups and dialogs, and the popups, dialogs and tooltips of the charts, Kanban, Pivot Table, Rich Text, Markdown Editor and SidebarMenu now carry it too.
+
+### Patch Changes
+
+- 8f9f9e8: Opening a `Dialog`, `Drawer`, `Popover` or another focus-managing overlay under React `StrictMode` in development no longer moves focus out to the trigger and back in. Before, StrictMode's extra effect cleanup closed the overlay and returned focus, so a required field with `data-autofocus` in a `Form` was blurred and showed its required error before any input. The same applies to the date picker sheet (`popupMode="modal"`) and the Data Grid edit dialog. Closing an overlay still returns focus to the element that opened it.
+- Updated dependencies [0002615]
+- Updated dependencies [0fcb067]
+- Updated dependencies [8f9f9e8]
+- Updated dependencies [ec6503e]
+- Updated dependencies [78ee60b]
+- Updated dependencies [3ccadb5]
+- Updated dependencies [63e1a1b]
+  - @salmonui/core@0.7.0
+
 ## 0.6.3
 
 ### Patch Changes

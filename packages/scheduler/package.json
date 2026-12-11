@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/scheduler",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "description": "Scheduler for Salmon UI: day, week, month, agenda and timeline views with recurrence, resources and iCalendar data.",
   "keywords": [
     "react",
@@ -54,11 +54,11 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.6.3",
-    "@salmonui/buttons": "0.6.3",
-    "@salmonui/calendars": "0.6.3",
-    "@salmonui/dropdowns": "0.6.3",
-    "@salmonui/overlays": "0.6.3"
+    "@salmonui/core": "0.7.0",
+    "@salmonui/buttons": "0.7.0",
+    "@salmonui/calendars": "0.7.0",
+    "@salmonui/dropdowns": "0.7.0",
+    "@salmonui/overlays": "0.7.0"
   },
   "peerDependencies": {
     "react": ">=19",

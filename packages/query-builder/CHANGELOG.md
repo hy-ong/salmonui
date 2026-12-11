@@ -1,5 +1,38 @@
 # @salmonui/query-builder
 
+## 0.7.0
+
+### Patch Changes
+
+- 146d682: Add `fullWidth` (output as `data-full-width`): the control fills the inline size of its container. On `Button`; on the text-entry fields of `@salmonui/inputs` (`TextField`, `TextArea`, `NumberField`, `MaskedField`, `ColorField`); on `Select`, `Combobox` and `TreeSelect`; and on the pickers and fields of `@salmonui/calendars` (`DatePicker`, including its date-time granularities, `TimePicker`, `DateRangePicker`, `DateField`, `TimeField`), where a labelled field fills the width with its control. Without it every control keeps its own width. QueryBuilder passes `fullWidth` in `editorProps.value` to its text, number, date, select and combobox editors.
+- b5945d5: `requiredMark` marks a label without validation. `TextField`, `TextArea`, `FileUpload` and `Form.Section` take `requiredMark`, and on them and on `Field`, `true` now shows the required asterisk whether or not the control is `required`, inside a `Form` or not, without adding the native `required` constraint or a rule; `false` still opts a field out under a `Form requiredMark`. `Form.Section requiredMark` marks the section title (and, like any marking ancestor, the required fields inside). `TextField` and `TextArea` with `requiredMark` set `aria-required="true"` on the input, and `Field` sets `inputProps['aria-required']`, so the requirement is announced; the asterisk itself stays decorative. Behavior change: a `Field` with `requiredMark` whose control is not required used to show no mark and now shows it. Fix: an `aria-required` passed to `TextField` or `TextArea` is no longer dropped when no `validation.required` rule is set. QueryBuilder routes `requiredMark` in `editorProps.value` to its text editor only.
+- Updated dependencies [0394bde]
+- Updated dependencies [52eb4a6]
+- Updated dependencies [0002615]
+- Updated dependencies [0fcb067]
+- Updated dependencies [8f9f9e8]
+- Updated dependencies [30ccaff]
+- Updated dependencies [5711d02]
+- Updated dependencies [146d682]
+- Updated dependencies [1123076]
+- Updated dependencies [f7116b3]
+- Updated dependencies [036d744]
+- Updated dependencies [43b284f]
+- Updated dependencies [b5945d5]
+- Updated dependencies [d65c160]
+- Updated dependencies [e9e904c]
+- Updated dependencies [9ab9b71]
+- Updated dependencies [a865d76]
+- Updated dependencies [ec6503e]
+- Updated dependencies [78ee60b]
+- Updated dependencies [3ccadb5]
+- Updated dependencies [63e1a1b]
+  - @salmonui/buttons@0.7.0
+  - @salmonui/core@0.7.0
+  - @salmonui/calendars@0.7.0
+  - @salmonui/dropdowns@0.7.0
+  - @salmonui/inputs@0.7.0
+
 ## 0.6.3
 
 ### Patch Changes

@@ -1,5 +1,31 @@
 # @salmonui/navigation
 
+## 0.7.0
+
+### Minor Changes
+
+- d5c6e68: Add the `appBar` prop to `SidebarHeader`: it gives the header the App Bar look (the `.salmon-app-bar` recipe from `@salmonui/navigation/toolbar/styles.css`), so an app no longer passes `className="salmon-app-bar"`.
+- b0ee162: Add the `height` prop to `SidebarLayout` (a number of pixels or a CSS length; the panel and the main area then scroll on their own) and `SidebarHeader`, a `<header>` across the whole layout above the panel and the main area, for an app bar.
+  
+  Fix `collapseBelow` without StrictMode: below the breakpoint the layout now switches to the overlay presentation and the trigger opens the drawer. The root element ref was recreated on every render, so the lazily loaded breakpoint measurement found no root when it mounted and never measured.
+- dedd030: `TabPanel` reads its padding from `--salmon-tab-panel-padding` (any `padding` value). The default is unchanged: 12px (`--salmon-space-4`) on every side, so the panel content clears the tab list in every placement.
+- ec6503e: Every open overlay root carries `data-salmon-overlay`, now a documented public contract: `element.closest('[data-salmon-overlay]')` tells whether focus or an event is inside a Salmon popup, menu, dialog or tooltip, and `document.querySelector('[data-salmon-overlay]')` whether one is open, without relying on internal classes such as `.salmon-dropdown-popup`. Before, only the overlays built on the shared popover primitive had it; the Select, Combobox, TreeSelect and Mention popups, the date and time picker popups, menus, Tooltip, Dialog, Drawer and AlertDialog (only while open), the Data Grid popups and dialogs, and the popups, dialogs and tooltips of the charts, Kanban, Pivot Table, Rich Text, Markdown Editor and SidebarMenu now carry it too.
+
+### Patch Changes
+
+- Updated dependencies [0394bde]
+- Updated dependencies [52eb4a6]
+- Updated dependencies [0002615]
+- Updated dependencies [0fcb067]
+- Updated dependencies [8f9f9e8]
+- Updated dependencies [146d682]
+- Updated dependencies [ec6503e]
+- Updated dependencies [78ee60b]
+- Updated dependencies [3ccadb5]
+- Updated dependencies [63e1a1b]
+  - @salmonui/buttons@0.7.0
+  - @salmonui/core@0.7.0
+
 ## 0.6.3
 
 ### Patch Changes

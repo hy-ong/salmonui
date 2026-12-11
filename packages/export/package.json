@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/export",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "description": "Zero-dependency XLSX, PDF, image and iCalendar writers for Salmon UI exports, built on the @salmonui/core export model.",
   "keywords": [
     "react",
@@ -70,7 +70,7 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.6.3"
+    "@salmonui/core": "0.7.0"
   },
   "engines": {
     "node": ">=22"

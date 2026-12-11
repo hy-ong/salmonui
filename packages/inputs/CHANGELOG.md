@@ -1,5 +1,38 @@
 # @salmonui/inputs
 
+## 0.7.0
+
+### Minor Changes
+
+- 146d682: Add `fullWidth` (output as `data-full-width`): the control fills the inline size of its container. On `Button`; on the text-entry fields of `@salmonui/inputs` (`TextField`, `TextArea`, `NumberField`, `MaskedField`, `ColorField`); on `Select`, `Combobox` and `TreeSelect`; and on the pickers and fields of `@salmonui/calendars` (`DatePicker`, including its date-time granularities, `TimePicker`, `DateRangePicker`, `DateField`, `TimeField`), where a labelled field fills the width with its control. Without it every control keeps its own width. QueryBuilder passes `fullWidth` in `editorProps.value` to its text, number, date, select and combobox editors.
+- 1123076: `Field` takes `fullWidth` (output as `data-full-width`), as the text-entry fields do: a custom control wrapped in `Field` fills the inline size of its container, for example inside a `Form.Section` or a tab panel. Without it the field keeps the width of its content.
+- f7116b3: `FileUpload` takes `showToolbar` (default `true`): `false` hides the row of "Upload all" and "Clear all" buttons, for a picker whose files are removed one by one or cleared by the application.
+- 036d744: Add `Form.Section` (also `FormSection`) to `@salmonui/inputs/form`: a titled group of fields, rendered as a `<fieldset>` named by its `<legend>` `title`, with an optional `description` (`aria-describedby`). The fieldset frame is reset, the title takes the dialog title's size and weight; the space between sections and the layout of the fields inside are left to the application (a `Stack` or a `Grid`).
+- b5945d5: `requiredMark` marks a label without validation. `TextField`, `TextArea`, `FileUpload` and `Form.Section` take `requiredMark`, and on them and on `Field`, `true` now shows the required asterisk whether or not the control is `required`, inside a `Form` or not, without adding the native `required` constraint or a rule; `false` still opts a field out under a `Form requiredMark`. `Form.Section requiredMark` marks the section title (and, like any marking ancestor, the required fields inside). `TextField` and `TextArea` with `requiredMark` set `aria-required="true"` on the input, and `Field` sets `inputProps['aria-required']`, so the requirement is announced; the asterisk itself stays decorative. Behavior change: a `Field` with `requiredMark` whose control is not required used to show no mark and now shows it. Fix: an `aria-required` passed to `TextField` or `TextArea` is no longer dropped when no `validation.required` rule is set. QueryBuilder routes `requiredMark` in `editorProps.value` to its text editor only.
+- d65c160: Errors that belong to no single field. `Form.Section` takes `error`: an error of the whole group ("Assign at least one slot") shown below its title and description in the field error's look (`.salmon-field-error`, plus `.salmon-form-section-error` for its spacing), announced with `role="alert"` and referenced by the fieldset's `aria-describedby`. `FieldError` rendered outside any field is now a standalone error in the same look: it shows its `children` with `role="alert"` (nothing while they are null); before, it rendered nothing outside a field. Inside a field it is unchanged.
+- 9ab9b71: `TextArea` takes `maxRows` with `autoResize`: it grows with its content up to that many lines, then scrolls inside (`data-max-rows`). Without `maxRows` it grows without a limit as before.
+- a865d76: Behavior change: a standalone `Switch` or `Checkbox` is as wide as its control and label. Before, a container that stretches its children (a grid cell, a column flexbox) stretched the field and its label across the whole row, so text placed after it could not follow it and a press on the empty space of the row toggled it; that space no longer toggles. The labels of a vertical `CheckboxGroup` or `RadioGroup` keep their own width the same way (the group itself is laid out as before).
+
+### Patch Changes
+
+- 43b284f: Screen readers hear that a `FileUpload`, `Slider` or `SignaturePad` is required. Their focusable parts are a button, a slider and an image, roles that take no `aria-required`, and the native `required` sat on the hidden file input, so the requirement (and the asterisk of `requiredMark`) was never announced. While the field is required (`required`, a `required` rule, or `requiredMark` on FileUpload) the control's description now starts with the required message (`localeText.validationRequired`, "This field is required."), left out while the field error already shows it.
+- e9e904c: `TextArea` with `autoResize` keeps `rows` as its minimum height: `field-sizing: content` ignored the attribute, so `autoResize rows={4}` was about one line tall. It now starts `rows` lines tall and grows from there (never above `maxRows`). Without `rows` nothing changes.
+- Updated dependencies [0394bde]
+- Updated dependencies [52eb4a6]
+- Updated dependencies [0002615]
+- Updated dependencies [0fcb067]
+- Updated dependencies [8f9f9e8]
+- Updated dependencies [30ccaff]
+- Updated dependencies [5711d02]
+- Updated dependencies [146d682]
+- Updated dependencies [ec6503e]
+- Updated dependencies [78ee60b]
+- Updated dependencies [3ccadb5]
+- Updated dependencies [63e1a1b]
+  - @salmonui/buttons@0.7.0
+  - @salmonui/core@0.7.0
+  - @salmonui/dropdowns@0.7.0
+
 ## 0.6.3
 
 ### Patch Changes

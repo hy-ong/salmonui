@@ -1,5 +1,35 @@
 # @salmonui/chat
 
+## 0.7.0
+
+### Patch Changes
+
+- Updated dependencies [0394bde]
+- Updated dependencies [52eb4a6]
+- Updated dependencies [0002615]
+- Updated dependencies [0fcb067]
+- Updated dependencies [8f9f9e8]
+- Updated dependencies [30ccaff]
+- Updated dependencies [5711d02]
+- Updated dependencies [146d682]
+- Updated dependencies [1123076]
+- Updated dependencies [f7116b3]
+- Updated dependencies [036d744]
+- Updated dependencies [43b284f]
+- Updated dependencies [b5945d5]
+- Updated dependencies [d65c160]
+- Updated dependencies [e9e904c]
+- Updated dependencies [9ab9b71]
+- Updated dependencies [a865d76]
+- Updated dependencies [ec6503e]
+- Updated dependencies [78ee60b]
+- Updated dependencies [3ccadb5]
+- Updated dependencies [63e1a1b]
+  - @salmonui/buttons@0.7.0
+  - @salmonui/core@0.7.0
+  - @salmonui/dropdowns@0.7.0
+  - @salmonui/inputs@0.7.0
+
 ## 0.6.3
 
 ### Patch Changes

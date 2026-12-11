@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/layout",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "description": "Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List and DashboardLayout for Salmon UI.",
   "keywords": [
     "react",
@@ -106,7 +106,7 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.6.3"
+    "@salmonui/core": "0.7.0"
   },
   "peerDependencies": {
     "react": ">=19",

@@ -1,5 +1,43 @@
 # @salmonui/gantt
 
+## 0.7.0
+
+### Patch Changes
+
+- ee97e9a: A Data Grid with a percentage `height` (such as `height="100%"`) now fits its parent with the toolbar and pager included: the grid and its toolbar, adaptive bar, group drop area and pager sit in one `salmon-data-grid-fill` box that takes the height, and the rows take what is left. Before, the rows alone took the full height and the toolbar and pager overflowed the parent. A numeric or length `height` still sets the viewport alone. The Gantt grid pane keeps its borderless grid inside the new box.
+- Updated dependencies [0394bde]
+- Updated dependencies [52eb4a6]
+- Updated dependencies [0002615]
+- Updated dependencies [0fcb067]
+- Updated dependencies [8f9f9e8]
+- Updated dependencies [3a595fa]
+- Updated dependencies [ee97e9a]
+- Updated dependencies [3cf7f26]
+- Updated dependencies [61a6c31]
+- Updated dependencies [262e96d]
+- Updated dependencies [3e16c2f]
+- Updated dependencies [99f9d62]
+- Updated dependencies [146d682]
+- Updated dependencies [67172a7]
+- Updated dependencies [9250b7f]
+- Updated dependencies [0eddf3e]
+- Updated dependencies [bb17fc7]
+- Updated dependencies [e67207f]
+- Updated dependencies [987998d]
+- Updated dependencies [89b7f5f]
+- Updated dependencies [04d532b]
+- Updated dependencies [dbd6709]
+- Updated dependencies [ec6503e]
+- Updated dependencies [78ee60b]
+- Updated dependencies [3ccadb5]
+- Updated dependencies [63e1a1b]
+  - @salmonui/buttons@0.7.0
+  - @salmonui/core@0.7.0
+  - @salmonui/overlays@0.7.0
+  - @salmonui/calendars@0.7.0
+  - @salmonui/data-grid@0.7.0
+  - @salmonui/layout@0.7.0
+
 ## 0.6.3
 
 ### Patch Changes

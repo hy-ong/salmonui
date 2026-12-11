@@ -1,5 +1,20 @@
 # @salmonui/core
 
+## 0.7.0
+
+### Minor Changes
+
+- 0fcb067: Full-screen dialogs (`fullScreen`) pad their content by the safe-area insets (`env(safe-area-inset-*)`) on every edge, and drawers on the edges that touch the screen; the close button moves in with them, and the inline edges follow `dir`. Pages without `viewport-fit=cover` have zero insets and look as before.
+- ec6503e: Every open overlay root carries `data-salmon-overlay`, now a documented public contract: `element.closest('[data-salmon-overlay]')` tells whether focus or an event is inside a Salmon popup, menu, dialog or tooltip, and `document.querySelector('[data-salmon-overlay]')` whether one is open, without relying on internal classes such as `.salmon-dropdown-popup`. Before, only the overlays built on the shared popover primitive had it; the Select, Combobox, TreeSelect and Mention popups, the date and time picker popups, menus, Tooltip, Dialog, Drawer and AlertDialog (only while open), the Data Grid popups and dialogs, and the popups, dialogs and tooltips of the charts, Kanban, Pivot Table, Rich Text, Markdown Editor and SidebarMenu now carry it too.
+- 3ccadb5: `Dialog.Title` and `Drawer.Title` (and `DialogTitle` / `DrawerTitle`) take `endAdornment` for status next to the title, such as an "Unsaved" badge: it renders after the text in `.salmon-dialog-title-adornment`, spaced from the text by `--salmon-space-3` and between its items by `--salmon-space-2` and centered on the text line. A title too long for its line still wraps, and the adornment moves below it. The adornment is part of the heading, so it is read in the dialog's accessible name. New types `DialogTitleProps` and `DrawerTitleProps`. A title without `endAdornment` renders as before.
+- 63e1a1b: `Drawer` takes `fullScreen`, as `Dialog` does: `true` fills the screen whatever `side` and `size` are, and `'mobile'` only below 640 px (the Dialog breakpoint), so a phone gets a full-screen panel without passing an oversized `size`. A full-screen drawer has no border or rounded corners, pads all four edges by the safe-area insets like a full-screen dialog, and still slides in from its side. Drawers without `fullScreen` are unchanged.
+
+### Patch Changes
+
+- 0002615: A `Dialog` or `Drawer` whose `Body` and `Footer` sit inside a `<form>` (or `Form`), as the docs show, no longer breaks when the content is taller than the screen: the body scrolls and the title and footer stay in view. Before, the form grew to its content, the body never scrolled and the dialog clipped its top or its footer.
+- 8f9f9e8: Opening a `Dialog`, `Drawer`, `Popover` or another focus-managing overlay under React `StrictMode` in development no longer moves focus out to the trigger and back in. Before, StrictMode's extra effect cleanup closed the overlay and returned focus, so a required field with `data-autofocus` in a `Form` was blurred and showed its required error before any input. The same applies to the date picker sheet (`popupMode="modal"`) and the Data Grid edit dialog. Closing an overlay still returns focus to the element that opened it.
+- 78ee60b: Add `Dialog.Spacer` (also `DialogSpacer`, `Drawer.Spacer`, `DrawerSpacer`): a flexible, `aria-hidden` space in `Dialog.Footer` that splits the actions into a start group and an end group, for example Delete at the start and Cancel / Save at the end.
+
 ## 0.6.3
 
 No changes in this release.

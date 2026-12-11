@@ -1,5 +1,35 @@
 # @salmonui/data-grid
 
+## 0.7.0
+
+### Minor Changes
+
+- 3a595fa: DataGrid: three column and toolbar additions.
+  
+  - Toolbar items take `tone: 'primary'` to mark the main action: the item renders `data-tone="primary"` and is drawn as a filled primary button with the theme colors a `@salmonui/buttons` Button with `tone="primary"` uses (rest, hover, pressed, disabled; a loading item keeps its fill). Its overflow menu entry is unchanged.
+  - Column `overflow` takes `'wrap'`: that column's text wraps as with the grid `textWrap: 'both'`. Its cells (`data-clip="wrap"`) get the same wrapping, block inset and exceptions (editors, command buttons, tree cells) as grid-level content wrap, and any `'wrap'` column turns on measured row heights when the grid mounts; its header text wraps within the header height.
+  - Visual change: every cell (data, aggregate, group caption, row number) now uses tabular (equal-width) figures, `font-variant-numeric: tabular-nums`, so numbers, times and dates line up down a column. Proportional digits in cells become slightly wider or narrower.
+- 3cf7f26: DataGrid: column `maxLines` caps wrapped cell text (`overflow: 'wrap'`, or the grid `textWrap` `'content'` / `'both'`). Text longer than that many lines ends in an ellipsis, hovering a cut-off cell shows its full text as the tooltip (`title`, as `ellipsisWithTooltip` does), and measured rows grow no taller than the limit. Editors, tree cells, the header and text that does not wrap are unchanged.
+- 61a6c31: DataGrid: cells of measured rows (`estimatedRowHeight`, content `textWrap`, `overflow: 'wrap'` columns, `renderRow`) take the same block inset as text-wrapped cells, so content that grows to several lines, such as a `renderCell` whose badges or text break into lines, no longer touches the row lines. A row of one text line keeps the row height. Visual change: rows of measured grids whose content spans several lines, or is taller than one text line (a control in `renderCell`), become taller by that inset; built-in editors, command buttons, tree cells, group captions and detail rows are unchanged.
+- 262e96d: DataGrid: `minHeight` (px or a CSS length) keeps a percentage-`height` grid, toolbar and pager included, at least that tall. In a parent that leaves less room, such as a `Stack.Item grow` below content taller than the screen, the grid keeps that height and its scrolling ancestor scrolls instead of the grid shrinking to a sliver. Ignored for px, length and `'auto'` heights; without it nothing changes.
+- ec6503e: Every open overlay root carries `data-salmon-overlay`, now a documented public contract: `element.closest('[data-salmon-overlay]')` tells whether focus or an event is inside a Salmon popup, menu, dialog or tooltip, and `document.querySelector('[data-salmon-overlay]')` whether one is open, without relying on internal classes such as `.salmon-dropdown-popup`. Before, only the overlays built on the shared popover primitive had it; the Select, Combobox, TreeSelect and Mention popups, the date and time picker popups, menus, Tooltip, Dialog, Drawer and AlertDialog (only while open), the Data Grid popups and dialogs, and the popups, dialogs and tooltips of the charts, Kanban, Pivot Table, Rich Text, Markdown Editor and SidebarMenu now carry it too.
+
+### Patch Changes
+
+- 8f9f9e8: Opening a `Dialog`, `Drawer`, `Popover` or another focus-managing overlay under React `StrictMode` in development no longer moves focus out to the trigger and back in. Before, StrictMode's extra effect cleanup closed the overlay and returned focus, so a required field with `data-autofocus` in a `Form` was blurred and showed its required error before any input. The same applies to the date picker sheet (`popupMode="modal"`) and the Data Grid edit dialog. Closing an overlay still returns focus to the element that opened it.
+- ee97e9a: A Data Grid with a percentage `height` (such as `height="100%"`) now fits its parent with the toolbar and pager included: the grid and its toolbar, adaptive bar, group drop area and pager sit in one `salmon-data-grid-fill` box that takes the height, and the rows take what is left. Before, the rows alone took the full height and the toolbar and pager overflowed the parent. A numeric or length `height` still sets the viewport alone. The Gantt grid pane keeps its borderless grid inside the new box.
+- 3e16c2f: DataGrid toolbar: development builds warn once when an item with a built-in id (such as a custom `{ id: 'exportCsv' }`) is activated while nothing serves its command, since such an item is treated as the built-in and stays disabled. The Toolbar page lists the reserved ids and explains why disabled items use `aria-disabled` and keep their tab stop.
+- 99f9d62: DataGrid toolbar: a toolbar without layout (inside a `display: none` container such as an inactive tab, or in a DOM without layout such as jsdom) read its width as 0 and moved every item into the "more" menu, caching item widths of 0, so when the container was shown again at a narrow width the items no longer moved into the menu. A width of 0 now leaves the items in place, and the toolbar measures once it has a size.
+- Updated dependencies [0002615]
+- Updated dependencies [0fcb067]
+- Updated dependencies [8f9f9e8]
+- Updated dependencies [ec6503e]
+- Updated dependencies [78ee60b]
+- Updated dependencies [3ccadb5]
+- Updated dependencies [63e1a1b]
+  - @salmonui/core@0.7.0
+  - @salmonui/export@0.7.0
+
 ## 0.6.3
 
 ### Patch Changes

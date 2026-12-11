@@ -1,5 +1,22 @@
 # @salmonui/notifications
 
+## 0.7.0
+
+### Minor Changes
+
+- 72a8468: `Spinner` takes `showLabel`: the `label` is shown as text after the ring (below it in an overlay), in `.salmon-spinner__label` with `--salmon-text-secondary`, instead of only to assistive technology. The visible text replaces the visually hidden copy, so the `role="status"` content is the same and the label is announced once. Without `showLabel` the spinner renders as before.
+
+### Patch Changes
+
+- Updated dependencies [0002615]
+- Updated dependencies [0fcb067]
+- Updated dependencies [8f9f9e8]
+- Updated dependencies [ec6503e]
+- Updated dependencies [78ee60b]
+- Updated dependencies [3ccadb5]
+- Updated dependencies [63e1a1b]
+  - @salmonui/core@0.7.0
+
 ## 0.6.3
 
 ### Patch Changes
