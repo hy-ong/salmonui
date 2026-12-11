@@ -155,10 +155,11 @@ the window do not count; cells being edited and cells spanning several
 columns are skipped. A `maxLines` or `overflow: 'wrap'` column measures its
 text on one line, so the result is capped only by `maxWidth`. The width is
 clamped to `minWidth` and `maxWidth`. A column outside the rendered column
-window (column virtualization) falls back to its header text and the
-formatted values of the rendered rows. With `resizeMode="auto"` the
-auto-sized column keeps the measured width and the other columns re-fit
-around it.
+window (column virtualization) is rendered for the measurement, with the
+rendered rows, and removed again in the same frame, so it gets the width it
+would get when auto-sized after scrolling it into view. With
+`resizeMode="auto"` the auto-sized column keeps the measured width and the
+other columns re-fit around it.
 
 On a focused header, `Ctrl+Alt+ArrowRight` and `Ctrl+Alt+ArrowLeft` widen and
 narrow the column by 10 px (mirrored in RTL), and `Ctrl+Alt+Enter` auto-sizes

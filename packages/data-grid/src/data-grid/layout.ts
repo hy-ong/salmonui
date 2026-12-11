@@ -132,6 +132,8 @@ export class DataGridLayout<Row> {
   private autoWidthsVersion = 0;
   /** `resizeMode: 'auto'`: stretch the columns to fill the viewport. */
   private fitColumns = false;
+  /** Center-zone columns rendered besides the scroll window while auto-size measures them (`setMeasuredColumns`). */
+  private measuredColumns: { readonly start: number; readonly end: number } | null = null;
 
   // Derived caches.
   private layoutFor: { columns: ColumnSnapshot<Row>; state: unknown; width: number; auto: number; indent: number; fit: boolean } | null = null;
@@ -363,6 +365,17 @@ export class DataGridLayout<Row> {
     this.autoWidthsVersion++;
     this.sync();
     this.emit();
+  }
+
+  /**
+   * Auto-size of columns outside the column window: also renders the center
+   * columns `start` to `end` (exclusive) so they can be measured as they show,
+   * or the scroll window alone again (`null`).
+   */
+  setMeasuredColumns(range: { readonly start: number; readonly end: number } | null): void {
+    this.sync();
+    this.measuredColumns = range;
+    if (this.computeRanges()) this.emit();
   }
 
   hasAutoWidth(columnId: ColumnId): boolean {
@@ -621,6 +634,10 @@ export class DataGridLayout<Row> {
       colRange = this.config.virtualColumns
         ? computeRange(this.centerMetrics, this.scrollLeft, this.centerExtent(), this.config.columnOverscan)
         : fullRange(columns.center.length);
+    }
+    const measured = this.measuredColumns;
+    if (measured && this.config.virtualColumns) {
+      colRange = { ...colRange, overscanStart: Math.min(colRange.overscanStart, measured.start), overscanEnd: Math.min(columns.center.length, Math.max(colRange.overscanEnd, measured.end)) };
     }
     this.rowRange = rowRange;
     this.colRange = colRange;

@@ -35,6 +35,7 @@ import {
   type SelectionState,
 } from '@salmonui/data-grid/engine';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { createReactDataGridApi } from './api.js';
 import type { DataGridColumnDragEvent, DataGridColumnReorderEvent, DataGridColumnResizeEvent, DataGridColumnVisibilityChangeEvent } from './chrome-types.js';
@@ -1365,27 +1366,43 @@ export class DataGridInstance<Row> {
    * included, clamped to `minWidth` / `maxWidth`. Each element is cloned next
    * to itself as an invisible `max-content` box, so it keeps the styles of its
    * place in the grid; cells being edited and cells spanning columns are
-   * skipped. A column with no rendered header (outside the rendered column
-   * window) falls back to its header text and the formatted values of the row
-   * window. All DOM writes happen before all reads, so layout runs once.
+   * skipped. Center columns outside the rendered column window (column
+   * virtualization) are rendered for the measurement in one synchronous
+   * commit, with the rows of the row window, so they measure what they show
+   * once scrolled into view; `render: false` skips them instead, for a caller
+   * inside a React commit. A column with no rendered header (hidden) is
+   * skipped. All clone writes happen before all reads, so layout runs once.
    */
-  measureColumns(columnIds: readonly ColumnId[]): Map<ColumnId, number> {
+  measureColumns(columnIds: readonly ColumnId[], render = true): Map<ColumnId, number> {
     const out = new Map<ColumnId, number>();
     const root = this.root;
     if (!root || columnIds.length === 0) return out;
-    const engine = this.engine;
-    const doc = root.ownerDocument;
-    const clones: [CompiledColumn<Row>, HTMLElement[]][] = [];
-    const fallback: [CompiledColumn<Row>, HTMLElement][] = [];
-    let measurer: HTMLElement | null = null;
     const own = (el: Element): boolean => el.closest('.salmon-data-grid') === root;
-    for (const id of columnIds) {
-      const column = this.column(id);
-      if (!column) continue;
-      const key = CSS.escape(column.columnId);
-      const headers = [...root.querySelectorAll<HTMLElement>(`.salmon-data-grid-header-cell[data-column-id="${key}"]`)].filter(own);
-      if (headers.length > 0) {
-        const cells = root.querySelectorAll<HTMLElement>(`.salmon-data-grid-cell[data-column-id="${key}"]:not([aria-colspan], [data-editing])`);
+    const headersOf = (columnId: ColumnId): HTMLElement[] =>
+      [...root.querySelectorAll<HTMLElement>(`.salmon-data-grid-header-cell[data-column-id="${CSS.escape(columnId)}"]`)].filter(own);
+    let range: { start: number; end: number } | null = null;
+    if (render) {
+      let indexes: Map<ColumnId, number> | null = null;
+      for (const id of columnIds) {
+        if (headersOf(id).length > 0) continue;
+        indexes ??= new Map(this.engine.getSnapshot().columns.center.map((c, i) => [c.columnId, i]));
+        const i = indexes.get(id);
+        if (i === undefined) continue;
+        range = range ? { start: Math.min(range.start, i), end: Math.max(range.end, i + 1) } : { start: i, end: i + 1 };
+      }
+    }
+    if (range) {
+      const measured = range;
+      flushSync(() => this.layout.setMeasuredColumns(measured));
+    }
+    try {
+      const clones: [CompiledColumn<Row>, HTMLElement[]][] = [];
+      for (const id of columnIds) {
+        const column = this.column(id);
+        if (!column) continue;
+        const headers = headersOf(column.columnId);
+        if (headers.length === 0) continue;
+        const cells = root.querySelectorAll<HTMLElement>(`.salmon-data-grid-cell[data-column-id="${CSS.escape(column.columnId)}"]:not([aria-colspan], [data-editing])`);
         const list: HTMLElement[] = [];
         for (const el of [...headers, ...cells]) {
           if (!own(el) || !el.parentElement) continue;
@@ -1398,40 +1415,17 @@ export class DataGridInstance<Row> {
           list.push(clone);
         }
         clones.push([column, list]);
-        continue;
       }
-      if (!measurer) {
-        measurer = doc.createElement('div');
-        measurer.className = 'salmon-data-grid-measure';
-        measurer.setAttribute('aria-hidden', 'true');
+      for (const [column, list] of clones) {
+        let width = 0;
+        for (const clone of list) width = Math.max(width, clone.getBoundingClientRect().width);
+        out.set(column.columnId, clampColumnWidth(column, Math.ceil(width)));
       }
-      const { start, end } = this.layout.getRowWindow();
-      const group = doc.createElement('div');
-      group.className = 'salmon-data-grid-measure__group';
-      const header = doc.createElement('div');
-      header.className = 'salmon-data-grid-measure__header';
-      header.textContent = column.headerText;
-      group.appendChild(header);
-      for (let i = start; i < end; i++) {
-        const rowId = engine.getRowIdAt(i);
-        if (rowId === undefined) continue;
-        const cell = doc.createElement('div');
-        cell.className = 'salmon-data-grid-measure__cell';
-        cell.textContent = engine.getCellSnapshot(rowId, id)?.formattedValue ?? '';
-        group.appendChild(cell);
-      }
-      measurer.appendChild(group);
-      fallback.push([column, group]);
+      for (const [, list] of clones) for (const clone of list) clone.remove();
+    } finally {
+      // Back to the scroll window; it commits with the new widths.
+      if (range) this.layout.setMeasuredColumns(null);
     }
-    if (measurer) root.appendChild(measurer);
-    for (const [column, list] of clones) {
-      let width = 0;
-      for (const clone of list) width = Math.max(width, clone.getBoundingClientRect().width);
-      out.set(column.columnId, clampColumnWidth(column, Math.ceil(width)));
-    }
-    for (const [column, group] of fallback) out.set(column.columnId, clampColumnWidth(column, Math.ceil(group.getBoundingClientRect().width)));
-    for (const [, list] of clones) for (const clone of list) clone.remove();
-    measurer?.remove();
     return out;
   }
 
@@ -1454,12 +1448,21 @@ export class DataGridInstance<Row> {
     return fitted ? { ...fitWidthsOf(this.engine.getSnapshot().columns.visible, fitted), ...given } : given;
   }
 
-  /** Content-fits `width: 'auto'` columns once after mount (renderer-local, not user state). */
+  /**
+   * Content-fits `width: 'auto'` columns once after mount (renderer-local, not user state).
+   * This runs in the mount layout effect, where React cannot commit again, so columns
+   * outside the rendered column window are measured right after the commit, before paint.
+   */
   fitAutoColumns(): void {
     const ids = this.engine
       .getSnapshot()
       .columns.visible.filter((c) => c.def.width === 'auto' && !this.layout.hasAutoWidth(c.columnId))
       .map((c) => c.columnId);
-    if (ids.length) this.layout.setAutoWidths(this.measureColumns(ids));
+    if (ids.length === 0) return;
+    this.layout.setAutoWidths(this.measureColumns(ids, false));
+    if (ids.every((id) => this.layout.hasAutoWidth(id))) return;
+    queueMicrotask(() => {
+      if (this.root) this.layout.setAutoWidths(this.measureColumns(ids.filter((id) => !this.layout.hasAutoWidth(id))));
+    });
   }
 }

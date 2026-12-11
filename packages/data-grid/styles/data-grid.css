@@ -648,30 +648,6 @@
   --salmon-empty-state-padding: 0;
 }
 
-/* Offscreen measurer for autofit. */
-.salmon-data-grid-measure {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  visibility: hidden;
-  pointer-events: none;
-  contain: layout style;
-}
-
-.salmon-data-grid-measure__group {
-  width: max-content;
-}
-
-.salmon-data-grid-measure__cell,
-.salmon-data-grid-measure__header {
-  padding-inline: var(--salmon-data-grid-cell-padding-inline);
-  white-space: nowrap;
-}
-
-.salmon-data-grid-measure__header {
-  font-weight: var(--salmon-font-weight-semibold);
-}
-
 /*
  * Autofit clone of a rendered header or body cell, placed next to it for one synchronous read:
  * its natural one-line width (max-content ignores wrapping and maxLines), its own padding and border.
