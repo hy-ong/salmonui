@@ -3,11 +3,15 @@
 .salmon-combobox {
   --salmon-control-h: var(--salmon-control-height-md, 32px);
   --salmon-control-px: var(--salmon-control-padding-md, 12px);
+  /* The 24px trigger box, smaller only when a container sets the md height
+     below 28px (a compact Data Grid filter row cell: 27px), so the field
+     keeps that height instead of growing past it. */
+  --salmon-control-box: min(24px, calc(var(--salmon-control-h) - 4px));
   position: relative;
   display: inline-flex;
   box-sizing: border-box;
   font-family: var(--salmon-font-sans);
-  font-size: var(--salmon-font-size-md);
+  font-size: var(--salmon-control-font-size-md, var(--salmon-font-size-md));
   line-height: var(--salmon-line-height-normal);
   color: var(--salmon-text-primary);
 }
@@ -70,6 +74,17 @@
 /* Chips sit at the same 3px inset from the border on every side. */
 .salmon-combobox-field:has(.salmon-combobox-chip) {
   padding-inline-start: var(--salmon-space-1);
+}
+
+/* Without chips there is nothing to wrap the input under: the field keeps
+   one line and the input shrinks, so a narrow Combobox (a filter row cell)
+   keeps its buttons beside the text instead of on a second line. */
+.salmon-combobox-field:not(:has(.salmon-combobox-chip)) {
+  flex-wrap: nowrap;
+}
+
+.salmon-combobox-field:not(:has(.salmon-combobox-chip)) > .salmon-combobox-input {
+  min-inline-size: 0;
 }
 
 .salmon-combobox-field:hover {

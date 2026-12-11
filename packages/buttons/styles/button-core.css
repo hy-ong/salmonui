@@ -43,7 +43,7 @@
   background: var(--salmon-button-bg);
   color: var(--salmon-button-fg);
   font-family: var(--salmon-font-sans);
-  font-size: var(--salmon-font-size-md);
+  font-size: var(--salmon-control-font-size-md, var(--salmon-font-size-md));
   font-weight: var(--salmon-font-weight-medium);
   line-height: var(--salmon-line-height-tight);
   text-decoration: none;

@@ -250,14 +250,16 @@ export const BUDGETS = [
   // otp-field 3.79 KB. Reported, not raised (the caps predate the shared field primitive).
   // checkbox: optimized, still over the 2 KB design cap (shared field primitive ~2.4 KB); measured 4.05 KB + ~5 % (2026-11-24).
   { name: '@salmonui/inputs/checkbox', exports: ['@salmonui/inputs/checkbox'], budget: 4.25 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/inputs/checkbox/styles.css', css: ['@salmonui/inputs/checkbox/styles.css'], budget: 1.08 * KB, external: [] },
+  // 1.12 KB (2026-12-11): the field reads --salmon-control-font-size-md (shared field.css), measured 1.09 KB.
+  { name: '@salmonui/inputs/checkbox/styles.css', css: ['@salmonui/inputs/checkbox/styles.css'], budget: 1.12 * KB, external: [] },
   // radio-group: optimized, still over the 2 KB design cap (shared field primitive ~2.4 KB); measured 3.63 KB + ~5 % (2026-11-24).
   { name: '@salmonui/inputs/radio-group', exports: ['@salmonui/inputs/radio-group'], budget: 3.8 * KB, external: [...CORE, ...REACT] },
   // 0.92 KB (2026-12-10): the field error sets its own font (shared field.css), measured 0.90 KB.
   { name: '@salmonui/inputs/radio-group/styles.css', css: ['@salmonui/inputs/radio-group/styles.css'], budget: 0.92 * KB, external: [] },
   // switch: optimized, still over the 1.5 KB design cap (shared field primitive ~2.4 KB); measured 3.28 KB + ~5 % (2026-11-24).
   { name: '@salmonui/inputs/switch', exports: ['@salmonui/inputs/switch'], budget: 3.46 * KB, external: [...CORE, ...REACT] },
-  { name: '@salmonui/inputs/switch/styles.css', css: ['@salmonui/inputs/switch/styles.css'], budget: 1.01 * KB, external: [] },
+  // 1.04 KB (2026-12-11): the field reads --salmon-control-font-size-md (shared field.css), measured 1.01 KB.
+  { name: '@salmonui/inputs/switch/styles.css', css: ['@salmonui/inputs/switch/styles.css'], budget: 1.04 * KB, external: [] },
   // rating: optimized, still over the 2.5 KB design cap (shared field primitive ~2.4 KB); measured 4.30 KB + ~5 % (2026-11-24).
   { name: '@salmonui/inputs/rating', exports: ['@salmonui/inputs/rating'], budget: 4.61 * KB, external: [...CORE, ...REACT] },
   // Cascade layers (2026-11-26): measured with layers + 5 %.

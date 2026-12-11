@@ -9,7 +9,7 @@
   /* Label to field: 4px. */
   gap: var(--salmon-space-2);
   font-family: var(--salmon-font-sans);
-  font-size: var(--salmon-font-size-md);
+  font-size: var(--salmon-control-font-size-md, var(--salmon-font-size-md));
   color: var(--salmon-text-primary);
 }
 

@@ -140,6 +140,12 @@ default theme does not emit: components read them with the default value
 as a fallback, so an application that never sets `density` pays nothing.
 Application CSS reads them the same way, for example
 `min-block-size: var(--salmon-control-height-md, 32px)`.
+The single-line controls read their `md` font size the same way, from
+`--salmon-control-font-size-md` with `--salmon-font-size-md` as the
+fallback. No theme sets it: a container that sizes the controls placed in
+it sets it together with `--salmon-control-height-md`, as the Data Grid
+filter row does to give a `renderFilterCell` control the cells' height and
+font size.
 
 <!-- demo: theme-density -->
 

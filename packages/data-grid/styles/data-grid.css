@@ -1605,9 +1605,11 @@ select.salmon-data-grid-input {
      control padding, so a template lines up with the built-in input. Their
      frame starts and ends on the column's text line (the cells' inline
      padding, which density sets), as buttons line up by their box: the frame
-     is the edge you see. */
+     is the edge you see. The font size goes through the controls' own
+     --salmon-control-font-size-md (they fall back to --salmon-font-size-md):
+     a component stylesheet does not set a theme token. */
   --salmon-control-height-md: calc(var(--salmon-data-grid-header-height) - 1px - 2 * var(--salmon-space-2));
-  --salmon-font-size-md: var(--salmon-data-grid-font-size);
+  --salmon-control-font-size-md: var(--salmon-data-grid-font-size);
   display: flex;
   align-items: center;
   flex: none;
