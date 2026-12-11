@@ -47,6 +47,7 @@ function metrics(page: Page): Promise<Metrics> {
 interface HeaderColors {
   headerBg: string;
   cellBg: string;
+  sortedBg: string;
   frozenBg: string;
   selectBg: string;
   bodyCellBg: string;
@@ -78,14 +79,17 @@ function headerColors(page: Page): Promise<HeaderColors> {
     const grid = document.querySelector('.salmon-data-grid') as HTMLElement;
     const header = grid.querySelector('.salmon-data-grid-header') as HTMLElement;
     // The surface paints the header rows (the filter bar below them keeps the neutral header).
-    const bg = getComputedStyle(header.querySelector('.salmon-data-grid-header-row') as HTMLElement).backgroundColor;
+    const headerBg = getComputedStyle(header.querySelector('.salmon-data-grid-header-row') as HTMLElement).backgroundColor;
+    // Name is the sorted column: its parts sit on the sorted background.
     const nameCell = header.querySelector('.salmon-data-grid-header-cell[data-column-id="name"]') as HTMLElement;
+    const bg = getComputedStyle(nameCell).backgroundColor;
     const indicator = nameCell.querySelector('.salmon-data-grid-sort-indicator') as HTMLElement;
     const resize = nameCell.querySelector('.salmon-data-grid-resize-handle') as HTMLElement;
     const selectAll = header.querySelector('.salmon-data-grid-select-checkbox') as HTMLElement;
     return {
-      headerBg: bg,
-      cellBg: getComputedStyle(nameCell).backgroundColor,
+      headerBg,
+      cellBg: getComputedStyle(header.querySelector('.salmon-data-grid-header-cell[data-column-id="city"]') as HTMLElement).backgroundColor,
+      sortedBg: bg,
       frozenBg: getComputedStyle(header.querySelector('.salmon-data-grid-header-cell[data-column-id="id"]') as HTMLElement).backgroundColor,
       selectBg: getComputedStyle(selectAll.closest('.salmon-data-grid-header-cell') as HTMLElement).backgroundColor,
       bodyCellBg: getComputedStyle(grid.querySelector('.salmon-data-grid-rows .salmon-data-grid-row') as HTMLElement).backgroundColor,
@@ -96,7 +100,7 @@ function headerColors(page: Page): Promise<HeaderColors> {
       menuButton: ratio(getComputedStyle(nameCell.querySelector('.salmon-data-grid-column-menu-button') as HTMLElement).color, bg),
       selectAllBorder: ratio(getComputedStyle(selectAll).borderTopColor, bg),
       resizeLine: ratio(getComputedStyle(resize, '::after').backgroundColor, bg),
-      rowLine: ratio(getComputedStyle(header.querySelector('.salmon-data-grid-header-row') as HTMLElement).borderBottomColor, bg),
+      rowLine: ratio(getComputedStyle(header.querySelector('.salmon-data-grid-header-row') as HTMLElement).borderBottomColor, headerBg),
     };
   });
 }
@@ -145,8 +149,10 @@ test.describe('Data Grid table header surface', () => {
       // The header, its cells, the frozen (pinned) and the selection header cells share the seed.
       expect([c.headerBg, c.cellBg, c.frozenBg, c.selectBg]).toEqual([TEAL, TEAL, TEAL, TEAL]);
       expect(c.bodyCellBg).not.toBe(TEAL);
+      // The sorted column (Name) takes the surface's next step; its text and icons keep text contrast on it.
+      expect(c.sortedBg).not.toBe(TEAL);
       expect(c.text).toBeGreaterThanOrEqual(4.5);
-      // The sort indicator paints with the surface's secondary text color, at text contrast.
+      // The sort indicator of the sorted column paints with the surface's text color.
       expect(c.sortIndicator).toBeGreaterThanOrEqual(4.5);
       expect(c.filterButton).toBeGreaterThanOrEqual(4.5);
       expect(c.menuButton).toBeGreaterThanOrEqual(4.5);
@@ -191,5 +197,38 @@ test.describe('Data Grid table header surface', () => {
     expect(compact.cellBg).toBe(plain.cellBg);
     expect(compact.sortIndicatorColor).toBe(plain.sortIndicatorColor);
     expect(plain.text).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('a short divider separates adjacent column headings, takes no width and is gone after the last', async ({ page }) => {
+    await openGrid(page, `${PAGE}?surface`);
+    const read = () =>
+      page.evaluate(() =>
+        ['id', 'name', 'city', 'age'].map((id) => {
+          const cell = document.querySelector(`.salmon-data-grid-header-cell[data-column-id="${id}"]`) as HTMLElement;
+          const line = getComputedStyle(cell, '::after');
+          return { id, content: line.content, width: line.borderInlineEndWidth, height: parseFloat(line.height), cellHeight: cell.getBoundingClientRect().height, cellWidth: cell.getBoundingClientRect().width };
+        }),
+      );
+    const lines = await read();
+    expect(lines.map((l) => [l.id, l.content !== 'none', l.cellWidth])).toEqual([
+      ['id', true, 90],
+      ['name', true, 180],
+      ['city', true, 160],
+      ['age', false, 120],
+    ]);
+    for (const l of lines.slice(0, 3)) {
+      expect(l.width).toBe('1px');
+      expect(l.height).toBeLessThan(l.cellHeight);
+    }
+    // Autofit measures the same widths with or without the dividers.
+    const autofit = () => page.evaluate(async () => {
+      const api = (window as unknown as { __gridApi: { autoSizeColumns(): void } }).__gridApi;
+      api.autoSizeColumns();
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      return ['id', 'name', 'city', 'age'].map((id) => (document.querySelector(`.salmon-data-grid-header-cell[data-column-id="${id}"]`) as HTMLElement).getBoundingClientRect().width);
+    });
+    const withLines = await autofit();
+    await page.addStyleTag({ content: '.salmon-data-grid-header-cell::after { content: none !important; }' });
+    expect(await autofit()).toEqual(withLines);
   });
 });

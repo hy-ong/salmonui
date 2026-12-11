@@ -255,6 +255,7 @@
 }
 
 .salmon-combobox-grid-header {
+  position: relative;
   min-block-size: var(--salmon-control-height-md, 32px);
   display: flex;
   align-items: center;
@@ -262,6 +263,30 @@
   font-size: var(--salmon-font-size-sm);
   font-weight: var(--salmon-font-weight-semibold);
   background: var(--salmon-surface-header);
+}
+
+/* Column dividers: a short centred line at the end of each heading but the last, as the Data Grid's
+   (positioned, so it takes no width; the vertical grid lines replace it). */
+.salmon-combobox-grid-header:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0;
+  block-size: 1.6em;
+  border-inline-end: 1px solid var(--salmon-border-subtle);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.salmon-combobox-grid[data-grid-lines="both"] .salmon-combobox-grid-header::after,
+.salmon-combobox-grid[data-grid-lines="vertical"] .salmon-combobox-grid-header::after {
+  content: none;
+}
+
+/* Sorted columns: the header surface's first step, with the text color. */
+.salmon-combobox-grid-header:is([aria-sort="ascending"], [aria-sort="descending"]) {
+  color: var(--salmon-text-primary);
+  background: var(--salmon-surface-hover);
 }
 
 .salmon-combobox-grid-sort {

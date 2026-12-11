@@ -138,7 +138,10 @@ by id or field through `api.hideColumns()` and `api.showColumns()`,
 which raise `onBeforeColumnVisibilityChange` (cancellable) and
 `onColumnVisibilityChange`. Resizing and reordering are opt in
 with the grid `resizable` and `reorderable` props. Header edges resize
-columns with the pointer and the keyboard; double-clicking an edge,
+columns with the pointer and the keyboard (while a heading is hovered or its
+edge has keyboard focus, the resize line shows in place of the short
+divider between headings, which takes no width, so it never changes a
+measured width); double-clicking an edge,
 or calling the auto-size method,
 fits the width to the header and the rendered cells. Headers drag
 to reorder, and `Alt+ArrowLeft` / `Alt+ArrowRight` move the focused

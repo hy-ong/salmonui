@@ -352,6 +352,46 @@
 .salmon-data-grid-header-cell[data-align='end'] .salmon-data-grid-header-cell__content { text-align: end; }
 .salmon-data-grid-header-cell[data-sortable] { cursor: pointer; }
 
+/*
+ * Column dividers: a short line, centred, at the end of each column heading but the last (and the
+ * selection column), in the header surface's border color. It is positioned, so it takes no width and
+ * autofit measures the same; a border, so forced colors paint it with a system color. The vertical grid
+ * lines replace it, and a visible resize handle takes its place. Stacked group cells keep their own
+ * full-height border.
+ */
+.salmon-data-grid-header-cell:not(.salmon-data-grid-header-group, [data-selection-column])::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0;
+  height: 1.6em;
+  border-inline-end: 1px solid var(--salmon-border-subtle);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.salmon-data-grid-header-row > :last-child > .salmon-data-grid-header-cell:last-child::after,
+.salmon-data-grid-header-row > :last-child > .salmon-data-grid-fixed:last-child > .salmon-data-grid-header-cell:last-child::after,
+.salmon-data-grid[data-grid-lines='both'] .salmon-data-grid-header-cell::after,
+.salmon-data-grid[data-grid-lines='vertical'] .salmon-data-grid-header-cell::after,
+.salmon-data-grid-header-cell:hover:has(> .salmon-data-grid-resize-handle)::after,
+.salmon-data-grid-header-cell:has(> .salmon-data-grid-resize-handle:focus-visible)::after {
+  content: none;
+}
+
+/* Sorted columns: the header surface's first step, away from the text (its text and icons keep 4.5:1 or more). */
+.salmon-data-grid-header-cell[data-sorted] {
+  background: var(--salmon-surface-hover);
+}
+
+.salmon-data-grid-header-cell[data-sorted] .salmon-data-grid-sort-indicator {
+  color: var(--salmon-text-primary);
+}
+
+.salmon-data-grid-header-cell[data-sorted] .salmon-data-grid-header-button:hover {
+  background: var(--salmon-surface-selected);
+}
+
 .salmon-data-grid-header-cell:focus-visible,
 .salmon-data-grid-cell:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
@@ -495,6 +535,11 @@
 
 .salmon-data-grid-header-cell[aria-selected='true'] {
   background: var(--salmon-surface-selected);
+}
+
+/* A selected sorted column goes one step further; :where keeps the forced-colors Highlight rule above it. */
+.salmon-data-grid-header-cell[data-sorted]:where([aria-selected='true']) {
+  background: var(--salmon-surface-selected-hover);
 }
 
 .salmon-data-grid-cell[data-selection-column],

@@ -196,6 +196,17 @@ both color schemes. `tableHeader` defaults to `'primary'`: column headings
 take the primary color with a derived foreground unless the theme sets
 another seed. The Data Grid filter bar, summary rows and footer keep the
 neutral header surface.
+
+On the table header, adjacent column headings are separated by a short,
+vertically centered line (1px wide, 1.6em high) in the surface's border
+color, with none after the last column; it is positioned, so it takes no
+column width. With `gridLines` `'both'` or `'vertical'` the full-height
+column lines replace it. A sorted column heading (every column of a
+multi-column sort) takes the surface's hover step, one step away from the
+text: darker on a dark header, lighter on a light one, with the text and the
+icons still at 4.5:1 or more (7:1 for the text under
+`prefers-contrast: more`); a selected sorted column goes one step further.
+The data cells of a sorted column keep the row colors.
 The theme derives the rest of the region's colors from its background, per
 scheme:
 
@@ -236,7 +247,7 @@ colors on the theme scope:
 | `--salmon-surface-<name>-bg`, `-fg`, `-muted` | Background, text, secondary text |
 | `--salmon-surface-<name>-hover` | Item hover background |
 | `--salmon-surface-<name>-selected-bg`, `-selected-fg` | Selected item background and text |
-| `--salmon-surface-<name>-border` | Dividers |
+| `--salmon-surface-<name>-border` | Dividers (on the table header: the line between column headings) |
 
 with `<name>` one of `sidebar`, `app-bar` and `table-header`:
 
@@ -330,7 +341,9 @@ below); an explicit prop wins over the density.
 ## Data Grid appearance
 
 - `gridLines`: `'default'`, `'both'`, `'horizontal'`, `'vertical'` or
-  `'none'`.
+  `'none'`. Without vertical lines (`'default'`, `'horizontal'`, `'none'`)
+  the column headings keep a short divider between them; `'both'` and
+  `'vertical'` draw full-height column lines instead.
 - `striped` (alternate row shading) and `highlightOnHover`, both default
   `true`.
 - A fixed `rowHeight` (default 36 px, 32 px at compact density), or a

@@ -37,11 +37,25 @@
 
 /* The theme's table header surface (the primary seed by default); the plain header surface outside a theme. */
 .salmon-table > thead > tr > th {
+  position: relative;
   block-size: 40px;
   color: var(--salmon-surface-table-header-fg, inherit);
   background: var(--salmon-surface-table-header-bg, var(--salmon-surface-header));
   font-weight: var(--salmon-font-weight-semibold);
   border-block-end-color: var(--salmon-surface-table-header-bg, var(--salmon-border-default));
+}
+
+/* Column dividers: a short centred line at the end of each heading but the last and the spanning ones, as the
+   Data Grid's (positioned, so it takes no width), in the table header surface's border color. */
+.salmon-table > thead > tr > th:not(:last-child, [colspan])::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0;
+  block-size: 1.6em;
+  border-inline-end: 1px solid var(--salmon-surface-table-header-border, var(--salmon-border-subtle));
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .salmon-table > tbody > tr > th {

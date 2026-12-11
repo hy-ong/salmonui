@@ -38,6 +38,14 @@ sorted.
 `'clearSort'` items sort the column the menu was opened on; the
 item for the current direction is disabled.
 
+A sorted column heading is also shaded one step away from the header
+text (darker on the default primary header), and its arrow takes the
+header text color, so the sorted columns stand out at a glance; with a
+multi-column sort every sorted column is shaded. This follows the sort
+state wherever it comes from: a click, the API, the column menu or a
+controlled or remote `sorting.sortBy`. The data cells keep the row colors
+(see [Appearance](/docs/data-grid/appearance)).
+
 By default only a sorted header shows its direction arrow.
 `sorting.indicators: 'always'` gives every sortable header an up and down
 arrow pair, the active direction at full strength, so the sortable columns
