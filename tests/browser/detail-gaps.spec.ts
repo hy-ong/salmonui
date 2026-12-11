@@ -240,20 +240,20 @@ test.describe('child grids', () => {
       const parent = document.getElementById('customers') as HTMLElement;
       const child = document.getElementById('customers/c1') as HTMLElement;
       const parentCell = parent.querySelector('.salmon-data-grid-rows > [data-row-id="c0"] [data-column-id="name"]') as HTMLElement;
-      const childCell = child.querySelector('.salmon-data-grid-rows > [data-row-id] [data-column-id="orderId"]') as HTMLElement;
-      // Reference: an unthemed element outside the ThemeProvider.
-      const outside = document.getElementById('before') as HTMLElement;
+      // :scope keeps the match inside the child: the parent's rows also contain the child's header.
+      const childCell = child.querySelector(':scope .salmon-data-grid-rows > [data-row-id] [data-column-id="orderId"]') as HTMLElement;
       return {
         parent: read(parent),
         child: read(child),
         parentCellColor: getComputedStyle(parentCell).color,
         childCellColor: getComputedStyle(childCell).color,
-        outsidePrimary: getComputedStyle(outside).getPropertyValue('--salmon-color-primary').trim(),
         scope: child.closest('.salmon-theme-scope')?.getAttribute('data-salmon-color-scheme') ?? null,
       };
     });
     expect(styles.parent.primary).not.toBe('');
-    expect(styles.parent.primary).not.toBe(styles.outsidePrimary);
+    // Not the default dark primary. (An element outside the provider is no
+    // reference: the only top-level ThemeProvider puts its theme on <html>.)
+    expect(styles.parent.primary).not.toBe('#4783ff');
     expect(styles.child).toEqual(styles.parent);
     expect(styles.childCellColor).toBe(styles.parentCellColor);
     expect(styles.scope).toBe('dark');
