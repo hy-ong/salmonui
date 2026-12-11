@@ -228,3 +228,49 @@
   color: var(--salmon-color-primary-text);
   background: none;
 }
+
+/* Forced colors: `forced-color-adjust: none` keeps the masks painted, but their currentColor is then the theme
+ * color the system color replaced (near-white on a primary table header, light gray in the dark scheme), so
+ * the masks take the system text colors: HighlightText on Highlight fills, GrayText when disabled. */
+@media (forced-colors: active) {
+  .salmon-data-grid-sort-indicator::before,
+  .salmon-data-grid-sort-indicator[data-pair]::after,
+  .salmon-data-grid-filter-button::before,
+  .salmon-data-grid-column-menu-button::before,
+  .salmon-data-grid-group-toggle-button::before,
+  .salmon-data-grid-group-toggle::before,
+  .salmon-data-grid-detail-toggle::before,
+  .salmon-data-grid-group-chip__remove::before,
+  .salmon-data-grid-edit-dialog__close::before,
+  .salmon-data-grid-sheet__close-icon::before,
+  .salmon-data-grid-button[data-action='removeCondition']::before,
+  .salmon-data-grid-pager__first::before,
+  .salmon-data-grid-pager__prev::before,
+  .salmon-data-grid-pager__next::before,
+  .salmon-data-grid-pager__last::before,
+  .salmon-data-grid-menu__check[data-checked]::before,
+  .salmon-data-grid-menu__submenu-arrow::before,
+  .salmon-data-grid-toolbar__more-icon::before,
+  .salmon-data-grid-row-drag-handle::before {
+    background: CanvasText;
+  }
+
+  .salmon-data-grid-header-cell[aria-selected='true'] .salmon-data-grid-sort-indicator::before,
+  .salmon-data-grid-header-cell[aria-selected='true'] .salmon-data-grid-sort-indicator[data-pair]::after,
+  .salmon-data-grid-header-cell[aria-selected='true'] .salmon-data-grid-filter-button::before,
+  .salmon-data-grid-header-cell[aria-selected='true'] .salmon-data-grid-column-menu-button::before,
+  .salmon-data-grid-row[data-selected] .salmon-data-grid-group-toggle::before,
+  .salmon-data-grid-row[data-selected] .salmon-data-grid-detail-toggle::before,
+  .salmon-data-grid-row[data-selected] .salmon-data-grid-row-drag-handle::before,
+  .salmon-data-grid-menu__item[data-active] .salmon-data-grid-menu__check[data-checked]::before,
+  .salmon-data-grid-menu__item[data-active] .salmon-data-grid-menu__submenu-arrow::before {
+    background: HighlightText;
+  }
+
+  .salmon-data-grid-pager__first:disabled::before,
+  .salmon-data-grid-pager__prev:disabled::before,
+  .salmon-data-grid-pager__next:disabled::before,
+  .salmon-data-grid-pager__last:disabled::before {
+    background: GrayText;
+  }
+}
