@@ -39,20 +39,29 @@
   .salmon-container { max-inline-size: var(--salmon-container-max-inline-size, 1536px); }
 }
 
-/* fill: the frame and the Container take the parent's (definite) height; the
-   Container is a flex column whose direct Stack child takes the height left
-   (Stack.Item grow does the same). Content taller than that scrolls the parent. */
+/* fill: the frame takes the parent's (definite) height and is a flex column;
+   the Container fills it and is a flex column itself, whose direct Stack child
+   takes the height left (Stack.Item grow does the same). Content taller than
+   that scrolls the parent: the Container starts at its content height and does
+   not shrink, so it grows past the frame and its bottom padding stays below
+   the last child. In that content height a Stack.Item grow counts only its
+   minSize: a 0px basis, where 0% would read as the item's whole content. */
 .salmon-container-frame[data-fill] {
+  display: flex;
+  flex-direction: column;
   block-size: 100%;
 }
 .salmon-container[data-fill] {
   display: flex;
   flex-direction: column;
-  block-size: 100%;
+  flex: 1 0 auto;
 }
 .salmon-container[data-fill] > .salmon-stack {
   flex: 1 1 0%;
   min-block-size: 0;
+}
+.salmon-container[data-fill] > .salmon-stack > .salmon-stack-item[data-grow] {
+  flex-basis: 0px;
 }
 
 /* Full screen (requestFullscreen on the Container's ref): the page surface

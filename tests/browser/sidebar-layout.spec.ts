@@ -313,6 +313,9 @@ test.describe('Container fill with a Stack', () => {
     await page.locator('#fill .salmon-sidebar-main').evaluate((el) => el.scrollTo(0, el.scrollHeight));
     const pager = await page.locator('#fill-records .salmon-data-grid-pager').boundingBox();
     expect(pager!.y + pager!.height).toBeLessThanOrEqual(600);
+    // Scrolled to the end, the Container's bottom padding (24px) is below the last child.
+    const records = await page.locator('#fill-records').boundingBox();
+    expect(600 - (records!.y + records!.height)).toBe(24);
     expect(problems).toEqual([]);
   });
 });

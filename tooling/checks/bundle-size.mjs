@@ -601,7 +601,7 @@ export const BUDGETS = [
   { name: '@salmonui/layout/container', exports: ['@salmonui/layout/container'], budget: 0.4 * KB, external: REACT },
   // 0.71 KB (2026-12-10): the stylesheet carries the Stack rules for `fill`, the full-screen
   // surface and Stack.Item minSize, measured 0.67 KB + 5 %.
-  { name: '@salmonui/layout/container/styles.css', css: ['@salmonui/layout/container/styles.css'], budget: 0.71 * KB, external: [] },
+  { name: '@salmonui/layout/container/styles.css', css: ['@salmonui/layout/container/styles.css'], budget: 0.75 * KB, external: [] },
   // Stack (with verticalBelow, the full-screen surface and Stack.Item minSize): measured 0.55 KB JS
   // and 0.47 KB CSS, plus about 5 % (2026-12-10).
   { name: '@salmonui/layout/stack', exports: ['@salmonui/layout/stack'], budget: 0.58 * KB, external: REACT },
