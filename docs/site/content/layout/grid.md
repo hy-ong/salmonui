@@ -34,7 +34,8 @@ export function Profile() {
 
 `columns` is the most columns (default 2) and `gap` the space between
 rows and columns (the same numbering as [Stack](/docs/layout/stack#gap),
-default `4`, 1rem).
+default `4`, 1rem; 12px inside a container such as a Card body or a Dialog
+body, see [Spacing](/docs/layout/spacing)).
 
 Grid drops columns as **its own width** shrinks, not the viewport's, so
 the same form works in a Dialog, a Drawer or the page. Each column is at

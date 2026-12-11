@@ -164,6 +164,18 @@ Individual checks (`deps:check`, `pack:check`, `bundle:check`,
   (`tooling/checks/packages.manifest.mjs`) allows it (`npm run isolation:check`).
 - Styles use `--salmon-*` custom properties and `.salmon-*` classes; no
   CSS-in-JS runtime and no utility-class frameworks.
+- Spacing follows the levels in `docs/site/content/layout/spacing.md`
+  (the Spacing page): 16px page gutter; 12px inset on every side of a
+  framed or filled container and 12px between its groups; 8px between the
+  controls of a row; 4px from a label to its field and 8px from an icon to
+  its text. Within one container every band (toolbar, header, content,
+  footer) starts and ends on the inset line. Use only `--salmon-space-*`
+  and `--salmon-control-padding-*` values; a container that pads its
+  content sets `--salmon-group-gap: var(--salmon-space-4)`, and a band
+  that lines up with Data Grid cells reads
+  `--salmon-data-grid-cell-padding-inline` so it follows density. A
+  deliberate exception goes into that page's exception list with its
+  reason.
 - Add or update tests with every change, and update the docs page under
   `docs/site/content/` (and a demo under `docs/site/demos/` where it helps)
   when behavior or API changes.

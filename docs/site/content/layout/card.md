@@ -81,6 +81,10 @@ and `--salmon-card-padding-inline` variables, and without those it is
 still has no top padding. A nested card does not inherit its parent's
 `padding`.
 
+Inside the body, a Stack, Grid or FormRenderer without its own `gap`
+spaces its children 12px apart, and the buttons of `Card.Actions` are 8px
+apart ([Spacing](/docs/layout/spacing)).
+
 The stylesheet is 0.85 KB gzip; the JavaScript is 0.64 KB.
 
 API reference: [`@salmonui/layout/card`](/docs/reference/layout/card) and [`@salmonui/layout/avatar`](/docs/reference/layout/avatar).

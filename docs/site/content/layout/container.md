@@ -115,7 +115,9 @@ A [`Stack`](/docs/layout/stack) directly inside the Container lays out
 the page's sections, so without a `gap` prop its gap is the gutter too:
 the space between a filter Card and a Data Grid matches the space between
 them and the sidebar. A `gap` prop, or `--salmon-stack-gap` on an
-ancestor, still wins, and a Stack nested deeper keeps the usual 1rem.
+ancestor, still wins, and a Stack nested deeper keeps its usual default
+(1rem, or 12px inside a container such as a Card body; see
+[Spacing](/docs/layout/spacing)).
 
 ## Fill the height
 
@@ -196,7 +198,8 @@ export function SignInPage() {
 the fields and the button are inline boxes that sit side by side, each
 as wide as its content (a password field is wider than an email field by
 its reveal button), with no space between them. The `Stack` puts them in
-a column 1rem apart and `fullWidth` makes each as wide as the Card.
+a column 12px apart (the default inside a Card body) and `fullWidth`
+makes each as wide as the Card.
 
 `100dvh` includes the Container's block padding, so the page does not
 scroll unless the Card is taller than the viewport, as long as the

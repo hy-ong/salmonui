@@ -126,7 +126,10 @@ step and density picks the set.
   instead of 14px (Tree Grid and Pivot Table render through the same
   cells). An explicit `rowHeight` or `headerHeight` prop always wins.
 - Spacing, radius, type scale and icon sizes stay the same: compact is
-  tighter controls and rows, not a different layout.
+  tighter controls and rows, not a different layout. The one exception is
+  the Data Grid's toolbar, group panel and pager, whose sides follow the
+  cells' padding so they stay in line with the cell text
+  ([Spacing](/docs/layout/spacing#density)).
 - A nested `ThemeProvider` that does not set `density` inherits it, so one
   setting at the root covers the whole application, and a compact panel
   inside a default page is one nested provider.

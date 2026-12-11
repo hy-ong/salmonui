@@ -121,9 +121,9 @@ new props:
 | --- | --- | --- |
 | `--salmon-sidebar-menu-item-inset` | `8px` | the gap between a row and the menu edge |
 | `--salmon-sidebar-menu-item-padding` | `12px` | the inline padding inside a row |
-| `--salmon-sidebar-menu-group-inset` | `20px` | the inline start of a group heading |
+| `--salmon-sidebar-menu-group-inset` | the item inset plus the item padding (20px) | the inline start of a group heading, in line with the row text |
 | `--salmon-sidebar-menu-group-font-size` | the small font size | the group heading size |
-| `--salmon-sidebar-menu-indent` | `26px` | the extra start padding per submenu level |
+| `--salmon-sidebar-menu-indent` | `24px` (the 16px icon and its 8px gap) | the extra start padding per submenu level |
 
 ```tsx
 <SidebarMenu
@@ -214,7 +214,7 @@ the neutral theme colors otherwise:
 Group headings mix the item color with the background. Set the variables in
 the theme for a dark sider (every sidebar menu, flyout and tooltip
 follows), or on one container. `--salmon-sidebar-menu-item-height` (36px)
-and `--salmon-sidebar-menu-indent` (26px per level) adjust the rows.
+and `--salmon-sidebar-menu-indent` (24px per level) adjust the rows.
 `className`, `style` and DOM props reach the root; parts carry
 `.salmon-sidebar-menu-*` classes (`-link`, `-icon`, `-label`, `-badge`,
 `-group-label`, `-submenu`, `-flyout`, `-tooltip`).
