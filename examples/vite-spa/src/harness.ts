@@ -191,6 +191,7 @@ export function configure(params: URLSearchParams, rows: Row[], columns: DataGri
     extra.styles = Object.fromEntries(parts.map((p) => [p, { '--part': p } as CSSProperties]));
   }
   // Query UI switches: ?qsort[=multi] ?qfilter=row|menu|checklist|excel ?qfilterOp ?qimmediate=ms
+  // ?qstringOps=contains,startsWith (filtering.operators.string)
   // ?qpage=<pageSize>&qsizes ?qsearch[=text] ?qevents (records the before/after events, as JSON, into
   // window.__queryEvents; window.__cancelNext = true cancels the next before-event).
   if (params.has('qsort')) extra.sorting = { multiple: params.get('qsort') === 'multi' };
@@ -199,6 +200,7 @@ export function configure(params: URLSearchParams, rows: Row[], columns: DataGri
       ui: (params.get('qfilter') || 'row') as 'row',
       ...(params.has('qfilterOp') ? { showOperators: true } : {}),
       ...(params.has('qimmediate') ? { trigger: 'input' as const, debounce: Number(params.get('qimmediate') || 0) } : {}),
+      ...(params.has('qstringOps') ? { operators: { string: (params.get('qstringOps') ?? '').split(',') } } : {}),
     };
   }
   // ?qbuilder: the filter builder dialog with its toolbar item.

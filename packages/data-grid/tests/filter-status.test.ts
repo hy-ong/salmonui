@@ -37,6 +37,32 @@ describe('filtering.showStatus', () => {
     assert.equal(statusOf(render({ rows: 40, paging: true, filtering: { ui: 'excel', filters } })), undefined, 'filter bar only');
   });
 
+  it('shows values as the cells do (valueFormatter, format, boolean text), and typed text as typed', () => {
+    const html = render({
+      rows: 40,
+      paging: true,
+      localeText: { true: 'Yes' },
+      columns: [
+        { field: 'id', header: 'ID', primaryKey: true },
+        // A code column: the cell and the status show the label.
+        { field: 'name', header: 'Name', valueFormatter: (value) => `Label of ${String(value)}` },
+        { field: 'age', header: 'Age', type: 'number', format: 'N1' },
+        { field: 'active', header: 'Active', type: 'boolean' },
+        { field: 'joined', header: 'Joined', type: 'date', format: 'yMMMd' },
+      ],
+      filtering: {
+        filters: [
+          { field: 'name', operator: 'in', value: ['Person 1', 'Person 2'] },
+          { field: 'name', operator: 'contains', value: 'son', logic: 'and' },
+          { field: 'age', operator: 'between', value: [30, 40] },
+          { field: 'active', operator: 'equal', value: true },
+          { field: 'joined', operator: 'greaterThan', value: '2024-01-05' },
+        ],
+      },
+    });
+    assert.equal(statusOf(html), 'Filtered by Name: In Label of Person 1, Label of Person 2; Name: Contains son; Age: Between 30.0 – 40.0; Active: Equal Yes; Joined: Greater than Jan 5, 2024');
+  });
+
   it('reads its text from the catalog', () => {
     const html = render({
       rows: 40,

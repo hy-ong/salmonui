@@ -181,28 +181,29 @@ export type BarExpression = { readonly operator: string; readonly value: Json } 
 
 /**
  * Filter bar text to a condition: an optional operator prefix (`>=`, `<=`,
- * `!=`, `<>`, `>`, `<`, `=`), `*` / `%` wildcards on strings (`like`),
- * else `operator`. Empty text is `null` (clear); unparsable text `'invalid'`.
+ * `!=`, `<>`, `>`, `<`, `=`), `*` / `%` wildcards on strings (`like`), a
+ * `a..b` range on numbers and dates (`between`), else `operator`. A prefix, a
+ * wildcard or a range picks its operator only when `allowed` (the column's
+ * operators) has it; otherwise the whole text is the value of `operator`.
+ * Empty text is `null` (clear); unparsable text `'invalid'`.
  */
-export function parseBarExpression(column: CompiledColumn<unknown>, raw: string, operator: string, allowPrefix: boolean): BarExpression {
+export function parseBarExpression(column: CompiledColumn<unknown>, raw: string, operator: string, allowPrefix: boolean, allowed: readonly string[]): BarExpression {
   let text = raw.trim();
   if (text === '') return NO_VALUE_OPERATORS.has(operator) ? { operator, value: null } : null;
   if (NO_VALUE_OPERATORS.has(operator)) return { operator, value: null };
   let op = operator;
   if (allowPrefix) {
-    for (const [prefix, name] of PREFIX_OPERATORS) {
-      if (text.startsWith(prefix)) {
-        op = name;
-        text = text.slice(prefix.length).trim();
-        break;
-      }
+    const match = PREFIX_OPERATORS.find(([prefix]) => text.startsWith(prefix));
+    if (match && allowed.includes(match[1])) {
+      op = match[1];
+      text = text.slice(match[0].length).trim();
+      if (text === '') return 'invalid';
     }
-    if (text === '') return 'invalid';
   }
   const type = valueTypeOf(column);
-  if (type === 'string' && op === operator && /[*%]/.test(text) && op !== 'like' && op !== 'wildcard') op = 'like';
+  if (type === 'string' && op === operator && /[*%]/.test(text) && op !== 'like' && op !== 'wildcard' && allowed.includes('like')) op = 'like';
   // `a..b` on a number or date column is a range (the text a `between` condition is written back as).
-  if (allowPrefix && op === operator && (type === 'number' || type === 'date') && text.includes('..')) op = 'between';
+  if (allowPrefix && op === operator && (type === 'number' || type === 'date') && text.includes('..') && allowed.includes('between')) op = 'between';
   if (op === 'between') {
     const parts = text.split(/\s*(?:\.\.|,|\bto\b)\s*/i);
     if (parts.length !== 2) return 'invalid';

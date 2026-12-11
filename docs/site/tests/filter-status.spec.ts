@@ -25,14 +25,14 @@ test.describe('filter status in the pager and getFilteredRows', () => {
   test('the status is server-rendered, follows the filter row and showStatus; getFilteredRows spans every page', async ({ page }) => {
     // The initial filters are in the server HTML, before any script runs.
     const html = await (await page.request.get('/demos/data-grid/filter-status')).text();
-    expect(html).toContain('Filtered by Country: Equal Japan; Amount: Greater than or equal 200');
+    expect(html).toContain('Filtered by Country: Equal Japan; Amount: Greater than or equal $200.00');
     const problems = await open(page, 'filter-status');
-    await expect(status(page)).toHaveText('Filtered by Country: Equal Japan; Amount: Greater than or equal 200');
+    await expect(status(page)).toHaveText('Filtered by Country: Equal Japan; Amount: Greater than or equal $200.00');
     // A filter row change updates the message.
     const customer = page.getByRole('textbox', { name: 'Filter Customer' });
     await customer.fill('a');
     await customer.press('Enter');
-    await expect(status(page)).toHaveText('Filtered by Country: Equal Japan; Amount: Greater than or equal 200; Customer: Contains a');
+    await expect(status(page)).toHaveText('Filtered by Country: Equal Japan; Amount: Greater than or equal $200.00; Customer: Contains a');
     // getFilteredRows: every filtered row, not just the 10-row page.
     const total = await pagerItems(page);
     expect(total).toBeGreaterThan(10);

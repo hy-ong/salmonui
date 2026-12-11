@@ -128,6 +128,27 @@ test.describe('filter row', () => {
     expect(problems).toEqual([]);
   });
 
+  test('prefixes and wildcards a column does not offer are text; a rejected change shows the applied filter again', async ({ page }) => {
+    const problems = collectProblems(page);
+    // Text columns offer `contains` only.
+    await openGrid(page, `${SMALL}&qfilter=row&qevents&qstringOps=contains`);
+    const input = page.getByRole('textbox', { name: 'Filter Text 1' });
+    const s1Filters = () => page.evaluate(() => (window.__gridApi.engine.getSnapshot().query.filters as unknown as { columnId: string; operator: string; value: unknown }[]).filter((f) => f.columnId === 's1'));
+    for (const text of ['=word-1', '>word', 'word-1*']) {
+      await input.fill(text);
+      await input.press('Enter');
+      await expect.poll(s1Filters).toEqual([expect.objectContaining({ operator: 'contains', value: text })]);
+      await expect(input).not.toHaveAttribute('aria-invalid');
+    }
+    // onBeforeFilterChange prevents the next change: the filter stays and the input shows it again.
+    await input.fill('word-2');
+    await page.evaluate(() => ((window as unknown as { __cancelNext: boolean }).__cancelNext = true));
+    await input.press('Enter');
+    await expect(input).toHaveValue('word-1*');
+    expect(await s1Filters()).toEqual([expect.objectContaining({ operator: 'contains', value: 'word-1*' })]);
+    expect(problems).toEqual([]);
+  });
+
   test('input trigger with the operator selector', async ({ page }) => {
     await openGrid(page, `${SMALL}&qfilter=row&qfilterOp&qimmediate=0`);
     const op = page.getByRole('combobox', { name: 'Text 1 filter operator' });

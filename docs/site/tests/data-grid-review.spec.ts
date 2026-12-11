@@ -117,6 +117,23 @@ test('filter row operators: narrow columns get an icon-only trigger, wider ones 
   expect(problems).toEqual([]);
 });
 
+test('filter row: a renderFilterCell Select fills its cell and lines up with the built-in inputs', async ({ page }) => {
+  const problems = await open(page, '/demos/data-grid/filter-row');
+  const box = (selector: string) =>
+    page.locator(selector).first().evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      return { left: r.left, right: r.right, top: r.top, height: r.height, padding: s.paddingInlineStart, font: s.fontSize };
+    });
+  const cell = await box('.salmon-data-grid-filter-bar__cell[data-column-id="country"]');
+  // The demo's Select has no style: it spans the cell inside the 4px inset.
+  const select = await box('.salmon-data-grid-filter-bar__cell[data-column-id="country"] [role="combobox"]');
+  const input = await box('.salmon-data-grid-filter-bar__cell[data-column-id="customer"] input');
+  expect([select.left - cell.left, cell.right - select.right]).toEqual([4, 4]);
+  expect([select.top, select.height, select.padding, select.font]).toEqual([input.top, input.height, input.padding, input.font]);
+  expect(problems).toEqual([]);
+});
+
 test('column menu: a link item (href) looks like the other items', async ({ page }) => {
   const problems = await open(page, '/demos/data-grid/column-menu');
   await page.locator('.salmon-data-grid-header-cell .salmon-data-grid-column-menu-button').first().click();

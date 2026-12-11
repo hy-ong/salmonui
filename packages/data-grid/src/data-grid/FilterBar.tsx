@@ -87,11 +87,12 @@ function FilterBarCellImpl({ column, colIndex }: { column: CompiledColumn<unknow
     [],
   );
 
-  const dispatch = (condition: { operator: string; value: Json } | null): void => {
+  /** Applies the condition (null clears); false when the grid rejected it (`onBeforeFilterChange` prevented it). */
+  const dispatch = (condition: { operator: string; value: Json } | null): boolean => {
     const filters = engine.getSnapshot().query.filters;
     const conditions = condition ? [condition] : [];
-    if (!condition && getColumnFilters(filters, columnId).length === 0) return;
-    instance.dispatchFrom('keyboard', conditionsCommand(filters, columnId, conditions, 'and', filterSource('row')));
+    if (!condition && getColumnFilters(filters, columnId).length === 0) return true;
+    return instance.dispatchFrom('keyboard', conditionsCommand(filters, columnId, conditions, 'and', filterSource('row'))).status !== 'rejected';
   };
   const apply = (raw: string, op = operator): void => {
     if (timer.current !== null) clearTimeout(timer.current);
@@ -103,14 +104,22 @@ function FilterBarCellImpl({ column, colIndex }: { column: CompiledColumn<unknow
       return;
     }
     shown.current = null;
-    const parsed = parseBarExpression(column, raw, op, !showOperator);
+    const parsed = parseBarExpression(column, raw, op, !showOperator, operators);
     if (parsed === 'invalid') {
       input?.setAttribute('aria-invalid', 'true');
       return;
     }
     input?.removeAttribute('aria-invalid');
     own.current = parsed ? `${parsed.operator}${SEP}${JSON.stringify(parsed.value ?? null)}` : '';
-    dispatch(parsed);
+    if (dispatch(parsed)) return;
+    // Rejected (`onBeforeFilterChange` prevented it): the applied filter stays, and the input shows it again, as a
+    // controlled input shows its value when a change is not taken.
+    own.current = null;
+    const text = appliedText();
+    shown.current = appliedOperator === null ? null : text;
+    if (input) input.value = text;
+    // The operator dropdown may have just set another draft operator (same event): set the applied one back.
+    if (showOperator && appliedOperator !== null && operators.includes(appliedOperator)) setDraftOperator(appliedOperator);
   };
   const onInput = (raw: string): void => {
     if (onEnter) return;

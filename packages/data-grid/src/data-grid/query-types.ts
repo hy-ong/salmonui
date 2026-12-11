@@ -164,6 +164,12 @@ export interface DataGridFiltering {
 export interface DataGridColumnFilter {
   ui?: DataGridFilterUi;
   operator?: DataGridFilterOperator;
+  /**
+   * Operators offered for this column, in order (overrides
+   * `filtering.operators`). The filter row applies a prefix (`>=`), a
+   * wildcard (`*`, `%`) or a range (`a..b`) only when its operator is in the
+   * list; otherwise the text is the value of the default operator.
+   */
   operators?: readonly DataGridFilterOperator[];
   /**
    * Attributes of the built-in value editors of this column: `placeholder`, `min`, `max`, `step`, `inputMode`,

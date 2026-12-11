@@ -24,7 +24,6 @@ function CountryFilterCell(ctx: DataGridFilterContext<Order>) {
       data={COUNTRY_OPTIONS}
       value={typeof ctx.value === 'string' ? ctx.value : 'all'}
       onValueChange={(value) => (value == null || value === 'all' ? ctx.clear() : ctx.apply(String(value)))}
-      style={{ inlineSize: '100%' }}
     />
   );
 }

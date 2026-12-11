@@ -17,7 +17,9 @@
   min-width: 0;
   overflow: hidden;
   font-family: var(--salmon-font-sans);
-  font-size: var(--salmon-font-size-cell, var(--salmon-font-size-md));
+  /* The cells' font size, also given to the controls of the filter row. */
+  --salmon-data-grid-font-size: var(--salmon-font-size-cell, var(--salmon-font-size-md));
+  font-size: var(--salmon-data-grid-font-size);
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-raised);
@@ -1464,6 +1466,13 @@ select.salmon-data-grid-input {
 
 /* Filter bar. */
 .salmon-data-grid-filter-bar__cell {
+  /* The controls of the cell, built-in or from renderFilterCell (Select,
+     TextField, DatePicker, ...), read the control metrics from these
+     variables: they fill the row inside the 4px inset (the row's height
+     less its 1px bottom border), use the cells' font size, and keep the
+     control padding, so a template lines up with the built-in input. */
+  --salmon-control-height-md: calc(var(--salmon-data-grid-header-height) - 1px - 2 * var(--salmon-space-2));
+  --salmon-font-size-md: var(--salmon-data-grid-font-size);
   display: flex;
   align-items: center;
   flex: none;
@@ -1476,9 +1485,13 @@ select.salmon-data-grid-input {
 .salmon-data-grid-filter-bar__cell .salmon-data-grid-input {
   width: 100%;
   height: 100%;
+  padding-inline: var(--salmon-control-padding-md, 12px);
 }
 
+/* Every control fills the cell's width (a Select is otherwise as wide as
+   its widest option) and shrinks with a narrow column. */
 .salmon-data-grid-filter-bar__cell.salmon-data-grid-filter-bar__cell > * {
+  flex: 1 1 auto;
   min-inline-size: 0;
   max-inline-size: 100%;
 }

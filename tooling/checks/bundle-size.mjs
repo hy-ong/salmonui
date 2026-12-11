@@ -731,7 +731,9 @@ const FEATURE_CLOSURES = [
   // 4 -> 4.45 KB (2026-12-08): the pager's page field (`paging.pageJump`), measured 4.23 KB + 5 %.
   // 4.45 -> 4.8 KB (2026-12-08): remote totals not yet known, the move to the last page and the
   // scroll to the first row on a page change, measured 4.57 KB + 5 %.
-  { name: 'paging', budget: 4.8 * KB },
+  // 4.8 -> 5.15 KB (2026-12-11): the filter status shows values as the cells do (valueFormatter,
+  // format, boolean text, a calendar day in the time zone), measured 4.91 KB + 5 %.
+  { name: 'paging', budget: 5.15 * KB },
   { name: 'spans', budget: 3.5 * KB },
   { name: 'rowDrag', budget: 3 * KB },
   { name: 'adaptive', budget: 2.75 * KB },

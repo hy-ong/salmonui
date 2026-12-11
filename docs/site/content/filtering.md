@@ -17,9 +17,17 @@ The default UI, `filtering.ui: 'row'`, is a row of labelled inputs under the
 header. A plain value uses the column's default operator
 (`contains` for strings, `equal` otherwise). An operator prefix picks
 another one: `>=`, `<=`, `>`, `<`, `=`, `!=` or `<>`; `*` and `%` in string
-text are wildcards, so `Lyo*` is a `like` condition. Escape clears
+text are wildcards, so `Lyo*` is a `like` condition. A prefix, a wildcard
+or a `from..to` range picks its operator only when the column offers it
+(`filter.operators` or `filtering.operators`, see
+[Operators](#operators)); otherwise the whole text is the value of the
+default operator, so in a column that offers only `contains`, `=abc` finds
+the text "=abc". Escape clears
 the cell. Invalid text, for example letters in a number column, marks the
-input `aria-invalid` and keeps the previous filter. A filter set elsewhere
+input `aria-invalid` and keeps the previous filter. A change that
+`onBeforeFilterChange` cancels keeps the previous filter too, and the cell
+shows that filter's text again, as a controlled input shows its value when
+a change is not taken. A filter set elsewhere
 (the initial `filtering.filters`, a menu or a method) is written into the
 cell with its operator prefix (`>=50`), a `between` range as `100..500`, and
 the cell is marked `data-filtered`; Enter on that text keeps the condition,
@@ -32,13 +40,47 @@ applies: `'enter'` (the default) on Enter, `'input'` while typing, after
 `filtering.debounce` milliseconds (default 1500). A column's
 `renderFilterCell(ctx)` replaces its cell, for example with a select; the
 context carries the column, the applied value and operator, and `apply`,
-`setValue` and `clear`.
+`setValue` and `clear`. A control in the cell (a `Select`, `Combobox`,
+`TextField`, `NumberField`, `DatePicker` and the like, without a `size`)
+fills the cell's width and shrinks with a narrow column, and takes the
+height, font size and padding of the built-in input, under either density;
+it needs no `style`.
+
+```tsx
+const columns: DataGridColumn<User>[] = [
+  // Only `contains`: `=abc`, `>x` and `a*b` are text to find.
+  { field: 'email', header: 'Email', filter: { operators: ['contains'] } },
+  {
+    field: 'status',
+    header: 'Status',
+    filter: { operator: 'equal' },
+    // The text of a code, for the filter status (and export, the clipboard and the checklist).
+    valueFormatter: (value) => statusLabels[value as Status],
+    renderCell: ({ row }) => <Badge>{statusLabels[row.status]}</Badge>,
+    renderFilterCell: (ctx) => (
+      <Select
+        clearable
+        aria-label="Status"
+        data={statusOptions}
+        value={typeof ctx.value === 'string' ? ctx.value : null}
+        onValueChange={(value) => (value == null ? ctx.clear() : ctx.apply(String(value)))}
+      />
+    ),
+  },
+];
+```
 
 With the filter row and paging, the pager shows the applied filters on a
 line under its controls, for example "Filtered by Country: Equal Japan;
-Amount: Greater than or equal 200". It lists every condition, whatever set it, flattens nested groups
+Amount: Greater than or equal $200.00". It lists every condition, whatever set it, flattens nested groups
 and shortens an `in` list after five values; the initial filters are part
-of the server render. `filtering.showStatus: false` hides it. The message
+of the server render. A value reads as the column shows it in a cell:
+through the column's `valueFormatter`, else its `format` (numbers and dates
+in the grid's `locale` and `timeZone`), and a boolean as the `true` /
+`false` catalog text. A column that stores codes and shows them with
+`renderCell` sets `valueFormatter` to the code's text, as above; the
+formatter gets no row here (`ctx.row` is `undefined`). Text typed for a text operator (`contains`, `startsWith`,
+`like`, ...) is shown as typed. `filtering.showStatus: false` hides it. The message
 belongs to the pager: a grid without paging, a
 `renderPager` template or the menu UIs show none. The text comes from the
 `localeText` keys `filterStatus` (`{conditions}`), `filterStatusCondition`
@@ -103,7 +145,11 @@ The core also accepts the lowercase spellings (`startswith`).
 
 `filtering.operators` sets the operators offered per column type, in order,
 with the first as the default; a column's `filter.operators` overrides it
-for that column and `filter.operator` sets its default.
+for that column and `filter.operator` sets its default. The operator
+dropdowns of the filter row, the menus, the Excel custom filter and the
+filter builder list only those operators, and the filter row's prefixes,
+wildcards and ranges apply only the ones in the list (the checklist's
+value list writes `in` / `notIn`).
 
 ## Custom comparer
 

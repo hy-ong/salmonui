@@ -165,6 +165,12 @@ export interface ColumnDef<Row> {
   /** Listed in the column chooser. Default true. */
   readonly hideable?: boolean;
   readonly valueParser?: (input: unknown, ctx: ValueContext<Row>) => unknown;
+  /**
+   * Display text of a value: cells, export, the clipboard, checklist labels
+   * and the pager's filter status. A value that is not a row's (an
+   * aggregate, a remote group key, a filter value) is formatted without a
+   * row: `ctx.row` is then `undefined`.
+   */
   readonly valueFormatter?: (value: unknown, ctx: ValueContext<Row>) => string;
   readonly clipboardFormatter?: (value: unknown, ctx: ValueContext<Row>) => string;
   readonly sortComparator?: (a: unknown, b: unknown, rowA: Row, rowB: Row) => number;
