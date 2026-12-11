@@ -61,7 +61,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-salmon-theme={getThemeHash(siteTheme)}>
       <body>
         <ThemeStyle theme={siteTheme} />
         <SiteTheme themeHash={getThemeHash(siteTheme)}>

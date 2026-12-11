@@ -136,6 +136,8 @@ export default defineConfig({
         'pdf-viewer': fileURLToPath(new URL('pdf-viewer.html', import.meta.url)),
         // Theme density: default and compact scopes side by side (tests/browser/theme-density.spec.ts).
         'theme-density': fileURLToPath(new URL('theme-density.html', import.meta.url)),
+        // Page surface: the sign-in page with no application CSS (tests/browser/page-surface.spec.ts).
+        'page-surface': fileURLToPath(new URL('page-surface.html', import.meta.url)),
       },
     },
   },

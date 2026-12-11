@@ -1,16 +1,12 @@
 html,
 body {
   margin: 0;
-  background: var(--salmon-surface-base);
-  color: var(--salmon-text-primary);
   font-family: var(--salmon-font-sans);
 }
 
 .app {
   min-height: 100vh;
   padding: var(--salmon-space-5);
-  background: var(--salmon-surface-base);
-  color: var(--salmon-text-primary);
 }
 
 .app__bar {

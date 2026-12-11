@@ -55,6 +55,55 @@ before hydration; the default theme ships precompiled in
 
 <!-- demo: theme-colors -->
 
+## Page background and text
+
+Salmon UI paints the page: `@salmonui/core/styles.css` gives `<body>` the
+`--salmon-surface-base` background and the `--salmon-text-primary` text
+color, and the body background also fills the browser canvas (the margin,
+overscroll and the area below short content). The outermost
+`ThemeProvider` (one with no provider above it) puts its theme hash and an
+explicit `light` or `dark` scheme on `<html>` when it mounts, and takes them
+off when it unmounts, so those variables, `color-scheme` and the native
+scrollbars follow the theme it selects, not only the operating system. A
+nested `ThemeProvider` themes its own subtree only and never the page, and
+so do top-level providers placed side by side (the page then keeps the
+default theme in the system scheme), so one's settings never reach the
+other through `<html>`. So a page built from components alone, with no
+application CSS, has the theme's background in every combination of
+`colorScheme` and system scheme:
+
+```tsx
+<ThemeProvider theme={{ colorScheme: 'light' }}>
+  <Container fill minHeight="100dvh" maxWidth="28rem">
+    <Stack justify="center">
+      <Card padding="lg">…</Card>
+    </Stack>
+  </Container>
+</ThemeProvider>
+```
+
+- Application CSS that sets the `html` or `body` background or color still
+  wins (every Salmon UI rule is in the `salmon` cascade layer), so a page
+  that already paints them looks the same. Paint with the variables, not
+  fixed colors, to keep following the theme.
+- `SidebarLayout`, a full-screen `Container` or `Stack`, and dialogs and
+  drawers paint their own surfaces as before.
+- The attributes go on `<html>` after hydration. A server-rendered page
+  paints the right colors from the first frame when the server puts them
+  there itself; the hash comes from `getThemeHash`, and the scheme
+  attribute is only for an explicit `light` or `dark`:
+
+```tsx
+import { getThemeHash, ThemeStyle } from '@salmonui/core/server';
+
+<html lang="en" data-salmon-theme={getThemeHash(theme)}>
+  <body>
+    <ThemeStyle theme={theme} />
+    <ThemeProvider theme={theme}>{children}</ThemeProvider>
+  </body>
+</html>
+```
+
 ## Density
 
 `density: 'compact'` tightens every control and Data Grid row; `'default'`

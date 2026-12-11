@@ -13,8 +13,6 @@ body {
 
 .site {
   min-height: 100vh;
-  color: var(--salmon-text-primary);
-  background: var(--salmon-surface-base);
 }
 
 /* Zero-specificity element defaults: a Salmon component's own class always

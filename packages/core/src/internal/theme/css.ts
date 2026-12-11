@@ -28,7 +28,7 @@ const DENSITY: readonly (readonly [string, number, number])[] = [
 const ATTR = { sidebar: 'sidebar', appBar: 'app-bar', tableHeader: 'table-header' } as const;
 
 export interface ThemeCssOptions {
-  /** Also apply the theme to `:root` (used by the precompiled default stylesheet). */
+  /** Also apply the theme to `:root` and paint the body with it (used by the precompiled default stylesheet). */
   readonly root?: boolean;
   /** Tokens to put first in the light block: the fixed tokens of the precompiled default stylesheet (`fixed.ts`). */
   readonly fixed?: ThemeTokens;
@@ -76,5 +76,14 @@ export function createThemeCss(input?: SalmonThemeInput | ScopeTheme, options: T
     `@media (prefers-contrast: more) and (prefers-color-scheme: dark) {\n${block(autoDark, theme.darkContrast, '', '  ')}\n}`,
     ...rules,
   ];
+  // The page: the body's background and text, read from the document root, whose variables are the outermost
+  // ThemeProvider's theme (it puts its hash and scheme on `<html>`). The body's background also paints the canvas;
+  // printed pages keep the paper (print containers such as the Data Grid's print black on white).
+  if (options.root) {
+    parts.push(
+      'body {\n  background-color: var(--salmon-surface-base);\n  color: var(--salmon-text-primary);\n}',
+      '@media print {\n  body {\n    background-color: transparent;\n  }\n}',
+    );
+  }
   return `${parts.join('\n')}\n`;
 }

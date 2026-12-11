@@ -55,7 +55,10 @@ function storeScheme(scheme: SalmonColorScheme): void {
  * first client render (no stored preference is read during render), so
  * hydration matches; a stored choice is applied in an effect after
  * hydration. There is no pre-hydration script, so a brief flash from `auto`
- * to the stored scheme on load is accepted.
+ * to the stored scheme on load is accepted. The layout puts the theme hash
+ * on `<html>` and an explicit scheme is mirrored there, as the outermost
+ * `ThemeProvider` does, so the page background (the core stylesheet paints
+ * the body) and the canvas follow the chosen scheme.
  */
 export function SiteTheme({ themeHash, children }: { themeHash: string; children: ReactNode }) {
   const scheme = useScheme();
@@ -63,6 +66,12 @@ export function SiteTheme({ themeHash, children }: { themeHash: string; children
     const stored = readStoredScheme();
     if (stored !== 'auto') setScheme(stored);
   }, []);
+  useEffect(() => {
+    if (scheme === 'auto') return;
+    const root = document.documentElement;
+    root.setAttribute('data-salmon-color-scheme', scheme);
+    return () => root.removeAttribute('data-salmon-color-scheme');
+  }, [scheme]);
   return (
     <div className="salmon-theme-scope site" data-salmon-theme={themeHash} data-salmon-color-scheme={scheme === 'auto' ? undefined : scheme}>
       {children}

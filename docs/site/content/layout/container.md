@@ -203,6 +203,11 @@ a column 1rem apart and `fullWidth` makes each as wide as the Card.
 scroll unless the Card is taller than the viewport, as long as the
 document body has no margin of its own.
 
+The page behind the Card needs no CSS of its own: the core stylesheet
+paints the body with the theme's page surface and text color, and the
+outermost `ThemeProvider` makes them follow its `colorScheme` (see
+[Page background and text](/docs/data-grid/appearance#page-background-and-text)).
+
 <!-- demo: sign-in-page -->
 
 ## Full screen
