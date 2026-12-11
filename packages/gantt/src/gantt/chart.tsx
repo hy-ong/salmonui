@@ -298,7 +298,8 @@ function Tiers<Row>({ g, scale, from, to, formatters, height }: { g: GanttInstan
   const rowHeight = height / Math.max(1, rows.length);
   const tooltips = t?.tooltips !== false;
   return (
-    <div className="salmon-gantt__timeline" aria-hidden="true" style={{ height, width: scale.width }}>
+    // The table header surface, as the grid pane's header beside it: one header band across the splitter.
+    <div className="salmon-gantt__timeline" aria-hidden="true" style={{ height, width: scale.width }} data-salmon-surface="table-header">
       {rows.map((r) => (
         <div key={r.key} className="salmon-gantt__tier" data-tier={r.key} style={{ height: rowHeight }}>
           {tierCells(scale, r.spec, from, to).map((c: ScaleCell) => {

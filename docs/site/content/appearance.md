@@ -182,9 +182,13 @@ derived foreground:
 | --- | --- | --- |
 | `sidebar` | The `SidebarLayout` panel and the navigation inside it | `SidebarPanel` |
 | `appBar` | The application's top bar | Your `<header>` |
-| `tableHeader` | The Data Grid header (also Tree Grid and Pivot Table) | The grid header |
+| `tableHeader` | The column headings of the Data Grid (also Tree Grid, Pivot Table and the Gantt grid), the `Table` header row and the multi-column Combobox | The header rows |
 
 Each value is a hex color, or `'primary'` for the resolved primary seed.
+`tableHeader` defaults to `'primary'`: column headings take the primary
+color with a derived foreground unless the theme sets another seed. The
+Data Grid filter bar, summary rows and footer keep the neutral header
+surface.
 The seed is used as is in both color schemes; the theme derives the rest
 of the region's colors from it:
 
@@ -203,7 +207,9 @@ The surface applies to the element carrying
 `data-salmon-surface="sidebar"`, `"app-bar"` or `"table-header"`: the theme
 emits one rule per set surface that paints the element and remaps the
 color variables for its subtree, so every component inside follows it.
-`SidebarPanel` and the Data Grid header carry the attribute already; put
+`SidebarPanel`, the Data Grid header rows and the Combobox column
+headings carry the attribute already, and `Table` reads the
+`--salmon-surface-table-header-*` variables below; put
 `data-salmon-surface="app-bar"` on your own top bar:
 
 ```tsx
@@ -211,7 +217,8 @@ color variables for its subtree, so every component inside follows it.
 ```
 
 Without the surface in the theme the attribute matches nothing and costs
-nothing. Overlays opened from inside a surface (menus, popovers, date
+nothing. Under `prefers-contrast: more` a surface whose foreground has
+less than 7:1 moves its seed away from the foreground until it has. Overlays opened from inside a surface (menus, popovers, date
 pickers) are portaled out of it and keep the regular overlay colors.
 
 For custom navigation markup, each set surface also exposes its derived
@@ -238,7 +245,8 @@ with `<name>` one of `sidebar`, `app-bar` and `table-header`:
 
 Reading these variables is supported; setting them is not. A nested
 `ThemeProvider` that does not set `surfaces` inherits the enclosing
-scope's surfaces. For a region that should be fully in the dark scheme
+scope's sidebar and app bar surfaces; its table header follows its own
+primary seed. For a region that should be fully in the dark scheme
 (every role, not only its background), wrap it in a nested
 `ThemeProvider` with `colorScheme: 'dark'` instead.
 

@@ -70,12 +70,13 @@ describe('theme density and the header surface', () => {
     assert.match(html, /--salmon-data-grid-header-total-height:108px/, '2 header rows + the filter bar at 36 px');
   });
 
-  it('the header rowgroup is the table-header surface region, with or without a theme surface', () => {
-    for (const html of [renderIn(null), renderIn({ surfaces: { tableHeader: 'primary' }, colors: { primary: '#0e4d5c' } })]) {
-      const header = /<div role="rowgroup" class="salmon-data-grid-header"[^>]*>/.exec(html)?.[0];
-      assert.ok(header, 'header rowgroup');
-      assert.match(header, /data-salmon-surface="table-header"/);
-      assert.equal([...html.matchAll(/data-salmon-surface=/g)].length, 1, 'one surface region per grid');
+  it('each header row is a table-header surface region, the filter bar is not, with or without a theme surface', () => {
+    for (const html of [renderIn(null, { filtering: { ui: 'row' } }), renderIn({ surfaces: { tableHeader: 'primary' }, colors: { primary: '#0e4d5c' } }, { filtering: { ui: 'row' } })]) {
+      const rows = [...html.matchAll(/<div role="row"[^>]*class="salmon-data-grid-header-row[^"]*"[^>]*>/g)].map((m) => m[0]);
+      assert.equal(rows.length, 2, 'the header row and the filter bar');
+      assert.match(rows[0] as string, /data-salmon-surface="table-header"/);
+      assert.doesNotMatch(rows[1] as string, /data-salmon-surface/);
+      assert.equal([...html.matchAll(/data-salmon-surface=/g)].length, 1, 'one surface region per header row');
     }
   });
 });

@@ -35,11 +35,13 @@
   border-block-end: 1px solid var(--salmon-border-subtle);
 }
 
+/* The theme's table header surface (the primary seed by default); the plain header surface outside a theme. */
 .salmon-table > thead > tr > th {
   block-size: 40px;
-  background: var(--salmon-surface-header);
+  color: var(--salmon-surface-table-header-fg, inherit);
+  background: var(--salmon-surface-table-header-bg, var(--salmon-surface-header));
   font-weight: var(--salmon-font-weight-semibold);
-  border-block-end-color: var(--salmon-border-default);
+  border-block-end-color: var(--salmon-surface-table-header-bg, var(--salmon-border-default));
 }
 
 .salmon-table > tbody > tr > th {

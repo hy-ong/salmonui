@@ -77,7 +77,8 @@ function headerColors(page: Page): Promise<HeaderColors> {
     };
     const grid = document.querySelector('.salmon-data-grid') as HTMLElement;
     const header = grid.querySelector('.salmon-data-grid-header') as HTMLElement;
-    const bg = getComputedStyle(header).backgroundColor;
+    // The surface paints the header rows (the filter bar below them keeps the neutral header).
+    const bg = getComputedStyle(header.querySelector('.salmon-data-grid-header-row') as HTMLElement).backgroundColor;
     const nameCell = header.querySelector('.salmon-data-grid-header-cell[data-column-id="name"]') as HTMLElement;
     const indicator = nameCell.querySelector('.salmon-data-grid-sort-indicator') as HTMLElement;
     const resize = nameCell.querySelector('.salmon-data-grid-resize-handle') as HTMLElement;
@@ -180,12 +181,12 @@ test.describe('Data Grid table header surface', () => {
     });
   }
 
-  test('without a tableHeader surface the header keeps the theme header color', async ({ page }) => {
+  test('without a tableHeader seed the header takes the default primary seed', async ({ page }) => {
     await openGrid(page, PAGE);
     const plain = await headerColors(page);
     await openGrid(page, `${PAGE}?density=compact`);
     const compact = await headerColors(page);
-    expect(plain.headerBg).not.toBe(TEAL);
+    expect(plain.headerBg).toBe('rgb(37, 99, 235)');
     expect(compact.headerBg).toBe(plain.headerBg);
     expect(compact.cellBg).toBe(plain.cellBg);
     expect(compact.sortIndicatorColor).toBe(plain.sortIndicatorColor);

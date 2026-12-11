@@ -117,7 +117,8 @@ export const BUDGETS = [
   { name: '@salmonui/data-grid, all chunks', exports: ['@salmonui/data-grid'], budget: 143.5 * KB, external: [...CORE, ...DATA, ...REACT] },
   { name: '@salmonui/core/theme', exports: ['@salmonui/core/theme'], budget: 5 * KB, external: REACT },
   // 0.5.0 (2026-12-08): the 3:1 border bisection in the theme derivation, measured 5.12 KB + 5 %.
-  { name: '@salmonui/core/server', exports: ['@salmonui/core/server'], budget: 5.4 * KB, external: REACT },
+  // 5.4 -> 5.75 KB (2026-12-11): the default table header surface and its prefers-contrast variant, measured 5.48 KB + 5 %.
+  { name: '@salmonui/core/server', exports: ['@salmonui/core/server'], budget: 5.75 * KB, external: REACT },
   // LocaleProvider: the provider and its merge cache; measured 0.47 KB (2026-11-26) + about 5 %.
   { name: '@salmonui/core/locale', exports: ['@salmonui/core/locale'], budget: 0.5 * KB, external: REACT },
   // The whole zh-Hant pack (every family); an application that imports single families pays only those

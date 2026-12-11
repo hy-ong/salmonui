@@ -51,7 +51,9 @@ describe('theme appearance settings: default path', () => {
     assert.ok(committed.includes(`[data-salmon-theme="${getThemeHash()}"]`));
     for (const css of [createThemeCss(), committed]) {
       assert.ok(!css.includes('--salmon-control-'), 'no density variables');
-      assert.ok(!css.includes('data-salmon-surface'), 'no surface rules');
+      // The table header defaults to the primary seed; the other surfaces are opt-in.
+      assert.ok(css.includes('[data-salmon-surface="table-header"]'), 'the table header surface');
+      assert.ok(!/data-salmon-surface="(sidebar|app-bar)"/.test(css), 'no other surface rules');
       assert.ok(!css.includes('--salmon-font-size-cell'), 'no cell font size');
     }
     assert.equal(getThemeHash({ colors: { primary: '#0e4d5c' } }), getThemeHash({ colors: { primary: '#0E4D5C' } }));
@@ -174,7 +176,7 @@ describe('surfaces', () => {
       for (const role of ['bg', 'fg', 'muted', 'hover', 'selected-bg', 'selected-fg', 'border']) assert.ok(`--salmon-surface-${name}-${role}` in scope, `${name}-${role}`);
     }
     assert.equal(scope['--salmon-surface-table-header-bg'], '#0e4d5c');
-    const header = declarations(css, `[data-salmon-theme="${hash}"] [data-salmon-surface="table-header"]`);
+    const header = declarations(css, `[data-salmon-theme="${hash}"][data-salmon-surface="table-header"]`);
     assert.equal(header['background-color'], '#0e4d5c');
     assert.equal(header['--salmon-surface-header'], '#0e4d5c');
     assert.equal(header['--salmon-color-primary'], header['--salmon-text-primary']);
@@ -183,10 +185,10 @@ describe('surfaces', () => {
     const sidebar = declarations(css, `[data-salmon-theme="${hash}"] [data-salmon-surface="sidebar"]`);
     assert.equal(sidebar['--salmon-surface-raised'], '#192225');
     // The surface rules come after the scheme blocks, so they win over inherited scheme values.
-    assert.ok(css.lastIndexOf('prefers-contrast') < css.indexOf('[data-salmon-surface='));
+    assert.ok(css.indexOf('@media (prefers-contrast: more) and (prefers-color-scheme: dark)') < css.indexOf('[data-salmon-surface='));
     const bad = resolveScope({ surfaces: { sidebar: 'navy' as `#${string}` } });
     assert.deepEqual([...bad.invalid], ['surfaces.sidebar']);
-    assert.ok(!createThemeCss({ surfaces: { sidebar: 'navy' as `#${string}` } }).includes('data-salmon-surface'));
+    assert.ok(!createThemeCss({ surfaces: { sidebar: 'navy' as `#${string}` } }).includes('data-salmon-surface="sidebar"'));
   });
 
   it('ThemeStyle renders the same deterministic text on every render', () => {
