@@ -923,8 +923,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--salmon-space-2);
-  min-height: 44px;
-  padding: var(--salmon-space-2) var(--salmon-space-4);
+  /* As tall as the toolbar, with or without chips. */
+  min-height: calc(var(--salmon-control-height-md, 32px) + 2 * var(--salmon-space-3) + 1px);
+  padding: var(--salmon-space-3) var(--salmon-space-4);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-tight);
@@ -1432,8 +1433,11 @@ select.salmon-data-grid-input {
   flex: none;
   align-items: center;
   gap: var(--salmon-space-2);
-  min-height: 44px;
-  padding: var(--salmon-space-2) var(--salmon-space-4);
+  /* One control row: 8px above and below a 32px control and the 1px top
+     border, so the control sits on whole pixels. The inline padding keeps
+     the first control in line with the header text. */
+  min-height: calc(var(--salmon-control-height-md, 32px) + 2 * var(--salmon-space-3) + 1px);
+  padding: var(--salmon-space-3) var(--salmon-space-4);
   overflow: hidden;
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
