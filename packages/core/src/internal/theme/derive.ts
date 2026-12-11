@@ -16,7 +16,7 @@ export type SalmonHexColor = `#${string}`;
 /** Control and row metrics. */
 export type SalmonDensity = 'default' | 'compact';
 
-/** A surface seed: a hex color, or `'primary'` for the resolved primary seed. */
+/** A surface seed: a hex color, or `'primary'` for the primary color (the seed; in the dark scheme, its primary). */
 export type SalmonSurfaceColor = SalmonHexColor | 'primary';
 
 export interface SalmonThemeInput {

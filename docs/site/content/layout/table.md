@@ -50,8 +50,8 @@ Data Grid's default `rowHeight` and `headerHeight`, row line included). As in
 the Data Grid's fixed-height rows, cells have no block padding, so a 32px
 (`md`) control fits a row, and 12px inline padding; taller content makes its
 row taller. Borders, text size and colors are the Data Grid's: the header row
-takes the theme's table header surface (the primary color with a derived text
-color by default; see [Appearance](/docs/data-grid/appearance#surfaces)). There is no hover
+takes the theme's table header surface (the primary color, in the dark scheme
+the dark scheme's primary, with a derived text color by default; see [Appearance](/docs/data-grid/appearance#surfaces)). There is no hover
 or striping. The rules use child selectors, so a table nested in a cell is not
 affected.
 

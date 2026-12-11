@@ -11,6 +11,8 @@ export interface ScopeTheme extends ResolvedTheme {
   readonly density: SalmonDensity | undefined;
   /** Normalized surface seeds (`#rrggbb`) the scope sets. */
   readonly surfaces: Readonly<Partial<Record<SurfaceName, string>>>;
+  /** The surfaces set to the primary color (`'primary'`, or the table header by default): the dark scheme paints them with its own primary. */
+  readonly primarySurfaces: readonly SurfaceName[];
 }
 
 export const SURFACES: readonly SurfaceName[] = ['sidebar', 'appBar', 'tableHeader'];
@@ -28,22 +30,28 @@ export function resolveScope(input?: SalmonThemeInput): ScopeTheme {
   let scope = cache.get(key);
   if (!scope) {
     const surfaces: Partial<Record<SurfaceName, string>> = {};
+    const primarySurfaces: SurfaceName[] = [];
     const invalid = [...base.invalid];
     let suffix = density ?? '';
     for (const name of SURFACES) {
       const value = raw?.[name];
       if (value === undefined) {
-        // The table header defaults to the primary seed in every scope; it follows from the colors, so the hash
+        // The table header defaults to the primary color in every scope; it follows from the colors, so the hash
         // does not change.
-        if (name === 'tableHeader') surfaces[name] = base.colors.primary;
+        if (name === 'tableHeader') {
+          surfaces[name] = base.colors.primary;
+          primarySurfaces.push(name);
+        }
         continue;
       }
       const rgb = parseHex(value === 'primary' ? base.colors.primary : value);
-      if (rgb) suffix += name + (surfaces[name] = toHex(rgb));
-      else invalid.push(`surfaces.${name}`);
+      if (rgb) {
+        suffix += name + (surfaces[name] = toHex(rgb));
+        if (value === 'primary') primarySurfaces.push(name);
+      } else invalid.push(`surfaces.${name}`);
     }
     if (cache.size >= 64) cache.clear();
-    cache.set(key, (scope = { ...base, hash: suffix ? `${base.hash}-${hashString(suffix)}` : base.hash, density, surfaces, invalid }));
+    cache.set(key, (scope = { ...base, hash: suffix ? `${base.hash}-${hashString(suffix)}` : base.hash, density, surfaces, primarySurfaces, invalid }));
   }
   return scope;
 }

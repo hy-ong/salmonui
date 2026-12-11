@@ -191,6 +191,22 @@ describe('surfaces', () => {
     assert.ok(!createThemeCss({ surfaces: { sidebar: 'navy' as `#${string}` } }).includes('data-salmon-surface="sidebar"'));
   });
 
+  it('the dark scheme paints a primary surface with its own primary, a hex surface with the hex', () => {
+    const input: SalmonThemeInput = { colors: { primary: '#0e4d5c' }, surfaces: { sidebar: '#192225' } };
+    const hash = getThemeHash(input);
+    const css = createThemeCss(input);
+    const darkPrimary = resolveTheme(input).dark['--salmon-color-primary'] as string;
+    assert.equal(darkPrimary, '#5c94a5');
+    for (const selector of [`[data-salmon-theme="${hash}"][data-salmon-color-scheme="dark"]`, `[data-salmon-theme="${hash}"]:not([data-salmon-color-scheme="light"]):not([data-salmon-color-scheme="light"] *)`]) {
+      assert.equal(declarations(css, selector)['--salmon-surface-table-header-bg'], darkPrimary, selector);
+      const header = declarations(css, `${selector}[data-salmon-surface="table-header"]`);
+      assert.equal(header['background-color'], darkPrimary);
+      assert.ok(ratio(header['color'] as string, darkPrimary) >= 4.5, `fg ${header['color']}`);
+      assert.ok(!css.includes(`${selector}[data-salmon-surface="sidebar"]`), 'a hex surface has one color');
+    }
+    assert.equal(declarations(css, `[data-salmon-theme="${hash}"][data-salmon-surface="table-header"]`)['background-color'], '#0e4d5c');
+  });
+
   it('ThemeStyle renders the same deterministic text on every render', () => {
     const input: SalmonThemeInput = { density: 'compact', fontFamily: 'Inter, sans-serif', neutral: { chroma: 0.032 }, colors: { primary: '#0e4d5c' }, surfaces: { sidebar: '#192225', tableHeader: 'primary' } };
     const a = renderToString(createElement(ThemeStyle, { theme: input }));

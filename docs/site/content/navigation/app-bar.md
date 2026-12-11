@@ -48,7 +48,7 @@ the layout's `SidebarHeader` with `appBar`: a `<header>` with the
 | Top bar | The default: border on the block-end edge |
 | Bottom bar | `data-position="bottom"`: border on the block-start edge (use a `<footer>` for a bottom bar) |
 | Sticky | `data-sticky`: `position: sticky` at the top (or the bottom with `data-position="bottom"`) |
-| Primary color | `data-tone="primary"`: the primary seed as background |
+| Primary color | `data-tone="primary"`: the scheme's primary color (`--salmon-color-primary`) as background |
 | Theme surface | `data-salmon-surface="app-bar"`: the theme's `surfaces.appBar` color with a derived foreground |
 | Light or dark | A nested `ThemeProvider` with `colorScheme="light"` or `"dark"` around the header |
 | Inherited colors | The default: the surrounding theme |

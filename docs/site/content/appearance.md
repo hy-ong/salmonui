@@ -187,17 +187,21 @@ derived foreground:
 | `appBar` | The application's top bar | Your `<header>` |
 | `tableHeader` | The column headings of the Data Grid (also Tree Grid, Pivot Table and the Gantt grid), the `Table` header row and the multi-column Combobox | The header rows |
 
-Each value is a hex color, or `'primary'` for the resolved primary seed.
-`tableHeader` defaults to `'primary'`: column headings take the primary
-color with a derived foreground unless the theme sets another seed. The
-Data Grid filter bar, summary rows and footer keep the neutral header
-surface.
-The seed is used as is in both color schemes; the theme derives the rest
-of the region's colors from it:
+Each value is a hex color, or `'primary'` for the primary color: the
+primary seed in the light scheme and the dark scheme's own primary
+(`--salmon-color-primary`, usually lighter) in the dark scheme, so a
+primary region stays apart from the dark page. With `#0e4d5c` that is
+`#0e4d5c` in light and `#5c94a5` in dark. A hex value is used as is in
+both color schemes. `tableHeader` defaults to `'primary'`: column headings
+take the primary color with a derived foreground unless the theme sets
+another seed. The Data Grid filter bar, summary rows and footer keep the
+neutral header surface.
+The theme derives the rest of the region's colors from its background, per
+scheme:
 
 | Role | Derived as |
 | --- | --- |
-| Foreground | Near-white on a dark seed, near-black on a light one: at least 7:1 against the background and 4.5:1 against hover and selected |
+| Foreground | Near-white on a dark background, near-black on a light one: at least 7:1 against the background (or the better of white and black where the background allows less, at least 4.5:1) and 4.5:1 against hover and selected |
 | Muted text | The step closest to the background that keeps 4.5:1 (group headings, secondary text, placeholders) |
 | Hover, selected | The seed moved in lightness, with the foreground still readable on them |
 | Border | A divider step toward the foreground |
@@ -249,7 +253,9 @@ with `<name>` one of `sidebar`, `app-bar` and `table-header`:
 Reading these variables is supported; setting them is not. A nested
 `ThemeProvider` that does not set `surfaces` inherits the enclosing
 scope's sidebar and app bar surfaces; its table header follows its own
-primary seed. For a region that should be fully in the dark scheme
+primary color. A `'primary'` surface sets these variables per color
+scheme, so they hold the dark-scheme colors wherever the dark scheme
+applies. For a region that should be fully in the dark scheme
 (every role, not only its background), wrap it in a nested
 `ThemeProvider` with `colorScheme: 'dark'` instead.
 
