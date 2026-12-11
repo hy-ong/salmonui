@@ -12,7 +12,7 @@
 //   container and an empty canvas; drawing starts after mount.
 
 import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from 'react';
-import { cx, FieldHelp, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { cx, FieldHelp, FieldStateContext, useField, useRequiredDescription, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { usePointerDrag } from '@salmonui/core/internal/pointer-drag';
@@ -173,6 +173,8 @@ export function SignaturePad(props: SignaturePadProps): ReactNode {
     focusRef: canvasRef,
     revealOnChange: true,
   });
+  // An image takes no aria-required: the requirement goes into its description.
+  const required = useRequiredDescription(field, field.inputProps['aria-required'] === true, text);
 
   const state = (): SignatureState => model.current.history[model.current.index]!;
 
@@ -506,7 +508,7 @@ export function SignaturePad(props: SignaturePadProps): ReactNode {
             tabIndex={props.disabled ? -1 : 0}
             aria-label={empty ? (text?.empty ?? 'Signature, empty') : (text?.signed ?? 'Signature, signed')}
             aria-labelledby={label ? `${field.labelId} ${field.inputId}` : undefined}
-            aria-describedby={field.inputProps['aria-describedby']}
+            aria-describedby={required.describedBy}
             aria-invalid={field.inputProps['aria-invalid']}
             aria-disabled={props.disabled ? true : undefined}
             onPointerDown={onPointerDown}
@@ -546,6 +548,7 @@ export function SignaturePad(props: SignaturePadProps): ReactNode {
           </label>
         ) : null}
         <input ref={hiddenRef} type="hidden" name={props.name} form={props.form} value={shown ?? ''} disabled={props.disabled} />
+        {required.part}
         <FieldHelp field={field} description={props.description} classNames={props.classNames} />
       </div>
     </FieldStateContext>

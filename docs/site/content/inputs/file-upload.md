@@ -152,7 +152,11 @@ events as the buttons.
 | Enter / Space on a file button | Retries, cancels or removes that file |
 
 Screen readers hear the drop zone as a button named by the label and its
-text, described by the description and error. Per-file buttons are named
+text, described by the description and error. A button takes no
+`aria-required`, so while the field is required (`required`, a `required`
+rule or `requiredMark`) its description starts with the required message
+(`localeText.validationRequired`, "This field is required."), left out
+while the error already shows it. Per-file buttons are named
 with the file name ("Remove report.pdf"), and settled statuses ("report.pdf:
 Uploaded", "photo.png: File type not allowed") are announced through one
 polite live region.

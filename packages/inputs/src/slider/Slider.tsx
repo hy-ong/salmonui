@@ -16,7 +16,7 @@
 
 import { useLayoutEffect, useMemo, useRef, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
-import { cx, FieldHelp, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { cx, FieldHelp, FieldStateContext, useField, useRequiredDescription, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
 import { assignRef, useFormReset } from '@salmonui/core/internal/form';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { clamp, fraction1D, keyMove, snapToStep, usePointerDrag } from '@salmonui/core/internal/pointer-drag';
@@ -208,6 +208,8 @@ export function Slider<T extends SliderValue = number>(props: SliderProps<T>): R
 
   // `id` names the root; the native inputs get generated ids.
   const field = useField({ ...props, localeText, id: undefined, value: stored, inputRef, revealOnChange: true });
+  // A slider takes no aria-required: the requirement goes into its description.
+  const required = useRequiredDescription(field, field.inputProps['aria-required'] === true, localeText);
 
   const nf = numberFormat(locale, props.formatOptions);
   const valueText = (p: number): string => (discrete ? String(values[p]) : nf.format(p));
@@ -457,7 +459,7 @@ export function Slider<T extends SliderValue = number>(props: SliderProps<T>): R
           aria-valuetext={valueText(p)}
           aria-label={thumbNames ? thumbNames[index] : undefined}
           aria-labelledby={thumbNames ? (hasLabel ? `${labelId} ${id}` : undefined) : hasLabel ? labelId : undefined}
-          aria-describedby={field.inputProps['aria-describedby']}
+          aria-describedby={required.describedBy}
           aria-invalid={field.inputProps['aria-invalid']}
           aria-errormessage={field.inputProps['aria-errormessage']}
           onChange={onChange(index)}
@@ -506,6 +508,7 @@ export function Slider<T extends SliderValue = number>(props: SliderProps<T>): R
           </div>
           {placement === 'after' || placement === 'both' ? renderTicks('after', false) : null}
         </div>
+        {required.part}
         <FieldHelp field={field} description={props.description} classNames={props.classNames} />
       </div>
     </FieldStateContext>

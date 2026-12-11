@@ -327,6 +327,16 @@ describe('FileUpload markup', () => {
     assert.match(out, /Browse or drop files/);
     assert.match(out, /role="status" aria-live="polite"/);  });
 
+  it('required: the trigger button (no aria-required on its role) is described by the required message', () => {
+    for (const props of [{ required: true }, { validation: { required: true } }, { requiredMark: true }]) {
+      const out = renderToString(h(FileUpload, { name: 'docs', label: 'Documents', ...props }));
+      const id = /<button type="button" class="salmon-file-upload-trigger"[^>]*aria-describedby="([^" ]+)"/.exec(out)?.[1];
+      assert.ok(id, JSON.stringify(props));
+      assert.ok(out.includes(`<span id="${id}" hidden="">This field is required.</span>`), JSON.stringify(props));
+    }
+    assert.doesNotMatch(renderToString(h(FileUpload, { name: 'docs', label: 'Documents' })), /aria-describedby|This field is required/);
+  });
+
   it('directory adds webkitdirectory and multiple', () => {
     const out = renderToString(h(FileUpload, { 'aria-label': 'x', directory: true }));
     assert.match(out, /webkitdirectory=""/);

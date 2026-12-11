@@ -124,7 +124,10 @@ owning form's `reset`; a controlled one is left to its parent (no
 These are the APG Slider and Multi-Thumb Slider keys. Screen
 readers hear the native slider role with `aria-valuetext` formatted by
 `formatOptions` and `locale` (default `'en-US'`; "$20"), the orientation, and
-`aria-readonly` with `readOnly`. Try it in the
+`aria-readonly` with `readOnly`. A slider takes no `aria-required`, so with
+a `required` rule each thumb is described by the required message
+(`localeText.validationRequired`), left out while the error already shows
+it. Try it in the
 [keyboard demo](/demos/inputs/inputs-keyboard).
 
 ## SSR

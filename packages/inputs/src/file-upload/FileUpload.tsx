@@ -11,7 +11,7 @@ import type { LocaleMessage } from '@salmonui/core/format';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { formatValidationMessage as fill } from '@salmonui/core/validation';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
-import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, useRequiredDescription, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
 import { droppedFiles } from './drop.js';
 import { formatFileSize } from './format.js';
 import { counted, createFileStore, toEntry, type BeforeClearEvent, type BeforeFileEvent, type BeforeFilesAddEvent, type FileEntry, type FileErrorCode, type FilePreload, type FilesChangeDetails, type FileStatus, type FileStore, type RemoveTransport, type UploadTransport } from './store.js';
@@ -130,8 +130,9 @@ export interface FileUploadProps extends FieldCommonProps, NativeInput {
   readonly localeText?: FileUploadLocaleText | undefined;
   /**
    * `true` marks the label with the required asterisk
-   * (`@salmonui/inputs/form/styles.css`) without the native `required`
-   * constraint, for a field that must hold a file but may keep the one it
+   * (`@salmonui/inputs/form/styles.css`) and adds the required message to
+   * the trigger's description, as `required` does, without the native
+   * `required` constraint, for a field that must hold a file but may keep the one it
    * already has; `false` opts out under a `Form requiredMark`. Default: the
    * `Form`'s, which marks the label while the field is `required`.
    */
@@ -245,6 +246,8 @@ export function FileUpload(props: FileUploadProps): ReactNode {
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const field = useField({ ...props, localeText, value: files.filter(counted).length || null, inputRef, focusRef: triggerRef, disabled, revealOnChange: true });
   const hasLabel = props.label != null && props.label !== false;
+  // The trigger is a button, which takes no aria-required: the requirement goes into its description.
+  const required = useRequiredDescription(field, props.required === true || field.inputProps['aria-required'] === true || props.requiredMark === true, localeText);
 
   // Latest props for the store and the native listeners (committed, not render-time).
   const latest = useRef(props);
@@ -359,7 +362,7 @@ export function FileUpload(props: FileUploadProps): ReactNode {
           className={cx('salmon-file-upload-trigger', classNames?.trigger)}
           disabled={disabled}
           aria-labelledby={hasLabel ? `${field.labelId} ${base}t` : undefined}
-          aria-describedby={field.inputProps['aria-describedby']}
+          aria-describedby={required.describedBy}
           aria-invalid={field.inputProps['aria-invalid']}
           onClick={open}
           onBlur={field.onBlur}
@@ -382,6 +385,7 @@ export function FileUpload(props: FileUploadProps): ReactNode {
         <div className="salmon-visually-hidden" role="status" aria-live="polite">
           {say === null ? '' : typeof say === 'number' ? fill(text.filesAdded, say, undefined, locale) : `${say.name}: ${describe(say, shared)}`}
         </div>
+        {required.part}
         <FieldHelp field={field} description={props.description} classNames={classNames} />
       </div>
     </FieldStateContext>

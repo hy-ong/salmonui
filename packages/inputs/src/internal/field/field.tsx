@@ -422,6 +422,27 @@ export function FieldHelp({ field, description, classNames, error: showError = t
   );
 }
 
+/**
+ * Required state of a control whose role takes no `aria-required` (a button,
+ * a slider, an image): the required message (`validationRequired`) as a
+ * hidden part added to the control's `aria-describedby`, left out while the
+ * shown error already says it. Render `part` inside the field.
+ */
+export function useRequiredDescription(field: FieldState, required: boolean, localeText: FieldValidationText | undefined): { readonly describedBy: string | undefined; readonly part: ReactNode } {
+  const id = `${useId()}required`;
+  const text = useLocaleText('validation', localeText);
+  const message = useMemo(() => messagesOf(text).required, [text]);
+  const on = required && !field.errors.includes(message);
+  return {
+    describedBy: cx(on && id, field.inputProps['aria-describedby']) || undefined,
+    part: on ? (
+      <span id={id} hidden>
+        {message}
+      </span>
+    ) : null,
+  };
+}
+
 /** Joins class names, skipping empty ones. */
 export function cx(...names: (string | false | null | undefined)[]): string {
   let out = '';

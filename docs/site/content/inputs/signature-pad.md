@@ -85,7 +85,10 @@ so prefer `multipart/form-data` or upload `toBlob()` for large pads.
 
 The canvas is focusable with `role="img"`, named by `label` and by
 `localeText.empty` / `localeText.signed` ("Signature, empty" /
-"Signature, signed") so screen readers hear whether it is signed.
+"Signature, signed") so screen readers hear whether it is signed. An
+image takes no `aria-required`, so a required pad is described by the
+required message (`localeText.validationRequired`), left out while the
+error already shows it.
 "Type your name" (a toggle button, `aria-pressed`) shows a name field whose
 text is drawn with `drawText` in `fontFamily` (default `'cursive'`); one
 typing session is one undo step. `toolbar={false}` hides the toggle and the
