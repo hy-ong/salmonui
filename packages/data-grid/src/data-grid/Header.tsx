@@ -357,15 +357,16 @@ function DataGridHeaderImpl() {
   const rows: ReactNode[] = [];
   for (let level = 0; level < depth; level++) {
     rows.push(
-      <div key={level} role="row" aria-rowindex={level + 1} className="salmon-data-grid-header-row" data-level={depth > 1 ? level : undefined} {...handlers}>
+      <div key={level} role="row" aria-rowindex={level + 1} className="salmon-data-grid-header-row" data-level={depth > 1 ? level : undefined} data-salmon-surface="table-header" {...handlers}>
         {headerRow(view, level, depth, byId, instance.renderKeyOf)}
       </div>,
     );
   }
-  // `data-salmon-surface`: a theme's `surfaces.tableHeader` repaints this subtree (every header row, the frozen
-  // header cells and the filter bar); popups are portaled outside it.
+  // `data-salmon-surface` on each header row: the theme's `surfaces.tableHeader` (the primary seed by default)
+  // repaints the column headings with their frozen cells; the filter bar keeps the neutral header surface, and
+  // popups are portaled outside.
   return (
-    <div role="rowgroup" className={joinClass('salmon-data-grid-header', render.classNames?.header)} style={render.styles?.header} data-stacked={depth > 1 ? '' : undefined} data-salmon-surface="table-header">
+    <div role="rowgroup" className={joinClass('salmon-data-grid-header', render.classNames?.header)} style={render.styles?.header} data-stacked={depth > 1 ? '' : undefined}>
       {rows}
       {render.filterBar ? <DataGridFilterBar view={view} rowIndex={depth + 1} columnRender={columnRender} /> : null}
     </div>

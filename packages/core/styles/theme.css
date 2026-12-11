@@ -36,6 +36,13 @@
   --salmon-motion-duration-fast: 120ms;
   --salmon-motion-duration-normal: 200ms;
   --salmon-motion-easing: cubic-bezier(0.2, 0, 0, 1);
+  --salmon-surface-table-header-bg: #2563eb;
+  --salmon-surface-table-header-fg: #ffffff;
+  --salmon-surface-table-header-muted: #ecf3ff;
+  --salmon-surface-table-header-hover: #124fd6;
+  --salmon-surface-table-header-selected-bg: #0442c8;
+  --salmon-surface-table-header-selected-fg: #ffffff;
+  --salmon-surface-table-header-border: #4d87ff;
   --salmon-color-primary: #2563eb;
   --salmon-color-primary-hover: #144cca;
   --salmon-color-primary-active: #0839a5;
@@ -255,6 +262,13 @@
 @media (prefers-contrast: more) {
   :root,
   [data-salmon-theme="hdyrrvz"] {
+    --salmon-surface-table-header-bg: #0f4cd3;
+    --salmon-surface-table-header-fg: #ffffff;
+    --salmon-surface-table-header-muted: #ccd3e0;
+    --salmon-surface-table-header-hover: #0039ba;
+    --salmon-surface-table-header-selected-bg: #0031a3;
+    --salmon-surface-table-header-selected-fg: #ffffff;
+    --salmon-surface-table-header-border: #2e6df6;
     --salmon-color-primary-text: #0839a5;
     --salmon-color-primary-border: #144cca;
     --salmon-color-success-text: #005622;
@@ -312,6 +326,78 @@
     --salmon-border-default: #8b8d8f;
     --salmon-border-strong: #f8fafe;
     --salmon-state-focus-ring-width: 3px;
+  }
+}
+[data-salmon-theme="hdyrrvz"][data-salmon-surface="table-header"],
+[data-salmon-theme="hdyrrvz"] [data-salmon-surface="table-header"]:not([data-salmon-theme="hdyrrvz"] [data-salmon-theme]:not([data-salmon-theme="hdyrrvz"]) [data-salmon-surface="table-header"]),
+:where(:root) [data-salmon-surface="table-header"]:not([data-salmon-theme] [data-salmon-surface="table-header"], [data-salmon-theme][data-salmon-surface="table-header"]) {
+  color-scheme: dark;
+  background-color: #2563eb;
+  color: #ffffff;
+  --salmon-surface-base: #2563eb;
+  --salmon-surface-raised: #2563eb;
+  --salmon-surface-header: #2563eb;
+  --salmon-surface-striped: #2563eb;
+  --salmon-surface-sunken: #124fd6;
+  --salmon-surface-hover: #124fd6;
+  --salmon-surface-disabled: #124fd6;
+  --salmon-surface-selected: #0442c8;
+  --salmon-surface-selected-hover: #0039ba;
+  --salmon-text-primary: #ffffff;
+  --salmon-text-secondary: #ecf3ff;
+  --salmon-text-placeholder: #ecf3ff;
+  --salmon-text-disabled: #c6cdda;
+  --salmon-text-link: #ffffff;
+  --salmon-border-default: #ecf3ff;
+  --salmon-border-strong: #ecf3ff;
+  --salmon-border-subtle: #4d87ff;
+  --salmon-border-selected: #ffffff;
+  --salmon-state-focus-ring: #ffffff;
+  --salmon-state-drag-indicator: #ffffff;
+  --salmon-color-primary: #ffffff;
+  --salmon-color-primary-hover: #ffffff;
+  --salmon-color-primary-border: #ffffff;
+  --salmon-color-primary-text: #ffffff;
+  --salmon-color-primary-active: #ecf3ff;
+  --salmon-color-primary-on: #2563eb;
+  --salmon-color-primary-subtle: #0442c8;
+  --salmon-color-primary-subtle-hover: #0039ba;
+}
+@media (prefers-contrast: more) {
+  [data-salmon-theme="hdyrrvz"][data-salmon-surface="table-header"],
+  [data-salmon-theme="hdyrrvz"] [data-salmon-surface="table-header"]:not([data-salmon-theme="hdyrrvz"] [data-salmon-theme]:not([data-salmon-theme="hdyrrvz"]) [data-salmon-surface="table-header"]),
+  :where(:root) [data-salmon-surface="table-header"]:not([data-salmon-theme] [data-salmon-surface="table-header"], [data-salmon-theme][data-salmon-surface="table-header"]) {
+    color-scheme: dark;
+    background-color: #0f4cd3;
+    color: #ffffff;
+    --salmon-surface-base: #0f4cd3;
+    --salmon-surface-raised: #0f4cd3;
+    --salmon-surface-header: #0f4cd3;
+    --salmon-surface-striped: #0f4cd3;
+    --salmon-surface-sunken: #0039ba;
+    --salmon-surface-hover: #0039ba;
+    --salmon-surface-disabled: #0039ba;
+    --salmon-surface-selected: #0031a3;
+    --salmon-surface-selected-hover: #002b91;
+    --salmon-text-primary: #ffffff;
+    --salmon-text-secondary: #ccd3e0;
+    --salmon-text-placeholder: #ccd3e0;
+    --salmon-text-disabled: #b0b7c4;
+    --salmon-text-link: #ffffff;
+    --salmon-border-default: #ccd3e0;
+    --salmon-border-strong: #ccd3e0;
+    --salmon-border-subtle: #2e6df6;
+    --salmon-border-selected: #ffffff;
+    --salmon-state-focus-ring: #ffffff;
+    --salmon-state-drag-indicator: #ffffff;
+    --salmon-color-primary: #ffffff;
+    --salmon-color-primary-hover: #ffffff;
+    --salmon-color-primary-border: #ffffff;
+    --salmon-color-primary-text: #ffffff;
+    --salmon-color-primary-active: #ccd3e0;
+    --salmon-color-primary-on: #0f4cd3;
+    --salmon-color-primary-subtle: #0031a3;
+    --salmon-color-primary-subtle-hover: #002b91;
   }
 }
 body {

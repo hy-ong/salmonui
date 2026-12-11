@@ -430,11 +430,15 @@
   width: 2px;
   height: var(--salmon-data-grid-header-total-height, var(--salmon-data-grid-header-height));
   margin-inline-start: -1px;
-  background: var(--salmon-state-drag-indicator);
+  /* It spans the header rows from outside their subtree: the table header foreground keeps it visible on the
+     header, the indicator-colored edge on the filter bar below. */
+  background: var(--salmon-surface-table-header-fg, var(--salmon-state-drag-indicator));
+  box-shadow: 0 0 0 1px var(--salmon-state-drag-indicator);
 }
 
 .salmon-data-grid-drop-indicator[data-invalid='true'] {
   background: var(--salmon-state-invalid);
+  box-shadow: 0 0 0 1px var(--salmon-surface-table-header-fg, transparent);
 }
 
 .salmon-data-grid-drag-preview {

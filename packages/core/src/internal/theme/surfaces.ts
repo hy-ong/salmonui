@@ -81,6 +81,20 @@ export function deriveSurface(bg: string, theme: Pick<ResolvedTheme, 'light' | '
   };
 }
 
+/**
+ * The surface for `prefers-contrast: more`: `s` itself when its foreground has 7:1, else the seed moved in
+ * OKLCH lightness away from the foreground (darker on a dark seed, lighter on a light one) in 0.01 steps until it has.
+ */
+export function contrastSurface(s: DerivedSurface, theme: Pick<ResolvedTheme, 'light' | 'dark'>): DerivedSurface {
+  if (ratio(s.fg, s.bg) >= 7) return s;
+  const { l, c, h } = rgbToOklch(rgbOf(s.bg));
+  for (let k = 1; k <= 100; k++) {
+    const next = deriveSurface(toHex(gamutMap({ l: Math.min(1, Math.max(0, l + (s.dark ? -k : k) / 100)), c, h })), theme);
+    if (next.dark === s.dark && ratio(next.fg, next.bg) >= 7) return next;
+  }
+  return s;
+}
+
 /** The documented `--salmon-surface-<name>-*` variables (`name` the attribute value), set on the scope root. */
 export function surfaceVariables(name: string, s: DerivedSurface): Tokens {
   const p = `--salmon-surface-${name}` as const;
@@ -103,7 +117,7 @@ export function surfaceRoles(s: DerivedSurface): Tokens {
   set('text-link', s.link);
   set('border-default border-strong', s.borderStrong);
   set('border-subtle', s.border);
-  set('border-selected state-focus-ring', s.focus);
+  set('border-selected state-focus-ring state-drag-indicator', s.focus);
   if (s.replacePrimary) {
     set('color-primary color-primary-hover color-primary-border color-primary-text', s.fg);
     set('color-primary-active', s.muted);

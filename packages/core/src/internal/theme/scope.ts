@@ -32,7 +32,12 @@ export function resolveScope(input?: SalmonThemeInput): ScopeTheme {
     let suffix = density ?? '';
     for (const name of SURFACES) {
       const value = raw?.[name];
-      if (value === undefined) continue;
+      if (value === undefined) {
+        // The table header defaults to the primary seed in every scope; it follows from the colors, so the hash
+        // does not change.
+        if (name === 'tableHeader') surfaces[name] = base.colors.primary;
+        continue;
+      }
       const rgb = parseHex(value === 'primary' ? base.colors.primary : value);
       if (rgb) suffix += name + (surfaces[name] = toHex(rgb));
       else invalid.push(`surfaces.${name}`);

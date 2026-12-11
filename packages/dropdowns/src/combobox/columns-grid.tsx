@@ -105,7 +105,8 @@ export default function ColumnsGrid<Item>(props: ColumnsGridProps<Item>) {
       onScroll={virtual ? onScroll : undefined}
       onPointerDown={preventFocusLoss}
     >
-      <div role="rowgroup" className="salmon-combobox-grid-head" data-sticky-head="">
+      {/* The theme's table header surface (the primary seed by default) paints the column headings. */}
+      <div role="rowgroup" className="salmon-combobox-grid-head" data-sticky-head="" data-salmon-surface="table-header">
         <div role="row" aria-rowindex={1} className="salmon-combobox-grid-row" style={template}>
           {columns.map((column, index) => {
             const sort = props.sortBy.find((s) => s.columnId === column.field);
