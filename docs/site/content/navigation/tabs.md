@@ -36,7 +36,7 @@ app imports once.
 | `Tabs` | `<div class="salmon-tabs">` | Owns the selection and the options; `ref` is this element. Arranges the list and the panels in a CSS grid. |
 | `TabList` | `<div class="salmon-tab-list">` around `<div role="tablist">` | `className` / `style` reach the wrapper (which also holds the scroll buttons and the More tabs button); `aria-label`, `aria-labelledby`, other DOM props and `ref` reach the `role="tablist"` element. |
 | `Tab` | `<button role="tab" type="button">` | `value` (stable key, matches its panel), children as label, `icon` (decorative `ReactNode`), `iconPlacement`, `disabled`, `hidden`, `onClose`, `render`. |
-| `TabPanel` | `<div role="tabpanel">` | `value` of its tab; labelled by the tab, `tabIndex={0}`. |
+| `TabPanel` | `<div role="tabpanel">` | `value` of its tab; labelled by the tab, `tabIndex={0}`; `fill` (see [Panels](#panels)). |
 
 Each `Tab` is one tab: its children are the label, and any JSX
 works there; `icon` adds a decorative icon;
@@ -179,10 +179,36 @@ variable replaces it for a subtree, with any `padding` value:
 `--salmon-tab-panel-padding: var(--salmon-space-5) 0` keeps 16px above and
 below and none at the sides; `0` removes it.
 
-Panel height is CSS: it is layout, expressed without JavaScript
-measurement, so you set it with CSS on `TabPanel` (`className`). Panels size
-to their content by default. To fill a fixed area, give `Tabs` a height (the
-panel row is `1fr`). To size every panel to the tallest one, use
+Panels size to their content by default, and so does `Tabs`. A panel
+marked `fill` takes the height left instead: while it is selected, `Tabs`
+takes the full height of its parent and the panel gets what the tab list
+leaves, a definite height for a child at `height="100%"` (a Data Grid,
+whose pager then sits at the bottom and whose rows scroll inside). Content
+taller than that scrolls inside the panel. With a panel without `fill`
+selected, `Tabs` is back at its content height and the parent scrolls it.
+It works in every placement and needs a parent with a definite height: a
+Drawer or Dialog body (a Dialog with a `height`), a Card body, a
+`Stack.Item grow` in a `Container fill`, or an element with a set height.
+No JavaScript measures anything; it is CSS only.
+
+```tsx
+<Drawer.Body>
+  <Tabs defaultValue="history">
+    <TabList aria-label="Locker A-12">
+      <Tab value="details">Details</Tab>
+      <Tab value="history">History</Tab>
+    </TabList>
+    <TabPanel value="details">…a long form, scrolled by the body…</TabPanel>
+    <TabPanel value="history" fill>
+      <DataGrid data={changes} columns={columns} height="100%" paging={{ pageSize: 25 }} />
+    </TabPanel>
+  </Tabs>
+</Drawer.Body>
+```
+
+A `Tabs` given a fixed height with CSS keeps the tab list above (or beside)
+the panel when the panel content is taller; the content overflows the panel
+rather than covering the list. To size every panel to the tallest one, use
 `panelMount="eager"` and keep the hidden panels in the grid cell:
 
 ```css

@@ -1,18 +1,33 @@
 /* @salmonui/react/tabs. Colors-only: --salmon-* variables,
    logical properties. overflow="menu" also needs @salmonui/react/menu/styles.css for the menu popup. */
 
+/* The panel track is minmax(0, 1fr), not 1fr (whose minimum is the panel's
+   content height): in a Tabs with a set height (TabPanel fill, a block-size)
+   a taller panel would take the whole height and leave the tab list, whose
+   minimum height is 0, a zero track under the panel. Now the list keeps its
+   height and the panel gets the rest. Without a set height the track is
+   still the panel's content height. */
 .salmon-tabs {
   display: grid;
-  grid-template: "list" auto "panel" 1fr / minmax(0, 1fr);
+  grid-template: "list" auto "panel" minmax(0, 1fr) / minmax(0, 1fr);
   min-width: 0;
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-primary);
 }
-.salmon-tabs[data-placement="bottom"] { grid-template: "panel" 1fr "list" auto / minmax(0, 1fr); }
-.salmon-tabs[data-placement="start"] { grid-template: "list panel" auto / auto minmax(0, 1fr); }
-.salmon-tabs[data-placement="end"] { grid-template: "panel list" auto / minmax(0, 1fr) auto; }
+.salmon-tabs[data-placement="bottom"] { grid-template: "panel" minmax(0, 1fr) "list" auto / minmax(0, 1fr); }
+.salmon-tabs[data-placement="start"] { grid-template: "list panel" minmax(0, 1fr) / auto minmax(0, 1fr); }
+.salmon-tabs[data-placement="end"] { grid-template: "panel list" minmax(0, 1fr) / minmax(0, 1fr) auto; }
+
+/* TabPanel fill, while selected: Tabs takes the full height of its parent
+   (one with a definite height: a Drawer or Dialog body, a Card body, a
+   Stack.Item grow) and the panel is what the tab list leaves, a definite
+   height for a block-size: 100% child. With another panel selected Tabs
+   keeps its content height. */
+.salmon-tabs:has(> .salmon-tab-panel[data-fill][data-selected]) {
+  block-size: 100%;
+}
 
 .salmon-tab-list {
   grid-area: list;
@@ -148,6 +163,8 @@
 /* 12px on every side, so the content clears the tab list in any placement.
    --salmon-tab-panel-padding replaces it (any padding shorthand, 0 for none). */
 .salmon-tab-panel { grid-area: panel; min-width: 0; padding: var(--salmon-tab-panel-padding, var(--salmon-space-4)); }
+/* A fill panel scrolls content taller than its height (the parent does not). */
+.salmon-tab-panel[data-fill] { overflow: auto; }
 .salmon-tab-panel[hidden] { display: none; }
 .salmon-tab-panel:focus-visible { outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring); outline-offset: calc(-1 * var(--salmon-state-focus-ring-width)); }
 

@@ -88,6 +88,8 @@ export default defineConfig({
         'admin-template': fileURLToPath(new URL('admin-template.html', import.meta.url)),
         'sidebar-menu': fileURLToPath(new URL('sidebar-menu.html', import.meta.url)),
         tabs: fileURLToPath(new URL('tabs.html', import.meta.url)),
+        // TabPanel fill in a Drawer, Dialog, Stack.Item grow and Card (tests/browser/tabs-fill.spec.ts).
+        'tabs-fill': fileURLToPath(new URL('tabs-fill.html', import.meta.url)),
         toolbar: fileURLToPath(new URL('toolbar.html', import.meta.url)),
         // Ribbon recipe: Tabs + Toolbar multi-size items (tests/browser/ribbon.spec.ts).
         ribbon: fileURLToPath(new URL('ribbon.html', import.meta.url)),

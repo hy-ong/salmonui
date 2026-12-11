@@ -586,6 +586,15 @@ export interface TabPanelProps extends PanelDomProps {
   /** The `Tab value` this panel belongs to. */
   readonly value: string;
   readonly children?: ReactNode;
+  /**
+   * While this panel is selected, `Tabs` takes the full height of its parent
+   * (which needs a definite height: a Drawer or Dialog body, a Card body, a
+   * `Stack.Item grow`) and the panel fills what the tab list leaves, so a
+   * `height="100%"` child (a Data Grid) fills it; content that does not fit
+   * scrolls inside the panel. With another panel selected, `Tabs` keeps its
+   * content height.
+   */
+  readonly fill?: boolean | undefined;
   readonly className?: string;
   readonly style?: CSSProperties;
   /** The `role="tabpanel"` element. */
@@ -598,7 +607,7 @@ export interface TabPanelProps extends PanelDomProps {
  * `Tabs panelMount`.
  */
 export function TabPanel(props: TabPanelProps): ReactElement {
-  const { value, children, className, style, ref, ...rest } = props;
+  const { value, children, fill, className, style, ref, ...rest } = props;
   const ctx = useTabs('TabPanel');
   const selected = ctx.value === value;
   const [visited, setVisited] = useState(selected);
@@ -616,6 +625,7 @@ export function TabPanel(props: TabPanelProps): ReactElement {
       className={cx('salmon-tab-panel', className)}
       style={style}
       data-selected={flag(selected)}
+      data-fill={flag(fill)}
     >
       {mount ? children : null}
     </div>

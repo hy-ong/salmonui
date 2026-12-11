@@ -1,0 +1,116 @@
+import { expect, test, type Page } from '@playwright/test';
+import { collectProblems, DEV_URL } from './helpers.ts';
+
+// TabPanel fill: a paged Data Grid at height="100%" in a fill panel takes the
+// height its parent leaves (Drawer / Dialog body, Container fill
+// Stack.Item grow, Card body) and scrolls inside; a longer panel without fill
+// leaves Tabs at its content height and the parent scrolls, with the tab list
+// still clickable. Page: examples/vite-spa/tabs-fill.html.
+
+const PAGE = `${DEV_URL}tabs-fill.html`;
+
+async function open(page: Page, query: string): Promise<void> {
+  await page.goto(`${PAGE}?${query}`);
+  await page.waitForSelector('.salmon-data-grid-pager, .salmon-tab-panel[data-selected] .line');
+}
+
+interface Layout {
+  readonly parentBottom: number;
+  readonly pagerBottom: number;
+  readonly bodyScrolls: boolean;
+  readonly gridScrolls: boolean;
+  readonly tabsHeight: number;
+  readonly contentHeight: number;
+}
+
+// parent: the scrolling parent (.salmon-dialog-body) or the parent of Tabs.
+const layout = (page: Page, parent: string) =>
+  page.evaluate((sel): Layout => {
+    const box = document.querySelector<HTMLElement>(sel)!;
+    const style = getComputedStyle(box);
+    const r = box.getBoundingClientRect();
+    const vp = document.querySelector<HTMLElement>('.salmon-data-grid-viewport');
+    return {
+      parentBottom: r.bottom - parseFloat(style.paddingBlockEnd) - parseFloat(style.borderBlockEndWidth),
+      pagerBottom: document.querySelector('.salmon-data-grid-pager')?.getBoundingClientRect().bottom ?? NaN,
+      bodyScrolls: box.scrollHeight > box.clientHeight + 1,
+      gridScrolls: !!vp && vp.scrollHeight > vp.clientHeight + 1,
+      tabsHeight: document.querySelector('.salmon-tabs')!.getBoundingClientRect().height,
+      contentHeight: box.clientHeight - parseFloat(style.paddingBlockStart) - parseFloat(style.paddingBlockEnd),
+    };
+  }, parent);
+
+// The panel padding (12px) separates the pager from the parent's content box.
+const PANEL_PADDING = 12;
+
+test.describe('TabPanel fill', () => {
+  for (const where of ['drawer', 'dialog'] as const) {
+    for (const height of [900, 600]) {
+      test(`${where} ${height}px: the fill panel's grid reaches the body bottom; many rows scroll the grid, not the body`, async ({ page }) => {
+        const problems = collectProblems(page);
+        await page.setViewportSize({ width: 1440, height });
+        for (const rows of [2, 60]) {
+          await open(page, `in=${where}&rows=${rows}`);
+          const l = await layout(page, '.salmon-dialog-body');
+          expect(Math.round(l.tabsHeight)).toBe(Math.round(l.contentHeight));
+          expect(Math.abs(l.parentBottom - PANEL_PADDING - l.pagerBottom)).toBeLessThanOrEqual(1);
+          expect(l.bodyScrolls).toBe(false);
+          expect(l.gridScrolls).toBe(rows === 60);
+        }
+        expect(problems).toEqual([]);
+      });
+    }
+  }
+
+  test('a longer panel without fill: Tabs keeps its content height, the body scrolls and the tab list stays clickable', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 600 });
+    await open(page, 'in=drawer&rows=60');
+    await page.getByRole('tab', { name: 'Basic' }).click();
+    await expect(page.locator('.salmon-tab-panel[data-selected] .line').first()).toBeVisible();
+    const l = await layout(page, '.salmon-dialog-body');
+    expect(l.tabsHeight).toBeGreaterThan(l.contentHeight);
+    expect(l.bodyScrolls).toBe(true);
+    await page.getByRole('tab', { name: 'History' }).click();
+    await expect(page.getByRole('tab', { name: 'History' })).toHaveAttribute('aria-selected', 'true');
+    const back = await layout(page, '.salmon-dialog-body');
+    expect(back.bodyScrolls).toBe(false);
+    expect(Math.abs(back.parentBottom - PANEL_PADDING - back.pagerBottom)).toBeLessThanOrEqual(1);
+  });
+
+  test('a Tabs with a set height and a taller panel keeps the tab list above the panel (clickable)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 600 });
+    for (const placement of ['top', 'bottom', 'start', 'end'] as const) {
+      await open(page, `in=drawer&rows=60&fixed&tab=basic&placement=${placement}`);
+      const list = (await page.locator('.salmon-tab-list').boundingBox())!;
+      expect(list.height).toBeGreaterThan(30);
+      await page.getByRole('tab', { name: 'History' }).click();
+      await expect(page.getByRole('tab', { name: 'History' })).toHaveAttribute('aria-selected', 'true');
+    }
+  });
+
+  for (const placement of ['bottom', 'start', 'end'] as const) {
+    test(`placement="${placement}": the fill panel's grid fills the body`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 600 });
+      await open(page, `in=drawer&rows=60&placement=${placement}`);
+      const l = await layout(page, '.salmon-dialog-body');
+      expect(Math.round(l.tabsHeight)).toBe(Math.round(l.contentHeight));
+      expect(l.bodyScrolls).toBe(false);
+      expect(l.gridScrolls).toBe(true);
+      const panel = (await page.locator('.salmon-tab-panel[data-selected]').boundingBox())!;
+      expect(Math.abs(panel.y + panel.height - PANEL_PADDING - l.pagerBottom)).toBeLessThanOrEqual(1);
+    });
+  }
+
+  for (const where of ['stack', 'card'] as const) {
+    test(`${where}: the fill panel's grid takes the height left`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 600 });
+      await open(page, `in=${where}&rows=60`);
+      const parent = where === 'stack' ? '.salmon-stack-item' : '.salmon-card-body';
+      const l = await layout(page, parent);
+      expect(Math.round(l.tabsHeight)).toBe(Math.round(l.contentHeight));
+      expect(Math.abs(l.parentBottom - PANEL_PADDING - l.pagerBottom)).toBeLessThanOrEqual(1);
+      expect(l.gridScrolls).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+    });
+  }
+});

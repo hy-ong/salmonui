@@ -420,6 +420,7 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'spinner-overlay': () => import('./spinner-overlay/Demo'),
   'splitter': () => import('./splitter/Demo'),
   'drawer': () => import('./drawer/Demo'),
+  'drawer-tabs-fill': () => import('./drawer-tabs-fill/Demo'),
   'alert-dialog': () => import('./alert-dialog/Demo'),
   'dialog-draggable': () => import('./dialog-draggable/Demo'),
   'dialog': () => import('./dialog/Demo'),

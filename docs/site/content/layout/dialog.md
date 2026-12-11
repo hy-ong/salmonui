@@ -3,7 +3,7 @@ title: Dialog
 description: Modal and modeless dialogs on the native dialog element, with trigger and close parts, cancellable dismissal, placement and position, sizes, full-screen sheets and opt-in drag and resize loaded on demand.
 category: Overlays
 order: 10
-demos: [dialog, dialog-options, dialog-draggable, drawer]
+demos: [dialog, dialog-options, dialog-draggable, drawer, drawer-tabs-fill]
 ---
 
 `Dialog` is the native `<dialog>` element opened with `showModal()` (or
@@ -229,6 +229,39 @@ The panel slides in from its edge (off under `prefers-reduced-motion`);
 the hooks are `.salmon-drawer[data-side]`. A drawer pads the edges that touch the screen
 by the safe-area insets, as a full-screen dialog does (in RTL the inline
 start and end follow `dir`).
+
+## A table filling a tab
+
+Body has the height the title and footer leave, and scrolls what is taller.
+A Data Grid that should take that height instead (its pager at the bottom,
+its rows scrolling inside) goes in with `height="100%"`. Inside Tabs, mark
+its panel `fill`: while that panel is selected Tabs takes Body's height and
+the panel the rest; other panels keep their content height and Body scrolls
+them.
+
+```tsx
+<Drawer side="end" size={720} title="Locker A-12" open={open} onOpenChange={setOpen}>
+  <Drawer.Body>
+    <Tabs defaultValue="history">
+      <TabList aria-label="Locker A-12">
+        <Tab value="details">Details</Tab>
+        <Tab value="history">History</Tab>
+      </TabList>
+      <TabPanel value="details">…fields…</TabPanel>
+      <TabPanel value="history" fill>
+        <DataGrid data={changes} columns={columns} height="100%" paging={{ pageSize: 25 }} />
+      </TabPanel>
+    </Tabs>
+  </Drawer.Body>
+  <Drawer.Footer>…</Drawer.Footer>
+</Drawer>
+```
+
+A Drawer has the screen's height. A Dialog sizes to its content (up to
+the screen height less 32px), so give it a `height` (`height="80dvh"`) for
+a table that fills a fixed area.
+
+<!-- demo: drawer-tabs-fill -->
 
 API reference: [`@salmonui/overlays/dialog`](/docs/reference/overlays/dialog) and
 [`@salmonui/overlays/drawer`](/docs/reference/overlays/drawer).
