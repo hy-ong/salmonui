@@ -145,6 +145,21 @@ to reorder, and `Alt+ArrowLeft` / `Alt+ArrowRight` move the focused
 header. Width, order and visibility are engine state, so they never
 re-render rows while a drag is in progress.
 
+Auto-size sets the width to exactly what the column shows: the wider of its
+header (label plus the sort, filter, group and menu icons it displays) and
+its rendered cells (what `renderCell` renders, not the raw value, with tree
+indentation and toggles), each with its own padding and border. It can
+narrow a column as well as widen it, and auto-sizing again gives the same
+width. Only the currently rendered rows are read, so rows scrolled out of
+the window do not count; cells being edited and cells spanning several
+columns are skipped. A `maxLines` or `overflow: 'wrap'` column measures its
+text on one line, so the result is capped only by `maxWidth`. The width is
+clamped to `minWidth` and `maxWidth`. A column outside the rendered column
+window (column virtualization) falls back to its header text and the
+formatted values of the rendered rows. With `resizeMode="auto"` the
+auto-sized column keeps the measured width and the other columns re-fit
+around it.
+
 On a focused header, `Ctrl+Alt+ArrowRight` and `Ctrl+Alt+ArrowLeft` widen and
 narrow the column by 10 px (mirrored in RTL), and `Ctrl+Alt+Enter` auto-sizes
 it. Every width, from the pointer, the keyboard, auto-size,

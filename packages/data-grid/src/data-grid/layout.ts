@@ -261,15 +261,16 @@ export class DataGridLayout<Row> {
   }
 
   /**
-   * The layout a pointer resize would produce with `columnId` at `width`
-   * (`resizeMode: 'auto'`): the resized column keeps `width`, the other
-   * columns are re-fitted from their resolved widths. DOM-only drag preview;
-   * no state is touched. `null` outside the auto mode.
+   * The layout a resize would produce with the given columns at the given
+   * widths (`resizeMode: 'auto'`): those columns keep their width, the other
+   * columns are re-fitted from their resolved widths. Used by the DOM-only
+   * drag preview and by keyboard resize and autofit; no state is touched.
+   * `null` outside the auto mode.
    */
-  previewResize(columnId: ColumnId, width: number): ColumnLayout | null {
+  previewResize(widths: ReadonlyMap<ColumnId, number>): ColumnLayout | null {
     if (!this.isFitting()) return null;
     const snap = this.engine.getSnapshot();
-    return this.buildColumnLayout(snap.columns, snap.modules['columns'] as ColumnsState, this.viewportWidth, false, this.indent, { columnId, width });
+    return this.buildColumnLayout(snap.columns, snap.modules['columns'] as ColumnsState, this.viewportWidth, false, this.indent, widths);
   }
 
   /** Viewport client size. The first call switches from the initial range to the measured one. */
@@ -746,16 +747,16 @@ export class DataGridLayout<Row> {
     viewportWidth: number,
     server: boolean,
     indent: number,
-    resizing?: { readonly columnId: ColumnId; readonly width: number },
+    resizing?: ReadonlyMap<ColumnId, number>,
   ): ColumnLayout {
     const widths = new Map<ColumnId, number>();
     const cssVars: Record<string, string> = {};
     const indentWidth = indent * this.config.indentWidth;
     const visible = [...columns.left, ...columns.center, ...columns.right];
-    let resolved = visible.map((col) => (resizing?.columnId === col.columnId ? resizing.width : this.resolveWidth(col, state, viewportWidth, server)));
+    let resolved = visible.map((col) => resizing?.get(col.columnId) ?? this.resolveWidth(col, state, viewportWidth, server));
     if (this.fitColumns && !server && viewportWidth > 0) {
       const fitted = fitColumnWidths(
-        visible.map((col, i) => ({ width: resolved[i]!, max: col.width.max, flexible: col.flags.allowResizing && col.columnId !== resizing?.columnId })),
+        visible.map((col, i) => ({ width: resolved[i]!, max: col.width.max, flexible: col.flags.allowResizing && !resizing?.has(col.columnId) })),
         viewportWidth - indentWidth,
       );
       if (fitted) resolved = fitted;

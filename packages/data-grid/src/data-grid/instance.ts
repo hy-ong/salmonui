@@ -79,7 +79,6 @@ export const DEFAULT_HEADER_HEIGHT = 40;
 export const DEFAULT_COLUMN_WIDTH = 160;
 /** Indent per group level in px (theme-owned sizing; no size API). */
 export const DEFAULT_INDENT_WIDTH = 28;
-const HEADER_AFFORDANCE_WIDTH = 28;
 const DRAG_THRESHOLD = 5;
 
 /** Dev-only commit report passed to `globalThis.__SALMON_UI_DEVTOOLS__.onCommit`. */
@@ -1057,7 +1056,7 @@ export class DataGridInstance<Row> {
     root.dataset['resizing'] = '';
     let fitted: ColumnLayout | null = null;
     const write = (w: number): void => {
-      fitted = this.layout.previewResize(column.columnId, w);
+      fitted = this.layout.previewResize(new Map([[column.columnId, w]]));
       if (fitted) return writeLayoutVars(root, fitted); // resizeMode 'auto'
       const delta = w - startWidth;
       root.style.setProperty(widthVar(column.leafIndex), `${w}px`);
@@ -1327,7 +1326,9 @@ export class DataGridInstance<Row> {
     }
     if (width !== previousWidth) {
       if (this.props.onColumnResize) this.props.onColumnResize(gridEvent<DataGridColumnResizeEvent>('columnResize', 'keyboard', { field, width, previousWidth }));
-      this.dispatchFrom('keyboard', { type: 'columns.setWidth', columnId: field, width });
+      // `resizeMode: 'auto'`: the column keeps the new width and the others re-fit, as after a pointer resize.
+      if (this.layout.isFitting()) this.dispatchFrom('keyboard', { type: 'columns.setWidths', widths: this.fittedWidths(new Map([[field, width]])) });
+      else this.dispatchFrom('keyboard', { type: 'columns.setWidth', columnId: field, width });
     }
     const committed = this.layout.getColumnLayout().widths.get(field) ?? previousWidth;
     if (this.props.onColumnResizeEnd) this.props.onColumnResizeEnd(gridEvent<DataGridColumnResizeEvent>('columnResizeEnd', 'keyboard', { field, width: committed, previousWidth }));
@@ -1358,23 +1359,53 @@ export class DataGridInstance<Row> {
   };
 
   /**
-   * Measures header and loaded-viewport content widths. All DOM writes (one
-   * offscreen measurer) happen before all reads, so layout runs once.
+   * Content-fit widths: the natural (unwrapped) width of the column's rendered
+   * leaf header (label plus the icons it shows) and of its rendered body cells
+   * (templates, tree indent and toggle, aggregates), padding and borders
+   * included, clamped to `minWidth` / `maxWidth`. Each element is cloned next
+   * to itself as an invisible `max-content` box, so it keeps the styles of its
+   * place in the grid; cells being edited and cells spanning columns are
+   * skipped. A column with no rendered header (outside the rendered column
+   * window) falls back to its header text and the formatted values of the row
+   * window. All DOM writes happen before all reads, so layout runs once.
    */
   measureColumns(columnIds: readonly ColumnId[]): Map<ColumnId, number> {
     const out = new Map<ColumnId, number>();
     const root = this.root;
     if (!root || columnIds.length === 0) return out;
     const engine = this.engine;
-    const { start, end } = this.layout.getRowWindow();
     const doc = root.ownerDocument;
-    const measurer = doc.createElement('div');
-    measurer.className = 'salmon-data-grid-measure';
-    measurer.setAttribute('aria-hidden', 'true');
-    const groups: [CompiledColumn<Row>, HTMLElement][] = [];
+    const clones: [CompiledColumn<Row>, HTMLElement[]][] = [];
+    const fallback: [CompiledColumn<Row>, HTMLElement][] = [];
+    let measurer: HTMLElement | null = null;
+    const own = (el: Element): boolean => el.closest('.salmon-data-grid') === root;
     for (const id of columnIds) {
       const column = this.column(id);
       if (!column) continue;
+      const key = CSS.escape(column.columnId);
+      const headers = [...root.querySelectorAll<HTMLElement>(`.salmon-data-grid-header-cell[data-column-id="${key}"]`)].filter(own);
+      if (headers.length > 0) {
+        const cells = root.querySelectorAll<HTMLElement>(`.salmon-data-grid-cell[data-column-id="${key}"]:not([aria-colspan], [data-editing])`);
+        const list: HTMLElement[] = [];
+        for (const el of [...headers, ...cells]) {
+          if (!own(el) || !el.parentElement) continue;
+          const clone = el.cloneNode(true) as HTMLElement;
+          clone.removeAttribute('id');
+          for (const n of clone.querySelectorAll('[id]')) n.removeAttribute('id');
+          clone.classList.add('salmon-data-grid-measure-clone');
+          clone.setAttribute('aria-hidden', 'true');
+          el.parentElement.appendChild(clone);
+          list.push(clone);
+        }
+        clones.push([column, list]);
+        continue;
+      }
+      if (!measurer) {
+        measurer = doc.createElement('div');
+        measurer.className = 'salmon-data-grid-measure';
+        measurer.setAttribute('aria-hidden', 'true');
+      }
+      const { start, end } = this.layout.getRowWindow();
       const group = doc.createElement('div');
       group.className = 'salmon-data-grid-measure__group';
       const header = doc.createElement('div');
@@ -1390,20 +1421,17 @@ export class DataGridInstance<Row> {
         group.appendChild(cell);
       }
       measurer.appendChild(group);
-      groups.push([column, group]);
+      fallback.push([column, group]);
     }
-    root.appendChild(measurer);
-    for (const [column, group] of groups) {
-      let width = group.getBoundingClientRect().width + HEADER_AFFORDANCE_WIDTH;
-      // Custom cell templates: also read the rendered cells of the column.
-      if ((column.def as DataGridColumn<Row>).renderCell) {
-        for (const el of root.querySelectorAll<HTMLElement>(`.salmon-data-grid-cell[data-column-id="${CSS.escape(column.columnId)}"]`)) {
-          width = Math.max(width, el.scrollWidth);
-        }
-      }
+    if (measurer) root.appendChild(measurer);
+    for (const [column, list] of clones) {
+      let width = 0;
+      for (const clone of list) width = Math.max(width, clone.getBoundingClientRect().width);
       out.set(column.columnId, clampColumnWidth(column, Math.ceil(width)));
     }
-    measurer.remove();
+    for (const [column, group] of fallback) out.set(column.columnId, clampColumnWidth(column, Math.ceil(group.getBoundingClientRect().width)));
+    for (const [, list] of clones) for (const clone of list) clone.remove();
+    measurer?.remove();
     return out;
   }
 
@@ -1411,7 +1439,19 @@ export class DataGridInstance<Row> {
     const ids = columnIds ?? this.engine.getSnapshot().columns.visible.map((c) => c.columnId);
     const widths = this.measureColumns(ids);
     if (widths.size === 0) return;
-    this.dispatchFrom(source, { type: 'columns.setWidths', widths: Object.fromEntries(widths) });
+    this.dispatchFrom(source, { type: 'columns.setWidths', widths: this.fittedWidths(widths) });
+  }
+
+  /**
+   * The widths to commit for `widths`: as given, or under `resizeMode: 'auto'`
+   * every visible resizable leaf as fitted with these columns kept at their
+   * width (the other columns fill the grid), like the end of a pointer resize.
+   */
+  private fittedWidths(widths: ReadonlyMap<ColumnId, number>): Record<ColumnId, number> {
+    const given = Object.fromEntries(widths);
+    const fitted = this.layout.previewResize(widths);
+    // Columns that never stretch (`resizable: false`) are not in the fitted set; they keep the given width.
+    return fitted ? { ...fitWidthsOf(this.engine.getSnapshot().columns.visible, fitted), ...given } : given;
   }
 
   /** Content-fits `width: 'auto'` columns once after mount (renderer-local, not user state). */

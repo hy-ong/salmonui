@@ -665,6 +665,21 @@
 }
 
 /*
+ * Autofit clone of a rendered header or body cell, placed next to it for one synchronous read:
+ * its natural one-line width (max-content ignores wrapping and maxLines), its own padding and border.
+ */
+.salmon-data-grid-measure-clone {
+  position: absolute !important;
+  inset-block-start: 0 !important;
+  inset-inline-start: 0 !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  visibility: hidden !important;
+  pointer-events: none;
+}
+
+/*
  * Reduced motion: rows, cells, and the header never animate (the
  * package test forbids motion properties in this file), so state changes are
  * instant by construction. The only motion left is smooth scrolling that an

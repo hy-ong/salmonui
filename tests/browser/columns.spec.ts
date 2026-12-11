@@ -253,6 +253,129 @@ test.describe('autofit', () => {
     expect(await columnFits(page, 's3')).toBe(true);
     expect(problems).toEqual([]);
   });
+
+  // Six rows: `name` is plain text, `status` keeps a long raw value but renders a short label,
+  // `wide` is short text. Headers are shorter than the content.
+  const FIT_GRID = (extra = '') => `() => ({
+    data: Array.from({ length: 6 }, (_, i) => ({
+      id: 'f' + i,
+      name: 'Customer name ' + 'x'.repeat(i * 4),
+      status: 'suspended-raw-value-' + 'y'.repeat(20),
+      wide: 'w' + i,
+    })),
+    columns: [
+      { field: 'id', header: 'ID', primaryKey: true, width: 90 },
+      { field: 'name', header: 'N', type: 'string', width: 400 },
+      { field: 'status', header: 'S', type: 'string', width: 300, renderCell: (ctx) => 'Done ' + ctx.rowIndex },
+      { field: 'wide', header: 'W', type: 'string', width: 260 },
+    ],
+    ${extra}
+  })`;
+
+  /** Rendered body content of a column: the widest text plus the cell's padding and borders, rounded up. */
+  const contentFit = (page: Page, id: string) =>
+    page.evaluate((columnId) => {
+      let widest = 0;
+      let box = 0;
+      for (const c of document.querySelectorAll<HTMLElement>(`.salmon-data-grid-rows .salmon-data-grid-cell[data-column-id="${columnId}"]`)) {
+        const range = document.createRange();
+        range.selectNodeContents(c);
+        widest = Math.max(widest, range.getBoundingClientRect().width);
+        const cs = getComputedStyle(c);
+        box = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+      }
+      return Math.ceil(widest + box);
+    }, id);
+
+  /** What the header needs: padding, the label text, the in-flow icons and the gaps between them. */
+  const headerFit = (page: Page, id: string) =>
+    page.evaluate((columnId) => {
+      const h = document.querySelector<HTMLElement>(`.salmon-data-grid-header-cell[data-column-id="${columnId}"]`)!;
+      const cs = getComputedStyle(h);
+      const parts = [...h.children].filter((c) => getComputedStyle(c).position !== 'absolute');
+      let width = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+      width += (parts.length - 1) * parseFloat(cs.columnGap);
+      for (const p of parts) {
+        if (p.classList.contains('salmon-data-grid-header-cell__content')) {
+          const range = document.createRange();
+          range.selectNodeContents(p);
+          width += range.getBoundingClientRect().width;
+        } else width += p.getBoundingClientRect().width;
+      }
+      return Math.ceil(width);
+    }, id);
+
+  test('double-click fits the rendered content plus padding, narrows template columns and is idempotent', async ({ page }) => {
+    const problems = collectProblems(page);
+    await openGrid(page, SMALL);
+    await setExtra(page, FIT_GRID());
+    const dbl = async (id: string) => {
+      await header(page, id).locator('.salmon-data-grid-resize-handle').dblclick();
+      await frames(page);
+    };
+    // Plain text: the widest rendered text plus the cell padding, no header allowance on top.
+    await dbl('name');
+    expect(Math.abs((await widthOf(page, 'name')) - (await contentFit(page, 'name')))).toBeLessThanOrEqual(1);
+    expect(await columnFits(page, 'name')).toBe(true);
+    // A template column measures what it renders (not the raw value) and narrows.
+    await dbl('status');
+    expect(Math.abs((await widthOf(page, 'status')) - (await contentFit(page, 'status')))).toBeLessThanOrEqual(1);
+    expect(await columnFits(page, 'status')).toBe(true);
+    // Repeated double-clicks keep the width.
+    const fitted = [await widthOf(page, 'name'), await widthOf(page, 'status')];
+    for (let i = 0; i < 3; i++) {
+      await dbl('name');
+      await dbl('status');
+    }
+    expect([await widthOf(page, 'name'), await widthOf(page, 'status')]).toEqual(fitted);
+    expect(problems).toEqual([]);
+  });
+
+  test('a header wider than the content fits its label and the icons it shows (sort indicator)', async ({ page }) => {
+    const problems = collectProblems(page);
+    await openGrid(page, `${SMALL}&sort`);
+    await setExtra(page, FIT_GRID().replace("header: 'W'", "header: 'A much longer header label'"));
+    // Sort by the column so the header shows its sort indicator.
+    await header(page, 'wide').click();
+    await expect(header(page, 'wide')).toHaveAttribute('data-sorted', 'asc');
+    await header(page, 'wide').locator('.salmon-data-grid-resize-handle').dblclick();
+    await frames(page);
+    const width = await widthOf(page, 'wide');
+    expect(Math.abs(width - (await headerFit(page, 'wide')))).toBeLessThanOrEqual(1);
+    const label = await header(page, 'wide').locator('.salmon-data-grid-header-cell__content').evaluate((el) => el.scrollWidth <= el.clientWidth);
+    expect(label).toBe(true);
+    expect(problems).toEqual([]);
+  });
+
+  test("resizeMode 'auto': the auto-sized column keeps the measured width and the others fill the grid", async ({ page }) => {
+    const problems = collectProblems(page);
+    await openGrid(page, SMALL);
+    // 90 + 400 + 300 + 260 = 1050, narrower than the 1280px viewport: the columns stretch.
+    await setExtra(page, FIT_GRID("resizeMode: 'auto',"));
+    const client = () => page.evaluate(() => document.querySelector<HTMLElement>('.salmon-data-grid-viewport')!.clientWidth);
+    const total = async () => (await Promise.all(['id', 'name', 'status', 'wide'].map((id) => widthOf(page, id)))).reduce((a, b) => a + b, 0);
+    expect(Math.abs((await total()) - (await client()))).toBeLessThanOrEqual(1);
+    for (let i = 0; i < 3; i++) {
+      await header(page, 'name').locator('.salmon-data-grid-resize-handle').dblclick();
+      await frames(page);
+      expect(Math.abs((await widthOf(page, 'name')) - (await contentFit(page, 'name')))).toBeLessThanOrEqual(1);
+      expect(Math.abs((await total()) - (await client()))).toBeLessThanOrEqual(1);
+    }
+    for (let i = 0; i < 2; i++) {
+      await header(page, 'status').locator('.salmon-data-grid-resize-handle').dblclick();
+      await frames(page);
+      expect(Math.abs((await widthOf(page, 'status')) - (await contentFit(page, 'status')))).toBeLessThanOrEqual(1);
+      expect(Math.abs((await total()) - (await client()))).toBeLessThanOrEqual(1);
+    }
+    // The keyboard resize keys keep the new width the same way (Ctrl+Alt+ArrowLeft narrows by 10 px).
+    const before = await widthOf(page, 'wide');
+    await page.evaluate(() => window.__gridApi.focusHeader('wide'));
+    await page.keyboard.press('Control+Alt+ArrowLeft');
+    await frames(page);
+    expect(await widthOf(page, 'wide')).toBe(before - 10);
+    expect(Math.abs((await total()) - (await client()))).toBeLessThanOrEqual(1);
+    expect(problems).toEqual([]);
+  });
 });
 
 test.describe('column chooser settings', () => {
