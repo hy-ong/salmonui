@@ -58,7 +58,7 @@ but `--salmon-space-3` is 8px. To use a token, pass it as a string:
 
 The `--salmon-stack-gap` variable changes the default gap for a subtree.
 A Stack directly inside a [`Container`](/docs/layout/container) defaults
-to the Container's gutter (16px to 32px) instead of 1rem, so the page's
+to the Container's gutter (16px to 24px) instead of 1rem, so the page's
 sections sit as far apart as they sit from the page edge.
 
 ## Rows that turn into columns

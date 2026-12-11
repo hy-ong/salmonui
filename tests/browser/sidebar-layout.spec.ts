@@ -313,9 +313,9 @@ test.describe('Container fill with a Stack', () => {
     await page.locator('#fill .salmon-sidebar-main').evaluate((el) => el.scrollTo(0, el.scrollHeight));
     const pager = await page.locator('#fill-records .salmon-data-grid-pager').boundingBox();
     expect(pager!.y + pager!.height).toBeLessThanOrEqual(600);
-    // Scrolled to the end, the Container's bottom padding (the 32px gutter) is below the last child.
+    // Scrolled to the end, the Container's bottom padding (the 24px gutter) is below the last child.
     const records = await page.locator('#fill-records').boundingBox();
-    expect(600 - (records!.y + records!.height)).toBe(32);
+    expect(600 - (records!.y + records!.height)).toBe(24);
     expect(problems).toEqual([]);
   });
 
@@ -331,6 +331,6 @@ test.describe('Container fill with a Stack', () => {
       const records = r('#fill-records');
       return { start: filters.left - main.left, top: filters.top - main.top, end: main.right - filters.right, between: [total.top - filters.bottom, records.top - total.bottom] };
     });
-    expect(space).toEqual({ start: 32, top: 32, end: 32, between: [32, 32] });
+    expect(space).toEqual({ start: 24, top: 24, end: 24, between: [24, 24] });
   });
 });

@@ -103,12 +103,12 @@ Container behave as anywhere else. Two limits follow from it:
 | Variable | Default |
 | --- | --- |
 | `--salmon-container-max-inline-size` | unset: the steps above |
-| `--salmon-container-gutter` | `clamp(var(--salmon-space-5), 4cqi, var(--salmon-space-7))` (16px to 32px) |
+| `--salmon-container-gutter` | `clamp(var(--salmon-space-5), 4cqi, var(--salmon-space-6))` (16px to 24px) |
 | `--salmon-container-padding-block` | the gutter |
 | `--salmon-container-padding-inline` | the gutter |
 
 The Container pads all four sides by one gutter, which follows the width
-available to the Container: 16px up to 400px wide, 32px from 800px up.
+available to the Container: 16px up to 400px wide, 24px from 600px up.
 Set `--salmon-container-gutter` to a fixed length to opt out, or a
 padding variable to change one axis only.
 
