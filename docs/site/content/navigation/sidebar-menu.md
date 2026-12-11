@@ -208,7 +208,7 @@ the neutral theme colors otherwise:
 | `--salmon-surface-sidebar-bg` | menu, flyout background | transparent (menu), `--salmon-surface-raised` (flyout) |
 | `--salmon-surface-sidebar-fg` | item text | `--salmon-text-primary` |
 | `--salmon-surface-sidebar-hover` | hovered item | `--salmon-surface-hover` |
-| `--salmon-surface-sidebar-selected-bg` / `-selected-fg` | selected item, active submenu | `--salmon-color-primary-subtle` / `-text` |
+| `--salmon-surface-sidebar-selected-bg` / `-selected-fg` | selected item, active submenu | `--salmon-surface-selected` / `--salmon-color-primary-text` |
 | `--salmon-surface-sidebar-border` | rail separators, flyout border | `--salmon-border-subtle` |
 
 Group headings mix the item color with the background. Set the variables in

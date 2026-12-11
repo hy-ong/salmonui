@@ -523,7 +523,8 @@ export const BUDGETS = [
   // namespace wrapper of the export probe): both rows are measured + 5 %, reported, not raised further.
   ...[
     ['message', 0.75, 1.5],
-    ['badge', 0.6, 1],
+    // badge CSS 1.06 KB (2026-12-11): the neutral chip's overlay fill, measured 1.01 KB + 5 %.
+    ['badge', 0.6, 1.06],
     ['toast', 4, 2],
     ['progress', 1.25, 1.5],
     // spinner CSS 0.66 KB (2026-12-10): the visible label (showLabel), measured 0.63 KB + 5 %.
