@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { expectClean } from './axe.ts';
-import { DEV_URL } from './helpers.ts';
+import { DEV_URL, trackModules, waitForModule } from './helpers.ts';
 
 // Gantt resource view, multi-taskbar, lanes, drag between rows, split-task
 // segment drag and chart tooltips (examples/vite-spa/gantt-resources.html;
@@ -15,10 +15,13 @@ declare global {
 }
 
 async function open(page: Page): Promise<void> {
+  trackModules(page);
   await page.goto(`${DEV_URL}gantt-resources.html`);
   await page.waitForFunction(() => window.__mountMs !== undefined && Object.keys(window.__ganttApi).length >= 5);
   await page.locator('[data-scenario="resources"] .salmon-gantt__row').first().waitFor();
 }
+/** Taskbar editing is a chunk the Gantt requests at mount; a press before it arrives starts no drag. */
+const editingReady = (page: Page) => waitForModule(page, /\/gantt\/interact\.js(\?|$)/);
 const scope = (page: Page, id: string): Locator => page.locator(`[data-scenario="${id}"]`);
 const call = <T,>(page: Page, id: string, fn: string, ...args: unknown[]) => page.evaluate(([s, f, a]) => window.__ganttApi[s as string][f as string](...(a as unknown[])), [id, fn, args] as const) as Promise<T>;
 const dayWidth = (page: Page, id: string) => scope(page, id).locator('.salmon-gantt__tier[data-tier="bottom"] .salmon-gantt__tier-cell').first().evaluate((e) => e.getBoundingClientRect().width);
@@ -115,6 +118,7 @@ async function drag(page: Page, bar: Locator, dx: number, dy: number): Promise<v
 test.describe('drag between rows', () => {
   test('in the resource view, dropping a bar on another resource reassigns the task; undo restores', async ({ page }) => {
     await open(page);
+    await editingReady(page);
     const s = scope(page, 'resources');
     const from = s.locator('.salmon-gantt__row[data-row-key="2"] [data-part="taskbar"]');
     const target = s.locator('.salmon-gantt__row--resource[data-resource="r2"]');
@@ -128,6 +132,7 @@ test.describe('drag between rows', () => {
 
   test('in the project view, dropping a bar on another row moves the task below it', async ({ page }) => {
     await open(page);
+    await editingReady(page);
     const s = scope(page, 'rows');
     const order = () => page.evaluate(() => (window.__ganttApi['rows'].getViewRows() as { id: number }[]).map((r) => r.id));
     expect(await order()).toEqual([1, 2, 3, 4, 5]);
@@ -144,6 +149,7 @@ test.describe('drag between rows', () => {
 test.describe('split tasks', () => {
   test('dragging a segment moves it; resizing its end changes its length', async ({ page }) => {
     await open(page);
+    await editingReady(page);
     const s = scope(page, 'split');
     const segs = () => page.evaluate(() => (window.__ganttApi['split'].getTaskInfo(1).segments as { start: Date; end: Date }[]).map((x) => [x.start.toISOString().slice(0, 10), x.end.toISOString().slice(0, 10)]));
     const before = await segs();

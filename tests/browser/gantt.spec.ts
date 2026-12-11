@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { expectClean } from './axe.ts';
-import { DEV_URL, PROD_URL } from './helpers.ts';
+import { DEV_URL, PROD_URL, trackModules, waitForModule } from './helpers.ts';
 import { expectBudget } from './budget.ts';
 
 // Gantt browser gates (examples/vite-spa/gantt.html): both panes from one row model, scroll
@@ -17,10 +17,13 @@ declare global {
 }
 
 async function open(page: Page, query = '', url = DEV_URL): Promise<void> {
+  trackModules(page);
   await page.goto(`${url}gantt.html${query ? `?${query}` : ''}`);
   await page.waitForFunction(() => window.__mountMs !== undefined && Object.keys(window.__ganttApi).length > 0 && !document.querySelector('[data-salmon-pending]'));
   await page.locator('.salmon-gantt__row').first().waitFor();
 }
+/** Taskbar editing is a chunk the Gantt requests at mount; a press before it arrives starts no drag. */
+const editingReady = (page: Page) => waitForModule(page, /\/gantt\/interact\.js(\?|$)/);
 const scope = (page: Page, id = 'basic'): Locator => page.locator(`[data-scenario="${id}"]`);
 const bar = (page: Page, task: number, id = 'basic'): Locator => scope(page, id).locator(`.salmon-gantt__row[data-task-id="${task}"] [data-part]`).last();
 const api = <T,>(page: Page, fn: string, ...args: unknown[]) => page.evaluate(([f, a]) => window.__ganttApi['basic'][f as string](...(a as unknown[])), [fn, args] as const) as Promise<T>;
@@ -56,6 +59,7 @@ test.describe('panes', () => {
 test.describe('taskbar editing', () => {
   test('dragging a taskbar moves the task by whole days and reschedules successors; undo restores', async ({ page }) => {
     await open(page);
+    await editingReady(page);
     const before = await info(page, 6);
     const duration = await api<string>(page, 'formatDuration', '6');
     const box = (await bar(page, 6).boundingBox())!;
@@ -81,6 +85,7 @@ test.describe('taskbar editing', () => {
 
   test('resizing the end changes the finish; progress drag changes the progress', async ({ page }) => {
     await open(page);
+    await editingReady(page);
     const before = await info(page, 7);
     const b = bar(page, 7);
     await b.hover();
@@ -105,6 +110,7 @@ test.describe('taskbar editing', () => {
 
   test('drag to connect adds a dependency', async ({ page }) => {
     await open(page);
+    await editingReady(page);
     const from = bar(page, 3);
     await from.hover();
     const point = (await from.locator('.salmon-gantt__connector-point[data-end="end"]').boundingBox())!;

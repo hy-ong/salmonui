@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { DEV_URL } from './helpers.ts';
+import { DEV_URL, trackModules, waitForModule } from './helpers.ts';
 
 // Gantt grid pane gates (examples/vite-spa/gantt.html?set=grid; checklist
 // "Gantt Grid Pane"): the Data Grid props passed through `Gantt` work in the
@@ -17,6 +17,7 @@ declare global {
 }
 
 async function open(page: Page): Promise<void> {
+  trackModules(page);
   await page.goto(`${DEV_URL}gantt.html?set=grid`);
   await page.waitForFunction(() => window.__mountMs !== undefined && Object.keys(window.__ganttApi).length >= 6 && !document.querySelector('[data-salmon-pending]'));
   await page.locator('[data-scenario="g-query"] .salmon-gantt__row').first().waitFor();
@@ -213,6 +214,8 @@ test.describe('grid lines', () => {
 test.describe('row drag', () => {
   test('a row dropped into another parent moves in the engine and reschedules; api.moveRows does the same', async ({ page }) => {
     await open(page);
+    // Row drag is a chunk the grid requests at mount; a press before it arrives starts no drag.
+    await waitForModule(page, /\/row-drag-chunk\.js(\?|$)/);
     const s = scope(page, 'g-drag');
     await s.scrollIntoViewIfNeeded();
     const handle = (await s.locator('.salmon-data-grid-row[data-row-id="3"] .salmon-data-grid-row-drag-handle').boundingBox())!;
