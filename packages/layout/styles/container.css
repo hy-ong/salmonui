@@ -17,17 +17,15 @@
      without it the cap steps with the frame width (the rules below). */
   max-inline-size: var(--salmon-container-max-inline-size, none);
   margin-inline: auto;
-  /* One gutter on all four sides, narrowing with the frame width: 16px up to
-     400px, 24px from 600px up. The padding variables override one axis. */
+  /* One gutter on all four sides, 16px by default. The padding variables
+     override one axis. */
   padding-block: var(--salmon-container-padding-block, var(--salmon-container-own-gutter));
   padding-inline: var(--salmon-container-padding-inline, var(--salmon-container-own-gutter));
 }
 
-/* The gutter, inherited by the direct Stack child below. cqi resolves where
-   the variable is used: the Container and its direct children both measure
-   the frame. */
+/* The gutter, inherited by the direct Stack child below. */
 .salmon-container {
-  --salmon-container-own-gutter: var(--salmon-container-gutter, clamp(var(--salmon-space-5), 4cqi, var(--salmon-space-6)));
+  --salmon-container-own-gutter: var(--salmon-container-gutter, var(--salmon-space-5));
 }
 
 /* A Stack right inside the Container lays out the page's sections: without a
