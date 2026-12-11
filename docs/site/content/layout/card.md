@@ -76,8 +76,8 @@ axes: `'none'`, `'sm'` (0.75rem, 12px), `'md'` (1rem, 16px) or `'lg'`
 <!-- demo: card-padding -->
 
 Without the prop the padding comes from the `--salmon-card-padding-block`
-and `--salmon-card-padding-inline` variables, and without those it is 8px
-block and 12px inline (the default is unchanged). A body after a header
+and `--salmon-card-padding-inline` variables, and without those it is
+12px on both axes, the same as `'sm'`. A body after a header
 still has no top padding. A nested card does not inherit its parent's
 `padding`.
 

@@ -19,7 +19,7 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
    * Padding of the header, body and actions: `'none'`, `'sm'` (0.75rem),
    * `'md'` (1rem) or `'lg'` (1.5rem) on both axes. Default the
    * `--salmon-card-padding-block` / `--salmon-card-padding-inline`
-   * variables, else 8px block and 12px inline.
+   * variables, else 12px on both axes.
    */
   readonly padding?: 'none' | 'sm' | 'md' | 'lg' | undefined;
   /** Renders another root element (`<article>`, a link) with the computed props. Default `<div>`. */

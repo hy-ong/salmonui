@@ -16,9 +16,10 @@
   border-radius: var(--salmon-radius-lg);
   text-decoration: none;
   /* Padding of the header, body and actions. The padding prop picks a step; the
-     public variables set the default for a subtree. Reset on every card, so a
-     nested card does not inherit its parent's step. */
-  --salmon-card-own-padding-block: var(--salmon-card-padding-block, var(--salmon-space-3));
+     public variables set the default for a subtree (12px on both axes, the
+     same as sm). Reset on every card, so a nested card does not inherit its
+     parent's step. */
+  --salmon-card-own-padding-block: var(--salmon-card-padding-block, var(--salmon-space-4));
   --salmon-card-own-padding-inline: var(--salmon-card-padding-inline, var(--salmon-space-4));
 }
 
