@@ -15,6 +15,15 @@
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-tight);
   color: var(--salmon-text-primary);
+  /* The panel inset, read here from the parent so the panel's own
+     --salmon-parent-inset does not feed it: 12px on the page; 0 inside a
+     container that already pads its content (--salmon-parent-inset, set by
+     a Card body, a Dialog or Drawer body, a Popover, an Accordion panel, a
+     Dashboard panel and a TabPanel), so the panel content lines up with
+     the container's other content. The panel then keeps the 12px from the
+     tab list as a margin on that side. */
+  --salmon-tabs-own-panel-inset: max(0px, var(--salmon-space-4) - var(--salmon-parent-inset, 0px));
+  --salmon-tabs-own-panel-gap: calc(var(--salmon-space-4) - var(--salmon-tabs-own-panel-inset));
 }
 .salmon-tabs[data-placement="bottom"] { grid-template: "panel" minmax(0, 1fr) "list" auto / minmax(0, 1fr); }
 .salmon-tabs[data-placement="start"] { grid-template: "list panel" minmax(0, 1fr) / auto minmax(0, 1fr); }
@@ -164,8 +173,21 @@
 .salmon-tab[data-dragging] { z-index: 2; background: var(--salmon-surface-raised); box-shadow: var(--salmon-shadow-sm); cursor: grabbing; }
 
 /* 12px on every side, so the content clears the tab list in any placement.
-   --salmon-tab-panel-padding replaces it (any padding shorthand, 0 for none). */
-.salmon-tab-panel { grid-area: panel; min-width: 0; padding: var(--salmon-tab-panel-padding, var(--salmon-space-4)); --salmon-group-gap: var(--salmon-space-4); }
+   Inside a padded container 0 on every side, and a 12px margin on the side
+   of the tab list. --salmon-tab-panel-padding replaces the padding (any
+   padding shorthand, 0 for none). Content inside the panel is inside a
+   padded box (--salmon-parent-inset), so a nested Tabs lines up with it. */
+.salmon-tab-panel {
+  grid-area: panel;
+  min-width: 0;
+  padding: var(--salmon-tab-panel-padding, var(--salmon-tabs-own-panel-inset));
+  margin-block-start: var(--salmon-tabs-own-panel-gap);
+  --salmon-group-gap: var(--salmon-space-4);
+  --salmon-parent-inset: var(--salmon-space-4);
+}
+.salmon-tabs[data-placement="bottom"] > .salmon-tab-panel { margin-block: 0 var(--salmon-tabs-own-panel-gap); }
+.salmon-tabs[data-placement="start"] > .salmon-tab-panel { margin-block-start: 0; margin-inline-start: var(--salmon-tabs-own-panel-gap); }
+.salmon-tabs[data-placement="end"] > .salmon-tab-panel { margin-block-start: 0; margin-inline-end: var(--salmon-tabs-own-panel-gap); }
 /* A fill panel scrolls content taller than its height (the parent does not). */
 .salmon-tab-panel[data-fill] { overflow: auto; }
 .salmon-tab-panel[hidden] { display: none; }

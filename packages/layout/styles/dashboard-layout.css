@@ -95,8 +95,10 @@
   min-block-size: 0;
   padding: var(--salmon-space-4);
   overflow: auto;
-  /* Groups inside a container are 12px apart (Stack, Grid, FormRenderer). */
+  /* Groups inside a container are 12px apart (Stack, Grid, FormRenderer);
+     content is inside the 12px inset (a TabPanel adds none). */
   --salmon-group-gap: var(--salmon-space-4);
+  --salmon-parent-inset: var(--salmon-space-4);
 }
 
 .salmon-dashboard-placeholder {

@@ -16,7 +16,7 @@ layout get the same rhythm.
 | Level | Where | Value |
 | --- | --- | --- |
 | Page | the [`Container`](/docs/layout/container) gutter around the page and the gap between the page's sections | 16px (`--salmon-space-5`) |
-| Container inset | the padding on every side of a box with a border or a fill: Card, Dialog and Drawer, Popover, a TabPanel, an Accordion panel, a Message or Toast, a Calendar and the picker popups, a Dashboard panel, a QueryBuilder group | 12px (`--salmon-space-4`) |
+| Container inset | the padding on every side of a box with a border or a fill: Card, Dialog and Drawer, Popover, a TabPanel on the page, an Accordion panel, a Message or Toast, a Calendar and the picker popups, a Dashboard panel, a QueryBuilder group | 12px (`--salmon-space-4`) |
 | Groups in a container | between the fields of one container, between the last field and its row of actions, between a title and the content under it | 12px, never more than the container inset |
 | Controls in a row | between the buttons of an action row (Card actions, a Dialog footer, a toolbar), between tags or chips, between the controls of one filter condition | 8px (`--salmon-space-3`) |
 | Inside a component | a label to its field, and a field to its description or error: 4px (`--salmon-space-2`); an icon to its text, and a checkbox or radio to its label: 8px; a small mark (status dot, required asterisk) to its text: 4px | 4px or 8px |
@@ -58,6 +58,17 @@ with each other.
 A Dialog or Drawer pads its parts the same way: the title, the
 description, the body and the footer share the 12px inline inset; title to
 body, body to footer and the edges are 12px, title to description 4px.
+
+Tabs placed in a container keep that line. A TabPanel pads 12px on every
+side on the page, but inside a box that already pads its content (a Card
+body, a Dialog or Drawer body, a Popover, an Accordion panel, a Dashboard
+panel, another TabPanel) it adds no padding: the title, the first tab and
+the panel content start on the container's 12px inset, the content ends on
+it, and the container's own padding is the space after the content (12px
+to the Dialog footer's buttons, or to the bottom edge). The panel keeps
+12px from the tab list, on whichever side the tab list is. A Data Grid in
+a `TabPanel fill` lines up the same way: its frame on the inset, its pager
+12px above the footer's buttons, as far as any other content.
 
 ## Density
 
@@ -121,7 +132,10 @@ New and changed components follow the levels above: the container inset
 on every side of a framed or filled box, 12px between its groups, 8px
 between the controls of a row, 4px from a label to its field and 8px from
 an icon to its text. A container that pads its content sets
-`--salmon-group-gap: var(--salmon-space-4)` on the padded element. A band
+`--salmon-group-gap: var(--salmon-space-4)` on the padded element, and
+`--salmon-parent-inset` to its inline padding, so a panel inside (a
+TabPanel) does not pad the same sides again; a framed box whose content
+touches the frame sets it to `0px`. A band
 that has to line up with a Data Grid's cells reads
 `--salmon-data-grid-cell-padding-inline`. Anything that does not fit goes
 into the exceptions above with its reason.

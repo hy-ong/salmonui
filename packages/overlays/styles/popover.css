@@ -11,8 +11,10 @@
   max-height: var(--salmon-overlay-available-height, calc(100vh - 16px));
   overflow: visible;
   padding: var(--salmon-space-4);
-  /* Groups inside a container are 12px apart (Stack, Grid, FormRenderer). */
+  /* Groups inside a container are 12px apart (Stack, Grid, FormRenderer);
+     content is inside the 12px inset (a TabPanel adds none). */
   --salmon-group-gap: var(--salmon-space-4);
+  --salmon-parent-inset: var(--salmon-space-4);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-normal);

@@ -43,8 +43,12 @@ const layout = (page: Page, parent: string) =>
     };
   }, parent);
 
-// The panel padding (12px) separates the pager from the parent's content box.
+// The panel padding between the pager and the parent's content box: 12px on
+// the page (a Stack.Item); 0 in a padded container (Dialog or Drawer body,
+// Card body), whose own padding lines the grid up with the title and the
+// tab list.
 const PANEL_PADDING = 12;
+const IN_CONTAINER = 0;
 
 test.describe('TabPanel fill', () => {
   for (const where of ['drawer', 'dialog'] as const) {
@@ -56,7 +60,7 @@ test.describe('TabPanel fill', () => {
           await open(page, `in=${where}&rows=${rows}`);
           const l = await layout(page, '.salmon-dialog-body');
           expect(Math.round(l.tabsHeight)).toBe(Math.round(l.contentHeight));
-          expect(Math.abs(l.parentBottom - PANEL_PADDING - l.pagerBottom)).toBeLessThanOrEqual(1);
+          expect(Math.abs(l.parentBottom - IN_CONTAINER - l.pagerBottom)).toBeLessThanOrEqual(1);
           expect(l.bodyScrolls).toBe(false);
           expect(l.gridScrolls).toBe(rows === 60);
         }
@@ -69,8 +73,8 @@ test.describe('TabPanel fill', () => {
     test(`dialog without a height ${height}px: the grid at its rows' height, or the Dialog at its max-height and the grid scrolling`, async ({ page }) => {
       const problems = collectProblems(page);
       await page.setViewportSize({ width: 1440, height });
-      // In a fill panel, and the grid alone in the body (?bare, no panel padding).
-      for (const [bare, padding] of [['', PANEL_PADDING], ['&bare', 0]] as const) {
+      // In a fill panel, and the grid alone in the body (?bare): no panel padding either way.
+      for (const [bare, padding] of [['', IN_CONTAINER], ['&bare', 0]] as const) {
         for (const rows of [2, 60]) {
           await open(page, `in=dialog&dialogHeight=none&rows=${rows}${bare}`);
           const l = await layout(page, '.salmon-dialog-body');
@@ -100,6 +104,26 @@ test.describe('TabPanel fill', () => {
     });
   }
 
+  test('in a Dialog or Drawer body the panel content shares the 12px inset with the title and the tab list', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const where of ['drawer', 'dialog'] as const) {
+      await open(page, `in=${where}&tab=basic`);
+      const e = await page.evaluate(() => {
+        const box = document.querySelector('.salmon-dialog')!.getBoundingClientRect();
+        const title = document.querySelector<HTMLElement>('.salmon-dialog-title')!;
+        const list = document.querySelector('.salmon-tab-list')!.getBoundingClientRect();
+        const line = document.querySelector('.salmon-tab-panel[data-selected] .line')!.getBoundingClientRect();
+        const titleStart = title.getBoundingClientRect().left + parseFloat(getComputedStyle(title).paddingInlineStart);
+        // The end side against the tab list: a scrolling body's scrollbar narrows both.
+        return { title: titleStart - box.left, list: list.left - box.left, start: line.left - box.left, end: line.right - list.right, gap: line.top - list.bottom };
+      });
+      expect(e.start).toBeCloseTo(e.title, 0);
+      expect(e.list).toBeCloseTo(e.title, 0);
+      expect(e.end).toBeCloseTo(0, 0);
+      expect(e.gap).toBeCloseTo(12, 0);
+    }
+  });
+
   test('a longer panel without fill: Tabs keeps its content height, the body scrolls and the tab list stays clickable', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 600 });
     await open(page, 'in=drawer&rows=60');
@@ -112,7 +136,7 @@ test.describe('TabPanel fill', () => {
     await expect(page.getByRole('tab', { name: 'History' })).toHaveAttribute('aria-selected', 'true');
     const back = await layout(page, '.salmon-dialog-body');
     expect(back.bodyScrolls).toBe(false);
-    expect(Math.abs(back.parentBottom - PANEL_PADDING - back.pagerBottom)).toBeLessThanOrEqual(1);
+    expect(Math.abs(back.parentBottom - IN_CONTAINER - back.pagerBottom)).toBeLessThanOrEqual(1);
   });
 
   test('a Tabs with a set height and a taller panel keeps the tab list above the panel (clickable)', async ({ page }) => {
@@ -135,7 +159,7 @@ test.describe('TabPanel fill', () => {
       expect(l.bodyScrolls).toBe(false);
       expect(l.gridScrolls).toBe(true);
       const panel = (await page.locator('.salmon-tab-panel[data-selected]').boundingBox())!;
-      expect(Math.abs(panel.y + panel.height - PANEL_PADDING - l.pagerBottom)).toBeLessThanOrEqual(1);
+      expect(Math.abs(panel.y + panel.height - IN_CONTAINER - l.pagerBottom)).toBeLessThanOrEqual(1);
     });
   }
 
@@ -146,7 +170,7 @@ test.describe('TabPanel fill', () => {
       const parent = where === 'stack' ? '.salmon-stack-item' : '.salmon-card-body';
       const l = await layout(page, parent);
       expect(Math.round(l.tabsHeight)).toBe(Math.round(l.contentHeight));
-      expect(Math.abs(l.parentBottom - PANEL_PADDING - l.pagerBottom)).toBeLessThanOrEqual(1);
+      expect(Math.abs(l.parentBottom - (where === 'stack' ? PANEL_PADDING : IN_CONTAINER) - l.pagerBottom)).toBeLessThanOrEqual(1);
       expect(l.gridScrolls).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
     });

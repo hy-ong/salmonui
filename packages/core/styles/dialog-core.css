@@ -149,8 +149,10 @@
   padding: var(--salmon-space-4) var(--salmon-space-4) var(--salmon-space-2);
   overflow: auto;
   /* Groups inside a container are 12px apart: the default gap of a Stack,
-     Grid or FormRenderer without a gap of its own. */
+     Grid or FormRenderer without a gap of its own. Content here is inside
+     the 12px inset (--salmon-parent-inset: a TabPanel adds none). */
   --salmon-group-gap: var(--salmon-space-4);
+  --salmon-parent-inset: var(--salmon-space-4);
 }
 
 /* Without a Footer after it, the Body pads the bottom. */

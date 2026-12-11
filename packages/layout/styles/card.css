@@ -21,6 +21,9 @@
      parent's step. */
   --salmon-card-own-padding-block: var(--salmon-card-padding-block, var(--salmon-space-4));
   --salmon-card-own-padding-inline: var(--salmon-card-padding-inline, var(--salmon-space-4));
+  /* Content placed directly in the card (not in Card.Body) touches its
+     frame: a TabPanel there pads again, even in a padded parent. */
+  --salmon-parent-inset: 0px;
 }
 
 /* Padding steps: 0, 0.75rem, 1rem, 1.5rem (3, 4 and 6 spacing steps of 0.25rem). */
@@ -121,8 +124,11 @@ a.salmon-card:focus-visible {
   flex: 1 1 auto;
   padding: var(--salmon-card-own-padding-block) var(--salmon-card-own-padding-inline);
   /* Groups inside a container are 12px apart: the default gap of a Stack,
-     Grid or FormRenderer without a gap of its own. */
+     Grid or FormRenderer without a gap of its own. Content here is inside
+     the body's inline padding (--salmon-parent-inset: a TabPanel adds none
+     when it is not 0). */
   --salmon-group-gap: var(--salmon-space-4);
+  --salmon-parent-inset: var(--salmon-card-own-padding-inline);
 }
 
 .salmon-card-header + .salmon-card-body {

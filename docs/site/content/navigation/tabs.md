@@ -174,10 +174,17 @@ first client render.
 
 Panels have 12px (`--salmon-space-4`) of padding on every side, so their
 content clears the tab list in every placement (above it with the default
-placement, beside it with `start` and `end`). The `--salmon-tab-panel-padding`
-variable replaces it for a subtree, with any `padding` value:
-`--salmon-tab-panel-padding: var(--salmon-space-5) 0` keeps 16px above and
-below and none at the sides; `0` removes it.
+placement, beside it with `start` and `end`). Inside a container that
+already pads its content (a Card body, a Dialog or Drawer body, a Popover,
+an Accordion panel, a Dashboard panel, another TabPanel) the panel adds no
+padding: its content lines up with the container's title and the tab list
+on the container's 12px inset, and the container's own padding is the space
+below it. The panel keeps 12px from the tab list, as a margin on the tab
+list's side (see [Spacing](/docs/layout/spacing#alignment)). The
+`--salmon-tab-panel-padding` variable replaces the padding for a subtree,
+with any `padding` value: `--salmon-tab-panel-padding: var(--salmon-space-5) 0`
+keeps 16px above and below and none at the sides; `0` removes it. The 12px
+margin from the tab list inside a container stays.
 
 Panels size to their content by default, and so does `Tabs`. A panel
 marked `fill` takes the height left instead: while it is selected, `Tabs`
