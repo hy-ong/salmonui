@@ -5,7 +5,10 @@ import { collectProblems, DEV_URL } from './helpers.ts';
 // height its parent leaves (Drawer / Dialog body, Container fill
 // Stack.Item grow, Card body) and scrolls inside; a longer panel without fill
 // leaves Tabs at its content height and the parent scrolls, with the tab list
-// still clickable. Page: examples/vite-spa/tabs-fill.html.
+// still clickable. In a Dialog without a height (its content height, up to
+// its max-height) the same content keeps the grid at its rows' height, and
+// with more rows the Dialog stops at its max-height and the grid scrolls
+// inside. Page: examples/vite-spa/tabs-fill.html.
 
 const PAGE = `${DEV_URL}tabs-fill.html`;
 
@@ -35,7 +38,7 @@ const layout = (page: Page, parent: string) =>
       pagerBottom: document.querySelector('.salmon-data-grid-pager')?.getBoundingClientRect().bottom ?? NaN,
       bodyScrolls: box.scrollHeight > box.clientHeight + 1,
       gridScrolls: !!vp && vp.scrollHeight > vp.clientHeight + 1,
-      tabsHeight: document.querySelector('.salmon-tabs')!.getBoundingClientRect().height,
+      tabsHeight: document.querySelector('.salmon-tabs')?.getBoundingClientRect().height ?? NaN,
       contentHeight: box.clientHeight - parseFloat(style.paddingBlockStart) - parseFloat(style.paddingBlockEnd),
     };
   }, parent);
@@ -60,6 +63,41 @@ test.describe('TabPanel fill', () => {
         expect(problems).toEqual([]);
       });
     }
+  }
+
+  for (const height of [900, 600]) {
+    test(`dialog without a height ${height}px: the grid at its rows' height, or the Dialog at its max-height and the grid scrolling`, async ({ page }) => {
+      const problems = collectProblems(page);
+      await page.setViewportSize({ width: 1440, height });
+      // In a fill panel, and the grid alone in the body (?bare, no panel padding).
+      for (const [bare, padding] of [['', PANEL_PADDING], ['&bare', 0]] as const) {
+        for (const rows of [2, 60]) {
+          await open(page, `in=dialog&dialogHeight=none&rows=${rows}${bare}`);
+          const l = await layout(page, '.salmon-dialog-body');
+          const d = await page.evaluate(() => {
+            const vp = document.querySelector<HTMLElement>('.salmon-data-grid-viewport')!;
+            return {
+              dialog: document.querySelector('.salmon-dialog')!.getBoundingClientRect().height,
+              footerTop: document.querySelector('.salmon-dialog-footer')!.getBoundingClientRect().top,
+              viewport: vp.clientHeight,
+              rowsHeight: vp.scrollHeight,
+            };
+          });
+          expect(l.bodyScrolls).toBe(false);
+          expect(Math.abs(l.parentBottom - padding - l.pagerBottom)).toBeLessThanOrEqual(1);
+          expect(l.pagerBottom).toBeLessThanOrEqual(d.footerTop);
+          if (rows === 2) {
+            expect(d.dialog).toBeLessThan(height - 32 - 1);
+            expect(d.viewport).toBe(d.rowsHeight);
+            expect(d.viewport).toBeGreaterThan(100);
+          } else {
+            expect(Math.abs(d.dialog - (height - 32))).toBeLessThanOrEqual(1);
+            expect(l.gridScrolls).toBe(true);
+          }
+        }
+      }
+      expect(problems).toEqual([]);
+    });
   }
 
   test('a longer panel without fill: Tabs keeps its content height, the body scrolls and the tab list stays clickable', async ({ page }) => {

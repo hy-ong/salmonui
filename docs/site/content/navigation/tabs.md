@@ -186,10 +186,19 @@ leaves, a definite height for a child at `height="100%"` (a Data Grid,
 whose pager then sits at the bottom and whose rows scroll inside). Content
 taller than that scrolls inside the panel. With a panel without `fill`
 selected, `Tabs` is back at its content height and the parent scrolls it.
-It works in every placement and needs a parent with a definite height: a
-Drawer or Dialog body (a Dialog with a `height`), a Card body, a
+It works in every placement and fills a parent with a definite height: a
+Drawer body, the body of a Dialog with a `height`, a Card body, a
 `Stack.Item grow` in a `Container fill`, or an element with a set height.
-No JavaScript measures anything; it is CSS only.
+
+In a Dialog without a `height`, which sizes to its content up to the screen
+height less 32px, the same content keeps that behavior: with few rows the
+Dialog stays at its content height and the Data Grid is as tall as its
+rows; with more rows the Dialog grows to its maximum height, then the rows
+scroll inside the grid and its pager stays at the bottom above the footer.
+The body does not scroll. A Drawer and a Dialog can share the same `Tabs`.
+No JavaScript measures the layout; the selected `fill` panel only marks
+`Tabs` with `data-salmon-fill`, which a Dialog or Drawer body lays out as a
+flexible child.
 
 ```tsx
 <Drawer.Body>

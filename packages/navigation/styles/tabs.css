@@ -24,7 +24,10 @@
    (one with a definite height: a Drawer or Dialog body, a Card body, a
    Stack.Item grow) and the panel is what the tab list leaves, a definite
    height for a block-size: 100% child. With another panel selected Tabs
-   keeps its content height. */
+   keeps its content height. A Dialog or Drawer body also lays Tabs out as
+   a flexible child (TabPanel marks Tabs data-salmon-fill), so in a Dialog
+   at its content height Tabs grows with the panel up to the Dialog's
+   max-height, where this percentage reads as auto. */
 .salmon-tabs:has(> .salmon-tab-panel[data-fill][data-selected]) {
   block-size: 100%;
 }

@@ -161,7 +161,7 @@ export class DataGridLayout<Row> {
   private viewport: HTMLElement | null = null;
   private body: HTMLElement | null = null;
   private rows: HTMLElement | null = null;
-  private written = { height: '', transform: '', offset: '' };
+  private written = { height: '', transform: '', offset: '', intrinsic: '' };
 
   constructor(engine: DataGridEngine<Row>, config: LayoutConfig<Row>) {
     this.engine = engine;
@@ -377,7 +377,7 @@ export class DataGridLayout<Row> {
     this.viewport = viewport;
     this.body = body;
     this.rows = rows;
-    this.written = { height: '', transform: '', offset: '' };
+    this.written = { height: '', transform: '', offset: '', intrinsic: '' };
     this.edges = { start: false, end: false };
     this.applyDom();
   }
@@ -402,6 +402,18 @@ export class DataGridLayout<Row> {
       if (height !== this.written.height) {
         this.body.style.height = height;
         this.written.height = height;
+      }
+    }
+    // The size-contained viewport's content height (header, rows, footer rows): what a percentage-height
+    // grid (DataGrid.tsx) grows to in a parent without a definite height, up to --salmon-fill-content-max,
+    // which a fill host sets (a Dialog or Drawer body, dialog-core.css). Elsewhere it is 0, as before: the
+    // content height would raise the automatic minimum height of a flex item around the grid (a Card body,
+    // a flex: 1 wrapper) and stop it from shrinking to its parent.
+    if (this.viewport) {
+      const intrinsic = `min(${this.chromeExtent() + this.mapping.scrollHeight}px, var(--salmon-fill-content-max, 0px))`;
+      if (intrinsic !== this.written.intrinsic) {
+        this.viewport.style.setProperty('contain-intrinsic-block-size', intrinsic);
+        this.written.intrinsic = intrinsic;
       }
     }
     this.applyRowsTransform();

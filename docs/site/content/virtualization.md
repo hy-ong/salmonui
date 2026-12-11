@@ -17,7 +17,11 @@ per viewport.
 `virtualization` is `true` by default; an object tunes it and `false`
 renders every row and column. `height` (default 400 px) sets the viewport;
 a percentage such as `height="100%"` sizes the whole grid, toolbar and pager
-included; `height="auto"` grows the grid with its rows and turns row
+included, from a parent with a definite height. In the body of a Dialog
+without a `height` (directly or in a `TabPanel fill`) the percentage is the
+rows' height, up to the Dialog's maximum height, and the rows then scroll
+inside, still virtualized; in another parent without a definite height
+the rows get no height, so give that parent one. `height="auto"` grows the grid with its rows and turns row
 virtualization off. `minHeight` (px or a CSS length) keeps a percentage-height
 grid at least that tall: in a parent that leaves it less room, such as a
 `Stack.Item grow` below content taller than the screen, the grid keeps that

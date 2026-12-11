@@ -588,11 +588,13 @@ export interface TabPanelProps extends PanelDomProps {
   readonly children?: ReactNode;
   /**
    * While this panel is selected, `Tabs` takes the full height of its parent
-   * (which needs a definite height: a Drawer or Dialog body, a Card body, a
-   * `Stack.Item grow`) and the panel fills what the tab list leaves, so a
-   * `height="100%"` child (a Data Grid) fills it; content that does not fit
-   * scrolls inside the panel. With another panel selected, `Tabs` keeps its
-   * content height.
+   * (a Drawer body, the body of a Dialog with a `height`, a Card body, a
+   * `Stack.Item grow`, any parent with a definite height) and the panel fills
+   * what the tab list leaves, so a `height="100%"` child (a Data Grid) fills
+   * it; content that does not fit scrolls inside the panel. In a Dialog
+   * without a `height`, `Tabs` keeps its content height until the Dialog
+   * reaches its maximum height, then the Data Grid scrolls inside. With
+   * another panel selected, `Tabs` keeps its content height.
    */
   readonly fill?: boolean | undefined;
   readonly className?: string;
@@ -613,11 +615,25 @@ export function TabPanel(props: TabPanelProps): ReactElement {
   const [visited, setVisited] = useState(selected);
   if (selected && !visited) setVisited(true);
   const mount = selected || ctx.panelMount === 'eager' || (ctx.panelMount === 'lazy' && visited);
+  const own = useRef<HTMLDivElement | null>(null);
+  const filling = selected && !!fill;
+  // A selected fill panel marks Tabs data-salmon-fill: a parent that lays out such a child as a flex item
+  // (a Dialog or Drawer body) passes its height down, also at its content height under a max-height, where
+  // the CSS block-size: 100% (tabs.css) reads as auto. The body's CSS cannot see the selected panel itself.
+  useLayoutEffect(() => {
+    const root = own.current?.parentElement;
+    if (!filling || !root) return;
+    root.setAttribute('data-salmon-fill', '');
+    return () => root.removeAttribute('data-salmon-fill');
+  }, [filling]);
   return (
     <div
       tabIndex={0}
       {...rest}
-      ref={ref}
+      ref={(el) => {
+        own.current = el;
+        assignRef(ref, el);
+      }}
       role="tabpanel"
       id={panelId(ctx.base, value)}
       aria-labelledby={tabId(ctx.base, value)}

@@ -536,7 +536,9 @@ export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQu
   /**
    * Height. px or a CSS length sets the viewport (the toolbar and pager add to it).
    * A percentage (`'100%'`, needs a parent with a definite height) sizes the whole grid,
-   * toolbar and pager included. `'auto'` grows with the rows (no row virtualization). Default 400.
+   * toolbar and pager included. In the body of a Dialog without a `height` (directly or in a
+   * `TabPanel fill`) it is the rows' height up to the Dialog's maximum height, then the rows
+   * scroll inside. `'auto'` grows with the rows (no row virtualization). Default 400.
    */
   height?: number | string;
   /**

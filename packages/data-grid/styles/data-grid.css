@@ -34,7 +34,11 @@
   box-sizing: border-box;
 }
 
-/* A percentage height: the toolbar, adaptive bar, group drop area and pager keep their height, the root takes the rest. */
+/* A percentage height: the toolbar, adaptive bar, group drop area and pager keep their height, the root takes the rest.
+   The root's basis is its content height: in a fill host at its content height (a Dialog without a
+   height, which sets --salmon-fill-content-max) the viewport's contain-intrinsic-block-size is its rows'
+   height, so the grid is as tall as its rows until the Dialog reaches its max-height, then it shrinks
+   and the rows scroll inside. Elsewhere that size is 0 and the root takes the height left, as before. */
 .salmon-data-grid-fill {
   display: flex;
   flex-direction: column;
@@ -43,8 +47,12 @@
 }
 
 .salmon-data-grid-fill > .salmon-data-grid {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-block-size: 0;
+}
+
+.salmon-data-grid-fill > :not(.salmon-data-grid) {
+  flex-shrink: 0;
 }
 
 /* Single scroll container: header, body, frozen columns share one coordinate space. */

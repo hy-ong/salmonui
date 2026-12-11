@@ -42,7 +42,8 @@ import { mergeFeatures, missingFeatures, NO_FEATURES } from './features/inert.js
 import type { DataGridFeature, DataGridFeatureName, DataGridFeatureThenable } from './features/types.js';
 import { normalizeProps } from './normalize-props.js';
 
-const FILL_VIEWPORT: CSSProperties = { flex: '1 1 0', minHeight: 0 };
+// Basis auto: the viewport's contain-intrinsic-block-size (layout.ts), its rows' height in a fill host, else 0.
+const FILL_VIEWPORT: CSSProperties = { flex: '1 1 auto', minHeight: 0 };
 
 function cssLength(value: number | string | undefined): string | undefined {
   if (value === undefined || value === 'auto') return undefined;
@@ -283,7 +284,10 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   // A percentage height resolves against the parent and covers the whole grid: a fill box takes it, the
   // toolbar, adaptive bar, group drop area and pager keep their own height, the root takes the rest and
   // the viewport fills the root (a percentage on the size-contained viewport alone would resolve against
-  // the auto-height root, i.e. 0 px). A length sets the viewport alone.
+  // the auto-height root, i.e. 0 px). A length sets the viewport alone. The fill box is data-salmon-fill:
+  // a Dialog or Drawer body (a fill host) lays it out as a flex item. In a host at its content height
+  // (a Dialog without a height) the grid takes its rows' height (layout.ts) up to the Dialog's max-height,
+  // then scrolls inside. Outside a host a parent without a definite height leaves the rows no height.
   const fillHeight = typeof height === 'string' && height.includes('%');
   const wrap = textWrap === true ? 'both' : textWrap || undefined;
   // The `editing` and `rowDrag` features own these parts (inert `null` without them).
@@ -374,7 +378,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
     </>
   );
   const framed: ReactNode = fillHeight ? (
-    <div className="salmon-data-grid-fill" style={props.minHeight === undefined ? { height } : { height, minBlockSize: cssLength(props.minHeight) }}>
+    <div className="salmon-data-grid-fill" data-salmon-fill="" style={props.minHeight === undefined ? { height } : { height, minBlockSize: cssLength(props.minHeight) }}>
       {parts}
     </div>
   ) : (

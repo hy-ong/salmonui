@@ -257,9 +257,15 @@ them.
 </Drawer>
 ```
 
-A Drawer has the screen's height. A Dialog sizes to its content (up to
-the screen height less 32px), so give it a `height` (`height="80dvh"`) for
-a table that fills a fixed area.
+A Drawer has the screen's height, and the table fills it. A Dialog without
+a `height` sizes to its content, up to the screen height less 32px: with
+few rows it stays at its content height and the table is as tall as its
+rows; with more it grows to that maximum, then the rows scroll inside the
+table and its pager stays at the bottom, above the footer, while Body does
+not scroll. So the same content works in a Drawer on a phone and a Dialog
+on a desktop. Give the Dialog a `height` (`height="80dvh"`) when the table
+should fill a fixed area whatever its row count. The same applies to a
+Data Grid at `height="100%"` placed directly in Body.
 
 <!-- demo: drawer-tabs-fill -->
 

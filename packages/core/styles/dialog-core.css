@@ -144,6 +144,27 @@
   overflow: auto;
 }
 
+/* A child that fills the body (data-salmon-fill: a Data Grid at a percentage
+   height, a Tabs with a TabPanel fill selected) is a flex item: it takes the
+   height the body has (a Drawer, a Dialog with a height) or, in a Dialog at
+   its content height, its own content height until the Dialog reaches its
+   max-height, then shrinks and scrolls inside, so the body does not scroll.
+   A percentage would read as auto there. The other children keep their
+   content height. --salmon-fill-content-max lets a percentage-height Data
+   Grid inside count its rows' height (0 outside a fill host). */
+.salmon-dialog-body:has(> [data-salmon-fill]) {
+  display: flex;
+  flex-direction: column;
+  --salmon-fill-content-max: 100dvh;
+}
+.salmon-dialog-body > [data-salmon-fill] {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+.salmon-dialog-body:has(> [data-salmon-fill]) > :not([data-salmon-fill]) {
+  flex-shrink: 0;
+}
+
 .salmon-dialog-footer {
   display: flex;
   flex-wrap: wrap;

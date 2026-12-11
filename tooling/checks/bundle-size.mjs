@@ -69,8 +69,8 @@ const PDF_VIEWER_EXTERNAL = ['react', 'react-dom', ...composedPackages('@salmonu
 // Initial: measured 16.06 KB (2026-11-24) + about 5 %; all chunks gate the 30 KB budget.
 // styles.css carries the composed families: measured 5.20 KB + about 5 %.
 const PDF_VIEWER_INITIAL = 16.9 * KB;
-// 5.81 KB (2026-12-08): 0.6.0 surfaces, measured 5.53 KB + 5 %.
-const PDF_VIEWER_CSS = 5.81 * KB;
+// 6.11 KB (2026-12-11): the Dialog body fill host, measured 5.82 KB + 5 %.
+const PDF_VIEWER_CSS = 6.11 * KB;
 const DATA = ['@salmonui/data'];
 /** What the pivot rows subtract: the Data Grid renderer they share. */
 const PIVOT_BASELINE = { source: "export { DataGrid } from '@salmonui/data-grid';\n" };

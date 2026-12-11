@@ -8,8 +8,9 @@
 //   ?auto                          the grid at height="auto" without fill (before TabPanel fill)
 //   ?tab=history|basic             the initial tab (default history)
 //   ?placement=top|bottom|start|end
-//   ?dialogHeight=<css>            Dialog height (default 80dvh)
+//   ?dialogHeight=<css>|none       Dialog height (default 80dvh; none: no height, the content height)
 //   ?fixed                         Tabs block-size: 100% on every tab (a set height)
+//   ?bare                          the grid at height="100%" without Tabs
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@salmonui/core/styles.css';
@@ -45,8 +46,10 @@ const columns: DataGridColumn<Change>[] = [
   { field: 'field', header: 'Field', width: 160 },
   { field: 'by', header: 'By', width: 120 },
 ];
+const paging = { pageSize: 25 };
 
 function Content() {
+  if (params.has('bare')) return <DataGrid<Change> aria-label="History" data={rows} columns={columns} height="100%" paging={paging} />;
   return (
     <Tabs data-test="tabs" style={params.has('fixed') ? { blockSize: '100%' } : undefined} defaultValue={params.get('tab') ?? 'history'} placement={(params.get('placement') ?? 'top') as TabsPlacement}>
       <TabList aria-label="Locker">
@@ -61,7 +64,7 @@ function Content() {
         ))}
       </TabPanel>
       <TabPanel value="history" fill={!auto}>
-        <DataGrid<Change> aria-label="History" data={rows} columns={columns} height={auto ? 'auto' : '100%'} paging={{ pageSize: 25 }} />
+        <DataGrid<Change> aria-label="History" data={rows} columns={columns} height={auto ? 'auto' : '100%'} paging={paging} />
       </TabPanel>
     </Tabs>
   );
@@ -70,7 +73,7 @@ function Content() {
 function Page() {
   if (where === 'dialog')
     return (
-      <Dialog defaultOpen data-test="parent" width={720} {...(auto ? {} : { height: params.get('dialogHeight') ?? '80dvh' })} dismissible={false}>
+      <Dialog defaultOpen data-test="parent" width={720} {...(auto || params.get('dialogHeight') === 'none' ? {} : { height: params.get('dialogHeight') ?? '80dvh' })} dismissible={false}>
         <Dialog.Title>Locker</Dialog.Title>
         <Dialog.Body>
           <Content />
