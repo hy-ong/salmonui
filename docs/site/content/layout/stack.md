@@ -39,7 +39,7 @@ export function Form() {
 | Prop | Values | Default |
 | --- | --- | --- |
 | `direction` | `'vertical'`, `'horizontal'` | `'vertical'` |
-| `gap` | a number of spacing steps, or a CSS length | `4` (1rem) |
+| `gap` | a number of spacing steps, or a CSS length | `4` (1rem); directly inside a `Container`, its gutter |
 | `align` | `'start'`, `'center'`, `'end'`, `'stretch'`, `'baseline'` | `'stretch'` |
 | `justify` | `'start'`, `'center'`, `'end'`, `'between'` | `'start'` |
 | `wrap` | `boolean` | off |
@@ -57,6 +57,9 @@ but `--salmon-space-3` is 8px. To use a token, pass it as a string:
 `gap="var(--salmon-space-5)"`.
 
 The `--salmon-stack-gap` variable changes the default gap for a subtree.
+A Stack directly inside a [`Container`](/docs/layout/container) defaults
+to the Container's gutter (16px to 32px) instead of 1rem, so the page's
+sections sit as far apart as they sit from the page edge.
 
 ## Rows that turn into columns
 

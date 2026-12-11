@@ -14,7 +14,7 @@ export type StackGap = SpacingValue;
 export interface StackProps extends HTMLAttributes<HTMLDivElement> {
   /** `'vertical'` (default) stacks the children in a column; `'horizontal'` puts them in a row. */
   readonly direction?: 'vertical' | 'horizontal' | undefined;
-  /** Space between the children: spacing steps of 0.25rem, or a CSS length. Default `4` (1rem). */
+  /** Space between the children: spacing steps of 0.25rem, or a CSS length. Default `4` (1rem); directly inside a Container, the Container's gutter. */
   readonly gap?: StackGap | undefined;
   /** Cross-axis alignment of the children. Default `'stretch'` (full width in a column). */
   readonly align?: 'start' | 'center' | 'end' | 'stretch' | 'baseline' | undefined;

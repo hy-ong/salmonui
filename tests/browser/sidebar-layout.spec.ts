@@ -313,9 +313,24 @@ test.describe('Container fill with a Stack', () => {
     await page.locator('#fill .salmon-sidebar-main').evaluate((el) => el.scrollTo(0, el.scrollHeight));
     const pager = await page.locator('#fill-records .salmon-data-grid-pager').boundingBox();
     expect(pager!.y + pager!.height).toBeLessThanOrEqual(600);
-    // Scrolled to the end, the Container's bottom padding (24px) is below the last child.
+    // Scrolled to the end, the Container's bottom padding (the 32px gutter) is below the last child.
     const records = await page.locator('#fill-records').boundingBox();
-    expect(600 - (records!.y + records!.height)).toBe(24);
+    expect(600 - (records!.y + records!.height)).toBe(32);
     expect(problems).toEqual([]);
+  });
+
+  test('the content sits one gutter from the sidebar, the top and the next section', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${URL}?fill`);
+    await expect(page.locator('#fill-records [role="grid"]')).toBeVisible();
+    const space = await page.evaluate(() => {
+      const r = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const main = r('#fill .salmon-sidebar-main');
+      const filters = r('#fill-filters');
+      const total = r('#fill-total');
+      const records = r('#fill-records');
+      return { start: filters.left - main.left, top: filters.top - main.top, end: main.right - filters.right, between: [total.top - filters.bottom, records.top - total.bottom] };
+    });
+    expect(space).toEqual({ start: 32, top: 32, end: 32, between: [32, 32] });
   });
 });

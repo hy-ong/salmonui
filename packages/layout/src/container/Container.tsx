@@ -1,7 +1,8 @@
-// Container: a page content wrapper that only spaces its children: padding
-// on both axes and a stepped maximum inline size, centered. Layout inside it
-// (grid, flex) is plain CSS. Plain elements with classes: no hooks, no
-// context, no 'use client', so it renders in React Server Components.
+// Container: a page content wrapper that only spaces its children: one
+// padding (the gutter) on all sides and a stepped maximum inline size,
+// centered. Layout inside it (grid, flex) is plain CSS. Plain elements with
+// classes: no hooks, no context, no 'use client', so it renders in React
+// Server Components.
 //
 // Two elements, because an element cannot query its own size: the outer
 // `.salmon-container-frame` is a size container as wide as the space the

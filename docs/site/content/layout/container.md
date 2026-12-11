@@ -103,12 +103,20 @@ Container behave as anywhere else. Two limits follow from it:
 | Variable | Default |
 | --- | --- |
 | `--salmon-container-max-inline-size` | unset: the steps above |
-| `--salmon-container-padding-block` | `var(--salmon-space-6)` (24px) |
-| `--salmon-container-padding-inline` | `clamp(var(--salmon-space-5), 4cqi, var(--salmon-space-7))` (16px to 32px) |
+| `--salmon-container-gutter` | `clamp(var(--salmon-space-5), 4cqi, var(--salmon-space-7))` (16px to 32px) |
+| `--salmon-container-padding-block` | the gutter |
+| `--salmon-container-padding-inline` | the gutter |
 
-The inline padding follows the width available to the Container: 16px up
-to 400px wide, 32px from 800px up. Set a variable to a fixed length to
-opt out.
+The Container pads all four sides by one gutter, which follows the width
+available to the Container: 16px up to 400px wide, 32px from 800px up.
+Set `--salmon-container-gutter` to a fixed length to opt out, or a
+padding variable to change one axis only.
+
+A [`Stack`](/docs/layout/stack) directly inside the Container lays out
+the page's sections, so without a `gap` prop its gap is the gutter too:
+the space between a filter Card and a Data Grid matches the space between
+them and the sidebar. A `gap` prop, or `--salmon-stack-gap` on an
+ancestor, still wins, and a Stack nested deeper keeps the usual 1rem.
 
 ## Fill the height
 
