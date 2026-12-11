@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { collectProblems, DEV_URL, openGrid, trackModules, waitForModule } from './helpers.ts';
 
 // The Excel filter panel (sort items, Clear filter, the conditions submenu and
@@ -165,6 +165,88 @@ test.describe('Excel filter panel', () => {
     await dialog.getByRole('button', { name: 'OK' }).click();
     await expect.poll(async () => (await viewValues(page, 'name')).every((v) => String(v).includes('Customer 12'))).toBe(true);
     expect((await viewValues(page, 'name')).length).toBeGreaterThan(0);
+    expect(problems).toEqual([]);
+  });
+});
+
+test.describe('Excel filter on code columns and short viewports', () => {
+  const REMOTE = `${DEV_URL}remote.html?rows=2000&filter=excel&codes`;
+  const CITY_LABELS = ['Reims (FR)', 'Lyon (FR)', 'Bern (CH)', 'Graz (AT)', 'Porto (PT)', 'Turin (IT)', 'Ghent (BE)'];
+  const openCustom = async (page: Page, columnId: string, name: string) => {
+    await page.locator(`.salmon-data-grid-header-cell[data-column-id="${columnId}"] .salmon-data-grid-filter-button`).click();
+    await page.getByRole('dialog', { name: `Filter ${name}` }).getByRole('menuitem', { name: 'Text filters' }).click();
+    await page.getByRole('menu', { name: 'Text filters' }).getByRole('menuitem', { name: 'Equal…', exact: true }).click();
+    return page.getByRole('dialog', { name: 'Custom filter' });
+  };
+
+  test('Match case shows only while a condition types its value, and a code condition is sent without it', async ({ page }) => {
+    const problems = collectProblems(page);
+    await openGrid(page, `${DEV_URL}?rows=400&cols=6&lookup&qfilter=excel`);
+    const dialog = await openCustom(page, 's2', 'Status');
+    const matchCase = dialog.getByRole('checkbox', { name: 'Match case' });
+    // The first condition picks a code, the second still types text (Contains): the box stays.
+    await expect(dialog.getByRole('combobox', { name: 'Value', exact: true })).toBeVisible();
+    await dialog.getByRole('combobox', { name: 'Operator 2' }).selectOption('contains');
+    await expect(matchCase).toBeVisible();
+    // Both conditions pick codes: nothing is typed, so there is no case to match.
+    await dialog.getByRole('combobox', { name: 'Operator 2' }).selectOption('equal');
+    await expect(matchCase).toHaveCount(0);
+    await dialog.getByRole('combobox', { name: 'Value', exact: true }).selectOption({ label: 'Closed' });
+    await dialog.getByRole('button', { name: 'OK' }).click();
+    const applied = await filters(page);
+    expect(applied).toEqual([expect.objectContaining({ columnId: 's2', operator: 'equal', value: 'Closed' })]);
+    expect(applied[0]).not.toHaveProperty('matchCase');
+    expect(problems).toEqual([]);
+  });
+
+  test('a code column lists its declared values, not the rows the other filters leave or a facet answer', async ({ page }) => {
+    const problems = collectProblems(page);
+    const cityOptions = (dialog: Locator) => dialog.getByRole('combobox', { name: 'Value', exact: true }).locator('option').allTextContents();
+    // Another column filters every row out: the remote facet of City would be empty.
+    await openGrid(page, REMOTE);
+    await page.evaluate(() => window.__gridApi.filterColumn('name', 'equal', 'nobody'));
+    await expect.poll(async () => (await viewValues(page, 'name')).length).toBe(0);
+    let dialog = await openCustom(page, 'city', 'City');
+    await expect.poll(() => cityOptions(dialog)).toEqual(['Enter value', ...CITY_LABELS]);
+    await dialog.getByRole('combobox', { name: 'Value', exact: true }).selectOption({ label: 'Lyon (FR)' });
+    await dialog.getByRole('button', { name: 'OK' }).click();
+    await expect.poll(async () => (await filters(page)).find((f) => f.columnId === 'city')).toEqual(expect.objectContaining({ operator: 'equal', value: 'Lyon' }));
+    // A source without facets: the same values, not a text box.
+    await openGrid(page, `${REMOTE}&nofacets`);
+    dialog = await openCustom(page, 'city', 'City');
+    await expect.poll(() => cityOptions(dialog)).toEqual(['Enter value', ...CITY_LABELS]);
+    expect(problems).toEqual([]);
+  });
+
+  test('a short viewport keeps the panel below its header with a shorter value list and the buttons in view', async ({ page }) => {
+    const problems = collectProblems(page);
+    await page.setViewportSize({ width: 1280, height: 420 });
+    await openGrid(page, `${SMALL}&qfilter=excel&qsort`);
+    await filterButton(page, 's1').click();
+    const panel = page.getByRole('dialog', { name: 'Filter Text 1' });
+    const list = panel.getByRole('listbox');
+    await expect(list.locator('.salmon-data-grid-facet-list__option').first()).toBeVisible();
+    const head = (await header(page, 's1').boundingBox())!;
+    const box = (await panel.boundingBox())!;
+    // Below the header, never over it, and inside the viewport.
+    expect(box.y).toBeGreaterThanOrEqual(head.y + head.height);
+    expect(box.y + box.height).toBeLessThanOrEqual(420 - 8 + 0.5);
+    // The list gave up height and scrolls inside; OK and Cancel stay in view.
+    const sizes = await list.evaluate((el) => ({ client: el.clientHeight, scroll: el.scrollHeight }));
+    expect(sizes.client).toBeLessThan(256);
+    expect(sizes.scroll).toBeGreaterThan(sizes.client);
+    for (const name of ['OK', 'Cancel']) {
+      const b = (await panel.getByRole('button', { name }).boundingBox())!;
+      expect(b.y + b.height).toBeLessThanOrEqual(box.y + box.height + 0.5);
+    }
+    // The keyboard still reaches the last loaded value inside the shorter list.
+    await list.focus();
+    await page.keyboard.press('PageDown');
+    await page.keyboard.press('PageDown');
+    const active = list.locator('.salmon-data-grid-facet-list__option[data-active]');
+    const a = (await active.boundingBox())!;
+    const l = (await list.boundingBox())!;
+    expect(a.y + a.height).toBeLessThanOrEqual(l.y + l.height + 0.5);
     expect(problems).toEqual([]);
   });
 });

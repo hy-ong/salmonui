@@ -300,6 +300,48 @@ interface CodeOption {
   readonly label: string;
 }
 
+function pathOf(row: unknown, path: string): unknown {
+  let v = row;
+  for (const part of path.split('.')) {
+    if (v === null || v === undefined) return undefined;
+    v = (v as Record<string, unknown>)[part];
+  }
+  return v;
+}
+
+/**
+ * The values a code column declares, so its dropdown does not depend on the rows the other filters leave or on
+ * a facet answer: `filter.options`; a lookup column's local lookup rows (it filters by their display text); a
+ * `select` editor's `editorProps.options`. Null when the column declares none (the dropdown then lists the facet).
+ */
+function declaredCodeOptions(column: CompiledColumn<unknown>): readonly CodeOption[] | null {
+  const def = column.def as DataGridColumn<unknown>;
+  const own = def.filter?.options;
+  if (own) return own.map((o) => ({ text: formatFilterValue(column, o.value), label: o.label }));
+  const lookup = column.lookup;
+  if (lookup) {
+    if (!Array.isArray(lookup.data)) return null;
+    const out: CodeOption[] = [];
+    const seen = new Set<string>();
+    for (const row of lookup.data as readonly unknown[]) {
+      const label = pathOf(row, lookup.displayField);
+      if (label === null || label === undefined || label === '') continue;
+      const text = String(label);
+      if (seen.has(text)) continue;
+      seen.add(text);
+      out.push({ text, label: text });
+    }
+    return out;
+  }
+  if (def.editor === 'select' && def.editorProps?.options) {
+    return def.editorProps.options.map((o) => {
+      const value = (typeof o === 'object' && o !== null ? o.value : o) as Json;
+      return { text: formatFilterValue(column, value), label: typeof o === 'object' && o !== null ? o.label : String(o) };
+    });
+  }
+  return null;
+}
+
 /** Operators a code dropdown edits: the ones that compare one whole value. */
 const CODE_OPERATORS: ReadonlySet<string> = new Set(['equal', 'notEqual']);
 
@@ -414,11 +456,15 @@ function FilterMenu({
     if (dateColumn && !pickerChunk && ui !== 'checklist') void preloadDatePicker(loadDatePicker).catch(() => undefined);
   }, [dateColumn, pickerChunk, ui, loadDatePicker]);
   const def = column.def as DataGridColumn<unknown>;
-  // A column that stores codes and shows them through `valueFormatter` (or a lookup's display text) picks Equal /
-  // Not equal values from a dropdown of its values, so nobody types a raw code. The values are the column's facet:
-  // the local core facet, or the remote one the checklist already loaded.
+  // A column that stores codes and shows them through `valueFormatter` (or a lookup's display text), or declares
+  // `filter.options`, picks Equal / Not equal values from a dropdown, so nobody types a raw code. The values are the
+  // ones the column declares (declaredCodeOptions), else its facet: the local core facet, or the remote one the
+  // checklist already loaded.
   const codeOptions = useMemo((): readonly CodeOption[] | null => {
-    if (ui === 'checklist' || valueType === 'boolean' || valueType === 'date' || (!def.valueFormatter && !column.lookup)) return null;
+    if (ui === 'checklist' || valueType === 'boolean' || valueType === 'date') return null;
+    const declared = declaredCodeOptions(column);
+    if (declared) return declared;
+    if (!def.valueFormatter && !column.lookup) return null;
     let values: readonly FacetValue[] | undefined;
     if (remote) values = !search && remoteFacet.facet && !remoteFacet.facet.truncated && remoteFacet.facet.status !== 'unavailable' ? remoteFacet.facet.values : undefined;
     else {
@@ -477,6 +523,10 @@ function FilterMenu({
   const toggleAll = (): void => setActive({ base: allState !== true ? 'all' : 'none', flips: new Map() });
   const toggle = (v: FacetValue): void => setActive(flipped(active, v));
 
+  // Match case is for typed text: a condition whose value is picked from the code dropdown has none, so the box shows
+  // while at least one condition types its value. A `renderFilter` editor may be free text: it keeps the box.
+  const typesText = (d: ConditionDraft): boolean => def.renderFilter !== undefined || !(codeOptions && CODE_OPERATORS.has(d.operator));
+  const matchCaseShown = valueType === 'string' && (typesText(first) || typesText(second));
   const c1 = conditionOf(column, first, def.renderFilter ? templateValue : undefined);
   const c2 = excel ? conditionOf(column, second, def.renderFilter ? templateValue2 : undefined) : null;
   const source = filterSource(ui);
@@ -488,8 +538,9 @@ function FilterMenu({
       const head = override !== undefined ? conditionOf(column, first, override) : c1;
       if (!head) return;
       const tail = override2 !== undefined ? conditionOf(column, second, override2) : c2;
-      // Match case is written when the box differs from the grid default, or the condition already had its own.
-      const caseFlag = custom && valueType === 'string' && (matchCase !== defaultMatchCase || existing.matchCase !== undefined) ? matchCase : undefined;
+      // Match case is written when the box differs from the grid default, or the condition already had its own; not
+      // when the box is hidden (code values).
+      const caseFlag = custom && matchCaseShown && (matchCase !== defaultMatchCase || existing.matchCase !== undefined) ? matchCase : undefined;
       instance.dispatchFrom('pointer', conditionsCommand(filters, columnId, tail ? [head, tail] : [head], predicate, source, caseFlag));
     } else if (checklist) {
       if (!searched && draft.base === 'all' && draft.flips.size === 0) instance.dispatchFrom('pointer', { type: 'filter.remove', columnId });
@@ -625,7 +676,7 @@ function FilterMenu({
         <input type="radio" className="salmon-data-grid-check" name={`${id}-predicate`} checked={predicate === 'or'} onChange={() => setPredicate('or')} />
         {text('or')}
       </label>
-      {valueType === 'string' ? (
+      {matchCaseShown ? (
         <label className="salmon-data-grid-filter-menu__match-case">
           <input type="checkbox" className="salmon-data-grid-check" checked={matchCase} onChange={(e) => setMatchCase(e.currentTarget.checked)} />
           {text('matchCase')}
@@ -653,6 +704,8 @@ function FilterMenu({
     container,
     rtl: instance.rtl,
     role: 'dialog' as const,
+    // Below its header with a shorter value list rather than above over the grid, while the room below is usable.
+    fit: 'shrink' as const,
     style: instance.props.styles?.filterMenu,
     onDismiss: (reason: 'outside' | 'escape' | 'tab') => chrome.close(reason !== 'outside'),
     onKeyDown,
@@ -1075,7 +1128,8 @@ function FacetList(props: {
     if (!el) return;
     const top = index * ITEM_HEIGHT;
     if (top < el.scrollTop) el.scrollTop = top;
-    else if (top + ITEM_HEIGHT > el.scrollTop + LIST_HEIGHT) el.scrollTop = top + ITEM_HEIGHT - LIST_HEIGHT;
+    // The list is shorter than LIST_HEIGHT in a dialog limited to the room below its header.
+    else if (top + ITEM_HEIGHT > el.scrollTop + el.clientHeight) el.scrollTop = top + ITEM_HEIGHT - el.clientHeight;
     setStart(Math.floor(el.scrollTop / ITEM_HEIGHT));
   };
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {

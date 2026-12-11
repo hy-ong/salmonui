@@ -1395,6 +1395,31 @@ select.salmon-data-grid-input {
   width: 300px;
 }
 
+/*
+ * A filter dialog with too little room below its header keeps its place and
+ * gets a max height (popover.tsx): the value list gives up its height first,
+ * down to three values, and scrolls inside; past that the dialog scrolls with
+ * the button row in view. A column of fixed parts around the list.
+ */
+[data-salmon-popover].salmon-data-grid-filter-menu:not([data-sheet]) {
+  display: flex;
+  flex-direction: column;
+}
+
+[data-salmon-popover].salmon-data-grid-filter-menu:not([data-sheet]) > * {
+  flex: none;
+}
+
+/* Flex items do not collapse margins: the value error paragraph drops its default ones, its padding spaces it. */
+[data-salmon-popover].salmon-data-grid-filter-menu:not([data-sheet]) > p {
+  margin-block: 0;
+}
+
+[data-salmon-popover].salmon-data-grid-filter-menu:not([data-sheet]) > .salmon-data-grid-facet-list {
+  flex: 0 1 auto;
+  min-block-size: calc(3 * var(--salmon-control-height-md, 32px) + 2px);
+}
+
 .salmon-data-grid-filter-menu__search,
 .salmon-data-grid-column-chooser__search {
   width: 100%;

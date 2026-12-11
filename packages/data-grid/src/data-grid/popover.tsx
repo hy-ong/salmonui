@@ -20,12 +20,29 @@ export { pointRect, rectOf, type AnchorRect } from './anchor.js';
 
 const GAP = 2;
 const MARGIN = 8;
+/** `fit: 'shrink'`: the least room below the anchor that keeps a dialog there, its height limited to it. */
+const SHRINK_MIN = 240;
+/** The least room a side must give before a box limits its height to it instead of covering its anchor. */
+const ROOM_MIN = 120;
+
+/** Position of a placed box; `maxHeight` limits a box taller than the room it got (null: its own height). */
+export interface PlacedBox {
+  readonly x: number;
+  readonly y: number;
+  readonly maxHeight: number | null;
+}
 
 /**
- * Places a box of `size` next to `anchor` inside the viewport: below (or
- * above when it does not fit), aligned to the anchor's inline start (the
- * right edge in RTL), shifted to stay on screen. `side: 'inline'` places it
- * beside the anchor (submenus), flipping to the other side on overflow.
+ * Places a box of `size` next to `anchor` inside the viewport, aligned to the
+ * anchor's inline start (the right edge in RTL) and shifted to stay on screen.
+ * `side: 'block'` puts it below the anchor. A box taller than the room below
+ * moves above when it fits there; with `fit: 'shrink'` (a dialog whose list
+ * scrolls) it stays below with its height limited to that room while the room
+ * is at least `SHRINK_MIN`. When it fits on neither side it takes the larger
+ * one, top or bottom edge on the anchor, with its height limited to it, so it
+ * never covers its anchor; only a viewport with less than `ROOM_MIN` on both
+ * sides lets it overlap. `side: 'inline'` places it beside the anchor
+ * (submenus), flipping to the other side on overflow.
  */
 export function placeBox(
   anchor: AnchorRect,
@@ -33,12 +50,25 @@ export function placeBox(
   viewport: { width: number; height: number },
   rtl: boolean,
   side: 'block' | 'inline' = 'block',
-): { x: number; y: number } {
+  fit: 'flip' | 'shrink' = 'flip',
+): PlacedBox {
   let x: number;
   let y: number;
+  let maxHeight: number | null = null;
   if (side === 'block') {
     y = anchor.top + anchor.height + GAP;
-    if (y + size.height > viewport.height - MARGIN && anchor.top - GAP - size.height >= MARGIN) y = anchor.top - GAP - size.height;
+    const below = viewport.height - MARGIN - y;
+    const above = anchor.top - GAP - MARGIN;
+    if (size.height > below) {
+      if (fit === 'shrink' && below >= SHRINK_MIN) maxHeight = below;
+      else if (size.height <= above) y = anchor.top - GAP - size.height;
+      else if (Math.max(below, above) >= ROOM_MIN) {
+        if (above > below) {
+          maxHeight = above;
+          y = MARGIN;
+        } else maxHeight = below;
+      }
+    }
     x = rtl ? anchor.left + anchor.width - size.width : anchor.left;
   } else {
     y = anchor.top;
@@ -48,8 +78,8 @@ export function placeBox(
     if (after < MARGIN || after + size.width > viewport.width - MARGIN) x = before;
   }
   x = Math.min(Math.max(MARGIN, x), Math.max(MARGIN, viewport.width - MARGIN - size.width));
-  y = Math.min(Math.max(MARGIN, y), Math.max(MARGIN, viewport.height - MARGIN - size.height));
-  return { x: Math.round(x), y: Math.round(y) };
+  y = Math.min(Math.max(MARGIN, y), Math.max(MARGIN, viewport.height - MARGIN - (maxHeight ?? size.height)));
+  return { x: Math.round(x), y: Math.round(y), maxHeight: maxHeight === null ? null : Math.floor(maxHeight) };
 }
 
 export interface DataGridPopoverProps {
@@ -61,6 +91,11 @@ export interface DataGridPopoverProps {
   readonly role?: 'menu' | 'dialog';
   readonly label: string;
   readonly side?: 'block' | 'inline';
+  /**
+   * Too tall for the room below its anchor: `'flip'` (default) moves above when it fits there; `'shrink'` stays
+   * below with its height limited (its content scrolls) while that room is usable. See `placeBox`.
+   */
+  readonly fit?: 'flip' | 'shrink';
   /** Dismissal: outside press, Escape (and Tab for menus). */
   readonly onDismiss: (reason: 'outside' | 'escape' | 'tab') => void;
   /** Elements that count as inside (the invoker, parent menus). */
@@ -78,7 +113,9 @@ export function DataGridPopover(props: DataGridPopoverProps) {
   const icons = useDataGridIcons();
   const own = useRef<HTMLDivElement | null>(null);
   const ref = props.elementRef ?? own;
-  const { anchor, rtl, side, onDismiss, insideRefs } = props;
+  const { anchor, rtl, side, fit, onDismiss, insideRefs } = props;
+  // A max height in `style` is the app's: placement then leaves the height alone.
+  const ownMaxHeight = props.style?.maxHeight === undefined;
   // Adaptive sheet: CSS fills the screen; no anchored placement.
   const sheet = use(DataGridSheetContext);
   const { container } = props;
@@ -96,16 +133,20 @@ export function DataGridPopover(props: DataGridPopoverProps) {
     if (!el) return;
     if (sheet) {
       el.style.transform = '';
+      if (ownMaxHeight) el.style.maxHeight = '';
       el.dataset['placed'] = '';
       return;
     }
-    // Read phase, then a single write (no layout thrash).
+    // Read phase, then a single write. A height limit of the last placement is lifted first, so the read is the
+    // box's own height (one more layout, only while a limit is set).
     const place = (): void => {
       const win = el.ownerDocument.defaultView;
       const viewport = { width: win?.innerWidth ?? 1024, height: win?.innerHeight ?? 768 };
+      if (ownMaxHeight && el.style.maxHeight) el.style.maxHeight = '';
       const size = { width: el.offsetWidth, height: el.offsetHeight };
-      const { x, y } = placeBox(anchor, size, viewport, rtl, side);
+      const { x, y, maxHeight } = placeBox(anchor, size, viewport, rtl, side, fit);
       el.style.transform = `translate(${x}px, ${y}px)`;
+      if (ownMaxHeight && maxHeight !== null) el.style.maxHeight = `${maxHeight}px`;
       el.dataset['placed'] = '';
     };
     place();
@@ -114,7 +155,7 @@ export function DataGridPopover(props: DataGridPopoverProps) {
     const observer = new ResizeObserver(place);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [anchor, rtl, side, ref, sheet]);
+  }, [anchor, rtl, side, fit, ref, sheet, ownMaxHeight]);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;

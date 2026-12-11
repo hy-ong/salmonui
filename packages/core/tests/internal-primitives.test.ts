@@ -110,12 +110,14 @@ describe('position: computePosition', () => {
       const s = { width: 20 + rnd(300), height: 20 + rnd(300) };
       const rtl = rnd(2) === 1;
       const side = rnd(2) === 1 ? 'inline' : 'block';
-      // The grid flips unconditionally (inline) or never (block) when neither side fits.
+      // When neither side fits the grid flips unconditionally (inline) or takes the larger side with a height limit (block).
       const fitsAfter = side === 'block' ? a.top + a.height + 2 + s.height <= 792 : rtl ? a.left - s.width >= 8 : a.left + a.width + s.width <= 992;
       const fitsBefore = side === 'block' ? a.top - 2 - s.height >= 8 : rtl ? a.left + a.width + s.width <= 992 : a.left - s.width >= 8;
       if (!fitsAfter && !fitsBefore) continue;
       compared++;
-      assert.deepEqual(placeBox(a, s, viewport, rtl, side), gridPlaceBox(a, s, viewport, rtl, side), JSON.stringify({ a, s, rtl, side }));
+      const grid = gridPlaceBox(a, s, viewport, rtl, side);
+      assert.equal(grid.maxHeight, null);
+      assert.deepEqual(placeBox(a, s, viewport, rtl, side), { x: grid.x, y: grid.y }, JSON.stringify({ a, s, rtl, side }));
     }
     assert.ok(compared > 2000, `${compared}`);
   });

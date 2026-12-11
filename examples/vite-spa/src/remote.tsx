@@ -9,6 +9,7 @@
 //   ?rows=<n>         fixture rows (default 1,000,000)
 //   ?filter=<ui>      sorting and filtering with that filter UI (excel, checklist, menu, row)
 //   ?nofacets         a source without `capabilities.facets` (no checklist values)
+//   ?codes            City shows its codes through valueFormatter and declares them in filter.options
 //
 // window.__firstPageMs: from `root.render()` to the painted frame after the
 // first data row is in the DOM. window.__serverMs: time spent in the handler
@@ -55,6 +56,7 @@ const mode = params.get('mode') === 'infinite' ? 'infinite' : 'paging';
 const TOTAL = Number(params.get('rows') ?? 1_000_000);
 const FIELDS = ['id', 'n', 'name', 'city', 'amount', 'ordered', 'active'];
 const CITIES = ['Reims', 'Lyon', 'Bern', 'Graz', 'Porto', 'Turin', 'Ghent'];
+const CITY_NAMES: Record<string, string> = { Reims: 'Reims (FR)', Lyon: 'Lyon (FR)', Bern: 'Bern (CH)', Graz: 'Graz (AT)', Porto: 'Porto (PT)', Turin: 'Turin (IT)', Ghent: 'Ghent (BE)' };
 const DATES = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2025, 0, 1 + i)));
 
 const data: Record<string, unknown>[] = new Array(TOTAL);
@@ -90,7 +92,10 @@ const columns: DataGridColumn<Item>[] = [
   { field: 'id', header: 'ID', primaryKey: true, width: 110 },
   { field: 'n', header: 'Row', type: 'number', width: 100 },
   { field: 'name', header: 'Name', width: 200 },
-  { field: 'city', header: 'City', width: 140 },
+  // ?codes: City holds codes shown through valueFormatter and declares its values (filter.options).
+  params.has('codes')
+    ? { field: 'city', header: 'City', width: 140, valueFormatter: (v) => CITY_NAMES[v as string] ?? String(v), filter: { operator: 'equal', options: CITIES.map((c) => ({ value: c, label: CITY_NAMES[c] as string })) } }
+    : { field: 'city', header: 'City', width: 140 },
   { field: 'amount', header: 'Amount', type: 'number', format: 'N0', width: 120 },
   { field: 'ordered', header: 'Ordered', type: 'date', format: 'yMMMd', width: 140 },
   { field: 'active', header: 'Active', type: 'boolean', displayAsCheckbox: true, width: 100 },

@@ -178,6 +178,16 @@ export interface DataGridColumnFilter {
    * receive them as `editorProps`.
    */
   editorProps?: Readonly<Record<string, unknown>>;
+  /**
+   * Every value of a code column with its text, in order: the value select of
+   * Equal / Not equal in the menu dialog and the Excel custom filter lists
+   * these, whatever rows the other filters leave and whether or not the data
+   * source answers facets. `value` is the value the condition filters by (a
+   * lookup column's: its display text). Without it the select lists a
+   * `select` editor's `editorProps.options`, else a local lookup's rows, else
+   * the column's current facet values. The checklist still lists the facet.
+   */
+  options?: readonly { readonly value: Json; readonly label: string }[];
 }
 
 /** Context of column `renderFilter` (menu value editor) and `renderFilterCell` (filter row cell). */

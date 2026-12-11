@@ -113,7 +113,9 @@ menu above the checklist:
   `filtering.operators`, list operators left out) and Custom filter…, checked
   while the column has a condition filter. An item opens the custom filter
   dialog with that operator: two conditions joined by And or Or, and Match
-  case for text columns.
+  case for text columns while a condition types its value (two conditions
+  that pick a code from a select have no case to match, and their condition
+  carries no `matchCase`).
 
 ↑ and ↓ move in the menu, → or Enter opens the submenu, ← or Escape returns
 to its item; Tab moves on to the search box, the list and OK / Cancel.
@@ -122,6 +124,16 @@ the dialog; Escape closes it and returns focus to the header. A column's
 `filter.ui` overrides the grid-wide UI, and
 `filtering.headerButton: false` hides the header buttons when the dialogs
 are opened only from the column menu or `api.openFilterMenu(field)`.
+
+A filter dialog opens below its header. With too little room there (a
+short window, a grid low on the page) it keeps that place and limits its
+height: the value list gets shorter and scrolls, and OK / Cancel stay in
+view. Only with less than 240 px below does it open above the header, when
+it fits there or more room is there, its bottom edge on the header's top.
+It covers its header only when neither side has 120 px. A
+`styles.filterMenu` `maxHeight` replaces the limit. The column menu, the
+column chooser and the filter builder move above when they fit there and
+otherwise take the larger side with a limited height, too.
 
 ```tsx
 <DataGrid
@@ -141,7 +153,27 @@ for `between`), the grid's date editor (a text field with a calendar
 button, loaded with the first date filter dialog) for dates, date and
 time, and a true/false select for booleans. Each shows an "Enter value"
 placeholder. A column whose values are shown through `valueFormatter` or a
-lookup gets a select of its shown values for Equal and Not equal. The grid
+lookup gets a select of its shown values for Equal and Not equal. The
+select lists the values the column declares: `filter.options`
+(`{ value, label }[]`, the value the condition filters by and its text), a
+local lookup's rows, or a `select` editor's `editorProps.options`. Only a
+column that declares none lists the values of its current facet, which
+leaves out the values the other filters remove and, over a remote source,
+needs the source to answer facets; declare `filter.options` for a code
+column whose values must always be there.
+
+```tsx
+const columns: DataGridColumn<Order>[] = [
+  {
+    field: 'status',
+    header: 'Status',
+    valueFormatter: (value) => statusLabels[value as Status],
+    filter: { operator: 'equal', options: statuses.map((s) => ({ value: s, label: statusLabels[s] })) },
+  },
+];
+```
+
+The grid
 depends on `@salmonui/core` only, so these are its own editors, not the
 input packages' components. A column's `filter.editorProps` passes
 attributes such as `min`, `max` and `placeholder` to the built-in editors,
