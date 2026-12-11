@@ -336,10 +336,11 @@ export const BUDGETS = [
   { name: '@salmonui/navigation/sidebar-layout', exports: ['@salmonui/navigation/sidebar-layout'], scope: 'initial', budget: 3.55 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/navigation/sidebar-layout/styles.css', css: ['@salmonui/navigation/sidebar-layout/styles.css'], budget: 1.5 * KB, external: [] },
   // SidebarMenu: measured 4.49 KB initial, rail popups chunk 2.54 KB (loaded once
-  // collapsed), CSS 1.57 KB; each gated at the measured size plus about 5 % (2026-11-26).
+  // collapsed), CSS 1.57 KB; each gated at the measured size plus about 5 % (2026-11-26). CSS re-measured
+  // at 1.65 KB after the selected item moved to the selection surface (2026-12-11), gated at 1.73 KB.
   { name: '@salmonui/navigation/sidebar-menu', exports: ['@salmonui/navigation/sidebar-menu'], scope: 'initial', budget: 4.7 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/navigation/sidebar-menu rail chunk (lazy, collapsed)', source: `export * from '${root}packages/navigation/dist/sidebar-menu/rail.js';\n`, budget: 2.7 * KB, external: REACT },
-  { name: '@salmonui/navigation/sidebar-menu/styles.css', css: ['@salmonui/navigation/sidebar-menu/styles.css'], budget: 1.65 * KB, external: [] },
+  { name: '@salmonui/navigation/sidebar-menu/styles.css', css: ['@salmonui/navigation/sidebar-menu/styles.css'], budget: 1.73 * KB, external: [] },
   { name: '@salmonui/navigation/tabs', exports: ['@salmonui/navigation/tabs'], scope: 'initial', budget: 5 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/navigation/tabs/styles.css', css: ['@salmonui/navigation/tabs/styles.css'], budget: 2 * KB, external: [] },
   { name: '@salmonui/navigation/toolbar', exports: ['@salmonui/navigation/toolbar'], scope: 'initial', budget: 4 * KB, external: [...CORE, ...REACT] },

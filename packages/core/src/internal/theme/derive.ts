@@ -84,7 +84,10 @@ const SCALE_LIGHTNESS = [0.975, 0.94, 0.885, 0.81, 0.72, 0.635, 0.55, 0.47, 0.39
 const SCALE_CHROMA = [0.12, 0.26, 0.5, 0.75, 0.92, 1, 1, 0.94, 0.84, 0.72, 0.6];
 
 export const NEUTRAL_STEPS = [0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950, 1000] as const;
-const NEUTRAL_LIGHTNESS = [1, 0.985, 0.968, 0.922, 0.87, 0.708, 0.556, 0.45, 0.371, 0.269, 0.205, 0.165, 0.11];
+// Steps 50-950 take the OKLCH lightness of the common neutral scale (50 98.5%, 100 97%, 200 92.2%, 300 87%,
+// 400 70.8%, 500 55.6%, 600 43.9%, 700 37.1%, 800 26.9%, 900 20.5%, 950 14.5%); 0 is white and 1000 a
+// step below 950 (sunken wells in the dark scheme).
+const NEUTRAL_LIGHTNESS = [1, 0.985, 0.97, 0.922, 0.87, 0.708, 0.556, 0.439, 0.371, 0.269, 0.205, 0.145, 0.11];
 const NEUTRAL_MAX_CHROMA = 0.005;
 
 interface Swatch {
@@ -224,6 +227,7 @@ interface SchemeSurfaces {
   readonly sunken: Swatch;
   readonly header: Swatch;
   readonly hover: Swatch;
+  readonly striped: Swatch;
   readonly disabled: Swatch;
 }
 
@@ -245,11 +249,20 @@ function semanticTokens(
   const active = steps[clampIndex(dark ? index - 2 : index + 2)] as Swatch;
   const subtle = steps[dark ? 10 : 0] as Swatch;
   const subtleHover = steps[dark ? 9 : 1] as Swatch;
+  // Selected rows and items sit one step past the subtle fill (100 light, 900 dark), so a selection stays
+  // apart from the neutral hover and striped rows even for a low-chroma seed. Selected-hover moves on
+  // away from the page in light (200) and back to 950 in dark, where a lighter step would push the
+  // secondary text past its 4.5:1.
+  const selected = steps[dark ? 9 : 1] as Swatch;
+  const selectedHover = steps[dark ? 10 : 2] as Swatch;
   const boundaryOrder = dark ? range(6, 0) : range(4, 10);
   const border = pick(steps, boundaryOrder, [...textBackgrounds, subtle], 3);
+  // The selection edge and focus ring also keep 3:1 on the selected fills they mark.
+  const strong = pick(steps, boundaryOrder, [...textBackgrounds, subtle, selected, selectedHover], 3);
   const textOrder = dark ? range(4, 0) : range(6, 10);
-  const text = pick(steps, textOrder, [...textBackgrounds, subtle], 4.5);
-  const textMore = pick(steps, textOrder, [...textBackgrounds, subtle], 7);
+  // The text color also sits on the subtle-hover fill (a hovered subtle control, a selected item).
+  const text = pick(steps, textOrder, [...textBackgrounds, subtle, subtleHover], 4.5);
+  const textMore = pick(steps, textOrder, [...textBackgrounds, subtle, subtleHover], 7);
   const p = `--salmon-color-${name}` as const;
   tokens[p] = fill.hex;
   tokens[`${p}-hover`] = hover.hex;
@@ -261,23 +274,25 @@ function semanticTokens(
   tokens[`${p}-on`] = on.hex;
   contrast[`${p}-text`] = textMore.hex;
   contrast[`${p}-border`] = text.hex;
-  return { selected: subtle, selectedHover: subtleHover, strong: border };
+  return { selected, selectedHover, strong };
 }
 
 
 function schemeTokens(scales: Readonly<Record<SemanticColor, Scale>>, neutral: readonly Swatch[], dark: boolean): { tokens: Tokens; contrast: Tokens } {
   const n = (step: (typeof NEUTRAL_STEPS)[number]) => neutral[NEUTRAL_STEPS.indexOf(step)] as Swatch;
   const surfaces: SchemeSurfaces = dark
-    ? { base: n(950), raised: n(900), overlay: n(800), sunken: n(1000), header: n(800), hover: n(800), disabled: n(800) }
-    : // Apple grouped model: a light gray page (about #f5f5f7) under white
-      // content and overlays; sunken and disabled fills a step below the page.
-      { base: n(100), raised: n(0), overlay: n(0), sunken: n(200), header: n(50), hover: n(50), disabled: n(200) };
+    ? // Page 950 under 900 panels; header and hover 800; striped rows step down to 950 (the ramp has no step
+      // between 900 and 800, and a lighter stripe would equal the hover).
+      { base: n(950), raised: n(900), overlay: n(800), sunken: n(1000), header: n(800), hover: n(800), striped: n(950), disabled: n(800) }
+    : // A gray-100 page under white content and overlays; headers and hover take 100 too (one step off
+      // the white rows), striped rows 50 (half a step, below the hover); sunken and disabled fills 200.
+      { base: n(100), raised: n(0), overlay: n(0), sunken: n(200), header: n(100), hover: n(100), striped: n(50), disabled: n(200) };
   const tokens: Tokens = {};
   const contrast: Tokens = {};
   const results = {} as Record<SemanticColor, ReturnType<typeof semanticTokens>>;
   for (const name of SEMANTIC_COLORS) results[name] = semanticTokens(name, scales[name], dark, surfaces, tokens, contrast);
 
-  const all = [surfaces.base, surfaces.raised, surfaces.overlay, surfaces.header, surfaces.hover];
+  const all = [surfaces.base, surfaces.raised, surfaces.overlay, surfaces.header, surfaces.hover, surfaces.striped];
   const primary = results.primary;
   const surfaceBackgrounds = [...all, primary.selected, primary.selectedHover];
   // Neutral indices from the surface side toward the text side.
@@ -289,6 +304,7 @@ function schemeTokens(scales: Readonly<Record<SemanticColor, Scale>>, neutral: r
   tokens['--salmon-surface-sunken'] = surfaces.sunken.hex;
   tokens['--salmon-surface-header'] = surfaces.header.hex;
   tokens['--salmon-surface-hover'] = surfaces.hover.hex;
+  tokens['--salmon-surface-striped'] = surfaces.striped.hex;
   tokens['--salmon-surface-selected'] = primary.selected.hex;
   tokens['--salmon-surface-selected-hover'] = primary.selectedHover.hex;
   tokens['--salmon-surface-disabled'] = surfaces.disabled.hex;

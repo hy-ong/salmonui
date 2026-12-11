@@ -331,7 +331,7 @@
 }
 
 .salmon-combobox-grid[data-striped] .salmon-combobox-grid-row[data-odd]:not([data-active]):not([data-selected]) {
-  background: var(--salmon-surface-sunken);
+  background: var(--salmon-surface-striped);
 }
 
 .salmon-combobox-grid[data-grid-lines="both"] .salmon-combobox-grid-body .salmon-combobox-grid-row,

@@ -188,7 +188,7 @@
 }
 
 .salmon-data-grid[data-striped] .salmon-data-grid-row[data-alt]:not([data-selected]) {
-  background: var(--salmon-surface-header);
+  background: var(--salmon-surface-striped);
 }
 
 .salmon-data-grid[data-striped][data-hover] .salmon-data-grid-row[data-alt]:not([data-selected]):hover {

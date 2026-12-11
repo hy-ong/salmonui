@@ -93,7 +93,7 @@ export function surfaceRoles(s: DerivedSurface): Tokens {
   const set = (names: string, value: string): void => {
     for (const name of names.split(' ')) roles[`--salmon-${name}`] = value;
   };
-  set('surface-base surface-raised surface-header', s.bg);
+  set('surface-base surface-raised surface-header surface-striped', s.bg);
   set('surface-sunken surface-hover surface-disabled', s.hover);
   set('surface-selected', s.selected);
   set('surface-selected-hover', s.selectedHover);
