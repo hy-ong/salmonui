@@ -1,17 +1,20 @@
 'use client';
 
-// TimePicker: a segmented `TimeField`,
-// a trigger (`aria-haspopup="listbox"`) and a popup listbox of times every
-// `step` minutes between `min` and `max`. Focus stays in the field; the
-// field carries `aria-activedescendant` while the list is open.
+// TimePicker: a segmented `TimeField`, a trigger and a popup with either
+// hour / minute / second columns (`timePanel="columns"`, a dialog that takes
+// focus) or a listbox of times every `step` minutes between `min` and `max`
+// (`timePanel="list"`: focus stays in the field, which carries
+// `aria-activedescendant` while the list is open).
 
 import { useId, useImperativeHandle, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
-import { isInstant, plainTime, toPlainTime, type DateFormat, type PlainTime, type TimeInput } from '@salmonui/core/internal/dates/index';
+import { isInstant, plainTime, toPlainTime, wallOf, type DateFormat, type PlainTime, type TimeInput } from '@salmonui/core/internal/dates/index';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { TimeField, type TimeFieldProps } from '../date-field/TimeField.js';
 import type { FieldChangeDetails } from '../date-field/types.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import {
+  adornment,
+  appearance,
   cx,
   defined,
   fieldReason,
@@ -19,6 +22,7 @@ import {
   focusFirst,
   formatText,
   FormValue,
+  panelProps,
   PICKER_CALLBACKS,
   sourceOf,
   useLazyModule,
@@ -32,6 +36,7 @@ import {
   type PickerMessage,
 } from '../internal/picker.js';
 import { compareTimes, nearestOption, stepOption, timeListKey, timeOptions, type TimeOptionContext } from '../internal/time-list.js';
+import type { TimeColumnsOptions } from '../internal/time-columns.js';
 
 type PopupModule = typeof import('./popup.js');
 /** The popup (calendar, time list, overlay) is a lazy chunk, preloaded when idle after mount. */
@@ -48,6 +53,9 @@ export interface TimePickerLocaleText {
   /** Validity message for a value after `max` (`{max}`). */
   readonly rangeOverflow: PickerMessage;
   readonly unavailable: PickerMessage;
+  readonly now: PickerMessage;
+  readonly apply: PickerMessage;
+  readonly cancel: PickerMessage;
 }
 
 export type {} from '@salmonui/core/locale';
@@ -64,20 +72,29 @@ export const TIME_PICKER_DEFAULT_LOCALE_TEXT: TimePickerLocaleText = Object.free
   rangeUnderflow: 'Choose {min} or later.',
   rangeOverflow: 'Choose {max} or earlier.',
   unavailable: 'This time is not available.',
+  now: 'Now',
+  apply: 'Apply',
+  cancel: 'Cancel',
 });
 
 /** Second argument of `onValueChange`. */
 export interface TimePickerValueChangeDetails {
   readonly source: ChangeSource;
-  readonly reason: 'input' | 'option' | 'clear' | 'reset' | 'strict';
+  readonly reason: 'input' | 'option' | 'clear' | 'reset' | 'strict' | 'now' | 'apply';
   /** The form value: `HH:mm` or `HH:mm:ss` (`''` when empty). */
   readonly iso: string;
 }
 
-export interface TimePickerProps extends PickerFieldProps {
+export interface TimePickerProps extends PickerFieldProps, TimeColumnsOptions {
   readonly value?: TimeInput | null | undefined;
   readonly defaultValue?: TimeInput | null | undefined;
   readonly onValueChange?: ((value: PlainTime | null, details: TimePickerValueChangeDetails) => void) | undefined;
+  /** The panel: hour / minute columns (default) or a list of times (default with `step` or `renderOption`). */
+  readonly timePanel?: 'columns' | 'list' | undefined;
+  /** A choice only changes a draft that Apply commits. Default `true` for columns, `false` for the list. */
+  readonly confirm?: boolean | undefined;
+  /** A button that commits the current time and closes. Default `false`. */
+  readonly showNowButton?: boolean | undefined;
   /** Minutes between list options (default 30). */
   readonly step?: number | undefined;
   readonly min?: TimeInput | null | undefined;
@@ -137,6 +154,11 @@ export function TimePicker(props: TimePickerProps) {
   const [touched, setStored] = useControllableState<PlainTime | null | undefined, [TimePickerValueChangeDetails]>(controlled ? timeOf(props.value, zone, granularity) : undefined, undefined, (next, details) => props.onValueChange?.(next ?? null, details), 'value');
   const stored = touched === undefined ? initial : touched;
   const value = stored;
+  const columns = (props.timePanel ?? (props.step !== undefined || props.renderOption ? 'list' : 'columns')) === 'columns';
+  const confirm = props.confirm ?? columns;
+  // The choice not yet applied; `undefined` shows the value.
+  const [draft, setDraft] = useState<PlainTime | null | undefined>(undefined);
+  const shown = draft === undefined ? value : draft;
   const min = timeOf(props.min, zone);
   const max = timeOf(props.max, zone);
   const placeholderValue = timeOf(props.placeholderValue, zone);
@@ -164,6 +186,7 @@ export function TimePicker(props: TimePickerProps) {
   const [wasOpen, setWasOpen] = useState(false);
   if (open !== wasOpen) {
     setWasOpen(open);
+    setDraft(undefined);
     const start = nearestOption(options, value ?? placeholderValue);
     if (open) setActive(start >= 0 && optionDisabled(start) ? stepOption(options.length, start, 1, optionDisabled) : start);
   }
@@ -172,6 +195,7 @@ export function TimePicker(props: TimePickerProps) {
   const iso = (t: PlainTime | null): string => isoTime(t, granularity);
   const field = usePickerField(props, iso(value), invalid, rootRef);
   const commit = (next: PlainTime | null, source: ChangeSource, reason: TimePickerValueChangeDetails['reason']): void => {
+    setDraft(undefined);
     if (next === value || (next && value && compareTimes(next, value) === 0)) return;
     setStored(next, { source, reason, iso: iso(next) });
   };
@@ -180,7 +204,7 @@ export function TimePicker(props: TimePickerProps) {
     returnFocus.current = el && controlRef.current?.contains(el) && el.tagName !== 'BUTTON' ? el : null;
     setOpen(true, { source, reason });
   };
-  const hide = (source: ChangeSource, reason: 'escape' | 'outside' | 'tab' | 'select' | 'api' | 'trigger', refocus: boolean): void => {
+  const hide = (source: ChangeSource, reason: 'escape' | 'outside' | 'tab' | 'select' | 'apply' | 'cancel' | 'api' | 'trigger', refocus: boolean): void => {
     focusOpen.current.opened = false;
     setOpen(false, { source, reason });
     // Focus returns to the field when it was inside the picker (popup included) or lost; an Escape
@@ -208,6 +232,40 @@ export function TimePicker(props: TimePickerProps) {
   };
   useImperativeHandle(props.ref, () => handle);
 
+  const off = (t: PlainTime): boolean => Boolean(isDisabled?.(t)) || (min !== null && compareTimes(t, min) < 0) || (max !== null && compareTimes(t, max) > 0);
+  const choose = (t: PlainTime, source: ChangeSource): void => {
+    if (confirm) setDraft(t);
+    else commit(t, source, 'option');
+  };
+  const apply = (source: ChangeSource): void => {
+    if (!shown || off(shown)) return;
+    commit(shown, source, 'apply');
+    hide(source, 'apply', true);
+  };
+  /** The current time down to the granularity; only called in the client-only popup and its events. */
+  const nowTime = (): PlainTime | null => {
+    const wall = wallOf(Date.now(), zone ?? undefined);
+    return wall ? timeOf(wall, zone, granularity) : null;
+  };
+  const nowDisabled = (): boolean => {
+    const t = nowTime();
+    return !t || off(t);
+  };
+  const actions = {
+    now: props.showNowButton ? formatText(text.now, {}, locale) : undefined,
+    cancel: confirm ? formatText(text.cancel, {}, locale) : undefined,
+    apply: confirm ? formatText(text.apply, {}, locale) : undefined,
+    applyDisabled: !shown || off(shown),
+    onNow: (source: ChangeSource): void => {
+      const t = nowTime();
+      if (!t || off(t)) return;
+      commit(t, source, 'now');
+      hide(source, 'select', true);
+    },
+    onCancel: (source: ChangeSource): void => hide(source, 'cancel', true),
+    onApply: apply,
+  };
+
   // Capture phase: list keys win over the segment keys while the list is open.
   const onControlKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
     if (e.altKey && e.key === 'ArrowDown') {
@@ -222,6 +280,8 @@ export function TimePicker(props: TimePickerProps) {
       hide('keyboard', 'escape', true);
       return;
     }
+    // The columns take their own keys once focused; Tab moves into them.
+    if (columns) return;
     if (e.key === 'Tab') {
       hide('keyboard', 'tab', false);
       return;
@@ -232,6 +292,13 @@ export function TimePicker(props: TimePickerProps) {
     e.stopPropagation();
     if (next === 'select') {
       const t = options[active];
+      if (confirm) {
+        // Focus stays in the field, so a second Enter on the drafted time applies it.
+        if (!t || optionDisabled(active)) return;
+        if (shown && compareTimes(t, shown) === 0) apply('keyboard');
+        else setDraft(t);
+        return;
+      }
       if (t && !optionDisabled(active)) commit(t, 'keyboard', 'option');
       hide('keyboard', 'select', true);
     } else if (next >= 0) setActive(next);
@@ -269,6 +336,15 @@ export function TimePicker(props: TimePickerProps) {
     else show('pointer', 'field');
   };
   const empty = value === null;
+  const shell = {
+    ...panelProps(props),
+    anchorRef: controlRef,
+    insideRef: rootRef,
+    focusOpen,
+    className: 'salmon-picker__popup salmon-time-picker__popup',
+    'aria-label': formatText(columns ? text.openTimeList : text.timeList, {}, locale),
+    onDismiss: (reason: 'escape' | 'outside' | 'tab'): void => hide(reason === 'outside' ? 'pointer' : 'keyboard', reason, reason === 'escape'),
+  };
   const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null) || undefined;
   return (
     <div
@@ -283,6 +359,7 @@ export function TimePicker(props: TimePickerProps) {
       data-readonly={props.readOnly ? '' : undefined}
       data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
+      {...appearance(props)}
       onPointerDownCapture={() => {
         focusOpen.current.opened = false;
       }}
@@ -295,6 +372,7 @@ export function TimePicker(props: TimePickerProps) {
         </span>
       ) : null}
       <div {...domRest(props, PICKER_CALLBACKS)} ref={controlRef} className="salmon-picker__control" onKeyDownCapture={onControlKeyDown}>
+        {adornment(props.startAdornment, 'start')}
         <TimeField
           key={resets}
           {...(defined({
@@ -328,6 +406,7 @@ export function TimePicker(props: TimePickerProps) {
             {props.placeholder}
           </span>
         ) : null}
+        {adornment(props.endAdornment, 'end')}
         {props.clearable && !empty && !props.disabled && !props.readOnly ? (
           <button
             type="button"
@@ -346,7 +425,7 @@ export function TimePicker(props: TimePickerProps) {
           className="salmon-picker__trigger"
           data-icon="time"
           aria-label={formatText(text.openTimeList, {}, locale)}
-          aria-haspopup="listbox"
+          aria-haspopup={columns ? 'dialog' : 'listbox'}
           aria-expanded={open}
           aria-controls={open ? listId : undefined}
           disabled={props.disabled}
@@ -357,10 +436,13 @@ export function TimePicker(props: TimePickerProps) {
             if (open) hide(sourceOf(e), 'trigger', true);
             else {
               show(sourceOf(e), 'trigger');
-              focusFirst(fieldRef.current, { preventScroll: true });
+              // The columns take focus themselves.
+              if (!columns) focusFirst(fieldRef.current, { preventScroll: true });
             }
           }}
-        />
+        >
+          {props.triggerIcon}
+        </button>
       </div>
       {props.description ? (
         <div id={descriptionId} className="salmon-picker__description">
@@ -392,23 +474,48 @@ export function TimePicker(props: TimePickerProps) {
         />
       ) : null}
       {open && mode && lazy ? (
-        <lazy.TimePickerPopup
-          shell={{ mode, anchorRef: controlRef, insideRef: rootRef, focusOpen, className: 'salmon-picker__popup salmon-time-picker__popup', 'aria-label': formatText(text.timeList, {}, locale), onDismiss: (reason) => hide(reason === 'outside' ? 'pointer' : 'keyboard', reason, reason === 'escape') }}
-          controlRef={controlRef}
-          id={listId}
-          options={options}
-          selected={value}
-          active={active}
-          format={format}
-          isDisabled={isDisabled}
-          renderOption={props.renderOption}
-          aria-label={formatText(text.timeList, {}, locale)}
-          onActiveChange={setActive}
-          onSelect={(t, e) => {
-            commit(t, sourceOf(e), 'option');
-            hide(sourceOf(e), 'select', true);
-          }}
-        />
+        columns ? (
+          <lazy.TimePickerColumnsPopup
+            shell={{ ...shell, mode, id: listId, role: 'dialog' }}
+            id={`${listId}columns`}
+            locale={locale}
+            granularity={granularity}
+            format={props.format}
+            hourCycle={props.hourCycle}
+            hourStep={props.hourStep}
+            minuteStep={props.minuteStep}
+            secondStep={props.secondStep}
+            hideDisabledOptions={props.hideDisabledOptions}
+            changeOnScroll={props.changeOnScroll}
+            value={shown}
+            isDisabled={off}
+            aria-label={formatText(text.timeList, {}, locale)}
+            onChange={choose}
+            onEnter={() => (confirm ? apply('keyboard') : hide('keyboard', 'select', true))}
+            actions={actions}
+            nowDisabled={nowDisabled}
+          />
+        ) : (
+          <lazy.TimePickerPopup
+            shell={{ ...shell, mode }}
+            controlRef={controlRef}
+            id={listId}
+            options={options}
+            selected={shown}
+            active={active}
+            format={format}
+            isDisabled={isDisabled}
+            renderOption={props.renderOption}
+            aria-label={formatText(text.timeList, {}, locale)}
+            onActiveChange={setActive}
+            onSelect={(t, e) => {
+              choose(t, sourceOf(e));
+              if (!confirm) hide(sourceOf(e), 'select', true);
+            }}
+            actions={actions}
+            nowDisabled={nowDisabled}
+          />
+        )
       ) : null}
     </div>
   );

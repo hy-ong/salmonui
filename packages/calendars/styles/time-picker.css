@@ -3,3 +3,6 @@
    date-field.css. */
 
 .salmon-time-picker__popup { padding: var(--salmon-space-2); }
+
+/* The columns share the popup when it is wider than they are. */
+.salmon-time-picker__body { min-inline-size: 12rem; }
