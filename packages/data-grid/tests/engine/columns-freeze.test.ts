@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { columnZone, createDataGridEngine, type ColumnDef, type ColumnsState } from '@salmonui/data-grid/engine';
+import { columnZone, createDataGridEngine, createGroupingModule, type ColumnDef, type ColumnsState } from '@salmonui/data-grid/engine';
 import { collectWarnings, people, personColumns, type Person } from './fixtures.ts';
 
 function make(columns: readonly ColumnDef<Person>[] = personColumns, initialColumnState?: Parameters<typeof createDataGridEngine<Person>>[0]['initialColumnState']) {
@@ -166,5 +166,46 @@ describe('frozen count and runtime pinning', () => {
     const cols = engine.getSnapshot().columns;
     assert.deepEqual(ids(cols.left), ['id'], 'the counted column stays frozen');
     assert.equal(state(engine).frozenCount.left, 1);
+  });
+});
+
+describe('regressions: columns', () => {
+  it('the frozen count ignores columns hidden by grouping when a counted column is pinned right', () => {
+    const modules = [createGroupingModule<Person>()] as const;
+    const engine = createDataGridEngine<Person, typeof modules>({
+      getRowId: (row) => row.id,
+      columns: personColumns,
+      dataSource: people(),
+      modules,
+      grouping: { showGroupedColumns: false },
+      defaultQuery: { grouping: [{ columnId: 'id' }] },
+      initialColumnState: { frozenCount: { left: 2 } },
+    });
+    assert.deepEqual(ids(engine.getSnapshot().columns.left), ['name', 'age']);
+    engine.columns.setFreeze({ columnId: 'age', freeze: 'right' });
+    assert.deepEqual(ids(engine.getSnapshot().columns.left), ['name']);
+  });
+
+  it('columns still move after an unpinned leaf split its header group', () => {
+    const { engine } = make([
+      { field: 'id' },
+      { id: 'person', header: 'Person', columns: [{ field: 'name' }, { field: 'age' }] },
+      { id: 'meta', header: 'Meta', columns: [{ field: 'active' }, { field: 'joined' }] },
+    ]);
+    engine.columns.setFreeze({ columnId: 'age', freeze: 'left' });
+    engine.columns.setFreeze({ columnId: 'age', freeze: null });
+    assert.deepEqual(ids(engine.getSnapshot().columns.visible), ['age', 'id', 'name', 'active', 'joined']);
+    assert.equal(engine.columns.move({ columnId: 'joined', toIndex: 3 }).status, 'applied');
+    const out = engine.columns.move({ columnId: 'joined', toIndex: 0 });
+    assert.equal(out.status === 'rejected' && out.reason, 'crossesColumnGroup');
+  });
+
+  it('a field path through an array keeps the array', () => {
+    interface Order { readonly id: string; readonly items: { readonly qty: number }[] }
+    const row: Order = { id: 'o1', items: [{ qty: 1 }, { qty: 2 }] };
+    const engine = createDataGridEngine<Order>({ getRowId: (r) => r.id, columns: [{ field: 'items.0.qty', type: 'number' }], dataSource: [row] });
+    const column = engine.getSnapshot().columns.byId.get('items.0.qty');
+    assert.deepEqual(column?.setter?.(row, 5), { id: 'o1', items: [{ qty: 5 }, { qty: 2 }] });
+    assert.equal(row.items[0]?.qty, 1);
   });
 });

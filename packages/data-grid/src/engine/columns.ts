@@ -47,13 +47,18 @@ export function createFieldAccessor<Row>(field: string): (row: Row) => unknown {
   return (row) => readPath(row, parts);
 }
 
-/** Immutable field setter: copies each object along the path. */
+/** Immutable field setter: copies each object and array along the path. */
 export function createFieldSetter<Row>(field: string): (row: Row, value: unknown) => Row {
   const parts = field.split('.');
   const setAt = (target: unknown, depth: number, value: unknown): unknown => {
     const key = parts[depth] as string;
     const base = (target != null && typeof target === 'object' ? target : {}) as AnyRecord;
     const next = depth === parts.length - 1 ? value : setAt(base[key], depth + 1, value);
+    if (Array.isArray(base)) {
+      const copy = base.slice() as unknown as AnyRecord;
+      copy[key] = next;
+      return copy;
+    }
     return { ...base, [key]: next };
   };
   return (row, value) => setAt(row, 0, value) as Row;
@@ -142,8 +147,12 @@ function createComparer<Row>(type: ColumnType, env: FormatEnvironment): (a: unkn
 
 /** A plain decimal number after separators, currency, and percent are removed. */
 const PLAIN_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
-const CURRENCY = /\p{Sc}/gu;
+/** A currency sign with its country letters (`$`, `NT$`, `US$`). */
+const CURRENCY = /\p{Lu}{0,3}\p{Sc}/gu;
 const WHITESPACE = /\s/g;
+/** Direction marks that `Intl` puts around signs in right-to-left locales. */
+const BIDI_MARKS = /[\u061c\u200e\u200f\u2066-\u2069]/g;
+const PERCENT = /^[+-]?%|%$/;
 
 /** Group and decimal separators of a locale (`1,234.5` in `en`, `1.234,5` in `de`). */
 function numberSeparators(locale: string): { group: string; decimal: string } {
@@ -160,19 +169,35 @@ function numberSeparators(locale: string): { group: string; decimal: string } {
   return { group, decimal };
 }
 
+/** Symbol of a currency in a locale (`kr`, `zł`, `NT$`), without spaces. */
+function currencySymbol(locale: string, currency: string): string {
+  try {
+    const part = new Intl.NumberFormat(locale, { style: 'currency', currency }).formatToParts(0).find((p) => p.type === 'currency');
+    return (part?.value ?? '').replace(BIDI_MARKS, '').replace(WHITESPACE, '');
+  } catch {
+    // Unknown locale or currency: only currency signs are removed.
+    return '';
+  }
+}
+
 function createNumberParser(env: FormatEnvironment): (input: unknown) => number | null {
   let lastLocale = '';
+  let lastCurrency = '';
+  let symbol = '';
   let group = ',';
   let decimal = '.';
   return (input) => {
     if (input == null) return null;
     if (typeof input === 'number') return Number.isNaN(input) ? null : input;
-    let text = String(input).trim();
+    // Some locales write the minus sign as U+2212.
+    let text = String(input).replace(BIDI_MARKS, '').replace(/\u2212/g, '-').trim();
     if (text === '') return null;
     const locale = env.getLocale();
-    if (locale !== lastLocale) {
+    if (locale !== lastLocale || env.currency !== lastCurrency) {
       lastLocale = locale;
+      lastCurrency = env.currency;
       ({ group, decimal } = numberSeparators(locale));
+      symbol = currencySymbol(locale, env.currency);
     }
     // Formatted text (pasted from a copy): accounting negatives, percent,
     // grouping separators, and currency signs. Anything else is not a number.
@@ -181,12 +206,15 @@ function createNumberParser(env: FormatEnvironment): (input: unknown) => number 
       sign = -1;
       text = text.slice(1, -1).trim();
     }
-    const percent = text.endsWith('%');
-    if (percent) text = text.slice(0, -1);
     text = text.replace(WHITESPACE, '');
+    // Before the separators: a symbol may contain one (`kr.`).
+    if (symbol !== '') text = text.split(symbol).join('');
+    text = text.replace(CURRENCY, '');
+    // Some locales write the percent sign first (`%50`).
+    const percent = PERCENT.test(text);
+    if (percent) text = text.replace('%', '');
     if (group.trim() !== '') text = text.split(group).join('');
     if (decimal !== '.') text = text.split(decimal).join('.');
-    text = text.replace(CURRENCY, '');
     if (!PLAIN_NUMBER.test(text)) return null;
     const n = sign * Number(text);
     return percent ? n / 100 : n;
@@ -694,11 +722,12 @@ export function columnZone<Row>(columns: ColumnSnapshot<Row>, columnId: ColumnId
 }
 
 /**
- * Whether every stacked-header group keeps its visible leaves contiguous
- * within each freeze zone (leaves reorder within their parent; a
- * group split by a freeze edge is checked per zone).
+ * Stacked-header groups whose visible leaves are not contiguous within a
+ * freeze zone (leaves reorder within their parent; a group split by a freeze
+ * edge is checked per zone). Unpinning a leaf can split its group.
  */
-function groupsContiguous<Row>(visible: readonly CompiledColumn<Row>[], zoneOfLeaf: (c: CompiledColumn<Row>) => ColumnZone): boolean {
+function splitGroups<Row>(visible: readonly CompiledColumn<Row>[], zoneOfLeaf: (c: CompiledColumn<Row>) => ColumnZone): Set<string> {
+  const split = new Set<string>();
   const last = new Map<string, number>();
   for (let i = 0; i < visible.length; i++) {
     const col = visible[i] as CompiledColumn<Row>;
@@ -706,11 +735,11 @@ function groupsContiguous<Row>(visible: readonly CompiledColumn<Row>[], zoneOfLe
     for (let d = 0; d < col.path.length - 1; d++) {
       const key = `${zone}\u0000${col.path[d] as string}`;
       const prev = last.get(key);
-      if (prev !== undefined && prev !== i - 1) return false;
+      if (prev !== undefined && prev !== i - 1) split.add(key);
       last.set(key, i);
     }
   }
-  return true;
+  return split;
 }
 
 function moveColumn<Row>(
@@ -732,7 +761,11 @@ function moveColumn<Row>(
   if (zoneOf(target) !== zoneOf(column)) return reject('crossesFreezeZone');
   const moved = visible.filter((c) => c !== column);
   moved.splice(command.toIndex, 0, column);
-  if (columns.headerRowCount > 1 && !groupsContiguous(moved, zoneOf)) return reject('crossesColumnGroup');
+  if (columns.headerRowCount > 1) {
+    // Only a move that splits a group is rejected, not every move while some group is already split.
+    const before = splitGroups(visible, zoneOf);
+    for (const key of splitGroups(moved, zoneOf)) if (!before.has(key)) return reject('crossesColumnGroup');
+  }
   // A locked column stays ahead of every unlocked column of its zone.
   const zone = zoneOf(column);
   let seenUnlocked = false;
@@ -769,7 +802,7 @@ function setFreeze<Row>(
   // below). Positions are in the runtime order of visible leaves, the index
   // space buildColumnSnapshot applies the count to.
   let frozenCount = state.frozenCount;
-  const ordered = orderLeaves(columns.leaves, state.order).filter((c) => isColumnVisible(c, state));
+  const ordered = orderLeaves(columns.leaves, state.order).filter((c) => (columns.zones ? columns.zones.has(c.columnId) : isColumnVisible(c, state)));
   const pos = state.freeze[column.columnId] === undefined ? ordered.indexOf(column) : -1;
   if (pos >= 0 && pos < Math.min(frozenCount.left, ordered.length)) frozenCount = Object.freeze({ ...frozenCount, left: frozenCount.left - 1 });
   else if (pos >= 0 && frozenCount.right > 0 && pos >= Math.max(frozenCount.left, ordered.length - frozenCount.right)) frozenCount = Object.freeze({ ...frozenCount, right: frozenCount.right - 1 });
