@@ -72,7 +72,11 @@ export function rowLabel(view: PivotView, node: PivotHeaderNode, text: PivotText
 /** Column header text: grand total columns from the catalog. */
 export function columnLabel(node: PivotHeaderNode, { text, model }: Pick<ColumnOptions<never>, 'text' | 'model'>): string {
   if (node.kind === 'grandTotal') return text('grandTotal');
-  if (node.kind === 'subtotal') return text('subtotal', { label: headerText(node, model, text) });
+  if (node.kind === 'subtotal') {
+    // The engine's label is already `2024 Total`: the catalog's subtotal text takes the member alone. A custom engine's own label stays.
+    if (!node.label.endsWith(' Total')) return node.label;
+    return text('subtotal', { label: headerText({ ...node, kind: 'member', label: node.label.slice(0, -' Total'.length) }, model, text) });
+  }
   return headerText(node, model, text);
 }
 
@@ -112,11 +116,14 @@ function CompactRowHeader<Row>({ stub, options }: { stub: PivotRowStub; options:
   return renderHeader ? <>{renderHeader({ header: node, axis: 'rows', defaultContent: content })}</> : content;
 }
 
+/** Tabular column of a row's own label; a measure of the grand total, or one heading the rows, has no member path. */
+const rowLevel = (node: PivotHeaderNode): number => Math.max(0, node.path.length - 1);
+
 function TabularRowHeader<Row>({ stub, level, options }: { stub: PivotRowStub; level: number; options: ColumnOptions<Row> }) {
   const { pivot, text, renderHeader } = options;
   const view = stub.v;
   const node = view.result.memberAt('rows', stub.i);
-  const own = node.kind === 'grandTotal' ? 0 : node.path.length - 1;
+  const own = rowLevel(node);
   if (node.kind === 'grandTotal' && level > 0) return <span ref={ariaRef(null, null, false)} />;
   if (level > own) return <span ref={ariaRef(null, null, false)} />;
   if (level < own) {
@@ -329,7 +336,7 @@ export function buildColumns<Row>(result: PivotResult, options: ColumnOptions<Ro
         valueGetter: (stub) => {
           const node = stub.v.result.memberAt('rows', stub.i);
           if (node.kind === 'grandTotal') return level === 0 ? text('grandTotal') : '';
-          const own = node.path.length - 1;
+          const own = rowLevel(node);
           return level < own ? levelLabel(stub.v, node.path, level, text) + (startsBlock(stub.v, stub.i, level) ? '' : `${STATE_SEP}r`) : level === own ? rowLabel(stub.v, node, text) + drillState(node) : '';
         },
         valueFormatter: stripState,

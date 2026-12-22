@@ -12,7 +12,7 @@ import type { ExportImage } from '@salmonui/data-grid/engine/export';
 import type { ChartApi, ChartAxisOptions, ChartPointContext, ChartProps, ChartSeriesOptions, ChartSeriesType } from '@salmonui/charts/chart';
 import type { PivotController } from './controller.js';
 import { useLocaleText } from '@salmonui/core/internal/locale';
-import { defined } from './grid-model.js';
+import { defined, memberNodes } from './grid-model.js';
 import type { PivotLocaleText } from './locale.js';
 import { usePivotState } from './usePivot.js';
 
@@ -142,7 +142,7 @@ function labelPath(result: PivotResult, axis: 'rows' | 'columns', node: PivotHea
   let nodes = axis === 'rows' ? result.rowTree : result.columnTree;
   for (let level = 0; level < node.path.length; level++) {
     const want = JSON.stringify(node.path[level]);
-    const match = nodes.find((n) => n.kind !== 'grandTotal' && n.path.length === level + 1 && JSON.stringify(n.path[level]) === want);
+    const match = memberNodes(nodes).find((n) => n.kind !== 'grandTotal' && n.path.length === level + 1 && JSON.stringify(n.path[level]) === want);
     if (!match) break;
     parts.push(headerText(match, result.model, text));
     nodes = match.children ?? [];
@@ -159,11 +159,18 @@ export function pivotToSeries(result: PivotResult | null, options: PivotToSeries
   const text = createLabelText(options.localeText);
   const sep = options.labelSeparator ?? ' / ';
   // Totals: subtotal and grand total nodes, value leaves of the grand total (key `''` plus `|measure`), and
-  // expanded members (their row carries the subtotal of the children shown below it).
-  const isTotal = (node: PivotHeaderNode): boolean => node.kind === 'grandTotal' || node.kind === 'subtotal' || node.key === '' || node.key.startsWith('|') || (node.expandable && node.expanded);
+  // expanded members (their row carries the subtotal of the children shown below it). An axis without fields
+  // has only its grand total position: that is the data, not a total beside it.
+  const isTotal = (node: PivotHeaderNode): boolean => result.model[node.axis].length > 0 && (node.kind === 'grandTotal' || node.kind === 'subtotal' || node.key === '' || node.key.startsWith('|') || (node.expandable && node.expanded));
   const keep = (node: PivotHeaderNode): boolean => options.includeTotals === true || !isTotal(node);
   // Value leaves of the measure on the measure axis; every leaf when measures are not on that axis.
-  const measureOk = (node: PivotHeaderNode): boolean => node.measure === null || measure === null || node.measure === measure || node.measure.startsWith(`${measure}#`);
+  const { valuesPlacement, values, showValueHeader } = result.model;
+  const measureOk = (node: PivotHeaderNode): boolean => {
+    // Rows that only head the measures below them (a member, or a value header over members) have no value of their own.
+    if (node.measure === null) return valuesPlacement.axis !== node.axis || !(values.length > 1 || (showValueHeader && values.length > 0));
+    if (node.kind === 'value' && node.key.endsWith(`||${node.measure}`)) return false;
+    return measure === null || node.measure === measure || node.measure.startsWith(`${measure}#`);
+  };
   const seriesPositions: number[] = [];
   const seriesCount = seriesBy === 'columns' ? result.columnCount : result.rowCount;
   for (let i = 0; i < seriesCount; i++) {
