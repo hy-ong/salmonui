@@ -182,6 +182,7 @@ export function DatePickerMultiple(ownProps: DatePickerMultipleProps) {
     <div
       ref={rootRef}
       className={cx('salmon-date-picker', 'salmon-picker', props.className)}
+      data-salmon-field=""
       style={props.style}
       dir={props.dir}
       data-size={props.size ?? 'md'}
@@ -211,6 +212,7 @@ export function DatePickerMultiple(ownProps: DatePickerMultipleProps) {
         aria-labelledby={props['aria-labelledby'] ?? (props.label ? labelId : undefined)}
         aria-describedby={describedBy}
         className="salmon-picker__control"
+        data-salmon-control=""
         onKeyDownCapture={onControlKeyDown}
         onClick={(e) => {
           if (!(e.target as Element).closest('button')) toggle(sourceOf(e), 'field');

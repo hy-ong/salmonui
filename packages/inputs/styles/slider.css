@@ -347,3 +347,8 @@
   inset-inline-start: auto;
   inset-inline-end: 10px;
 }
+
+/* No control box beside the label in a horizontal or inline Form (form.css). */
+.salmon-slider {
+  --_salmon-form-box-h: 0px;
+}

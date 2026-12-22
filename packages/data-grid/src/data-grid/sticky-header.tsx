@@ -81,3 +81,6 @@ export function DataGridStickyLayer({ instance, settings }: { readonly instance:
     </div>
   );
 }
+
+/** Chunking hub: keeps the static graph in one chunk. Never called. */
+export { DataGrid as hub } from './DataGrid.js';

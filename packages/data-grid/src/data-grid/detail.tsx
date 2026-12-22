@@ -66,7 +66,7 @@ function useDetailExpanded(instance: DataGridInstance<unknown>, rowId: RowId): b
   return useSyncExternalStore((onChange) => instance.engine.subscribeRow(rowId, onChange), read, () => instance.serverRead(`de\u0000${rowId}`, read));
 }
 
-function DataGridDetailToggleImpl({ rowId }: { rowId: RowId }) {
+function DataGridDetailToggleImpl({ rowId }: { rowId: RowId }): ReactNode {
   const instance = useDataGridInstance<unknown>();
   const expanded = useDetailExpanded(instance, rowId);
   const icons = useDataGridIcons();

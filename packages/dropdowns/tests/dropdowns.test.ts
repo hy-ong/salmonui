@@ -272,7 +272,7 @@ describe('field parts: label, description and errorMessage', () => {
 
   it('Select: a label names the trigger, the description and the shown error describe it', () => {
     const html = select({ data: FRUITS, label: 'Fruit', description: 'Pick one', errorMessage: 'Required', invalid: true, required: true, name: 'fruit' });
-    assert.match(html, /^<div class="salmon-dropdown-field"><label class="salmon-dropdown-field-label" id="[^"]+">Fruit<\/label><div class="salmon-select"/);
+    assert.match(html, /^<div class="salmon-dropdown-field" data-size="md" data-invalid=""><label class="salmon-dropdown-field-label" id="[^"]+">Fruit<\/label><div class="salmon-select"/);
     const label = idOf(html, 'salmon-dropdown-field-label');
     const description = idOf(html, 'salmon-dropdown-field-description');
     const error = idOf(html, 'salmon-dropdown-field-error');
@@ -300,7 +300,7 @@ describe('field parts: label, description and errorMessage', () => {
 
   it('Combobox: the same parts around the input', () => {
     const html = combobox({ data: FRUITS, label: 'Fruit', description: 'Type to search' });
-    assert.match(html, /^<div class="salmon-dropdown-field"><label class="salmon-dropdown-field-label"[^>]*>Fruit<\/label><div class="salmon-combobox"/);
+    assert.match(html, /^<div class="salmon-dropdown-field" data-size="md"><label class="salmon-dropdown-field-label"[^>]*>Fruit<\/label><div class="salmon-combobox"/);
     assert.equal(attr(html, 'input', 'aria-labelledby'), idOf(html, 'salmon-dropdown-field-label'));
     assert.equal(attr(html, 'input', 'aria-describedby'), idOf(html, 'salmon-dropdown-field-description'));
   });

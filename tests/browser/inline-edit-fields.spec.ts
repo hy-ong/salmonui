@@ -107,20 +107,12 @@ for (const mode of ['popover', 'inline'] as const) {
       await hex.fill('#ff0000');
       await hex.press('Enter');
       await expect(popup).toBeVisible();
-      // Escape with focus inside the portaled popup closes the popup, not the edit.
+      // Escape with focus inside the portaled popup closes the popup, not the edit; the pick is already in the draft.
       await hex.focus();
       await page.keyboard.press('Escape');
       await expect(popup).toHaveCount(0);
       await expect(editor(page)).toBeVisible();
       expect((await log(page)).cancels).toEqual([]);
-      // The picker's default confirm mode: Escape discarded the pick, Apply keeps it.
-      await editor(page).getByRole('button', { name: /color/i }).first().click();
-      await expect(popup).toBeVisible();
-      await popup.getByRole('textbox').first().fill('#ff0000');
-      await popup.getByRole('textbox').first().press('Enter');
-      await popup.getByRole('button', { name: 'Apply', exact: true }).click();
-      await expect(popup).toHaveCount(0);
-      await expect(editor(page)).toBeVisible();
       await saveButton(page).click();
       await expect.poll(async () => String((await log(page)).saves['color']).toLowerCase()).toContain('ff0000');
       await expect(editor(page)).toHaveCount(0);

@@ -62,7 +62,7 @@ describe('size prop (control sizes)', () => {
       assert.doesNotMatch(bare, /fullwidth=/i);
       assert.doesNotMatch(render(type, props), /data-full-width/);
     }
-    assert.match(render(Select, { data: FRUITS, label: 'Fruit', fullWidth: true }), /^<div class="salmon-dropdown-field" data-full-width="">/);
+    assert.match(render(Select, { data: FRUITS, label: 'Fruit', fullWidth: true }), /^<div class="salmon-dropdown-field" data-full-width="" data-size="md">/);
   });
 
   it('a picker keeps its inner field at md: the picker root sizes the control', () => {

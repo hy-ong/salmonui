@@ -55,14 +55,15 @@ const box = (id: string, children: ReactNode): ReactNode => (
 function Page(): ReactNode {
   return (
     <ThemeProvider theme={{ colorScheme: 'light' }}>
-      <div data-salmon-a11y-root="" style={{ display: 'flex', flexWrap: 'wrap', gap: 24, padding: 16 }}>
+      <main data-salmon-a11y-root="" style={{ display: 'flex', flexWrap: 'wrap', gap: 24, padding: 16 }}>
+        <h1 style={{ flexBasis: '100%' }}>Cascader</h1>
         {box('single', <Cascader aria-labelledby="cs-single-label" data={DATA} name="food" onValueChange={log('single')} />)}
         {box('any', <Cascader aria-labelledby="cs-any-label" data={DATA} changeOnSelect onValueChange={log('any')} />)}
         {box('multi', <Cascader multiple aria-labelledby="cs-multi-label" data={DATA} onValueChange={log('multi')} />)}
         {box('search', <Cascader aria-labelledby="cs-search-label" data={DATA} searchable onValueChange={log('search')} />)}
         {box('lazy', <Cascader aria-labelledby="cs-lazy-label" data={LAZY} hasChildren={(n) => n.lazy === true} loadChildren={loadChildren} onValueChange={log('lazy')} />)}
         {box('panel', <CascaderPanel aria-labelledby="cs-panel-label" data={DATA} onValueChange={log('panel')} />)}
-      </div>
+      </main>
     </ThemeProvider>
   );
 }

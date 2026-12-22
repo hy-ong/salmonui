@@ -503,6 +503,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
     <div
       ref={rootRef}
       className={cx('salmon-date-range-picker', 'salmon-picker', props.className)}
+      data-salmon-field=""
       style={props.style}
       dir={props.dir}
       data-size={props.size ?? 'md'}
@@ -529,6 +530,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
         id={controlId}
         role="group"
         className="salmon-picker__control"
+        data-salmon-control=""
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby'] ?? (props.label ? labelId : undefined)}
         onKeyDownCapture={onControlKeyDown}

@@ -350,7 +350,7 @@ const messageList = (messages: readonly string[]): ReactNode => (messages.length
 export function PickerLabel({ id, tooltip, onClick, children }: { readonly id: string; readonly tooltip: ReactNode; readonly onClick: () => void; readonly children: ReactNode }): ReactNode {
   if (!children) return null;
   const label = (
-    <span id={id} className="salmon-picker__label" onClick={onClick}>
+    <span id={id} className="salmon-picker__label" data-salmon-field-label="" onClick={onClick}>
       {children}
     </span>
   );

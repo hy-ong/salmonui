@@ -10,9 +10,9 @@
  * equal to the editors' prop types.
  */
 export const EDITOR_PROPS = {
-  tnbsc: 'classNames validation',
-  tnsc: 'clearable',
-  tn: 'endAddon endAdornment onEnterPress startAddon startAdornment variant warning',
+  tnbsc: 'classNames normalize validation',
+  tnsc: 'clearable endAdornment hasFeedback startAdornment tooltip variant warning',
+  tn: 'endAddon onEnterPress startAddon',
   tndbsc: 'description errorMessage invalid localeText',
   tndsc: 'fullWidth onValueChange',
   tnb: 'validateOn',
@@ -20,11 +20,11 @@ export const EDITOR_PROPS = {
   n: 'clampBehavior currency decimals decrementIcon formatOptions formatValue incrementIcon incrementOnWheel keyboard onStep parseValue restrictDecimals showStepper stepperPlacement stringMode',
   nd: 'format',
   ndsc: 'locale',
-  d: 'granularity hourCycle inputFormats isDateDisabled parse placeholderValue strict timeZone',
+  d: 'firstDayOfWeek granularity hourCycle inputFormats isDateDisabled parse placeholderValue strict timeZone weekRule',
   b: 'indeterminate labelPlacement onCheckedChange',
-  sc: 'closeOnSelect debounce defaultOpen getChipProps getItemGroup getItemIcon getItemLabel getItemProps getItemValue groupSelection hideSelected highlightMatches ignoreAccents indicator isItemDisabled loading matchCase maxResults maxSelected maxVisibleItems maxVisibleValues minSearchLength onLoadError onOpenChange popupFooter popupHeader popupMode query renderChip renderEmpty renderError renderGroupHeader renderItem renderLoading renderValue searchFields searchOperator selectedItems showSelectAll styles valueSeparator virtualization',
+  sc: 'closeOnSelect debounce defaultOpen getChipProps getItemGroup getItemIcon getItemLabel getItemProps getItemValue groupSelection hideSelected highlightMatches icons ignoreAccents indicator isItemDisabled loading matchCase matchTriggerWidth maxResults maxSelected maxVisibleItems maxVisibleValues minSearchLength onLoadError onOpenChange onPopupScroll onScrollToEnd placement popupFooter popupHeader popupMode query renderChip renderEmpty renderError renderGroupHeader renderItem renderLoading renderValue searchFields searchOperator searchSort selectedItems showSelectAll styles valueSeparator virtualization',
   s: 'onSearchChange searchPlaceholder searchable valueDisplay',
-  c: 'autofill columns commitOnBlur creatable defaultInputValue gridLines inputValue onCreateItem onInputChange openOnClick rowHeight showTrigger sorting striped',
+  c: 'autoHighlight autofill columns commitOnBlur creatable defaultInputValue gridLines inputValue maxChipLength onCreateItem onInputChange openOnClick rowHeight showTrigger sorting striped tokenSeparators',
 } as const;
 
 const OWNERS = new Map(Object.entries(EDITOR_PROPS).flatMap(([kinds, names]) => names.split(' ').map((n) => [n, kinds] as const)));

@@ -298,12 +298,13 @@ test.describe('TreeSelect', () => {
     await expect(row(page, 'Documents')).toHaveAttribute('aria-checked', 'mixed');
     await expect(popup(page)).toBeVisible();
     let last = (await values(page, 'checkbox')).pop() as string[];
-    expect(last).toEqual(['t2025', 't2026']);
+    expect(last).toEqual(['t2025', 't2026', 'receipts']);
+    // The disabled leaf (Receipts) follows its parent.
     // A child unchecked: the parent turns mixed.
     await row(page, '2025.pdf').click();
     await expect(tax).toHaveAttribute('aria-checked', 'mixed');
     last = (await values(page, 'checkbox')).pop() as string[];
-    expect(last).toEqual(['t2026']);
+    expect(last).toEqual(['t2026', 'receipts']);
     // A child checked in a collapsed parent.
     await twisty(page, 'Music').click();
     await row(page, 'Jazz').click();
@@ -311,7 +312,7 @@ test.describe('TreeSelect', () => {
     await row(page, 'Rock').click();
     await expect(row(page, 'Music')).toHaveAttribute('aria-checked', 'true');
     last = (await values(page, 'checkbox')).pop() as string[];
-    expect(last).toEqual(['t2026', 'jazz', 'rock']);
+    expect(last).toEqual(['t2026', 'receipts', 'jazz', 'rock']);
     await expect(trigger(page, 'checkbox').locator('.salmon-tree-select-chip').first()).toBeVisible();
   });
 

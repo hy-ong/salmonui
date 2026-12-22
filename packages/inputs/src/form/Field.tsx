@@ -51,8 +51,7 @@ export interface FieldProps extends FieldCommonProps, FieldWidthProps {
   /** Name of the control's change handler prop. Default `'onChange'`. */
   readonly changeProp?: string | undefined;
   /** The value of a change, from the arguments of `changeProp`. Default: `event.target[valueProp]`, or the first argument when it is no event. */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the control's own event arguments
-  readonly getValueFromEvent?: ((...args: any[]) => unknown) | undefined;
+  readonly getValueFromEvent?: { bivarianceHack(...args: unknown[]): unknown }['bivarianceHack'] | undefined;
   readonly required?: boolean | undefined;
   /**
    * `true` marks the label with the required asterisk whether or not

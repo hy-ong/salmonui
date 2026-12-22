@@ -142,3 +142,8 @@
   color: var(--salmon-text-secondary);
   cursor: pointer;
 }
+
+/* No control box beside the label in a horizontal or inline Form (form.css). */
+.salmon-rating {
+  --_salmon-form-box-h: 0px;
+}

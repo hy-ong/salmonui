@@ -506,8 +506,7 @@
 /* Required mark (`requiredMark` on Form and Field of @salmonui/inputs): the
    asterisk before the label of a required picker, whose segments carry
    `aria-required`. Same rule as for the fields of @salmonui/inputs. */
-[data-required-mark='true'] .salmon-picker:not([data-required-mark='false']):has([aria-required='true']) > .salmon-picker__label::before,
-[data-required-mark='true'] .salmon-picker:not([data-required-mark='false']):has([aria-required='true']) > .salmon-field-label-row > .salmon-picker__label::before {
+[data-required-mark='true'] .salmon-picker:not([data-required-mark='false']):has([aria-required='true']) .salmon-picker__label::before {
   content: '*';
   content: '*' / '';
   margin-inline-end: 4px;

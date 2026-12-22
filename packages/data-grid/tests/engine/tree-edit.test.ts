@@ -145,13 +145,14 @@ describe('tree checkbox cascade', () => {
     assert.equal(tree.checkState('a'), 'checked');
   });
 
-  it('select all filtered follows a cleared filter in the parent state', () => {
+  it('select all filtered keeps the matching rows only once the filter is cleared', () => {
     const { engine, tree, selection } = make({ checkbox: { cascade: true } }, { selection: { type: 'multiple', persist: true } });
     engine.dispatch({ type: 'filter.byColumn', columnId: 'name', operator: 'equal', value: 'Acorn' });
     selection.selectAllFiltered();
     assert.equal(tree.checkState('a'), 'mixed');
     engine.dispatch({ type: 'filter.clear' });
-    assert.equal(tree.checkState('a'), 'checked');
+    assert.deepEqual(selection.getSelectedRowIds(), ['a21']);
+    assert.equal(tree.checkState('a'), 'mixed');
   });
 
   it('without a cascade the checkbox selects the row only', () => {

@@ -343,6 +343,7 @@ function DatePickerSingle(ownProps: DatePickerProps) {
     <div
       ref={rootRef}
       className={cx('salmon-date-picker', 'salmon-picker', props.className)}
+      data-salmon-field=""
       style={props.style}
       dir={props.dir}
       data-size={props.size ?? 'md'}
@@ -364,7 +365,7 @@ function DatePickerSingle(ownProps: DatePickerProps) {
       <PickerLabel id={labelId} tooltip={field.tooltip} onClick={() => focusFirst(fieldRef.current)}>
         {props.label}
       </PickerLabel>
-      <div {...domRest(props, PICKER_CALLBACKS)} ref={controlRef} className="salmon-picker__control" onKeyDownCapture={onControlKeyDown}>
+      <div {...domRest(props, PICKER_CALLBACKS)} ref={controlRef} className="salmon-picker__control" data-salmon-control="" onKeyDownCapture={onControlKeyDown}>
         {adornment(props.startAdornment, 'start')}
         <DateField
           key={resets}

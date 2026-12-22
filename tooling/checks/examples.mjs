@@ -66,7 +66,9 @@ const EXAMPLES = [
   // remote paging), measured 167.26 KB + 5 %.
   // pivot.html 165 -> 165.5 KB (2026-12-22): component review fixes in the grid and the
   // Pivot Table (162.65 KB before them), measured 165.36 KB.
-  { name: '@salmonui/example-vite-ssr', dir: 'examples/vite-ssr', out: 'dist/client', budget: true, pages: 'all', pageBudgets: { 'locale.html': 175.6 * KB, 'pivot.html': 165.5 * KB } },
+  // locale.html 175.6 -> 197.9 KB, pivot.html 165.5 -> 170.8 KB (2026-12-22): component parity features (form values
+  // and rules, time columns and presets of the pickers, Select options, grid selection and sticky header).
+  { name: '@salmonui/example-vite-ssr', dir: 'examples/vite-ssr', out: 'dist/client', budget: true, pages: 'all', pageBudgets: { 'locale.html': 197.9 * KB, 'pivot.html': 170.8 * KB } },
   { name: '@salmonui/example-next-app', dir: 'examples/next-app', out: '.next/static', budget: false, prerendered: '.next/server/app/index.html' },
 ];
 

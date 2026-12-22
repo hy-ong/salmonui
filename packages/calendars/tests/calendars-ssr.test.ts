@@ -54,7 +54,7 @@ describe('Calendar SSR rules', () => {
 
   it('a calendar with no date to show renders a sized frame with aria-busy', () => {
     const html = render(h(Calendar, {}));
-    assert.match(html, /<div class="salmon-calendar" data-view="month" aria-busy="true">/);
+    assert.match(html, /<div class="salmon-calendar" data-view="month" data-granularity="day" aria-busy="true">/);
     assert.equal(count(html, /<td class="salmon-calendar__day" data-empty=""><\/td>/g), 42);
     assert.doesNotMatch(html, /data-day=/);
     const focused = render(h(Calendar, { defaultFocusedValue: '2026-02-10' }));

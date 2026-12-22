@@ -106,8 +106,8 @@ no wrapping `Field` or hand-written `<label>`:
 ## Appearance
 
 - `variant` is `'outlined'` (default), `'filled'`, `'borderless'` or
-  `'underlined'`, as on `TextField`. `status` colors the control:
-  `'warning'`, or `'error'`, which also sets `aria-invalid`.
+  `'underlined'`, as on `TextField`. `warning` and `invalid`
+  color the control; `invalid` also sets `aria-invalid`.
 - `startAdornment` and `endAdornment` hold content before the value and after
   it. `icons` replaces the built-in ones: `trigger` (`null` removes it),
   `clear`, `remove` (chips), `selected` (the check mark) and `loading`.

@@ -25,3 +25,8 @@
   flex-flow: row wrap;
   gap: var(--salmon-space-1) var(--salmon-space-4);
 }
+
+/* No control box beside the label in a horizontal or inline Form (form.css). */
+.salmon-choice-group {
+  --_salmon-form-box-h: 0px;
+}

@@ -98,8 +98,8 @@ interface PopoverContextValue {
   readonly contentRef: RefObject<HTMLDivElement | null>;
   /** Handlers of the trigger element for `props.trigger`. */
   readonly handlers: TriggerHandlers;
-  readonly contentHandlers: Pick<TriggerHandlers, 'onPointerEnter' | 'onPointerLeave'>;
-  /** Opened by hover or focus: the focus stays where it is. */
+  readonly contentHandlers: Pick<TriggerHandlers, 'onPointerEnter' | 'onPointerLeave' | 'onFocus'>;
+  /** Opened by hover or focus: the focus stays where it is, also on close, until it moves into the content. */
   readonly passive: boolean;
   /** The pointer position of a `contextMenu` open. */
   readonly point: PointAnchor | null;
@@ -187,6 +187,7 @@ export function Popover(props: PopoverProps): ReactElement {
     }, ms);
   };
   const contentHandlers: PopoverContextValue['contentHandlers'] = {};
+  if (passive) contentHandlers.onFocus = () => setPassive(false);
   if (hover) {
     const leave = (event: PointerEvent<HTMLElement>): void => {
       if (event.pointerType === 'touch') return;
@@ -332,7 +333,7 @@ export function PopoverContent(props: PopoverContentProps): ReactNode {
 /** @internal The panel of `Popover.Content` and `Popconfirm`. */
 export function PopoverSurface(props: PopoverContentProps & { readonly role: 'dialog' | 'alertdialog' }): ReactNode {
   const ctx = usePopoverContext();
-  const { children, className, style, ref, role, onPointerEnter, onPointerLeave, ...rest } = props;
+  const { children, className, style, ref, role, onPointerEnter, onPointerLeave, onFocus, ...rest } = props;
   const root = ctx.props;
   const own = ctx.contentRef;
   const wire: [string, string, boolean][] = [
@@ -363,6 +364,10 @@ export function PopoverSurface(props: PopoverContentProps & { readonly role: 'di
         onPointerLeave?.(event);
         contentHandlers.onPointerLeave?.(event);
       }}
+      onFocus={(event) => {
+        onFocus?.(event);
+        contentHandlers.onFocus?.(event);
+      }}
       anchor={anchor}
       className={cx('salmon-popover', className)}
       style={root.color === undefined ? style : ({ '--salmon-popover-color': root.color, ...style } as CSSProperties)}
@@ -379,7 +384,7 @@ export function PopoverSurface(props: PopoverContentProps & { readonly role: 'di
       dismissOnOutsidePress={root.closeOnOutsidePress !== false}
       dismissOnEscape={root.closeOnEscape !== false}
       dismissOnFocusOutside={root.closeOnFocusOutside !== false}
-      focus={{ autoFocus: ctx.passive ? false : (root.initialFocus ?? 'first'), tab: 'leave', restoreFocus: root.returnFocus !== false && ctx.triggerRef }}
+      focus={{ autoFocus: ctx.passive ? false : (root.initialFocus ?? 'first'), tab: 'leave', restoreFocus: root.returnFocus !== false && (ctx.passive || ctx.triggerRef) }}
     >
       {children}
       {root.arrow ? <span className="salmon-popover-arrow" aria-hidden="true" /> : null}

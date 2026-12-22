@@ -111,7 +111,7 @@ column it opens (`aria-owns`). Rows are `treeitem`s with `aria-level`,
 
 ## Appearance
 
-`size`, `variant`, `status`, `fullWidth`, `startAdornment`, `endAdornment`,
+`size`, `variant`, `warning`, `fullWidth`, `startAdornment`, `endAdornment`,
 `placement` and `icons` (`trigger`, `clear`, `loading`) work as on
 [Select](/docs/dropdowns/select).
 `classNames` / `styles` reach `root`, `trigger`, `value`, `chip`, `popup`,

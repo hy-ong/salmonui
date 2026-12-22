@@ -121,7 +121,7 @@ describe('TextArea markup', () => {
 describe('Form and Field', () => {
   it('Form renders a native form; Salmon shows the messages (noValidate)', () => {
     const out = html(h(Form, { action: '/save', method: 'post' }, h(TextField, { name: 'a', label: 'A' })));
-    assert.match(out, /^<form noValidate="" action="\/save" method="post">/);
+    assert.match(out, /^<form noValidate="" data-required-mark="true" action="\/save" method="post">/);
   });
 
   it('Form.Section is a fieldset named by its legend title and described by its description', () => {

@@ -9,3 +9,8 @@
 .salmon-toggle-checkbox[data-indeterminate]::before {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8h10' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
 }
+
+/* No control box beside the label in a horizontal or inline Form (form.css). */
+.salmon-checkbox {
+  --_salmon-form-box-h: 0px;
+}

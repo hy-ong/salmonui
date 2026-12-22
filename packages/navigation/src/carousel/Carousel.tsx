@@ -528,9 +528,14 @@ export function Carousel(props: CarouselProps): ReactElement {
       settleTimer.current = setTimeout(check, type === 'scroll' ? 150 : 50);
     };
     settle.current = onScroll;
+    // Placing the wrapped slides scrolls at once; its `scrollend` arrives while the smooth scroll
+    // after it runs. A scroll after a `scrollend` is one still running: its own end settles.
+    const onMove = (): void => clearTimeout(settleTimer.current);
+    if (type === 'scrollend') track.addEventListener('scroll', onMove, { passive: true });
     track.addEventListener(type, onScroll, { passive: true });
     return () => {
       clearTimeout(settleTimer.current);
+      track.removeEventListener('scroll', onMove);
       track.removeEventListener(type, onScroll);
     };
   }, [scrolling, vertical, loop]);

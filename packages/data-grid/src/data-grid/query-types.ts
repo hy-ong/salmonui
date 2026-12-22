@@ -398,7 +398,7 @@ export interface DataGridErrorEvent extends DataGridEvent {
 // Props, columns, API, text
 // ---------------------------------------------------------------------------
 
-export interface DataGridQueryProps<Row = any> {
+export interface DataGridQueryProps<Row = unknown> {
   /** `true` or options: header sorting. */
   sorting?: boolean | DataGridSorting;
   /** `true` or options: filtering and its UI. */

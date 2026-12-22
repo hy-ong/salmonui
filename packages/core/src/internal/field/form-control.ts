@@ -17,8 +17,7 @@ export interface FormControlProps {
   /** Shows the validation state as an icon in the control (styles: `@salmonui/inputs/form/styles.css`). */
   readonly hasFeedback?: boolean | undefined;
   /** Changes the value the user entered before a `Form` that holds its values stores it. */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each field has its own value type
-  readonly normalize?: ((value: any, previous: unknown, values: object) => unknown) | undefined;
+  readonly normalize?: { bivarianceHack(value: unknown, previous: unknown, values: object): unknown }['bivarianceHack'] | undefined;
 }
 
 /** `tooltip` and `hasFeedback` of a field. */

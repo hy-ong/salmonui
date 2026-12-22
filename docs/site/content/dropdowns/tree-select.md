@@ -208,7 +208,7 @@ floating label. The placeholder is hidden from assistive technology.
 With `name`, a hidden native `<select>` holds one option per value, so the
 value submits with the form, appears in `FormData` and `required` uses
 native validation; a form `reset` restores `defaultValue`. `form`,
-`disabled`, `readOnly`, `clearable`, `placeholder`, `variant`, `status`,
+`disabled`, `readOnly`, `clearable`, `placeholder`, `variant`, `warning`,
 `startAdornment`, `endAdornment` and `icons` behave as on
 [Select](/docs/dropdowns/dropdown-forms).
 

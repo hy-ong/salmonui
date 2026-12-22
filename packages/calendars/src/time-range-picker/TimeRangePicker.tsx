@@ -404,6 +404,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps) {
     <div
       ref={rootRef}
       className={cx('salmon-time-range-picker', 'salmon-picker', props.className)}
+      data-salmon-field=""
       style={props.style}
       dir={props.dir}
       data-size={props.size ?? 'md'}
@@ -430,6 +431,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps) {
         id={typeof props.id === 'string' ? props.id : undefined}
         role="group"
         className="salmon-picker__control"
+        data-salmon-control=""
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby'] ?? (props.label ? labelId : undefined)}
         onKeyDownCapture={onControlKeyDown}
