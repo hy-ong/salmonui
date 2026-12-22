@@ -1,6 +1,6 @@
 ---
 title: Button
-description: A native button with tones, variants, sizes, icons, icon-only metrics, press-and-hold repeat and a render prop for links, plus the rules every Buttons component shares.
+description: A native button with tones, variants, sizes, icons, icon-only metrics, shapes, links and press-and-hold repeat, plus the rules every Buttons component shares.
 category: Components
 order: 10
 demos: [button-basics, button-repeat, button-attributes, button-ssr-cost]
@@ -25,9 +25,9 @@ imperative focus and activation; there are no component methods.
 
 - `tone`: `'neutral'` (default), `'primary'`,
   `'success'`, `'warning'`, `'danger'`, `'info'`. The five
-  non-neutral tones are the theme seeds; there is no other color input.
-- `variant`: `'solid'` (default), `'outline'`, `'ghost'`,
-  `'link'` and `'chip'` (see
+  non-neutral tones are the theme seeds; for another color set the seed in a nested theme.
+- `variant`: `'solid'` (default), `'outline'`, `'dashed'`,
+  `'filled'` (the subtle surface of the tone), `'ghost'`, `'link'` and `'chip'` (see
   [Chips](/docs/buttons/chips)). Every tone and variant pair meets 4.5:1 text
   contrast in light and dark.
 - `size`: `'sm'`, `'md'` (default), `'lg'`. It picks one of three
@@ -35,11 +35,13 @@ imperative focus and activation; there are no component methods.
   `density: 'compact'` tightens each of them by 4 px (see
   [Density](/docs/data-grid/appearance#density)); use `size="lg"` for
   larger touch targets.
+- `shape`: `'rounded'` (default), `'pill'` (fully rounded ends) or `'circle'`
+  (equal width and height, for an icon or one or two characters).
 - `fullWidth`: `boolean` (default `false`). The button fills the inline size
   of its container and carries `data-full-width`.
 
 Every state is a `data-*` styling hook on `.salmon-button`: `data-variant`,
-`data-tone`, `data-size`, `data-icon-only`, `data-full-width`, `data-loading`,
+`data-tone`, `data-size`, `data-shape`, `data-icon-only`, `data-full-width`, `data-loading`,
 `data-pressed`, `data-floating`. Keyboard focus shows a `:focus-visible` ring from the
 theme's focus color; `:hover` and `:active` change the fill.
 
@@ -58,6 +60,17 @@ missing at runtime.
 
 ```tsx
 <Button iconOnly aria-label="Delete" iconStart={<TrashIcon />} tone="danger" variant="ghost" />
+```
+
+## Badge
+
+`badge` puts a count or a short text on the top inline-end corner; `true` is a
+dot, and an element (a [Badge](/docs/notifications/badge)) is placed as it is.
+The text is part of the name of a button named by its content; an icon-only
+button puts the count in its `aria-label`.
+
+```tsx
+<Button iconOnly aria-label="Inbox, 5 unread" iconStart={<MailIcon />} badge={5} />
 ```
 
 ## Press and hold
@@ -81,7 +94,10 @@ Holding the key repeats when `repeat` is set.
   `name`, `value`, `form` and `formAction` pass through.
 - `disabled` is the native attribute, so `<fieldset disabled>` disables the
   button too.
-- `render` swaps the element: it receives every computed prop (class
+- `href` renders an `<a>` with the button's look; `target`, `rel` and
+  `download` go with it. A disabled link has no `href` and is
+  `aria-disabled`.
+- `render` swaps the element (router links): it receives every computed prop (class
   names, `data-*`, ARIA, handlers, `ref`, children) and must spread them. On a
   non-button element `disabled` becomes `aria-disabled="true"` with an inert
   click handler; an element that is neither a link nor a button gets
@@ -118,9 +134,6 @@ axe-core is clean in light, dark and RTL and the ARIA is native
 
 ## Not included
 
-- No shape props: round and rounded-corner buttons are not offered; radius
-  is system-owned and `floating` buttons are circular.
-- No full-width prop: use `style={{ width: '100%' }}`.
 - No icon above or below the label; compose the stack inside `children`.
 - `type` defaults to `"button"`, not the HTML `"submit"`.
 
@@ -145,7 +158,7 @@ runs the SSR measurement in your browser.
 ## API reference
 
 [`@salmonui/buttons/button`](/docs/reference/buttons/button): `Button`,
-`ToggleButton`, `ButtonGroup`, `ToggleButtonGroup` and their types
-(`ButtonProps`, `ButtonTone`, `ButtonVariant`, `ButtonSize`,
+`ToggleButton`, `ButtonGroup`, `ToggleButtonGroup`, `SegmentedControl` and
+their types (`ButtonProps`, `ButtonTone`, `ButtonVariant`, `ButtonSize`, `ButtonShape`,
 `ButtonFloatingPosition`, `ButtonRepeatOptions`, `ButtonRepeatEvent`,
 `ButtonRenderProps`).

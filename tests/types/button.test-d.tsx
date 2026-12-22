@@ -1,5 +1,5 @@
 // Type contract of `@salmonui/buttons/button`. Compiles against dist/*.d.ts.
-import { Button, ButtonGroup, ToggleButton, ToggleButtonGroup, type ButtonProps, type ButtonRepeatEvent, type ToggleChangeEvent } from '@salmonui/buttons/button';
+import { Button, ButtonGroup, SegmentedControl, ToggleButton, ToggleButtonGroup, type ButtonProps, type ButtonRepeatEvent, type ToggleChangeEvent } from '@salmonui/buttons/button';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const expectType = <T extends true>(_: T): void => undefined;
@@ -19,6 +19,10 @@ export const badSize = <Button size="xl">x</Button>;
 
 // render spreads onto any element.
 export const link = <Button render={(props) => <a {...props} href="/orders" />}>Orders</Button>;
+
+export const anchor = <Button href="/orders" target="_blank" variant="dashed" shape="pill">Orders</Button>;
+// @ts-expect-error a toggle button is not a link
+export const toggleLink = <ToggleButton href="/orders">Orders</ToggleButton>;
 
 // onRepeat event.
 export const repeat = <Button repeat={{ delay: 300, interval: 50 }} onRepeat={(event) => expectType<Equal<typeof event, ButtonRepeatEvent>>(true)}>+</Button>;
@@ -42,6 +46,8 @@ export const multiple = (
 );
 // @ts-expect-error multiple mode takes an array
 export const multipleWrong = <ToggleButtonGroup aria-label="Style" selectionMode="multiple" value="bold" />;
+// The value type of a segmented control follows its options, and is never null.
+export const segmented = <SegmentedControl aria-label="Page" options={[1, { value: 2, label: 'Two' }]} onValueChange={(value: number) => value} />;
 export const group = <ButtonGroup aria-label="Actions" variant="outline" orientation="vertical" attached={false} />;
 
 export const props: ButtonProps = { children: 'Save', type: 'submit' };

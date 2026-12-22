@@ -1,10 +1,10 @@
 'use client';
 
-import { use, useEffect, useRef, type ButtonHTMLAttributes, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { use, useEffect, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { LocaleContext } from '@salmonui/core/internal/locale';
 import { usePressRepeat } from '@salmonui/core/internal/press';
-import { ButtonGroupContext, compose, type ButtonRepeatEvent, type ButtonRepeatOptions, type ButtonSize, type ButtonTone, type ButtonVariant } from './context.js';
+import { ButtonGroupContext, compose, type ButtonRepeatEvent, type ButtonRepeatOptions, type ButtonShape, type ButtonSize, type ButtonTone, type ButtonVariant } from './context.js';
 
 /** Where a `floating` button sits; logical, mirrored in RTL. `true` means `'bottomEnd'`. */
 export type ButtonFloatingPosition = 'topStart' | 'topCenter' | 'topEnd' | 'middleStart' | 'middleCenter' | 'middleEnd' | 'bottomStart' | 'bottomCenter' | 'bottomEnd';
@@ -43,6 +43,8 @@ export interface ButtonBaseProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   tone?: ButtonTone | undefined;
   /** Metric set. Default `'md'` (or the group's). */
   size?: ButtonSize | undefined;
+  /** Corner shape. Default `'rounded'`, `'circle'` for a `floating` button (or the group's). */
+  shape?: ButtonShape | undefined;
   /** Decorative icon before the label (inline-start; follows `dir`). */
   iconStart?: ReactNode;
   /** Decorative icon after the label (inline-end; follows `dir`). */
@@ -53,6 +55,8 @@ export interface ButtonBaseProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   iconOnly?: boolean | undefined;
   /** Shows a spinner, sets `aria-busy` and `aria-disabled` (focus is kept) and ignores activation. */
   loading?: boolean | undefined;
+  /** Waits this long, in ms, before `loading` takes effect, so quick work shows no spinner. The button stays active until then. Default 0. */
+  loadingDelay?: number | undefined;
   /** Visually hidden text appended to the name while `loading`. Default the nearest `LocaleProvider`'s, else `"Loading"`. */
   loadingLabel?: string | undefined;
   /** Replaces the built-in spinner graphic. */
@@ -61,6 +65,8 @@ export interface ButtonBaseProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   progress?: number | undefined;
   /** Visually hidden progress text appended to the name. Default `` `${value}%` ``. */
   progressLabel?: ((value: number) => string) | undefined;
+  /** Count or short text on the top inline-end corner; `true` is a dot, an element (a `Badge`) is placed as it is. Part of the name of a button named by its content. */
+  badge?: ReactNode;
   /** Floating action button: circular, elevated, positioned by CSS. */
   floating?: boolean | ButtonFloatingPosition | undefined;
   /** `'viewport'` (default, `position: fixed`) or `'parent'` (`position: absolute` in the nearest positioned ancestor). */
@@ -75,14 +81,23 @@ export interface ButtonBaseProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   ref?: Ref<HTMLButtonElement> | undefined;
 }
 
-export type ButtonProps = ButtonBaseProps & ({ iconOnly?: false | undefined } | ({ iconOnly: true } & ButtonAccessibleName));
+/** Link form of a button; `render` wins over it (router links). */
+export interface ButtonLinkProps {
+  /** Renders `<a href>` with the button's look. A disabled link has no `href`. */
+  href?: string | undefined;
+  target?: string | undefined;
+  rel?: string | undefined;
+  download?: string | boolean | undefined;
+}
+
+export type ButtonProps = ButtonBaseProps & ButtonLinkProps & ({ iconOnly?: false | undefined } | ({ iconOnly: true } & ButtonAccessibleName));
 
 const prevent = (event: MouseEvent) => event.preventDefault();
 
 /**
  * Button (APG Button, native `<button>`). `type` defaults to `"button"`.
  * Styling hooks: `.salmon-button` with `data-variant`, `data-tone`,
- * `data-size`, `data-icon-only`, `data-full-width`, `data-loading`, `data-progress`,
+ * `data-size`, `data-shape`, `data-icon-only`, `data-full-width`, `data-loading`, `data-progress`,
  * `data-floating`.
  */
 export function Button(props: ButtonProps): ReactElement {
@@ -92,20 +107,27 @@ export function Button(props: ButtonProps): ReactElement {
     variant,
     tone,
     size,
+    shape,
     iconStart,
     iconEnd,
     iconOnly,
     fullWidth,
-    loading,
+    loading: loadingProp,
+    loadingDelay,
     loadingLabel,
     spinner,
     progress,
     progressLabel,
+    badge,
     floating,
     floatingScope,
     repeat,
     onRepeat,
     render,
+    href,
+    target,
+    rel,
+    download,
     className,
     style,
     disabled,
@@ -114,6 +136,17 @@ export function Button(props: ButtonProps): ReactElement {
     ref,
     ...rest
   } = props;
+  const [waited, setWaited] = useState(false);
+  const delayed = Boolean(loadingProp && loadingDelay);
+  useEffect(() => {
+    if (!delayed) return;
+    const timer = setTimeout(() => setWaited(true), loadingDelay);
+    return () => {
+      clearTimeout(timer);
+      setWaited(false);
+    };
+  }, [delayed, loadingDelay]);
+  const loading = loadingProp && (!delayed || waited);
   const isDisabled = disabled ?? group?.disabled ?? false;
   const repeating = Boolean(repeat) && !loading && !isDisabled;
   const options = typeof repeat === 'object' ? repeat : {};
@@ -134,9 +167,10 @@ export function Button(props: ButtonProps): ReactElement {
     if (DEV && iconOnly && !named) warnOnce('button-icon-only-name', 'Button: an iconOnly button needs aria-label or aria-labelledby.');
   }, [iconOnly, named]);
   const position = floating === true ? 'bottomEnd' : floating || undefined;
+  const link = href !== undefined && !render;
   // NaN is a ratio whose total is not known yet (0 / 0): no progress to show.
   const value = progress === undefined || Number.isNaN(progress) ? undefined : Math.min(100, Math.max(0, progress));
-  const inert = loading || (render !== undefined && isDisabled);
+  const inert = loading || ((link || render !== undefined) && isDisabled);
   const own: ButtonRenderProps & ButtonHTMLAttributes<HTMLButtonElement> = {
     ...rest,
     ref: ref as Ref<never> | undefined,
@@ -145,11 +179,12 @@ export function Button(props: ButtonProps): ReactElement {
     'data-variant': variant ?? group?.variant ?? 'solid',
     'data-tone': tone ?? group?.tone ?? (position ? 'primary' : 'neutral'),
     'data-size': size ?? group?.size ?? 'md',
+    'data-shape': shape ?? group?.shape,
     'data-icon-only': iconOnly ? '' : undefined,
     'data-full-width': fullWidth ? '' : undefined,
     'data-loading': loading ? '' : undefined,
     'data-progress': value,
-    'data-floating': position,
+    'data-floating': position ?? (group?.floating && floating === undefined ? 'group' : undefined),
     'data-floating-scope': position ? (floatingScope ?? 'viewport') : undefined,
     'aria-busy': loading || undefined,
     'aria-disabled': inert || rest['aria-disabled'],
@@ -190,6 +225,11 @@ export function Button(props: ButtonProps): ReactElement {
       ) : null}
       {loading ? <span className="salmon-button__sr">{` ${loadingLabel ?? use(LocaleContext)?.('button', undefined as ButtonLocaleText | undefined)?.loadingLabel ?? 'Loading'}`}</span> : null}
       {value !== undefined ? <span className="salmon-button__sr">{` ${progressLabel ? progressLabel(value) : `${value}%`}`}</span> : null}
+      {badge != null && badge !== false ? (
+        <span className="salmon-button__badge" data-dot={badge === true ? '' : undefined} data-custom={typeof badge === 'object' ? '' : undefined}>
+          {badge === true ? null : typeof badge === 'object' ? badge : ` ${badge}`}
+        </span>
+      ) : null}
     </>
   );
   if (render) {
@@ -208,6 +248,10 @@ export function Button(props: ButtonProps): ReactElement {
         }
       }),
     });
+  }
+  if (link) {
+    const anchor = own as unknown as AnchorHTMLAttributes<HTMLAnchorElement>;
+    return <a {...anchor} role={isDisabled ? 'link' : anchor.role} href={isDisabled ? undefined : href} target={target} rel={rel} download={download} />;
   }
   return <button {...own} ref={ref} type={type ?? 'button'} disabled={isDisabled} />;
 }

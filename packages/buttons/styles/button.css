@@ -1,5 +1,6 @@
-/* @salmonui/buttons/button/styles.css, second part: the filter chip variant,
-   the progress fill and the floating action button. tooling/checks/copy-css.mjs
+/* @salmonui/buttons/button/styles.css, second part: the shapes, the filter
+   chip variant, the progress fill, the corner badge and the floating action
+   button. tooling/checks/copy-css.mjs
    writes dist/button.css as styles/button-core.css followed by this file;
    families of other packages that render plain buttons only carry
    button-core.css (`@salmonui/buttons:button-core` in the manifest).
@@ -8,12 +9,24 @@
    so the chip colors beat its disabled state whatever the specificity: the
    disabled colors repeat here. */
 
+/* Shapes. The radius is a variable, so the square inner corners of an attached
+   group (button-core.css) still apply. */
+.salmon-button:is([data-shape='pill'], [data-shape='circle']) {
+  --salmon-button-radius: var(--salmon-radius-full);
+}
+.salmon-button[data-shape='circle'] {
+  min-inline-size: var(--salmon-button-h);
+}
+.salmon-button[data-shape='circle']:not([data-icon-only]) {
+  padding-inline: var(--salmon-space-2);
+}
+
 .salmon-button[data-variant='chip'] {
   --salmon-button-h: calc(var(--salmon-control-height-md, 32px) - 4px);
   --salmon-button-bg: transparent;
   --salmon-button-fg: var(--salmon-button-c-text);
   --salmon-button-bd: var(--salmon-button-c-border);
-  border-radius: var(--salmon-radius-sm);
+  border-radius: var(--salmon-button-radius, var(--salmon-radius-sm));
   font-weight: var(--salmon-font-weight-regular);
 }
 .salmon-button[data-variant='chip'][data-size='sm'] {
@@ -50,6 +63,56 @@
   rotate: 45deg;
 }
 
+/* Toggle groups: pill ends, the full width in equal parts, and the sliding tile
+   of a segmented control. Once the selection has moved, the tile is drawn by
+   ::before (data-sliding) under the labels of the other segments. */
+.salmon-toggle-button-group[data-attached]:is([data-shape='pill'], [data-shape='circle']),
+.salmon-toggle-button-group[data-attached]:is([data-shape='pill'], [data-shape='circle']) > .salmon-button {
+  border-radius: var(--salmon-radius-full);
+}
+.salmon-toggle-button-group[data-full-width]:not([hidden]) {
+  display: flex;
+  inline-size: 100%;
+}
+.salmon-toggle-button-group[data-full-width] > .salmon-button {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+.salmon-toggle-button-group[data-attached] {
+  isolation: isolate;
+}
+.salmon-toggle-button-group[data-attached] > .salmon-button[data-sliding][data-pressed] {
+  --salmon-button-bg: transparent;
+  z-index: -1;
+  overflow: visible;
+  box-shadow: none;
+}
+.salmon-toggle-button-group[data-attached] > .salmon-button[data-sliding][data-pressed]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block-start: -1px;
+  inset-inline-start: -1px;
+  inline-size: calc(100% + 2px);
+  block-size: calc(100% + 2px);
+  box-sizing: border-box;
+  border: 1px solid var(--salmon-button-bd);
+  border-radius: inherit;
+  background: var(--salmon-surface-overlay);
+  box-shadow: var(--salmon-shadow-sm);
+  animation: salmon-toggle-button-slide var(--salmon-motion-duration-normal) var(--salmon-motion-easing);
+}
+.salmon-toggle-button-group[data-attached] > .salmon-button[data-sliding][data-pressed]:is(:disabled, [aria-disabled='true']:not([data-loading]))::before {
+  background: var(--salmon-surface-disabled);
+}
+@keyframes salmon-toggle-button-slide {
+  from {
+    inline-size: var(--salmon-toggle-button-slide-w);
+    block-size: var(--salmon-toggle-button-slide-h);
+    translate: var(--salmon-toggle-button-slide-x) var(--salmon-toggle-button-slide-y);
+  }
+}
+
 /* Progress fill from inline-start. */
 .salmon-button[data-progress]::before {
   content: '';
@@ -63,6 +126,43 @@
   transition: inline-size var(--salmon-motion-duration-fast) var(--salmon-motion-easing);
 }
 
+/* Corner badge: a count, short text or a dot; an element is only placed. */
+.salmon-button:has(> .salmon-button__badge) {
+  overflow: visible;
+}
+.salmon-button__badge {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: inline-flex;
+  translate: calc(50% * var(--salmon-dir, 1)) -50%;
+}
+/* On a circle the corner is on the arc. */
+.salmon-button:is([data-shape='circle'], [data-floating]:not([data-shape='rounded'])) > .salmon-button__badge {
+  inset-block-start: 14.6%;
+  inset-inline-end: 14.6%;
+}
+.salmon-button__badge:not([data-custom]) {
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 18px;
+  block-size: 18px;
+  padding-inline: var(--salmon-space-2);
+  border-radius: var(--salmon-radius-full);
+  background: var(--salmon-color-danger);
+  color: var(--salmon-color-danger-on);
+  font-size: var(--salmon-font-size-sm);
+  font-weight: var(--salmon-font-weight-semibold);
+  line-height: 1;
+}
+.salmon-button__badge[data-dot] {
+  min-inline-size: 8px;
+  block-size: 8px;
+  padding: 0;
+}
+
 /* Floating action button: circular, elevated, CSS positioned. */
 .salmon-button[data-floating] {
   --salmon-button-h: 56px;
@@ -71,7 +171,17 @@
   position: fixed;
   z-index: 10;
   border-radius: var(--salmon-radius-full);
+  /* Opaque over the page: the translucent and transparent variants sit on the overlay surface. */
+  background: linear-gradient(var(--salmon-button-bg) 0 0) var(--salmon-surface-overlay);
   box-shadow: var(--salmon-shadow-lg);
+}
+.salmon-button[data-floating][data-shape='rounded'] {
+  border-radius: var(--salmon-radius-lg);
+}
+/* Inside a FloatingButtonGroup: the group is positioned. */
+.salmon-button[data-floating='group'] {
+  position: relative;
+  z-index: auto;
 }
 .salmon-button[data-floating][data-size='sm'] {
   --salmon-button-h: 40px;
@@ -112,7 +222,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .salmon-toggle-button-group[data-attached] > .salmon-button[data-sliding][data-pressed]::before {
+    animation: none;
+  }
   .salmon-button[data-progress]::before {
     transition: none;
+  }
+}
+
+/* The selected segment is filled by the system (button-core.css): no tile over it. */
+@media (forced-colors: active) {
+  .salmon-toggle-button-group[data-attached] > .salmon-button[data-sliding][data-pressed]::before {
+    content: none;
   }
 }

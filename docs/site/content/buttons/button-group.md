@@ -23,11 +23,11 @@ import '@salmonui/buttons/button/styles.css';
 - `orientation`: `'horizontal'` (default) or `'vertical'`.
 - `attached` (default `true`) joins borders and shares corners; `false`
   spaces the buttons.
-- `variant`, `tone`, `size` and `disabled` on the group are the defaults of
+- `variant`, `tone`, `size`, `shape` and `disabled` on the group are the defaults of
   every button inside; a button's own prop wins.
   Group `disabled` also follows a surrounding `<fieldset disabled>`.
 - Ghost groups (`variant="ghost"`) are supported with joined borders;
-round buttons follow the Button rule (no shape props).
+  `shape="pill"` rounds the two ends of an attached group.
 - The group adds no keyboard model: every button is its own tab stop and
   Enter / Space activate it. For one tab stop with arrow keys use a
   [`ToggleButtonGroup`](/docs/buttons/toggle-button-group).

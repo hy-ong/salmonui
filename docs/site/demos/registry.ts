@@ -120,6 +120,7 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'pdf-viewer-password': () => import('./pdf-viewer-password/Demo'),
   'pdf-viewer-api': () => import('./pdf-viewer-api/Demo'),
   'chips': () => import('./chips/Demo'),
+  'segmented-control': () => import('./segmented-control/Demo'),
   'tag-group': () => import('./tag-group/Demo'),
   'button-attributes': () => import('./button-attributes/Demo'),
   'button-group-menus': () => import('./button-group-menus/Demo'),

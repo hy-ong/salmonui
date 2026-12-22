@@ -1,17 +1,32 @@
 'use client';
 
-import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { applyRovingMove, rovingMove } from '@salmonui/core/internal/roving';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
-import { ButtonGroupContext, compose, type ButtonSize, type ButtonTone, type ButtonVariant, type ChangeSource } from './context.js';
+import { ButtonGroupContext, compose, type ButtonShape, type ButtonSize, type ButtonTone, type ButtonVariant, type ChangeSource } from './context.js';
 import { useFormReset } from './form.js';
 import { ToggleGroupContext, type ToggleGroupState } from './toggle-context.js';
-import type { ToggleChangeEvent } from './ToggleButton.js';
+import { ToggleButton, type ToggleButtonProps, type ToggleChangeEvent } from './ToggleButton.js';
+
+/** One item of the `options` form. */
+export interface ToggleButtonOption<V extends string | number = string> {
+  readonly value: V;
+  /** Item content. Default the value; without it, an option with an `icon` is icon-only and needs `aria-label`. */
+  readonly label?: ReactNode;
+  /** Decorative icon before the label. */
+  readonly icon?: ReactNode;
+  readonly disabled?: boolean | undefined;
+  readonly title?: string | undefined;
+  readonly 'aria-label'?: string | undefined;
+  readonly className?: string | undefined;
+}
 
 export interface ToggleButtonGroupBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
   /** `ToggleButton` items, each with a `value`. */
   children?: ReactNode;
+  /** Data form of the items: plain values or objects. `children` win over it. */
+  options?: readonly (string | ToggleButtonOption)[] | undefined;
   /** Layout and arrow-key axis. Default `'horizontal'`. */
   orientation?: 'horizontal' | 'vertical' | undefined;
   /** Joined borders. Default `true`, `false` for `variant="chip"`. */
@@ -22,6 +37,10 @@ export interface ToggleButtonGroupBaseProps extends Omit<HTMLAttributes<HTMLDivE
   tone?: ButtonTone | undefined;
   /** Default `size` of the items. */
   size?: ButtonSize | undefined;
+  /** Corner shape of the group and default `shape` of the items. Default `'rounded'`. */
+  shape?: ButtonShape | undefined;
+  /** Fills the inline size of its container, the items in equal widths (`data-full-width`). Default `false`. */
+  fullWidth?: boolean | undefined;
   /** Disables every item; nothing is submitted while disabled. */
   disabled?: boolean | undefined;
   /** Keeps one value selected (single) or at least one (multiple). Default `false`. */
@@ -62,14 +81,40 @@ function itemsOf(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>(ITEM)].filter((el) => el.closest('.salmon-toggle-button-group') === root);
 }
 
+/** `options` as the equivalent `ToggleButton` children. */
+function renderOptions(options: readonly (string | ToggleButtonOption)[]): ReactNode {
+  return options.map((option) => {
+    const { label, icon, ...item }: ToggleButtonOption = typeof option === 'string' ? { value: option } : option;
+    const iconOnly = icon != null && label == null;
+    // An icon-only option brings its `aria-label`; Button warns in development when it does not.
+    const props = { ...item, iconOnly, iconStart: icon, children: iconOnly ? null : (label ?? item.value) } as ToggleButtonProps;
+    return <ToggleButton key={item.value} {...props} />;
+  });
+}
+
+/**
+ * The raised tile of a segmented control slides from the last selected
+ * segment to the new one: button.css draws it on `data-sliding` and animates
+ * it from this offset and size. Measured only when the selection changes.
+ */
+function slideTile(from: HTMLElement, to: HTMLElement): void {
+  const a = from.getBoundingClientRect();
+  const b = to.getBoundingClientRect();
+  const x = getComputedStyle(to).direction === 'rtl' ? a.right - b.right : a.left - b.left;
+  for (const [name, px] of [['x', x], ['y', a.top - b.top], ['w', a.width], ['h', a.height]] as const) to.style.setProperty(`--salmon-toggle-button-slide-${name}`, `${px}px`);
+  to.setAttribute('data-sliding', '');
+}
+
 /**
  * A selection group of `ToggleButton`s with one tab stop (roving tabindex;
  * arrow keys, Home / End, mirrored in RTL). `.salmon-toggle-button-group`
- * with `data-selection-mode`, `data-orientation`, `data-attached`.
+ * with `data-selection-mode`, `data-orientation`, `data-attached`,
+ * `data-shape`, `data-full-width`.
  */
 export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
   const {
     children,
+    options,
     selectionMode,
     value,
     defaultValue,
@@ -79,6 +124,8 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
     attached = variant !== 'chip',
     tone,
     size,
+    shape,
+    fullWidth = false,
     disabled = false,
     disallowEmpty = false,
     name,
@@ -118,6 +165,15 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
     const first = items.find(focusable)?.dataset['value'];
     if (first !== undefined && (fallback?.value !== first || fallback.selected !== selected[0])) setFallback({ value: first, selected: selected[0] });
   });
+
+  const tile = useRef<HTMLElement | null>(null);
+  const segmented = attached && !multiple;
+  useLayoutEffect(() => {
+    const el = root.current;
+    const from = tile.current;
+    const to = (tile.current = (segmented && el && itemsOf(el).find((item) => item.hasAttribute('data-pressed'))) || null);
+    if (from?.isConnected && to && from !== to) slideTile(from, to);
+  }, [segmented, selected[0]]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggle = (item: string, source: ChangeSource) => {
     const on = selected.includes(item);
@@ -162,6 +218,8 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
       data-selection-mode={multiple ? 'multiple' : 'single'}
       data-orientation={orientation}
       data-attached={attached ? '' : undefined}
+      data-shape={shape}
+      data-full-width={fullWidth ? '' : undefined}
       onKeyDown={compose(onKeyDown, handleKeyDown)}
       onBlur={(event) => {
         onBlur?.(event);
@@ -169,8 +227,8 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
         if (!multiple && !event.currentTarget.contains(event.relatedTarget)) setFocusValue(null);
       }}
     >
-      <ButtonGroupContext value={{ variant, tone, size, disabled: disabled || undefined }}>
-        <ToggleGroupContext value={state}>{children}</ToggleGroupContext>
+      <ButtonGroupContext value={{ variant, tone, size, shape, disabled: disabled || undefined }}>
+        <ToggleGroupContext value={state}>{children ?? (options && renderOptions(options))}</ToggleGroupContext>
       </ButtonGroupContext>
       {name && !disabled ? selected.map((item) => <input key={item} type="hidden" name={name} value={item} />) : null}
     </div>

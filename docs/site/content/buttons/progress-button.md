@@ -19,6 +19,9 @@ to the accessible name as visually hidden text. The spinner takes the
 `iconStart` slot (centered on an icon-only button) and scales with `size`;
 `spinner` replaces the graphic.
 
+`loadingDelay` (ms, default 0) waits before `loading` takes effect, so quick
+work shows no spinner. The button stays active until then.
+
 ## Progress
 
 `progress={n}` (0 to 100) draws a fill from inline-start, sets `data-progress`

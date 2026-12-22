@@ -3,7 +3,7 @@
 import { describeExportSurface } from '../../core/tests/export-surface.ts';
 
 describeExportSurface('@salmonui/buttons', {
-  './button': ['Button', 'ToggleButton', 'ButtonGroup', 'ToggleButtonGroup'],
+  './button': ['Button', 'ToggleButton', 'ButtonGroup', 'ToggleButtonGroup', 'SegmentedControl'],
   './menu': ['Menu', 'MenuItem', 'MenuButton', 'SplitButton', 'ContextMenu', 'Menubar', 'MenubarMenu', 'MenubarItem', 'Submenu', 'CONTEXT_MENU_DEFAULT_LOCALE_TEXT', 'MENUBAR_DEFAULT_LOCALE_TEXT'],
   './tag-group': ['TagGroup', 'Tag'],
 });
