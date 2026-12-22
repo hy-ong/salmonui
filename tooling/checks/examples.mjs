@@ -64,7 +64,9 @@ const EXAMPLES = [
   // TextField and the zh-Hant packs, so it has its own budget (React excluded).
   // 165 -> 175.6 KB (2026-12-08): 0.6.2 grid fixes (keyboard row clicks, the error bar,
   // remote paging), measured 167.26 KB + 5 %.
-  { name: '@salmonui/example-vite-ssr', dir: 'examples/vite-ssr', out: 'dist/client', budget: true, pages: 'all', pageBudgets: { 'locale.html': 175.6 * KB } },
+  // pivot.html 165 -> 165.5 KB (2026-12-22): component review fixes in the grid and the
+  // Pivot Table (162.65 KB before them), measured 165.36 KB.
+  { name: '@salmonui/example-vite-ssr', dir: 'examples/vite-ssr', out: 'dist/client', budget: true, pages: 'all', pageBudgets: { 'locale.html': 175.6 * KB, 'pivot.html': 165.5 * KB } },
   { name: '@salmonui/example-next-app', dir: 'examples/next-app', out: '.next/static', budget: false, prerendered: '.next/server/app/index.html' },
 ];
 

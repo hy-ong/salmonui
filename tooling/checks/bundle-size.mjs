@@ -691,7 +691,8 @@ export const BUDGETS = [
   { name: '@salmonui/layout/table/styles.css', css: ['@salmonui/layout/table/styles.css'], budget: 0.7 * KB, external: [] },
   { name: '@salmonui/layout/splitter', exports: ['@salmonui/layout/splitter'], budget: 3.5 * KB, external: REACT },
   { name: '@salmonui/layout/splitter/styles.css', css: ['@salmonui/layout/splitter/styles.css'], budget: 1 * KB, external: [] },
-  { name: '@salmonui/layout/card', exports: ['@salmonui/layout/card'], budget: 0.65 * KB, external: REACT },
+  // 0.7 KB (2026-12-22): component review fixes, measured 0.65 KB.
+  { name: '@salmonui/layout/card', exports: ['@salmonui/layout/card'], budget: 0.7 * KB, external: REACT },
   { name: '@salmonui/layout/card/styles.css', css: ['@salmonui/layout/card/styles.css'], budget: 1 * KB, external: [] },
   { name: '@salmonui/layout/avatar', exports: ['@salmonui/layout/avatar'], budget: 1 * KB, external: REACT },
   { name: '@salmonui/layout/avatar/styles.css', css: ['@salmonui/layout/avatar/styles.css'], budget: 1 * KB, external: [] },
