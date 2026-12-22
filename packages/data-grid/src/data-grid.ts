@@ -74,6 +74,8 @@ export type {
   DataGridFilterCondition,
   DataGridFilterContext,
   DataGridFilterGroup,
+  DataGridFilterItem,
+  DataGridFilterMenuContext,
   DataGridFilterOperator,
   DataGridFilterUi,
   DataGridFiltering,

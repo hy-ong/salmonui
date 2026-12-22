@@ -181,6 +181,13 @@ export interface ColumnDef<Row> {
    * whether the value matches. Local data only.
    */
   readonly filterComparator?: (value: unknown, filterValue: Json, operator: FilterOperator) => boolean;
+  /**
+   * Whole-row filter test: replaces the test of every built-in operator on
+   * this column, `filterComparator` included. Called once per row with the
+   * row, the condition's value (an array for `in`) and the camelCase
+   * operator. Local data only.
+   */
+  readonly filterPredicate?: (row: Row, filterValue: Json, operator: FilterOperator) => boolean;
   /** Lookup (foreign-key) column; needs the `lookup` module. */
   readonly lookup?: ColumnLookup;
   /** Stacked header group: child definitions. */

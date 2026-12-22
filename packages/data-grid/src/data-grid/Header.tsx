@@ -162,9 +162,9 @@ function DataGridHeaderCellImpl<Row>({ column, colIndex, rowSpan }: HeaderCellPr
           data-active={isFiltered ? '' : undefined}
           aria-haspopup="dialog"
           aria-label={render.text('filterButton', { column: headerText })}
-          data-custom-icon={customIcon(icons, 'filter')}
+          data-custom-icon={def.renderFilterIcon ? '' : customIcon(icons, 'filter')}
         >
-          {icons?.filter}
+          {def.renderFilterIcon ? def.renderFilterIcon({ field: columnId, filtered: isFiltered }) : icons?.filter}
         </button>
       ) : null}
       {selectionMenu ? (

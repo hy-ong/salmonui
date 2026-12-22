@@ -372,6 +372,21 @@ describe('filter module', () => {
     assert.deepEqual(ids(), ['a', 'h']);
   });
 
+  it('column filterPredicate tests the whole row and combines with the filters of other columns', () => {
+    const columns: ColumnDef<Item>[] = itemColumns.map((col) =>
+      col.field === 'city' ? { ...col, filterPredicate: (row, filterValue, operator) => operator === 'in' && (filterValue as string[]).includes(`${row.city}/${row.name.toLowerCase().includes('apple')}`) } : col,
+    );
+    const { engine, ids } = make({ columns });
+    const apples = make({ defaultQuery: { filters: [{ columnId: 'name', operator: 'contains', value: 'apple', predicate: 'and', source: 'api' }] } }).ids();
+    const tokyo = make({ defaultQuery: { filters: [{ columnId: 'city', operator: 'equal', value: 'Tokyo', predicate: 'and', source: 'api' }] } }).ids();
+    engine.filter.byColumn({ columnId: 'city', operator: 'in', value: ['Tokyo/true'] });
+    assert.deepEqual(ids(), tokyo.filter((id) => apples.includes(id)));
+    engine.filter.byColumn({ columnId: 'city', operator: 'in', value: ['Tokyo/true', 'Tokyo/false'] });
+    assert.deepEqual(ids(), tokyo);
+    engine.filter.add({ filters: [{ columnId: 'name', operator: 'contains', value: 'apple' }] });
+    assert.deepEqual(ids(), tokyo.filter((id) => apples.includes(id)));
+  });
+
   it('narrowing reuses the previous result and matches a fresh evaluation', () => {
     const { engine, ids } = make();
     const seen: string[][] = [];

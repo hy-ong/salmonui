@@ -286,9 +286,10 @@ export class DataGridChrome<Row> {
     return this.filteringUi(p) && column.flags.allowFiltering && !this.instance.interaction.isSelectionColumn(column);
   }
 
-  /** `column.filter.ui`, else `filtering.ui` (default `row`). */
+  /** `column.filter.ui`, else `checklist` for a column with its own choices or menu, else `filtering.ui` (default `row`). */
   filterUi(column: CompiledColumn<Row>, p: ChromeSettings = this.instance.props): DataGridFilterUi {
-    return (column.def as DataGridColumn<Row>).filter?.ui ?? filteringOf(p)?.ui ?? 'row';
+    const { filter, renderFilterMenu } = column.def as DataGridColumn<Row>;
+    return filter?.ui ?? (renderFilterMenu || filter?.items || filter?.multiple === false ? 'checklist' : (filteringOf(p)?.ui ?? 'row'));
   }
 
   filterButtonEnabled(column: CompiledColumn<Row>, p: ChromeSettings = this.instance.props): boolean {

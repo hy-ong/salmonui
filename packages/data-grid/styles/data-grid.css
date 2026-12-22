@@ -581,11 +581,11 @@
   background: var(--salmon-color-primary-on);
 }
 
-.salmon-data-grid-select-checkbox[role='radio'] {
+.salmon-data-grid-select-checkbox:is([role='radio'], [data-radio]) {
   border-radius: var(--salmon-radius-full);
 }
 
-.salmon-data-grid-select-checkbox[role='radio'][data-checked]::after {
+.salmon-data-grid-select-checkbox:is([role='radio'], [data-radio])[data-checked]::after {
   inset: 0;
   width: 6px;
   height: 6px;
@@ -868,7 +868,7 @@
   }
 
   .salmon-data-grid-select-checkbox[data-indeterminate]::after,
-  .salmon-data-grid-select-checkbox[role='radio'][data-checked]::after {
+  .salmon-data-grid-select-checkbox:is([role='radio'], [data-radio])[data-checked]::after {
     background: Canvas;
   }
 }
@@ -1635,6 +1635,31 @@ select.salmon-data-grid-input {
   flex: none;
   color: var(--salmon-text-secondary);
   font-size: var(--salmon-font-size-sm);
+}
+
+/* The choices of `filter.items` and radio lists: every row in the document, so the list is as tall as its rows. */
+.salmon-data-grid-filter-items {
+  max-height: 266px;
+  contain: content;
+}
+
+[data-salmon-popover].salmon-data-grid-filter-menu:not([data-sheet]) > .salmon-data-grid-filter-items {
+  min-block-size: calc(var(--salmon-control-height-md, 32px) + 2 * var(--salmon-space-2) + 2px);
+}
+
+.salmon-data-grid-filter-items__heading {
+  padding: var(--salmon-space-2);
+  color: var(--salmon-text-secondary);
+  font-size: var(--salmon-font-size-sm);
+}
+
+.salmon-data-grid-filter-items__spacer {
+  flex: none;
+  width: 20px;
+}
+
+.salmon-data-grid-filter-items :is(.salmon-data-grid-detail-toggle, .salmon-data-grid-select-checkbox) {
+  flex: none;
 }
 
 .salmon-data-grid-facet-list__empty,

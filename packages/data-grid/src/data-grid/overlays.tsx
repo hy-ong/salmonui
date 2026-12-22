@@ -58,7 +58,7 @@ function closeSource(reason: 'outside' | 'escape' | 'tab' | 'action' | 'collapse
 }
 
 /** The open overlay (rendered by `DataGridOverlays` in overlay-slot.tsx once this chunk is loaded). */
-export function OverlayContent({ instance, overlay, loadBuilder, loadDatePicker }: { instance: DataGridInstance<unknown>; overlay: OverlayState; loadBuilder: BuilderLoader; loadDatePicker: DatePickerLoader }) {
+export function OverlayContent({ instance, overlay, loadBuilder, loadDatePicker, loadItems }: { instance: DataGridInstance<unknown>; overlay: OverlayState; loadBuilder: BuilderLoader; loadDatePicker: DatePickerLoader; loadItems: ItemsLoader }) {
   const chrome = instance.chrome;
   const props = instance.props;
   const text = useDataGridText();
@@ -131,10 +131,15 @@ export function OverlayContent({ instance, overlay, loadBuilder, loadDatePicker 
           onClose={(reason) => chrome.close(reason !== 'outside')}
         />
       );
-    case 'filterMenu':
-      if (!chrome.column(overlay.columnId)) return null;
+    case 'filterMenu': {
+      const column = chrome.column(overlay.columnId);
+      if (!column) return null;
+      const def = column.def as DataGridColumn<unknown>;
+      if (def.renderFilterMenu || (chrome.filterUi(column) === 'checklist' && (def.filter?.items || def.filter?.multiple === false)))
+        return <FilterItemsOverlay key={overlay.columnId} instance={instance} columnId={overlay.columnId} anchor={overlay.anchor} container={overlay.container} source={overlay.source} load={loadItems} />;
       // Keyed: opened for another column while open, it starts from that column's filter.
       return <FilterMenu key={overlay.columnId} instance={instance} columnId={overlay.columnId} anchor={overlay.anchor} container={overlay.container} source={overlay.source} loadDatePicker={loadDatePicker} />;
+    }
     case 'columnChooser':
       return <ColumnChooser instance={instance} anchor={overlay.anchor} container={overlay.container} />;
     case 'filterBuilder':
@@ -188,9 +193,12 @@ function selectionMenuAction(instance: DataGridInstance<unknown>, id: string, so
 // The filter builder chunk imports shared code through this chunk only: every
 // module it reaches is then reached by this chunk too, so the new dynamic
 // entry changes no chunk grouping of the static bundle.
-export { barOperatorFor, formatFilterValue, inputTypeOf, NO_VALUE_OPERATORS, operatorLabel, operatorsFor, parseFilterValue, valueTypeOf } from './filter-ui.js';
+export { barOperatorFor, filterSource, formatFilterValue, inputTypeOf, NO_VALUE_OPERATORS, operatorLabel, operatorsFor, parseFilterValue, valueTypeOf } from './filter-ui.js';
 export { filterEntries, filteringOf, gridFilters } from './query-config.js';
 export { DataGridPopover } from './popover.js';
+export { columnInfo } from './column-info.js';
+export { isRemoteFacet, useRemoteFacet } from './remote-facet.js';
+export { FilterValuesLoading } from './filter-loading.js';
 
 type BuilderChunk = typeof import('./filter-builder.js');
 /**
@@ -235,6 +243,35 @@ function FilterBuilderOverlay({ instance, anchor, container, load }: { instance:
     if (!chunk) void preloadFilterBuilder(load).catch(() => undefined);
   }, [chunk, load]);
   return chunk ? <chunk.FilterBuilderDialog instance={instance} anchor={anchor} container={container} /> : null;
+}
+
+// ---------------------------------------------------------------------------
+// Choice list (`filter.items`, `multiple: false`) and `renderFilterMenu`: a lazy chunk of its own
+// ---------------------------------------------------------------------------
+
+type ItemsChunk = typeof import('./filter-items.js');
+export type ItemsLoader = () => Promise<ItemsChunk>;
+
+// One load per page (a load cache, not render state).
+let loadedItems: ItemsChunk | null = null;
+
+function FilterItemsOverlay({ load, ...props }: { instance: DataGridInstance<unknown>; columnId: ColumnId; anchor: AnchorRect; container: Element; source: DataGridEventSource; load: ItemsLoader }) {
+  const [chunk, setChunk] = useState(loadedItems);
+  useEffect(() => {
+    if (chunk) return;
+    let live = true;
+    load().then(
+      (c) => {
+        loadedItems = c;
+        if (live) setChunk(c);
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [chunk, load]);
+  return chunk ? <chunk.FilterItemsMenu {...props} /> : null;
 }
 
 // ---------------------------------------------------------------------------
