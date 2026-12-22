@@ -73,6 +73,8 @@ export interface SidebarContextValue {
   /** Effective open state (overlay presentation opens only after hydration). */
   readonly open: boolean;
   readonly collapsed: boolean;
+  /** `railSize` is 0, so a collapsed panel has no width. */
+  readonly zeroRail: boolean;
   /** `undefined` until a `collapseBelow` layout has measured itself. */
   readonly presentation: SidebarPresentation | undefined;
   readonly side: 'start' | 'end';
@@ -231,12 +233,12 @@ export function SidebarLayout(props: SidebarLayoutProps): ReactElement {
     return () => doc.removeEventListener('pointerdown', hold, true);
   }, [closeOnOutsidePress, Adaptive]);
 
-  // Focus inside a closing panel moves to its trigger.
+  // Focus inside a closing panel (or one going inert on a zero-width rail) moves to its trigger.
   useLayoutEffect(() => {
-    if (effectiveOpen) return;
     const panel = panelRef.current;
+    if (effectiveOpen && !panel?.hasAttribute('inert')) return;
     if (panel && panel.contains(panel.ownerDocument.activeElement)) triggerOf(rootRef.current, panel, panelId)?.focus();
-  }, [effectiveOpen, panelId]);
+  }, [effectiveOpen, collapsed, panelId]);
 
   const text: SidebarLayoutLocaleText = { ...SIDEBAR_LAYOUT_DEFAULT_LOCALE_TEXT, ...useLocaleText('sidebarLayout', localeText) };
   const vars: Record<string, string> = {};
@@ -269,7 +271,8 @@ export function SidebarLayout(props: SidebarLayoutProps): ReactElement {
   const rule = adaptive
     ? `${typeof collapseBelow === 'number' ? `@container salmon-sidebar-layout (width < ${collapseBelow}px)` : `@media ${cleanQuery(collapseBelow as string)}`}{.salmon-sidebar-panel[data-layout="${id}"]:not([data-presentation]){position:absolute;inset-inline-start:0;inline-size:var(--salmon-sidebar-size);visibility:hidden}}`
     : null;
-  const value: SidebarContextValue = { id, panelId, open: effectiveOpen, collapsed, presentation, side, text, panelRef, requestOpen, requestCollapsed };
+  const zeroRail = railSize === 0 || railSize === '0' || railSize === '0px';
+  const value: SidebarContextValue = { id, panelId, open: effectiveOpen, collapsed, zeroRail, presentation, side, text, panelRef, requestOpen, requestCollapsed };
   return (
     <SidebarContext value={value}>
       <div

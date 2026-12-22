@@ -41,6 +41,7 @@ stylesheet ([Overlay mode](#overlay-mode)).
 | `SidebarHeader` | `<header class="salmon-sidebar-header">` | The first row across the whole layout ([Header](#header)); `appBar` adds the App Bar look (`salmon-app-bar`) |
 | `SidebarPanel` | `<aside>`, or `<nav>` with `navigation` | Landmark named by `aria-label` / `aria-labelledby`, `localeText.panel` (`'Sidebar'`) by default. A closed panel is `inert` and `visibility: hidden`, so it leaves the tab order and the accessibility tree. Carries `data-salmon-surface="sidebar"` ([Theme surface](#theme-surface)) |
 | `SidebarMain` | `<div class="salmon-sidebar-main">` | The content; `render` returns another element (`<main>`, `<section>`) with the computed props |
+| `SidebarFooter` | `<footer class="salmon-sidebar-footer">` | The last row across the whole layout ([Footer](#footer)) |
 | `SidebarTrigger` | `<button type="button">` | `aria-expanded` and `aria-controls` (the panel id). `action="open"` (default) toggles the panel, `action="collapse"` the icon rail. Without text content it is named by `localeText.toggle` / `localeText.collapse`; `icon` replaces the built-in icon; `render` keeps ARIA and handlers |
 
 `className`, `style` and DOM props reach each part's element.
@@ -79,6 +80,39 @@ overlay presentation (`mode="overlay"`, or below `collapseBelow`) the panel
 opens as a modal drawer over the whole viewport, header included, like a
 [Drawer](/docs/layout/dialog#drawer): that is the existing drawer
 behavior.
+
+## Footer
+
+`SidebarFooter` renders a `<footer>` across the whole layout, below the
+panel and the main area, padded by the 16px page gutter. With `height` the
+main area scrolls and the footer stays at the bottom.
+
+```tsx
+<SidebarLayout height="100dvh">
+  <SidebarPanel>…</SidebarPanel>
+  <SidebarMain>…</SidebarMain>
+  <SidebarFooter>…</SidebarFooter>
+</SidebarLayout>
+```
+
+## Panel footer and triggers
+
+| `SidebarPanel` prop | Type | Notes |
+| --- | --- | --- |
+| `footer` | `ReactNode` | A block at the bottom of the panel; it stays there while the panel content scrolls |
+| `trigger` | `boolean \| ReactNode` | A full-width `action="collapse"` trigger below the footer, with a chevron that follows the state and `side`; a node replaces the chevron. Not shown in the overlay presentation. Default `false` |
+| `zeroWidthTrigger` | `boolean \| ReactNode` | A floating button on the panel's edge of the layout while the panel has no width (closed, or collapsed with `railSize={0}`); it opens the panel. A node replaces the chevron. Default `false` |
+
+```tsx
+<SidebarLayout railSize={0}>
+  <SidebarPanel footer={<UserMenu />} trigger zeroWidthTrigger>…</SidebarPanel>
+  <SidebarMain>…</SidebarMain>
+</SidebarLayout>
+```
+
+With `zeroWidthTrigger`, a rail of zero width is `inert` like a closed panel.
+With `collapseBelow`, the floating button appears once the layout has
+measured itself.
 
 ## Push mode, size, rail and side
 
@@ -196,5 +230,6 @@ navigation markup reads `--salmon-surface-sidebar-fg`, `-muted`, `-hover`,
 ## API reference
 
 [`@salmonui/navigation/sidebar-layout`](/docs/reference/navigation/sidebar-layout):
-`SidebarLayout`, `SidebarPanel`, `SidebarMain`, `SidebarTrigger`,
+`SidebarLayout`, `SidebarHeader`, `SidebarPanel`, `SidebarMain`,
+`SidebarFooter`, `SidebarTrigger`,
 `SIDEBAR_LAYOUT_DEFAULT_LOCALE_TEXT` and their prop and event types.
