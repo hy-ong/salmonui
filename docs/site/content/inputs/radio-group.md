@@ -36,6 +36,39 @@ reset restores `defaultValue`.
 
 <!-- demo: choice-events -->
 
+## Options
+
+`options` renders the radios from data, before any `children`. An entry is a
+value (its own label) or `{ value, label, disabled, className, style }`.
+
+```tsx
+<RadioGroup label="Plan" options={['free', { value: 'pro', label: 'Pro' }]} />
+```
+
+## Value type
+
+Values are strings, numbers or booleans, and `value` and `onValueChange`
+keep their type; the native `value` attribute and `FormData` get
+`String(value)`. The type comes from `value`, `options` or `onValueChange`
+and defaults to `string`, never from `defaultValue` alone: with only
+`defaultValue` and `Radio` children, write `<RadioGroup<number> …>`.
+
+```tsx
+<RadioGroup label="Seats" options={[1, 5, 10]} value={seats} onValueChange={setSeats} />
+```
+
+## Button appearance
+
+`appearance="button"` draws the group as one segmented control. The radios
+stay native, so the keyboard and form behavior do not change. `orientation`
+defaults to `'horizontal'`; `size` sets the control height. Each radio needs
+`children` (the segment's text). `fullWidth` fills the container, with equal
+segments when horizontal.
+
+```tsx
+<RadioGroup label="View" appearance="button" defaultValue="list" options={['list', 'grid']} fullWidth />
+```
+
 ## Name and submission
 
 All radios share the group's `name`; the checked one submits `name=value`.
@@ -95,12 +128,15 @@ on [Field](/docs/inputs/field#design-notes).
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `value`, `defaultValue` | `string \| null` | `null` |
+| `value`, `defaultValue` | `T \| null` (`T`: `string \| number \| boolean`, default `string`) | `null` |
+| `options` | `readonly (T \| RadioOption<T>)[]` | |
+| `appearance` | `'radio' \| 'button'` | `'radio'` |
+| `fullWidth` | `boolean` | `false` |
 | `onValueChange` | `(value, { source, reason }) => void` | |
 | `name`, `form` | `string` | generated name, not submitted |
 | `label`, `description`, `errorMessage`, `invalid`, `validation`, `validateOn` | see [Field](/docs/inputs/field) | |
 | `required`, `disabled`, `readOnly` | `boolean` | `false` |
-| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'`; `'horizontal'` for buttons |
 | `labelPlacement` | `'start' \| 'end'` | `'end'` |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
 | `classNames` | `{ label, items, description, error }` | |
@@ -110,7 +146,7 @@ on [Field](/docs/inputs/field#design-notes).
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `value` | `string` (required) | |
+| `value` | `string \| number \| boolean` (required) | |
 | `children` | `ReactNode` (label) | |
 | `labelPlacement` | `'start' \| 'end'` | the group's |
 | `disabled` and other native props | native | |

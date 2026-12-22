@@ -2,7 +2,7 @@
 
 import { createContext, use, useId, useRef, type ChangeEvent, type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
-import { useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { fullWidthAttr, useField, type FieldCommonProps, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { ChoiceGroupFrame, details, ToggleInput, useChangeSource, useFirstInput, type ChangeSource, type ChoiceChangeDetails, type LabelPlacement } from '../internal/toggle-input.js';
@@ -12,11 +12,32 @@ export type { LabelPlacement } from '../internal/toggle-input.js';
 /** Second argument of `onValueChange`: `reason` is `'select'` (click, arrow keys, Space) or `'reset'` (form reset). */
 export type RadioChangeDetails = ChoiceChangeDetails<'select' | 'reset'>;
 
-export interface RadioGroupProps extends FieldCommonProps {
+/** A radio value; the native `value` attribute is its string form. */
+export type RadioValue = string | number | boolean;
+
+/** One entry of `RadioGroup.options`. */
+export interface RadioOption<T extends RadioValue = string> {
+  /** The value the radio selects. */
+  readonly value: T;
+  /** Label of the radio; default `String(value)`. */
+  readonly label?: ReactNode;
+  /** Disables this radio. */
+  readonly disabled?: boolean | undefined;
+  /** Class of the radio's root. */
+  readonly className?: string | undefined;
+  /** Style of the radio's root. */
+  readonly style?: CSSProperties | undefined;
+}
+
+export interface RadioGroupProps<T extends RadioValue = string> extends FieldCommonProps, FieldWidthProps {
   /** Selected value; `null` selects nothing. */
-  readonly value?: string | null | undefined;
-  readonly defaultValue?: string | null | undefined;
-  readonly onValueChange?: ((value: string, details: RadioChangeDetails) => void) | undefined;
+  readonly value?: T | null | undefined;
+  readonly defaultValue?: NoInfer<T> | null | undefined;
+  readonly onValueChange?: ((value: T, details: RadioChangeDetails) => void) | undefined;
+  /** Radios rendered before `children`; a plain value is its own label. */
+  readonly options?: readonly (T | RadioOption<T>)[] | undefined;
+  /** `'button'` draws the radios as one segmented control. Default `'radio'`. */
+  readonly appearance?: 'radio' | 'button' | undefined;
   /** Submitted name. Without it the radios share a generated name and are not submitted. */
   readonly name?: string | undefined;
   readonly form?: string | undefined;
@@ -24,6 +45,7 @@ export interface RadioGroupProps extends FieldCommonProps {
   readonly disabled?: boolean | undefined;
   /** Radios ignore changes but stay focusable (`aria-readonly`). */
   readonly readOnly?: boolean | undefined;
+  /** Default `'vertical'`; `'horizontal'` with `appearance="button"`. */
   readonly orientation?: 'vertical' | 'horizontal' | undefined;
   /** Label placement of every radio. Default `'end'`. */
   readonly labelPlacement?: LabelPlacement | undefined;
@@ -43,7 +65,7 @@ type NativeRadio = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size' |
 
 export interface RadioProps extends NativeRadio {
   /** The value this radio selects. */
-  readonly value: string;
+  readonly value: RadioValue;
   /** Label text. */
   readonly children?: ReactNode;
   readonly labelPlacement?: LabelPlacement | undefined;
@@ -55,9 +77,9 @@ export interface RadioProps extends NativeRadio {
 }
 
 interface GroupContext {
-  readonly value: string | null;
+  readonly value: RadioValue | null;
   readonly controlled: boolean;
-  readonly select: (value: string, source: RadioChangeDetails['source']) => void;
+  readonly select: (value: RadioValue, source: RadioChangeDetails['source']) => void;
   readonly name: string;
   readonly form: string | undefined;
   readonly required: boolean;
@@ -99,7 +121,7 @@ export function Radio(props: RadioProps): ReactNode {
       kind="radio"
       ref={props.ref}
       controlled={group ? group.controlled : props.checked !== undefined}
-      value={props.value}
+      value={String(props.value)}
       labelPlacement={props.labelPlacement ?? group?.labelPlacement}
       parts={{ root: props.className, input: props.classNames?.input, label: props.classNames?.label, style: props.style }}
       onChange={(event: ChangeEvent<HTMLInputElement>) => {
@@ -112,14 +134,17 @@ export function Radio(props: RadioProps): ReactNode {
   );
 }
 
+const optionOf = (option: RadioValue | RadioOption<RadioValue>): RadioOption<RadioValue> => (typeof option === 'object' ? option : { value: option });
+
 /**
  * Radio group: a `<fieldset role="radiogroup">` named by
  * `label` around native radios that share one `name`, so the browser
  * provides the single Tab stop and arrow-key selection.
  */
-export function RadioGroup(props: RadioGroupProps): ReactNode {
-  const initial = useRef(props.defaultValue ?? null);
-  const [value, setValue] = useControllableState<string | null, [RadioChangeDetails]>(props.value, initial.current, props.onValueChange as never, 'RadioGroup value');
+export function RadioGroup<T extends RadioValue = string>(props: RadioGroupProps<T>): ReactNode {
+  const button = props.appearance === 'button';
+  const initial = useRef<T | null>(props.defaultValue ?? null);
+  const [value, setValue] = useControllableState<T | null, [RadioChangeDetails]>(props.value, initial.current, props.onValueChange as never, 'RadioGroup value');
   const rootRef = useRef<HTMLFieldSetElement | null>(null);
   const setRef = useMergedRef(props.ref, rootRef);
   const inputRef = useFirstInput(rootRef);
@@ -140,7 +165,7 @@ export function RadioGroup(props: RadioGroupProps): ReactNode {
     labelPlacement: props.labelPlacement,
     source,
     // Read-only: the controlled `checked` puts the native selection back.
-    select: (next, source) => (props.readOnly ? undefined : setValue(next, details(props.onValueChange, { source, reason: 'select' }))),
+    select: (next, source) => (props.readOnly ? undefined : setValue(next as T, details(props.onValueChange, { source, reason: 'select' }))),
   };
   return (
     <RadioGroupContext value={context}>
@@ -150,7 +175,7 @@ export function RadioGroup(props: RadioGroupProps): ReactNode {
         role="radiogroup"
         label={props.label}
         description={props.description}
-        orientation={props.orientation}
+        orientation={props.orientation ?? (button ? 'horizontal' : undefined)}
         disabled={props.disabled}
         required={props.required}
         readOnly={props.readOnly}
@@ -164,7 +189,16 @@ export function RadioGroup(props: RadioGroupProps): ReactNode {
         onBlur={field.onBlur}
         source={source}
         rootRef={setRef}
+        itemsProps={{ 'data-appearance': button ? 'button' : undefined, 'data-full-width': fullWidthAttr(props.fullWidth) }}
       >
+        {props.options?.map((entry) => {
+          const option = optionOf(entry);
+          return (
+            <Radio key={`${typeof option.value}:${option.value}`} value={option.value} disabled={option.disabled} className={option.className} style={option.style}>
+              {option.label ?? String(option.value)}
+            </Radio>
+          );
+        })}
         {props.children}
       </ChoiceGroupFrame>
     </RadioGroupContext>
