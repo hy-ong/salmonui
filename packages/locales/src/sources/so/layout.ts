@@ -10,8 +10,14 @@ export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freez
   collapse: 'Laab',
 });
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'Xog ma jirto',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Cabbirka beddel',
+  collapsePane: 'Laab',
+  expandPane: 'Fidi',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

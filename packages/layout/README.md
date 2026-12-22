@@ -1,6 +1,6 @@
 # @salmonui/layout
 
-Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions, Statistic, Typography, DashboardLayout, Image, Result, Watermark and Masonry for Salmon UI.
+Container, PageLayout, Stack, Compact, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions, Statistic, Typography, DashboardLayout, Image, Result, Watermark and Masonry for Salmon UI.
 
 ```sh
 npm install @salmonui/layout @salmonui/core react react-dom
@@ -38,7 +38,9 @@ module it renders, so it is the only stylesheet that family needs.
 Public entry points:
 
 - `@salmonui/layout/container`
+- `@salmonui/layout/page-layout`
 - `@salmonui/layout/stack`
+- `@salmonui/layout/compact`
 - `@salmonui/layout/grid`
 - `@salmonui/layout/empty-state`
 - `@salmonui/layout/section`
@@ -57,6 +59,7 @@ Public entry points:
 - `@salmonui/layout/result`
 - `@salmonui/layout/watermark`
 - `@salmonui/layout/masonry`
+- `@salmonui/layout/use-breakpoint`
 
 ## Documentation
 

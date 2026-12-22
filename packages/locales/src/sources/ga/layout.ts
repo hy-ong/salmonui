@@ -9,8 +9,14 @@ export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freez
   collapse: 'Laghdaigh',
 });
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'Níl aon sonraí ann',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Athraigh an méid',
+  collapsePane: 'Laghdaigh',
+  expandPane: 'Leathnaigh',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

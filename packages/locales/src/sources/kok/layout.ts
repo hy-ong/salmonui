@@ -9,8 +9,14 @@ export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freez
   collapse: 'आंखडायात',
 });
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'डेटा ना',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'आकार बदलात',
+  collapsePane: 'आंखडायात',
+  expandPane: 'विस्तार करात',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

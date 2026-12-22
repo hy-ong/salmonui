@@ -9,8 +9,14 @@ export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freez
   collapse: 'Vou in',
 });
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'Geen data nie',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Verander grootte',
+  collapsePane: 'Vou in',
+  expandPane: 'Vou uit',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

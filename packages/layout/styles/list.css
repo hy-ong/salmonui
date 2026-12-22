@@ -37,3 +37,238 @@ ol.salmon-list > .salmon-list-item {
   color: var(--salmon-text-secondary);
   font-size: var(--salmon-font-size-sm);
 }
+
+.salmon-list[data-size='sm'] > .salmon-list-item { padding-block: var(--salmon-space-1); }
+.salmon-list[data-size='lg'] > .salmon-list-item { padding-block: var(--salmon-space-3); }
+
+.salmon-list[data-dividers='false'] > .salmon-list-item + .salmon-list-item,
+.salmon-list[data-columns] > .salmon-list-item + .salmon-list-item {
+  border-block-start: 0;
+}
+
+/* Up to `columns` equal columns, fewer as the list narrows (the Grid formula). */
+.salmon-list[data-columns] {
+  display: grid;
+  gap: var(--salmon-list-own-gap);
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(
+      min(
+        100%,
+        max(
+          var(--salmon-list-min-column-size, 16rem),
+          (100% - (var(--salmon-list-own-columns) - 1) * var(--salmon-list-own-gap)) / var(--salmon-list-own-columns) - 0.5px
+        )
+      ),
+      1fr
+    )
+  );
+}
+
+.salmon-list[data-columns] > .salmon-list-item {
+  min-inline-size: 0;
+}
+
+.salmon-list-item-main {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--salmon-space-1) var(--salmon-space-3);
+  min-inline-size: 0;
+}
+
+.salmon-list-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--salmon-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.salmon-list-item-actions > li + li {
+  padding-inline-start: var(--salmon-space-2);
+  border-inline-start: 1px solid var(--salmon-border-subtle);
+}
+
+.salmon-list-item-extra {
+  margin-inline-start: auto;
+}
+
+/* Vertical: actions under the content; `extra` adds a column of its own at the inline end.
+   Ordered items stay `list-item` (their number), so they stack. */
+ul.salmon-list[data-layout='vertical'] > .salmon-list-item:has(> .salmon-list-item-main) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-columns: auto;
+  align-items: start;
+}
+
+.salmon-list[data-layout='vertical'] > .salmon-list-item > :is(.salmon-list-item-main, .salmon-list-item-actions) {
+  grid-column: 1;
+}
+
+.salmon-list[data-layout='vertical'] > .salmon-list-item > .salmon-list-item-extra {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.salmon-list[data-layout='vertical'] > .salmon-list-item:has(> .salmon-list-item-actions) > .salmon-list-item-extra {
+  grid-row: 1 / span 2;
+}
+
+.salmon-list-item-meta {
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: var(--salmon-space-3);
+  min-inline-size: 0;
+}
+
+.salmon-list-item-meta-media {
+  display: flex;
+  flex: 0 0 auto;
+}
+
+.salmon-list-item-meta-content {
+  min-inline-size: 0;
+}
+
+.salmon-list-item-meta-title {
+  font-weight: var(--salmon-font-weight-semibold);
+}
+
+.salmon-list-item-meta-description {
+  color: var(--salmon-text-secondary);
+  font-size: var(--salmon-font-size-sm);
+}
+
+.salmon-list-frame {
+  box-sizing: border-box;
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-md);
+  line-height: var(--salmon-line-height-normal);
+  color: var(--salmon-text-primary);
+}
+
+.salmon-list-frame[data-bordered] {
+  border: 1px solid var(--salmon-border-subtle);
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+  background: var(--salmon-surface-raised);
+}
+
+/* On the children: the frame's own corners keep the outer container radius. */
+.salmon-list-frame[data-bordered] > * {
+  --salmon-container-radius: var(--salmon-radius-md);
+}
+
+.salmon-list-header,
+.salmon-list-footer,
+.salmon-list-empty,
+.salmon-list-load-more,
+.salmon-list-pagination {
+  box-sizing: border-box;
+  padding: var(--salmon-space-2) var(--salmon-space-3);
+}
+
+.salmon-list-header {
+  font-weight: var(--salmon-font-weight-semibold);
+}
+
+.salmon-list-load-more,
+.salmon-list-pagination {
+  display: flex;
+  justify-content: center;
+}
+
+.salmon-list-pagination {
+  justify-content: flex-end;
+}
+
+.salmon-list-frame[data-bordered] > .salmon-list-header { border-block-end: 1px solid var(--salmon-border-subtle); }
+.salmon-list-frame[data-bordered] > .salmon-list-footer { border-block-start: 1px solid var(--salmon-border-subtle); }
+
+.salmon-list-frame[data-bordered] > :is(.salmon-list-header, .salmon-list-footer, .salmon-list-empty, .salmon-list-load-more, .salmon-list-pagination),
+.salmon-list-frame[data-bordered] > .salmon-list > .salmon-list-item,
+.salmon-list-frame[data-bordered] > .salmon-list-skeleton > .salmon-list-skeleton-row {
+  padding-inline: var(--salmon-space-4);
+}
+
+.salmon-list-frame[aria-busy='true'] > .salmon-list {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.salmon-list-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: var(--salmon-space-3);
+  padding: var(--salmon-space-2) var(--salmon-space-3);
+}
+
+.salmon-list-skeleton-row + .salmon-list-skeleton-row {
+  border-block-start: 1px solid var(--salmon-border-subtle);
+}
+
+.salmon-list-skeleton-circle,
+.salmon-list-skeleton-line {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--salmon-border-subtle);
+}
+
+.salmon-list-skeleton-circle {
+  flex: 0 0 auto;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+}
+
+.salmon-list-skeleton-lines {
+  display: grid;
+  flex: 1;
+  gap: var(--salmon-space-2);
+}
+
+.salmon-list-skeleton-line {
+  block-size: 0.75em;
+  border-radius: var(--salmon-radius-sm);
+}
+
+.salmon-list-skeleton-line:last-child {
+  inline-size: 60%;
+}
+
+/* Direction sign: -1 under the nearest dir="rtl", 1 under dir="ltr". */
+:where([dir='rtl']) { --salmon-dir: -1; }
+:where([dir='ltr']) { --salmon-dir: 1; }
+
+/* The wave of the core shimmer keyframes, toward the inline end. */
+.salmon-list-skeleton-circle::after,
+.salmon-list-skeleton-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--salmon-surface-raised), transparent);
+  opacity: 0.7;
+  transform: translateX(-100%);
+  scale: var(--salmon-dir, 1) 1;
+  animation: salmon-data-grid-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .salmon-list-skeleton-circle::after,
+  .salmon-list-skeleton-line::after {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .salmon-list-skeleton-circle,
+  .salmon-list-skeleton-line {
+    border: 1px solid GrayText;
+  }
+}

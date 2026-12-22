@@ -1,0 +1,89 @@
+/* @salmonui/layout/compact: Compact and Compact.Addon. Self-contained; logical properties only.
+   Every control reads --salmon-control-radius for the corners of its box, so
+   the children need no rules of their own here. */
+
+/* Direction sign: -1 under the nearest dir="rtl", 1 under dir="ltr". */
+:where([dir='rtl']) { --salmon-dir: -1; }
+:where([dir='ltr']) { --salmon-dir: 1; }
+
+.salmon-compact {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: stretch;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+.salmon-compact[data-orientation='vertical'] { flex-direction: column; }
+.salmon-compact[data-full-width] {
+  display: flex;
+  inline-size: 100%;
+}
+
+.salmon-compact > * { min-inline-size: 0; }
+/* The fields share the width; buttons and addons keep theirs. */
+.salmon-compact[data-full-width][data-orientation='horizontal'] > :not(button, a, .salmon-compact-addon) { flex: 1 1 0%; }
+
+/* Corners: border-radius takes physical corners only, so the inline ones are
+   multiplied by the direction sign (1 or 0). A control may render its popup or
+   a hidden form input after itself: neither counts as the next child. */
+.salmon-compact > * {
+  --salmon-compact-start: calc(var(--salmon-radius-md) * max(0, var(--salmon-dir, 1)));
+  --salmon-compact-end: calc(var(--salmon-radius-md) * max(0, -1 * var(--salmon-dir, 1)));
+}
+.salmon-compact[data-orientation='horizontal'] > :not(:first-child) {
+  --salmon-control-radius: var(--salmon-compact-end) var(--salmon-compact-start) var(--salmon-compact-start) var(--salmon-compact-end);
+}
+.salmon-compact[data-orientation='vertical'] > :not(:first-child) {
+  --salmon-control-radius: 0 0 var(--salmon-radius-md) var(--salmon-radius-md);
+}
+.salmon-compact[data-orientation='horizontal'] > :first-child:has(~ :not([popover], dialog, input)) {
+  --salmon-control-radius: var(--salmon-compact-start) var(--salmon-compact-end) var(--salmon-compact-end) var(--salmon-compact-start);
+  --salmon-control-radius-end: 0px;
+}
+.salmon-compact[data-orientation='vertical'] > :first-child:has(~ :not([popover], dialog, input)) {
+  --salmon-control-radius: var(--salmon-radius-md) var(--salmon-radius-md) 0 0;
+}
+.salmon-compact[data-orientation] > :not(:first-child):has(~ :not([popover], dialog, input)) {
+  --salmon-control-radius: 0px;
+  --salmon-control-radius-end: 0px;
+}
+/* A popup inside a child, or beside it, is not part of the join. */
+.salmon-compact.salmon-compact.salmon-compact :is([popover], dialog) {
+  --salmon-control-radius: initial;
+  --salmon-control-radius-end: initial;
+}
+
+/* Touching borders overlap by their 1px; the hovered or focused child shows all of its own. */
+.salmon-compact[data-orientation='horizontal'] > :not(:first-child, [popover], dialog) { margin-inline-start: -1px; }
+.salmon-compact[data-orientation='vertical'] > :not(:first-child, [popover], dialog) { margin-block-start: -1px; }
+.salmon-compact > :hover:not([popover], dialog) { position: relative; z-index: 1; }
+.salmon-compact > :focus-within:not([popover], dialog) { position: relative; z-index: 2; }
+
+.salmon-compact-addon {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--salmon-space-3);
+  min-block-size: var(--salmon-control-height-md, 32px);
+  padding-inline: var(--salmon-control-padding-md, 12px);
+  border: 1px solid var(--salmon-border-default);
+  border-radius: var(--salmon-control-radius, var(--salmon-radius-md));
+  background: var(--salmon-surface-sunken);
+  color: var(--salmon-text-secondary);
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-control-font-size-md, var(--salmon-font-size-md));
+  line-height: var(--salmon-line-height-normal);
+  white-space: nowrap;
+}
+.salmon-compact-addon[data-size='sm'] {
+  min-block-size: var(--salmon-control-height-sm, 24px);
+  padding-inline: var(--salmon-control-padding-sm, 8px);
+  font-size: var(--salmon-font-size-sm);
+}
+.salmon-compact-addon[data-size='lg'] {
+  min-block-size: var(--salmon-control-height-lg, 40px);
+  padding-inline: var(--salmon-control-padding-lg, 16px);
+  font-size: var(--salmon-font-size-lg);
+}

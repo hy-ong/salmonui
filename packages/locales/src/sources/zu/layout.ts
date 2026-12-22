@@ -8,8 +8,14 @@ export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freez
   collapse: 'Goqa',
 });
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'Ayikho idatha',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Shintsha usayizi',
+  collapsePane: 'Goqa',
+  expandPane: 'Nweba',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

@@ -1,6 +1,6 @@
 // Server markup of the Layout display components:
 // Container, Stack, Grid, EmptyState, Section, Card, Avatar, Timeline and List render
-// complete HTML on the server. All but Avatar are server components
+// complete HTML on the server. All but Avatar and EmptyState are pure server components
 // (no hooks; tooling/checks/server-boundary.mjs asserts their graphs).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,11 +9,13 @@ import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { Avatar, AvatarGroup, initialsOf } from '@salmonui/layout/avatar';
 import { Badge } from '@salmonui/notifications/badge';
-import { Card, CardActions, CardBody, CardDescription, CardHeader, CardMedia, CardSeparator, CardTitle } from '@salmonui/layout/card';
+import { Card, CardActions, CardBody, CardDescription, CardGrid, CardGridItem, CardHeader, CardMedia, CardSeparator, CardTitle } from '@salmonui/layout/card';
+import { Compact, CompactAddon } from '@salmonui/layout/compact';
 import { Container } from '@salmonui/layout/container';
 import { EmptyState } from '@salmonui/layout/empty-state';
 import { Grid, GridItem } from '@salmonui/layout/grid';
 import { List, ListItem } from '@salmonui/layout/list';
+import { PageContent, PageFooter, PageHeader, PageLayout } from '@salmonui/layout/page-layout';
 import { Section } from '@salmonui/layout/section';
 import { Stack, StackItem } from '@salmonui/layout/stack';
 import { Table } from '@salmonui/layout/table';
@@ -109,6 +111,13 @@ describe('Stack', () => {
     assert.match(html(h(Stack, { gap: 0 })), /style="gap:0rem"/);
   });
 
+  it('one-axis gaps, reversed wrap, a separator between children and another element', () => {
+    assert.equal(html(h(Stack, { gap: 4, rowGap: 2, wrap: 'reverse', justify: 'evenly' })), '<div class="salmon-stack" style="row-gap:0.5rem;column-gap:1rem" data-justify="evenly" data-wrap="reverse"></div>');
+    const dot = '<div class="salmon-stack-separator" aria-hidden="true">·</div>';
+    assert.equal(html(h(Stack, { separator: '·' }, h('b', null, 'a'), null, h('b', null, 'c'))), `<div class="salmon-stack"><b>a</b>${dot}<b>c</b></div>`);
+    assert.equal(html(h(Stack, { render: (props) => h('nav', props) }, 'x')), '<nav class="salmon-stack">x</nav>');
+  });
+
   it('Stack.Item grow', () => {
     assert.equal(Stack.Item, StackItem);
     assert.equal(html(h(StackItem, { grow: true }, 'x')), '<div class="salmon-stack-item" data-grow="">x</div>');
@@ -122,15 +131,46 @@ describe('Grid', () => {
     assert.equal(html(h(Grid, { columns: 3, gap: 2 })), '<div class="salmon-grid" style="--salmon-grid-own-columns:3;--salmon-grid-own-gap:0.5rem"></div>');
   });
 
+  it('a value per breakpoint fills the wider ones; numeric spans mark the cell', () => {
+    assert.equal(
+      html(h(Grid, { columns: { base: 1, lg: 3 }, columnGap: 2, justify: 'center' })),
+      '<div class="salmon-grid" style="--salmon-grid-own-columns:1;--salmon-grid-own-columns-sm:1;--salmon-grid-own-columns-md:1;--salmon-grid-own-columns-lg:3;--salmon-grid-own-columns-xl:3;--salmon-grid-own-columns-2xl:3;--salmon-grid-own-column-gap:0.5rem" data-responsive="" data-justify="center"></div>',
+    );
+    assert.equal(html(h(GridItem, { span: 8, offset: 2, order: 1 })), '<div class="salmon-grid-item" style="--salmon-grid-own-span:8;--salmon-grid-own-offset:2;--salmon-grid-own-order:1" data-cells=""></div>');
+  });
+
   it('Grid.Item span and align', () => {
     assert.equal(Grid.Item, GridItem);
     assert.equal(html(h(GridItem, { span: 'full', align: 'end' }, 'x')), '<div class="salmon-grid-item" data-span="full" data-align="end">x</div>');
   });
 });
 
+describe('Compact', () => {
+  it('a group of joined children with addon cells', () => {
+    assert.equal(
+      html(h(Compact, { 'aria-label': 'Site', fullWidth: true }, h(CompactAddon, { size: 'sm' }, 'https://'))),
+      '<div role="group" aria-label="Site" class="salmon-compact" data-orientation="horizontal" data-full-width=""><div class="salmon-compact-addon" data-size="sm">https://</div></div>',
+    );
+  });
+});
+
+describe('PageLayout', () => {
+  it('header, main and footer landmarks in a frame', () => {
+    assert.equal(
+      html(h(PageLayout, { minHeight: '100%' }, h(PageHeader, { sticky: true }, 'H'), h(PageContent, null, 'C'), h(PageFooter, null, 'F'))),
+      '<div class="salmon-page-layout" style="min-block-size:100%"><header class="salmon-page-layout-header" data-sticky="">H</header><main class="salmon-page-layout-content">C</main><footer class="salmon-page-layout-footer">F</footer></div>',
+    );
+  });
+});
+
 describe('EmptyState', () => {
-  it('renders only the parts it gets; the icon is decorative', () => {
-    assert.equal(html(h(EmptyState, null)), '<div class="salmon-empty-state"></div>');
+  it('draws an illustration and says "No data" by default; a title or an icon replaces them, image takes a URL or false', () => {
+    assert.match(html(h(EmptyState, null)), /^<div class="salmon-empty-state"><div class="salmon-empty-state-icon" aria-hidden="true"><svg [^>]*>.*<\/svg><\/div><div class="salmon-empty-state-description">No data<\/div><\/div>$/);
+    assert.equal(html(h(EmptyState, { title: 'No orders', image: false, size: 'sm' })), '<div class="salmon-empty-state" data-size="sm"><div class="salmon-empty-state-title">No orders</div></div>');
+    assert.match(html(h(EmptyState, { image: '/empty.png' })), /aria-hidden="true"><img src="\/empty.png" alt=""\/><\/div>/);
+  });
+
+  it('renders the parts it gets; the icon is decorative', () => {
     assert.equal(
       html(h(EmptyState, { title: 'No orders', icon: h('svg'), action: h('button', null, 'New'), role: 'status' }, 'Create one.')),
       '<div role="status" class="salmon-empty-state"><div class="salmon-empty-state-icon" aria-hidden="true"><svg></svg></div><div class="salmon-empty-state-title">No orders</div><div class="salmon-empty-state-description">Create one.</div><div class="salmon-empty-state-action"><button>New</button></div></div>',
@@ -200,6 +240,21 @@ describe('Card', () => {
     assert.match(html(h(CardActions)), /data-orientation="horizontal"/);
   });
 
+  it('title, extra, cover and actions build the parts; loading replaces the body', () => {
+    assert.equal(
+      html(h(Card, { title: 'Orders', extra: 'All', actions: [h('button', null, 'Go')], variant: 'borderless', hoverable: true, inner: true }, 'Body')),
+      '<div class="salmon-card" data-orientation="vertical" data-variant="borderless" data-hoverable="" data-inner=""><div class="salmon-card-header"><div class="salmon-card-header-caption"><h3 class="salmon-card-title">Orders</h3></div><div class="salmon-card-header-extra">All</div></div><div class="salmon-card-body">Body</div><div data-orientation="horizontal" class="salmon-card-actions"><button>Go</button></div></div>',
+    );
+    const out = html(h(Card, { loading: true }, 'Body'));
+    assert.match(out, /^<div aria-busy="true" class="salmon-card"/);
+    assert.match(out, /salmon-card-skeleton/);
+    assert.doesNotMatch(out, /Body/);
+  });
+
+  it('Card.Grid cells', () => {
+    assert.equal(html(h(CardGrid, { columns: 2 }, h(CardGridItem, null, 'a'))), '<div style="--salmon-card-own-columns:2" class="salmon-card-grid"><div data-hoverable="" class="salmon-card-grid-item">a</div></div>');
+  });
+
   it('the parts are dot and flat exports', () => {
     assert.equal(Card.Header, CardHeader);
     assert.equal(Card.Actions, CardActions);  });
@@ -251,7 +306,7 @@ describe('List', () => {
 describe('stylesheets', () => {
   it('each family has a self-contained stylesheet with logical properties, included in styles.css', () => {
     const all = readFileSync(new URL('../dist/styles.css', import.meta.url), 'utf8');
-    for (const name of ['container', 'stack', 'grid', 'empty-state', 'section', 'table', 'card', 'avatar', 'timeline', 'list', 'typography', 'statistic', 'descriptions', 'divider', 'image', 'result', 'watermark', 'masonry']) {
+    for (const name of ['container', 'page-layout', 'stack', 'compact', 'grid', 'empty-state', 'section', 'table', 'card', 'avatar', 'timeline', 'list', 'typography', 'statistic', 'descriptions', 'divider', 'image', 'result', 'watermark', 'masonry']) {
       const css = readFileSync(new URL(`../dist/${name}.css`, import.meta.url), 'utf8');
       assert.match(css, new RegExp(`\\.salmon-${name}\\b`));
       assert.doesNotMatch(css, /@import/);

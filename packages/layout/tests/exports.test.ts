@@ -4,16 +4,18 @@ import { describeExportSurface } from '../../core/tests/export-surface.ts';
 
 describeExportSurface('@salmonui/layout', {
   './container': ['Container'],
+  './page-layout': ['PageLayout', 'PageHeader', 'PageContent', 'PageFooter'],
   './stack': ['Stack', 'StackItem'],
+  './compact': ['Compact', 'CompactAddon'],
   './grid': ['Grid', 'GridItem'],
   './empty-state': ['EmptyState'],
   './section': ['Section'],
   './table': ['Table'],
   './splitter': ['Splitter', 'SplitterPane'],
-  './card': ['Card', 'CardHeader', 'CardTitle', 'CardDescription', 'CardBody', 'CardMedia', 'CardActions', 'CardSeparator'],
+  './card': ['Card', 'CardHeader', 'CardTitle', 'CardDescription', 'CardBody', 'CardMedia', 'CardGrid', 'CardGridItem', 'CardActions', 'CardSeparator'],
   './avatar': ['Avatar', 'AvatarGroup'],
   './timeline': ['Timeline', 'TimelineItem'],
-  './list': ['List', 'ListItem'],
+  './list': ['List', 'ListItem', 'ListItemMeta'],
   './divider': ['Divider'],
   './descriptions': ['Descriptions'],
   './statistic': ['Statistic', 'StatisticTimer'],
@@ -23,4 +25,5 @@ describeExportSurface('@salmonui/layout', {
   './result': ['Result'],
   './watermark': ['Watermark'],
   './masonry': ['Masonry', 'MasonryItem'],
+  './use-breakpoint': ['useBreakpoint'],
 });

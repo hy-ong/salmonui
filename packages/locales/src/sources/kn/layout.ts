@@ -8,8 +8,14 @@ export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freez
   collapse: 'ಕುಗ್ಗಿಸಿ',
 });
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'ಡೇಟಾ ಇಲ್ಲ',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'ಗಾತ್ರ ಬದಲಿಸಿ',
+  collapsePane: 'ಕುಗ್ಗಿಸಿ',
+  expandPane: 'ವಿಸ್ತರಿಸಿ',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

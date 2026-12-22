@@ -30,8 +30,86 @@ import '@salmonui/layout/avatar/styles.css';
 - `.salmon-list-item` is a wrapping flex row, so an `Avatar`, the text and
   a trailing badge or time line up; a child with
   `.salmon-list-item-description` wraps onto its own secondary line.
-- Items are separated by a thin line.
-- `List.Item` is the same component as `ListItem`.
+- Items are separated by a thin line (`dividers={false}` removes it).
+- `List.Item` is the same component as `ListItem`, `List.Meta` the same as
+  `ListItemMeta`.
+
+## Data items
+
+`items` with `renderItem` renders one item per entry and replaces
+`children`. A returned `ListItem` element is used as is; anything else is
+wrapped in one. `getItemKey` gives the React key (default: the index).
+
+```tsx
+<List
+  aria-label="People"
+  items={people}
+  getItemKey={(person) => person.id}
+  renderItem={(person) => (
+    <ListItem actions={[<a href={`/people/${person.id}`}>Edit</a>]} extra={person.joined}>
+      <List.Meta
+        media={<Avatar name={person.name} shape="circle" />}
+        title={person.name}
+        description={person.role}
+      />
+    </ListItem>
+  )}
+/>
+```
+
+`ListItemMeta` lines up a picture (`media`), a `title` and a
+`description`. On `ListItem`, `actions` is a row of controls split by short
+lines and `extra` sits at the inline end; with either one the children are
+wrapped in `.salmon-list-item-main`. The items of an `ordered` list are not
+flex rows, so there these parts stack.
+
+## Appearance and layout
+
+| Prop | Values | Default |
+| --- | --- | --- |
+| `bordered` | a framed surface around the list and its bands | `false` |
+| `size` | `'sm' \| 'md' \| 'lg'` (item padding) | `'md'` |
+| `dividers` | lines between the items | `true` |
+| `layout` | `'horizontal'`, or `'vertical'` (actions under the content, `extra` at the inline end) | `'horizontal'` |
+| `columns` | a grid of up to this many columns, without lines | one item per row |
+| `gap` | gap of the grid: steps of 0.25rem, or a CSS length | `4` |
+
+The grid drops columns as the list itself narrows, never below a column of
+16rem (`--salmon-list-min-column-size`).
+
+## Header, footer, paging and states
+
+`header` and `footer` are bands above and below the list. `loadMore` is
+centred below it and `pagination` sits at the inline end; the list does not
+page by itself. `empty` shows when `items` is an empty array, and no `<ul>`
+is rendered then. `loading` sets `aria-busy`: without items it shows three
+skeleton rows, with items it dims them and blocks the pointer.
+
+With any of `header`, `footer`, `loadMore`, `pagination`, `empty`,
+`loading` or `bordered`, the list sits in a `<div class="salmon-list-frame">`.
+`className`, `style`, `aria-*` and every other DOM prop stay on the `<ul>` /
+`<ol>`, as on [Table](/docs/layout/table).
+
+```tsx
+import { EmptyState } from '@salmonui/layout/empty-state';
+import { Pager } from '@salmonui/navigation/pager';
+import '@salmonui/layout/empty-state/styles.css';
+import '@salmonui/navigation/pager/styles.css';
+
+<List
+  bordered
+  aria-label="Orders"
+  header="Orders"
+  loading={loading}
+  items={orders}
+  renderItem={(order) => order.title}
+  empty={<EmptyState title="No orders" />}
+  pagination={<Pager totalCount={total} pageSize={20} page={page} onPageChange={(e) => setPage(e.page)} />}
+/>
+```
+
+The [Pager](/docs/navigation/pager) comes from `@salmonui/navigation`; the
+list itself does not depend on it.
 
 `List` is for display only. A list the user selects from, checks or navigates with the arrow keys is
 `Listbox` ([Listbox](/docs/dropdowns/listbox)), which carries the APG
@@ -138,7 +216,7 @@ belongs to the application and React owns the lifecycle.
 mutation methods. Keep items in state, update them with `setItems(...)`,
 and look items up in that array.
 
-**Header.** There is no built-in header. Render a heading and
+**Header.** `Listbox` has no built-in header. Render a heading and
 connect it:
 
 ```tsx
@@ -178,5 +256,3 @@ effect or a ref callback.
 
 API reference: [`@salmonui/layout/list`](/docs/reference/layout/list) and
 [`@salmonui/dropdowns/listbox`](/docs/reference/dropdowns/listbox).
-
-The JavaScript is 0.30 KB gzip and the stylesheet 0.32 KB.

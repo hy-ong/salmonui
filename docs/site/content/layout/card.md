@@ -3,7 +3,7 @@ title: Card
 description: A server-component card with header, media, body, actions and separator parts, vertical or horizontal, rendered as a div, an article or a link.
 category: Containers
 order: 10
-demos: [card, card-padding]
+demos: [card, card-options, card-padding]
 ---
 
 `Card` groups content about one subject. It ships as stable CSS classes
@@ -37,6 +37,32 @@ export function Profile() {
 
 <!-- demo: card -->
 
+## Title, cover and actions as props
+
+For a plain card, `title`, `extra`, `cover` and `actions` build the parts; the
+children become the body. Write the parts yourself when the header needs a
+description, an avatar or another heading level.
+
+```tsx
+<Card title="Orders" extra={<a href="/orders">All orders</a>} actions={<Button>Export</Button>}>
+  12 open orders
+</Card>
+```
+
+<!-- demo: card-options -->
+
+| Prop | Effect |
+| --- | --- |
+| `title`, `extra` | a header, with `extra` at its inline end (`Card.Header` has `extra` too) |
+| `cover` | a `Card.Media` between the header and the body |
+| `actions` | a `Card.Actions` below the body; one node or an array |
+| `loading` | a skeleton in place of the body, with `aria-busy`; on a Card made of parts it replaces them all, so set it on the `Card.Body` to keep the header |
+| `hoverable` | a shadow while the pointer is over the card |
+| `variant` | `'outlined'` (default) or `'borderless'` |
+| `inner` | the look of a titled card inside another card's body |
+
+`title` is the card's heading, not the HTML `title` attribute.
+
 ## Parts
 
 | Part | Element and class |
@@ -46,7 +72,9 @@ export function Profile() {
 | `Card.Title` | `<h3 class="salmon-card-title">` (`level` 1 to 6) |
 | `Card.Description` | `<p class="salmon-card-description">` |
 | `Card.Media` | `.salmon-card-media`, full-bleed `<img>` / `<video>`, optional `title` overlay |
-| `Card.Body` | `.salmon-card-body` |
+| `Card.Body` | `.salmon-card-body`; `loading` shows a skeleton |
+| `Card.Grid` | `.salmon-card-grid`, cells edge to edge; `columns` (default 3) |
+| `Card.GridItem` | `.salmon-card-grid-item`; `hoverable` (default on) |
 | `Card.Actions` | `.salmon-card-actions`, `orientation: 'horizontal' \| 'vertical'` |
 | `Card.Separator` | `<hr class="salmon-card-separator">` |
 
@@ -62,6 +90,46 @@ markup with `.salmon-card` classes also works.
   `Card.Body` elements in your own grid.
 - A whole-card link is `render={(p) => <a {...p} href="/ada" />}`; keep
   buttons out of a linked card.
+
+## Cells
+
+`Card.Grid` directly in the Card divides it into equal cells with a line
+between them, at most `columns` (default 3) and fewer when the card is narrow
+(a cell is at least `--salmon-card-grid-min-column-size`, 10rem, wide).
+
+```tsx
+<Card>
+  <Card.Header>
+    <Card.Title>Reports</Card.Title>
+  </Card.Header>
+  <Card.Grid columns={2}>
+    <Card.GridItem>Sales</Card.GridItem>
+    <Card.GridItem>Stock</Card.GridItem>
+  </Card.Grid>
+</Card>
+```
+
+## Tabs in a card
+
+Put [`Tabs`](/docs/navigation/tabs) directly in the Card, after the header. The
+tab list runs edge to edge with its text on the header's inset line, and each
+`TabPanel` brings the padding of a body.
+
+```tsx
+<Card>
+  <Card.Header>
+    <Card.Title>Customer</Card.Title>
+  </Card.Header>
+  <Tabs defaultValue="orders">
+    <TabList aria-label="Customer">
+      <Tab value="orders">Orders</Tab>
+      <Tab value="notes">Notes</Tab>
+    </TabList>
+    <TabPanel value="orders">…</TabPanel>
+    <TabPanel value="notes">…</TabPanel>
+  </Tabs>
+</Card>
+```
 
 ## Padding
 
@@ -105,7 +173,5 @@ needed there.
   <DataGrid aria-label="Orders" data={orders} columns={columns} />
 </Card>
 ```
-
-The stylesheet is 0.85 KB gzip; the JavaScript is 0.64 KB.
 
 API reference: [`@salmonui/layout/card`](/docs/reference/layout/card) and [`@salmonui/layout/avatar`](/docs/reference/layout/avatar).

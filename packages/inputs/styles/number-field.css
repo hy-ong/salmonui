@@ -47,11 +47,11 @@
 
 /* At the group's inline end the buttons follow its corners, inside the 1px border. */
 .salmon-number-field-stepper:last-child > .salmon-number-field-step:first-child {
-  border-start-end-radius: calc(var(--salmon-radius-md) - 1px);
+  border-start-end-radius: var(--salmon-control-radius-end, calc(var(--salmon-radius-md) - 1px));
 }
 
 .salmon-number-field-stepper:last-child > .salmon-number-field-step:last-child {
-  border-end-end-radius: calc(var(--salmon-radius-md) - 1px);
+  border-end-end-radius: var(--salmon-control-radius-end, calc(var(--salmon-radius-md) - 1px));
 }
 
 .salmon-number-field-step:focus-visible {

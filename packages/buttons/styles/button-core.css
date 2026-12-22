@@ -39,7 +39,7 @@
   padding-inline: var(--salmon-button-pad);
   overflow: hidden;
   border: 1px solid var(--salmon-button-bd);
-  border-radius: var(--salmon-radius-md);
+  border-radius: var(--salmon-control-radius, var(--salmon-radius-md));
   background: var(--salmon-button-bg);
   color: var(--salmon-button-fg);
   font-family: var(--salmon-font-sans);

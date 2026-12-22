@@ -8,8 +8,14 @@ export const typography = /* @__PURE__ */ Object.freeze({
   collapse: 'Collapse',
 });
 
+export const emptyState = /* @__PURE__ */ Object.freeze({
+  noData: 'No data',
+});
+
 export const splitter = /* @__PURE__ */ Object.freeze({
   resizePane: 'Resize',
+  collapsePane: 'Collapse',
+  expandPane: 'Expand',
 });
 
 export const dashboardLayout = /* @__PURE__ */ Object.freeze({

@@ -69,6 +69,47 @@
   font-weight: var(--salmon-font-weight-semibold);
 }
 
+/* size: 'md' is the rules above. */
+.salmon-table[data-size='sm'] {
+  font-size: var(--salmon-font-size-sm);
+}
+
+.salmon-table[data-size='sm'] > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+  block-size: 28px;
+  padding-inline: var(--salmon-control-padding-sm, 8px);
+}
+
+.salmon-table[data-size='sm'] > thead > tr > th {
+  block-size: 32px;
+}
+
+.salmon-table[data-size='lg'] > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+  block-size: 48px;
+  padding-inline: var(--salmon-control-padding-lg, 16px);
+}
+
+/* The Data Grid's stripe and hover surfaces; hover comes last, so it shows on striped rows too. */
+.salmon-table[data-striped] > tbody > tr:nth-child(even) {
+  background: var(--salmon-surface-striped);
+}
+
+.salmon-table[data-hoverable] > tbody > tr:hover {
+  background: var(--salmon-surface-hover);
+}
+
+.salmon-table[data-bordered] > :is(thead, tbody, tfoot) > tr > :is(th, td):not(:last-child) {
+  border-inline-end: 1px solid var(--salmon-border-subtle);
+}
+
+/* The full column line replaces the header's short divider. */
+.salmon-table[data-bordered] > thead > tr > th:not(:last-child) {
+  border-inline-end-color: var(--salmon-surface-table-header-border, var(--salmon-border-subtle));
+}
+
+.salmon-table[data-bordered] > thead > tr > th::after {
+  content: none;
+}
+
 /* The frame already has a border. */
 .salmon-table > :last-child > tr:last-child > :is(th, td) {
   border-block-end: 0;

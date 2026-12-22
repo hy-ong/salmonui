@@ -9,7 +9,7 @@ const rows = [
 
 export default function LayoutTableDemo() {
   return (
-    <Table aria-label="Order lines">
+    <Table aria-label="Order lines" striped bordered hoverable>
       <thead>
         <tr>
           <th scope="col">SKU</th>

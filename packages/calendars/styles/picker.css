@@ -41,7 +41,7 @@
   padding-inline: var(--salmon-control-px) calc(var(--salmon-control-px) - var(--salmon-control-pull, 4px));
   background: var(--salmon-surface-raised);
   border: 1px solid var(--salmon-border-default);
-  border-radius: var(--salmon-radius-md);
+  border-radius: var(--salmon-control-radius, var(--salmon-radius-md));
 }
 
 .salmon-picker__control:focus-within {

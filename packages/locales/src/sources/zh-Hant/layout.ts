@@ -7,8 +7,14 @@ export const typography = /* @__PURE__ */ Object.freeze({
   collapse: '收合',
 });
 
+export const emptyState = /* @__PURE__ */ Object.freeze({
+  noData: '沒有資料',
+});
+
 export const splitter = /* @__PURE__ */ Object.freeze({
   resizePane: '調整大小',
+  collapsePane: '收合',
+  expandPane: '展開',
 });
 
 export const dashboardLayout = /* @__PURE__ */ Object.freeze({

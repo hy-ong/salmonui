@@ -40,9 +40,12 @@ export function Form() {
 | --- | --- | --- |
 | `direction` | `'vertical'`, `'horizontal'` | `'vertical'` |
 | `gap` | a number of spacing steps, or a CSS length | `4` (1rem); 12px inside a container (Card, Dialog, …); directly inside a `Container`, its gutter |
+| `rowGap`, `columnGap` | the same as `gap`, for one axis | `gap` |
 | `align` | `'start'`, `'center'`, `'end'`, `'stretch'`, `'baseline'` | `'stretch'` |
-| `justify` | `'start'`, `'center'`, `'end'`, `'between'` | `'start'` |
-| `wrap` | `boolean` | off |
+| `justify` | `'start'`, `'center'`, `'end'`, `'between'`, `'around'`, `'evenly'` | `'start'` |
+| `wrap` | `boolean`, `'reverse'` | off |
+| `separator` | content between every two children | none |
+| `render` | a function that renders another root element | a `<div>` |
 | `verticalBelow` | a number of pixels, or a CSS length | off |
 
 ## Gap
@@ -64,6 +67,35 @@ container that pads its content (a Card body, a Dialog or Drawer body, a
 Popover, a TabPanel, an Accordion panel, a Dashboard panel) the default is
 12px, the container's own inset (`--salmon-group-gap`, see
 [Spacing](/docs/layout/spacing)).
+
+`rowGap` and `columnGap` set one axis and win over `gap`, for a wrapped row
+whose lines sit closer than its items: `<Stack direction="horizontal" wrap
+columnGap={4} rowGap={2}>`.
+
+## Separators and other elements
+
+`separator` puts content between every two children, for example a dot or a
+rule. It is decorative (`aria-hidden`) and takes part in the gap; empty
+children (`null`, `false`) get none.
+
+```tsx
+<Stack direction="horizontal" gap={2} separator="·">
+  <span>Taipei</span>
+  <span>3 orders</span>
+  <span>Open</span>
+</Stack>
+```
+
+`render` swaps the `<div>` for another element and gets the computed props:
+
+```tsx
+<Stack direction="horizontal" gap={4} render={(props) => <nav {...props} />} aria-label="Sections">
+  …
+</Stack>
+```
+
+To join fields and buttons into one control, use
+[`Compact`](/docs/layout/compact).
 
 ## Rows that turn into columns
 

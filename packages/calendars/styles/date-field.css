@@ -47,7 +47,7 @@
   padding-inline: var(--salmon-control-padding-md, 12px);
   background: var(--salmon-surface-raised);
   border: 1px solid var(--salmon-border-default);
-  border-radius: var(--salmon-radius-md);
+  border-radius: var(--salmon-control-radius, var(--salmon-radius-md));
   box-sizing: border-box;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;

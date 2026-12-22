@@ -8,7 +8,7 @@
   --salmon-timeline-dot: 12px;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: max-content auto minmax(0, 1fr);
+  grid-template-columns: var(--salmon-timeline-opposite-size, max-content) auto minmax(0, 1fr);
   column-gap: var(--salmon-space-3);
   margin: 0;
   padding: 0;
@@ -51,21 +51,37 @@
   background: var(--salmon-border-subtle);
 }
 
-.salmon-timeline-dot {
+.salmon-timeline-dot,
+.salmon-timeline-spinner {
+  --salmon-timeline-dot-color: var(--salmon-text-secondary);
   display: block;
   flex: 0 0 auto;
   inline-size: var(--salmon-timeline-dot);
   block-size: var(--salmon-timeline-dot);
   margin-block-start: 0.35em;
   border-radius: 50%;
-  background: var(--salmon-text-secondary);
 }
 
-.salmon-timeline-item[data-tone='primary'] .salmon-timeline-dot { background: var(--salmon-color-primary); }
-.salmon-timeline-item[data-tone='info'] .salmon-timeline-dot { background: var(--salmon-color-info); }
-.salmon-timeline-item[data-tone='success'] .salmon-timeline-dot { background: var(--salmon-color-success); }
-.salmon-timeline-item[data-tone='warning'] .salmon-timeline-dot { background: var(--salmon-color-warning); }
-.salmon-timeline-item[data-tone='danger'] .salmon-timeline-dot { background: var(--salmon-color-danger); }
+.salmon-timeline-dot {
+  background: var(--salmon-timeline-dot-color);
+}
+
+.salmon-timeline-spinner {
+  box-sizing: border-box;
+  border: 2px solid var(--salmon-timeline-dot-color);
+  border-inline-end-color: transparent;
+  animation: salmon-timeline-spin 0.8s linear infinite;
+}
+
+@keyframes salmon-timeline-spin {
+  to { transform: rotate(1turn); }
+}
+
+.salmon-timeline-item[data-tone='primary'] :is(.salmon-timeline-dot, .salmon-timeline-spinner) { --salmon-timeline-dot-color: var(--salmon-color-primary); }
+.salmon-timeline-item[data-tone='info'] :is(.salmon-timeline-dot, .salmon-timeline-spinner) { --salmon-timeline-dot-color: var(--salmon-color-info); }
+.salmon-timeline-item[data-tone='success'] :is(.salmon-timeline-dot, .salmon-timeline-spinner) { --salmon-timeline-dot-color: var(--salmon-color-success); }
+.salmon-timeline-item[data-tone='warning'] :is(.salmon-timeline-dot, .salmon-timeline-spinner) { --salmon-timeline-dot-color: var(--salmon-color-warning); }
+.salmon-timeline-item[data-tone='danger'] :is(.salmon-timeline-dot, .salmon-timeline-spinner) { --salmon-timeline-dot-color: var(--salmon-color-danger); }
 
 /* A custom marker (an icon drawn in currentColor) takes the item's tone too. */
 .salmon-timeline-item[data-tone='primary'] > .salmon-timeline-marker { color: var(--salmon-color-primary); }
@@ -74,37 +90,92 @@
 .salmon-timeline-item[data-tone='warning'] > .salmon-timeline-marker { color: var(--salmon-color-warning); }
 .salmon-timeline-item[data-tone='danger'] > .salmon-timeline-marker { color: var(--salmon-color-danger); }
 
+/* The item's own `color` beats its tone; the disabled rules below beat both. */
+.salmon-timeline-item[data-color] > .salmon-timeline-marker { color: var(--salmon-timeline-color); }
+.salmon-timeline-item[data-color] > :where(.salmon-timeline-marker) > :is(.salmon-timeline-dot, .salmon-timeline-spinner) { --salmon-timeline-dot-color: var(--salmon-timeline-color); }
+
 .salmon-timeline-item[aria-disabled='true'],
 .salmon-timeline-item[aria-disabled='true'] > .salmon-timeline-opposite,
 .salmon-timeline-item[aria-disabled='true'] > .salmon-timeline-marker {
   color: var(--salmon-text-disabled);
 }
 
-.salmon-timeline-item[aria-disabled='true'] .salmon-timeline-dot {
-  background: var(--salmon-border-default);
+.salmon-timeline-item[aria-disabled='true'] :is(.salmon-timeline-dot, .salmon-timeline-spinner) {
+  --salmon-timeline-dot-color: var(--salmon-border-default);
+}
+
+.salmon-timeline[data-variant='outlined'] > .salmon-timeline-item > :where(.salmon-timeline-marker) > .salmon-timeline-dot {
+  box-sizing: border-box;
+  border: 2px solid var(--salmon-timeline-dot-color);
+  background: transparent;
+}
+
+/* Dashed: the line after a loading item, and the line that leads to the pending one. */
+.salmon-timeline-item:is([aria-busy]:not(:last-child), :has(+ .salmon-timeline-item[data-pending])) > .salmon-timeline-marker::after {
+  inline-size: 0;
+  border-inline-start: 2px dashed var(--salmon-border-subtle);
+  background: none;
 }
 
 /* align: 'end' (default) puts content at the inline end; 'start' mirrors;
    alternate / alternateReverse switch per item and give both sides room. */
 .salmon-timeline[data-align='start'] {
-  grid-template-columns: minmax(0, 1fr) auto max-content;
+  grid-template-columns: minmax(0, 1fr) auto var(--salmon-timeline-opposite-size, max-content);
 }
 
 .salmon-timeline[data-align='start'] .salmon-timeline-opposite { order: 3; text-align: start; }
 .salmon-timeline[data-align='start'] .salmon-timeline-content { order: -1; text-align: end; }
 
-.salmon-timeline[data-align^='alternate'] {
+/* Alternating, or an item with its own `placement`: content can be on either side, so both get room. */
+.salmon-timeline[data-align^='alternate'],
+.salmon-timeline[data-orientation='vertical']:has(> .salmon-timeline-item[data-placement]) {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+/* There the columns are equal, so `oppositeSize` limits the opposite box, kept against the line.
+   :where keeps this below the rules that move the box to the other side. */
+.salmon-timeline[data-orientation='vertical']:where([data-align^='alternate'], :has(> .salmon-timeline-item[data-placement])) > .salmon-timeline-item > .salmon-timeline-opposite {
+  inline-size: 100%;
+  max-inline-size: var(--salmon-timeline-opposite-size, none);
+  justify-self: end;
+}
+
+.salmon-timeline[data-orientation='vertical'][data-align='start'] > .salmon-timeline-item > .salmon-timeline-opposite {
+  justify-self: start;
 }
 
 .salmon-timeline[data-align='alternate'] > .salmon-timeline-item:nth-child(even) .salmon-timeline-opposite,
 .salmon-timeline[data-align='alternateReverse'] > .salmon-timeline-item:nth-child(odd) .salmon-timeline-opposite {
   order: 3;
+  justify-self: start;
   text-align: start;
 }
 
 .salmon-timeline[data-align='alternate'] > .salmon-timeline-item:nth-child(even) .salmon-timeline-content,
 .salmon-timeline[data-align='alternateReverse'] > .salmon-timeline-item:nth-child(odd) .salmon-timeline-content {
+  order: -1;
+  text-align: end;
+}
+
+/* An item's `placement` beats every `align`, including the nth-child rules above. */
+.salmon-timeline[data-align][data-orientation='vertical'] > .salmon-timeline-item[data-placement='end'] > .salmon-timeline-opposite {
+  order: 0;
+  justify-self: end;
+  text-align: end;
+}
+
+.salmon-timeline[data-align][data-orientation='vertical'] > .salmon-timeline-item[data-placement='end'] > .salmon-timeline-content {
+  order: 0;
+  text-align: start;
+}
+
+.salmon-timeline[data-align][data-orientation='vertical'] > .salmon-timeline-item[data-placement='start'] > .salmon-timeline-opposite {
+  order: 3;
+  justify-self: start;
+  text-align: start;
+}
+
+.salmon-timeline[data-align][data-orientation='vertical'] > .salmon-timeline-item[data-placement='start'] > .salmon-timeline-content {
   order: -1;
   text-align: end;
 }
@@ -136,7 +207,7 @@
   flex-direction: row;
 }
 
-.salmon-timeline[data-orientation='horizontal'] .salmon-timeline-dot {
+.salmon-timeline[data-orientation='horizontal'] :is(.salmon-timeline-dot, .salmon-timeline-spinner) {
   margin-block-start: 0;
 }
 
@@ -145,4 +216,16 @@
   block-size: 2px;
   margin-block: 0;
   margin-inline: var(--salmon-space-1);
+}
+
+.salmon-timeline[data-orientation='horizontal'] > .salmon-timeline-item:is([aria-busy]:not(:last-child), :has(+ .salmon-timeline-item[data-pending])) > .salmon-timeline-marker::after {
+  block-size: 0;
+  border-inline-start: 0;
+  border-block-start: 2px dashed var(--salmon-border-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salmon-timeline-spinner {
+    animation-duration: 2.4s;
+  }
 }
