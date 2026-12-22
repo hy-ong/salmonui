@@ -8,9 +8,18 @@
   /* 1rem (4 spacing steps of 0.25rem) on the page; 12px inside a container,
      which sets --salmon-group-gap. */
   --salmon-grid-own-gap: var(--salmon-grid-gap, var(--salmon-group-gap, 1rem));
+  --salmon-grid-own-row-gap: var(--salmon-grid-own-gap);
+  --salmon-grid-own-column-gap: var(--salmon-grid-own-gap);
+  /* The column count in effect: `columns`, or the viewport breakpoint's (below). */
+  --salmon-grid-own-count: var(--salmon-grid-own-columns);
+  --salmon-grid-own-columns-sm: initial;
+  --salmon-grid-own-columns-md: initial;
+  --salmon-grid-own-columns-lg: initial;
+  --salmon-grid-own-columns-xl: initial;
+  --salmon-grid-own-columns-2xl: initial;
   box-sizing: border-box;
   display: grid;
-  gap: var(--salmon-grid-own-gap);
+  gap: var(--salmon-grid-own-row-gap) var(--salmon-grid-own-column-gap);
   /* Up to `columns` equal columns, never narrower than the minimum column
      width (16rem by default): each track is at least the larger of the
      minimum and the width that fits exactly `columns`, so auto-fill makes at
@@ -24,13 +33,39 @@
         100%,
         max(
           var(--salmon-grid-min-column-size, 16rem),
-          (100% - (var(--salmon-grid-own-columns) - 1) * var(--salmon-grid-own-gap)) / var(--salmon-grid-own-columns) - 0.5px
+          (100% - (var(--salmon-grid-own-columns) - 1) * var(--salmon-grid-own-column-gap)) / var(--salmon-grid-own-columns) - 0.5px
         )
       ),
       1fr
     )
   );
 }
+
+.salmon-grid[data-align='start'] { align-items: start; }
+.salmon-grid[data-align='center'] { align-items: center; }
+.salmon-grid[data-align='end'] { align-items: end; }
+.salmon-grid[data-align='stretch'] { align-items: stretch; }
+.salmon-grid[data-align='baseline'] { align-items: baseline; }
+
+/* `columns` per viewport breakpoint: exactly that many columns. */
+.salmon-grid[data-responsive] {
+  grid-template-columns: repeat(var(--salmon-grid-own-count), minmax(0, 1fr));
+}
+
+/* Numeric spans: a wrapping row of items as wide as the columns they span.
+   With n columns of width w and gap g, the row is n(w + g) - g wide, so s
+   columns are s(row + g) / n - g. The 0.02px slack keeps rounding from wrapping
+   a full row. Any other child is one column wide. */
+.salmon-grid:has(> .salmon-grid-item[data-cells]) {
+  display: flex;
+  flex-wrap: wrap;
+}
+.salmon-grid[data-nowrap]:has(> .salmon-grid-item[data-cells]) { flex-wrap: nowrap; }
+.salmon-grid[data-justify='center'] { justify-content: center; }
+.salmon-grid[data-justify='end'] { justify-content: flex-end; }
+.salmon-grid[data-justify='between'] { justify-content: space-between; }
+.salmon-grid[data-justify='around'] { justify-content: space-around; }
+.salmon-grid[data-justify='evenly'] { justify-content: space-evenly; }
 
 /* Grid children may shrink to their column; wide content wraps or scrolls inside. */
 .salmon-grid > * {
@@ -45,6 +80,42 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
+  /* Reset on every item, so an item of a nested Grid does not inherit them. */
+  --salmon-grid-own-span: 1;
+  --salmon-grid-own-offset: 0;
+  --salmon-grid-own-order: 0;
+  --salmon-grid-own-span-now: var(--salmon-grid-own-span);
+  --salmon-grid-own-offset-now: var(--salmon-grid-own-offset);
+  --salmon-grid-own-order-now: var(--salmon-grid-own-order);
+  --salmon-grid-own-span-sm: initial;
+  --salmon-grid-own-span-md: initial;
+  --salmon-grid-own-span-lg: initial;
+  --salmon-grid-own-span-xl: initial;
+  --salmon-grid-own-span-2xl: initial;
+  --salmon-grid-own-offset-sm: initial;
+  --salmon-grid-own-offset-md: initial;
+  --salmon-grid-own-offset-lg: initial;
+  --salmon-grid-own-offset-xl: initial;
+  --salmon-grid-own-offset-2xl: initial;
+  --salmon-grid-own-order-sm: initial;
+  --salmon-grid-own-order-md: initial;
+  --salmon-grid-own-order-lg: initial;
+  --salmon-grid-own-order-xl: initial;
+  --salmon-grid-own-order-2xl: initial;
+}
+
+.salmon-grid:has(> .salmon-grid-item[data-cells]) > * {
+  --salmon-grid-own-cell: calc((100% + var(--salmon-grid-own-column-gap)) / var(--salmon-grid-own-count));
+  box-sizing: border-box;
+  flex: 0 0 calc(var(--salmon-grid-own-cell) - var(--salmon-grid-own-column-gap) - 0.02px);
+}
+.salmon-grid:has(> .salmon-grid-item[data-cells]) > .salmon-grid-item {
+  flex-basis: calc(var(--salmon-grid-own-cell) * min(var(--salmon-grid-own-span-now), var(--salmon-grid-own-count)) - var(--salmon-grid-own-column-gap) - 0.02px);
+}
+.salmon-grid:has(> .salmon-grid-item[data-cells]) > .salmon-grid-item[data-span='full'] { flex-basis: 100%; }
+.salmon-grid-item[data-cells] {
+  order: var(--salmon-grid-own-order-now);
+  margin-inline-start: calc(var(--salmon-grid-own-cell) * var(--salmon-grid-own-offset-now));
 }
 
 /* A whole row at any column count, so it never overflows a single column. */
@@ -54,3 +125,46 @@
 .salmon-grid-item[data-align='center'] { align-self: center; }
 .salmon-grid-item[data-align='end'] { align-self: end; }
 .salmon-grid-item[data-align='stretch'] { align-self: stretch; }
+
+/* Per viewport breakpoint (the Tailwind widths): the component fills every
+   breakpoint from the next smaller one; one without a value keeps the base. */
+@media (min-width: 40rem) {
+  .salmon-grid[data-responsive] { --salmon-grid-own-count: var(--salmon-grid-own-columns-sm, var(--salmon-grid-own-columns)); }
+  .salmon-grid-item[data-responsive] {
+    --salmon-grid-own-span-now: var(--salmon-grid-own-span-sm, var(--salmon-grid-own-span));
+    --salmon-grid-own-offset-now: var(--salmon-grid-own-offset-sm, var(--salmon-grid-own-offset));
+    --salmon-grid-own-order-now: var(--salmon-grid-own-order-sm, var(--salmon-grid-own-order));
+  }
+}
+@media (min-width: 48rem) {
+  .salmon-grid[data-responsive] { --salmon-grid-own-count: var(--salmon-grid-own-columns-md, var(--salmon-grid-own-columns)); }
+  .salmon-grid-item[data-responsive] {
+    --salmon-grid-own-span-now: var(--salmon-grid-own-span-md, var(--salmon-grid-own-span));
+    --salmon-grid-own-offset-now: var(--salmon-grid-own-offset-md, var(--salmon-grid-own-offset));
+    --salmon-grid-own-order-now: var(--salmon-grid-own-order-md, var(--salmon-grid-own-order));
+  }
+}
+@media (min-width: 64rem) {
+  .salmon-grid[data-responsive] { --salmon-grid-own-count: var(--salmon-grid-own-columns-lg, var(--salmon-grid-own-columns)); }
+  .salmon-grid-item[data-responsive] {
+    --salmon-grid-own-span-now: var(--salmon-grid-own-span-lg, var(--salmon-grid-own-span));
+    --salmon-grid-own-offset-now: var(--salmon-grid-own-offset-lg, var(--salmon-grid-own-offset));
+    --salmon-grid-own-order-now: var(--salmon-grid-own-order-lg, var(--salmon-grid-own-order));
+  }
+}
+@media (min-width: 80rem) {
+  .salmon-grid[data-responsive] { --salmon-grid-own-count: var(--salmon-grid-own-columns-xl, var(--salmon-grid-own-columns)); }
+  .salmon-grid-item[data-responsive] {
+    --salmon-grid-own-span-now: var(--salmon-grid-own-span-xl, var(--salmon-grid-own-span));
+    --salmon-grid-own-offset-now: var(--salmon-grid-own-offset-xl, var(--salmon-grid-own-offset));
+    --salmon-grid-own-order-now: var(--salmon-grid-own-order-xl, var(--salmon-grid-own-order));
+  }
+}
+@media (min-width: 96rem) {
+  .salmon-grid[data-responsive] { --salmon-grid-own-count: var(--salmon-grid-own-columns-2xl, var(--salmon-grid-own-columns)); }
+  .salmon-grid-item[data-responsive] {
+    --salmon-grid-own-span-now: var(--salmon-grid-own-span-2xl, var(--salmon-grid-own-span));
+    --salmon-grid-own-offset-now: var(--salmon-grid-own-offset-2xl, var(--salmon-grid-own-offset));
+    --salmon-grid-own-order-now: var(--salmon-grid-own-order-2xl, var(--salmon-grid-own-order));
+  }
+}
