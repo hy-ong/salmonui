@@ -9,7 +9,7 @@ export default function SliderBasicsDemo() {
   const [committed, setCommitted] = useState(40);
   return (
     <div style={{ display: 'grid', gap: 24, maxInlineSize: 360 }}>
-      <Slider label="Volume" defaultValue={40} fill valueLabel={{ show: 'focus' }} onValueChange={setLive} onValueCommit={setCommitted} />
+      <Slider label="Volume" defaultValue={40} valueLabel={{ show: 'focus' }} onValueChange={setLive} onValueCommit={setCommitted} />
       <output>
         Live {live}, committed {committed}
       </output>
@@ -22,8 +22,10 @@ export default function SliderBasicsDemo() {
         formatOptions={{ style: 'currency', currency: 'USD', maximumFractionDigits: 0 }}
         ticks={{ placement: 'after', majorStep: 250, minorStep: 50, showMinor: true }}
       />
+      <Slider label="Temperature" step={null} defaultValue={26} marks={[0, { value: 26, label: '26°C' }, { value: 37, label: '37°C' }, 100]} />
+      <Slider label="Breakpoints" defaultValue={[10, 40, 80]} editable maxThumbs={5} draggableRange />
       <Slider label="Size" values={['XS', 'S', 'M', 'L', 'XL']} defaultValue="M" ticks={{ placement: 'after' }} />
-      <Slider label="Level" orientation="vertical" defaultValue={60} fill ticks={{ placement: 'after', majorStep: 25 }} />
+      <Slider label="Level" orientation="vertical" defaultValue={60} ticks={{ placement: 'after', majorStep: 25 }} />
     </div>
   );
 }

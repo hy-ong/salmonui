@@ -97,7 +97,6 @@ export default function InputsPerformanceDemo() {
         <Slider
           label="Uncontrolled slider"
           defaultValue={50}
-          fill
           valueLabel={{ show: 'always' }}
           ticks={{ placement: 'after', majorStep: 25 }}
           renderTick={(tick) => {

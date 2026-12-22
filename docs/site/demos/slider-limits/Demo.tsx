@@ -41,7 +41,6 @@ export default function SliderLimitsDemo() {
           max={max}
           step={step}
           defaultValue={20}
-          fill
           ticks={{ placement: 'after', majorStep: step * 2, formatOptions: { style: 'unit', unit: 'percent' } }}
           formatOptions={{ style: 'unit', unit: 'percent' }}
           valueLabel={{ show: 'always', format: (value) => `${value} % off` }}

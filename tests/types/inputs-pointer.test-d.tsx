@@ -31,6 +31,7 @@ export const range = (
   />
 );
 // values entries are strings or numbers.
+export const many = <Slider value={[1, 5, 9] as readonly number[]} onValueChange={(v: readonly number[]) => v} editable step={null} marks={[1, { value: 5, label: 'five' }]} />;
 export const values = <Slider values={['S', 'M']} defaultValue="M" onValueChange={(v: string) => v} />;
 export const ticks = <Slider ticks={{ placement: 'both', majorStep: 10, minorStep: 2, showMinor: true, formatOptions: { style: 'percent' } }} renderTick={(c: SliderTickContext) => (c.major ? c.label : null)} valueLabel={{ show: 'hover', placement: 'after', format: (v: SliderScalar) => String(v) }} limits={{ minStart: 1, endFixed: true }} orientation="vertical" />;
 // @ts-expect-error placement is before, after, both or none
