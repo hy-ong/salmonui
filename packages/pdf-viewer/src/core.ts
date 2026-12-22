@@ -87,6 +87,29 @@ export function cancelable<T extends object>(fields: T): T & { preventDefault():
   return fields as T & { preventDefault(): void; readonly defaultPrevented: boolean };
 }
 
+/**
+ * Client rectangles and text of the part of `range` inside one text layer. Only
+ * text nodes count: `Range.getClientRects()` also returns the boxes of fully
+ * covered elements, which are whole pages once a selection leaves a page.
+ */
+function selectedText(range: Range, layer: HTMLElement): { readonly rects: DOMRect[]; readonly text: string } {
+  const rects: DOMRect[] = [];
+  let text = '';
+  const walker = layer.ownerDocument.createTreeWalker(layer, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!range.intersectsNode(node)) continue;
+    if (node.nodeName === 'BR') text += ' ';
+    if (node.nodeType !== 3) continue;
+    const part = layer.ownerDocument.createRange();
+    part.selectNodeContents(node);
+    if (node === range.startContainer) part.setStart(node, range.startOffset);
+    if (node === range.endContainer) part.setEnd(node, range.endOffset);
+    rects.push(...part.getClientRects());
+    text += part.toString();
+  }
+  return { rects, text: text.replace(/\s+/g, ' ').trim() };
+}
+
 export class ViewerCore {
   private props: PdfViewerProps;
   private state: CoreSnapshot;
@@ -94,6 +117,10 @@ export class ViewerCore {
   private engine: Engine | null = null;
   private engineInfo: DocumentInfo | null = null;
   private loadId = 0;
+  /** Aborts the document that is opening. */
+  private opening: AbortController | null = null;
+  /** Requested page (0-based) that is not laid out yet: `page` / `defaultPage` before the document loads. */
+  private startPage: number | null = null;
   private passwordSubmit: ((password: string) => void) | null = null;
   private passwordCancel: (() => void) | null = null;
   private root: HTMLElement | null = null;
@@ -107,7 +134,7 @@ export class ViewerCore {
   private frame = 0;
   private renderTimer: ReturnType<typeof setTimeout> | undefined;
   private lock: { page: number; until: number } | null = null;
-  private anchor: { page: number; fraction: number; cross: number } | null = null;
+  private anchor: { page: number; fraction: number } | null = null;
   private pageRow = 0;
   private matches: SearchMatch[] = [];
   private texts: PageText[] = [];
@@ -126,7 +153,9 @@ export class ViewerCore {
     const zoom = props.zoom ?? props.defaultZoom ?? 'auto';
     const scale = this.scaleFor(zoom, sizes, INITIAL_VIEWPORT, props);
     const layout = this.layoutFor(sizes, scale, INITIAL_VIEWPORT, props);
-    const page = Math.max(0, Math.min(sizes.length - 1, (props.page ?? props.defaultPage ?? 1) - 1));
+    const start = (props.page ?? props.defaultPage ?? 1) - 1;
+    if (start > 0) this.startPage = start;
+    const page = Math.max(0, Math.min(sizes.length - 1, start));
     this.pageRow = layout.rowOf[page] ?? 0;
     this.state = {
       status: props.src ? 'loading' : 'empty',
@@ -219,7 +248,7 @@ export class ViewerCore {
     if (this.viewportEl && old.boxes.length && !this.anchor) {
       const box = old.boxes[this.state.page];
       const offset = old.axis === 'x' ? Math.abs(this.viewportEl.scrollLeft) : this.viewportEl.scrollTop;
-      if (box) this.anchor = { page: this.state.page, fraction: ((old.axis === 'x' ? offset - box.x : offset - box.y) + 0) / (old.axis === 'x' ? box.width : box.height), cross: 0 };
+      if (box) this.anchor = { page: this.state.page, fraction: (old.axis === 'x' ? offset - box.x : offset - box.y) / (old.axis === 'x' ? box.width : box.height) };
     }
     this.pageRow = layout.rowOf[Math.min(next.page, next.sizes.length - 1)] ?? 0;
     this.set({ ...patch, scale, layout });
@@ -229,19 +258,34 @@ export class ViewerCore {
   }
   private renderedScale = 0;
 
+  /** Scroll offset of the pending anchor in the current layout; null without one. */
+  private anchorOffset(): number | null {
+    const { layout } = this.state;
+    const a = this.anchor;
+    if (!a) return null;
+    const box = layout.boxes[a.page];
+    if (!box) return null;
+    return Math.max(0, layout.axis === 'x' ? box.x + a.fraction * box.width : box.y + a.fraction * box.height);
+  }
+  /** Scrolls to the requested start page once it is laid out in the mounted viewport. */
+  private showStartPage(): boolean {
+    const page = this.startPage;
+    if (page === null || !this.viewportEl || !this.state.layout.boxes[page]) return false;
+    this.startPage = null;
+    this.anchor = null;
+    this.goToPage(page, 'load', false);
+    return true;
+  }
+
   /** Called by the component after React committed a new layout. */
   afterCommit(): void {
+    if (this.showStartPage()) return;
     const el = this.viewportEl;
     const a = this.anchor;
+    const target = this.anchorOffset();
     this.anchor = null;
-    if (!el || !a) return;
     const layout = this.state.layout;
-    const box = layout.boxes[a.page];
-    if (!box) return;
-    if (layout.mode === 'page') return;
-    const start = layout.axis === 'x' ? box.x : box.y;
-    const extent = layout.axis === 'x' ? box.width : box.height;
-    const target = Math.max(0, start + a.fraction * extent);
+    if (!el || !a || target === null || layout.mode === 'page') return;
     this.lock = { page: a.page, until: performance.now() + 200 };
     if (layout.axis === 'x') el.scrollLeft = this.rtl() ? -target : target;
     else el.scrollTop = target;
@@ -252,9 +296,16 @@ export class ViewerCore {
   setProps(props: PdfViewerProps): void {
     const prev = this.props;
     this.props = props;
-    if (prev.pageSizes !== props.pageSizes && !this.engineInfo) this.relayout({ sizes: sizesFrom(props) });
+    if ((prev.pageSizes !== props.pageSizes || prev.pageCount !== props.pageCount) && !this.engineInfo) this.relayout({ sizes: sizesFrom(props) });
     else if (prev.zoom !== props.zoom || prev.scrollMode !== props.scrollMode || prev.spreadMode !== props.spreadMode) this.relayout();
-    if (props.page !== undefined && props.page !== prev.page && props.page - 1 !== this.state.page) this.goToPage(props.page - 1, 'prop', false);
+    if (props.page !== undefined && props.page !== prev.page) {
+      if (props.page - 1 === this.state.page) this.startPage = null;
+      else if (this.engineInfo) this.goToPage(props.page - 1, 'prop', false);
+      else {
+        this.startPage = props.page - 1;
+        this.showStartPage();
+      }
+    }
     if (props.sidebar !== undefined && props.sidebar !== this.state.sidebar) this.set({ sidebar: props.sidebar });
     if (props.formValues !== undefined && props.formValues !== this.appliedForm && this.engine) {
       this.appliedForm = props.formValues;
@@ -265,17 +316,20 @@ export class ViewerCore {
 
   // Loading -----------------------------------------------------------------------
   async load(src: PdfViewerSource | null | undefined): Promise<void> {
-    const id = ++this.loadId;
-    this.engine?.destroy();
-    this.engine = null;
-    this.engineInfo = null;
+    // A `page` set together with a new `src` was clamped to the previous document.
+    if (this.engineInfo && this.props.page !== undefined && this.props.page - 1 !== this.state.page) this.startPage = this.props.page - 1;
+    this.destroy();
+    const id = this.loadId;
     this.matches = [];
     this.texts = [];
-    if (!src) {
-      this.set({ status: 'empty', error: null });
-      return;
-    }
+    this.searchRun++;
+    // Page elements outlive a document, and pdf.js appends to its layers: drop the old text, links and fields.
+    for (const page of this.mounted.values()) for (const layer of ['text', 'annotation', 'find']) page.querySelector(`:scope > .salmon-pdf-viewer__${layer}-layer`)?.replaceChildren();
+    for (const canvas of this.thumbCanvases.values()) delete canvas.dataset['rendered'];
+    this.set({ matchTotal: 0, matchIndex: -1, searching: false });
+    if (!src) return this.reset({ status: 'empty', error: null, passwordReason: null });
     this.set({ status: 'loading', error: null, passwordReason: null });
+    const opening = (this.opening = new AbortController());
     try {
       const { openDocument } = await import('./engine/controller.js');
       const engine = await openDocument({
@@ -283,6 +337,7 @@ export class ViewerCore {
         password: this.props.password,
         workerSrc: this.props.workerSrc,
         documentOptions: this.props.documentOptions,
+        signal: opening.signal,
         onPassword: (reason, submit, cancel) => {
           if (id !== this.loadId) return cancel();
           this.passwordSubmit = submit;
@@ -317,7 +372,8 @@ export class ViewerCore {
         this.appliedForm = this.props.formValues;
         engine.setFormValues(form);
       }
-      const page = Math.max(0, Math.min(info.pageCount - 1, this.state.page));
+      const page = Math.max(0, Math.min(info.pageCount - 1, this.startPage ?? this.state.page));
+      if (this.startPage !== null) this.startPage = page;
       this.renderedScale = 0;
       this.relayout({ status: 'ready', sizes: info.sizes, geometry: info.geometry, outline: info.outline, page, passwordReason: null });
       this.scheduleRender(0);
@@ -325,10 +381,18 @@ export class ViewerCore {
       if (this.state.find.query) this.runSearch(false);
     } catch (error) {
       if (id !== this.loadId) return;
+      opening.abort();
       const err = error instanceof Error ? error : new Error(String(error));
-      this.set({ status: 'error', error: err, passwordReason: null });
+      this.reset({ status: 'error', error: err, passwordReason: null });
       this.props.onLoadError?.(err);
     }
+  }
+  /** No document (none, or it failed): back to the `pageSizes` placeholders, without the previous document's pages. */
+  private reset(patch: Partial<CoreSnapshot>): void {
+    for (const page of this.mounted.values()) page.querySelector(':scope > .salmon-pdf-viewer__canvas-layer')?.replaceChildren();
+    for (const canvas of this.thumbCanvases.values()) canvas.width = 0;
+    const sizes = sizesFrom(this.props);
+    this.relayout({ ...patch, sizes, geometry: null, outline: [], page: Math.max(0, Math.min(sizes.length - 1, this.state.page)) });
   }
   submitPassword(password: string): void {
     const submit = this.passwordSubmit;
@@ -346,8 +410,13 @@ export class ViewerCore {
   }
   destroy(): void {
     this.loadId++;
+    this.opening?.abort();
+    this.opening = null;
+    this.passwordSubmit = null;
+    this.passwordCancel = null;
     this.engine?.destroy();
     this.engine = null;
+    this.engineInfo = null;
   }
 
   // DOM -------------------------------------------------------------------------------
@@ -371,7 +440,22 @@ export class ViewerCore {
     on(root, 'keydown', (e: KeyboardEvent) => this.onKeyDown(e));
     on(root, 'salmon-pdf-text', (e: CustomEvent<number>) => this.drawMatches(e.detail));
     on(root.ownerDocument, 'selectionchange', () => this.onSelection());
+    this.watchResolution(root.ownerDocument.defaultView ?? window);
     this.measure();
+  }
+  /** Redraws the pages when the device pixel ratio changes (browser zoom, another display). */
+  private watchResolution(win: Window): void {
+    let query: MediaQueryList;
+    const watch = () => {
+      query = win.matchMedia(`(resolution: ${win.devicePixelRatio}dppx)`);
+      query.addEventListener('change', changed, { once: true });
+    };
+    const changed = () => {
+      watch();
+      this.scheduleRender(120);
+    };
+    watch();
+    this.cleanup.push(() => query.removeEventListener('change', changed));
   }
   detach(): void {
     for (const c of this.cleanup.splice(0)) c();
@@ -407,7 +491,10 @@ export class ViewerCore {
     const el = this.viewportEl;
     if (!el) return;
     const viewport = { width: el.clientWidth, height: el.clientHeight };
-    if (viewport.width === this.state.viewport.width && viewport.height === this.state.viewport.height) return this.updateVisible();
+    if (viewport.width === this.state.viewport.width && viewport.height === this.state.viewport.height) {
+      if (!this.showStartPage()) this.updateVisible();
+      return;
+    }
     if (!(viewport.width > 0)) return;
     this.relayout({ viewport });
   }
@@ -420,10 +507,13 @@ export class ViewerCore {
   private updateVisible(): void {
     const el = this.viewportEl;
     const layout = this.state.layout;
-    const offset = el ? (layout.axis === 'x' ? Math.abs(el.scrollLeft) : el.scrollTop) : pageOffset(layout, this.state.page);
+    // Until the commit scrolls to the anchor or the start page, the scroll offset belongs to the previous layout.
+    const target = this.startPage === null ? this.anchorOffset() : pageOffset(layout, this.state.page);
+    const offset = target ?? (el ? (layout.axis === 'x' ? Math.abs(el.scrollLeft) : el.scrollTop) : pageOffset(layout, this.state.page));
     const extent = el ? (layout.axis === 'x' ? el.clientWidth : el.clientHeight) : this.state.viewport.height;
     const v = visiblePages(layout, offset, extent || this.state.viewport.height, 1, this.pageRow);
-    let page = layout.mode === 'page' ? this.state.page : v.current;
+    // The current page stays while its row (spread, wrapped row) is the current one.
+    let page = layout.mode === 'page' || target !== null || layout.rowOf[v.current] === layout.rowOf[this.state.page] ? this.state.page : v.current;
     if (this.lock && performance.now() < this.lock.until) page = this.lock.page;
     else this.lock = null;
     const visible = sameList(v.pages, this.state.visible) ? this.state.visible : v.pages;
@@ -488,7 +578,7 @@ export class ViewerCore {
       return;
     }
     this.thumbCanvases.set(index, canvas);
-    this.renderThumb(index, canvas);
+    if (canvas.dataset['rendered'] !== '1') this.renderThumb(index, canvas);
   }
   private renderThumb(index: number, canvas: HTMLCanvasElement): void {
     if (!this.engine) return;
@@ -505,6 +595,9 @@ export class ViewerCore {
     this.lock = { page, until: performance.now() + 400 };
     this.pageRow = layout.rowOf[page] ?? 0;
     const changed = page !== this.state.page;
+    // A layout waits for its commit (zoom and page changed together): scroll there, not to the old position.
+    this.startPage = this.anchor ? page : null;
+    this.anchor = null;
     this.set({ page });
     const el = this.viewportEl;
     if (el) {
@@ -549,10 +642,13 @@ export class ViewerCore {
     const min = 0.1 / this.state.scale;
     const max = 10 / this.state.scale;
     this.pinch.factor = Math.min(max, Math.max(min, factor));
-    const rect = content.getBoundingClientRect();
-    content.style.transformOrigin = `${x - rect.left}px ${y - rect.top}px`;
+    if (!this.state.pinching) {
+      // Measured once, before the transform: the scaled box would move the origin on every step.
+      const rect = content.getBoundingClientRect();
+      content.style.transformOrigin = `${x - rect.left}px ${y - rect.top}px`;
+      this.set({ pinching: true });
+    }
     content.style.transform = `scale(${this.pinch.factor})`;
-    if (!this.state.pinching) this.set({ pinching: true });
     clearTimeout(this.pinch.timer);
     if (commitAfter >= 0) this.pinch.timer = setTimeout(() => this.commitPinch(source), commitAfter);
   }
@@ -672,7 +768,11 @@ export class ViewerCore {
   }
   openFind(open: boolean): void {
     this.set({ findOpen: open });
-    if (open) queueMicrotask(() => requestAnimationFrame(() => this.findInput?.select()));
+    if (open) queueMicrotask(() => requestAnimationFrame(() => {
+      // select() alone does not focus the input in every browser.
+      this.findInput?.focus();
+      this.findInput?.select();
+    }));
     else {
       this.setQuery('', true);
       this.viewportEl?.focus({ preventScroll: true });
@@ -716,8 +816,10 @@ export class ViewerCore {
     this.set({ searching: true });
     if (this.texts.length !== engine.info.pageCount) {
       const texts: PageText[] = [];
-      for (let i = 0; i < engine.info.pageCount; i++) texts.push(await engine.pageText(i));
-      if (run !== this.searchRun) return this.result(false);
+      for (let i = 0; i < engine.info.pageCount; i++) {
+        texts.push(await engine.pageText(i));
+        if (run !== this.searchRun) return this.result(false);
+      }
       this.texts = texts;
     }
     this.matches = findMatches(this.texts, query, { matchCase, wholeWord });
@@ -795,10 +897,14 @@ export class ViewerCore {
         }
       }
     });
-    if (current && this.scrollToMatch) {
+    const view = this.viewportEl;
+    if (current && view && this.scrollToMatch) {
       this.scrollToMatch = false;
       this.lock = { page: index, until: performance.now() + 300 };
-      (current as HTMLElement).scrollIntoView({ block: 'center', inline: 'center' });
+      // Only the viewer scrolls: scrollIntoView() would also move the page around it.
+      const m = (current as HTMLElement).getBoundingClientRect();
+      const v = view.getBoundingClientRect();
+      view.scrollBy(m.left + m.width / 2 - v.left - v.width / 2, m.top + m.height / 2 - v.top - v.height / 2);
     }
   }
 
@@ -816,19 +922,14 @@ export class ViewerCore {
     const live = sel && sel.rangeCount && !sel.isCollapsed ? sel.getRangeAt(0) : null;
     const range = live && this.contentEl?.contains(live.commonAncestorContainer) ? live : this.lastRange;
     if (!range || !geometry) return [];
-    const text = range.toString().replace(/\s+/g, ' ').trim();
-    const rects = [...range.getClientRects()];
     const created: PdfTextMarkupAnnotation[] = [];
     const css = this.state.scale * PDF_TO_CSS;
     for (const [index, el] of this.mounted) {
+      const layer = el.querySelector<HTMLElement>(':scope > .salmon-pdf-viewer__text-layer');
+      if (!layer || !range.intersectsNode(layer)) continue;
       const box = el.getBoundingClientRect();
-      const local: CssRect[] = rects
-        .filter((r) => {
-          const cx = r.left + r.width / 2;
-          const cy = r.top + r.height / 2;
-          return cx >= box.left && cx <= box.right && cy >= box.top && cy <= box.bottom;
-        })
-        .map((r) => ({ left: r.left - box.left, top: r.top - box.top, width: r.width, height: r.height }));
+      const { rects, text } = selectedText(range, layer);
+      const local: CssRect[] = rects.map((r) => ({ left: r.left - box.left, top: r.top - box.top, width: r.width, height: r.height }));
       const lines = mergeLineRects(local);
       if (!lines.length || !geometry[index]) continue;
       created.push({
@@ -884,6 +985,7 @@ export class ViewerCore {
     const doc = this.root?.ownerDocument ?? document;
     try {
       const container = await this.engine.print(this.props.printResolution ?? 150, this.annotations());
+      if (!container) return false;
       doc.body.append(container);
       await Promise.all([...container.querySelectorAll('img')].map((img) => img.decode().catch(() => {})));
       const win = doc.defaultView ?? window;

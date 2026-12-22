@@ -24,8 +24,12 @@ function workerFor(pdfjs: Pdfjs, workerSrc: string | URL | undefined): PDFWorker
     if (!port) workers.set(key, (port = new Worker(workerSrc, { type: 'module' })));
     return pdfjs.PDFWorker.create({ port: port as never, verbosity: 0 });
   }
-  // An application-wide `GlobalWorkerOptions` setting wins over the bundled worker.
-  if (pdfjs.GlobalWorkerOptions.workerPort || pdfjs.GlobalWorkerOptions.workerSrc) return undefined;
+  // An application-wide `GlobalWorkerOptions` setting wins over the bundled worker. The port is
+  // passed explicitly: a worker pdf.js creates for it belongs to one document and dies with it,
+  // which fails the next document on the same port.
+  const { workerPort } = pdfjs.GlobalWorkerOptions;
+  if (workerPort) return pdfjs.PDFWorker.create({ port: workerPort as never, verbosity: 0 });
+  if (pdfjs.GlobalWorkerOptions.workerSrc) return undefined;
   defaultWorker ??= new Worker(new URL('./pdf-worker.js', import.meta.url), { type: 'module' });
   return pdfjs.PDFWorker.create({ port: defaultWorker as never, verbosity: 0 });
 }
@@ -48,6 +52,8 @@ export interface OpenOptions {
   readonly documentOptions?: Readonly<Record<string, unknown>> | undefined;
   readonly onPassword: (reason: 'required' | 'incorrect', submit: (password: string) => void, cancel: () => void) => void;
   readonly hooks: EngineHooks;
+  /** Aborts the download, the parsing or a pending password prompt. */
+  readonly signal: AbortSignal;
 }
 
 export interface PageLayers {
@@ -76,6 +82,10 @@ interface FieldObject {
 interface PageState {
   task: RenderTask | null;
   scale: number;
+  /** Device pixel ratio the canvas was drawn at. */
+  ratio: number;
+  /** The mounted annotation layer, once it renders. */
+  annotations: HTMLElement | null;
   textDone: boolean;
   annotationsDone: boolean;
   generation: number;
@@ -100,7 +110,8 @@ export interface Engine {
   textSpans(index: number): readonly HTMLElement[];
   setFormValues(values: PdfFormValues): void;
   formValues(): PdfFormValues;
-  print(dpi: number, annotations: readonly PdfTextMarkupAnnotation[]): Promise<HTMLElement>;
+  /** The print container; null when the document was closed meanwhile. */
+  print(dpi: number, annotations: readonly PdfTextMarkupAnnotation[]): Promise<HTMLElement | null>;
   save(annotations: readonly PdfTextMarkupAnnotation[]): Promise<Uint8Array>;
   destroy(): void;
 }
@@ -116,6 +127,7 @@ async function toInit(src: PdfViewerSource): Promise<Record<string, unknown>> {
 export async function openDocument(options: OpenOptions): Promise<Engine> {
   const pdfjs = await loadPdfjs();
   const init = await toInit(options.src);
+  options.signal.throwIfAborted();
   const worker = workerFor(pdfjs, options.workerSrc);
   const task: PDFDocumentLoadingTask = pdfjs.getDocument({
     verbosity: 0,
@@ -126,6 +138,7 @@ export async function openDocument(options: OpenOptions): Promise<Engine> {
     ...(options.password !== undefined ? { password: options.password } : {}),
     ...(worker ? { worker } : {}),
   });
+  options.signal.addEventListener('abort', () => void task.destroy(), { once: true });
   let cancelled = false;
   task.onPassword = (update: (password: string) => void, reason: number) => {
     options.onPassword(
@@ -188,11 +201,12 @@ async function createEngine(pdfjs: Pdfjs, task: PDFDocumentLoadingTask, doc: PDF
   ]);
   const title = ((metadata?.info as { Title?: unknown } | undefined)?.Title as string | undefined) || null;
 
-  // AcroForm fields: name -> widgets, widget id -> name.
+  // AcroForm fields: name -> widgets, widget id -> name. A field with several widgets (a radio
+  // group) also lists its parent dictionary, which has no type and holds no value.
   const fields = new Map<string, FieldObject[]>();
   const fieldEntries: Iterable<[string, unknown]> = rawFields instanceof Map ? rawFields : Object.entries((rawFields as Record<string, unknown> | null) ?? {});
   for (const [name, list] of fieldEntries) {
-    const widgets = (list as FieldObject[]).filter((w) => w && typeof w.id === 'string' && w.type !== 'button' && w.type !== 'signature');
+    const widgets = (list as FieldObject[]).filter((w) => w && typeof w.id === 'string' && !!w.type && w.type !== 'button' && w.type !== 'signature');
     if (widgets.length) fields.set(name, widgets);
   }
   const nameOf = new Map<string, string>();
@@ -213,17 +227,29 @@ async function createEngine(pdfjs: Pdfjs, task: PDFDocumentLoadingTask, doc: PDF
     return v == null ? '' : String(v);
   };
 
+  // Last value reported or applied per field: a check box fires `input` before pdf.js stores the
+  // change, and a text field fires `change` on blur with nothing new.
+  const reported = new Map<string, PdfFormValue>([...fields.keys()].map((name) => [name, readField(name)]));
+  const listeners = new AbortController();
+  let destroyed = false;
+
   // Form input from the annotation layer: pdf.js writes the storage in its own listener first.
   const onFormEvent = (event: Event) => {
     const el = (event.target as HTMLElement | null)?.closest?.('[data-element-id]');
     const id = el?.getAttribute('data-element-id');
     const name = id ? nameOf.get(id) : undefined;
-    if (name) queueMicrotask(() => hooks.formInput(name, readField(name)));
+    if (!name) return;
+    queueMicrotask(() => {
+      const value = readField(name);
+      if (readFieldEquals(reported.get(name) as PdfFormValue, value)) return;
+      reported.set(name, value);
+      hooks.formInput(name, value);
+    });
   };
 
   const goToNamed = (action: string) => {
     const current = hooks.currentPage();
-    const map: Record<string, number> = { NextPage: current + 1, PrevPage: current - 1, FirstPage: 1, LastPage: hooks.pageCount() };
+    const map: Record<string, number> = { NextPage: Math.min(hooks.pageCount(), current + 1), PrevPage: Math.max(1, current - 1), FirstPage: 1, LastPage: hooks.pageCount() };
     if (action in map) hooks.internalLink(map[action] as number);
   };
   const linkService = {
@@ -264,7 +290,7 @@ async function createEngine(pdfjs: Pdfjs, task: PDFDocumentLoadingTask, doc: PDF
 
   const viewportOf = (index: number, cssScale: number): PageViewport => (pages[index] as PDFPageProxy).getViewport({ scale: cssScale });
 
-  const draw = async (page: PDFPageProxy, viewport: PageViewport, intent: 'display' | 'print', dpr: number): Promise<{ canvas: HTMLCanvasElement; task: RenderTask }> => {
+  const draw = async (page: PDFPageProxy, viewport: PageViewport, intent: 'display' | 'print', dpr: number): Promise<{ canvas: HTMLCanvasElement; task: RenderTask; ratio: number }> => {
     const canvas = document.createElement('canvas');
     let ratio = dpr;
     if (viewport.width * viewport.height * ratio * ratio > MAX_CANVAS_PIXELS) ratio = Math.sqrt(MAX_CANVAS_PIXELS / (viewport.width * viewport.height));
@@ -278,7 +304,7 @@ async function createEngine(pdfjs: Pdfjs, task: PDFDocumentLoadingTask, doc: PDF
       ...(ratio !== 1 ? { transform: [ratio, 0, 0, ratio, 0, 0] } : {}),
       ...(intent === 'print' ? { printAnnotationStorage: storage.print } : {}),
     });
-    return { canvas, task: renderTask };
+    return { canvas, task: renderTask, ratio };
   };
 
   const engine: Engine = {
@@ -287,13 +313,14 @@ async function createEngine(pdfjs: Pdfjs, task: PDFDocumentLoadingTask, doc: PDF
     async renderPage(index, layers, cssScale) {
       const page = pages[index];
       if (!page) return;
-      let s = state.get(index);
-      if (!s) state.set(index, (s = { task: null, scale: 0, textDone: false, annotationsDone: false, generation: 0 }));
+      const s: PageState = state.get(index) ?? { task: null, scale: 0, ratio: 0, annotations: null, textDone: false, annotationsDone: false, generation: 0 };
+      state.set(index, s);
       const generation = ++s.generation;
       const viewport = viewportOf(index, cssScale);
-      if (s.scale !== cssScale || !layers.canvas.firstChild) {
+      const dpr = globalThis.devicePixelRatio || 1;
+      if (s.scale !== cssScale || s.ratio !== dpr || !layers.canvas.firstChild) {
         s.task?.cancel();
-        const { canvas, task: renderTask } = await draw(page, viewport, 'display', globalThis.devicePixelRatio || 1);
+        const { canvas, task: renderTask } = await draw(page, viewport, 'display', dpr);
         s.task = renderTask;
         try {
           await renderTask.promise;
@@ -303,21 +330,33 @@ async function createEngine(pdfjs: Pdfjs, task: PDFDocumentLoadingTask, doc: PDF
         if (s.generation !== generation) return;
         s.task = null;
         s.scale = cssScale;
+        s.ratio = dpr;
         canvas.setAttribute('aria-hidden', 'true');
         layers.canvas.replaceChildren(canvas);
       }
       if (!s.textDone) {
         s.textDone = true;
         const content = await textContent(index);
-        if (s.generation !== generation && !layers.page.isConnected) return;
+        // Released, or the document was closed: the layer may already belong to the next document.
+        if (state.get(index) !== s) return;
         const layer = new pdfjs.TextLayer({ textContentSource: content as never, container: layers.text, viewport });
         await layer.render();
+        if (state.get(index) !== s) return;
         spans.set(index, layer.textDivs as HTMLElement[]);
         layers.text.dispatchEvent(new CustomEvent('salmon-pdf-text', { bubbles: true, detail: index }));
       }
       if (!s.annotationsDone) {
         s.annotationsDone = true;
-        const annotations = await page.getAnnotations({ intent: 'display' });
+        const all = (await page.getAnnotations({ intent: 'display' })) as Array<{ id: string; annotationType: number; textContent?: unknown }>;
+        if (state.get(index) !== s) return;
+        const { TEXT, FILEATTACHMENT } = pdfjs.AnnotationType;
+        const annotations = all
+          // Note and attachment icons only open popups and downloads the viewer does not have;
+          // pdf.js would request icon files relative to the page for them.
+          .filter((a) => a.annotationType !== TEXT && a.annotationType !== FILEATTACHMENT)
+          // pdf.js prefers the text of the document's appearance to the stored value; an edited field shows the edit.
+          .map((a) => (a.textContent && storage.has(a.id) ? { ...a, textContent: undefined } : a));
+        s.annotations = layers.annotations;
         const flipped = viewport.clone({ dontFlip: true });
         const layer = new pdfjs.AnnotationLayer({
           div: layers.annotations as HTMLDivElement,
@@ -342,12 +381,16 @@ async function createEngine(pdfjs: Pdfjs, task: PDFDocumentLoadingTask, doc: PDF
           imageResourcesPath: '',
           enableScripting: false,
           hasJSActions: false,
-          fieldObjects: null,
+          // Widgets of one field on other pages follow an edit even while they are not mounted.
+          fieldObjects: rawFields,
         } as never);
         if (!listening.has(layers.annotations)) {
           listening.add(layers.annotations);
-          layers.annotations.addEventListener('input', onFormEvent);
-          layers.annotations.addEventListener('change', onFormEvent);
+          const { signal } = listeners;
+          layers.annotations.addEventListener('input', onFormEvent, { signal });
+          layers.annotations.addEventListener('change', onFormEvent, { signal });
+          // A "reset form" button: pdf.js sends a non-bubbling event to each widget.
+          layers.annotations.addEventListener('resetform', onFormEvent, { signal, capture: true });
         }
       }
     },
@@ -393,13 +436,20 @@ async function createEngine(pdfjs: Pdfjs, task: PDFDocumentLoadingTask, doc: PDF
           else if (type === 'listbox') value = Array.isArray(v) ? [...v] : [String(v)];
           else value = Array.isArray(v) ? v.join(',') : String(v);
           storage.setValue(w.id, { value });
-          // Rendered widgets show the new value at once.
-          for (const el of document.querySelectorAll<HTMLInputElement>(`[data-element-id="${CSS.escape(w.id)}"]`)) {
-            if (el.type === 'checkbox' || el.type === 'radio') el.checked = value === true;
-            else if (el instanceof HTMLSelectElement && Array.isArray(value)) for (const o of el.options) o.selected = value.includes(o.value);
-            else if ('value' in el) el.value = String(value);
+          // Rendered widgets show the new value at once (widget ids repeat across documents: only this viewer's layers).
+          for (const { annotations } of state.values()) {
+            for (const el of annotations?.querySelectorAll<HTMLInputElement>(`[data-element-id="${CSS.escape(w.id)}"]`) ?? []) {
+              if (el.type === 'checkbox' || el.type === 'radio') el.checked = value === true;
+              else if (el instanceof HTMLSelectElement && Array.isArray(value)) for (const o of el.options) o.selected = value.includes(o.value);
+              else if ('value' in el) {
+                el.value = String(value);
+                // pdf.js restores the document's text on blur until it sees an input event (not bubbling: no report).
+                if (!(el instanceof HTMLSelectElement)) el.dispatchEvent(new Event('input'));
+              }
+            }
           }
         }
+        reported.set(name, readField(name));
       }
     },
 
@@ -417,22 +467,30 @@ async function createEngine(pdfjs: Pdfjs, task: PDFDocumentLoadingTask, doc: PDF
       style.textContent = `@page { size: ${first.width}pt ${first.height}pt; margin: 0; }`;
       container.append(style);
       const scale = dpi / 72;
-      for (let i = 0; i < count; i++) {
-        const page = pages[i] as PDFPageProxy;
-        const { canvas, task: renderTask } = await draw(page, page.getViewport({ scale }), 'print', 1);
-        await renderTask.promise;
-        const ctx = canvas.getContext('2d');
-        if (ctx) paintMarkup(ctx, geometry[i] as PageGeometry, scale, annotations.filter((a) => a.page === i + 1));
-        const img = document.createElement('img');
-        img.alt = '';
-        img.src = await new Promise<string>((resolve) => canvas.toBlob((b) => resolve(b ? URL.createObjectURL(b) : canvas.toDataURL()), 'image/png'));
-        const size = sizes[i] as PdfPageSize;
-        img.style.width = `${size.width}pt`;
-        img.style.height = `${size.height}pt`;
-        const sheet = document.createElement('div');
-        sheet.className = 'salmon-pdf-viewer-print__page';
-        sheet.append(img);
-        container.append(sheet);
+      try {
+        for (let i = 0; i < count; i++) {
+          if (destroyed) throw new Error('The document was closed.');
+          const page = pages[i] as PDFPageProxy;
+          const { canvas, task: renderTask, ratio } = await draw(page, page.getViewport({ scale }), 'print', 1);
+          await renderTask.promise;
+          const ctx = canvas.getContext('2d');
+          // A very large page renders below `scale` (MAX_CANVAS_PIXELS); the markup follows.
+          if (ctx) paintMarkup(ctx, geometry[i] as PageGeometry, scale * ratio, annotations.filter((a) => a.page === i + 1));
+          const img = document.createElement('img');
+          img.alt = '';
+          img.src = await new Promise<string>((resolve) => canvas.toBlob((b) => resolve(b ? URL.createObjectURL(b) : canvas.toDataURL()), 'image/png'));
+          const size = sizes[i] as PdfPageSize;
+          img.style.width = `${size.width}pt`;
+          img.style.height = `${size.height}pt`;
+          const sheet = document.createElement('div');
+          sheet.className = 'salmon-pdf-viewer-print__page';
+          sheet.append(img);
+          container.append(sheet);
+        }
+      } catch (error) {
+        for (const img of container.querySelectorAll('img')) if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+        if (destroyed) return null;
+        throw error;
       }
       return container;
     },
@@ -453,6 +511,8 @@ async function createEngine(pdfjs: Pdfjs, task: PDFDocumentLoadingTask, doc: PDF
     },
 
     destroy() {
+      destroyed = true;
+      listeners.abort();
       for (const s of state.values()) s.task?.cancel();
       state.clear();
       void task.destroy();

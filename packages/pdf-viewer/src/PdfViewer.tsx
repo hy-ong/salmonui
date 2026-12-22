@@ -126,6 +126,7 @@ export function PdfViewer(props: PdfViewerProps): ReactNode {
                   core={core}
                   index={index}
                   box={box}
+                  axis={snap.layout.axis}
                   cssScale={cssScale}
                   geometry={geometry}
                   label={fill(t.pageLabel, { page: index + 1, count })}
@@ -150,13 +151,14 @@ interface PageViewProps {
   readonly core: ViewerCore;
   readonly index: number;
   readonly box: PageBox;
+  readonly axis: 'x' | 'y';
   readonly cssScale: number;
   readonly geometry: PageGeometry;
   readonly label: string;
   readonly annotations: readonly PdfTextMarkupAnnotation[];
 }
 
-const PageView = memo(function PageView({ core, index, box, cssScale, geometry, label, annotations }: PageViewProps) {
+const PageView = memo(function PageView({ core, index, box, axis, cssScale, geometry, label, annotations }: PageViewProps) {
   const ref = useCallback(
     (el: HTMLDivElement | null) => {
       if (!el) return undefined;
@@ -166,7 +168,8 @@ const PageView = memo(function PageView({ core, index, box, cssScale, geometry, 
     [core, index],
   );
   const style = {
-    left: box.x,
+    // Horizontal pages run along the inline axis (right to left in RTL, as the scroll offset).
+    ...(axis === 'x' ? { insetInlineStart: box.x } : { left: box.x }),
     top: box.y,
     width: box.width,
     height: box.height,
@@ -237,14 +240,7 @@ function Thumbnails({ core, snap, t }: { readonly core: ViewerCore; readonly sna
               aria-current={snap.page === i ? 'page' : undefined}
               onClick={() => core.goToPage(i, 'thumbnail')}
             >
-              <canvas
-                ref={(c) => {
-                  core.mountThumb(i, c);
-                  return () => core.mountThumb(i, null);
-                }}
-                aria-hidden="true"
-                style={{ width: THUMB_WIDTH, height: core.thumbHeight(i) - 36 }}
-              />
+              <ThumbCanvas core={core} index={i} />
               <span className="salmon-pdf-viewer__thumbnail-label" aria-hidden="true">
                 {i + 1}
               </span>
@@ -254,6 +250,18 @@ function Thumbnails({ core, snap, t }: { readonly core: ViewerCore; readonly sna
       </div>
     </div>
   );
+}
+
+/** One thumbnail canvas. The stable ref keeps it from being drawn again on every viewer update. */
+function ThumbCanvas({ core, index }: { readonly core: ViewerCore; readonly index: number }) {
+  const ref = useCallback(
+    (el: HTMLCanvasElement | null) => {
+      core.mountThumb(index, el);
+      return () => core.mountThumb(index, null);
+    },
+    [core, index],
+  );
+  return <canvas ref={ref} aria-hidden="true" style={{ width: THUMB_WIDTH, height: core.thumbHeight(index) - 36 }} />;
 }
 
 function Outline({ core, outline, t }: { readonly core: ViewerCore; readonly outline: readonly PdfViewerOutlineItem[]; readonly t: PdfViewerLocaleText }) {
