@@ -92,11 +92,29 @@
 /* Sticky header. */
 .salmon-data-grid-header {
   position: sticky;
-  top: 0;
+  /* `stickyHeader`: how far the top edge of the grid has left the page's (sticky-header.tsx). */
+  top: var(--salmon-data-grid-stick, 0px);
   z-index: 3;
   width: var(--salmon-data-grid-total-width);
   min-width: 100%;
   background: var(--salmon-surface-header);
+}
+
+/* `stickyHeader`: the horizontal scrollbar while the grid's own is below the window. */
+.salmon-data-grid-sticky-scrollbar {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 4;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.salmon-data-grid-sticky-scrollbar[hidden] {
+  display: none;
+}
+
+.salmon-data-grid-sticky-scrollbar > div {
+  height: 1px;
 }
 
 .salmon-data-grid-header-row,
@@ -1221,7 +1239,7 @@
 }
 
 .salmon-data-grid-frozen-rows--top {
-  inset-block-start: var(--salmon-data-grid-header-total-height, var(--salmon-data-grid-header-height));
+  inset-block-start: calc(var(--salmon-data-grid-header-total-height, var(--salmon-data-grid-header-height)) + var(--salmon-data-grid-stick, 0px));
   box-shadow: 0 4px 6px -4px var(--salmon-shadow-pinned);
 }
 

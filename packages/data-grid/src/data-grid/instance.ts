@@ -336,6 +336,8 @@ export class DataGridInstance<Row> {
       timeZone: props.timeZone,
       currency: props.currency,
       direction: dir,
+      // Without header cells the arrow keys stay in the body.
+      focus: props.showHeader === false ? { headerNavigation: false } : undefined,
       localeText: props.localeText ? localeTextOverrides(props.localeText) : undefined,
       rowHeight,
       estimatedRowHeight: props.estimatedRowHeight,

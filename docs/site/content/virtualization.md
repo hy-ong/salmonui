@@ -36,6 +36,17 @@ sliver. It has no effect on other heights. When other content follows the
 </Stack.Item>
 ```
 
+With `height="auto"` the page scrolls the grid. `stickyHeader` keeps the
+header in view while the page scrolls through the rows, with a horizontal
+scrollbar at the bottom of the window until the grid's own comes into view.
+`{ offset }` leaves room for a fixed app bar, `{ offsetScrollbar }` for a
+bar at the bottom, and `{ container }` names the scroll container when it is
+not the window. `showHeader={false}` leaves out the header rows.
+
+```tsx
+<DataGrid data={rows} columns={columns} height="auto" stickyHeader={{ offset: 56 }} />
+```
+
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `rows` | `true` | Row virtualization |

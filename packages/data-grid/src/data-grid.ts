@@ -200,6 +200,7 @@ export type {
   DataGridScrollOptions,
   DataGridSelection,
   DataGridSelectionMenuItem,
+  DataGridStickyHeader,
   DataGridSelectionMenuItemId,
   DataGridSelectionApi,
   DataGridSelectionChangeEvent,

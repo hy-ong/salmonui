@@ -262,7 +262,7 @@
 }
 
 .salmon-data-grid-added-rows--top {
-  inset-block-start: var(--salmon-data-grid-header-total-height, var(--salmon-data-grid-header-height));
+  inset-block-start: calc(var(--salmon-data-grid-header-total-height, var(--salmon-data-grid-header-height)) + var(--salmon-data-grid-stick, 0px));
   box-shadow: 0 4px 6px -4px var(--salmon-shadow-pinned);
 }
 

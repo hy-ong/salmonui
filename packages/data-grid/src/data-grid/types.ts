@@ -536,6 +536,16 @@ export interface DataGridApi<Row = unknown>
 // Props
 // ---------------------------------------------------------------------------
 
+/** `stickyHeader` options. */
+export interface DataGridStickyHeader {
+  /** Distance of the header from the top edge in px (below a fixed app bar). Default 0. */
+  readonly offset?: number;
+  /** Distance of the horizontal scrollbar from the bottom edge in px. Default 0. */
+  readonly offsetScrollbar?: number;
+  /** Scroll container the grid sticks to. Read on mount. Default: the window. */
+  readonly container?: HTMLElement | null | (() => HTMLElement | null);
+}
+
 export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQueryProps<Row>, DataGridEditProps<Row>, DataGridOutputProps<Row>, DataGridAdaptiveProps, DataGridDetailProps<Row>, DataGridRowPinningProps<Row>, DataGridDataUiProps<Row>, DataGridFilterBuilderProps, DataGridTreeProps<Row> {
   /** Rows (reactive: a new array replaces the rows) or a `DataSource` (read once on mount). */
   data?: readonly Row[] | DataSource<Row>;
@@ -658,6 +668,13 @@ export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQu
   rowClassName?: (row: Row, rowIndex: number) => string | undefined;
   /** Called for rendered cells only. */
   getCellProps?: (ctx: DataGridCellContext<Row>) => DataGridElementProps | undefined;
+  /** `false` hides the header rows and the filter row. Give the grid an `aria-label`: its columns have no names then. Default true; the arrow keys follow the first value. */
+  showHeader?: boolean;
+  /**
+   * Keeps the header in view while the page scrolls through a tall grid (`height: 'auto'`), with a horizontal
+   * scrollbar at the bottom of the window. Default false.
+   */
+  stickyHeader?: boolean | DataGridStickyHeader;
   /**
    * Extra props on each header row (`role="row"`); `rowIndex` is 0-based from the top.
    * Handlers run after the grid's own handler of the same name.

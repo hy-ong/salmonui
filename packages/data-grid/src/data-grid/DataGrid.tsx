@@ -34,6 +34,7 @@ import { DataGridOutputStatus } from './OutputStatus.js';
 import type { DataGridPagerProps } from './Pager.js';
 import { isGroupedView } from './layout.js';
 import { DataGridSheetContext } from './sheet.js';
+import { DataGridStickySlot } from './sticky-slot.js';
 import { DataGridDataErrorBar, DataGridViewEvents, dataErrorView } from './view-events.js';
 import type { DataGridAggregateRow, DataGridProps } from './types.js';
 import { catalogOf, createDataGridText, resolveDir } from './locale-text.js';
@@ -254,7 +255,8 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   const direction = instance.resolvedDir(props);
   const { columnMenu, filtering, toolbar } = props;
   const filterBar = instance.chrome.filterBarEnabled(props);
-  const headerRows = headerDepth + (filterBar ? 1 : 0);
+  const showHeader = props.showHeader !== false;
+  const headerRows = showHeader ? headerDepth + (filterBar ? 1 : 0) : 0;
   const frozenTop = Math.max(0, Math.floor(props.stickyRows ?? 0));
   const frozenBottom = Math.max(0, Math.floor(props.stickyBottomRows ?? 0));
   const footerRows = footerRowCount(aggregates);
@@ -320,7 +322,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
     ['--salmon-data-grid-header-height' as string]: `${headerHeight}px`,
   };
   if (cardRowHeight !== null) (rootStyle as Record<string, string>)['--salmon-data-grid-card-height'] = `${cardRowHeight}px`;
-  if (headerRows > 1) (rootStyle as Record<string, string>)['--salmon-data-grid-header-total-height'] = `${headerRows * headerHeight}px`;
+  if (headerRows !== 1) (rootStyle as Record<string, string>)['--salmon-data-grid-header-total-height'] = `${headerRows * headerHeight}px`;
   const width = cssLength(props.width);
   if (width !== undefined) rootStyle.width = width;
   const height = props.height ?? 400;
@@ -377,7 +379,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
       onContextMenu={props.contextMenu ? instance.chrome.onContextMenu : undefined}
     >
       <div className="salmon-data-grid-viewport" ref={instance.setViewport} style={height === 'auto' ? undefined : fillHeight ? FILL_VIEWPORT : { height: cssLength(height) }}>
-        <DataGridHeader />
+        {showHeader ? <DataGridHeader /> : null}
         {EditSlot && instance.editing.active ? <EditSlot part="top" /> : null}
         <DataGridBody />
         {/* The sticky bottom added rows sit above the footer rows and the error bar, like the frozen bottom rows (Body.tsx). */}
@@ -389,6 +391,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
       <div className="salmon-data-grid-drop-indicator" ref={instance.setIndicator} aria-hidden="true" />
       <div className="salmon-data-grid-drag-preview" ref={instance.setPreview} aria-hidden="true" />
       {RowDragLayer && instance.rowDragUi.enabled ? <RowDragLayer /> : null}
+      {props.stickyHeader ? <DataGridStickySlot instance={instance as unknown as DataGridInstance<unknown>} sticky={props.stickyHeader} /> : null}
     </div>
   );
   // The toolbar is the previous sibling of role="grid": a toolbar owned by a grid fails aria-required-children.
