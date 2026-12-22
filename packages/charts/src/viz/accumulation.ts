@@ -20,10 +20,12 @@ export interface GroupSmallOptions {
 
 /** Indices kept and the merged "Others" total. Order of kept items is unchanged. */
 export function groupSmall(values: readonly number[], options: GroupSmallOptions): { kept: number[]; grouped: number[]; other: number } {
-  const total = values.reduce((s, v) => s + (v > 0 ? v : 0), 0);
+  // A missing (NaN) or negative value has no slice: it ranks as 0.
+  const size = (i: number): number => ((values[i] as number) > 0 ? (values[i] as number) : 0);
+  const total = values.reduce((s, _, i) => s + size(i), 0);
   let small: Set<number>;
   if ((options.by ?? 'value') === 'count') {
-    const order = values.map((_, i) => i).sort((a, b) => (values[b] as number) - (values[a] as number) || a - b);
+    const order = values.map((_, i) => i).sort((a, b) => size(b) - size(a) || a - b);
     small = new Set(order.slice(Math.max(0, options.threshold)));
   } else {
     small = new Set();
@@ -35,10 +37,10 @@ export function groupSmall(values: readonly number[], options: GroupSmallOptions
   const kept: number[] = [];
   const grouped: number[] = [];
   let other = 0;
-  values.forEach((v, i) => {
+  values.forEach((_, i) => {
     if (small.has(i)) {
       grouped.push(i);
-      other += v > 0 ? v : 0;
+      other += size(i);
     } else kept.push(i);
   });
   return { kept, grouped, other };

@@ -956,13 +956,16 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
         if (sorted && !xCat) [from, to] = visibleRange(s.x, xs.domain[0] as number, xs.domain[1] as number);
         const along = spec.horizontal ? py : px;
         const across = spec.horizontal ? px : py;
-        const idx = sorted ? decimateLine(s.x, yTop, (x) => xs.map(x), spec.horizontal ? plot.height : plot.width, props.decimation ?? 'auto', from, to) : null;
+        const decimated = sorted ? decimateLine(s.x, yTop, (x) => xs.map(x), spec.horizontal ? plot.height : plot.width, props.decimation ?? 'auto', from, to) : null;
+        const hasRange = Boolean(s.low && s.high);
+        // `drop` leaves the empty points out of the path, so the line runs on between their neighbors.
+        const present = (i: number) => (hasRange ? Number.isFinite(s.low?.[i]) && Number.isFinite(s.high?.[i]) : Number.isFinite(yTop[i]));
+        const idx = s.options.emptyPoints === 'drop' ? (decimated ?? Uint32Array.from({ length: to - from }, (_, k) => from + k)).filter(present) : decimated;
         const pick = (arr: ArrayLike<number>): Float64Array => (idx ? Float64Array.from(idx, (i) => arr[i] as number) : Float64Array.from({ length: to - from }, (_, k) => arr[from + k] as number));
         const dx = pick(along);
         const dy = pick(across);
         drawn += dx.length;
         const curve = { curve: s.options.curve, tension: s.options.tension, stepPosition: s.options.stepPosition, risers: s.options.risers };
-        const hasRange = Boolean(s.low && s.high);
         if (s.type === 'area') {
           let base: number | Float64Array;
           if (hasRange) {
@@ -977,17 +980,16 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
             marks.push({ key: 'area', d: turned(areaPath(dx, dy, base, curve)), fill: s.color, opacity: opacity ?? 0.35 });
             marks.push({ key: 'line', d: turned(linePath(dx, dy, curve)), stroke: s.color, strokeWidth: 2, dash: lineStyle });
           }
-        } else if (s.options.segments?.length && !idx) {
+        } else if (s.options.segments?.length && !decimated) {
           // Multi-colored line: one path per run of equal color.
-          let start = from;
-          for (let i = from + 1; i <= to; i++) {
-            if (i < to && pointColor(i) === pointColor(start)) continue;
-            const end = Math.min(to - 1, i);
-            const sx = Float64Array.from({ length: end - start + 1 }, (_, k) => along[start + k] as number);
-            const sy = Float64Array.from({ length: end - start + 1 }, (_, k) => across[start + k] as number);
-            const seg = s.options.segments.find((g) => g.color === pointColor(start));
-            marks.push({ key: `seg-${start}`, d: turned(linePath(sx, sy, curve)), stroke: pointColor(start), strokeWidth: 2, dash: DASH[seg?.lineStyle ?? s.options.lineStyle ?? 'solid'] });
-            start = i;
+          const at = (k: number) => (idx ? (idx[k] as number) : from + k);
+          let start = 0;
+          for (let k = 1; k <= dx.length; k++) {
+            const color = pointColor(at(start));
+            if (k < dx.length && pointColor(at(k)) === color) continue;
+            const seg = s.options.segments.find((g) => g.color === color);
+            marks.push({ key: `seg-${at(start)}`, d: turned(linePath(dx.slice(start, k + 1), dy.slice(start, k + 1), curve)), stroke: color, strokeWidth: 2, dash: DASH[seg?.lineStyle ?? s.options.lineStyle ?? 'solid'] });
+            start = k;
           }
         } else {
           marks.push({ key: 'line', d: turned(linePath(dx, dy, curve)), stroke: s.color, strokeWidth: 2, dash: lineStyle, opacity });

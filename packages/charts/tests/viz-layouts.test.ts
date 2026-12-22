@@ -47,6 +47,7 @@ describe('viz:accumulation pie', () => {
     assert.deepEqual(groupSmall([50, 30, 5, 4, 1], { threshold: 6 }), { kept: [0, 1], grouped: [2, 3, 4], other: 10 });
     assert.deepEqual(groupSmall([5, 50, 30, 4], { threshold: 2, by: 'count' }).kept, [1, 2]);
     assert.deepEqual(groupSmall([50, 49, 1], { threshold: 2 }).grouped, [], 'one small slice is not grouped');
+    assert.deepEqual(groupSmall([5, Number.NaN, 50, Number.NaN, 30, 4], { threshold: 2, by: 'count' }).kept, [2, 4], 'missing values rank last');
   });
   it('fills empty points by drop, zero or average (viz:stats)', () => {
     assert.ok(Number.isNaN(fillEmpty([1, Number.NaN, 3], 'drop')[1]!));

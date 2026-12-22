@@ -11,7 +11,7 @@ import { Chart, type ChartApi, type ChartProps, type ChartSeriesOptions, type Ch
 import { MenuButton, type MenuActionEvent } from '@salmonui/buttons/menu';
 import { Toolbar, ToolbarItem } from '@salmonui/navigation/toolbar';
 import { PeriodSelector, RangeSelector, periodRange, type Period, type RangeSelectorProps, type RangeValue } from '@salmonui/charts/range-selector';
-import { atr, bollinger, ema, macd, momentum, rsi, sma, stochastic, accumulationDistribution, tma } from '#viz';
+import { atr, bollinger, ema, macd, momentum, readField, rsi, sma, stochastic, accumulationDistribution, tma, toNumber } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
@@ -188,7 +188,8 @@ const NO_ZOOM = {};
 export function indicatorSeries(kind: IndicatorKind, data: readonly Record<string, unknown>[], f: { x: string; open?: string | undefined; high?: string | undefined; low?: string | undefined; close: string; volume?: string | undefined }, stockText?: Partial<StockChartText>): ChartSeriesOptions[] {
   const text = { ...DEFAULT_TEXT, ...stockText };
   const name = text.indicatorPeriod.replace('{name}', () => text[kind]).replace('{period}', '14');
-  const col = (name?: string | undefined) => Float64Array.from(data, (d) => Number(name ? d[name] : Number.NaN));
+  // As the Chart reads its fields: a null price is missing, not 0.
+  const col = (name?: string | undefined) => Float64Array.from(data, (d) => toNumber(readField(d, name)));
   const close = col(f.close);
   const high = f.high ? col(f.high) : close;
   const low = f.low ? col(f.low) : close;

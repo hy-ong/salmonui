@@ -148,10 +148,8 @@ export function macd(close: ArrayLike<number>, fast = 12, slow = 26, signalPerio
   const s = ema(close, slow);
   const line = nan(close.length);
   for (let i = 0; i < close.length; i++) if (Number.isFinite(f[i] as number) && Number.isFinite(s[i] as number)) line[i] = (f[i] as number) - (s[i] as number);
-  const start = slow - 1;
-  const sig = nan(close.length);
-  const tail = ema(line.subarray(start), signalPeriod);
-  sig.set(tail, start);
+  // The average skips the leading gap itself; data shorter than the periods stays all NaN.
+  const sig = ema(line, signalPeriod);
   const histogram = nan(close.length);
   for (let i = 0; i < close.length; i++) if (Number.isFinite(sig[i] as number)) histogram[i] = (line[i] as number) - (sig[i] as number);
   return { macd: line, signal: sig, histogram };
@@ -169,8 +167,5 @@ export function stochastic(high: ArrayLike<number>, low: ArrayLike<number>, clos
     }
     k[i] = hi === lo ? 50 : ((at(close, i) - lo) / (hi - lo)) * 100;
   }
-  const d = nan(n);
-  const inner = sma(k.subarray(kPeriod - 1), dPeriod);
-  d.set(inner, kPeriod - 1);
-  return { k, d };
+  return { k, d: sma(k, dPeriod) };
 }

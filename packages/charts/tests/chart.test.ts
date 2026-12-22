@@ -835,7 +835,7 @@ describe('Chart: Analysis', () => {
     assert.match(d('gap')?.marks[0]?.d ?? '', /M.*M/);
     assert.equal(d('zero')?.yValue(1), 0);
     assert.equal(d('average')?.yValue(1), 2);
-    assert.match(d('drop')?.marks[0]?.d ?? '', /M.*M/);
+    assert.match(d('drop')?.marks[0]?.d ?? '', /^M[^M]*$/, 'the line runs on past a dropped point');
   });
 });
 

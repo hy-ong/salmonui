@@ -131,16 +131,19 @@ export function buildPolarModel(props: ChartProps, spec: ChartSpec, view: ViewSt
         const shape = ((typeof s.options.markers === 'object' ? s.options.markers.shape : undefined) ?? 'circle') as SymbolShape;
         for (let i = 0; i < count; i++) if (Number.isFinite(px[i] as number)) marks.push({ key: `p${i}`, d: symbolPath(shape, px[i] as number, py[i] as number, 8), fill: color, index: i, opacity: s.options.opacity ?? 0.85 });
       } else {
+        // `drop` leaves the empty points out of the ring, as in the cartesian line.
+        const drawn = (v: Float64Array) => (s.options.emptyPoints === 'drop' ? v.filter((_, i) => Number.isFinite(px[i] as number)) : v);
+        const outline = ring2(drawn(px), drawn(py));
         if (s.type === 'area') {
           let inner = '';
           if (bottom) {
             const bx = Float64Array.from({ length: count }, (_, i) => at(cx, cy, rOf(bottom[i] as number), angleOf(s.x[i] as number)).x);
             const by = Float64Array.from({ length: count }, (_, i) => at(cx, cy, rOf(bottom[i] as number), angleOf(s.x[i] as number)).y);
-            inner = ring2(bx.reverse(), by.reverse()).replace(/^M/, 'L');
+            inner = ring2(drawn(bx).reverse(), drawn(by).reverse()).replace(/^M/, 'L');
           } else inner = `L${n2(cx)},${n2(cy)}`;
-          marks.push({ key: 'area', d: `${ring2(px, py)}${closed && !bottom ? '' : inner}Z`, fill: color, opacity: s.options.opacity ?? 0.35 });
+          marks.push({ key: 'area', d: `${outline}${closed && !bottom ? '' : inner}Z`, fill: color, opacity: s.options.opacity ?? 0.35 });
         }
-        marks.push({ key: 'line', d: ring2(px, py), stroke: color, strokeWidth: 2 });
+        marks.push({ key: 'line', d: outline, stroke: color, strokeWidth: 2 });
         if (s.options.markers) for (let i = 0; i < count; i++) if (Number.isFinite(px[i] as number)) marks.push({ key: `m${i}`, d: symbolPath('circle', px[i] as number, py[i] as number, 7), fill: color, stroke: 'var(--salmon-surface-base)', strokeWidth: 1, index: i, className: 'marker' });
       }
     }
