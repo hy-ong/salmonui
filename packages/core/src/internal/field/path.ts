@@ -62,16 +62,12 @@ const isPlain = (value: unknown): value is Tree => {
   return proto === Object.prototype || proto === null;
 };
 
-/** `patch` over `tree`: plain objects merge key by key, everything else is replaced; `leaf` gets the path of each replaced value. */
-export function mergePaths<T>(tree: T, patch: object, copied?: ArrayCopied, leaf?: (name: string) => void, prefix = ''): T {
+/** `patch` over `tree`: plain objects merge key by key, everything else is replaced. */
+export function mergePaths<T>(tree: T, patch: object, copied?: ArrayCopied, prefix = ''): T {
   let out = tree;
   for (const [key, value] of Object.entries(patch)) {
     const name = prefix + key;
-    if (isPlain(value) && Object.keys(value).length) out = mergePaths(out, value, copied, leaf, `${name}.`);
-    else {
-      out = setPath(out, name, value, copied);
-      leaf?.(name);
-    }
+    out = isPlain(value) && Object.keys(value).length ? mergePaths(out, value, copied, `${name}.`) : setPath(out, name, value, copied);
   }
   return out;
 }
