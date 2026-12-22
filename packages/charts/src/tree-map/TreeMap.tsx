@@ -121,7 +121,9 @@ export function TreeMap(props: TreeMapProps): ReactNode {
 
   const drillTo = (p: TreeMapPath, source: VizChangeSource, reason: 'drill' | 'breadcrumb' | 'keyboard') => {
     setPath(p, changeEvent(source, reason));
-    store.set({ focus: -1, hover: -1, tip: null });
+    // The hovered item is gone too: `onItemHover` ends with null.
+    hoverAt(-1, 0, 0);
+    store.set({ focus: -1, tip: null });
     // The pressed breadcrumb is gone after the drill: the map takes the focus.
     if (reason === 'breadcrumb') frame.surfaceRef.current?.querySelector<HTMLElement>('.salmon-viz-plot')?.focus({ preventScroll: true });
   };

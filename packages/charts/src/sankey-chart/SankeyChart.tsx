@@ -213,6 +213,13 @@ export function SankeyChart(props: SankeyChartProps): ReactNode {
     emitHover(next);
   };
 
+  const onBlur = () => {
+    // The keyboard target was reported as a hover.
+    const { focus, hover } = store.get();
+    if (focus >= 0 && hover < 0) emitHover(-1);
+    store.set({ focus: -1, tip: null });
+  };
+
   const counted = (message: LocaleMessage, count: number) => formatMessage(message, { count }, locale);
   const describeLink = (l: SankeyLinkInfo) => formatMessage(text.link, { source: l.source.label, target: l.target.label, value: format(l.value) });
   const describe = (t: number): string => {
@@ -281,7 +288,7 @@ export function SankeyChart(props: SankeyChartProps): ReactNode {
         onPointerLeave={() => hoverAt(-1, 0, 0)}
         onClick={onClick}
         onKeyDown={onKeyDown}
-        onBlur={() => store.set({ focus: -1, tip: null })}
+        onBlur={onBlur}
       />
       {frameLayout.legend ? (
         <LegendButtons
