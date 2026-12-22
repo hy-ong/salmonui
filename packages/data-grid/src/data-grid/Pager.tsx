@@ -35,12 +35,14 @@ export interface DataGridPagerProps {
   readonly renderPager: DataGridProps<unknown>['renderPager'];
   /** The filter status line (`filterStatusEnabled`). */
   readonly filterStatus?: boolean;
+  /** The resolved grid direction (the pager is outside the root's `dir`). */
+  readonly dir?: 'ltr' | 'rtl' | undefined;
 }
 
 export const DataGridPagerPropsContext = createContext<DataGridPagerProps | null>(null);
 
 function usePagerProps(instance: DataGridInstance<unknown>): DataGridPagerProps {
-  return use(DataGridPagerPropsContext) ?? { ...(instance.props as unknown as DataGridPagerProps), filterStatus: filterStatusEnabled(instance.props.filtering) };
+  return use(DataGridPagerPropsContext) ?? { ...(instance.props as unknown as DataGridPagerProps), filterStatus: filterStatusEnabled(instance.props.filtering), dir: instance.resolvedDir(instance.props) };
 }
 
 function pageSizeOptionsOf(props: DataGridPagerProps): readonly (number | 'all')[] {
@@ -180,9 +182,9 @@ function DataGridDefaultPagerImpl() {
       aria-label={text('pagerLabel')}
       data-page={page}
       data-page-count={pageCount}
-      dir={instance.resolvedDir(instance.props)}
+      dir={pagerProps.dir}
       onKeyDown={instance.interaction.onKeyDown}
-      onContextMenu={instance.props.contextMenu ? instance.chrome.onContextMenu : undefined}
+      onContextMenu={instance.chrome.onContextMenu}
     >
       <div className="salmon-data-grid-pager__nav" ref={navRef} onClick={onClick}>
         {button(1, text('firstPage'), 'first', null, page <= 1, 'pagerFirst')}
@@ -244,6 +246,7 @@ function DataGridPagerImpl() {
   const key = useEngineSelector(instance, () => pagerKey(instance));
   const text = useDataGridText();
   const pagerProps = usePagerProps(instance);
+  const render = useDataGridRender<unknown>();
   if (!enabled || !key) return null;
   const template = pagerProps.renderPager;
   if (!template) return <DataGridDefaultPager />;
@@ -259,9 +262,8 @@ function DataGridPagerImpl() {
     setPageSize: (n) => instance.dispatchFrom('pointer', { type: 'paging.setPageSize', pageSize: n }),
     defaultPager: <DataGridDefaultPager />,
   };
-  const render = instance.props;
   return (
-    <div className={joinClass('salmon-data-grid-pager', 'salmon-data-grid-pager--template', render.classNames?.pager)} style={render.styles?.pager} role="navigation" aria-label={text('pagerLabel')}>
+    <div className={joinClass('salmon-data-grid-pager', 'salmon-data-grid-pager--template', render.classNames?.pager)} style={render.styles?.pager} role="navigation" aria-label={text('pagerLabel')} dir={pagerProps.dir}>
       {template(props)}
     </div>
   );

@@ -286,6 +286,14 @@ function DataGridEditDialog({ target }: { target: EditTarget }) {
     () => NO_ERRORS,
   );
   const settings = editing.settings();
+  // The dialog templates show `fields[].value` and `errors`: they re-render on every draft change. The built-in fields
+  // subscribe to their own drafts.
+  const templated = Boolean(settings?.renderDialog || settings?.renderDialogHeader || settings?.renderDialogFooter);
+  useSyncExternalStore(
+    (onChange) => engine.subscribeModule('edit', onChange),
+    () => (templated ? (editing.state()?.version ?? 0) : 0),
+    () => 0,
+  );
   const dialogProps = settings?.dialogProps;
   const text = useDataGridText();
   const icons = useDataGridIcons();

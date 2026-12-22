@@ -160,7 +160,7 @@ export class DataGridAdaptiveInteraction<Row> {
       target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2 }));
       return;
     }
-    const rowEl = target.closest<HTMLElement>('.salmon-data-grid-rows [data-row-id]');
+    const rowEl = target.closest<HTMLElement>('.salmon-data-grid-rows [data-row-id], .salmon-data-grid-frozen-rows [data-row-id]');
     if (rowEl && this.host.multiSelectAvailable()) {
       const rowId = rowEl.dataset['rowId'] as RowId;
       if (!this.host.multiSelectOn()) this.host.setMultiSelect(true, 'touch');

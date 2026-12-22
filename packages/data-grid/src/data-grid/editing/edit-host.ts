@@ -544,7 +544,10 @@ export class DataGridEditUi<Row> {
     let off: (() => void) | null = null;
     const root = this.instance.root;
     // Double click starts an edit; before the chunk loads it is replayed.
-    const onDoubleClick = (event: MouseEvent): void => this.run((c) => c.onDoubleClick(event));
+    const onDoubleClick = (event: MouseEvent): void => {
+      // A child grid (inside a detail row) edits its own rows; their ids may equal this grid's.
+      if ((event.target as Element).closest('.salmon-data-grid') === root) this.run((c) => c.onDoubleClick(event));
+    };
     root?.addEventListener('dblclick', onDoubleClick);
     const start = (controller: DataGridEditController<Row>): void => {
       if (!live) return;

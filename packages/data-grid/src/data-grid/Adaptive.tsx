@@ -39,7 +39,8 @@ function DataGridCardRowImpl<Row>({ rowId, rowIndex, columns }: DataGridCardRowP
   const read = (): RowSnapshot<Row> | undefined => engine.getRowSnapshot(rowId);
   const readServer = (): RowSnapshot<Row> | undefined => instance.serverRead(`r\u0000${rowId}`, read);
   const snapshot = useSyncExternalStore((onChange) => engine.subscribeRow(rowId, onChange), read, readServer);
-  const readUi = (): number => interaction.rowUi(rowId);
+  const edit = instance.editing.active ? instance.editing : null;
+  const readUi = edit ? (): number => interaction.rowUi(rowId) | edit.rowBits(rowId) : (): number => interaction.rowUi(rowId);
   const readUiServer = (): number => instance.serverRead(`ru\u0000${rowId}`, readUi);
   const ui = useSyncExternalStore((onChange) => engine.subscribeRow(rowId, onChange), readUi, readUiServer);
   // Tree mode: the same row ARIA and attributes as a horizontal row.
@@ -67,6 +68,8 @@ function DataGridCardRowImpl<Row>({ rowId, rowIndex, columns }: DataGridCardRowP
   if (style) rowProps.style = style;
   if (rowIndex % 2 === 1) rowProps['data-alt'] = '';
   if (render.rowClick && !rowId.startsWith('__')) rowProps['data-clickable'] = '';
+  // The same edit marks as a horizontal row.
+  if (edit) Object.assign(rowProps, instance.features.selectors.editRowAttrs(ui));
   if (instance.layout.config.measureRows) rowProps.ref = instance.measureRow;
   const fields: ReactNode[] = [];
   for (let i = 0; i < columns.length; i++) {

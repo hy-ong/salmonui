@@ -23,7 +23,7 @@ import {
 import type { FocusTarget, DataSource, RowId, RowSnapshot } from '@salmonui/data-grid/engine';
 import { detailParentId, type DetailLoadSnapshot } from '@salmonui/data-grid/engine/expansion';
 import { childRowsOf, createChildDataSource, readField } from '@salmonui/data-grid/engine/hierarchy';
-import { useEngineSelector, useDataGridInstance, useDataGridRender } from './context.js';
+import { useEngineSelector, useDataGridInstance, useDataGridRender, useDataGridText } from './context.js';
 import { childRowIdOf, DETAIL_COLUMN_ID, detailUiOf, type DataGridDetailUi } from './detail-config.js';
 import { customIcon, useDataGridIcons } from './icons.js';
 import type { DataGridChildGrid, DataGridDetailContext, DataGridDetailStatus } from './detail-types.js';
@@ -69,8 +69,8 @@ function DataGridDetailToggleImpl({ rowId }: { rowId: RowId }) {
   const instance = useDataGridInstance<unknown>();
   const expanded = useDetailExpanded(instance, rowId);
   const icons = useDataGridIcons();
+  const text = useDataGridText();
   if (expanded === null) return null;
-  const text = instance.interaction.text;
   return (
     <button
       type="button"
@@ -296,6 +296,13 @@ function DataGridChildGridHostImpl({ parentRowId, row, childGrid }: ChildHostPro
     },
     [ui, parentRowId],
   );
+  // `instance.props` is synced after the render; the engine notifies a locale, currency, time zone or direction change
+  // after that, and this memoized host then passes it on.
+  useEngineSelector(instance, () => {
+    const p = instance.props;
+    return `${p.locale}|${p.currency}|${p.timeZone}|${p.dir}`;
+  });
+  const text = useDataGridText();
   const parent = instance.props;
   const childProps: DataGridProps<unknown> = {
     height: 'auto',
@@ -305,7 +312,7 @@ function DataGridChildGridHostImpl({ parentRowId, row, childGrid }: ChildHostPro
     getRowId,
     ref,
   };
-  if (rest['aria-label'] === undefined && rest['aria-labelledby'] === undefined) childProps['aria-label'] = instance.interaction.text('childGridLabel');
+  if (rest['aria-label'] === undefined && rest['aria-labelledby'] === undefined) childProps['aria-label'] = text('childGridLabel');
   // Locale and direction are inherited; the theme is inherited through CSS.
   if (childProps.locale === undefined && parent.locale !== undefined) childProps.locale = parent.locale;
   if (childProps.timeZone === undefined && parent.timeZone !== undefined) childProps.timeZone = parent.timeZone;

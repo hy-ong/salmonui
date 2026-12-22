@@ -114,8 +114,22 @@ export function createReactDataGridApi<Row>(instance: DataGridInstance<Row>, sec
   const idOf = (field: string): ColumnId => core.getColumn(field)?.columnId ?? field;
   const cellKey = (c: DataGridCellKey): CellKey => ({ rowId: c.rowId, columnId: idOf(c.field) });
 
-  const rowElement = (rowId: RowId): HTMLElement | null =>
-    instance.getRowsElement()?.querySelector<HTMLElement>(`[role="row"][data-row-id="${CSS.escape(rowId)}"]`) ?? null;
+  /** The nearest match that belongs to this grid: a child grid inside a detail row has its own rows and cells. */
+  const ownClosest = (from: Element, selector: string): HTMLElement | null => {
+    const root = instance.root;
+    let el = from.closest<HTMLElement>(selector);
+    while (el && root && el.closest('.salmon-data-grid') !== root) el = el.parentElement?.closest<HTMLElement>(selector) ?? null;
+    return el;
+  };
+
+  const rowElement = (rowId: RowId): HTMLElement | null => {
+    // Pinned and sticky rows render beside the scrolling rows, in the same body.
+    const body = instance.getRowsElement()?.closest('.salmon-data-grid-body');
+    for (const el of body?.querySelectorAll<HTMLElement>(`[role="row"][data-row-id="${CSS.escape(rowId)}"]`) ?? []) {
+      if (el.closest('.salmon-data-grid') === instance.root) return el;
+    }
+    return null;
+  };
 
   const getRowInfo = (target: RowId | Element | EventTarget | null): DataGridRowInfo<Row> | undefined => {
     let rowId: RowId | undefined;
@@ -126,12 +140,11 @@ export function createReactDataGridApi<Row>(instance: DataGridInstance<Row>, sec
       rowId = target;
       element = rowElement(target);
     } else if (isElement(target)) {
-      const root = instance.root;
-      const rowEl = target.closest<HTMLElement>('[data-row-id]');
-      if (!rowEl || (root && !root.contains(rowEl))) return undefined;
+      const rowEl = ownClosest(target, '[data-row-id]');
+      if (!rowEl) return undefined;
       element = rowEl;
       rowId = rowEl.dataset['rowId'];
-      const cellEl = target.closest<HTMLElement>('[data-column-id]');
+      const cellEl = ownClosest(target, '[data-column-id]');
       if (cellEl && rowEl.contains(cellEl)) {
         cellElement = cellEl;
         columnId = cellEl.dataset['columnId'] ?? null;
@@ -151,10 +164,18 @@ export function createReactDataGridApi<Row>(instance: DataGridInstance<Row>, sec
     const index = engine.getRowIndex(rowId);
     const metrics = layout.getRowMetrics();
     if (index < 0 || index >= metrics.count) return;
+    // Pinned and sticky rows are always in view and cover the start and end of the body.
+    const { stickyRows, stickyBottomRows } = instance.props;
+    const pinned = engine.getSnapshot().rows.pinned?.length ?? 0;
+    const topCount = Math.min(Math.max(0, Math.floor(stickyRows ?? 0)) + pinned, metrics.count);
+    const bottomCount = Math.min(Math.max(0, Math.floor(stickyBottomRows ?? 0)), metrics.count - topCount);
+    if (index < topCount || index >= metrics.count - bottomCount) return;
+    const insetTop = topCount ? metrics.offsetOf(topCount) : 0;
+    const insetBottom = bottomCount ? metrics.totalHeight - metrics.offsetOf(metrics.count - bottomCount) : 0;
     const mapping = layout.getScrollMapping();
     const extent = layout.bodyExtent();
     const current = mapping.toVirtual(viewport.scrollTop);
-    const top = alignOffset(metrics.offsetOf(index), metrics.heightOf(index), current, extent, options?.align);
+    const top = alignOffset(metrics.offsetOf(index) - insetTop, metrics.heightOf(index), current, extent - insetTop - insetBottom, options?.align);
     if (top === null) return;
     const max = Math.max(0, metrics.totalHeight - extent);
     viewport.scrollTop = mapping.toPhysical(Math.min(max, Math.max(0, top)));

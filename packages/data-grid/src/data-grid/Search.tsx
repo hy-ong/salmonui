@@ -53,7 +53,12 @@ export function DataGridSearchBox<Row = unknown>(props: DataGridSearchBoxProps<R
   const own = useRef<string | null>(null);
   useLayoutEffect(() => {
     const input = inputRef.current;
-    if (input && input.value !== applied && applied !== own.current) input.value = applied;
+    if (applied !== own.current) {
+      // Typed text still waiting for its delay is replaced and must not apply afterwards.
+      if (timer.current !== null) clearTimeout(timer.current);
+      timer.current = null;
+      if (input && input.value !== applied) input.value = applied;
+    }
     own.current = null;
   }, [applied]);
   useLayoutEffect(
@@ -87,6 +92,8 @@ export function DataGridSearchBox<Row = unknown>(props: DataGridSearchBoxProps<R
     timer.current = setTimeout(() => apply(value), delay);
   };
   const onKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>): void => {
+    // Enter and Escape of an IME composition pick or cancel its candidate.
+    if (event.nativeEvent.isComposing) return;
     if (event.key === 'Enter') {
       event.preventDefault();
       apply(event.currentTarget.value);

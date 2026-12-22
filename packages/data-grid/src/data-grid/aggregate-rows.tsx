@@ -7,7 +7,7 @@
 // `DataGridGroupFooterRow` / `DataGridGroupIndent` exports), so a grid
 // without `aggregates` never loads it.
 
-import { memo, useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { memo, useCallback, useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react';
 import type { AggregateType, AggregateValues, CompiledColumn, GroupRowSnapshot, RowId } from '@salmonui/data-grid/engine';
 import { columnWidthStyle } from './Cell.js';
 import { centerZone } from './fixed-zone.js';
@@ -36,6 +36,31 @@ function groupingOf<Row>(instance: DataGridInstance<Row>): GroupingFacade<Row> {
 
 function aggregatesOf<Row>(instance: DataGridInstance<Row>): AggregatesFacade | undefined {
   return (instance.engine as unknown as { aggregates?: AggregatesFacade }).aggregates;
+}
+
+/** Mounted aggregate rows per grid, re-rendered by `aggregatesChanged`. */
+const listeners = new WeakMap<object, Set<() => void>>();
+
+/** The synced `aggregates` prop changed: a template may differ while the engine's aggregates stay the same (no engine notification). */
+export function aggregatesChanged(instance: object): void {
+  for (const onChange of [...(listeners.get(instance) ?? [])]) onChange();
+}
+
+/** The `aggregates` prop as last synced, so templates always read values the engine has already computed for them. */
+function useAggregateRows(instance: DataGridInstance<unknown>): readonly DataGridAggregateRow<unknown>[] | undefined {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const set = listeners.get(instance) ?? new Set<() => void>();
+      listeners.set(instance, set);
+      set.add(onChange);
+      return () => {
+        set.delete(onChange);
+      };
+    },
+    [instance],
+  );
+  const read = (): readonly DataGridAggregateRow<unknown>[] | undefined => (instance.props as DataGridProps<unknown>).aggregates;
+  return useSyncExternalStore(subscribe, read, read);
 }
 
 /** Frozen group indent block (`levels` x indent width); presentational, outside the accessibility tree. */
@@ -96,7 +121,7 @@ function useGroupSnapshot<Row>(instance: DataGridInstance<Row>, rowId: RowId): G
 export function DataGridGroupCaptionAggregates({ group }: { readonly group: GroupRowSnapshot }) {
   const instance = useDataGridInstance<unknown>();
   const text = useDataGridRender<unknown>().text;
-  const aggregateRows = (instance.props as DataGridProps<unknown>).aggregates;
+  const aggregateRows = useAggregateRows(instance);
   const parts: ReactNode[] = [];
   for (const row of aggregateRows ?? []) {
     for (const column of row.columns) {
@@ -186,7 +211,7 @@ function DataGridGroupFooterRowImpl({ rowId, rowIndex, view }: DataGridGroupRowP
   const instance = useDataGridInstance<unknown>();
   const render = useDataGridRender<unknown>();
   const group = useGroupSnapshot(instance, rowId);
-  const rows = aggregateRowsAt((instance.props as DataGridProps<unknown>).aggregates, 'groupFooter');
+  const rows = aggregateRowsAt(useAggregateRows(instance), 'groupFooter');
   return (
     <div
       role="row"
@@ -215,8 +240,7 @@ function DataGridFooterImpl() {
   const render = useDataGridRender<unknown>();
   const layout = instance.layout;
   const view = useSyncExternalStore(layout.subscribe, layout.getColumnView, layout.getServerColumnView);
-  const props = instance.props as DataGridProps<unknown>;
-  const rows = aggregateRowsAt(props.aggregates, 'footer');
+  const rows = aggregateRowsAt(useAggregateRows(instance), 'footer');
   // The footer values change only with the row model or data result.
   const values = useEngineSelector(instance, () => aggregatesOf(instance)?.getFooter() ?? null);
   // Rows before the footer rows: the body rows and the data error bar row while it shows.

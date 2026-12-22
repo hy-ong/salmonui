@@ -83,9 +83,13 @@ function FilterBarCellImpl({ column, colIndex }: { column: CompiledColumn<unknow
     const mine = own.current === key;
     own.current = null;
     if (mine) return;
+    // Typed text still waiting for its delay is replaced below and must not apply afterwards.
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
     shown.current = appliedOperator === null ? null : next;
     // The applied condition changed elsewhere (menu, API, clear): the row shows it, even while focused.
     if (input && input.value !== next) input.value = next;
+    input?.removeAttribute('aria-invalid');
     markValue();
     if (showOperator && appliedOperator !== null && appliedOperator !== draftOperator && operators.includes(appliedOperator)) setDraftOperator(appliedOperator);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -143,6 +147,8 @@ function FilterBarCellImpl({ column, colIndex }: { column: CompiledColumn<unknow
     timer.current = setTimeout(() => apply(raw), delay);
   };
   const onKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>): void => {
+    // Enter and Escape of an IME composition pick or cancel its candidate.
+    if (event.nativeEvent.isComposing) return;
     if (event.key === 'Enter') {
       event.preventDefault();
       apply(event.currentTarget.value);

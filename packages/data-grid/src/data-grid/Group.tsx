@@ -5,7 +5,7 @@
 // (and the public `DataGridGroupCaptionRow` / `DataGridGroupPanel` exports),
 // so a grid without `grouping` never loads it. Caption aggregates come from the `aggregates` feature part.
 
-import { memo, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { memo, useRef, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import type { FocusTarget, GroupRowSnapshot, RowId } from '@salmonui/data-grid/engine';
 import { useEngineSelector, useDataGridInstance, useDataGridRender } from './context.js';
 import type { DataGridGroupRowProps } from './features/types.js';
@@ -99,7 +99,7 @@ function DataGridGroupCaptionRowImpl({ rowId, rowIndex }: DataGridGroupRowProps)
         {text('loadMore')}
       </button>
     ) : null;
-  const label = `${group.headerText} ${group.formattedKey}`;
+  const label = `${group.headerText} ${group.formattedKey === '' ? text('blankGroup') : group.formattedKey}`;
   return (
     <div
       role="row"
@@ -179,7 +179,10 @@ function DataGridGroupPanelImpl({ width, dir }: DataGridGroupPanelProps) {
     if (sorting.some((s) => s.columnId === columnId)) instance.dispatchFrom(source, { type: 'sort.column', columnId, direction: next, multi: true });
     else instance.dispatchFrom(source, { type: 'grouping.setDirection', columnId, direction: next });
   };
+  /** The press ended a drag: the click that follows it does not flip the sort. A ref, since the drop re-renders the panel before that click. */
+  const suppressChipClick = useRef(false);
   const onChipPointerDown = (event: ReactPointerEvent<HTMLElement>, columnId: string, index: number): void => {
+    suppressChipClick.current = false;
     if (!reorder || event.button !== 0 || (event.target as Element).closest('.salmon-data-grid-group-chip__remove')) return;
     const chip = event.currentTarget;
     const panel = chip.parentElement;
@@ -197,6 +200,8 @@ function DataGridGroupPanelImpl({ width, dir }: DataGridGroupPanelProps) {
       const chips = [...panel.querySelectorAll<HTMLElement>('.salmon-data-grid-group-chip')];
       to = chips.length - 1;
       for (let i = 0; i < chips.length; i++) {
+        // The dragged chip follows the pointer: only the other chips tell the drop position.
+        if (i === index) continue;
         const rect = (chips[i] as HTMLElement).getBoundingClientRect();
         if ((e.clientX < rect.left + rect.width / 2) !== instance.rtl) {
           to = i > index ? i - 1 : i;
@@ -205,21 +210,20 @@ function DataGridGroupPanelImpl({ width, dir }: DataGridGroupPanelProps) {
       }
       chip.style.transform = `translateX(${e.clientX - startX}px)`;
     };
-    const end = (): void => {
+    const end = (e: PointerEvent): void => {
       chip.removeEventListener('pointermove', move);
       chip.removeEventListener('pointerup', end);
       chip.removeEventListener('pointercancel', end);
       if (!dragging) return;
       delete chip.dataset['dragging'];
       chip.style.transform = '';
-      suppressChipClick = true;
-      if (to !== index) instance.dispatchFrom('pointer', { type: 'grouping.move', columnId, toIndex: to });
+      suppressChipClick.current = true;
+      if (e.type === 'pointerup' && to !== index) instance.dispatchFrom('pointer', { type: 'grouping.move', columnId, toIndex: to });
     };
     chip.addEventListener('pointermove', move);
     chip.addEventListener('pointerup', end);
     chip.addEventListener('pointercancel', end);
   };
-  let suppressChipClick = false;
   return (
     <div
       ref={instance.setGroupPanel}
@@ -246,11 +250,9 @@ function DataGridGroupPanelImpl({ width, dir }: DataGridGroupPanelProps) {
                 type="button"
                 className="salmon-data-grid-group-chip__label"
                 aria-label={render.text(showToggle ? 'groupChipToggle' : 'groupChip', { column: header, direction: render.text(direction === 'asc' ? 'ascending' : 'descending') })}
-                onClick={() => {
-                  if (suppressChipClick) {
-                    suppressChipClick = false;
-                    return;
-                  }
+                onClick={(e) => {
+                  // Enter and Space click with `detail` 0 and always apply.
+                  if (suppressChipClick.current && e.detail !== 0) return;
                   if (showToggle) flip(g.columnId, 'pointer');
                 }}
               >

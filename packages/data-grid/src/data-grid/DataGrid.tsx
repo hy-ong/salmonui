@@ -224,6 +224,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   const headerRows = headerDepth + (filterBar ? 1 : 0);
   const frozenTop = Math.max(0, Math.floor(props.stickyRows ?? 0));
   const frozenBottom = Math.max(0, Math.floor(props.stickyBottomRows ?? 0));
+  const footerRows = footerRowCount(aggregates);
   useLayoutEffect(() => {
     layout.setHeaderRows(headerRows);
   }, [layout, headerRows]);
@@ -255,19 +256,19 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   const render = useMemo<DataGridRenderOptions<Row>>(
     () => ({
       renderRow, renderEmpty, getRowProps, rowClassName, getCellProps, classNames, styles, textWrap, resizable, reorderable, overflow, headerRows, mergeCells,
-      columnMenu, filtering, toolbar, filterBar, frozenTop, frozenBottom, cellRangeBorder, headerGroupToggle, sortIndicators, groupChipRemove, groupChipReorder, renderGroupCaption, text, searchHighlight,
+      columnMenu, filtering, toolbar, filterBar, frozenTop, frozenBottom, footerRows, cellRangeBorder, headerGroupToggle, sortIndicators, groupChipRemove, groupChipReorder, renderGroupCaption, text, searchHighlight,
       rowClick,
     }),
     [
       renderRow, renderEmpty, getRowProps, rowClassName, getCellProps, classNames, styles, textWrap, resizable, reorderable, overflow, headerRows, mergeCells,
-      columnMenu, filtering, toolbar, filterBar, frozenTop, frozenBottom, cellRangeBorder, headerGroupToggle, sortIndicators, groupChipRemove, groupChipReorder, renderGroupCaption, text, searchHighlight,
+      columnMenu, filtering, toolbar, filterBar, frozenTop, frozenBottom, footerRows, cellRangeBorder, headerGroupToggle, sortIndicators, groupChipRemove, groupChipReorder, renderGroupCaption, text, searchHighlight,
       rowClick,
     ],
   );
 
   const { paging, renderPager } = props;
   const filterStatus = filterStatusEnabled(filtering);
-  const pagerProps = useMemo<DataGridPagerProps>(() => ({ paging, renderPager, filterStatus }) as DataGridPagerProps, [paging, renderPager, filterStatus]);
+  const pagerProps = useMemo<DataGridPagerProps>(() => ({ paging, renderPager, filterStatus, dir: direction }) as DataGridPagerProps, [paging, renderPager, filterStatus, direction]);
 
   const rootStyle: CSSProperties = {
     ...props.style,
@@ -303,7 +304,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
       aria-label={props['aria-label']}
       aria-labelledby={props['aria-labelledby']}
       aria-describedby={props['aria-describedby']}
-      aria-rowcount={headerRows + rowCount + footerRowCount(aggregates) + (errorBar ? 1 : 0)}
+      aria-rowcount={headerRows + rowCount + footerRows + (errorBar ? 1 : 0)}
       aria-colcount={columnCount}
       aria-busy={busy || undefined}
       aria-multiselectable={multiselectable || undefined}
@@ -338,8 +339,8 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
         {EditSlot && instance.editing.active ? <EditSlot part="top" /> : null}
         <DataGridBody />
         {/* The sticky bottom added rows sit above the footer rows and the error bar, like the frozen bottom rows (Body.tsx). */}
-        {EditSlot && instance.editing.active ? <EditSlot part="bottom" insetBlockEnd={(footerRowCount(aggregates) + (errorBar ? 1 : 0)) * rowHeight} /> : null}
-        {errorBar ? <DataGridDataErrorBar instance={instance as unknown as DataGridInstance<unknown>} columnCount={columnCount} rowIndex={headerRows + rowCount + 1} footerHeight={footerRowCount(aggregates) * rowHeight} /> : null}
+        {EditSlot && instance.editing.active ? <EditSlot part="bottom" insetBlockEnd={(footerRows + (errorBar ? 1 : 0)) * rowHeight} /> : null}
+        {errorBar ? <DataGridDataErrorBar instance={instance as unknown as DataGridInstance<unknown>} columnCount={columnCount} rowIndex={headerRows + rowCount + 1} footerHeight={footerRows * rowHeight} /> : null}
         {FooterRows ? <FooterRows /> : null}
       </div>
       <DataGridLoadingOverlay indicator={props.loadingIndicator} renderLoading={props.renderLoading} className={classNames?.loading} style={styles?.loading} />
@@ -352,7 +353,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   // DOM order keeps the Tab flow (toolbar, then the grid's single tab stop).
   // The `toolbar` render feature owns the part (inert `null` without it, also until a late enable installs it).
   const toolbarPart: ReactNode =
-    Toolbar && (props.toolbar?.length || props.renderToolbar) ? <Toolbar width={width} dir={props.dir} renderToolbar={props.renderToolbar as DataGridProps<unknown>['renderToolbar']} columnChooser={props.columnChooser} /> : null;
+    Toolbar && (props.toolbar?.length || props.renderToolbar) ? <Toolbar width={width} dir={direction} renderToolbar={props.renderToolbar as DataGridProps<unknown>['renderToolbar']} columnChooser={props.columnChooser} /> : null;
   // The adaptive bar is a sibling of role="grid" (a grid may own rows and rowgroups only).
   // The `adaptive` render feature owns the bar and the sheet slot (inert `null` without it).
   const { AdaptiveBar, AdaptiveOverlays } = instance.features.parts;
