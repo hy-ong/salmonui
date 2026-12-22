@@ -648,6 +648,16 @@ describe('pin and unpin', () => {
     assert.equal(r.status, 'rejected');
   });
 
+  it('a cancelled keyboard pin leaves no pending header focus', () => {
+    const m = make({ onBeforeColumnPinChange: (e) => e.preventDefault() });
+    const unmount = m.instance.mount();
+    m.engine.dispatch({ type: 'focus.set', target: { kind: 'header', columnId: 'name', level: 0 } });
+    const event = { key: 'ArrowRight', code: 'ArrowRight', altKey: true, shiftKey: true, ctrlKey: false, metaKey: false, target: null, preventDefault() {}, stopPropagation() {} };
+    assert.equal(m.instance.interaction.handleKey(event as never, 'header'), true);
+    assert.equal(m.instance.focusAfterCommit, null);
+    unmount();
+  });
+
   it('onBeforeColumnPinChange can cancel; onColumnPinChange reports pinned and previousPinned', () => {
     const before: unknown[] = [];
     const after: unknown[] = [];
