@@ -10,7 +10,7 @@ import { crc32 } from '../dist/bytes.js';
 import { createFilterModule, createDataGridEngine, createSortModule, type DataGridModule, type LookupSource } from '@salmonui/data-grid/engine';
 import { createExportModule } from '@salmonui/data-grid/engine/export';
 import { createLookupModule } from '@salmonui/data-grid/engine/lookup';
-import { makeEngine, makeHierarchy, sheetCells, stackedColumns, unzip, type Sale } from './helpers.ts';
+import { makeEngine, makeHierarchy, sales, sheetCells, stackedColumns, unzip, type Sale } from './helpers.ts';
 
 type Source = Parameters<typeof exportXlsx<Sale>>[0];
 
@@ -54,6 +54,24 @@ describe('xlsx building blocks', () => {
   it('crc32 matches the reference value', () => {
     assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
     assert.equal(crc32(new TextEncoder().encode('6789'), crc32(new TextEncoder().encode('12345'))), 0xcbf43926);
+  });
+
+  it('currency codes have the digits the grid shows', () => {
+    const code = (options: object) => excelNumberFormat({ kind: 'number', style: 'currency', pattern: null, options }, 'number');
+    assert.equal(code({ maximumFractionDigits: 0 }), '"$"#,##0');
+    assert.equal(code({ currency: 'JPY' }), '"¥"#,##0');
+  });
+
+  it('number patterns: quoted literals, currency symbol and empty sections become valid Excel codes', () => {
+    const code = (pattern: string, options = {}) => excelNumberFormat({ kind: 'number', style: 'decimal', pattern, options }, 'number');
+    assert.equal(code('#,##0.00;(#,##0.00)'), '#,##0.00;(#,##0.00)');
+    assert.equal(code("#,##0.0 'kg'"), '#,##0.0" kg"');
+    assert.equal(code('$#,##0', { currency: 'EUR' }), '"€"#,##0');
+    assert.equal(code("0.0%;;'nil'"), '0.0%;-0.0%;"nil"');
+  });
+
+  it('a date pattern with fractional seconds has one decimal point', () => {
+    assert.equal(excelDatePattern('HH:mm:ss.fff'), 'hh:mm:ss.000');
   });
 
   it('column letters and number formats', () => {
@@ -329,5 +347,47 @@ describe('writeXlsx spans and hierarchy', () => {
     const levels = [...sheet.matchAll(/outlineLevel="(\d)"/g)].map((m) => Number(m[1]));
     assert.equal(Math.max(...levels), 7);
     assert.match(sheet, /outlineLevelRow="7"/);
+  });
+
+  it('keeps bigint and non-finite numbers as their display text', async () => {
+    const rows = sales(2).map((r, i) => ({ ...r, qty: (i ? 12345678901234567890n : Number.NaN) as number }));
+    const cells = sheetCells(await xlsx(makeEngine({ rows }), { columns: ['id', 'qty'] }));
+    assert.equal(cells['B2'], 'NaN');
+    assert.equal(cells['B3'], '12345678901234567890');
+  });
+
+  it('dates before 1900-03-01 follow the 1900 date system; dates before 1900 are text', async () => {
+    const days = ['1900-01-01', '1900-02-28', '1900-03-01', '0001-01-01'];
+    const rows = sales(4).map((r, i) => ({ ...r, when: new Date(`${days[i]}T00:00:00Z`) }));
+    const cells = sheetCells(await xlsx(makeEngine({ rows }), { columns: ['when'] }));
+    assert.deepEqual([cells['A2'], cells['A3'], cells['A4'], cells['A5']], [1, 59, 61, '0001-01-01']);
+  });
+
+  it('a column format with its own time zone exports the wall time it shows', async () => {
+    const columns = [{ field: 'when' as const, header: 'When', type: 'datetime' as const, format: { format: 'yyyy-MM-dd HH:mm', timeZone: 'Asia/Taipei' } }];
+    const cells = sheetCells(await xlsx(makeEngine({ columns, rows: sales(1) })));
+    // 2025-01-01T00:00Z is 08:00 in Taipei.
+    assert.ok(Math.abs((cells['A2'] as number) - (45658 + 8 / 24)) < 1e-6, String(cells['A2']));
+  });
+
+  it('cuts text at the 32,767 characters of an Excel cell', async () => {
+    const rows = sales(1).map((r) => ({ ...r, region: 'x'.repeat(40_000) }));
+    const cells = sheetCells(await xlsx(makeEngine({ rows }), { columns: ['region'] }));
+    assert.equal((cells['A2'] as string).length, 32_767);
+  });
+
+  it('sheet names neither start nor end with an apostrophe', async () => {
+    const files = await xlsx(makeEngine(), { sheetName: "'Q1' sales'" });
+    assert.match(files.get('xl/workbook.xml') as string, /<sheet name="Q1' sales"/);
+  });
+
+  it('merged repeated values never overlap the merge of a spanning cell', async () => {
+    const rows = sales(4).map((r) => ({ ...r, region: 'North' }));
+    const model = createExportModel(makeEngine({ rows }), {
+      columns: ['id', 'region'],
+      cell: ({ column, rowId }) => (rowId === 's1' && column.columnId === 'id' ? { colSpan: 2 } : null),
+    });
+    const sheet = unzip(await writeXlsx(model, { mergeRepeatedValues: true })).get('xl/worksheets/sheet1.xml') as string;
+    assert.deepEqual([...sheet.matchAll(/<mergeCell ref="([^"]+)"/g)].map((m) => m[1]), ['A3:B3', 'B4:B5']);
   });
 });
