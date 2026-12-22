@@ -336,6 +336,16 @@ export interface DataGridPaging {
    * Reactive. Ignored when paging runs locally.
    */
   totalRowCount?: number;
+  /** Where the pager renders: above the grid, below it, or both. Default `'bottom'`. */
+  position?: 'top' | 'bottom' | 'both';
+  /** Horizontal alignment of the pager content. Unset keeps the default layout. */
+  align?: 'start' | 'center' | 'end';
+}
+
+/** Context of `renderTitle` and `renderFooter`. */
+export interface DataGridPageRowsContext<Row> {
+  /** The data rows of the current page. */
+  readonly rows: readonly Row[];
 }
 
 /** Context of `renderPager`. */
@@ -388,7 +398,7 @@ export interface DataGridErrorEvent extends DataGridEvent {
 // Props, columns, API, text
 // ---------------------------------------------------------------------------
 
-export interface DataGridQueryProps {
+export interface DataGridQueryProps<Row = any> {
   /** `true` or options: header sorting. */
   sorting?: boolean | DataGridSorting;
   /** `true` or options: filtering and its UI. */
@@ -399,6 +409,10 @@ export interface DataGridQueryProps {
   paging?: boolean | DataGridPaging;
   /** Replaces the pager. */
   renderPager?: (ctx: DataGridPagerContext) => ReactNode;
+  /** Content above the grid (and above a top pager). */
+  renderTitle?: (ctx: DataGridPageRowsContext<Row>) => ReactNode;
+  /** Content right below the grid, above a bottom pager. */
+  renderFooter?: (ctx: DataGridPageRowsContext<Row>) => ReactNode;
   onBeforeSortChange?: (event: DataGridSortChangeEvent) => void;
   onSortChange?: (event: DataGridSortChangeEvent) => void;
   onBeforeFilterChange?: (event: DataGridFilterChangeEvent) => void;

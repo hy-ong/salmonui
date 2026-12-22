@@ -55,17 +55,19 @@ function partElement<Row>(instance: DataGridInstance<Row>, part: DataGridPart): 
   if (!root) return null;
   if (part === 'root') return root;
   if (part === 'pager') {
-    // The pager is the next sibling of the grid root.
-    const next = root.nextElementSibling;
-    return next instanceof HTMLElement && next.classList.contains('salmon-data-grid-pager') ? next : null;
+    // The pager is a sibling of the grid root: after it (and the footer bar), else before it (`paging.position: 'top'`).
+    const after = root.nextElementSibling;
+    const next = after?.classList.contains('salmon-data-grid-footer-bar') ? after.nextElementSibling : after;
+    for (const el of [next, root.previousElementSibling]) if (el instanceof HTMLElement && el.classList.contains('salmon-data-grid-pager')) return el;
+    return null;
   }
   // The group drop area is a sibling before the grid root.
   if (part === 'groupDropArea') return instance.groupPanel;
   if (part === 'toolbar') {
     // The toolbar is the previous sibling of the grid root (a `renderToolbar` template may wrap it);
-    // the adaptive bar and the group drop area sit between them.
+    // the adaptive bar, the group drop area, the title and a top pager sit between them.
     let prev = root.previousElementSibling;
-    while (prev instanceof HTMLElement && (prev === instance.groupPanel || prev.classList.contains('salmon-data-grid-adaptive-bar'))) prev = prev.previousElementSibling;
+    while (prev instanceof HTMLElement && (prev === instance.groupPanel || prev.matches('.salmon-data-grid-adaptive-bar, .salmon-data-grid-title, .salmon-data-grid-pager'))) prev = prev.previousElementSibling;
     if (!(prev instanceof HTMLElement)) return null;
     return prev.classList.contains('salmon-data-grid-toolbar') ? prev : prev.querySelector<HTMLElement>('.salmon-data-grid-toolbar');
   }

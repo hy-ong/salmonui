@@ -37,12 +37,23 @@ export interface DataGridPagerProps {
   readonly filterStatus?: boolean;
   /** The resolved grid direction (the pager is outside the root's `dir`). */
   readonly dir?: 'ltr' | 'rtl' | undefined;
+  /** Set for a top pager, and for both pagers of `position: 'both'`. */
+  readonly position?: 'top' | 'bottom' | undefined;
+  /** `position: 'both'`: the two landmarks need distinct names. */
+  readonly both?: boolean;
 }
 
 export const DataGridPagerPropsContext = createContext<DataGridPagerProps | null>(null);
 
 function usePagerProps(instance: DataGridInstance<unknown>): DataGridPagerProps {
   return use(DataGridPagerPropsContext) ?? { ...(instance.props as unknown as DataGridPagerProps), filterStatus: filterStatusEnabled(instance.props.filtering), dir: instance.resolvedDir(instance.props) };
+}
+
+/** The pager that took the last pager key, so that with two pagers focus stays in it. */
+const keyedPagers = new WeakMap<DataGridInstance<unknown>, Element>();
+
+function pagerLabelOf(label: string, props: DataGridPagerProps): string {
+  return props.both ? `${label} ${props.position === 'top' ? 1 : 2}` : label;
 }
 
 function pageSizeOptionsOf(props: DataGridPagerProps): readonly (number | 'all')[] {
@@ -130,6 +141,8 @@ function DataGridDefaultPagerImpl() {
   // After a keyboard page change, focus follows the current page button.
   useLayoutEffect(() => {
     if (!query.pagerFocusPending) return;
+    const keyed = keyedPagers.get(instance);
+    if (keyed?.isConnected && keyed !== navRef.current?.parentElement) return;
     query.pagerFocusPending = false;
     navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true });
   });
@@ -179,11 +192,16 @@ function DataGridDefaultPagerImpl() {
       className={joinClass('salmon-data-grid-pager', render.classNames?.pager)}
       style={render.styles?.pager}
       role="navigation"
-      aria-label={text('pagerLabel')}
+      aria-label={pagerLabelOf(text('pagerLabel'), pagerProps)}
       data-page={page}
       data-page-count={pageCount}
+      data-position={pagerProps.position}
+      data-align={pagingOf(pagerProps as never)?.align}
       dir={pagerProps.dir}
-      onKeyDown={instance.interaction.onKeyDown}
+      onKeyDown={(event) => {
+        keyedPagers.set(instance, event.currentTarget);
+        instance.interaction.onKeyDown(event);
+      }}
       onContextMenu={instance.chrome.onContextMenu}
     >
       <div className="salmon-data-grid-pager__nav" ref={navRef} onClick={onClick}>
@@ -232,7 +250,7 @@ function DataGridDefaultPagerImpl() {
         <span className="salmon-data-grid-pager__pages">{known ? text('pagerInfo', { page: page, pageCount: pageCount }) : text('pageButton', { page })}</span>
         {known ? <> <span className="salmon-data-grid-pager__items">{text('pagerItems', { count: total })}</span></> : null}
       </div>
-      {pagerProps.filterStatus ? <DataGridFilterStatus /> : null}
+      {pagerProps.filterStatus && !(pagerProps.both && pagerProps.position === 'top') ? <DataGridFilterStatus /> : null}
     </div>
   );
 }
@@ -263,7 +281,7 @@ function DataGridPagerImpl() {
     defaultPager: <DataGridDefaultPager />,
   };
   return (
-    <div className={joinClass('salmon-data-grid-pager', 'salmon-data-grid-pager--template', render.classNames?.pager)} style={render.styles?.pager} role="navigation" aria-label={text('pagerLabel')} dir={pagerProps.dir}>
+    <div className={joinClass('salmon-data-grid-pager', 'salmon-data-grid-pager--template', render.classNames?.pager)} style={render.styles?.pager} role="navigation" aria-label={pagerLabelOf(text('pagerLabel'), pagerProps)} data-position={pagerProps.position} data-align={pagingOf(pagerProps as never)?.align} dir={pagerProps.dir}>
       {template(props)}
     </div>
   );

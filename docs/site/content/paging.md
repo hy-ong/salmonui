@@ -97,6 +97,16 @@ is reactive: switching between the built-in and a custom pager on a mounted
 grid re-renders the pager at once and keeps the current page, as do changes
 to the other `paging` options.
 
+`paging.position` puts the pager `'top'`, `'bottom'` (the default) or `'both'`
+sides of the grid, and `paging.align` (`'start'`, `'center'` or `'end'`) aligns
+its content.
+
+## Title and footer
+
+`renderTitle(ctx)` renders content above the grid and `renderFooter(ctx)` below
+it, above a bottom pager. `ctx.rows` holds the data rows of the current page;
+Both also work without `paging`, where `rows` holds every data row.
+
 <!-- demo: paging -->
 
 ## Paging with groups

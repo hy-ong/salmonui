@@ -915,9 +915,13 @@ export class DataGridChrome<Row> {
 
   private targetOf(target: Element): DataGridContextMenuTarget | null {
     const root = this.instance.root;
-    // The pager is the next sibling of the grid root (Pager.tsx); a `renderPager` template may nest the default pager in it.
-    const pager = root?.nextElementSibling;
-    if (pager?.classList.contains('salmon-data-grid-pager') && pager.contains(target)) return { kind: 'pager' };
+    // The pagers are siblings of the grid root (Pager.tsx): before it, or after it and the footer bar.
+    // A `renderPager` template may nest the default pager in it.
+    const next = root?.nextElementSibling;
+    const below = next?.classList.contains('salmon-data-grid-footer-bar') ? next.nextElementSibling : next;
+    for (const pager of [root?.previousElementSibling, below]) {
+      if (pager?.classList.contains('salmon-data-grid-pager') && pager.contains(target)) return { kind: 'pager' };
+    }
     if (!root || !root.contains(target)) return null;
     const header = target.closest<HTMLElement>('.salmon-data-grid-header-cell[data-column-id]');
     if (header) return { kind: 'header', field: header.dataset['columnId'] as string };

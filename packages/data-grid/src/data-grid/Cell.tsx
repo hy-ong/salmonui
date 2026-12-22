@@ -240,7 +240,7 @@ function DataGridCellImpl<Row>({ rowId, column, rowIndex, colIndex, colSpan, row
     <div
       {...columnRest}
       {...gridRest}
-      role="gridcell"
+      role={def.rowHeader ? 'rowheader' : 'gridcell'}
       aria-colindex={colIndex}
       aria-colspan={colSpan !== undefined && colSpan > 1 ? colSpan : undefined}
       aria-rowspan={rowSpan !== undefined && rowSpan > 1 ? rowSpan : undefined}

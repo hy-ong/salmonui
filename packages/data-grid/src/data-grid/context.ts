@@ -16,6 +16,7 @@ export interface DataGridRenderOptions<Row> {
   readonly renderRow: ((ctx: DataGridRowContext<Row>) => ReactNode) | undefined;
   readonly renderEmpty: ((ctx: DataGridEmptyContext) => ReactNode) | undefined;
   readonly getRowProps: DataGridProps<Row>["getRowProps"];
+  readonly getHeaderRowProps: DataGridProps<Row>["getHeaderRowProps"];
   readonly rowClassName: ((row: Row, rowIndex: number) => string | undefined) | undefined;
   readonly getCellProps: ((ctx: DataGridCellContext<Row>) => DataGridElementProps | undefined) | undefined;
   readonly classNames: Partial<Record<DataGridPart, string>> | undefined;

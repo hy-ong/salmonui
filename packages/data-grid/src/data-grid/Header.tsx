@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode, type SyntheticEvent } from 'react';
 import { getColumnFilters, type ColumnId, type CompiledColumn, type DataGridSnapshot, type HeaderSnapshot } from '@salmonui/data-grid/engine';
 import { warnOnce } from '@salmonui/core/internal/dev';
 import { alignOf, clipOf, columnWidthStyle, joinClass } from './Cell.js';
@@ -75,10 +75,11 @@ function DataGridHeaderCellImpl<Row>({ column, colIndex, rowSpan }: HeaderCellPr
   const nextSort = tip === true ? nextSortDirection(def.sortOrder ?? (render.sortOrder ? render.sortOrder.split(',').map((d) => (d as 'asc' | 'desc') || null) : undefined), direction) : null;
   const sortTitle = tip === true ? render.text(nextSort === 'asc' ? 'sortAscending' : nextSort === 'desc' ? 'sortDescending' : 'clearSort') : tip || undefined;
   const headerText = header?.headerText ?? column.headerText;
+  const context = (): DataGridHeaderContext<Row> => ({ column: columnInfo(column), sortDirection: direction, sortIndex, filtered: isFiltered, grouped: isGrouped });
   const content: ReactNode = selectionColumn ? (
     <SelectAllCheckbox label={render.text('selectAllRows')} fallback={headerText} />
   ) : def.renderHeader ? (
-    def.renderHeader({ column: columnInfo(column), sortDirection: direction, sortIndex, filtered: isFiltered, grouped: isGrouped } satisfies DataGridHeaderContext<Row>)
+    def.renderHeader(context())
   ) : (
     <span className="salmon-data-grid-header-cell__text">{headerText}</span>
   );
@@ -87,7 +88,7 @@ function DataGridHeaderCellImpl<Row>({ column, colIndex, rowSpan }: HeaderCellPr
   const selectionMenu = selectionColumn && render.selectionMenu && interaction.selectionState()?.options.type === 'multiple';
   // Header group toggle (grouping.showHeaderToggle): groups or ungroups by the column.
   const groupButton = render.headerGroupToggle && !selectionColumn && column.flags.allowGrouping && instance.groupable;
-  const extra = def.headerProps;
+  const extra = typeof def.headerProps === 'function' ? def.headerProps(context()) : def.headerProps;
   const { className: extraClass, style: extraStyle, ...extraRest } = extra ?? {};
   const partStyle = render.styles?.headerCell;
   const base = columnWidthStyle(column as CompiledColumn<unknown>);
@@ -225,14 +226,16 @@ const DataGridHeaderCell = memo(DataGridHeaderCellImpl) as <Row>(props: HeaderCe
 function DataGridHeaderGroupCell({ group, leaves, colIndex }: { group: CompiledColumn<unknown>; leaves: readonly CompiledColumn<unknown>[]; colIndex: number }) {
   const render = useDataGridRender<unknown>();
   const def = group.def as DataGridColumn<unknown>;
-  const { className: extraClass, style: extraStyle, ...extraRest } = def.headerProps ?? {};
+  const context: DataGridHeaderContext<unknown> = { column: columnInfo(group), sortDirection: null, sortIndex: -1, filtered: false, grouped: false };
+  const extra = typeof def.headerProps === 'function' ? def.headerProps(context) : def.headerProps;
+  const { className: extraClass, style: extraStyle, ...extraRest } = extra ?? {};
   const leafKey = leaves.map((c) => c.leafIndex).join(',');
   const spanned = useMemo(() => spanWidthStyle(leafKey), [leafKey]);
   const base = leaves.length === 1 ? columnWidthStyle(leaves[0] as CompiledColumn<unknown>) : spanned;
   const partStyle = render.styles?.headerCell;
   const style = partStyle || extraStyle ? { ...partStyle, ...extraStyle, ...base } : base;
   const content = def.renderHeader ? (
-    def.renderHeader({ column: columnInfo(group), sortDirection: null, sortIndex: -1, filtered: false, grouped: false })
+    def.renderHeader(context)
   ) : (
     <span className="salmon-data-grid-header-cell__text">{group.headerText}</span>
   );
@@ -353,6 +356,15 @@ function headerRow(
   );
 }
 
+/** The grid's handler first, then the one from `getHeaderRowProps`. */
+function chain<E extends SyntheticEvent>(own: (event: E) => void, user: ((event: E) => void) | undefined): (event: E) => void {
+  if (!user) return own;
+  return (event) => {
+    own(event);
+    user(event);
+  };
+}
+
 function DataGridHeaderImpl() {
   const instance = useDataGridInstance<unknown>();
   const render = useDataGridRender<unknown>();
@@ -375,8 +387,24 @@ function DataGridHeaderImpl() {
   };
   const rows: ReactNode[] = [];
   for (let level = 0; level < depth; level++) {
+    const extra = render.getHeaderRowProps?.({ rowIndex: level });
+    const { className: extraClass, style: extraStyle, ...extraRest } = extra ?? {};
     rows.push(
-      <div key={level} role="row" aria-rowindex={level + 1} className="salmon-data-grid-header-row" data-level={depth > 1 ? level : undefined} data-salmon-surface="table-header" {...handlers}>
+      <div
+        key={level}
+        {...extraRest}
+        role="row"
+        aria-rowindex={level + 1}
+        className={joinClass('salmon-data-grid-header-row', extraClass)}
+        style={extraStyle}
+        data-level={depth > 1 ? level : undefined}
+        data-salmon-surface="table-header"
+        onPointerDownCapture={chain(handlers.onPointerDownCapture, extra?.onPointerDownCapture)}
+        onPointerDown={chain(handlers.onPointerDown, extra?.onPointerDown)}
+        onClickCapture={chain(handlers.onClickCapture, extra?.onClickCapture)}
+        onClick={chain(handlers.onClick, extra?.onClick)}
+        onDoubleClick={chain(handlers.onDoubleClick, extra?.onDoubleClick)}
+      >
         {headerRow(view, level, depth, byId, instance.renderKeyOf)}
       </div>,
     );

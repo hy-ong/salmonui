@@ -8,6 +8,7 @@ import {
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
@@ -164,6 +165,38 @@ export function DataGridPlaceholder({ props }: { readonly props: DataGridProps<u
   );
 }
 
+const NO_ROWS: readonly never[] = [];
+
+/** The data rows of the current page, the same array while its rows are the same. */
+function usePageRows<Row>(instance: DataGridInstance<Row>): readonly Row[] {
+  const cache = useRef<{ snapshot: unknown; rows: readonly Row[] }>({ snapshot: null, rows: NO_ROWS });
+  return useEngineSelector(instance, (snapshot) => {
+    const last = cache.current;
+    if (last.snapshot === snapshot) return last.rows;
+    const engine = instance.engine;
+    const rows: Row[] = [];
+    for (let i = 0; i < snapshot.rows.count; i++) {
+      const id = engine.getRowIdAt(i);
+      if (id === undefined || engine.getRowSnapshot(id)?.kind !== 'data') continue;
+      const row = engine.getRow(id);
+      if (row !== undefined) rows.push(row);
+    }
+    const same = rows.length === last.rows.length && rows.every((row, i) => row === last.rows[i]);
+    cache.current = { snapshot, rows: same ? last.rows : rows };
+    return cache.current.rows;
+  });
+}
+
+/** `renderTitle` / `renderFooter`: a sibling of the grid root that alone subscribes to the page rows. */
+function PageRowsSlot<Row>({ instance, render, className, width, dir }: { readonly instance: DataGridInstance<Row>; render(ctx: { readonly rows: readonly Row[] }): ReactNode; readonly className: string; readonly width: string | undefined; readonly dir: 'ltr' | 'rtl' | undefined }) {
+  const rows = usePageRows(instance);
+  return (
+    <div className={className} style={{ width }} dir={dir}>
+      {render({ rows })}
+    </div>
+  );
+}
+
 function DataGridView<Row>({ props, features, reactId, gated }: { readonly props: DataGridProps<Row>; readonly features: readonly DataGridFeature[]; readonly reactId: string; readonly gated: boolean }) {
   // A gated grid (render features) is marked pending in its server markup and while hydrating, so readiness
   // checks (`waitForGridReady`) also wait for a server-rendered grid to hydrate; the mark clears after hydration.
@@ -241,7 +274,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   const selectionSettings = interaction.selectionState()?.options;
   const multiselectable = selectionSettings?.enabled === true && selectionSettings.type === 'multiple';
 
-  const { renderRow, renderEmpty, getRowProps, rowClassName, getCellProps, classNames, styles, textWrap, mergeCells, overflow } = props;
+  const { renderRow, renderEmpty, getRowProps, getHeaderRowProps, rowClassName, getCellProps, classNames, styles, textWrap, mergeCells, overflow } = props;
   const cellRangeBorder = typeof props.selection === 'object' && props.selection.cellRange === 'boxWithBorder';
   const selectionRadio = typeof props.selection === 'object' && props.selection.control === 'radio';
   const selectionMenu = typeof props.selection === 'object' && Boolean(props.selection.menu);
@@ -254,17 +287,17 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   const renderGroupCaption = groupingOf(props)?.renderCaption;
   const resizable = props.resizable ?? false;
   const reorderable = props.reorderable ?? false;
-  const rowClick = props.onRowClick !== undefined;
+  const rowClick = props.onRowClick !== undefined || props.expandDetailOnRowClick === true;
   // useMemo: the context value must keep its identity while these props do,
   // otherwise every cell would re-render on any parent render.
   const render = useMemo<DataGridRenderOptions<Row>>(
     () => ({
-      renderRow, renderEmpty, getRowProps, rowClassName, getCellProps, classNames, styles, textWrap, resizable, reorderable, overflow, headerRows, mergeCells,
+      renderRow, renderEmpty, getRowProps, getHeaderRowProps, rowClassName, getCellProps, classNames, styles, textWrap, resizable, reorderable, overflow, headerRows, mergeCells,
       columnMenu, filtering, toolbar, filterBar, frozenTop, frozenBottom, footerRows, cellRangeBorder, headerGroupToggle, sortIndicators, groupChipRemove, groupChipReorder, renderGroupCaption, text, searchHighlight,
       sortTooltip, sortOrder, selectionRadio, selectionMenu, rowClick,
     }),
     [
-      renderRow, renderEmpty, getRowProps, rowClassName, getCellProps, classNames, styles, textWrap, resizable, reorderable, overflow, headerRows, mergeCells,
+      renderRow, renderEmpty, getRowProps, getHeaderRowProps, rowClassName, getCellProps, classNames, styles, textWrap, resizable, reorderable, overflow, headerRows, mergeCells,
       columnMenu, filtering, toolbar, filterBar, frozenTop, frozenBottom, footerRows, cellRangeBorder, headerGroupToggle, sortIndicators, groupChipRemove, groupChipReorder, renderGroupCaption, text, searchHighlight,
       sortTooltip, sortOrder, selectionRadio, selectionMenu, rowClick,
     ],
@@ -272,7 +305,12 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
 
   const { paging, renderPager } = props;
   const filterStatus = filterStatusEnabled(filtering);
-  const pagerProps = useMemo<DataGridPagerProps>(() => ({ paging, renderPager, filterStatus, dir: direction }) as DataGridPagerProps, [paging, renderPager, filterStatus, direction]);
+  const pagerPosition = (typeof paging === 'object' && paging.position) || 'bottom';
+  const pagerProps = useMemo<DataGridPagerProps>(
+    () => ({ paging, renderPager, filterStatus, dir: direction, position: pagerPosition === 'both' ? 'bottom' : pagerPosition === 'top' ? 'top' : undefined, both: pagerPosition === 'both' }) as DataGridPagerProps,
+    [paging, renderPager, filterStatus, direction, pagerPosition],
+  );
+  const topPagerProps = useMemo<DataGridPagerProps>(() => ({ ...pagerProps, position: 'top' }), [pagerProps]);
 
   const rootStyle: CSSProperties = {
     ...props.style,
@@ -371,14 +409,22 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   // Render-time paging props: the memoized pager re-renders when `paging` or `renderPager` changes.
   // The `paging` render feature owns the part (inert `null` without it).
   const Pager = instance.features.parts.Pager;
-  const pager: ReactNode = Pager && instance.query.pagingState() ? <Pager pagerProps={pagerProps} /> : null;
+  const paged = Pager && instance.query.pagingState();
+  const topPager: ReactNode = paged && pagerPosition !== 'bottom' ? <Pager pagerProps={pagerPosition === 'top' ? pagerProps : topPagerProps} /> : null;
+  const pager: ReactNode = paged && pagerPosition !== 'top' ? <Pager pagerProps={pagerProps} /> : null;
+  const { renderTitle, renderFooter } = props;
+  const title: ReactNode = renderTitle ? <PageRowsSlot instance={instance} render={renderTitle} className="salmon-data-grid-title" width={width} dir={direction} /> : null;
+  const footerBar: ReactNode = renderFooter ? <PageRowsSlot instance={instance} render={renderFooter} className="salmon-data-grid-footer-bar" width={width} dir={direction} /> : null;
   // The grid and its chrome; a percentage height puts them in one fill box (the parts stay siblings).
   const parts: ReactNode = (
     <>
       {toolbarPart}
       {adaptiveBar}
       {groupPanel}
+      {title}
+      {topPager}
       {grid}
+      {footerBar}
       {pager}
     </>
   );

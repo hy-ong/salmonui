@@ -20,7 +20,7 @@ import type {
   SerializedSelection,
   VirtualRange,
 } from '@salmonui/data-grid/engine';
-import type { CSSProperties, ReactElement, ReactNode, Ref } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
 import type {
   DataGridChromeApi,
   DataGridChromeColumn,
@@ -54,12 +54,17 @@ export type { DataGridActionResult } from './query-types.js';
 // Cells, rows, and render props
 // ---------------------------------------------------------------------------
 
-/** `className`, `style`, `title`, and `data-*` attributes for a row, cell, or header cell. */
-export type DataGridElementProps = {
-  className?: string;
-  style?: CSSProperties;
-  title?: string;
-} & { [key: `data-${string}`]: string | number | boolean | undefined };
+/** Attributes the grid manages on its rows and cells. */
+type DataGridOwnedAttribute =
+  | 'children' | 'dangerouslySetInnerHTML' | 'role' | 'tabIndex'
+  | 'aria-rowindex' | 'aria-colindex' | 'aria-rowspan' | 'aria-colspan' | 'aria-selected' | 'aria-sort'
+  | 'aria-expanded' | 'aria-level' | 'aria-posinset' | 'aria-setsize' | 'aria-busy';
+
+/**
+ * HTML attributes, DOM event handlers, and `data-*` attributes for a row, cell, or header cell.
+ * `className` and `style` are merged with the grid's own.
+ */
+export type DataGridElementProps = Omit<HTMLAttributes<HTMLDivElement>, DataGridOwnedAttribute> & { [key: `data-${string}`]: string | number | boolean | undefined };
 
 /** `getRowProps` result: the element props plus a name and a description for the `role="row"` element. */
 export type DataGridRowAttributes = DataGridElementProps & {
@@ -125,8 +130,10 @@ export interface DataGridColumn<Row = unknown> extends ColumnDef<Row>, DataGridQ
   readonly cellProps?: DataGridElementProps | ((ctx: DataGridCellContext<Row>) => DataGridElementProps | undefined);
   /** Class name per cell; avoids allocating a props object per cell. */
   readonly cellClassName?: string | ((ctx: DataGridCellContext<Row>) => string | undefined);
-  /** Extra props on the header cell. */
-  readonly headerProps?: DataGridElementProps;
+  /** Extra props on the header cell (also of a stacked header group). */
+  readonly headerProps?: DataGridElementProps | ((ctx: DataGridHeaderContext<Row>) => DataGridElementProps | undefined);
+  /** Body cells of this column get `role="rowheader"` instead of `gridcell`. */
+  readonly rowHeader?: boolean;
   /** Stacked header: child columns (or nested `<DataGridColumn>` children). */
   readonly columns?: readonly DataGridColumn<Row>[];
 }
@@ -529,7 +536,7 @@ export interface DataGridApi<Row = unknown>
 // Props
 // ---------------------------------------------------------------------------
 
-export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQueryProps, DataGridEditProps<Row>, DataGridOutputProps<Row>, DataGridAdaptiveProps, DataGridDetailProps<Row>, DataGridRowPinningProps<Row>, DataGridDataUiProps<Row>, DataGridFilterBuilderProps, DataGridTreeProps<Row> {
+export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQueryProps<Row>, DataGridEditProps<Row>, DataGridOutputProps<Row>, DataGridAdaptiveProps, DataGridDetailProps<Row>, DataGridRowPinningProps<Row>, DataGridDataUiProps<Row>, DataGridFilterBuilderProps, DataGridTreeProps<Row> {
   /** Rows (reactive: a new array replaces the rows) or a `DataSource` (read once on mount). */
   data?: readonly Row[] | DataSource<Row>;
   /** Column definitions; `<DataGridColumn>` children are the JSX form (children win over `columns`). */
@@ -651,6 +658,11 @@ export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQu
   rowClassName?: (row: Row, rowIndex: number) => string | undefined;
   /** Called for rendered cells only. */
   getCellProps?: (ctx: DataGridCellContext<Row>) => DataGridElementProps | undefined;
+  /**
+   * Extra props on each header row (`role="row"`); `rowIndex` is 0-based from the top.
+   * Handlers run after the grid's own handler of the same name.
+   */
+  getHeaderRowProps?: (ctx: { readonly rowIndex: number }) => DataGridElementProps | undefined;
 
   className?: string;
   style?: CSSProperties;
