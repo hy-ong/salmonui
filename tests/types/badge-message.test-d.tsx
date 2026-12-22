@@ -1,7 +1,7 @@
 // Type contract of `@salmonui/notifications/badge` and `@salmonui/notifications/message`
 // Compiles against dist/*.d.ts.
 import { Badge, BadgeRibbon, type BadgeProps } from '@salmonui/notifications/badge';
-import { Message, type MessageProps } from '@salmonui/notifications/message';
+import { Message, MessageErrorBoundary, type MessageProps } from '@salmonui/notifications/message';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const expectType = <T extends true>(_: T): void => undefined;
@@ -51,4 +51,5 @@ export const message = (
 export const badVariant = <Message variant="filled">x</Message>;
 // @ts-expect-error live is polite, assertive or false
 export const badLive = <Message live="off">x</Message>;
+export const selfHiding = <MessageErrorBoundary title={(error) => String(error)} onError={(error) => error}><Message banner dismissible dismissIcon="x" onAfterClose={() => {}}>x</Message></MessageErrorBoundary>;
 export const messageProps: MessageProps = { children: 'x', ref: null };

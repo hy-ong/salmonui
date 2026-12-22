@@ -27,6 +27,18 @@
   line-height: var(--salmon-line-height-normal);
 }
 .salmon-message[hidden] { display: none; }
+/* `banner`: a strip across the page top; only the lower edge is drawn. */
+.salmon-message[data-banner] { border-block-start: 0; border-inline: 0; border-radius: 0; }
+/* `dismissible`: collapses from the height set inline by Dismissible.tsx. */
+.salmon-message[data-closing] {
+  block-size: 0 !important;
+  margin-block: 0;
+  padding-block: 0;
+  border-block-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: all var(--salmon-motion-duration-normal) var(--salmon-motion-easing);
+}
 .salmon-message[data-tone='primary'] { --salmon-message-c: var(--salmon-color-primary); --salmon-message-c-on: var(--salmon-color-primary-on); --salmon-message-c-subtle: var(--salmon-color-primary-subtle); --salmon-message-c-text: var(--salmon-color-primary-text); --salmon-message-c-border: var(--salmon-color-primary-border); }
 .salmon-message[data-tone='info'] { --salmon-message-c: var(--salmon-color-info); --salmon-message-c-on: var(--salmon-color-info-on); --salmon-message-c-subtle: var(--salmon-color-info-subtle); --salmon-message-c-text: var(--salmon-color-info-text); --salmon-message-c-border: var(--salmon-color-info-border); }
 .salmon-message[data-tone='success'] { --salmon-message-c: var(--salmon-color-success); --salmon-message-c-on: var(--salmon-color-success-on); --salmon-message-c-subtle: var(--salmon-color-success-subtle); --salmon-message-c-text: var(--salmon-color-success-text); --salmon-message-c-border: var(--salmon-color-success-border); }
@@ -96,6 +108,9 @@
   outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .salmon-message[data-closing] { transition: none; }
+}
 @media (forced-colors: active) {
   .salmon-message { border-color: CanvasText; }
   .salmon-message-dismiss { color: ButtonText; }

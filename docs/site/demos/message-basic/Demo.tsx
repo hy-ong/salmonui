@@ -6,7 +6,7 @@ import { Message, type MessageTone, type MessageVariant } from '@salmonui/notifi
 
 const TONES: MessageTone[] = ['neutral', 'primary', 'info', 'success', 'warning', 'danger'];
 
-// Tones per variant, a dismissible message with an action, and a polite live message.
+// Tones per variant, a banner, dismissible messages and a polite live message.
 export default function MessageBasicDemo() {
   const [variant, setVariant] = useState<MessageVariant>('soft');
   const [dismissed, setDismissed] = useState(false);
@@ -23,6 +23,7 @@ export default function MessageBasicDemo() {
           ))}
         </ToggleButtonGroup>
       </div>
+      <Message banner>Scheduled maintenance tonight.</Message>
       {TONES.map((tone) => (
         <Message key={tone} tone={tone} variant={variant} title={tone}>
           The {tone} tone in the {variant} variant.
@@ -38,6 +39,9 @@ export default function MessageBasicDemo() {
           </Button>
         </div>
       ) : null}
+      <Message tone="success" dismissible>
+        Profile updated.
+      </Message>
       <div>
         <Button onClick={() => setSaved(true)}>
           Save

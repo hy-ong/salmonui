@@ -1,8 +1,10 @@
 // Message: page content, optionally inside a
 // live region. Render-safe: this module is not "use client" and calls no
-// hooks; the close button is the client island in ./Dismiss.tsx.
+// hooks; the close button is the client island in ./Dismiss.tsx and the
+// self-hiding root (`dismissible`) the one in ./Dismissible.tsx.
 import type { HTMLAttributes, MouseEvent, ReactElement, ReactNode, Ref } from 'react';
 import { MessageDismiss } from './Dismiss.js';
+import { DismissibleMessage } from './Dismissible.js';
 
 /** Color role: the neutral scale plus the five theme seeds. */
 export type MessageTone = 'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger';
@@ -25,7 +27,7 @@ declare module '@salmonui/core/locale' {
 export interface MessageProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** The message content. */
   children?: ReactNode;
-  /** Color role. Default `'neutral'`. */
+  /** Color role. Default `'neutral'`, or `'warning'` with `banner`. */
   tone?: MessageTone | undefined;
   /** Visual weight. Default `'soft'`. */
   variant?: MessageVariant | undefined;
@@ -35,7 +37,19 @@ export interface MessageProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   icon?: ReactNode | false;
   /** Actions after the content, usually a `Button`. */
   action?: ReactNode;
-  /** Shows the close button; the application then hides or unmounts the message. */
+  /** A full-width strip without side borders or rounded corners, for the top of a page. */
+  banner?: boolean | undefined;
+  /**
+   * Shows the close button and hides the message by itself when it is
+   * pressed. `onDismiss` then only reports the press;
+   * `event.preventDefault()` in it keeps the message.
+   */
+  dismissible?: boolean | undefined;
+  /** Replaces the cross of the close button. */
+  dismissIcon?: ReactNode;
+  /** Called after the closing transition of a `dismissible` message. */
+  onAfterClose?: (() => void) | undefined;
+  /** Shows the close button; without `dismissible` the application then hides or unmounts the message. */
   onDismiss?: ((event: MouseEvent<HTMLButtonElement>) => void) | undefined;
   /** Hides the message; with `live` the live region stays mounted. */
   hidden?: boolean | undefined;
@@ -57,23 +71,25 @@ export interface MessageProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
 const GLYPH: Partial<Record<MessageTone, string>> = { success: 'M5 8l2 2 4-4', warning: 'M8 4.5v4m0 2.5v.5', danger: 'M6 6l4 4m0-4-4 4' };
 
 /**
- * Message. Styling hooks: `.salmon-message` with `data-tone`,
- * `data-variant`, `data-align`; parts `.salmon-message-icon`, `-body` (the
+ * Message, also exported as `Alert`. Styling hooks: `.salmon-message` with `data-tone`,
+ * `data-variant`, `data-align`, `data-banner`, `data-closing`; parts `.salmon-message-icon`, `-body` (the
  * title and the children), `-title`, `-action`, `-dismiss`; `.salmon-message-live` is the
- * live region wrapper. To fit the 0.75 KB budget a `data-*` hook is written
+ * live region wrapper. To keep the subpath small a `data-*` hook is written
  * only when its prop is set; the stylesheet applies the defaults.
  */
 export function Message(props: MessageProps): ReactElement {
-  const { children, tone, variant, title, icon, action, onDismiss, hidden, align, live, localeText, className, ...rest } = props;
-  const message = (
-    <div
-      {...rest}
-      className={className ? `salmon-message ${className}` : 'salmon-message'}
-      data-tone={tone}
-      data-variant={variant}
-      data-align={align}
-      hidden={hidden}
-    >
+  const { children, banner, tone = banner ? 'warning' : undefined, variant, title, icon, action, dismissible, dismissIcon, onDismiss, onAfterClose, hidden, align, live, localeText, className, ...rest } = props;
+  const root = {
+    ...rest,
+    className: className ? `salmon-message ${className}` : 'salmon-message',
+    'data-tone': tone,
+    'data-variant': variant,
+    'data-align': align,
+    'data-banner': banner ? '' : undefined,
+    hidden,
+  };
+  const content = (
+    <>
       {icon === false ? null : (
         <span className="salmon-message-icon" aria-hidden="true">
           {icon ?? (
@@ -88,7 +104,16 @@ export function Message(props: MessageProps): ReactElement {
         {children}
       </div>
       {action ? <div className="salmon-message-action">{action}</div> : null}
-      {onDismiss ? <MessageDismiss text={localeText} onDismiss={onDismiss} /> : null}
+    </>
+  );
+  const message = dismissible ? (
+    <DismissibleMessage root={root} text={localeText} icon={dismissIcon} onDismiss={onDismiss} onAfterClose={onAfterClose}>
+      {content}
+    </DismissibleMessage>
+  ) : (
+    <div {...root}>
+      {content}
+      {onDismiss ? <MessageDismiss text={localeText} icon={dismissIcon} onDismiss={onDismiss} /> : null}
     </div>
   );
   // The region exists before (and after) the message, so inserting or

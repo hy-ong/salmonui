@@ -14,7 +14,8 @@
     "progress",
     "spinner",
     "skeleton",
-    "message"
+    "message",
+    "alert"
   ],
   "license": "MIT",
   "repository": {

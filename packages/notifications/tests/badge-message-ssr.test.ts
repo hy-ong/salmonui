@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { Badge, BadgeRibbon, type BadgeProps } from '@salmonui/notifications/badge';
-import { Message, type MessageProps } from '@salmonui/notifications/message';
+import { Alert, Message, type MessageProps } from '@salmonui/notifications/message';
 
 const html = (element: ReactElement) => renderToString(element);
 const badge = (props: BadgeProps) => html(h(Badge, props));
@@ -212,6 +212,18 @@ describe('Message markup', () => {
     const out = message({ onDismiss: noop, action: h('button', { type: 'button' }, 'Undo'), children: 'x' });
     assert.match(out, /<div class="salmon-message-action"><button type="button">Undo<\/button><\/div><button type="button" class="salmon-message-dismiss" aria-label="Dismiss"><svg/);
     assert.match(message({ onDismiss: noop, localeText: { dismiss: 'Schließen' }, children: 'x' }), /aria-label="Schließen"/);
+  });
+
+  it('dismissible renders the close button on the message element', () => {
+    const out = message({ dismissible: true, children: 'x' });
+    assert.match(out, /^<div class="salmon-message">.*<button type="button" class="salmon-message-dismiss" aria-label="Dismiss">/);
+  });
+
+  it('banner is a data-banner hook and defaults to the warning tone; Alert is Message', () => {
+    const out = message({ banner: true, children: 'x' });
+    assert.equal(attr(out, 'data-banner'), '');
+    assert.equal(attr(out, 'data-tone'), 'warning');
+    assert.equal(Alert, Message);
   });
 
   it('hidden is the native attribute; with live the region stays and the message leaves it', () => {
