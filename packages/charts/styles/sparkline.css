@@ -49,8 +49,6 @@
 
 .salmon-sparkline-tooltip {
   position: fixed;
-  inset-block-start: 0;
-  inset-inline-start: 0;
   z-index: 1000;
   /* The Tooltip's padding. */
   padding: var(--salmon-space-2) var(--salmon-space-3);

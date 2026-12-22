@@ -75,7 +75,11 @@ export default function SparklineTooltip({ model, options, show, onPointHover, o
     const focus = () => {
       if (latest.current.active < 0) setActive(latest.current.model.points.length - 1);
     };
-    const blur = () => setActive(-1);
+    const blur = () => {
+      if (latest.current.active < 0) return;
+      setActive(-1);
+      latest.current.onPointHover?.(null);
+    };
     svg.addEventListener('pointermove', move);
     svg.addEventListener('click', click);
     svg.addEventListener('pointerleave', leave);
@@ -125,7 +129,7 @@ export default function SparklineTooltip({ model, options, show, onPointHover, o
       {p && show ? <circle className="salmon-sparkline-focus" cx={p.px} cy={p.bar ? p.bar.y : p.py} r={3} /> : null}
       {p && show
         ? createPortal(
-            <div ref={tip} role="tooltip" className="salmon-sparkline-tooltip" data-salmon-overlay="" style={{ visibility: 'hidden' }}>
+            <div ref={tip} role="tooltip" className="salmon-sparkline-tooltip" data-salmon-overlay="" style={{ left: 0, top: 0, visibility: 'hidden' }}>
               {options.render ? options.render(p) : text}
             </div>,
             g.current?.ownerDocument.body ?? document.body,
