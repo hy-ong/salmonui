@@ -197,4 +197,20 @@ describe('PDF embedded fonts', () => {
     assert.equal(file.fileName, 'cjk.pdf');
     assert.ok(pdfUnicodeText(file.data).includes(CJK));
   });
+
+  it('a Node Buffer works as a font and is not modified', async () => {
+    const font = buildTestFont({ codePoints: ASCII });
+    // A view into a larger buffer, as `readFileSync` and the Buffer pool give.
+    const buffer = Buffer.concat([Buffer.alloc(16), font.bytes]).subarray(16);
+    const [program] = fontPrograms(await render(['abc'], buffer));
+    assert.deepEqual(new Uint8Array(buffer), font.bytes);
+    assert.ok(readFont(program as Uint8Array).checksumOk);
+    assert.equal(readFont(program as Uint8Array).numGlyphs, fontPrograms(await render(['abc'], font.bytes)).map((p) => readFont(p).numGlyphs)[0]);
+  });
+
+  it('a space or minus sign the font lacks falls back to the plain one; direction marks draw nothing', async () => {
+    const font = buildTestFont({ codePoints: ASCII });
+    const glyphs = shownGlyphs(await render(['\u200e\u22121\u202f0'], font.bytes), font).slice(1);
+    assert.deepEqual(glyphs[0], [...'-1 0'].map((c) => font.gid.get(c.charCodeAt(0))));
+  });
 });

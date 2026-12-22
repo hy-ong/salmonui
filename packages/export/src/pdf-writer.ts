@@ -34,7 +34,7 @@ export const PDF_MIME = 'application/pdf';
  * chunks, which import nothing at run time: the helper modules then stay in
  * the writer chunk (each extra chunk compresses on its own).
  */
-export const helpers = { concat, deflate, latin1, imageType };
+export const helpers = { concat, deflate, latin1, imageType, standIn };
 /** @internal */
 export type PdfHelpers = typeof helpers;
 
@@ -111,6 +111,17 @@ const WIN_ANSI: Readonly<Record<number, number>> = {
   0x0161: 0x9a, 0x203a: 0x9b, 0x0153: 0x9c, 0x017e: 0x9e, 0x0178: 0x9f,
 };
 
+/**
+ * What to draw for a character a font lacks but `Intl` number and date texts
+ * hold (narrow and thin spaces in `fr`, the minus sign in `sv`, direction
+ * marks in `he`): a space, a hyphen, -1 for an invisible character, else 0.
+ */
+function standIn(c: number): number {
+  if ((c >= 0x2000 && c <= 0x200a) || c === 0x202f || c === 0x205f) return 32;
+  if (c === 0x2010 || c === 0x2011 || c === 0x2212) return 45;
+  return (c >= 0x200b && c <= 0x200f) || (c >= 0x202a && c <= 0x202e) || (c >= 0x2060 && c <= 0x2069) || c === 0x61c || c === 0xfeff ? -1 : 0;
+}
+
 /** WinAnsi codes of a string (unsupported characters become `?`). */
 export function winAnsi(text: string): number[] {
   const out: number[] = [];
@@ -118,7 +129,10 @@ export function winAnsi(text: string): number[] {
     const c = ch.codePointAt(0) as number;
     if (c === 9 || c === 10 || c === 13) out.push(32);
     else if ((c >= 32 && c <= 126) || (c >= 0xa0 && c <= 0xff)) out.push(c);
-    else out.push(WIN_ANSI[c] ?? 63);
+    else {
+      const code = WIN_ANSI[c] ?? (standIn(c) || 63);
+      if (code > 0) out.push(code);
+    }
   }
   return out;
 }
@@ -375,13 +389,17 @@ export async function writePdf<Row>(model: ExportModel<Row>, options: PdfOptions
     const firstIndex = set[0]?.index ?? -1;
     if (caption !== null && firstIndex === 0) {
       // The caption spans until the first column with a caption aggregate.
+      let start = x0;
       let end = x1;
       for (const c of set) if (c.index > 0 && cells[c.index]) {
-        end = rtl ? x1 : c.x;
+        if (rtl) start = c.x + c.w;
+        else end = c.x;
         break;
       }
       const indent = depth * size;
-      text(caption, rtl ? x0 : x0 + indent, y, end - x0 - indent, style, 'start');
+      // The first column holds the caption, so its aggregate follows the caption text (as in XLSX and CSV).
+      const own = cells[0];
+      text(own ? `${caption} ${own.text}` : caption, rtl ? start : start + indent, y, end - start - indent, style, 'start');
     }
     for (const c of set) {
       const a = cells[c.index];
