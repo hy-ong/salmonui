@@ -174,7 +174,8 @@ export function bindRemoteTree<Row>(source: DataSource<Row>, options: RemoteTree
   let childVersion = 0;
   /** Query (without paging) of the last root read: sent with child reads. */
   let childQuery: DataQuery | null = null;
-  let lastRoot: { wireKey: string; result: DataSourceResult<unknown> } | null = null;
+  /** Last root answer that reached the tree; `more`: block mode, more root rows follow the loaded ones. */
+  let lastRoot: { readonly wireKey: string; readonly result: DataSourceResult<unknown>; more: boolean } | null = null;
   let pagedRoots = false;
   let total = 0;
   let store: { rows: readonly Row[]; ids: readonly RowId[]; pos: Map<RowId, number> } = { rows: Object.freeze([]), ids: NO_IDS, pos: new Map() };
@@ -415,8 +416,8 @@ export function bindRemoteTree<Row>(source: DataSource<Row>, options: RemoteTree
       }
     }
     let result: DataSourceResult<unknown>;
-    const cached = !reset && lastRoot !== null && lastRoot.wireKey === wireKey && blocks === inBlocks;
-    if (cached) result = (lastRoot as { result: DataSourceResult<unknown> }).result;
+    const cached = !reset && lastRoot !== null && lastRoot.wireKey === wireKey && blocks === inBlocks ? lastRoot : null;
+    if (cached) result = cached.result;
     else {
       // A block read of the previous root read is superseded; no block is read until this read settles.
       rootLoad = null;
@@ -431,14 +432,15 @@ export function bindRemoteTree<Row>(source: DataSource<Row>, options: RemoteTree
       // `meta` is keyed by row object, so the rows still shown keep their relation until replaced.
       nodes = new Map();
       kids = new Map();
-      cacheKey = key;
-      loaded.clear();
+      // Not settled until the expanded parents are read again: a read that aborts this one starts over
+      // from the same `loaded` parents.
+      cacheKey = null;
       errors.clear();
     }
     blocks = inBlocks;
-    let more = moreRoots;
-    // The same query in block mode: the loaded blocks (and the writes applied to them) stand.
-    if (!(inBlocks && cached)) {
+    let more = cached !== null && cached.more;
+    // The same query: the loaded roots and blocks (and the writes applied to them) stand.
+    if (!cached) {
       strays = [];
       const n = ingest(null, result.rows as readonly unknown[]);
       rootOffset = n;
@@ -446,13 +448,17 @@ export function bindRemoteTree<Row>(source: DataSource<Row>, options: RemoteTree
     }
     if (reset && again.length) {
       reloaded = await reloadExpanded(again, Object.freeze({ ...query, paging: null }), request.signal);
+    }
+    if (before) {
+      cacheKey = key;
+      for (const id of before) loaded.delete(id);
       for (const id of reloaded) loaded.add(id);
     }
-    lastRoot = { wireKey, result };
+    lastRoot = { wireKey, result, more };
     childQuery = query.paging === null ? query : Object.freeze({ ...query, paging: null });
     moreRoots = more;
     pagedRoots = byRoot;
-    total = byRoot ? (result.totalRowCount ?? roots.length) : 0;
+    if (byRoot && !cached) total = result.totalRowCount ?? roots.length;
     rebuild();
     if (!byRoot) total = store.rows.length;
     if (before && ctx) {
@@ -490,6 +496,7 @@ export function bindRemoteTree<Row>(source: DataSource<Row>, options: RemoteTree
           const n = ingest(null, result.rows as readonly unknown[], true);
           rootOffset += n;
           moreRoots = n > 0 && hasMoreAfter(result, n, blockSize);
+          if (lastRoot) lastRoot.more = moreRoots;
           appendFrom(roots.slice(r0).concat(strays.slice(s0)));
           return n > 0;
         },
@@ -538,7 +545,7 @@ export function bindRemoteTree<Row>(source: DataSource<Row>, options: RemoteTree
     while (stack.length) {
       const x = stack.pop() as RowId;
       const list = kids.get(x);
-      if (list) stack.push(...list);
+      if (list) for (const child of list) stack.push(child);
       kids.delete(x);
       nodes.delete(x);
       loaded.delete(x);
@@ -555,7 +562,8 @@ export function bindRemoteTree<Row>(source: DataSource<Row>, options: RemoteTree
     }
     if (!list) return false;
     const at = target !== null && position !== 'into' ? list.indexOf(target) : -1;
-    if (at < 0) list.push(id);
+    if (target === null && position === 'before') list.unshift(id);
+    else if (at < 0) list.push(id);
     else list.splice(position === 'before' ? at : at + 1, 0, id);
     return true;
   };
@@ -597,6 +605,8 @@ export function bindRemoteTree<Row>(source: DataSource<Row>, options: RemoteTree
     const moved = request.moved;
     if (moved && moved.parentId !== undefined && failed.size === 0) {
       const parent = moved.parentId;
+      let target = moved.targetRowId;
+      let position = moved.position;
       for (const id of moved.rowIds) {
         const row = nodes.get(id);
         if (row === undefined) continue;
@@ -607,7 +617,15 @@ export function bindRemoteTree<Row>(source: DataSource<Row>, options: RemoteTree
           dropSubtree(id);
           continue;
         }
-        if (!attach(id, parent, moved.targetRowId, moved.position)) dropSubtree(id);
+        if (!attach(id, parent, target, position)) {
+          dropSubtree(id);
+          continue;
+        }
+        // The rows land in `rowIds` order: the next one follows this one (`before` a row keeps its target).
+        if (position !== 'before' || target === null) {
+          target = id;
+          position = 'after';
+        }
       }
       structural = true;
     }

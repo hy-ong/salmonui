@@ -169,6 +169,15 @@ describe('tree infinite scroll: root blocks', () => {
 });
 
 describe('tree infinite scroll: lifted limitations', () => {
+  it('a query change taken back before its answer keeps loading more roots', async () => {
+    const { engine, remote } = make(fakeSource(data(45)).source);
+    await settle();
+    engine.dispatch({ type: 'sort.set', sorting: [{ columnId: 'name', direction: 'desc' }] });
+    engine.dispatch({ type: 'sort.clear' });
+    await settle();
+    assert.deepEqual(remote.getRootBlocks(), { loadedRoots: 20, hasMore: true, loading: false });
+  });
+
   it('collapsed initial state: roots only; expansion and loaded children survive block loads', async () => {
     const fake = fakeSource(data(30));
     const { engine, tree, remote } = make(fake.source, { defaultExpanded: false });
