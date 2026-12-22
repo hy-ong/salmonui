@@ -152,6 +152,7 @@ export class DataGridLayout<Row> {
   private footerRows = 0;
   /** The data error bar (a failed read with the last rows kept): one sticky row above the footer rows. */
   private errorBarRows = 0;
+  private summaryRows = 0;
   private columnView: ColumnView<Row> | null = null;
   private serverRowWindow: RowWindow | null = null;
   private serverView: ColumnView<Row> | null = null;
@@ -493,7 +494,7 @@ export class DataGridLayout<Row> {
 
   /** Header rows (stacked levels, filter bar) plus sticky footer rows and the error bar, in px: the viewport height the body rows cannot use. */
   chromeExtent(): number {
-    return this.config.headerHeight * this.headerRows + (this.footerRows + this.errorBarRows) * this.config.rowHeight;
+    return this.config.headerHeight * this.headerRows + (this.footerRows + this.errorBarRows + this.summaryRows) * this.config.rowHeight;
   }
 
   /** Height of a data row for row-count math: the adaptive card height, the estimate when rows are measured, else `rowHeight`. */
@@ -551,6 +552,14 @@ export class DataGridLayout<Row> {
   setFooterRows(count: number): void {
     if (count === this.footerRows) return;
     this.footerRows = count;
+    this.updateMapping();
+    if (this.computeRanges()) this.emit();
+  }
+
+  /** Sticky summary rows, top and bottom together. */
+  setSummaryRows(count: number): void {
+    if (count === this.summaryRows) return;
+    this.summaryRows = count;
     this.updateMapping();
     if (this.computeRanges()) this.emit();
   }

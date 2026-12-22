@@ -36,6 +36,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
     many: 'تم تحديد {count} صفًا',
     other: 'تم تحديد {count} صف',
   },
+  invertSelection: 'عكس التحديد',
   selectionCleared: 'تم مسح التحديد',
   allRowsSelected: 'تم تحديد كل الصفوف، وعددها {count}',
   // Sorting

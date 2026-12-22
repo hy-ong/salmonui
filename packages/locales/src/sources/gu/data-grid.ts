@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'બધી પંક્તિઓ પસંદ કરો',
   selectionColumnHeader: 'પસંદગી',
   rowsSelected: { one: '{count} પંક્તિ પસંદ કરી', other: '{count} પંક્તિઓ પસંદ કરી' },
+  invertSelection: 'પસંદગી ઊલટાવો',
   selectionCleared: 'પસંદગી સાફ કરી',
   allRowsSelected: 'બધી પંક્તિઓ પસંદ કરી ({count})',
   sortAscending: 'ચડતા ક્રમમાં ગોઠવો',

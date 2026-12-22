@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'بارلىق جولدى تاڭداۋ',
   selectionColumnHeader: 'تاڭداۋ',
   rowsSelected: '{count} جول تاڭدالدى',
+  invertSelection: 'تاڭداۋدى تەرىستەۋ',
   selectionCleared: 'تاڭداۋ تازالاندى',
   allRowsSelected: 'بارلىق جول تاڭدالدى: {count}',
   sortAscending: 'ٴوسۋ رەتىمەن سۇرىپتاۋ',

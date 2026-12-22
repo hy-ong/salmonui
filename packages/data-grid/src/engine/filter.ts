@@ -401,6 +401,7 @@ function columnTerm<Row>(columnId: ColumnId, conditions: readonly FilterDescript
   const column = env.columns.byId.get(columnId);
   if (!column?.leaf) return null; // unknown columns never drop rows
   const keys = getColumnKeys(env.rows, column);
+  if (column.def.filterPredicate !== undefined) return predicateTerm(conditions, keys, column, env);
   let pass: Uint8Array | null = null;
   for (const cond of conditions) {
     const next = conditionPass(cond, keys, column, env);
@@ -408,6 +409,29 @@ function columnTerm<Row>(columnId: ColumnId, conditions: readonly FilterDescript
     else combine(pass, next, cond.predicate);
   }
   return pass ? codesTerm(columnId, keys, pass) : null;
+}
+
+/** `filterPredicate`: the column's conditions as one row test (custom operators keep their pass table). */
+function predicateTerm<Row>(conditions: readonly FilterDescriptor[], keys: ColumnKeys, column: CompiledColumn<Row>, env: EvalEnv<Row>): Term | null {
+  if (conditions.length === 0) return null;
+  const match = column.def.filterPredicate as NonNullable<typeof column.def.filterPredicate>;
+  const tests = conditions.map((cond): ((row: number) => boolean) => {
+    const op = normalizeFilterOperator(cond.operator);
+    if (op !== null) return (r) => match(env.rows[r] as Row, cond.value, op);
+    const pass = conditionPass(cond, keys, column, env);
+    return (r) => pass[keys.codes[r] as number] === 1;
+  });
+  return {
+    kind: 'row',
+    test: (r) => {
+      let ok = (tests[0] as (row: number) => boolean)(r);
+      for (let i = 1; i < tests.length; i++) {
+        if ((conditions[i] as FilterDescriptor).predicate === 'or') ok = ok || (tests[i] as (row: number) => boolean)(r);
+        else ok = ok && (tests[i] as (row: number) => boolean)(r);
+      }
+      return ok;
+    },
+  };
 }
 
 function termTest(term: Term): (row: number) => boolean {
@@ -632,8 +656,9 @@ export function filtersNarrow<Row>(
     if (!other) return false;
     if (stableStringify(conditions) === stableStringify(other)) continue;
     if (conditions.length !== 1 || other.length !== 1) return false;
-    // A filterComparator is opaque: a longer needle need not narrow.
-    if (columns?.byId.get(columnId)?.def.filterComparator !== undefined) return false;
+    // A filterComparator or filterPredicate is opaque: a longer needle need not narrow.
+    const def = columns?.byId.get(columnId)?.def;
+    if (def?.filterComparator !== undefined || def?.filterPredicate !== undefined) return false;
     if (!conditionNarrows(conditions[0] as FilterDescriptor, other[0] as FilterDescriptor, state)) return false;
   }
   if (a.groups.length) {

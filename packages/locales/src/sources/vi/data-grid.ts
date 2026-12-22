@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Chọn tất cả các hàng',
   selectionColumnHeader: 'Lựa chọn',
   rowsSelected: 'Đã chọn {count} hàng',
+  invertSelection: 'Đảo ngược lựa chọn',
   selectionCleared: 'Đã bỏ chọn',
   allRowsSelected: 'Đã chọn tất cả {count} hàng',
   sortAscending: 'Sắp xếp tăng dần',

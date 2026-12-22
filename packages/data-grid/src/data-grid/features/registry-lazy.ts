@@ -24,6 +24,7 @@ const LOADERS: Partial<Record<DataGridFeatureName, () => Promise<DataGridFeature
   spans: () => import('./feature-spans.js').then((m) => m.spans),
   grouping: () => import('./feature-grouping.js').then((m) => m.grouping),
   aggregates: () => import('./feature-aggregates.js').then((m) => m.aggregates),
+  summary: () => import('./feature-summary.js').then((m) => m.summary),
   editing: () => import('./feature-editing.js').then((m) => m.editing),
   rowDrag: () => import('./feature-row-drag.js').then((m) => m.rowDrag),
   tree: () => import('./feature-tree.js').then((m) => m.tree),

@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Bütün sətirləri seç',
   selectionColumnHeader: 'Seçim',
   rowsSelected: '{count} sətir seçilib',
+  invertSelection: 'Seçimi tərsinə çevir',
   selectionCleared: 'Seçim təmizləndi',
   allRowsSelected: 'Bütün sətirlər seçilib (cəmi {count})',
   sortAscending: 'Artan sıra ilə çeşidlə',

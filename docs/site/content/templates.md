@@ -32,7 +32,7 @@ const columns: DataGridColumn<Order>[] = [
 
 Cells and headers accept extra attributes and class names: column
 `cellProps` and `cellClassName` take a value or a function of the cell
-context, and `headerProps` a value. The grid-level hooks `getRowProps(row,
+context, and `headerProps` a value or a function of the header context. The grid-level hooks `getRowProps(row,
 rowIndex)`, `rowClassName(row, rowIndex)` and `getCellProps(ctx)` (the equivalents of `rowDataBound` and `queryCellInfo`)
 return props instead of mutating the DOM, and run only for rendered rows and
 cells, so their cost is bounded by the viewport, not the data size.

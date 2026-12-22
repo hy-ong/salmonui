@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Chagua safu mlalo zote',
   selectionColumnHeader: 'Uteuzi',
   rowsSelected: { one: 'Safu mlalo {count} imechaguliwa', other: 'Safu mlalo {count} zimechaguliwa' },
+  invertSelection: 'Geuza uteuzi',
   selectionCleared: 'Uteuzi umeondolewa',
   allRowsSelected: 'Safu mlalo zote zimechaguliwa: {count}',
   sortAscending: 'Panga kwa kupanda',

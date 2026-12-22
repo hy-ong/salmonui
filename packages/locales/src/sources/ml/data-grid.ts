@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'എല്ലാ വരികളും തിരഞ്ഞെടുക്കുക',
   selectionColumnHeader: 'തിരഞ്ഞെടുപ്പ്',
   rowsSelected: { one: '{count} വരി തിരഞ്ഞെടുത്തു', other: '{count} വരികൾ തിരഞ്ഞെടുത്തു' },
+  invertSelection: 'തിരഞ്ഞെടുപ്പ് വിപരീതമാക്കുക',
   selectionCleared: 'തിരഞ്ഞെടുപ്പ് ഒഴിവാക്കി',
   allRowsSelected: 'എല്ലാ വരികളും തിരഞ്ഞെടുത്തു (ആകെ {count})',
   sortAscending: 'ആരോഹണക്രമത്തിൽ അടുക്കുക',

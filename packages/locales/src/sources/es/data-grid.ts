@@ -22,6 +22,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Seleccionar todas las filas',
   selectionColumnHeader: 'Selección',
   rowsSelected: { one: '{count} fila seleccionada', many: '{count} de filas seleccionadas', other: '{count} filas seleccionadas' },
+  invertSelection: 'Invertir selección',
   selectionCleared: 'Selección anulada',
   allRowsSelected: {
     one: '{count} fila seleccionada',

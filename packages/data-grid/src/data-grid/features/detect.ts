@@ -28,6 +28,7 @@ export const FEATURE_TRIGGERS: Readonly<Partial<Record<DataGridFeatureName, (pro
   grouping: (props: NormalizedProps) => isSet(props.grouping),
   // `[]` counts, so aggregate rows can be added later; `<DataGridAggregateRow>` children are resolved by `normalizeProps`.
   aggregates: (props: NormalizedProps) => props.aggregates !== undefined,
+  summary: (props: NormalizedProps) => props.summary !== undefined,
   editing: (props: NormalizedProps) => isSet(props.editing),
   rowDrag: (props: NormalizedProps) => isSet(props.rowDrag),
   tree: (props: NormalizedProps) => isSet(props.tree),

@@ -9,6 +9,7 @@ import { mergeFeatures } from './inert.js';
 import { paging } from './feature-paging.js';
 import { grouping } from './feature-grouping.js';
 import { aggregates } from './feature-aggregates.js';
+import { summary } from './feature-summary.js';
 import { detail } from './feature-detail.js';
 import { search } from './feature-search.js';
 import { toolbar } from './feature-toolbar.js';
@@ -35,6 +36,7 @@ const all = (): Readonly<Partial<Record<DataGridFeatureName, DataGridFeature>>> 
   (FEATURES ??= Object.freeze({
     grouping,
     aggregates,
+    summary,
     paging,
     detail,
     spans,

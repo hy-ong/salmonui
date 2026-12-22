@@ -79,6 +79,22 @@ describe('sorting.order header cycle', () => {
   });
 });
 
+describe('column sort settings', () => {
+  it('defaultSort starts the sort, sortOrder replaces the cycle and sortPriority orders a multi-column sort', () => {
+    const columns = personColumns.map((c) => (c.field === 'age' ? { ...c, sortOrder: ['desc', 'asc'] as const, sortPriority: 2 } : c.field === 'name' ? { ...c, defaultSort: 'asc' as const, sortPriority: 1 } : c));
+    const fields: (string | null)[] = [];
+    const m = make({ columns, sorting: { multiple: true }, onSortChange: (e: DataGridSortChangeEvent) => fields.push(e.field) });
+    assert.deepEqual(m.sorting(), ['name:asc']);
+    m.instance.headerCommand('sortMulti', 'age');
+    assert.deepEqual(m.sorting(), ['age:desc', 'name:asc']);
+    m.instance.headerCommand('sortMulti', 'age');
+    m.instance.headerCommand('sortMulti', 'age');
+    assert.deepEqual(m.sorting(), ['age:desc', 'name:asc']);
+    assert.deepEqual(fields, ['age', 'age', 'age']);
+    m.unmount();
+  });
+});
+
 describe('reactive sorting.sortBy', () => {
   it('a changed sorting.sortBy prop after mount re-applies the sort and reorders the rows', () => {
     let events = 0;

@@ -21,6 +21,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'सर्व पंक्ती निवडा',
   selectionColumnHeader: 'निवड',
   rowsSelected: { one: '{count} पंक्ती निवडली', other: '{count} पंक्ती निवडल्या' },
+  invertSelection: 'निवड उलट करा',
   selectionCleared: 'निवड काढली',
   allRowsSelected: { one: 'एकूण {count} पंक्ती निवडली', other: 'सर्व {count} पंक्ती निवडल्या' },
   sortAscending: 'चढत्या क्रमाने लावा',

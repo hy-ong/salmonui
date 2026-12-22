@@ -23,6 +23,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'انتخاب همهٔ سطرها',
   selectionColumnHeader: 'انتخاب',
   rowsSelected: { one: '{count} سطر انتخاب شد', other: '{count} سطر انتخاب شد' },
+  invertSelection: 'معکوس کردن انتخاب',
   selectionCleared: 'انتخاب پاک شد',
   allRowsSelected: 'همهٔ {count} سطر انتخاب شدند',
   // Sorting

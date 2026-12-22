@@ -20,6 +20,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Piliin ang lahat ng row',
   selectionColumnHeader: 'Pagpili',
   rowsSelected: { one: '{count} row ang napili', other: '{count} na row ang napili' },
+  invertSelection: 'Baligtarin ang pinili',
   selectionCleared: 'Na-clear ang pagpili',
   allRowsSelected: { one: 'Napili ang lahat ng {count} row', other: 'Napili ang lahat ng {count} na row' },
   sortAscending: 'I-sort nang pataas',

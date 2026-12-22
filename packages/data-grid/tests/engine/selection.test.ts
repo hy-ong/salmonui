@@ -57,6 +57,8 @@ function rowNotifications(engine: ReturnType<typeof make>['engine'], ids: readon
   return { hits, off: () => offs.forEach((f) => f()) };
 }
 
+const locked = (row: Item): boolean => row.id !== 'r0';
+
 describe('selection module', () => {
   it('is out of the grid snapshot and single by default', () => {
     const { engine, api } = make();
@@ -128,6 +130,42 @@ describe('selection module', () => {
     b.engine.dispatch({ type: 'paging.next' });
     assert.deepEqual([...b.api.getSelectedRowIds()].sort(), ['r1', 'r2'], 'ids persist across sort/filter/page');
     assert.equal(b.api.getSelection()?.cellRanges.length, 1, 'cell selection persists too (lifted limitation)');
+  });
+
+  it("persist 'rows' keeps rows and clears cells; an all-matching scope keeps the rows it covered", () => {
+    const { engine, api, state } = make({ type: 'multiple', persist: 'rows', mode: 'both' }, 10, { paging: true });
+    api.selectRows(['r1', 'r2']);
+    api.selectCells([{ rowId: 'r1', columnId: 'n' }]);
+    engine.dispatch({ type: 'sort.toggle', columnId: 'n' });
+    assert.deepEqual([...api.getSelectedRowIds()].sort(), ['r1', 'r2']);
+    assert.equal(api.getSelection()?.cellRanges.length, 0);
+
+    api.clearSelection();
+    engine.dispatch({ type: 'filter.byColumn', columnId: 'g', operator: 'equal', value: 'even' });
+    engine.dispatch({ type: 'selection.toggleAll' });
+    assert.equal(state().rows.scope, 'allFiltered');
+    engine.dispatch({ type: 'filter.byColumn', columnId: 'g', operator: 'equal', value: 'odd' });
+    assert.deepEqual([...api.getSelectedRowIds()].sort(), ['r0', 'r2', 'r4', 'r6', 'r8']);
+    // Select-all under another filter adds to the hidden rows, and clears only its own.
+    engine.dispatch({ type: 'selection.toggleAll' });
+    assert.equal(api.getSelectedRowIds().length, 10);
+    engine.dispatch({ type: 'selection.toggleAll' });
+    assert.deepEqual([...api.getSelectedRowIds()].sort(), ['r0', 'r2', 'r4', 'r6', 'r8']);
+  });
+
+  it('rowSelectable: toggles, ranges, select-all and invert leave the other rows alone', () => {
+    const { engine, api, summary } = make({ type: 'multiple', rowSelectable: () => locked });
+    assert.equal(api.toggleRowSelection('r0').status, 'rejected');
+    api.selectRowRange('r0', 'r3');
+    assert.deepEqual(api.getSelectedRowIds(), ['r1', 'r2', 'r3']);
+    engine.dispatch({ type: 'selection.toggleAll' });
+    assert.equal(api.isRowSelected('r0'), false);
+    assert.equal(summary().header, 'all');
+    api.selectRows(['r0', 'r1']);
+    engine.dispatch({ type: 'selection.invert' });
+    assert.equal(api.isRowSelected('r0'), true);
+    assert.equal(api.isRowSelected('r1'), false);
+    assert.equal(api.getSelectedRowIds().length, 9);
   });
 
   it('select all filtered is O(1) by scope with excluded ids', () => {

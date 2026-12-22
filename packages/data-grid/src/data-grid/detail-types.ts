@@ -48,6 +48,32 @@ export interface DataGridDetailToggleEvent<Row> extends DataGridEvent {
   readonly expanded: boolean;
 }
 
+/** `detailColumn` prop. */
+export interface DataGridDetailColumn<Row = unknown> {
+  /** Before (`start`, default) or after (`end`) the other columns. */
+  readonly position?: 'start' | 'end';
+  /** Default: pinned to the start when another column is, at `position: 'start'`. */
+  readonly pinned?: 'start' | 'end' | false;
+  /** Default 40. */
+  readonly width?: number;
+  /** Visible header text. Default: the `detailColumnHeader` text for assistive technology only. */
+  readonly header?: string;
+  /** A button in the header that expands or collapses every detail. Default false. */
+  readonly showExpandAll?: boolean;
+  /** No toggle column: expand with `expandDetailOnRowClick`, `expandedDetails` or the API. */
+  readonly hidden?: boolean;
+  /** Replaces the toggle button of a row that has a detail. */
+  readonly renderToggle?: (ctx: DataGridDetailToggleContext<Row>) => ReactNode;
+}
+
+/** Context of `detailColumn.renderToggle`. */
+export interface DataGridDetailToggleContext<Row> {
+  readonly row: Row;
+  readonly rowId: RowId;
+  readonly expanded: boolean;
+  toggle(): void;
+}
+
 /** The parent row a child grid belongs to (factory form of `childGrid.data`). */
 export interface DataGridChildGridParent<Parent> {
   readonly rowId: RowId;
@@ -130,12 +156,23 @@ export interface DataGridDetailProps<Row> {
   renderDetail?: (ctx: DataGridDetailContext<Row>) => ReactNode;
   /** Estimated detail row height in px before measurement. Default 150. */
   detailHeight?: number;
-  /** Rows without a detail (no toggle). Called for rendered rows only. */
+  /**
+   * Rows without a detail (no toggle). Called for rendered rows only; also for
+   * the other rows of the page with `detailColumn.showExpandAll` or `onExpandedDetailsChange`.
+   */
   hasDetail?: (row: Row) => boolean;
   /** Async detail content, started on expand; `renderDetail` receives `status`, `data`, `error`. */
   loadDetail?: (ctx: DataGridDetailLoadContext<Row>) => unknown;
   /** Initially expanded details: `true` for every row, or row ids (initial only). */
   defaultExpandedDetails?: boolean | readonly RowId[];
+  /** Expanded details by row id; wins over `defaultExpandedDetails`. Reactive: a new list replaces the expansion. */
+  expandedDetails?: readonly RowId[];
+  /** After the user or the API expands or collapses details; every expanded row id (after expand all: those of the loaded rows on the page). */
+  onExpandedDetailsChange?: (rowIds: readonly RowId[]) => void;
+  /** A click on a row toggles its detail, except on a control inside it. `preventDefault()` in `onRowClick` keeps the detail as it is. Default false. */
+  expandDetailOnRowClick?: boolean;
+  /** The column of the expand / collapse buttons. */
+  detailColumn?: DataGridDetailColumn<Row>;
   /**
    * Child grid inside each expanded row (hierarchy grid). An inline object
    * sees child rows as `unknown`; `defineChildGrid<Child, Parent>(config)`

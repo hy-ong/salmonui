@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'ყველა მწკრივის არჩევა',
   selectionColumnHeader: 'არჩევა',
   rowsSelected: 'არჩეულია {count} მწკრივი',
+  invertSelection: 'მონიშვნის შებრუნება',
   selectionCleared: 'არჩევა გაუქმებულია',
   allRowsSelected: 'არჩეულია ყველა მწკრივი ({count})',
   sortAscending: 'ზრდადობით დალაგება',

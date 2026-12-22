@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'সকলো শাৰী বাছনি কৰক',
   selectionColumnHeader: 'বাছনি',
   rowsSelected: '{count}টা শাৰী বাছনি কৰা হ’ল',
+  invertSelection: 'বাছনি ওলোটা কৰক',
   selectionCleared: 'বাছনি আঁতৰোৱা হ’ল',
   allRowsSelected: 'সকলো {count}টা শাৰী বাছনি কৰা হ’ল',
   sortAscending: 'ঊৰ্ধ্বক্ৰমত সজাওক',

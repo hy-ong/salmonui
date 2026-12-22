@@ -47,6 +47,8 @@ const RENDER_FIELDS: ReadonlySet<string> = new Set([
   'renderHeader',
   'renderFilter',
   'renderFilterCell',
+  'renderFilterMenu',
+  'renderFilterIcon',
   'cellProps',
   'cellClassName',
   'headerProps',

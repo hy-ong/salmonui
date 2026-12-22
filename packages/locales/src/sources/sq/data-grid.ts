@@ -20,6 +20,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Zgjidh të gjithë rreshtat',
   selectionColumnHeader: 'Zgjedhja',
   rowsSelected: { one: '1 rresht i zgjedhur', other: '{count} rreshta të zgjedhur' },
+  invertSelection: 'Përmbys përzgjedhjen',
   selectionCleared: 'Zgjedhja u hoq',
   allRowsSelected: 'U zgjodhën të gjithë rreshtat: {count}',
   sortAscending: 'Rendit në rritje',

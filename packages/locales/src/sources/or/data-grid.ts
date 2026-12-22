@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'ସମସ୍ତ ଧାଡ଼ି ବାଛନ୍ତୁ',
   selectionColumnHeader: 'ଚୟନ',
   rowsSelected: '{count}ଟି ଧାଡ଼ି ବଛାଯାଇଛି',
+  invertSelection: 'ଚୟନକୁ ଓଲଟାନ୍ତୁ',
   selectionCleared: 'ଚୟନ ହଟାଯାଇଛି',
   allRowsSelected: 'ସମସ୍ତ {count}ଟି ଧାଡ଼ି ବଛାଯାଇଛି',
   sortAscending: 'ଆରୋହୀ କ୍ରମରେ ସଜାନ୍ତୁ',

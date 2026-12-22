@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Pilih kabeh larik',
   selectionColumnHeader: 'Pilihan',
   rowsSelected: '{count} larik dipilih',
+  invertSelection: 'Walik pilihan',
   selectionCleared: 'Pilihan wis dikothongake',
   allRowsSelected: 'Kabeh {count} larik dipilih',
   sortAscending: 'Urutake munggah',

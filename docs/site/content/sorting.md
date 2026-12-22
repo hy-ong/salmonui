@@ -46,6 +46,26 @@ state wherever it comes from: a click, the API, the column menu or a
 controlled or remote `sorting.sortBy`. The data cells keep the row colors
 (see [Appearance](/docs/data-grid/appearance)).
 
+`sortOrder` on a column replaces the click cycle for that column,
+`defaultSort` starts the grid sorted by it while `sorting.sortBy` is
+absent, and `sortPriority` fixes its place in a multi-column sort: the
+column with the higher number sorts first, whatever the click order.
+`sorting.tooltip` names what the next click does when the pointer rests on
+a sortable header; `sortTooltip` overrides it per column, with `false` or a
+text of your own.
+
+```tsx
+<DataGrid
+  data={orders}
+  columns={[
+    { field: 'country', sortPriority: 2, defaultSort: 'asc' },
+    { field: 'amount', sortPriority: 1, sortOrder: ['desc', 'asc', null] },
+    { field: 'note', sortTooltip: false },
+  ]}
+  sorting={{ multiple: true, tooltip: true }}
+/>
+```
+
 By default only a sorted header shows its direction arrow.
 `sorting.indicators: 'always'` gives every sortable header an up and down
 arrow pair, the active direction at full strength, so the sortable columns

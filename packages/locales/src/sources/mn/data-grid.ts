@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Бүх мөрийг сонгох',
   selectionColumnHeader: 'Сонголт',
   rowsSelected: '{count} мөр сонгосон',
+  invertSelection: 'Сонголтыг эсрэгээр болгох',
   selectionCleared: 'Сонголтыг арилгасан',
   allRowsSelected: 'Бүх мөрийг сонгосон (нийт {count})',
   sortAscending: 'Өсөхөөр эрэмбэлэх',

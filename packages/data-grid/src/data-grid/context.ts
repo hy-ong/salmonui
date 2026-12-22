@@ -16,6 +16,7 @@ export interface DataGridRenderOptions<Row> {
   readonly renderRow: ((ctx: DataGridRowContext<Row>) => ReactNode) | undefined;
   readonly renderEmpty: ((ctx: DataGridEmptyContext) => ReactNode) | undefined;
   readonly getRowProps: DataGridProps<Row>["getRowProps"];
+  readonly getHeaderRowProps: DataGridProps<Row>["getHeaderRowProps"];
   readonly rowClassName: ((row: Row, rowIndex: number) => string | undefined) | undefined;
   readonly getCellProps: ((ctx: DataGridCellContext<Row>) => DataGridElementProps | undefined) | undefined;
   readonly classNames: Partial<Record<DataGridPart, string>> | undefined;
@@ -45,6 +46,9 @@ export interface DataGridRenderOptions<Row> {
   readonly cellRangeBorder: boolean;
   /** `sorting.indicators: 'always'`: sortable headers show the arrow pair while unsorted too. */
   readonly sortIndicators: boolean;
+  /** `sorting.tooltip`, and `sorting.order` joined with commas ('' without one; an unsorted step is empty). */
+  readonly sortTooltip: boolean;
+  readonly sortOrder: string;
   /** `grouping.showHeaderToggle`: headers of groupable columns show the group toggle button. */
   readonly headerGroupToggle: boolean;
   /** `grouping.showRemoveButton` (default true) and `grouping.reorderable`: the group chips re-render when they change. */
@@ -54,6 +58,9 @@ export interface DataGridRenderOptions<Row> {
   readonly renderGroupCaption: ((ctx: DataGridGroupCaptionContext<Row>) => ReactNode) | undefined;
   /** `search.highlight` with an applied search: wraps matches in rendered cells; null otherwise. */
   readonly searchHighlight: SearchHighlighter | null;
+  /** `selection.control: 'radio'` and `selection.menu`. */
+  readonly selectionRadio: boolean;
+  readonly selectionMenu: boolean;
   /** `onRowClick` is bound: data rows carry `data-clickable`. */
   readonly rowClick: boolean;
 }

@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'ټول کتارونه ټاکل',
   selectionColumnHeader: 'ټاکنه',
   rowsSelected: { one: '{count} کتار ټاکل شوی', other: '{count} کتارونه ټاکل شوي' },
+  invertSelection: 'ټاکنه سرچپه کړئ',
   selectionCleared: 'ټاکنه پاکه شوه',
   allRowsSelected: { one: 'ټول ټاکل شوي ({count} کتار)', other: 'ټول ټاکل شوي ({count} کتارونه)' },
   sortAscending: 'په زیاتېدونکي ډول ترتیبول',

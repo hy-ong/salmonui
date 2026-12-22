@@ -27,6 +27,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
     few: 'Izabrana su {count} reda',
     other: 'Izabrano je {count} redova',
   },
+  invertSelection: 'Obrni izbor',
   selectionCleared: 'Izbor je poništen',
   allRowsSelected: 'Izabrani su svi redovi ({count})',
   sortAscending: 'Sortiraj rastuće',

@@ -21,6 +21,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Atlasīt visas rindas',
   selectionColumnHeader: 'Atlase',
   rowsSelected: { zero: 'Atlasītas {count} rindas', one: 'Atlasīta {count} rinda', other: 'Atlasītas {count} rindas' },
+  invertSelection: 'Invertēt atlasi',
   selectionCleared: 'Atlase notīrīta',
   allRowsSelected: 'Atlasītas visas rindas ({count})',
   sortAscending: 'Kārtot augošā secībā',

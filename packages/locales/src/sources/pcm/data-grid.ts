@@ -20,6 +20,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Choose all di rows',
   selectionColumnHeader: 'Wetin you choose',
   rowsSelected: 'You don choose {count} row',
+  invertSelection: 'Invert selection',
   selectionCleared: 'You no choose anytin again',
   allRowsSelected: 'You don choose all di {count} row',
   sortAscending: 'Arrange am from small go big',

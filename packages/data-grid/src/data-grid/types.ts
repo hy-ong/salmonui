@@ -20,7 +20,7 @@ import type {
   SerializedSelection,
   VirtualRange,
 } from '@salmonui/data-grid/engine';
-import type { CSSProperties, ReactElement, ReactNode, Ref } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
 import type {
   DataGridChromeApi,
   DataGridChromeColumn,
@@ -54,12 +54,17 @@ export type { DataGridActionResult } from './query-types.js';
 // Cells, rows, and render props
 // ---------------------------------------------------------------------------
 
-/** `className`, `style`, `title`, and `data-*` attributes for a row, cell, or header cell. */
-export type DataGridElementProps = {
-  className?: string;
-  style?: CSSProperties;
-  title?: string;
-} & { [key: `data-${string}`]: string | number | boolean | undefined };
+/** Attributes the grid manages on its rows and cells. */
+type DataGridOwnedAttribute =
+  | 'children' | 'dangerouslySetInnerHTML' | 'role' | 'tabIndex'
+  | 'aria-rowindex' | 'aria-colindex' | 'aria-rowspan' | 'aria-colspan' | 'aria-selected' | 'aria-sort'
+  | 'aria-expanded' | 'aria-level' | 'aria-posinset' | 'aria-setsize' | 'aria-busy';
+
+/**
+ * HTML attributes, DOM event handlers, and `data-*` attributes for a row, cell, or header cell.
+ * `className` and `style` are merged with the grid's own.
+ */
+export type DataGridElementProps = Omit<HTMLAttributes<HTMLDivElement>, DataGridOwnedAttribute> & { [key: `data-${string}`]: string | number | boolean | undefined };
 
 /** `getRowProps` result: the element props plus a name and a description for the `role="row"` element. */
 export type DataGridRowAttributes = DataGridElementProps & {
@@ -125,8 +130,10 @@ export interface DataGridColumn<Row = unknown> extends ColumnDef<Row>, DataGridQ
   readonly cellProps?: DataGridElementProps | ((ctx: DataGridCellContext<Row>) => DataGridElementProps | undefined);
   /** Class name per cell; avoids allocating a props object per cell. */
   readonly cellClassName?: string | ((ctx: DataGridCellContext<Row>) => string | undefined);
-  /** Extra props on the header cell. */
-  readonly headerProps?: DataGridElementProps;
+  /** Extra props on the header cell (also of a stacked header group). */
+  readonly headerProps?: DataGridElementProps | ((ctx: DataGridHeaderContext<Row>) => DataGridElementProps | undefined);
+  /** Body cells of this column get `role="rowheader"` instead of `gridcell`. */
+  readonly rowHeader?: boolean;
   /** Stacked header: child columns (or nested `<DataGridColumn>` children). */
   readonly columns?: readonly DataGridColumn<Row>[];
 }
@@ -223,8 +230,21 @@ export interface DataGridScrollOptions {
 // Selection
 // ---------------------------------------------------------------------------
 
+/** Built-in items of the selection column's header menu. */
+export type DataGridSelectionMenuItemId = 'all' | 'invert' | 'clear';
+
+/** A custom item of the selection column's header menu. */
+export interface DataGridSelectionMenuItem {
+  readonly id: string;
+  readonly label: string;
+  readonly icon?: ReactNode;
+  readonly disabled?: boolean;
+  /** `rowIds`: the selectable rows of the current page, in view order. Select with `selection.rowIds` or `api.selectRows()`. */
+  onSelect?(rowIds: readonly RowId[]): void;
+}
+
 /** `selection` prop. Selection is on by default (single row). */
-export interface DataGridSelection {
+export interface DataGridSelection<Row = unknown> {
   /** Several rows (or cells). Default false (single). */
   readonly multiple?: boolean;
   /** Default `row`. */
@@ -237,8 +257,20 @@ export interface DataGridSelection {
   readonly checkboxOnly?: boolean;
   /** Clicking the only selected row deselects it. Default true. */
   readonly toggle?: boolean;
-  /** Keep selection across sort, filter, search, page, and group changes. Default false. */
+  /**
+   * What stays selected across sort, filter, search, page, and group changes. Default: selected rows (cells and
+   * columns are cleared). `true` keeps cells and columns too; `false` clears everything.
+   */
   readonly persistent?: boolean;
+  /** What the `type: 'selection'` column shows. `radio` selects one row, which a second click keeps. Default `checkbox`. */
+  readonly control?: 'checkbox' | 'radio';
+  /**
+   * False for rows the user cannot select or deselect (their checkbox is disabled): clicks, keys, ranges, select-all
+   * and the header menu leave them as they are. `rowIds` and `api.selectRows()` still select them.
+   */
+  isRowSelectable?(row: Row): boolean;
+  /** Menu button beside the select-all checkbox: `true` for `all`, `invert` and `clear`, or the items to list. */
+  readonly menu?: boolean | readonly (DataGridSelectionMenuItemId | DataGridSelectionMenuItem)[];
   /** Plain clicks add to the selection (no modifier keys) in multiple mode. */
   readonly additive?: boolean;
   /** Column selection. */
@@ -504,7 +536,17 @@ export interface DataGridApi<Row = unknown>
 // Props
 // ---------------------------------------------------------------------------
 
-export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQueryProps, DataGridEditProps<Row>, DataGridOutputProps<Row>, DataGridAdaptiveProps, DataGridDetailProps<Row>, DataGridRowPinningProps<Row>, DataGridDataUiProps<Row>, DataGridFilterBuilderProps, DataGridTreeProps<Row> {
+/** `stickyHeader` options. */
+export interface DataGridStickyHeader {
+  /** Distance of the header from the top edge in px (below a fixed app bar). Default 0. */
+  readonly offset?: number;
+  /** Distance of the horizontal scrollbar from the bottom edge in px. Default 0. */
+  readonly offsetScrollbar?: number;
+  /** Scroll container the grid sticks to. Read on mount. Default: the window. */
+  readonly container?: HTMLElement | null | (() => HTMLElement | null);
+}
+
+export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQueryProps<Row>, DataGridEditProps<Row>, DataGridOutputProps<Row>, DataGridAdaptiveProps, DataGridDetailProps<Row>, DataGridRowPinningProps<Row>, DataGridDataUiProps<Row>, DataGridFilterBuilderProps, DataGridTreeProps<Row> {
   /** Rows (reactive: a new array replaces the rows) or a `DataSource` (read once on mount). */
   data?: readonly Row[] | DataSource<Row>;
   /** Column definitions; `<DataGridColumn>` children are the JSX form (children win over `columns`). */
@@ -626,6 +668,18 @@ export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQu
   rowClassName?: (row: Row, rowIndex: number) => string | undefined;
   /** Called for rendered cells only. */
   getCellProps?: (ctx: DataGridCellContext<Row>) => DataGridElementProps | undefined;
+  /** `false` hides the header rows and the filter row. Give the grid an `aria-label`: its columns have no names then. Default true; the arrow keys follow the first value. */
+  showHeader?: boolean;
+  /**
+   * Keeps the header in view while the page scrolls through a tall grid (`height: 'auto'`), with a horizontal
+   * scrollbar at the bottom of the window. Default false.
+   */
+  stickyHeader?: boolean | DataGridStickyHeader;
+  /**
+   * Extra props on each header row (`role="row"`); `rowIndex` is 0-based from the top.
+   * Handlers run after the grid's own handler of the same name.
+   */
+  getHeaderRowProps?: (ctx: { readonly rowIndex: number }) => DataGridElementProps | undefined;
 
   className?: string;
   style?: CSSProperties;
@@ -648,7 +702,7 @@ export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQu
   onReady?: (api: DataGridApi<Row>) => void;
 
   /** Selection. On by default: single row selection. `false` turns it off. */
-  selection?: boolean | DataGridSelection;
+  selection?: boolean | DataGridSelection<Row>;
   /** Cancel with `event.preventDefault()`. */
   onBeforeSelectionChange?: (event: DataGridSelectionChangeEvent<Row>) => void;
   onSelectionChange?: (event: DataGridSelectionChangeEvent<Row>) => void;

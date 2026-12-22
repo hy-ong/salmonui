@@ -22,6 +22,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Вибрати всі рядки',
   selectionColumnHeader: 'Вибір',
   rowsSelected: { one: 'Вибрано {count} рядок', few: 'Вибрано {count} рядки', many: 'Вибрано {count} рядків', other: 'Вибрано {count} рядка' },
+  invertSelection: 'Інвертувати вибір',
   selectionCleared: 'Вибір скасовано',
   allRowsSelected: 'Вибрано всі рядки: {count}',
   // Sorting

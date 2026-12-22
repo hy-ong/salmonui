@@ -37,13 +37,19 @@ export interface SelectionOptions {
   readonly checkboxMode?: CheckboxMode;
   /** Clicking the only selected row deselects it. Default true. */
   readonly toggle?: boolean;
-  /** Keep selection across sort, filter, search, page, and group changes. Default false. */
-  readonly persist?: boolean;
+  /** Keep selection across sort, filter, search, page, and group changes; `rows` keeps rows and clears cells and columns. Default false. */
+  readonly persist?: boolean | 'rows';
   /** Plain clicks toggle rows in multiple mode. */
   readonly simpleMultiRow?: boolean;
   /** Enter / Shift+Enter select and move down / up. Default true. */
   readonly enterMoves?: boolean;
   readonly defaultSelectedRowIds?: readonly RowId[];
+  /**
+   * Read on every command: the current rule for rows the user may select, or
+   * null when every row is selectable. Toggles, ranges, select-all and invert
+   * leave the other rows as they are; `selection.selectRows` does not check it.
+   */
+  readonly rowSelectable?: () => ((row: never) => boolean) | null;
 }
 
 export interface ResolvedSelectionOptions {
@@ -56,7 +62,7 @@ export interface ResolvedSelectionOptions {
   readonly checkboxOnly: boolean;
   readonly checkboxMode: CheckboxMode;
   readonly toggle: boolean;
-  readonly persist: boolean;
+  readonly persist: boolean | 'rows';
   readonly simpleMultiRow: boolean;
   readonly enterMoves: boolean;
 }
@@ -132,8 +138,10 @@ export type SelectionSelectRangeCommand = { type: 'selection.selectRange'; toId:
 /** Every row of the current view (current page). Without paging this is `selectAllFiltered`. */
 export type SelectionSelectAllVisibleCommand = { type: 'selection.selectAllVisible' };
 export type SelectionSelectAllFilteredCommand = { type: 'selection.selectAllFiltered' };
-/** Header checkbox: all → none, otherwise all filtered. */
+/** Header checkbox: all → none, otherwise all filtered. Selected rows outside the filter stay selected (local data). */
 export type SelectionToggleAllCommand = { type: 'selection.toggleAll' };
+/** Selects the unselected rows matching the query (every page) and deselects the selected ones. */
+export type SelectionInvertCommand = { type: 'selection.invert' };
 export type SelectionClearCommand = { type: 'selection.clear'; rows?: boolean; cells?: boolean; columns?: boolean };
 export type SelectionSetCellRangeCommand = { type: 'selection.setCellRange'; anchor: CellKey; focus: CellKey; mode?: 'replace' | 'add' };
 export type SelectionSelectCellsCommand = { type: 'selection.selectCells'; cells: CellKey[]; mode?: 'replace' | 'add' | 'toggle' };
@@ -143,6 +151,9 @@ export type SelectionSelectColumnsCommand = { type: 'selection.selectColumns'; c
 export type SelectionRestoreCommand = { type: 'selection.restore'; selection: SerializedSelection };
 export type SelectionSetOptionsCommand = { type: 'selection.setOptions'; options: Omit<SelectionOptions, 'defaultSelectedRowIds'> };
 
+/** Internal: an all-matching scope becomes the rows it covered, when the filter changes. No row changes its state. */
+export type SelectionKeepRowsCommand = { type: 'selection.keepRows' };
+
 export type SelectionCommand =
   | SelectionSelectRowsCommand
   | SelectionToggleRowCommand
@@ -150,13 +161,15 @@ export type SelectionCommand =
   | SelectionSelectAllVisibleCommand
   | SelectionSelectAllFilteredCommand
   | SelectionToggleAllCommand
+  | SelectionInvertCommand
   | SelectionClearCommand
   | SelectionSetCellRangeCommand
   | SelectionSelectCellsCommand
   | SelectionExtendCellSelectionCommand
   | SelectionSelectColumnsCommand
   | SelectionRestoreCommand
-  | SelectionSetOptionsCommand;
+  | SelectionSetOptionsCommand
+  | SelectionKeepRowsCommand;
 
 /**
  * Proposed selection of a command (rows, cells and columns), computed without
@@ -192,6 +205,8 @@ export type SelectionMethods<Row> = {
   isColumnSelected(ctx: ModuleContext<Row>, columnId: ColumnId): boolean;
   /** Selected row ids in selection order (`allFiltered`: in view order). O(selected). */
   getSelectedRowIds(ctx: ModuleContext<Row>): readonly RowId[];
+  /** False for rows the `rowSelectable` option locks. */
+  isRowSelectable(ctx: ModuleContext<Row>, rowId: RowId): boolean;
   getSummary(ctx: ModuleContext<Row>): SelectionSummary;
   serialize(ctx: ModuleContext<Row>): SerializedSelection;
   /** Selection outcome of a command without applying it; null when nothing (rows, cells, columns) would change or the command is rejected. */
@@ -211,6 +226,7 @@ const ROW_COMMANDS = new Set<string>([
   'selection.selectAllVisible',
   'selection.selectAllFiltered',
   'selection.toggleAll',
+  'selection.invert',
 ]);
 const NO_CHANGE: SelectionChange = Object.freeze({ from: 0, reset: false, added: EMPTY, removed: EMPTY, cellRows: EMPTY, columns: false });
 
@@ -259,7 +275,7 @@ const STRUCTURAL_STAGES = ['pin', 'group', 'aggregate', 'groupExpansion', 'treeE
  * structural stage (filtered and sorted data rows only, no captions, group
  * footers, or detail rows), or the visible model when no such stage exists.
  */
-function filteredModel<Row>(ctx: ModuleContext<Row>): RowModelSnapshot<Row> {
+function filteredModel<Row>(ctx: Pick<ModuleContext<Row>, 'getStageInput' | 'getRows'>): RowModelSnapshot<Row> {
   for (const name of STRUCTURAL_STAGES) {
     const input = ctx.getStageInput(name);
     if (input) return input;
@@ -341,7 +357,34 @@ function visibleIds<Row>(model: RowModelSnapshot<Row>, from: number, to: number)
   return out;
 }
 
-function planRows<Row>(state: SelectionState, command: SelectionCommand, ctx: ModuleContext<Row>): RowPlan | null | string {
+/** Whether the user may select a row; null: every row. */
+type CanSelect = ((rowId: RowId) => boolean) | null;
+
+/** Data row ids of a model, in its order. */
+function modelIds<Row>(model: RowModelSnapshot<Row>): RowId[] {
+  return model.count ? visibleIds(model, 0, model.count - 1) : [];
+}
+
+/** Explicitly selected rows the current filter hides (local data): select-all and invert keep them. */
+function hasOutside<Row>(state: SelectionState, ctx: ModuleContext<Row>): boolean {
+  if (!state.options.persist || state.rows.scope !== 'explicit' || ctx.getDataSource().mode === 'remote') return false;
+  for (const id of state.rows.ids) if (!inFiltered(ctx, id) && ctx.getRow(id) !== undefined) return true;
+  return false;
+}
+
+/** Selects every matching row; rows that cannot be selected keep their state. */
+function planSelectAll<Row>(state: SelectionState, ctx: ModuleContext<Row>, canSelect: CanSelect): RowPlan {
+  const anchorId = state.rows.anchorId;
+  if (!canSelect && !hasOutside(state, ctx)) return { kind: 'reset', scope: 'allFiltered', ids: EMPTY, anchorId };
+  const ids = modelIds(filteredModel(ctx));
+  if (canSelect && ctx.getDataSource().mode === 'remote') {
+    // Rows of other pages are unknown here: the scope covers them, the loaded unselectable rows are excluded.
+    return { kind: 'reset', scope: 'allFiltered', ids: ids.filter((id) => !canSelect(id) && !isSelected(state, ctx, id)), anchorId };
+  }
+  return { kind: 'delta', select: canSelect ? ids.filter(canSelect) : ids, deselect: EMPTY, anchorId };
+}
+
+function planRows<Row>(state: SelectionState, command: SelectionCommand, ctx: ModuleContext<Row>, canSelect: CanSelect): RowPlan | null | string {
   const o = state.options;
   const single = o.type === 'single';
   switch (command.type) {
@@ -364,6 +407,7 @@ function planRows<Row>(state: SelectionState, command: SelectionCommand, ctx: Mo
     }
     case 'selection.toggleRow': {
       if (typeof command.rowId !== 'string') return 'invalidRowId';
+      if (canSelect && !canSelect(command.rowId)) return 'rowNotSelectable';
       const selected = isSelected(state, ctx, command.rowId);
       if (single) return { kind: 'reset', scope: 'explicit', ids: selected ? EMPTY : [command.rowId], anchorId: command.rowId };
       return selected
@@ -378,25 +422,38 @@ function planRows<Row>(state: SelectionState, command: SelectionCommand, ctx: Mo
       let from = ctx.getRowIndex(fromId);
       if (from < 0) from = to;
       const anchorId = command.fromId ?? state.rows.anchorId ?? command.toId;
-      if (single) return { kind: 'reset', scope: 'explicit', ids: [command.toId], anchorId };
-      const ids = visibleIds(ctx.getRows(), Math.min(from, to), Math.max(from, to));
+      if (single) return canSelect && !canSelect(command.toId) ? 'rowNotSelectable' : { kind: 'reset', scope: 'explicit', ids: [command.toId], anchorId };
+      let ids = visibleIds(ctx.getRows(), Math.min(from, to), Math.max(from, to));
+      if (canSelect) ids = ids.filter(canSelect);
       return command.mode === 'add' ? { kind: 'delta', select: ids, deselect: EMPTY, anchorId } : { kind: 'reset', scope: 'explicit', ids, anchorId };
     }
     case 'selection.selectAllVisible': {
       if (single) return 'singleSelection';
       const model = ctx.getRows();
-      if (!isPaged(ctx)) return { kind: 'reset', scope: 'allFiltered', ids: EMPTY, anchorId: state.rows.anchorId };
-      return model.count ? { kind: 'reset', scope: 'explicit', ids: visibleIds(model, 0, model.count - 1), anchorId: state.rows.anchorId } : null;
+      if (!isPaged(ctx)) return planSelectAll(state, ctx, canSelect);
+      const page = modelIds(model);
+      return page.length ? { kind: 'reset', scope: 'explicit', ids: canSelect ? page.filter(canSelect) : page, anchorId: state.rows.anchorId } : null;
     }
     case 'selection.selectAllFiltered':
       if (single) return 'singleSelection';
-      return { kind: 'reset', scope: 'allFiltered', ids: EMPTY, anchorId: state.rows.anchorId };
+      return planSelectAll(state, ctx, canSelect);
     case 'selection.toggleAll': {
       if (single) return 'singleSelection';
-      const header = summaryOf(state, ctx).header;
-      return header === 'all'
-        ? { kind: 'reset', scope: 'explicit', ids: EMPTY, anchorId: null }
-        : { kind: 'reset', scope: 'allFiltered', ids: EMPTY, anchorId: state.rows.anchorId };
+      const header = summaryOf(state, ctx, canSelect).header;
+      if (header !== 'all') return planSelectAll(state, ctx, canSelect);
+      if (!canSelect && !hasOutside(state, ctx)) return { kind: 'reset', scope: 'explicit', ids: EMPTY, anchorId: null };
+      const ids = modelIds(filteredModel(ctx));
+      return { kind: 'delta', select: EMPTY, deselect: canSelect ? ids.filter(canSelect) : ids, anchorId: null };
+    }
+    case 'selection.invert': {
+      if (single) return 'singleSelection';
+      const rows = state.rows;
+      // Without rows to leave alone, the excluded ids of one scope are the selected ids of the other.
+      if (!canSelect && !hasOutside(state, ctx)) return { kind: 'reset', scope: rows.scope === 'explicit' ? 'allFiltered' : 'explicit', ids: [...rows.ids], anchorId: rows.anchorId };
+      const select: RowId[] = [];
+      const deselect: RowId[] = [];
+      for (const id of modelIds(filteredModel(ctx))) if (!canSelect || canSelect(id)) (isSelected(state, ctx, id) ? deselect : select).push(id);
+      return { kind: 'delta', select, deselect, anchorId: rows.anchorId };
     }
     case 'selection.clear':
       if (command.rows === false || ((command.cells || command.columns) && !command.rows)) return null;
@@ -434,6 +491,7 @@ interface SummaryCache {
   state: SelectionState;
   model: RowModelSnapshot<unknown>;
   inFiltered: number; // ids of the set that match the query
+  canSelect: CanSelect;
   summary: SelectionSummary;
 }
 const summaries = new WeakMap<object, SummaryCache>();
@@ -444,12 +502,24 @@ function countInFiltered<Row>(ids: ReadonlySet<RowId>, ctx: ModuleContext<Row>):
   return n;
 }
 
-function summaryOf<Row>(state: SelectionState, ctx: ModuleContext<Row>): SelectionSummary {
+/** Header state over the rows the user may select; when there are none, over every row. */
+function selectableHeader<Row>(state: SelectionState, ctx: ModuleContext<Row>, model: RowModelSnapshot<unknown>, canSelect: (rowId: RowId) => boolean): SelectionSummary['header'] | null {
+  let on = 0;
+  let off = 0;
+  for (const id of modelIds(model)) {
+    if (!canSelect(id)) continue;
+    if (isSelected(state, ctx, id)) on++;
+    else off++;
+  }
+  return on + off === 0 ? null : on === 0 ? 'none' : off === 0 ? 'all' : 'some';
+}
+
+function summaryOf<Row>(state: SelectionState, ctx: ModuleContext<Row>, canSelect: CanSelect): SelectionSummary {
   const model = filteredModel(ctx) as RowModelSnapshot<unknown>;
   const key = state.rows.ids;
   const cached = summaries.get(key);
   let inF: number;
-  if (cached && cached.model === model && cached.state === state) return cached.summary;
+  if (cached && cached.model === model && cached.state === state && cached.canSelect === canSelect) return cached.summary;
   if (cached && cached.model === model && !state.change.reset && state.change.from === cached.state.version && cached.state.rows.scope === state.rows.scope) {
     inF = cached.inFiltered;
     for (const id of state.change.added) if (inFiltered(ctx, id)) inF++;
@@ -459,7 +529,8 @@ function summaryOf<Row>(state: SelectionState, ctx: ModuleContext<Row>): Selecti
   }
   const total = dataCountOf(model);
   const count = state.rows.scope === 'explicit' ? inF : total - inF;
-  const header = count === 0 ? 'none' : count >= total ? 'all' : 'some';
+  const every = count === 0 ? 'none' : count >= total ? 'all' : 'some';
+  const header = (canSelect && selectableHeader(state, ctx, model, canSelect)) ?? every;
   const summary: SelectionSummary = Object.freeze({
     scope: state.rows.scope,
     count,
@@ -468,7 +539,7 @@ function summaryOf<Row>(state: SelectionState, ctx: ModuleContext<Row>): Selecti
     cellRangeCount: state.cells.ranges.length,
     columnCount: state.columns.length,
   });
-  summaries.set(key, { state, model, inFiltered: inF, summary });
+  summaries.set(key, { state, model, inFiltered: inF, canSelect, summary });
   return summary;
 }
 
@@ -868,6 +939,22 @@ function makePreview<Row>(
  */
 export function createSelectionModule<Row>(): SelectionModule<Row> {
   let spans: CellSpanResolver | null = null;
+  let rowSelectable: SelectionOptions['rowSelectable'];
+  let rule: ((row: never) => boolean) | null = null;
+  let canSelect: CanSelect = null;
+  /** The current row rule by id; the same function while the rule stays the same. */
+  const selectable = (ctx: ModuleContext<Row>): CanSelect => {
+    const next = rowSelectable?.() ?? null;
+    if (next === rule) return canSelect;
+    rule = next;
+    canSelect = next && ((rowId) => {
+      const row = ctx.getRow(rowId);
+      return row === undefined || next(row as never);
+    });
+    return canSelect;
+  };
+  // Rows an all-matching scope covered before the filter changed (set around `selection.keepRows`).
+  let keep: readonly RowId[] | null = null;
   const methods: SelectionMethods<Row> = {
     isRowSelected: (ctx, rowId) => isSelected(ctx.getModuleState<SelectionState>('selection') as SelectionState, ctx, rowId),
     isCellSelected(ctx, rowId, columnId) {
@@ -887,7 +974,8 @@ export function createSelectionModule<Row>(): SelectionModule<Row> {
       }
       return Object.freeze(out);
     },
-    getSummary: (ctx) => summaryOf(ctx.getModuleState<SelectionState>('selection') as SelectionState, ctx),
+    isRowSelectable: (ctx, rowId) => selectable(ctx)?.(rowId) ?? true,
+    getSummary: (ctx) => summaryOf(ctx.getModuleState<SelectionState>('selection') as SelectionState, ctx, selectable(ctx)),
     serialize(ctx) {
       const state = ctx.getModuleState<SelectionState>('selection') as SelectionState;
       const ids = Object.freeze([...state.rows.ids]);
@@ -906,7 +994,7 @@ export function createSelectionModule<Row>(): SelectionModule<Row> {
       // Mirrors reduce(): rows, then cells, then columns; a rejected step rejects the command.
       let plan: RowPlan | null = null;
       if (state.options.mode !== 'cell' || command.type === 'selection.clear' || command.type === 'selection.restore') {
-        const p = planRows(state, command, ctx);
+        const p = planRows(state, command, ctx, selectable(ctx));
         if (typeof p === 'string') return null;
         if (p && !isNoop(state, p, ctx as ModuleContext<unknown>)) plan = p;
       } else if (ROW_COMMANDS.has(command.type)) {
@@ -934,6 +1022,7 @@ export function createSelectionModule<Row>(): SelectionModule<Row> {
       'selection.selectAllVisible',
       'selection.selectAllFiltered',
       'selection.toggleAll',
+      'selection.invert',
       'selection.clear',
       'selection.setCellRange',
       'selection.selectCells',
@@ -941,11 +1030,13 @@ export function createSelectionModule<Row>(): SelectionModule<Row> {
       'selection.selectColumns',
       'selection.restore',
       'selection.setOptions',
+      'selection.keepRows',
     ],
     methods,
     initialState(options: DataGridOptions<Row>): SelectionState {
       spans = spanResolverOf(options);
       const o = (options['selection'] ?? {}) as SelectionOptions;
+      rowSelectable = o.rowSelectable;
       const resolved = resolveOptions(o);
       let initial = isIdList(o.defaultSelectedRowIds) ? [...o.defaultSelectedRowIds] : [];
       if (resolved.type === 'single' && initial.length > 1) initial = [initial[initial.length - 1] as RowId];
@@ -973,11 +1064,15 @@ export function createSelectionModule<Row>(): SelectionModule<Row> {
           { reset: true, added: EMPTY, removed: EMPTY, cellRows: 'all', columns: true },
         );
       }
+      if (command.type === 'selection.keepRows') {
+        if (!keep) return state;
+        return withChange(state, { rows: Object.freeze({ scope: 'explicit', ids: new Set(keep), anchorId: state.rows.anchorId }) }, { reset: true, added: EMPTY, removed: EMPTY, cellRows: EMPTY, columns: false });
+      }
       if (!state.options.enabled && command.type !== 'selection.clear' && command.type !== 'selection.restore') return ctx.reject('selectionDisabled');
       let next = state;
       // Rows (row and both modes).
       if (state.options.mode !== 'cell' || command.type === 'selection.clear' || command.type === 'selection.restore') {
-        const plan = planRows(next, command, ctx);
+        const plan = planRows(next, command, ctx, selectable(ctx));
         if (typeof plan === 'string') return ctx.reject(plan);
         if (plan && !isNoop(next, plan, ctx as ModuleContext<unknown>)) next = applyRows(next, plan, ctx);
       } else if (ROW_COMMANDS.has(command.type)) {
@@ -1002,9 +1097,26 @@ export function createSelectionModule<Row>(): SelectionModule<Row> {
       }
       return allRows ? { allRows: true, allHeaders: change.columns } : { rows, allHeaders: change.columns };
     },
-    onQueryChange(previous, next, ctx) {
+    onQueryChange(previous, next, ctx, lastInput) {
       const state = ctx.getModuleState<SelectionState>('selection') as SelectionState;
-      if (state.options.persist) return;
+      const persist = state.options.persist;
+      if (persist && state.rows.scope === 'allFiltered' && (previous.filters !== next.filters || previous.search !== next.search)) {
+        // The scope means "matching the query": without this, clearing a filter would select every row.
+        if (ctx.getDataSource().mode !== 'remote') {
+          const excluded = state.rows.ids;
+          const model = filteredModel({ getStageInput: (name) => lastInput(name), getRows: () => lastInput() ?? ctx.getRows() });
+          keep = modelIds(model).filter((id) => !excluded.has(id));
+          try {
+            ctx.dispatch({ type: 'selection.keepRows' });
+          } finally {
+            keep = null;
+          }
+        } else if (persist === 'rows') {
+          // The matching rows of a remote source are not known here.
+          ctx.dispatch({ type: 'selection.clear', rows: true });
+        }
+      }
+      if (persist === true) return;
       const empty = state.rows.scope === 'explicit' && state.rows.ids.size === 0 && state.cells.ranges.length === 0 && state.columns.length === 0;
       if (empty) return;
       if (
@@ -1015,7 +1127,8 @@ export function createSelectionModule<Row>(): SelectionModule<Row> {
         previous.paging?.page !== next.paging?.page ||
         previous.paging?.pageSize !== next.paging?.pageSize
       ) {
-        ctx.dispatch({ type: 'selection.clear' });
+        if (persist !== 'rows') ctx.dispatch({ type: 'selection.clear' });
+        else if (state.cells.ranges.length || state.columns.length) ctx.dispatch({ type: 'selection.clear', cells: true, columns: true });
       }
     },
   });

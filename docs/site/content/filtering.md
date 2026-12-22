@@ -194,6 +194,57 @@ yet. Custom filter UIs read the same distinct values and counts with
 
 <!-- demo: filter-menus -->
 
+### Fixed choices
+
+`filter.items` lists your own choices instead of the column's distinct
+values. Items with `children` show under headings, or as a tree with
+`mode: 'tree'`, where a group checks all its choices.
+`filter.multiple: false` allows one choice (a radio list), with or without
+`items`, and `filter.search` turns the search box on or off (off for
+`items` by default). OK applies `in` with the chosen values, or removes the
+filter when none is chosen. A column with any of these uses the checklist
+unless its `filter.ui` says otherwise.
+
+```tsx
+const columns: DataGridColumn<Order>[] = [
+  {
+    field: 'country',
+    filter: {
+      mode: 'tree',
+      search: true,
+      items: [
+        { label: 'Asia', children: [{ label: 'Japan', value: 'JP' }, { label: 'Taiwan', value: 'TW' }] },
+        { label: 'Europe', children: [{ label: 'France', value: 'FR' }] },
+      ],
+    },
+  },
+  { field: 'status', filter: { multiple: false, items: [{ label: 'Open', value: 'open' }, { label: 'Closed', value: 'closed' }] } },
+];
+```
+
+### Your own menu
+
+`renderFilterMenu(ctx)` draws the whole content of a column's filter menu.
+`setFilter(value, operator?)` changes the draft, `confirm()` applies it,
+`clear()` removes the column's filter and `close()` closes without applying;
+`confirm({ close: false })` and `clear({ close: false })` keep the menu open.
+`renderFilterIcon({ field, filtered })` replaces the icon of the header
+button.
+
+```tsx
+{
+  field: 'customer',
+  renderFilterIcon: ({ filtered }) => <SearchIcon data-active={filtered} />,
+  renderFilterMenu: ({ value, setFilter, confirm, clear }) => (
+    <>
+      <TextField aria-label="Customer" value={String(value ?? '')} onValueChange={(text) => setFilter(text, 'contains')} />
+      <Button onClick={() => confirm()}>OK</Button>
+      <Button onClick={() => clear()}>Clear</Button>
+    </>
+  ),
+}
+```
+
 ## Operators
 
 String columns offer `contains`, `startsWith`, `endsWith`,
@@ -236,6 +287,18 @@ const columns: DataGridColumn<Order>[] = [
       operator === 'contains' ? squash(value).includes(squash(filterValue)) : squash(value) === squash(filterValue),
   },
 ];
+```
+
+`filterPredicate(row, filterValue, operator)` tests the whole row instead
+and runs once per row. It takes the place of `filterComparator`, on local
+data only.
+
+```tsx
+{
+  field: 'status',
+  filter: { items: [{ label: 'Overdue', value: 'overdue' }, { label: 'Paid', value: 'paid' }] },
+  filterPredicate: (row, chosen) => (chosen as string[]).includes(row.paidAt ? 'paid' : row.due < today ? 'overdue' : 'open'),
+}
 ```
 
 ## Filter state and methods

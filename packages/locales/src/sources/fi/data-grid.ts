@@ -20,6 +20,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Valitse kaikki rivit',
   selectionColumnHeader: 'Valinta',
   rowsSelected: { one: '1 rivi valittu', other: '{count} riviä valittu' },
+  invertSelection: 'Käännä valinta',
   selectionCleared: 'Valinta tyhjennetty',
   allRowsSelected: 'Kaikki rivit valittu ({count})',
   sortAscending: 'Lajittele nousevasti',

@@ -22,18 +22,20 @@ import {
   type FacetValue,
   type FilterDescriptor,
   type Json,
+  type RowId,
 } from '@salmonui/data-grid/engine';
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import type { DataGridColumnChooser, DataGridMenuItem } from './chrome-types.js';
 import type { DataGridColumnChooserContext } from './feature-types.js';
 import { barOperatorFor, conditionsCommand, editableConditions, editorClassName, filterEditorProps, filterSource, formatFilterValue, inputTypeOf, LIST_OPERATORS, NO_VALUE_OPERATORS, operatorLabel, operatorsFor, parseFilterValue, valueTypeOf, type FilterCondition } from './filter-ui.js';
 import { FilterValuesLoading } from './filter-loading.js';
-import { filteringOf, sortingOf } from './query-config.js';
+import { filteringOf, sortingOf, sortOrderOf } from './query-config.js';
 import type { DataGridErrorEvent } from './query-types.js';
 import type { DateEditorProps } from './editing/date-picker.js';
 import type { DataGridEditorContext, DataGridEditorProps } from './editing/edit-types.js';
 import { customIcon, useDataGridIcons } from './icons.js';
-import type { DataGridColumn } from './types.js';
+import type { DataGridText } from './locale-text.js';
+import type { DataGridColumn, DataGridSelectionMenuItem, DataGridSelectionMenuItemId } from './types.js';
 import type { OverlayState } from './chrome.js';
 import { blockInset } from '@salmonui/core/internal/collection/virtual';
 import { gridEvent, type DataGridEventSource } from '@salmonui/core/internal/events';
@@ -56,7 +58,7 @@ function closeSource(reason: 'outside' | 'escape' | 'tab' | 'action' | 'collapse
 }
 
 /** The open overlay (rendered by `DataGridOverlays` in overlay-slot.tsx once this chunk is loaded). */
-export function OverlayContent({ instance, overlay, loadBuilder, loadDatePicker }: { instance: DataGridInstance<unknown>; overlay: OverlayState; loadBuilder: BuilderLoader; loadDatePicker: DatePickerLoader }) {
+export function OverlayContent({ instance, overlay, loadBuilder, loadDatePicker, loadItems }: { instance: DataGridInstance<unknown>; overlay: OverlayState; loadBuilder: BuilderLoader; loadDatePicker: DatePickerLoader; loadItems: ItemsLoader }) {
   const chrome = instance.chrome;
   const props = instance.props;
   const text = useDataGridText();
@@ -80,6 +82,21 @@ export function OverlayContent({ instance, overlay, loadBuilder, loadDatePicker 
         />
       );
       return props.renderColumnMenu ? <>{props.renderColumnMenu({ field: overlay.columnId, column: columnInfo(column), items: overlay.items, defaultMenu: menu, close })}</> : menu;
+    }
+    case 'selectionMenu': {
+      const items = selectionMenuItems(instance, text);
+      return (
+        <DataGridMenu
+          items={items}
+          anchor={overlay.anchor}
+          container={overlay.container}
+          rtl={rtl}
+          label={text('selectionColumnHeader')}
+          className="salmon-data-grid-selection-menu"
+          onAction={(item, source) => selectionMenuAction(instance, item.id, source)}
+          onClose={(reason) => chrome.close(reason !== 'outside', closeSource(reason))}
+        />
+      );
     }
     case 'contextMenu': {
       const menu = (
@@ -114,15 +131,59 @@ export function OverlayContent({ instance, overlay, loadBuilder, loadDatePicker 
           onClose={(reason) => chrome.close(reason !== 'outside')}
         />
       );
-    case 'filterMenu':
-      if (!chrome.column(overlay.columnId)) return null;
+    case 'filterMenu': {
+      const column = chrome.column(overlay.columnId);
+      if (!column) return null;
+      const def = column.def as DataGridColumn<unknown>;
+      if (def.renderFilterMenu || (chrome.filterUi(column) === 'checklist' && (def.filter?.items || def.filter?.multiple === false)))
+        return <FilterItemsOverlay key={overlay.columnId} instance={instance} columnId={overlay.columnId} anchor={overlay.anchor} container={overlay.container} source={overlay.source} load={loadItems} />;
       // Keyed: opened for another column while open, it starts from that column's filter.
       return <FilterMenu key={overlay.columnId} instance={instance} columnId={overlay.columnId} anchor={overlay.anchor} container={overlay.container} source={overlay.source} loadDatePicker={loadDatePicker} />;
+    }
     case 'columnChooser':
       return <ColumnChooser instance={instance} anchor={overlay.anchor} container={overlay.container} />;
     case 'filterBuilder':
       return <FilterBuilderOverlay instance={instance} anchor={overlay.anchor} container={overlay.container} load={loadBuilder} />;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Selection column menu (`selection.menu`)
+// ---------------------------------------------------------------------------
+
+const SELECTION_MENU_DEFAULT = ['all', 'invert', 'clear'] as const;
+
+function selectionMenuSpec(instance: DataGridInstance<unknown>): readonly (DataGridSelectionMenuItemId | DataGridSelectionMenuItem)[] {
+  const selection = instance.props.selection;
+  const menu = typeof selection === 'object' ? selection.menu : undefined;
+  return Array.isArray(menu) ? menu : menu ? SELECTION_MENU_DEFAULT : [];
+}
+
+function selectionMenuItems(instance: DataGridInstance<unknown>, text: DataGridText): DataGridMenuItem[] {
+  return selectionMenuSpec(instance).map((item) => {
+    if (typeof item !== 'string') return { id: item.id, label: item.label, ...(item.icon === undefined ? {} : { icon: item.icon }), ...(item.disabled ? { disabled: true } : {}) };
+    return { id: item, label: text(item === 'all' ? 'selectAllRows' : item === 'invert' ? 'invertSelection' : 'clear') };
+  });
+}
+
+function selectionMenuAction(instance: DataGridInstance<unknown>, id: string, source: DataGridEventSource): void {
+  const custom = selectionMenuSpec(instance).find((item) => typeof item !== 'string' && item.id === id) as DataGridSelectionMenuItem | undefined;
+  instance.chrome.close(true, source);
+  if (custom) {
+    const rows = instance.engine.getSnapshot().rows;
+    const ids: RowId[] = [];
+    for (let i = 0; i < rows.count; i++) {
+      const rowId = instance.engine.getRowIdAt(i);
+      if (rowId !== undefined && instance.engine.getRowSnapshot(rowId)?.kind === 'data' && instance.interaction.canSelectRow(rowId)) ids.push(rowId);
+    }
+    custom.onSelect?.(ids);
+    return;
+  }
+  if (id === 'clear') {
+    // Rows the user cannot deselect keep their state.
+    const locked = instance.api.getSelectedRowIds().filter((rowId) => !instance.interaction.canSelectRow(rowId));
+    instance.dispatchFrom(source, locked.length ? { type: 'selection.selectRows', rowIds: locked } : { type: 'selection.clear', rows: true });
+  } else instance.dispatchFrom(source, { type: id === 'all' ? 'selection.selectAllFiltered' : 'selection.invert' });
 }
 
 // ---------------------------------------------------------------------------
@@ -132,9 +193,12 @@ export function OverlayContent({ instance, overlay, loadBuilder, loadDatePicker 
 // The filter builder chunk imports shared code through this chunk only: every
 // module it reaches is then reached by this chunk too, so the new dynamic
 // entry changes no chunk grouping of the static bundle.
-export { barOperatorFor, formatFilterValue, inputTypeOf, NO_VALUE_OPERATORS, operatorLabel, operatorsFor, parseFilterValue, valueTypeOf } from './filter-ui.js';
+export { barOperatorFor, filterSource, formatFilterValue, inputTypeOf, NO_VALUE_OPERATORS, operatorLabel, operatorsFor, parseFilterValue, valueTypeOf } from './filter-ui.js';
 export { filterEntries, filteringOf, gridFilters } from './query-config.js';
 export { DataGridPopover } from './popover.js';
+export { columnInfo } from './column-info.js';
+export { isRemoteFacet, useRemoteFacet } from './remote-facet.js';
+export { FilterValuesLoading } from './filter-loading.js';
 
 type BuilderChunk = typeof import('./filter-builder.js');
 /**
@@ -179,6 +243,35 @@ function FilterBuilderOverlay({ instance, anchor, container, load }: { instance:
     if (!chunk) void preloadFilterBuilder(load).catch(() => undefined);
   }, [chunk, load]);
   return chunk ? <chunk.FilterBuilderDialog instance={instance} anchor={anchor} container={container} /> : null;
+}
+
+// ---------------------------------------------------------------------------
+// Choice list (`filter.items`, `multiple: false`) and `renderFilterMenu`: a lazy chunk of its own
+// ---------------------------------------------------------------------------
+
+type ItemsChunk = typeof import('./filter-items.js');
+export type ItemsLoader = () => Promise<ItemsChunk>;
+
+// One load per page (a load cache, not render state).
+let loadedItems: ItemsChunk | null = null;
+
+function FilterItemsOverlay({ load, ...props }: { instance: DataGridInstance<unknown>; columnId: ColumnId; anchor: AnchorRect; container: Element; source: DataGridEventSource; load: ItemsLoader }) {
+  const [chunk, setChunk] = useState(loadedItems);
+  useEffect(() => {
+    if (chunk) return;
+    let live = true;
+    load().then(
+      (c) => {
+        loadedItems = c;
+        if (live) setChunk(c);
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [chunk, load]);
+  return chunk ? <chunk.FilterItemsMenu {...props} /> : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -637,7 +730,7 @@ function FilterMenu({
     setView('custom');
   };
   const keys = excelKeys(column);
-  const sortOrder = sortingOf(instance.props)?.order ?? DEFAULT_SORT_ORDER;
+  const sortOrder = sortOrderOf(sortingOf(instance.props), column) ?? DEFAULT_SORT_ORDER;
   const sortable = excel && chrome.sortable(column);
   const sortDirection = chrome.sortDirection(columnId);
   const panelItems: PanelItem[] = [];

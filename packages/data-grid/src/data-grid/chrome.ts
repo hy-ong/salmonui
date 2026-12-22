@@ -44,6 +44,7 @@ import { portalScopeOf } from '@salmonui/core/internal/modal-host';
 export type OverlayState =
   | { readonly kind: 'columnMenu'; readonly columnId: ColumnId; readonly anchor: AnchorRect; readonly container: Element; readonly items: readonly DataGridMenuItem[] }
   | { readonly kind: 'filterMenu'; readonly columnId: ColumnId; readonly anchor: AnchorRect; readonly container: Element; readonly source: DataGridEventSource }
+  | { readonly kind: 'selectionMenu'; readonly anchor: AnchorRect; readonly container: Element }
   | { readonly kind: 'contextMenu'; readonly target: DataGridContextMenuTarget; readonly anchor: AnchorRect; readonly container: Element; readonly items: readonly DataGridMenuItem[] }
   | { readonly kind: 'columnChooser'; readonly anchor: AnchorRect; readonly container: Element }
   | { readonly kind: 'filterBuilder'; readonly anchor: AnchorRect; readonly container: Element }
@@ -285,9 +286,10 @@ export class DataGridChrome<Row> {
     return this.filteringUi(p) && column.flags.allowFiltering && !this.instance.interaction.isSelectionColumn(column);
   }
 
-  /** `column.filter.ui`, else `filtering.ui` (default `row`). */
+  /** `column.filter.ui`, else `checklist` for a column with its own choices or menu, else `filtering.ui` (default `row`). */
   filterUi(column: CompiledColumn<Row>, p: ChromeSettings = this.instance.props): DataGridFilterUi {
-    return (column.def as DataGridColumn<Row>).filter?.ui ?? filteringOf(p)?.ui ?? 'row';
+    const { filter, renderFilterMenu } = column.def as DataGridColumn<Row>;
+    return filter?.ui ?? (renderFilterMenu || filter?.items || filter?.multiple === false ? 'checklist' : (filteringOf(p)?.ui ?? 'row'));
   }
 
   filterButtonEnabled(column: CompiledColumn<Row>, p: ChromeSettings = this.instance.props): boolean {
@@ -729,6 +731,17 @@ export class DataGridChrome<Row> {
     return true;
   }
 
+  /** `selection.menu`: the menu of the selection column header. */
+  openSelectionMenu(columnId: ColumnId, anchorEl: Element | null = null): boolean {
+    const selection = this.instance.props.selection;
+    const container = this.container();
+    if (typeof selection !== 'object' || !selection.menu || !container || this.instance.interaction.selectionState()?.options.type !== 'multiple') return false;
+    const anchor = this.anchorFor(columnId, anchorEl?.closest('.salmon-data-grid-header-cell') ?? anchorEl);
+    if (!anchor) return false;
+    this.show({ kind: 'selectionMenu', anchor, container }, this.activeElement(), columnId);
+    return true;
+  }
+
   openFilterMenu(columnId: ColumnId, source: Source, anchorEl: Element | null = null): boolean {
     const column = this.column(columnId);
     const container = this.container();
@@ -902,9 +915,13 @@ export class DataGridChrome<Row> {
 
   private targetOf(target: Element): DataGridContextMenuTarget | null {
     const root = this.instance.root;
-    // The pager is the next sibling of the grid root (Pager.tsx); a `renderPager` template may nest the default pager in it.
-    const pager = root?.nextElementSibling;
-    if (pager?.classList.contains('salmon-data-grid-pager') && pager.contains(target)) return { kind: 'pager' };
+    // The pagers are siblings of the grid root (Pager.tsx): before it, or after it and the footer bar.
+    // A `renderPager` template may nest the default pager in it.
+    const next = root?.nextElementSibling;
+    const below = next?.classList.contains('salmon-data-grid-footer-bar') ? next.nextElementSibling : next;
+    for (const pager of [root?.previousElementSibling, below]) {
+      if (pager?.classList.contains('salmon-data-grid-pager') && pager.contains(target)) return { kind: 'pager' };
+    }
     if (!root || !root.contains(target)) return null;
     const header = target.closest<HTMLElement>('.salmon-data-grid-header-cell[data-column-id]');
     if (header) return { kind: 'header', field: header.dataset['columnId'] as string };
@@ -927,6 +944,7 @@ export class DataGridChrome<Row> {
       const id = headerId();
       const column = this.column(id);
       if (!column || id === null) return false;
+      if (interaction.isSelectionColumn(column)) return this.openSelectionMenu(id);
       if (this.filterButtonEnabled(column)) return this.openFilterMenu(id, 'keyboard');
       return this.openColumnMenu(id, 'keyboard');
     });

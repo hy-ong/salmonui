@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Zaɓi dukkan jeruka',
   selectionColumnHeader: 'Zaɓi',
   rowsSelected: { one: 'An zaɓi jere {count}', other: 'An zaɓi jeruka {count}' },
+  invertSelection: 'Juya zaɓi',
   selectionCleared: 'An share zaɓin',
   allRowsSelected: 'An zaɓi dukkan jeruka ({count})',
   sortAscending: 'Jera daga ƙarami zuwa babba',

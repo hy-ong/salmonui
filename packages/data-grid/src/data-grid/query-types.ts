@@ -41,6 +41,8 @@ export interface DataGridSorting {
    * active direction highlighted.
    */
   indicators?: 'sorted' | 'always';
+  /** Hovering a sortable header names what a click does next (sort ascending, descending, clear). Default false. */
+  tooltip?: boolean;
 }
 
 /** `onBeforeSortChange` (`type: 'beforeSortChange'`) and `onSortChange` (`'sortChange'`). */
@@ -188,6 +190,43 @@ export interface DataGridColumnFilter {
    * the column's current facet values. The checklist still lists the facet.
    */
   options?: readonly { readonly value: Json; readonly label: string }[];
+  /**
+   * The choices of the checklist, instead of the column's distinct values.
+   * Like `renderFilterMenu` and `multiple: false`, they make `checklist` the
+   * column's default `ui`; the filter is `in` with the chosen values.
+   */
+  items?: readonly DataGridFilterItem[];
+  /** `items` with children: `list` (default) shows them under headings, `tree` as a collapsible tree whose groups check their choices. */
+  mode?: 'list' | 'tree';
+  /** `false`: one choice at a time (radio list). Default true. */
+  multiple?: boolean;
+  /** Search box above the choices. Default: on for the column's distinct values, off for `items`. */
+  search?: boolean;
+}
+
+/** One choice of `filter.items`, or a group of choices (`children`; its own `value` is not used). */
+export interface DataGridFilterItem {
+  readonly label: string;
+  readonly value?: Json;
+  readonly children?: readonly DataGridFilterItem[];
+}
+
+/** Context of column `renderFilterMenu`. */
+export interface DataGridFilterMenuContext<Row> {
+  readonly column: DataGridColumnInfo<Row>;
+  readonly field: string;
+  /** The column's applied conditions. */
+  readonly filters: readonly DataGridFilterCondition[];
+  /** Draft value: starts as the first applied condition's value; null without one. */
+  readonly value: Json;
+  /** Changes the draft. `operator` defaults to `in` for an array, else to the column's default operator; null, `''` and `[]` stand for no filter. */
+  setFilter(value: Json, operator?: DataGridFilterOperator): void;
+  /** Applies the draft and closes the menu; `close: false` keeps it open. */
+  confirm(options?: { readonly close?: boolean }): void;
+  /** Removes the column's filter and closes the menu; `close: false` keeps it open. */
+  clear(options?: { readonly close?: boolean }): void;
+  /** Closes the menu; the draft is dropped. */
+  close(): void;
 }
 
 /** Context of column `renderFilter` (menu value editor) and `renderFilterCell` (filter row cell). */
@@ -297,6 +336,16 @@ export interface DataGridPaging {
    * Reactive. Ignored when paging runs locally.
    */
   totalRowCount?: number;
+  /** Where the pager renders: above the grid, below it, or both. Default `'bottom'`. */
+  position?: 'top' | 'bottom' | 'both';
+  /** Horizontal alignment of the pager content. Unset keeps the default layout. */
+  align?: 'start' | 'center' | 'end';
+}
+
+/** Context of `renderTitle` and `renderFooter`. */
+export interface DataGridPageRowsContext<Row> {
+  /** The data rows of the current page. */
+  readonly rows: readonly Row[];
 }
 
 /** Context of `renderPager`. */
@@ -349,7 +398,7 @@ export interface DataGridErrorEvent extends DataGridEvent {
 // Props, columns, API, text
 // ---------------------------------------------------------------------------
 
-export interface DataGridQueryProps {
+export interface DataGridQueryProps<Row = any> {
   /** `true` or options: header sorting. */
   sorting?: boolean | DataGridSorting;
   /** `true` or options: filtering and its UI. */
@@ -360,6 +409,10 @@ export interface DataGridQueryProps {
   paging?: boolean | DataGridPaging;
   /** Replaces the pager. */
   renderPager?: (ctx: DataGridPagerContext) => ReactNode;
+  /** Content above the grid (and above a top pager). */
+  renderTitle?: (ctx: DataGridPageRowsContext<Row>) => ReactNode;
+  /** Content right below the grid, above a bottom pager. */
+  renderFooter?: (ctx: DataGridPageRowsContext<Row>) => ReactNode;
   onBeforeSortChange?: (event: DataGridSortChangeEvent) => void;
   onSortChange?: (event: DataGridSortChangeEvent) => void;
   onBeforeFilterChange?: (event: DataGridFilterChangeEvent) => void;
@@ -376,10 +429,22 @@ export interface DataGridQueryProps {
 
 /** Column additions of the query UI. */
 export interface DataGridQueryColumn<Row> {
+  /** Header click cycle of this column; overrides `sorting.order`. */
+  readonly sortOrder?: readonly (DataGridSortDirection | null)[];
+  /** Initial sort of the column, while `sorting.sortBy` is absent. Read at creation. */
+  readonly defaultSort?: DataGridSortDirection;
+  /** Priority in a multi-column sort built from the header: a higher number sorts first, whatever the click order. */
+  readonly sortPriority?: number;
+  /** Overrides `sorting.tooltip` for this column; a string replaces the text. */
+  readonly sortTooltip?: boolean | string;
   readonly filter?: DataGridColumnFilter;
   /** Replaces the value editor of the menu dialog and of both conditions in the Excel custom filter dialog. */
   readonly renderFilter?: (ctx: DataGridFilterContext<Row>) => ReactNode;
   readonly renderFilterCell?: (ctx: DataGridFilterContext<Row>) => ReactNode;
+  /** The whole content of the column's filter menu. */
+  readonly renderFilterMenu?: (ctx: DataGridFilterMenuContext<Row>) => ReactNode;
+  /** Icon of the header filter button. */
+  readonly renderFilterIcon?: (ctx: { readonly field: string; readonly filtered: boolean }) => ReactNode;
 }
 
 /** Query methods of `DataGridApi`. */

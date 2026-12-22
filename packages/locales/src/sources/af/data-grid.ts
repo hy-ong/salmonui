@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Kies alle rye',
   selectionColumnHeader: 'Keuse',
   rowsSelected: { one: '{count} ry gekies', other: '{count} rye gekies' },
+  invertSelection: 'Keer keuse om',
   selectionCleared: 'Keuse uitgevee',
   allRowsSelected: { one: 'Al die rye is gekies ({count})', other: 'Al {count} rye is gekies' },
   sortAscending: 'Sorteer stygend',

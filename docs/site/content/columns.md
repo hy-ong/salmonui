@@ -118,6 +118,18 @@ it defaults `editable` to `false`.
 
 <!-- demo: column-capabilities -->
 
+## Element attributes and row headers
+
+`cellProps`, `headerProps`, `getRowProps` and `getCellProps` accept HTML
+attributes and DOM event handlers; the grid keeps its own `role`, `tabIndex`
+and positional ARIA attributes. `headerProps` also takes a function of the
+header context, for leaf and stacked group headers. The grid prop
+`getHeaderRowProps({ rowIndex })` sets attributes on each header row; its
+handlers run after the grid's own.
+
+`rowHeader: true` gives the column's body cells `role="rowheader"`, so screen
+readers announce them as the name of their row.
+
 ## Row numbers
 
 A column with `type: 'rowNumber'` and no field numbers the rows.

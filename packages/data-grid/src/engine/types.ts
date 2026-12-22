@@ -181,6 +181,13 @@ export interface ColumnDef<Row> {
    * whether the value matches. Local data only.
    */
   readonly filterComparator?: (value: unknown, filterValue: Json, operator: FilterOperator) => boolean;
+  /**
+   * Whole-row filter test: replaces the test of every built-in operator on
+   * this column, `filterComparator` included. Called once per row with the
+   * row, the condition's value (an array for `in`) and the camelCase
+   * operator. Local data only.
+   */
+  readonly filterPredicate?: (row: Row, filterValue: Json, operator: FilterOperator) => boolean;
   /** Lookup (foreign-key) column; needs the `lookup` module. */
   readonly lookup?: ColumnLookup;
   /** Stacked header group: child definitions. */
@@ -633,9 +640,15 @@ export interface DataGridModule<
    * Called after the effective query changed (sort, filter, search, page,
    * group). Runs inside the dispatch of the command that changed it; may
    * dispatch commands through `ctx` (selection clears itself here when it
-   * does not persist).
+   * does not persist). `lastInput(stage)` is the row model that last entered
+   * a stage under the previous query, `lastInput()` the last visible model.
    */
-  onQueryChange?(previous: DataQuery, next: DataQuery, ctx: ModuleContext<Row>): void;
+  onQueryChange?(
+    previous: DataQuery,
+    next: DataQuery,
+    ctx: ModuleContext<Row>,
+    lastInput: (name?: PipelineStageName) => RowModelSnapshot<Row> | undefined,
+  ): void;
   /** `engine.connect()` ran (`deferDataSource`): start loads that were held while disconnected. */
   onConnect?(ctx: ModuleContext<Row>): void;
   /**

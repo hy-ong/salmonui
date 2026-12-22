@@ -19,6 +19,7 @@ import {
   type ColumnId,
   type ColumnSnapshot,
   type CommandEvent,
+  type CompiledColumn,
   type FilterEntry,
   type FilterState,
   type DataGridCommand,
@@ -48,7 +49,7 @@ import type {
   DataGridSorting,
   DataGridSortItem,
 } from './query-types.js';
-import type { DataGridProps } from './types.js';
+import type { DataGridColumn, DataGridProps } from './types.js';
 
 type Feature = 'sort' | 'filter' | 'search' | 'page';
 
@@ -220,13 +221,29 @@ export function queryEngineOptions<Row>(props: DataGridProps<Row>): Record<strin
   };
 }
 
+/** The columns' `defaultSort`, by `sortPriority`; one column unless the grid sorts by several. */
+function defaultSorts<Row>(props: DataGridProps<Row>, multiple: boolean): DataGridSortItem[] {
+  const found: { item: DataGridSortItem; priority: number }[] = [];
+  const walk = (columns: readonly DataGridColumn<Row>[]): void => {
+    for (const c of columns) {
+      const field = c.id ?? c.field;
+      if (c.columns?.length) walk(c.columns);
+      else if (c.defaultSort && field !== undefined && c.sortable !== false) found.push({ item: { field, direction: c.defaultSort }, priority: c.sortPriority ?? 0 });
+    }
+  };
+  walk(props.columns ?? []);
+  const items = found.sort((a, b) => b.priority - a.priority).map((f) => f.item);
+  return multiple ? items : items.slice(0, 1);
+}
+
 /**
  * The engine's `defaultQuery` with the initial sort and filters, so the
  * server snapshot has them. The initial page comes from the paging engine
  * options (paging-ui.ts).
  */
 export function queryDefaultQuery<Row>(props: DataGridProps<Row>, base: DataGridQueryInit | undefined): DataGridQueryInit | undefined {
-  const sorting = sortingOf(props)?.sortBy;
+  const s = sortingOf(props);
+  const sorting = s && (s.sortBy ?? defaultSorts(props, s.multiple === true));
   const filters = filteringOf(props)?.filters;
   if (!sorting?.length && !filters?.length) return base;
   return {
@@ -234,6 +251,29 @@ export function queryDefaultQuery<Row>(props: DataGridProps<Row>, base: DataGrid
     ...(sorting?.length ? { sorting: sortDescriptors(sorting) } : {}),
     ...(filters?.length ? { filters: filterEntries(filters) as unknown as FilterEntry[] } : {}),
   };
+}
+
+/** The header click cycle of a column: its `sortOrder`, else `sorting.order`; undefined for the default one. */
+export function sortOrderOf<Row>(sorting: DataGridSorting | undefined, column: CompiledColumn<Row> | undefined): DataGridSorting['order'] {
+  return (column?.def as DataGridColumn<Row> | undefined)?.sortOrder ?? sorting?.order;
+}
+
+/** What the next click in the cycle does to a column sorted `current`. */
+export function nextSortDirection(order: DataGridSorting['order'], current: DataGridSortDirection | null): DataGridSortDirection | null {
+  const cycle = order ?? DEFAULT_SORT_CYCLE;
+  return cycle[(cycle.indexOf(current) + 1) % cycle.length] ?? null;
+}
+const DEFAULT_SORT_CYCLE: readonly (DataGridSortDirection | null)[] = ['asc', 'desc', null];
+
+/** `sortPriority`: the multi-column sort a header command leads to, in priority order; the command itself when that is its order. */
+function prioritized<Row>(instance: DataGridInstance<Row>, state: SortState, command: DataGridCommand): DataGridCommand {
+  const columns = instance.engine.getSnapshot().columns;
+  const sorting = proposedSort(state, command, columns);
+  const priority = (s: SortList[number]): number => (columns.byId.get(s.columnId)?.def as DataGridColumn<Row> | undefined)?.sortPriority ?? 0;
+  const ordered = [...sorting].sort((a, b) => priority(b) - priority(a));
+  if (ordered.every((s, i) => s === sorting[i])) return command;
+  // `columnId`: the column the change event reports.
+  return { type: 'sort.set', columnId: command['columnId'], sorting: ordered.map((s) => ({ columnId: s.columnId, direction: s.direction })) } as unknown as DataGridCommand;
 }
 
 /**
@@ -244,16 +284,19 @@ export function queryDefaultQuery<Row>(props: DataGridProps<Row>, base: DataGrid
 export function nextSortCommand<Row>(instance: DataGridInstance<Row>, columnId: ColumnId, multiple: boolean): DataGridCommand | null {
   const state = instance.engine.getModuleState<SortState>('sort');
   if (!state) return null;
-  const order = sortingOf(instance.props)?.order;
-  if (engineOrder(order)) return { type: 'sort.toggle', columnId, multi: multiple };
+  const settings = sortingOf(instance.props);
+  const own = instance.engine.getSnapshot().columns.byId.get(columnId);
+  const order = sortOrderOf(settings, own);
+  // The engine toggle unsorts by `sorting.order`: a column whose own cycle differs is stepped here.
+  if (engineOrder(order) && (order === undefined || order.includes(null) === state.allowUnsort)) return prioritized(instance, state, { type: 'sort.toggle', columnId, multi: multiple });
   const cycle = order as readonly (DataGridSortDirection | null)[];
   if (cycle.length === 0) return null;
   const current = state.sorting.find((s) => s.columnId === columnId)?.direction ?? null;
-  const next = cycle[(cycle.indexOf(current) + 1) % cycle.length] ?? null;
+  const next = nextSortDirection(cycle, current);
   const alone = state.sorting.length <= (current === null ? 0 : 1);
   if (next === current && (multiple || alone)) return null;
   if (next === null) return multiple || alone ? { type: 'sort.remove', columnId } : { type: 'sort.clear' };
-  return { type: 'sort.column', columnId, direction: next, multi: multiple };
+  return prioritized(instance, state, { type: 'sort.column', columnId, direction: next, multi: multiple });
 }
 
 // ---------------------------------------------------------------------------

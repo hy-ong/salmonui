@@ -19,7 +19,7 @@ import type { DataGridProps } from './types.js';
 const LATE_ENABLE: ReadonlySet<string> = new Set(['spans', 'toolbar', 'lookup']);
 
 /** DataGrid-level templates that feed the render context (identity check). */
-const DATA_GRID_TEMPLATE_PROPS = ['renderRow', 'renderEmpty', 'getRowProps', 'rowClassName', 'getCellProps'] as const;
+const DATA_GRID_TEMPLATE_PROPS = ['renderRow', 'renderEmpty', 'getRowProps', 'getHeaderRowProps', 'rowClassName', 'getCellProps'] as const;
 /** Consecutive commits with a new template identity before the warning. */
 const UNSTABLE_TEMPLATE_COMMITS = 3;
 

@@ -16,6 +16,7 @@ export const INERT_PARTS: DataGridFeatureParts = Object.freeze({
   GroupFooterRow: null,
   GroupCaptionAggregates: null,
   FooterRows: null,
+  SummaryRows: null,
   DetailRow: null,
   detailToggleColumn: null,
   Toolbar: null,
@@ -37,6 +38,7 @@ export const INERT_SELECTORS: DataGridFeatureSelectors = Object.freeze({
   editCellView: none,
   editRowAttrs: none,
   searchHighlighter: none,
+  summaryCounts: () => '0,0',
   treeRow: null,
 });
 

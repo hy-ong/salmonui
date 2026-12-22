@@ -20,6 +20,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'ሁሉንም ረድፎች ምረጥ',
   selectionColumnHeader: 'ምርጫ',
   rowsSelected: { one: '{count} ረድፍ ተመርጧል', other: '{count} ረድፎች ተመርጠዋል' },
+  invertSelection: 'ምርጫውን ገልብጥ',
   selectionCleared: 'ምርጫው ጸድቷል',
   allRowsSelected: 'ሁሉም ረድፎች ተመርጠዋል ({count})',
   sortAscending: 'በሚጨምር ቅደም ተከተል ደርድር',

@@ -38,12 +38,14 @@ const getChunk = (): OverlayChunk | null => loadedChunk;
 const loadFilterBuilder = () => import('./filter-builder.js');
 // The date editor of the filter dialogs' date values (the editing chunk's picker), loaded by the overlay chunk.
 const loadDatePicker = () => import('./date-picker-chunk.js');
+// The choice list and the `renderFilterMenu` host, loaded by the overlay chunk.
+const loadFilterItems = () => import('./filter-items.js');
 const getServerChunk = (): OverlayChunk | null => null;
 
 /** A prop of the grid can open an overlay. */
 function hasOverlays(instance: DataGridInstance<unknown>): boolean {
   const p = instance.props;
-  return Boolean(p.columnMenu || p.contextMenu || p.columnChooser || p.toolbar?.length || p.renderToolbar || p.filtering);
+  return Boolean(p.columnMenu || p.contextMenu || p.columnChooser || p.toolbar?.length || p.renderToolbar || p.filtering || (typeof p.selection === 'object' && p.selection.menu));
 }
 
 /** Renders the open overlay of the enclosing DataGrid (nothing on the server or while closed). */
@@ -65,7 +67,7 @@ export function DataGridOverlays() {
   if (!chunk) return null;
   return (
     <>
-      {overlay ? <chunk.OverlayContent instance={instance} overlay={overlay} loadBuilder={loadFilterBuilder} loadDatePicker={loadDatePicker} /> : null}
+      {overlay ? <chunk.OverlayContent instance={instance} overlay={overlay} loadBuilder={loadFilterBuilder} loadDatePicker={loadDatePicker} loadItems={loadFilterItems} /> : null}
       {touchSort ? <chunk.TouchSortPopup instance={instance} state={touchSort} /> : null}
     </>
   );

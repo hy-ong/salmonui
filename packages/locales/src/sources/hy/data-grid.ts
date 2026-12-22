@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Ընտրել բոլոր տողերը',
   selectionColumnHeader: 'Ընտրություն',
   rowsSelected: 'Ընտրված է {count} տող',
+  invertSelection: 'Շրջել ընտրությունը',
   selectionCleared: 'Ընտրությունը չեղարկված է',
   allRowsSelected: 'Բոլոր տողերն ընտրված են ({count})',
   sortAscending: 'Դասավորել աճման կարգով',

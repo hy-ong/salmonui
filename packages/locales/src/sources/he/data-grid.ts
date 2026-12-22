@@ -22,6 +22,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'בחירת כל השורות',
   selectionColumnHeader: 'בחירה',
   rowsSelected: { one: 'נבחרה שורה אחת', two: 'נבחרו {count} שורות', other: 'נבחרו {count} שורות' },
+  invertSelection: 'היפוך הבחירה',
   selectionCleared: 'הבחירה נוקתה',
   allRowsSelected: 'כל השורות נבחרו ({count})',
   // Sorting

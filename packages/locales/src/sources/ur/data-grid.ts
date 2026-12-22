@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'سب قطاریں منتخب کریں',
   selectionColumnHeader: 'انتخاب',
   rowsSelected: { one: '{count} قطار منتخب', other: '{count} قطاریں منتخب' },
+  invertSelection: 'انتخاب الٹ کریں',
   selectionCleared: 'انتخاب ختم ہو گیا',
   allRowsSelected: 'سب قطاریں منتخب ({count})',
   sortAscending: 'صعودی ترتیب دیں',

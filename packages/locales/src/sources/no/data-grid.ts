@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Velg alle rader',
   selectionColumnHeader: 'Utvalg',
   rowsSelected: { one: '1 rad er valgt', other: '{count} rader er valgt' },
+  invertSelection: 'Inverter utvalget',
   selectionCleared: 'Utvalget er fjernet',
   allRowsSelected: { one: '{count} rad er valgt (alle)', other: 'Alle {count} rader er valgt' },
   sortAscending: 'Sorter stigende',

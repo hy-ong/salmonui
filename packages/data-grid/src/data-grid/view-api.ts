@@ -78,14 +78,24 @@ export function createViewApi<Row>(instance: DataGridInstance<Row>): DataGridVie
       if (root && viewport) {
         // Inside the root: all but the viewport's row area (group drop area, borders, horizontal scrollbar, header and footer rows).
         chrome += root.offsetHeight - viewport.clientHeight;
-        // Siblings: the adaptive bar and the toolbar before the root, the pager after it.
+        // Siblings: the adaptive bar, the toolbar, the title and a top pager before the root, the footer bar and the pager after it.
         let prev = root.previousElementSibling;
+        while (prev?.matches('.salmon-data-grid-title, .salmon-data-grid-pager')) {
+          chrome += heightOf(prev);
+          prev = prev.previousElementSibling;
+        }
         if (isAdaptiveActive(instance)) {
           chrome += heightOf(prev);
           prev = prev?.previousElementSibling ?? null;
         }
         if (instance.props.toolbar?.length || instance.props.renderToolbar) chrome += heightOf(prev);
-        if (instance.query.pagingState()) chrome += heightOf(root.nextElementSibling);
+        let next = root.nextElementSibling;
+        if (instance.props.renderFooter) {
+          chrome += heightOf(next);
+          next = next?.nextElementSibling ?? null;
+        }
+        const { paging } = instance.props;
+        if (instance.query.pagingState() && !(typeof paging === 'object' && paging.position === 'top')) chrome += heightOf(next);
       }
       const row = layout.dataRowHeight();
       return height > chrome ? Math.floor((height - chrome) / row + 1e-6) : 0;

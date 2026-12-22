@@ -20,6 +20,7 @@ export const dataGrid = /* @__PURE__ */ Object.freeze({
   selectAllRows: '選取所有列',
   selectionColumnHeader: '選取',
   rowsSelected: '已選取 {count} 列',
+  invertSelection: '反向選取',
   selectionCleared: '已清除選取',
   allRowsSelected: '已選取全部 {count} 列',
   // Sorting

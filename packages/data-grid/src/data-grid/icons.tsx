@@ -24,6 +24,8 @@ export type DataGridIconName =
   | 'clearFilter'
   /** Header column menu button. */
   | 'columnMenu'
+  /** Menu button of the selection column header (`selection.menu`). */
+  | 'selectionMenu'
   /** Header group-by toggle (`grouping.showHeaderToggle`). */
   | 'groupByColumn'
   /** Remove button of a group-by chip. */

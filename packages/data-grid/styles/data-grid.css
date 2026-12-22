@@ -92,11 +92,29 @@
 /* Sticky header. */
 .salmon-data-grid-header {
   position: sticky;
-  top: 0;
+  /* `stickyHeader`: how far the top edge of the grid has left the page's (sticky-header.tsx). */
+  top: var(--salmon-data-grid-stick, 0px);
   z-index: 3;
   width: var(--salmon-data-grid-total-width);
   min-width: 100%;
   background: var(--salmon-surface-header);
+}
+
+/* `stickyHeader`: the horizontal scrollbar while the grid's own is below the window. */
+.salmon-data-grid-sticky-scrollbar {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 4;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.salmon-data-grid-sticky-scrollbar[hidden] {
+  display: none;
+}
+
+.salmon-data-grid-sticky-scrollbar > div {
+  height: 1px;
 }
 
 .salmon-data-grid-header-row,
@@ -581,6 +599,31 @@
   background: var(--salmon-color-primary-on);
 }
 
+.salmon-data-grid-select-checkbox:is([role='radio'], [data-radio]) {
+  border-radius: var(--salmon-radius-full);
+}
+
+.salmon-data-grid-select-checkbox:is([role='radio'], [data-radio])[data-checked]::after {
+  inset: 0;
+  width: 6px;
+  height: 6px;
+  margin: auto;
+  border: 0;
+  border-radius: var(--salmon-radius-full);
+  background: var(--salmon-color-primary-on);
+  transform: none;
+}
+
+.salmon-data-grid-select-checkbox[aria-disabled='true'] {
+  background: var(--salmon-surface-disabled);
+  cursor: default;
+}
+
+.salmon-data-grid-select-checkbox[aria-disabled='true'][data-checked] {
+  border-color: var(--salmon-text-disabled);
+  background: var(--salmon-text-disabled);
+}
+
 /* Shift+click range selection must not paint a native text selection. */
 .salmon-data-grid-rows {
   -webkit-user-select: none;
@@ -842,7 +885,8 @@
     border-color: Canvas;
   }
 
-  .salmon-data-grid-select-checkbox[data-indeterminate]::after {
+  .salmon-data-grid-select-checkbox[data-indeterminate]::after,
+  .salmon-data-grid-select-checkbox:is([role='radio'], [data-radio])[data-checked]::after {
     background: Canvas;
   }
 }
@@ -1195,7 +1239,7 @@
 }
 
 .salmon-data-grid-frozen-rows--top {
-  inset-block-start: var(--salmon-data-grid-header-total-height, var(--salmon-data-grid-header-height));
+  inset-block-start: calc(var(--salmon-data-grid-header-total-height, var(--salmon-data-grid-header-height)) + var(--salmon-data-grid-stick, 0px));
   box-shadow: 0 4px 6px -4px var(--salmon-shadow-pinned);
 }
 
@@ -1609,6 +1653,31 @@ select.salmon-data-grid-input {
   flex: none;
   color: var(--salmon-text-secondary);
   font-size: var(--salmon-font-size-sm);
+}
+
+/* The choices of `filter.items` and radio lists: every row in the document, so the list is as tall as its rows. */
+.salmon-data-grid-filter-items {
+  max-height: 266px;
+  contain: content;
+}
+
+[data-salmon-popover].salmon-data-grid-filter-menu:not([data-sheet]) > .salmon-data-grid-filter-items {
+  min-block-size: calc(var(--salmon-control-height-md, 32px) + 2 * var(--salmon-space-2) + 2px);
+}
+
+.salmon-data-grid-filter-items__heading {
+  padding: var(--salmon-space-2);
+  color: var(--salmon-text-secondary);
+  font-size: var(--salmon-font-size-sm);
+}
+
+.salmon-data-grid-filter-items__spacer {
+  flex: none;
+  width: 20px;
+}
+
+.salmon-data-grid-filter-items :is(.salmon-data-grid-detail-toggle, .salmon-data-grid-select-checkbox) {
+  flex: none;
 }
 
 .salmon-data-grid-facet-list__empty,

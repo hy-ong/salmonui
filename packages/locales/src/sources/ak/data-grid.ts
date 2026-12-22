@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Paw santene no nyinaa',
   selectionColumnHeader: 'Deɛ wɔapaw',
   rowsSelected: 'Wɔapaw santene {count}',
+  invertSelection: 'Dane nea woapaw no',
   selectionCleared: 'Wɔayi deɛ wɔpaweɛ no afiri hɔ',
   allRowsSelected: 'Wɔapaw santene no nyinaa (dodoɔ: {count})',
   sortAscending: 'Hyehyɛ firi fam kɔ soro',

@@ -46,9 +46,32 @@ ids expanded. `onBeforeDetailToggle` (cancel with `preventDefault()`) and
 `onDetailToggle` fire for each row. Expansion is kept by row id across
 sorting, filtering, paging and data updates.
 
+`expandedDetails` holds the expanded row ids as a prop, and
+`onExpandedDetailsChange` reports them after each change.
+`expandDetailOnRowClick` toggles the detail by a click anywhere on the row
+except on a control in it.
+
+```tsx
+<DataGrid
+  data={orders}
+  columns={columns}
+  renderDetail={({ row }) => <OrderSummary order={row} />}
+  expandedDetails={expanded}
+  onExpandedDetailsChange={setExpanded}
+  expandDetailOnRowClick
+/>
+```
+
+`detailColumn` sets up the toggle column: `position` (`start` or `end`),
+`pinned`, `width`, a visible `header`, `showExpandAll` for a button that
+expands or collapses every detail, `hidden` to leave the column out, and
+`renderToggle({ row, rowId, expanded, toggle })` for your own toggle. The
+`expanded` and `collapsed` [icons](/docs/data-grid/icons) change the built-in one.
+
 ## Keyboard
 
-Enter or Space on the toggle cell toggles the detail. Arrow keys
+Enter or Space on the toggle cell toggles the detail, and on the header of
+the toggle column every detail (`showExpandAll`). Arrow keys
 move onto the detail row; Enter moves focus into its content and Escape
 returns. Mod+ArrowDown and Mod+ArrowUp (Mod is Ctrl, or ⌘ on macOS) expand
 and collapse every detail row when the grid is not grouped.

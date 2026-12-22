@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Selecciona totes les files',
   selectionColumnHeader: 'Selecció',
   rowsSelected: { one: '1 fila seleccionada', many: '{count} de files seleccionades', other: '{count} files seleccionades' },
+  invertSelection: 'Inverteix la selecció',
   selectionCleared: 'S’ha esborrat la selecció',
   allRowsSelected: { one: 'S’ha seleccionat l’única fila ({count})', many: 'S’han seleccionat totes les files ({count})', other: 'S’han seleccionat totes les files ({count})' },
   sortAscending: 'Ordena ascendentment',
