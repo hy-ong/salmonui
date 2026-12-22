@@ -197,14 +197,14 @@ function grow(a: Int32Array, need: number): Int32Array {
  */
 export function movedCopy<T>(list: readonly T[], positions: ArrayLike<number>, insertAt: number): T[] {
   const moved = Array.from(positions, (p) => list[p] as T);
-  let out: T[];
   if (positions.length > 16) {
     const drop = new Set(Array.from(positions));
-    out = list.filter((_, i) => !drop.has(i));
-  } else {
-    out = [...list]; // spread: slice() of a frozen array takes a slow generic path
-    for (const p of Int32Array.from(positions).sort().reverse()) out.splice(p, 1);
+    const rest = list.filter((_, i) => !drop.has(i));
+    // Not a spread call: thousands of moved rows as arguments overflow the stack.
+    return rest.slice(0, insertAt).concat(moved, rest.slice(insertAt));
   }
+  const out = [...list]; // spread: slice() of a frozen array takes a slow generic path
+  for (const p of Int32Array.from(positions).sort().reverse()) out.splice(p, 1);
   out.splice(insertAt, 0, ...moved);
   return out;
 }

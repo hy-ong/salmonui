@@ -280,23 +280,42 @@ function isTreeAncestor(layout: TreeStructure['index'], a: number, b: number): b
   return x >= 0 && y > x && y < (layout.next[x] as number);
 }
 
+/** The source rows of `rows` that are not inside the subtree of another one (one pass in pre-order). */
+function outermostOf(layout: TreeStructure['index'], rows: readonly number[]): Set<number> {
+  const slots = rows.filter((s) => s >= 0).map((s) => layout.slot[s] as number);
+  slots.sort((a, b) => a - b);
+  const out = new Set<number>();
+  let end = 0;
+  for (const slot of slots) {
+    if (slot < end) continue;
+    out.add(layout.order[slot] as number);
+    end = layout.next[slot] as number;
+  }
+  return out;
+}
+
 function isRowId(v: unknown): v is RowId {
   return typeof v === 'string' && v !== '';
 }
 
 const sourceMaps = new WeakMap<object, Map<RowId, number>>();
+/** Source index of every loaded row by id, built once per id array. */
+function sourceMapOf(sourceIds: readonly RowId[]): Map<RowId, number> {
+  let map = sourceMaps.get(sourceIds);
+  if (!map) {
+    map = new Map();
+    for (let i = 0; i < sourceIds.length; i++) if (!map.has(sourceIds[i] as RowId)) map.set(sourceIds[i] as RowId, i);
+    sourceMaps.set(sourceIds, map);
+  }
+  return map;
+}
+
 /** Any loaded row by id (visible rows first, then the source by id). */
 function rowById<Row>(ctx: ModuleContext<Row>, id: RowId): Row | undefined {
   const visible = visibleRowOf(ctx, id);
   if (visible !== undefined) return visible;
   const model = ctx.getRows();
-  let map = sourceMaps.get(model.sourceIds);
-  if (!map) {
-    map = new Map();
-    for (let i = 0; i < model.sourceIds.length; i++) if (!map.has(model.sourceIds[i] as RowId)) map.set(model.sourceIds[i] as RowId, i);
-    sourceMaps.set(model.sourceIds, map);
-  }
-  const at = map.get(id);
+  const at = sourceMapOf(model.sourceIds).get(id);
   return at === undefined ? undefined : model.source[at];
 }
 
@@ -312,8 +331,7 @@ function groupOfRow<Row>(ctx: ModuleContext<Row>, id: RowId): RowId | null {
   }
   const base = baseView(view);
   if (base instanceof GroupView) {
-    const map = sourceMaps.get(model.sourceIds);
-    const s = map?.get(id);
+    const s = sourceMapOf(model.sourceIds).get(id);
     if (s !== undefined) return base.parentOfSource(s);
   }
   return null;
@@ -436,8 +454,8 @@ export function createRowDragDropModule<Row>(): RowDragDropModule<Row> {
     a === b ||
     (a !== null && b !== null && a.index === b.index && a.rowId === b.rowId && a.position === b.position && a.dropIndex === b.dropIndex && a.valid === b.valid && a.reason === b.reason);
 
-  /** Writes a move (and optional group/order value changes); returns the drop status. */
-  const write = (ctx: ModuleContext<Row>, state: RowDragDropState, request: Omit<WriteRequest<Row>, 'version' | 'signal' | 'mode'>): RowDropStatus => {
+  /** Writes a move (and optional group/order value changes); returns the drop status. `undo` runs when a pending write is refused or fails. */
+  const write = (ctx: ModuleContext<Row>, state: RowDragDropState, request: Omit<WriteRequest<Row>, 'version' | 'signal' | 'mode'>, undo?: () => void): RowDropStatus => {
     const id = ++writeSeq;
     const source = ctx.getDataSource();
     if (typeof source.write !== 'function') return Object.freeze({ id, status: 'error' as const, reason: 'readOnlySource' });
@@ -449,8 +467,14 @@ export function createRowDragDropModule<Row>(): RowDragDropModule<Row> {
       return Object.freeze({ id, status: 'error' as const, reason: error instanceof Error ? error.message : String(error) });
     }
     void Promise.resolve(promise).then(
-      (result) => ctx.dispatch({ type: 'rowDragDrop.settled', id, status: result.status === 'rejected' ? 'rejected' : 'applied', reason: null }),
-      (error: unknown) => ctx.dispatch({ type: 'rowDragDrop.settled', id, status: 'error', reason: error instanceof Error ? error.message : String(error) }),
+      (result) => {
+        if (result.status === 'rejected') undo?.();
+        ctx.dispatch({ type: 'rowDragDrop.settled', id, status: result.status === 'rejected' ? 'rejected' : 'applied', reason: null });
+      },
+      (error: unknown) => {
+        undo?.();
+        ctx.dispatch({ type: 'rowDragDrop.settled', id, status: 'error', reason: error instanceof Error ? error.message : String(error) });
+      },
     );
     void state;
     return Object.freeze({ id, status: 'pending' as const, reason: null });
@@ -496,10 +520,11 @@ export function createRowDragDropModule<Row>(): RowDragDropModule<Row> {
       const values = orderValues(ctx, order, rows.map((r) => r.id), placement);
       if (values === null) {
         // Gap exhausted: renumber every visible data row in its new order.
-        const ids = visibleDataIds(ctx).filter((id) => !rows.some((r) => r.id === id));
-        let at = placement.targetRowId === null ? (placement.position === 'before' ? 0 : ids.length) : ids.indexOf(placement.targetRowId) + (placement.position === 'after' ? 1 : 0);
-        if (at < 0) at = ids.length;
-        ids.splice(at, 0, ...rows.map((r) => r.id));
+        const moving = new Set(rows.map((r) => r.id));
+        const rest = visibleDataIds(ctx).filter((id) => !moving.has(id));
+        let at = placement.targetRowId === null ? (placement.position === 'before' ? 0 : rest.length) : rest.indexOf(placement.targetRowId) + (placement.position === 'after' ? 1 : 0);
+        if (at < 0) at = rest.length;
+        const ids = [...rest.slice(0, at), ...moving, ...rest.slice(at)];
         for (let i = 0; i < ids.length; i++) {
           const id = ids[i] as RowId;
           const row = next.get(id)?.row ?? rowById(ctx, id);
@@ -620,9 +645,9 @@ export function createRowDragDropModule<Row>(): RowDragDropModule<Row> {
       if (t >= 0 && isTreeAncestor(index, s, t)) return 'descendant';
       sources.push(s);
     }
-    const outer = sources.filter((s) => !sources.some((a) => a !== s && isTreeAncestor(index, a, s)));
+    const moving = outermostOf(index, sources);
+    const outer = sources.filter((s) => moving.has(s));
     const outerIds = outer.map((s) => tree.sourceIds[s] as RowId);
-    const moving = new Set(outer);
     const parent = placement.position === 'into' ? t : t < 0 ? -1 : (index.parent[t] as number);
     const parentId = parent < 0 ? null : (tree.sourceIds[parent] as RowId);
     // Source array placement: `into` lands after the target's last remaining child (children follow source order).
@@ -649,6 +674,8 @@ export function createRowDragDropModule<Row>(): RowDragDropModule<Row> {
     if (error) return error;
     const merged = new Map(changed.map((c) => [c.rowId, c] as const));
     // Nested data cannot carry the new parent: the tree module keeps it (`tree.setParents`), undone when the write fails.
+    // Local flat rows loaded without a parent value have theirs kept there too, so it moves along with the written value.
+    const field = ctx.getDataSource().mode === 'local' ? tree.parentIdField : null;
     const parents: Record<RowId, RowId | null> = {};
     const previous: Record<RowId, RowId | null> = {};
     let reparented = false;
@@ -666,17 +693,41 @@ export function createRowDragDropModule<Row>(): RowDragDropModule<Row> {
         reparented = true;
         continue;
       }
+      const own = field === null ? undefined : (row as Record<string, unknown> | null)?.[field];
+      if (field !== null && (own === null || own === undefined || own === '') && (index.parent[s] as number) >= 0) {
+        parents[id] = parentId;
+        previous[id] = tree.sourceIds[index.parent[s] as number] as RowId;
+        reparented = true;
+      }
       const columns = before ? [...before.changedColumnIds] : [];
       if (tree.parentIdField !== null && !columns.includes(tree.parentIdField)) columns.push(tree.parentIdField);
       merged.set(id, { rowId: id, row: next, previous: row, changedColumnIds: columns });
     }
     if (reparented) ctx.dispatch({ type: 'tree.setParents', parents });
-    const status = write(ctx, state, {
-      added: [],
-      changed: [...merged.values()],
-      deleted: [],
-      moved: Object.freeze({ rowIds: Object.freeze(outerIds), targetRowId, position, parentId }),
-    });
+    const undo = (): void => {
+      // A row moved again since keeps its newer parent.
+      const now = treeOf(ctx.getRows());
+      if (!now) return;
+      const back: Record<RowId, RowId | null> = {};
+      for (const [id, p] of Object.entries(previous)) {
+        const s = now.sourceIndexOf(id);
+        if (s < 0) continue;
+        const at = now.index.parent[s] as number;
+        if ((at < 0 ? null : now.sourceIds[at]) === parents[id]) back[id] = p;
+      }
+      if (Object.keys(back).length) ctx.dispatch({ type: 'tree.setParents', parents: back });
+    };
+    const status = write(
+      ctx,
+      state,
+      {
+        added: [],
+        changed: [...merged.values()],
+        deleted: [],
+        moved: Object.freeze({ rowIds: Object.freeze(outerIds), targetRowId, position, parentId }),
+      },
+      reparented ? undo : undefined,
+    );
     if (reparented && status.status === 'error') ctx.dispatch({ type: 'tree.setParents', parents: previous });
     return status;
   };
@@ -765,7 +816,8 @@ export function createRowDragDropModule<Row>(): RowDragDropModule<Row> {
             // dragging a selected row drags the selection.
             const selection = ctx.getModuleState<{ rows?: { scope?: string; ids?: ReadonlySet<RowId> } }>('selection');
             const sel = selection?.rows;
-            ids = sel && sel.scope === 'explicit' && sel.ids?.has(command.rowId) ? [...sel.ids] : [command.rowId];
+            // Selected rows that are not loaded (another remote page, deleted rows) cannot travel.
+            ids = sel && sel.scope === 'explicit' && sel.ids?.has(command.rowId) ? [...sel.ids].filter((rid) => rowById(ctx, rid) !== undefined) : [command.rowId];
           }
           // Selected pinned rows stay in place.
           const pinnedModel = ctx.getRows();
@@ -804,7 +856,10 @@ export function createRowDragDropModule<Row>(): RowDragDropModule<Row> {
           const id = ++seq;
           let token: string | null = null;
           if (handoff) {
-            token = handoff.begin({ sourceGridId: gridId, rowIds: Object.freeze(ids), rows: draggedRows }, (targetGridId) => {
+            // Tree mode: a selected row inside another dragged row's subtree keeps its parent in the target.
+            const outer = tree ? outermostOf(tree.index, ids.map((rid) => tree.sourceIndexOf(rid))) : null;
+            const top = tree && outer ? ids.filter((rid) => outer.has(tree.sourceIndexOf(rid))) : ids;
+            token = handoff.begin({ sourceGridId: gridId, rowIds: Object.freeze(top), rows: draggedRows }, (targetGridId) => {
               ctx.dispatch({ type: 'rowDragDrop.end', dropped: true, targetGridId });
             });
           }
@@ -896,6 +951,8 @@ export function createRowDragDropModule<Row>(): RowDragDropModule<Row> {
             deleted: [],
             moved: Object.freeze({ rowIds: Object.freeze(placementIds), targetRowId, position, ...(tree ? { parentId } : {}) }),
           });
+          // Nothing was added: the source grid keeps its rows.
+          if (status.status === 'error') return endSession(state, Object.freeze({ ...status, status: 'invalid' as const }));
           handoff.complete(command.token, gridId);
           return endSession(state, status);
         }
@@ -937,15 +994,15 @@ export function createRowDragDropModule<Row>(): RowDragDropModule<Row> {
           if (typeof command.toIndex !== 'number' || !Number.isInteger(command.toIndex) || command.toIndex < 0) return ctx.reject('invalidIndex');
           if (sortRule(ctx, state)) return ctx.reject('sorted');
           const model = ctx.getRows();
-          const ids: RowId[] = [];
+          const ids = new Set<RowId>();
           const from = new Set<number>();
           for (const f of command.fromIndexes) {
             const rid = typeof f === 'number' ? dataRowIdAt(model, f) : undefined;
             if (rid === undefined) return ctx.reject('invalidIndexes');
             from.add(f as number);
-            if (!ids.includes(rid)) ids.push(rid);
+            ids.add(rid);
           }
-          const ordered = inVisibleOrder(ctx, ids);
+          const ordered = inVisibleOrder(ctx, [...ids]);
           // Data index toIndex of the list without the moved rows: skip the
           // moved data indexes at or before it (O(k log k), not O(toIndex)).
           const total = dataRowCountOf(model);
@@ -964,11 +1021,19 @@ export function createRowDragDropModule<Row>(): RowDragDropModule<Row> {
             last = e >= 0 ? (dataRowIdAt(model, e) as RowId) : null;
           }
           // Past the end: after the view's last remaining row (not the end of the source).
-          const placement: RowPlacement =
+          let placement: RowPlacement =
             targetRowId === null ? { rowIds: ordered, targetRowId: last, position: 'after' } : { rowIds: ordered, targetRowId, position: 'before' };
           if (!state.allowGroupChange && model.view && baseView(model.view)?.kind !== 'plain') {
-            const group = placement.targetRowId === null ? null : groupOfRow(ctx, placement.targetRowId);
+            const group = groupOfRow(ctx, ordered[0] as RowId);
             if (ordered.some((rid) => groupOfRow(ctx, rid) !== group)) return ctx.reject('groupChange');
+            if ((placement.targetRowId === null ? null : groupOfRow(ctx, placement.targetRowId)) !== group) {
+              // The last place of the group: after its last remaining row, not before the next group's first row.
+              let e = d - 1;
+              while (e >= 0 && from.has(e)) e--;
+              const previous = targetRowId !== null && e >= 0 ? (dataRowIdAt(model, e) as RowId) : null;
+              if (previous === null || groupOfRow(ctx, previous) !== group) return ctx.reject('groupChange');
+              placement = { rowIds: ordered, targetRowId: previous, position: 'after' };
+            }
           }
           const result = move(ctx, state, ordered, placement);
           if (typeof result === 'string') return ctx.reject(result);
@@ -981,6 +1046,15 @@ export function createRowDragDropModule<Row>(): RowDragDropModule<Row> {
           if (hasPinned(ctx, command.rowIds)) return ctx.reject('pinnedRow');
           const ids = inVisibleOrder(ctx, command.rowIds);
           const exclude = new Set(ids);
+          // Tree mode: an expanded row steps over its own subtree, which travels with it.
+          const tree = treeOf(ctx.getRows());
+          if (tree) {
+            const { slot, next, order } = tree.index;
+            for (const s of outermostOf(tree.index, ids.map((rid) => tree.sourceIndexOf(rid)))) {
+              const a = slot[s] as number;
+              for (let x = a + 1; x < (next[a] as number); x++) exclude.add(tree.sourceIds[order[x] as number] as RowId);
+            }
+          }
           const step = command.offset < 0 ? -1 : 1;
           let index = ctx.getRowIndex((step < 0 ? ids[0] : ids[ids.length - 1]) as RowId);
           if (index < 0) return ctx.reject('notVisible');

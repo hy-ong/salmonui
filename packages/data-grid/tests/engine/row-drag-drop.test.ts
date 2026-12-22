@@ -135,6 +135,12 @@ describe('row drag and drop', () => {
     assert.equal(state(engine).drag, null);
   });
 
+  it('drags the loaded rows of a selection that also names other rows', () => {
+    const engine = makeEngine(local(3), { selection: { type: 'multiple', defaultSelectedRowIds: ['t0', 'gone'] } });
+    assert.equal(engine.dispatch({ type: 'rowDragDrop.start', rowId: 't0' }).status, 'applied');
+    assert.deepEqual(state(engine).drag?.rowIds, ['t0']);
+  });
+
   it('reorders by data indexes like reorderRows', () => {
     const cases: [number[], number, string[]][] = [
       [[0], 3, ['t1', 't2', 't3', 't0', 't4']],
@@ -212,6 +218,23 @@ describe('row drag and drop', () => {
       ['t2', 't1', 't3', 't4', 't0', 't5'],
     );
     assert.equal(engine.getRowSnapshot('t2')?.parentId, '__g:[["team","y"]]');
+  });
+
+  it('reorder reaches the last place of a group', () => {
+    const source = local(6);
+    const engine = makeEngine(source);
+    engine.dispatch({ type: 'grouping.groupBy', columnId: 'team' });
+    // x: t0 t2 t4 | y: t1 t3 t5
+    assert.equal(engine.dispatch({ type: 'rowDragDrop.reorder', fromIndexes: [0], toIndex: 2 }).status, 'applied');
+    assert.deepEqual(order(source), ['t1', 't2', 't3', 't4', 't0', 't5']);
+    assert.deepEqual(engine.dispatch({ type: 'rowDragDrop.reorder', fromIndexes: [0], toIndex: 4 }), { status: 'rejected', reason: 'groupChange' });
+  });
+
+  it('refuses a group change between collapsed groups', () => {
+    const engine = makeEngine(local(6));
+    engine.dispatch({ type: 'grouping.groupBy', columnId: 'team' });
+    engine.dispatch({ type: 'grouping.collapseAll' });
+    assert.deepEqual(engine.dispatch({ type: 'rowDragDrop.move', rowIds: ['t0'], targetRowId: 't1', position: 'before' }), { status: 'rejected', reason: 'groupChange' });
   });
 
   it('drops after the parent row when the pointer is over a detail row', () => {
@@ -306,6 +329,28 @@ describe('row drag and drop', () => {
     ga.dispatch({ type: 'rowDragDrop.end', dropped: false });
     assert.equal(handoff.get(t2), undefined);
     assert.deepEqual(order(a), ['t0', 't2']);
+  });
+
+  it('keeps the source rows when the target grid cannot write', () => {
+    const handoff = createRowDragHandoff();
+    const a = local(3);
+    const ga = makeEngine(a, { id: 'a', rowDragDrop: { handoff } });
+    const gb = makeEngine({ mode: 'remote', read: (r) => ({ version: r.version, rows: [{ id: 'b0', team: 'x', rank: 1 }], performed: [] }) }, { id: 'b', rowDragDrop: { handoff } });
+    gb.getSnapshot();
+    ga.dispatch({ type: 'rowDragDrop.start', rowId: 't1' });
+    const token = ga.rowDragDrop.getPayload()?.token as string;
+    gb.dispatch({ type: 'rowDragDrop.overExternal', token, index: 0, fraction: 0.9 });
+    gb.dispatch({ type: 'rowDragDrop.receive', token });
+    assert.equal(state(gb).lastDrop?.status, 'invalid');
+    assert.equal(state(gb).lastDrop?.reason, 'readOnlySource');
+    assert.deepEqual(order(a), ['t0', 't1', 't2']);
+  });
+
+  it('moves more rows than a call takes arguments', async () => {
+    const source = local(200_001);
+    const rowIds = order(source).slice(1);
+    await source.write({ version: 1, added: [], changed: [], deleted: [], mode: 'row', signal: new AbortController().signal, moved: { rowIds, targetRowId: 't0', position: 'before' } });
+    assert.equal(source.getRows().at(-1)?.id, 't0');
   });
 
   it('rejects synthetic rows and disabled drags', () => {
