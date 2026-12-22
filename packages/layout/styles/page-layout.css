@@ -1,0 +1,56 @@
+/* @salmonui/layout/page-layout: PageLayout and its header, content and footer. Self-contained; logical properties only. */
+
+.salmon-page-layout {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 100dvh;
+}
+
+/* The metrics of the app bar (@salmonui/navigation/toolbar), so pages with and without a sidebar match. */
+.salmon-page-layout-header {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--salmon-space-3);
+  min-block-size: 48px;
+  padding-inline: var(--salmon-page-layout-padding-inline, var(--salmon-space-5));
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-md);
+  color: var(--salmon-text-primary);
+  background: var(--salmon-surface-raised);
+  border-block-end: 1px solid var(--salmon-border-subtle);
+}
+.salmon-page-layout-header[data-sticky] {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+}
+/* A Toolbar (role="toolbar") as the bar's content takes the whole width. */
+.salmon-page-layout-header > [role='toolbar']:only-child { flex: 1 1 auto; }
+
+/* Takes the height left; a lone child (a Container with fill) gets it too. */
+.salmon-page-layout-content {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.salmon-page-layout-content > [data-fill]:only-child {
+  flex: 1 0 auto;
+  block-size: auto;
+}
+
+/* The page gutter on every side. */
+.salmon-page-layout-footer {
+  flex: none;
+  padding-block: var(--salmon-space-5);
+  padding-inline: var(--salmon-page-layout-padding-inline, var(--salmon-space-5));
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-sm);
+  line-height: var(--salmon-line-height-normal);
+  color: var(--salmon-text-secondary);
+  border-block-start: 1px solid var(--salmon-border-subtle);
+}
