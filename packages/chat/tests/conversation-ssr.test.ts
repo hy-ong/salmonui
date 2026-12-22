@@ -40,6 +40,12 @@ describe('Conversation SSR', () => {
     assert.match(html, /role="status" aria-live="polite" aria-atomic="true"><\/div>/, 'empty live region present in server HTML');
   });
 
+  it('classNames and styles reach every documented part', () => {
+    const parts = ['root', 'scroller', 'feed', 'item', 'composer', 'typing'];
+    const html = render({ typingUsers: ['u2'], classNames: Object.fromEntries(parts.map((p) => [p, `my-${p}`])), styles: Object.fromEntries(parts.map((p) => [p, { order: 7 }])) }, h(Conversation.Composer));
+    for (const p of parts) assert.match(html, new RegExp(`class="salmon-conversation[\\w-]* my-${p}" style="order:7"`), p);
+  });
+
   it('never renders message text as HTML', () => {
     const html = render();
     assert.match(html, /Hello &lt;b&gt;Ada&lt;\/b&gt;/);

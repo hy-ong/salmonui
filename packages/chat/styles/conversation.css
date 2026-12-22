@@ -619,6 +619,13 @@
   background: var(--salmon-color-danger);
 }
 
+button:is([class^='salmon-conversation-composer__'], .salmon-conversation-item-action):disabled,
+.salmon-conversation-composer__input:disabled {
+  color: var(--salmon-text-disabled);
+  background: none;
+  cursor: default;
+}
+
 /* Assistant variant: clear and dictation buttons, pending response, parts, alternatives, feedback. */
 .salmon-conversation-composer[data-empty] .salmon-conversation-composer__clear,
 .salmon-conversation-stream:not(:empty) + .salmon-conversation-pending {
@@ -666,7 +673,8 @@
   mask: var(--salmon-conversation-icon) center / contain no-repeat;
 }
 
-[dir='rtl'] .salmon-conversation-icon:is([data-icon='send'], [data-icon='reply']) {
+[dir='rtl'] .salmon-conversation-icon:is([data-icon='send'], [data-icon='reply']),
+[dir='rtl'] .salmon-conversation-alternatives svg {
   transform: scaleX(-1);
 }
 

@@ -5,7 +5,7 @@
 // the root did); `ConversationConfig` carries the display props and changes
 // only when one of them does.
 
-import { createContext, use, useSyncExternalStore, type KeyboardEvent } from 'react';
+import { createContext, use, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react';
 import { rovingMove } from '@salmonui/core/internal/roving';
 import type { ConversationText } from './format.js';
 import type { ConversationStore } from './store.js';
@@ -71,6 +71,11 @@ export interface ConversationConfig {
   readonly renderAttachment: ConversationProps['renderAttachment'];
   readonly onAttachmentClick: ConversationProps['onAttachmentClick'];
   readonly hasRetry: boolean;
+  /** `classNames` / `styles` of the parts that render outside the root component. */
+  readonly itemClassName: string | undefined;
+  readonly itemStyle: CSSProperties | undefined;
+  readonly composerClassName: string | undefined;
+  readonly composerStyle: CSSProperties | undefined;
   readonly text: ConversationText;
 }
 

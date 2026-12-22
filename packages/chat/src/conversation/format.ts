@@ -109,6 +109,12 @@ export function typingText(text: ConversationText, names: readonly string[]): st
   return text('typingMany', { first: names[0] as string, count: names.length - 1 });
 }
 
+/** Ids whose inserted label (`@Name`) is still in `text`; a longer label that starts with it (`@Name Two`) does not count. */
+export function mentionedIds(text: string, labels: ReadonlyMap<string, string>): string[] {
+  const all = [...labels];
+  return all.filter(([, label]) => all.reduce((rest, [, other]) => (other !== label && other.startsWith(label) ? rest.split(other).join(' ') : rest), text).includes(label)).map(([id]) => id);
+}
+
 export type TextSegment = { readonly text: string; readonly mention?: string };
 
 /**
@@ -128,8 +134,9 @@ export function mentionSegments(text: string, mentions: readonly string[] | unde
   let i = 0;
   let run = 0;
   while (i < text.length) {
-    // Names are non-empty, so a trigger at the end of the text never matches.
-    const hit = /[^\p{L}\p{N}\s]/u.test(text[i] as string) && names.find((m) => text.startsWith(m.name, i + 1));
+    // Names are non-empty, so a trigger at the end of the text never matches. Half of a surrogate
+    // pair (an emoji before the name) is no trigger: a token would cut the pair in two.
+    const hit = /[^\p{L}\p{N}\p{Cs}\s]/u.test(text[i] as string) && names.find((m) => text.startsWith(m.name, i + 1));
     if (hit) {
       if (i > run) out.push({ text: text.slice(run, i) });
       run = i + 1 + hit.name.length;
