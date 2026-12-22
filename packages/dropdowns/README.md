@@ -1,6 +1,6 @@
 # @salmonui/dropdowns
 
-ListBox, Select, Combobox, AutoComplete, TreeSelect and Mention for Salmon UI.
+ListBox, Select, Combobox, AutoComplete, TreeSelect, Transfer and Mention for Salmon UI.
 
 ```sh
 npm install @salmonui/dropdowns @salmonui/core react react-dom
@@ -36,6 +36,7 @@ Public entry points:
 - `@salmonui/dropdowns/combobox`
 - `@salmonui/dropdowns/auto-complete`
 - `@salmonui/dropdowns/tree-select`
+- `@salmonui/dropdowns/transfer`
 - `@salmonui/dropdowns/mention`
 
 ## License

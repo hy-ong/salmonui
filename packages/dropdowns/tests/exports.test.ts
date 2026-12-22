@@ -8,5 +8,6 @@ describeExportSurface('@salmonui/dropdowns', {
   './combobox': ['Combobox', 'COMBOBOX_DEFAULT_LOCALE_TEXT'],
   './auto-complete': ['AutoComplete', 'AUTO_COMPLETE_DEFAULT_LOCALE_TEXT'],
   './tree-select': ['TreeSelect', 'TREE_SELECT_DEFAULT_LOCALE_TEXT'],
+  './transfer': ['Transfer', 'TRANSFER_DEFAULT_LOCALE_TEXT'],
   './mention': ['Mention', 'MENTION_DEFAULT_LOCALE_TEXT'],
 });

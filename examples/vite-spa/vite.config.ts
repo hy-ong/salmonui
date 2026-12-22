@@ -94,6 +94,8 @@ export default defineConfig({
         // Ribbon recipe: Tabs + Toolbar multi-size items (tests/browser/ribbon.spec.ts).
         ribbon: fileURLToPath(new URL('ribbon.html', import.meta.url)),
         'tree-view': fileURLToPath(new URL('tree-view.html', import.meta.url)),
+        // Transfer (tests/browser/transfer.spec.ts).
+        transfer: fileURLToPath(new URL('transfer.html', import.meta.url)),
         // TreeSelect (tests/browser/tree-select*.spec.ts).
         'tree-select': fileURLToPath(new URL('tree-select.html', import.meta.url)),
         stepper: fileURLToPath(new URL('stepper.html', import.meta.url)),

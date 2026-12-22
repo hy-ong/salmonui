@@ -11,6 +11,9 @@ events, and the application applies them to its arrays with two exported
 pure functions. A move toolbar is a set of plain buttons that call the
 same functions (see
 [Listbox](/docs/dropdowns/listbox#changing-data-and-selection-from-code)).
+To only move items between two lists, use
+[Transfer](/docs/dropdowns/transfer); this recipe is for lists that also
+reorder or drag their items.
 Reordering and dragging work on local arrays only: a remote source, a
 `readOnly` or `disabled` list and `layout="grid"` do not reorder.
 
@@ -125,6 +128,9 @@ items do not have a `value` field, the same accessor the `Listbox` uses.
 | Move everything to the other list / back | `moveItems(left, right, left.map(getValue))` / `moveItems(right, left, right.map(getValue))` |
 
 ## Recipe: dual list
+
+[Transfer](/docs/dropdowns/transfer) covers moving items between two
+lists; build your own when they must reorder or accept drag and drop.
 
 A dual list (two lists joined by a `dragGroup` plus a toolbar) is two
 `Listbox`es and a column of buttons. The demo above is built this way:

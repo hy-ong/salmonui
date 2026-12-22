@@ -402,7 +402,7 @@ const FAMILY_SUMMARIES: Readonly<Record<string, string>> = {
   calendars: 'Calendar, date, time and range pickers and fields, plus the Scheduler, the Gantt chart and a RecurrenceEditor.',
   chat: 'Conversation UI and AI assistants over provider-agnostic adapters: inline assist, smart paste and text suggestions.',
   'data-visualization': 'Charts, stock charts and sparklines, gauges, maps, heat and tree maps, diagrams, Kanban and barcodes.',
-  dropdowns: 'Select, Combobox, AutoComplete, Mention, Listbox and TreeSelect, with search, grouping and remote data.',
+  dropdowns: 'Select, Combobox, AutoComplete, Mention, Listbox, TreeSelect and Transfer, with search, grouping and remote data.',
   editors: 'Rich text, Markdown and block editors, an image editor, a PDF viewer and document editor integrations.',
   inputs: 'Text, number, masked and one-time-code fields, checkboxes, sliders, color picker, file upload, forms and QueryBuilder.',
   layout: 'Dialog, Popover, Tooltip, Container, Stack, Grid, Empty State, Section, Table, Card, List, Avatar, Splitter, Timeline and Dashboard Layout.',
