@@ -35,6 +35,7 @@ export function ColorSection() {
         <ColorPicker
           id="clr-brand"
           label="Brand"
+          commitBehavior="confirm"
           description="Primary brand color"
           name="brand"
           clearable

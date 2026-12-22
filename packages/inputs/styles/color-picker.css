@@ -163,6 +163,84 @@
   max-block-size: var(--salmon-overlay-available-height, 100vh);
 }
 
+/* The panel's text field and its format select. */
+.salmon-color-picker-value {
+  display: flex;
+  align-items: center;
+  gap: var(--salmon-space-2);
+}
+
+.salmon-color-picker-value > .salmon-color-field {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.salmon-color-picker-format {
+  flex: none;
+  min-block-size: var(--salmon-control-height-sm, 28px);
+  color: var(--salmon-text-primary);
+  font: inherit;
+  background: var(--salmon-surface-raised);
+  border: 1px solid var(--salmon-border-default);
+  border-radius: var(--salmon-radius-md);
+}
+
+.salmon-color-picker-custom-trigger {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--salmon-radius-sm);
+}
+
+.salmon-color-picker-format:focus-visible,
+.salmon-color-picker-custom-trigger:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
+/* The arrow sits outside the box, so the box cannot clip. */
+.salmon-color-picker-popup[data-arrow] {
+  overflow: visible;
+}
+
+.salmon-color-picker-arrow {
+  position: absolute;
+  inline-size: 10px;
+  block-size: 10px;
+  background: inherit;
+  border: inherit;
+  border-radius: 0;
+  pointer-events: none;
+}
+
+.salmon-color-picker-popup[data-side='bottom'] > .salmon-color-picker-arrow {
+  top: -6px;
+  left: calc(var(--salmon-overlay-arrow, 50%) - 5px);
+  border-width: 1px 0 0 1px;
+  transform: rotate(45deg);
+}
+
+.salmon-color-picker-popup[data-side='top'] > .salmon-color-picker-arrow {
+  bottom: -6px;
+  left: calc(var(--salmon-overlay-arrow, 50%) - 5px);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+
+.salmon-color-picker-popup[data-side='right'] > .salmon-color-picker-arrow {
+  left: -6px;
+  top: calc(var(--salmon-overlay-arrow, 50%) - 5px);
+  border-width: 0 0 1px 1px;
+  transform: rotate(45deg);
+}
+
+.salmon-color-picker-popup[data-side='left'] > .salmon-color-picker-arrow {
+  right: -6px;
+  top: calc(var(--salmon-overlay-arrow, 50%) - 5px);
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+
 .salmon-color-picker-panel {
   inline-size: 248px;
 }

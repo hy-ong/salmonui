@@ -25,6 +25,9 @@ describe('Color math', () => {
     assert.equal(parseColor('hsl(240deg 100% 50% / 0.25)').toString('hexa'), '#0000ff40');
     assert.equal(parseColor('hsla(0.5turn, 100%, 50%, 1)').toString('hex'), '#00ffff');
     assert.equal(parseColor('transparent').toString('hexa'), '#00000000');
+    assert.equal(parseColor('hsb(120, 100%, 50%)').toString('hex'), '#008000');
+    assert.equal(parseColor('hsv(0, 100%, 100%)').toString('hsb'), 'hsb(0, 100%, 100%)');
+    assert.equal(parseColor('hsba(240, 100%, 100%, 0.5)').toString('hsb'), 'hsba(240, 100%, 100%, 0.5)');
     for (const bad of ['', 'red', '#ggg', '#12345', 'rgb(1, 2)', 'rgb(a, b, c)', 'hsl(1px, 2%, 3%)', 'cmyk(0, 0, 0, 0)']) assert.throws(() => parseColor(bad), TypeError, bad);
   });
 
@@ -125,11 +128,16 @@ describe('ColorPicker markup', () => {
     assert.equal(count(out, /data-channel="alpha"/g), 1);
     assert.equal(count(out, /type="range"/g), 4);
     assert.match(out, /value="#3366ccff"/);
-    // Apply / Cancel and the mode switch (commitBehavior 'confirm' default, showModeSwitch default).
-    assert.match(out, />Apply</);
-    assert.match(out, />Cancel</);
+    // The mode switch shows by default; Apply / Cancel only with commitBehavior 'confirm'.
+    assert.doesNotMatch(out, />Apply</);
+    const confirmed = html(h(ColorPicker, { inline: true, commitBehavior: 'confirm' }));
+    assert.match(confirmed, />Apply</);
+    assert.match(confirmed, />Cancel</);
+    assert.match(out, /<select[^>]*aria-label="Color format"/);
+    assert.match(html(h(ColorPicker, { inline: true, format: 'hsb' })), /aria-label="HSB"[^>]*value="hsb\(120, 100%, 50.2%\)"/);
+    assert.equal(count(html(h(ColorPicker, { inline: true, showFormatSwitch: false })), /<select/g), 0);
     assert.match(out, /aria-label="Show swatches"/);
-    const noAlpha = html(h(ColorPicker, { inline: true, alpha: false, commitBehavior: 'immediate', showModeSwitch: false }));
+    const noAlpha = html(h(ColorPicker, { inline: true, alpha: false, showModeSwitch: false }));
     assert.equal(count(noAlpha, /data-channel="alpha"/g), 0);
     assert.equal(count(noAlpha, />Apply</g), 0);
     assert.equal(count(noAlpha, /salmon-color-picker-footer/g), 0);

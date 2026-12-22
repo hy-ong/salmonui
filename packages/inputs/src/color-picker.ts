@@ -10,10 +10,13 @@ export type {
   ColorPickerBeforeOpenChangeEvent,
   ColorPickerCancelableEvent,
   ColorPickerChangeDetails,
+  ColorPickerFormat,
   ColorPickerLocaleText,
   ColorPickerMode,
   ColorPickerOpenChangeDetails,
+  ColorPickerPanelContext,
   ColorPickerProps,
+  ColorPickerTriggerContext,
 } from './color-picker/ColorPicker.js';
 export { ColorArea } from './color-picker/ColorArea.js';
 export type { ColorAreaLocaleText, ColorAreaProps } from './color-picker/ColorArea.js';

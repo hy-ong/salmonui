@@ -52,6 +52,7 @@ export default function ColorPickerPopoverDemo() {
       </div>
       <ColorPicker
         label="Highlight"
+        commitBehavior="confirm"
         valueFormat={format}
         alpha={alpha}
         value={value}

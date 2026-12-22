@@ -53,8 +53,8 @@ export interface ColorFieldProps extends FieldCommonProps, FieldWidthProps, Fiel
 const OWN = new Set(['fullWidth', 'variant', 'warning', 'value', 'defaultValue', 'onValueChange', 'valueFormat', 'clearable', 'showSwatch', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'name', 'form', 'onBlur', 'onKeyDown', 'onChange']);
 
 /**
- * A text field for a color: accepts hex, `rgb()` and
- * `hsl()` text and parses it on blur or Enter (`parseColor`); text that
+ * A text field for a color: accepts hex, `rgb()`,
+ * `hsl()` and `hsb()` text and parses it on blur or Enter (`parseColor`); text that
  * does not parse is reverted. Shows the value in `valueFormat`, a swatch
  * preview and the shared field parts. A hidden input with `name` submits the
  * value.

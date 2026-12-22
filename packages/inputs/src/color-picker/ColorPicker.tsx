@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, useRequiredDescription, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
+import type { Placement } from '@salmonui/core/internal/position';
 import { toColor, type Color, type ColorFormat } from './color.js';
 import { ColorArea } from './ColorArea.js';
 import { ColorField } from './ColorField.js';
@@ -16,6 +17,26 @@ import { DEFAULT_COLOR, type ColorChangeSource, type ColorPartLocaleText } from 
 
 /** `'area'` (saturation and brightness area, sliders, hex field) or `'swatches'` (palette). */
 export type ColorPickerMode = 'area' | 'swatches';
+
+/** Format of the panel's text field, picked in its format select. */
+export type ColorPickerFormat = 'hex' | 'hsb' | 'rgb' | 'hsl';
+
+/** Argument of `renderTrigger`. */
+export interface ColorPickerTriggerContext {
+  /** The shown color, or null for no color. */
+  readonly color: Color | null;
+  /** The value in `valueFormat`. */
+  readonly value: string | null;
+  readonly open: boolean;
+}
+
+/** Argument of `renderPanel`. */
+export interface ColorPickerPanelContext {
+  /** The default panel. */
+  readonly panel: ReactNode;
+  /** Closes the popover (discarding uncommitted picks in confirm mode); does nothing inline. */
+  readonly close: () => void;
+}
 
 /** Second argument of `onValueChange` and `onValueCommit`. */
 export interface ColorPickerChangeDetails {
@@ -28,7 +49,7 @@ export interface ColorPickerChangeDetails {
 /** Second argument of `onOpenChange`. */
 export interface ColorPickerOpenChangeDetails {
   readonly source: ColorChangeSource;
-  readonly reason: 'trigger' | 'escape' | 'outside' | 'focus-outside' | 'apply' | 'cancel' | 'select';
+  readonly reason: 'trigger' | 'hover' | 'escape' | 'outside' | 'focus-outside' | 'apply' | 'cancel' | 'select';
 }
 
 /** A cancellable event: `preventDefault()` vetoes the change. */
@@ -64,6 +85,10 @@ export type ColorPickerLocaleText = FieldValidationText &
     readonly hex?: string;
     readonly switchToSwatches?: string;
     readonly switchToArea?: string;
+    readonly format?: string;
+    readonly solid?: string;
+    readonly gradient?: string;
+    readonly stop?: string;
   };
 
 export type {} from '@salmonui/core/locale';
@@ -98,7 +123,7 @@ export interface ColorPickerProps extends FieldCommonProps {
   readonly alpha?: boolean | undefined;
   /** A "no color" swatch (and the field's clear button); value null. */
   readonly clearable?: boolean | undefined;
-  /** `'confirm'` (default): Apply and Cancel buttons, Cancel or a dismissal discards the picks. `'immediate'`: every pick commits. */
+  /** `'immediate'` (default): every pick commits. `'confirm'`: Apply and Cancel buttons, Cancel or a dismissal discards the picks. */
   readonly commitBehavior?: 'confirm' | 'immediate' | undefined;
   /** Recently committed colors, newest first. Shown and tracked when this or `defaultRecentColors` is set; never stored. */
   readonly recentColors?: readonly string[] | undefined;
@@ -112,6 +137,26 @@ export interface ColorPickerProps extends FieldCommonProps {
   readonly columns?: number | undefined;
   /** Replaces each palette swatch. */
   readonly renderSwatch?: ((ctx: SwatchRenderContext) => ReactNode) | undefined;
+  /** Format shown and typed in the panel's text field; `valueFormat` still sets the reported value. */
+  readonly format?: ColorPickerFormat | undefined;
+  /** Initial panel format. Default `'hex'`. */
+  readonly defaultFormat?: ColorPickerFormat | undefined;
+  /** Called when the panel format changes. */
+  readonly onFormatChange?: ((format: ColorPickerFormat) => void) | undefined;
+  /** The format select beside the panel's text field. Default true. */
+  readonly showFormatSwitch?: boolean | undefined;
+  /** Text in the trigger: the value, or what the function returns. Default false. */
+  readonly showText?: boolean | ((color: Color | null) => ReactNode) | undefined;
+  /** Replaces the content and input look of the trigger button. */
+  readonly renderTrigger?: ((ctx: ColorPickerTriggerContext) => ReactNode) | undefined;
+  /** `'hover'` also opens and closes the popover with the mouse. Default `'click'`. */
+  readonly openOn?: 'click' | 'hover' | undefined;
+  /** Wraps or rearranges the default panel. */
+  readonly renderPanel?: ((ctx: ColorPickerPanelContext) => ReactNode) | undefined;
+  /** Popover placement. Default `'bottom-start'`. */
+  readonly placement?: Placement | undefined;
+  /** An arrow pointing from the popover to the trigger. Default false. */
+  readonly arrow?: boolean | undefined;
   readonly open?: boolean | undefined;
   readonly defaultOpen?: boolean | undefined;
   readonly onOpenChange?: ((open: boolean, details: ColorPickerOpenChangeDetails) => void) | undefined;
@@ -144,6 +189,9 @@ function cancellable<T extends object>(fields: T): T & ColorPickerCancelableEven
 }
 
 const EMPTY: readonly string[] = Object.freeze([]);
+const FORMATS: readonly ColorPickerFormat[] = ['hex', 'hsb', 'rgb', 'hsl'];
+/** Delay of `openOn: 'hover'`, both ways, so the pointer can cross to the popover. */
+const HOVER_DELAY = 100;
 
 type PopoverModule = typeof import('./popover.js');
 const loadPopover = (): Promise<PopoverModule> => import('./popover.js');
@@ -160,7 +208,7 @@ const loadPopover = (): Promise<PopoverModule> => import('./popover.js');
 export function ColorPicker(props: ColorPickerProps): ReactNode {
   const t = useLocaleText('colorPicker', props.localeText);
   const format = props.valueFormat ?? 'hexa';
-  const confirm = props.commitBehavior !== 'immediate';
+  const confirm = props.commitBehavior === 'confirm';
   const inline = props.inline === true;
   const showAlpha = props.alpha !== false && format !== 'hex';
   const [initial] = useState<string | null>(() => (props.defaultValue === undefined ? DEFAULT_COLOR.toString(format) : props.defaultValue));
@@ -173,6 +221,9 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
   const [base, setBase] = useState<string | null>(value);
   const [mode, setMode] = useControllableState<ColorPickerMode>(props.mode, props.defaultMode ?? 'area', props.onModeChange, 'ColorPicker mode');
   const [open, setOpen] = useControllableState<boolean, [ColorPickerOpenChangeDetails]>(props.open, props.defaultOpen ?? false, props.onOpenChange, 'ColorPicker open');
+  const [panelFormat, setPanelFormat] = useControllableState<ColorPickerFormat>(props.format, props.defaultFormat ?? 'hex', props.onFormatChange, 'ColorPicker format');
+  // Opened by the mouse: the popover takes no focus and closes when the pointer leaves.
+  const [hoverOpen, setHoverOpen] = useState(false);
   const tracked = props.recentColors !== undefined || props.defaultRecentColors !== undefined;
   const [recent, setRecent] = useControllableState<readonly string[]>(props.recentColors, props.defaultRecentColors ?? EMPTY, props.onRecentColorsChange, 'ColorPicker recentColors');
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -225,6 +276,7 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
     const event = cancellable({ open: next, source, reason });
     props.onBeforeOpenChange?.(event);
     if (event.defaultPrevented) return;
+    setHoverOpen(next && reason === 'hover');
     if (next) setBase(value);
     else if (confirm && reason !== 'apply') revert(source);
     setOpen(next, Object.freeze({ source, reason }));
@@ -249,6 +301,24 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
     const event = cancellable({ mode: next });
     props.onBeforeModeChange?.(event);
     if (!event.defaultPrevented) setMode(next);
+  };
+
+  const hover = props.openOn === 'hover';
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const request = useRef(requestOpen);
+  useLayoutEffect(() => {
+    request.current = requestOpen;
+  });
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const hoverTo = (next: boolean, pointerType: string): void => {
+    if (!hover || pointerType !== 'mouse') return;
+    clearTimeout(timer.current);
+    if (next ? open : !hoverOpen) return;
+    timer.current = setTimeout(() => {
+      // Focus inside the popover keeps it open.
+      if (!next && document.getElementById(popupId)?.contains(document.activeElement)) return;
+      request.current(next, 'pointer', 'hover');
+    }, HOVER_DELAY);
   };
 
   // The hidden input knows its form also when it is outside of it (`form`).
@@ -278,17 +348,28 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
               <ColorSwatch color={noColor ? null : color} aria-label={t?.current ?? 'Current'} colorName={t?.colorName} />
             </span>
           </div>
-          <ColorField
-            aria-label={t?.hex ?? 'Hex'}
-            size="sm"
-            showSwatch={false}
-            value={noColor ? null : color}
-            valueFormat={showAlpha ? 'hexa' : 'hex'}
-            clearable={props.clearable}
-            disabled={disabled}
-            localeText={t}
-            onValueChange={(_, d) => pick(d.color, d.source, d.color ? 'field' : 'clear', true)}
-          />
+          <div className="salmon-color-picker-value">
+            <ColorField
+              aria-label={panelFormat === 'hex' ? (t?.hex ?? 'Hex') : panelFormat.toUpperCase()}
+              size="sm"
+              showSwatch={false}
+              value={noColor ? null : showAlpha ? color : color.with({ alpha: 1 })}
+              valueFormat={panelFormat === 'hex' && showAlpha ? 'hexa' : panelFormat}
+              clearable={props.clearable}
+              disabled={disabled}
+              localeText={t}
+              onValueChange={(_, d) => pick(d.color, d.source, d.color ? 'field' : 'clear', true)}
+            />
+            {props.showFormatSwitch !== false ? (
+              <select className="salmon-color-picker-format" form={`${id}n`} aria-label={t?.format ?? 'Color format'} value={panelFormat} disabled={disabled} onChange={(e) => setPanelFormat(e.currentTarget.value as ColorPickerFormat)}>
+                {FORMATS.map((f) => (
+                  <option key={f} value={f}>
+                    {f.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+          </div>
         </>
       ) : (
         <ColorSwatchPicker
@@ -337,6 +418,10 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
   );
 
   const labelled = props.label != null && props.label !== false;
+  const content = props.renderPanel ? props.renderPanel({ panel, close: () => requestOpen(false, 'api', confirm ? 'cancel' : 'select') }) : panel;
+  const textId = `${id}t`;
+  const custom = props.renderTrigger;
+  const text = !custom && props.showText ? (typeof props.showText === 'function' ? props.showText(noColor ? null : color) : (value ?? t?.noColor ?? 'No color')) : null;
   return (
     <FieldStateContext value={field}>
       <div ref={rootRef} className={cx('salmon-field salmon-color-picker', props.className)} style={props.style} data-size={props.size ?? 'md'} data-inline={inline ? '' : undefined} data-required={field.inputProps['aria-required'] ? '' : undefined} {...field.rootProps}>
@@ -359,23 +444,33 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
             aria-describedby={required.describedBy}
             className="salmon-color-picker-inline"
           >
-            {panel}
+            {content}
           </div>
         ) : (
           <button
             ref={setTriggerRef}
             type="button"
-            className="salmon-input-group salmon-color-picker-trigger"
+            className={custom ? 'salmon-color-picker-trigger salmon-color-picker-custom-trigger' : 'salmon-input-group salmon-color-picker-trigger'}
             data-size={props.size ?? 'md'}
             {...field.inputProps}
             aria-required={undefined}
             aria-describedby={required.describedBy}
-            aria-labelledby={labelled ? `${field.labelId} ${swatchId}` : undefined}
+            aria-label={custom && !labelled ? props['aria-label'] : undefined}
+            aria-labelledby={labelled ? `${field.labelId} ${custom ? textId : swatchId}${text != null ? ` ${textId}` : ''}` : undefined}
             aria-haspopup="dialog"
             aria-expanded={open}
             disabled={disabled}
-            onClick={(e) => requestOpen(!open, src(e), 'trigger')}
-            onPointerEnter={() => setWanted(true)}
+            onClick={(e) => {
+              clearTimeout(timer.current);
+              // A click on a hover-opened popover keeps it open.
+              if (open && hoverOpen) setHoverOpen(false);
+              else requestOpen(!open, src(e), 'trigger');
+            }}
+            onPointerEnter={(e) => {
+              setWanted(true);
+              hoverTo(true, e.pointerType);
+            }}
+            onPointerLeave={(e) => hoverTo(false, e.pointerType)}
             onFocus={() => setWanted(true)}
             onKeyDown={(e) => {
               if (e.altKey && e.key === 'ArrowDown') {
@@ -384,9 +479,20 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
               }
             }}
           >
-            {labelled ? null : <span className="salmon-visually-hidden">{props['aria-label'] ?? t?.trigger ?? 'Color'}</span>}
-            <ColorSwatch id={swatchId} color={noColor ? null : color} colorName={t?.colorName} aria-label={noColor ? (t?.noColor ?? 'No color') : undefined} />
-            <span className="salmon-color-picker-chevron" aria-hidden="true" />
+            {custom ? (
+              <span id={textId}>{custom({ color: noColor ? null : color, value, open })}</span>
+            ) : (
+              <>
+                {labelled ? null : <span className="salmon-visually-hidden">{props['aria-label'] ?? t?.trigger ?? 'Color'}</span>}
+                <ColorSwatch id={swatchId} color={noColor ? null : color} colorName={t?.colorName} aria-label={noColor ? (t?.noColor ?? 'No color') : undefined} />
+                {text != null ? (
+                  <span id={textId} className="salmon-color-picker-text">
+                    {text}
+                  </span>
+                ) : null}
+                <span className="salmon-color-picker-chevron" aria-hidden="true" />
+              </>
+            )}
           </button>
         )}
         {open && !inline && Overlay ? (
@@ -397,15 +503,23 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
             aria-labelledby={labelled ? field.labelId : undefined}
             aria-label={labelled ? undefined : (t?.dialog ?? 'Color picker')}
             className="salmon-color-picker-popup"
-            placement="bottom-start"
-            offset={4}
+            placement={props.placement ?? 'bottom-start'}
+            offset={props.arrow ? 8 : 4}
+            data-arrow={props.arrow ? '' : undefined}
+            onPointerEnter={(e) => hoverTo(true, e.pointerType)}
+            onPointerLeave={(e) => hoverTo(false, e.pointerType)}
             margin={4}
             insideRefs={[triggerRef]}
             dismissOnFocusOutside
-            focus={{ restoreFocus: triggerRef }}
-            onDismiss={(reason, event) => requestOpen(false, event.type === 'keydown' ? 'keyboard' : 'pointer', reason === 'outside' ? 'outside' : reason === 'escape' ? 'escape' : 'focus-outside')}
+            focus={hoverOpen ? false : { restoreFocus: triggerRef }}
+            onDismiss={(reason, event) => {
+              // A hover-opened popover has no focus scope to return the focus.
+              if (hoverOpen && reason === 'escape' && document.getElementById(popupId)?.contains(document.activeElement)) triggerRef.current?.focus();
+              requestOpen(false, event.type === 'keydown' ? 'keyboard' : 'pointer', reason === 'outside' ? 'outside' : reason === 'escape' ? 'escape' : 'focus-outside');
+            }}
           >
-            {panel}
+            {props.arrow ? <span className="salmon-color-picker-arrow" aria-hidden="true" /> : null}
+            {content}
           </Overlay>
         ) : null}
         {props.name ? <input ref={hiddenRef} type="hidden" name={props.name} form={props.form} value={value ?? ''} disabled={disabled} /> : null}
