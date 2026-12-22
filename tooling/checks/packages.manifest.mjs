@@ -271,7 +271,7 @@ export const PACKAGES = [
   {
     name: '@salmonui/layout',
     dir: 'packages/layout',
-    description: 'Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions and DashboardLayout for Salmon UI.',
+    description: 'Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions, Statistic and DashboardLayout for Salmon UI.',
     deps: ['@salmonui/core'],
     optionalPeers: [],
     react: 'required',
@@ -280,9 +280,10 @@ export const PACKAGES = [
       ...['container', 'stack', 'grid', 'empty-state', 'section', 'table', 'splitter', 'card', 'avatar', 'timeline', 'list', 'dashboard-layout'].map((n) => family(n, n === 'dashboard-layout' ? [A11Y, n] : n === 'container' ? ['stack', n] : [n])),
       family('divider', ['divider']),
       family('descriptions', ['descriptions']),
+      family('statistic', ['@salmonui/core:shimmer', 'statistic']),
     ],
     extra: {},
-    classes: { container: ['salmon-container'], stack: ['salmon-stack'], grid: ['salmon-grid'], 'empty-state': ['salmon-empty-state'], section: ['salmon-section'], table: ['salmon-table'], splitter: ['salmon-splitter'], card: ['salmon-card'], avatar: ['salmon-avatar'], timeline: ['salmon-timeline'], list: ['salmon-list'], divider: ['salmon-divider'], descriptions: ['salmon-descriptions'], 'dashboard-layout': ['salmon-dashboard'] },
+    classes: { container: ['salmon-container'], stack: ['salmon-stack'], grid: ['salmon-grid'], 'empty-state': ['salmon-empty-state'], section: ['salmon-section'], table: ['salmon-table'], splitter: ['salmon-splitter'], card: ['salmon-card'], avatar: ['salmon-avatar'], timeline: ['salmon-timeline'], list: ['salmon-list'], divider: ['salmon-divider'], descriptions: ['salmon-descriptions'], statistic: ['salmon-statistic'], 'dashboard-layout': ['salmon-dashboard'] },
     thirdParty: [],
   },
   {

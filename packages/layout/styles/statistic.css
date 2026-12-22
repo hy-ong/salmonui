@@ -1,0 +1,107 @@
+/* @salmonui/layout/statistic: Statistic and StatisticTimer. Logical properties only.
+   The loading wave uses the `salmon-data-grid-shimmer` keyframes
+   (styles/shimmer.css, prepended at build) and stops under reduced motion and
+   forced colors. */
+
+.salmon-statistic {
+  box-sizing: border-box;
+  font-family: var(--salmon-font-sans);
+  color: var(--salmon-text-primary);
+}
+
+.salmon-statistic-title {
+  font-size: var(--salmon-font-size-md);
+  line-height: var(--salmon-line-height-normal);
+  color: var(--salmon-text-secondary);
+}
+
+.salmon-statistic-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--salmon-space-2);
+  font-size: calc(var(--salmon-font-size-lg) * 1.5);
+  font-weight: var(--salmon-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--salmon-line-height-tight);
+}
+
+/* Child combinators: a Statistic nested in a prefix or suffix keeps its own size and tone. */
+.salmon-statistic[data-size='sm'] > .salmon-statistic-content {
+  font-size: calc(var(--salmon-font-size-lg) * 1.25);
+}
+
+.salmon-statistic[data-size='lg'] > .salmon-statistic-content {
+  font-size: calc(var(--salmon-font-size-lg) * 1.875);
+}
+
+.salmon-statistic[data-tone='primary'] > .salmon-statistic-content { color: var(--salmon-color-primary-text); }
+.salmon-statistic[data-tone='info'] > .salmon-statistic-content { color: var(--salmon-color-info-text); }
+.salmon-statistic[data-tone='success'] > .salmon-statistic-content { color: var(--salmon-color-success-text); }
+.salmon-statistic[data-tone='warning'] > .salmon-statistic-content { color: var(--salmon-color-warning-text); }
+.salmon-statistic[data-tone='danger'] > .salmon-statistic-content { color: var(--salmon-color-danger-text); }
+
+.salmon-statistic-prefix,
+.salmon-statistic-suffix {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--salmon-space-2);
+}
+
+/* `plaintext` isolates the value and takes its direction from its own text,
+   so a number keeps its sign and unit in place on a right-to-left page. */
+.salmon-statistic-value {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
+
+/* The timer text is Latin digits, read left to right. */
+.salmon-statistic-value[role='timer'] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.salmon-statistic-value[data-pending] {
+  visibility: hidden;
+}
+
+/* One line of the value. */
+.salmon-statistic-skeleton {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  overflow: hidden;
+  inline-size: min(100%, 8ch);
+  block-size: calc(1em * var(--salmon-line-height-tight));
+  border-radius: var(--salmon-radius-sm);
+  background: var(--salmon-border-subtle);
+}
+
+/* Direction sign: -1 under the nearest dir="rtl", 1 under dir="ltr". */
+:where([dir='rtl']) { --salmon-dir: -1; }
+:where([dir='ltr']) { --salmon-dir: 1; }
+
+/* The wave runs toward the inline end: the pseudo-element mirrors in RTL. */
+.salmon-statistic-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--salmon-surface-raised), transparent);
+  opacity: 0.7;
+  transform: translateX(-100%);
+  scale: var(--salmon-dir, 1) 1;
+  animation: salmon-data-grid-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .salmon-statistic-skeleton::after {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .salmon-statistic-skeleton {
+    border: 1px solid GrayText;
+  }
+}

@@ -1,6 +1,6 @@
 # @salmonui/layout
 
-Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions and DashboardLayout for Salmon UI.
+Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions, Statistic and DashboardLayout for Salmon UI.
 
 ```sh
 npm install @salmonui/layout @salmonui/core react react-dom
@@ -50,6 +50,7 @@ Public entry points:
 - `@salmonui/layout/list`
 - `@salmonui/layout/divider`
 - `@salmonui/layout/descriptions`
+- `@salmonui/layout/statistic`
 - `@salmonui/layout/dashboard-layout`
 
 ## Documentation
