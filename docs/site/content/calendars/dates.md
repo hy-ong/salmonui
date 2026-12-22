@@ -36,7 +36,8 @@ a React Server Components boundary pass ISO strings or plain field objects
 
 - an object with the fields (`{ year: 2026, month: 11, day: 23 }`,
   `Temporal.*` objects included);
-- an ISO 8601 string: a date (`'2026-11-23'`), a time (`'14:30'`,
+- an ISO 8601 string: a date (`'2026-11-23'`; `'2026-11'` and `'2026'` are
+  the first day of the month and of the year), a time (`'14:30'`,
   `'14:30:05'`) or a date-time (`'2026-11-23T14:30'`); with `Z` or an offset
   (`'2026-11-23T13:30:00Z'`) it is an instant;
 - a `Date`, which is an instant: its wall-clock fields are read in the

@@ -224,10 +224,14 @@ export function isInstant(input: unknown): boolean {
   return typeof input === 'string' && (parseIso(input)?.offset ?? null) !== null;
 }
 
+/** A year alone, the form value of a year picker: January 1 (`parseIso`, which also reads typed text, does not take it). */
+const ISO_YEAR = /^(?:[+-]\d{6}|\d{4})$/;
+
 function fieldsOf(input: unknown, timeZone: string | undefined): { date: PlainDate | null; time: PlainTime | null } | null {
   if (input instanceof Date) input = wallOf(input.getTime(), timeZone);
   else if (typeof input === 'string') {
-    const p = parseIso(input);
+    const text = input.trim();
+    const p = parseIso(ISO_YEAR.test(text) ? `${text}-01` : text);
     if (!p || p.offset === null || !p.date) return p;
     const t = p.time;
     input = wallOf(utc(p.date.year, p.date.month, p.date.day, t?.hour, t?.minute, t?.second, t?.millisecond) - p.offset * 60_000, timeZone);
