@@ -150,7 +150,14 @@ export function tierCells(scale: TimeScale, tier: TierSpec, from: number, to: nu
   const out: ScaleCell[] = [];
   const lo = Math.max(scale.start, timeAt(scale, Math.max(0, from)));
   const hi = Math.min(scale.end, timeAt(scale, Math.min(scale.width, to)));
-  let s = Math.max(scale.start, startOfUnit(lo, tier.unit, tier.count, scale.weekStart));
+  let first = startOfUnit(lo, tier.unit, tier.count, scale.weekStart);
+  if (tier.count > 1 && (tier.unit === 'day' || tier.unit === 'week')) {
+    // Cells of several days or weeks count from the scale's start, whatever window is read.
+    const origin = startOfUnit(scale.start, tier.unit, 1, scale.weekStart);
+    const step = tier.count * unitLength(tier.unit);
+    first = origin + Math.floor((lo - origin) / step) * step;
+  }
+  let s = Math.max(scale.start, first);
   // Cells are capped so a pathological window can never loop forever.
   for (let i = 0; s < hi && i < 10_000; i++) {
     const next = Math.min(scale.end, addUnits(startOfUnit(s, tier.unit, tier.count, scale.weekStart), tier.unit, tier.count));

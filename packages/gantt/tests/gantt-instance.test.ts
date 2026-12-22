@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { createGanttApi } from '../dist/gantt/api.js';
 import { buildColumns } from '../dist/gantt/columns.js';
 import { GanttInstance } from '../dist/gantt/instance.js';
+import { createScale, tierCells } from '../dist/internal/timeline/scale.js';
 
 // GanttInstance behaviour behind the chart interactions (packages/react/src/
 // gantt/instance.ts, columns.tsx): a taskbar dropped on another row keeps its
@@ -152,5 +153,11 @@ describe('GanttInstance', () => {
     const api = createGanttApi(g, { setSplitterSize: () => {}, openMenu: () => {} });
     assert.ok(api.getCriticalTasks().length > 0);
     assert.equal(g.critical, null);
+  });
+
+  it('cells of several days start on the same days in every scroll window', () => {
+    const scale = createScale(Date.UTC(2027, 2, 1), Date.UTC(2027, 5, 1), { level: -1, top: { unit: 'month', count: 1 }, bottom: { unit: 'day', count: 2 }, unitWidth: 33 });
+    const all = new Set(tierCells(scale, scale.level.bottom, 0, scale.width).map((c) => c.start));
+    for (const from of [340, 360]) assert.ok(tierCells(scale, scale.level.bottom, from, from + 200).every((c) => all.has(c.start)), `window at ${from}`);
   });
 });
