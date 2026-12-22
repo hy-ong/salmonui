@@ -230,7 +230,7 @@ describe('PivotController', () => {
     const { pivot } = controller();
     pivot.beginDraft();
     pivot.moveField('country', 'columns', -1, { draft: true });
-    pivot.setTotals({ grand: false }, { draft: true });
+    pivot.setTotals({ grand: 'none' }, { draft: true });
     assert.deepEqual(pivot.getSnapshot().draft?.columns.map((f) => f.field), ['year', 'country']);
   });
 

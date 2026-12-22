@@ -392,7 +392,7 @@ describe('names and labels with special characters', () => {
 
   it('subtotal labels take the blank text and the member label as it is', () => {
     const data = [{ g: null, k: 'x', v: 1 }, { g: 'US$$', k: 'x', v: 2 }];
-    const r = computePivot({ data, text: { blank: 'n/a' }, model: { rows: [{ field: 'g' }, { field: 'k' }], values: [{ field: 'v', aggregate: 'sum' }], expanded: 'all', totals: { subPosition: 'end' } } });
+    const r = computePivot({ data, text: { blank: 'n/a' }, model: { rows: [{ field: 'g' }, { field: 'k' }], values: [{ field: 'v', aggregate: 'sum' }], expanded: 'all', totals: { grand: 'both', grandPosition: 'end', sub: true, subPosition: 'end' } } });
     assert.deepEqual(r.rowTree.flatMap((h) => h.children ?? []).filter((h) => h.kind === 'subtotal').map((h) => h.label), ['n/a Total', 'US$$ Total']);
   });
 });

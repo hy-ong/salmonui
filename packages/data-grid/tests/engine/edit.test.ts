@@ -1263,6 +1263,7 @@ describe('regressions: drafts across deletes, failed writes, and writes in fligh
 
   it('drafts follow a runtime locale change', () => {
     const { engine, api, m } = make({ mode: 'batch' });
+    engine.setColumns(columns.map((c) => (c.field === 'qty' ? { ...c, format: 'N1' } : c)));
     api.setEditValue('r1', 'qty', 1.5);
     assert.equal(m.getDisplay('r1', 'qty')?.formattedValue, '1.5');
     engine.setLocale({ locale: 'de-DE' });
