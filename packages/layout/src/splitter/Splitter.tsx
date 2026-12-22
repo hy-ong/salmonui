@@ -325,7 +325,9 @@ export function Splitter(props: SplitterProps): ReactElement {
     const b = panes[i + 1] as Pane;
     if (e.key === 'Enter') {
       e.preventDefault();
-      toggle(collapsing(a) ? a : b, 'keyboard');
+      // A collapsed pane is expanded first; the pane before the separator is the one collapsed.
+      const expandsNext = !isCollapsed(a) && isCollapsed(b) && collapsing(b) !== undefined;
+      toggle(collapsing(a) && !expandsNext ? a : b, 'keyboard');
       return;
     }
     if (isCollapsed(a) || isCollapsed(b)) return;
@@ -386,7 +388,8 @@ export function Splitter(props: SplitterProps): ReactElement {
         aria-label={collapsed ? expandLabel : collapseLabel}
         aria-controls={domId(p)}
         aria-expanded={!collapsed}
-        tabIndex={separatorFocusable ? -1 : undefined}
+        // Enter on the separator does the same, except for the second of two collapsible panes.
+        tabIndex={separatorFocusable && (toward === 'start' || collapsed || !collapsing(neighbor)) ? -1 : undefined}
         onClick={() => toggle(p, 'pointer')}
       >
         {collapseIcon?.[side] ?? (
