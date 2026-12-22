@@ -390,9 +390,9 @@ export function TimePicker(ownProps: TimePickerProps) {
             if (first) focusFirst(fieldRef.current);
           }}
           onReset={() => {
+            setResets((n) => n + 1);
             if (controlled) return;
             commit(initial, 'api', 'reset');
-            setResets((n) => n + 1);
           }}
         />
       ) : null}

@@ -411,9 +411,9 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
     if (first) focusFirst(end);
   };
   const onReset = (): void => {
+    setResets((n) => n + 1);
     if (controlled) return;
     commit(initial, 'api', 'reset');
-    setResets((n) => n + 1);
   };
   const formProps = { form: props.form, required: props.required, disabled: props.disabled, validity, onInvalid: (first: boolean) => onInvalid(first, startRef.current), onReset } as const;
   return (
