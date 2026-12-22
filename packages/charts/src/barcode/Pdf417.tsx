@@ -46,14 +46,13 @@ export function Pdf417(props: Pdf417Props): ReactNode {
     () => (result.ok ? layoutRows(result.symbol, { moduleSize, width, height, quietZone, text: typeof text === 'string' ? text : text === true ? value : null }) : null),
     [result, moduleSize, width, height, quietZone, text, value],
   );
-  const reason = result.ok ? null : result.reason;
   const name = useSymbolName(result, value, props);
   return (
     <SymbolSvg
       family="salmon-barcode"
       drawing={drawing}
       label={name}
-      invalidReason={reason}
+      failure={result.ok ? null : result}
       color={color}
       background={background}
       className={className}

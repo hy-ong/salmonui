@@ -72,14 +72,13 @@ export function Barcode(props: BarcodeProps): ReactNode {
       textPosition: textPosition ?? 'bottom', textAlign: textAlign ?? 'center', bearerBar: bearerBar ?? (type === 'itf14' ? 'frame' : 'none'),
     });
   }, [result, moduleSize, width, height, quietZone, text, value, textPosition, textAlign, bearerBar, type]);
-  const reason = result.ok ? null : result.reason;
   const name = useSymbolName(result, value, props);
   return (
     <SymbolSvg
       family="salmon-barcode"
       drawing={drawing}
       label={name}
-      invalidReason={reason}
+      failure={result.ok ? null : result}
       color={color}
       background={background}
       className={className}

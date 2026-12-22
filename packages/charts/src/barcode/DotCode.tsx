@@ -28,14 +28,13 @@ export function DotCode(props: DotCodeProps): ReactNode {
     () => (result.ok ? layoutMatrix(result.symbol, { moduleSize, width, quietZone, text: typeof text === 'string' ? text : text === true ? value : null }) : null),
     [result, moduleSize, width, quietZone, text, value],
   );
-  const reason = result.ok ? null : result.reason;
   const name = useSymbolName(result, value, props);
   return (
     <SymbolSvg
       family="salmon-barcode"
       drawing={drawing}
       label={name}
-      invalidReason={reason}
+      failure={result.ok ? null : result}
       color={color}
       background={background}
       className={className}

@@ -268,8 +268,8 @@ export function axisRange(axis: GaugeAxis): { min: number; max: number } {
   return max > min ? { min, max } : { min, max: min + 1 };
 }
 
-/** Tick label text of an axis. */
-const labelFmtOf = (input: GaugeLayoutInput, axis: GaugeAxis): ValueFormatter => axis.formatLabel ?? numberFormatter(input.locale, 1, axis.labels?.format ?? { maximumFractionDigits: 2 });
+/** Tick and range label text of an axis. */
+export const labelFmtOf = (locale: string | undefined, axis: GaugeAxis): ValueFormatter => axis.formatLabel ?? numberFormatter(locale, 1, axis.labels?.format ?? { maximumFractionDigits: 2 });
 
 export function circleOf(input: GaugeLayoutInput, axis: GaugeAxis): Circle {
   const { min, max } = axisRange(axis);
@@ -279,7 +279,7 @@ export function circleOf(input: GaugeLayoutInput, axis: GaugeAxis): Circle {
   const cy = top + h * input.center[1];
   const avail = Math.max(10, Math.min(cx, input.width - cx, cy - top, top + h - cy) - PAD);
   // Outside labels stay inside the drawing: the ring of label boxes (half the widest end label across) fits in `avail`.
-  const fmt = labelFmtOf(input, axis);
+  const fmt = labelFmtOf(input.locale, axis);
   const room = axis.labels?.position === 'outside' && !axis.labels.hidden ? ((axis.ticks?.position ?? 'inside') === 'inside' ? 0 : MAJOR) + 4 + FONT / 2 + Math.max(FONT / 2, textWidth(fmt(min), 'sm') / 2, textWidth(fmt(max), 'sm') / 2) : 0;
   return { cx, cy, r: Math.max(10, Math.min(avail * (axis.radius ?? 1), avail - room)), start: axis.startAngle ?? 225, sweep: sweepOf(axis.startAngle ?? 225, axis.endAngle ?? 135, axis.direction ?? 'clockwise'), min, max };
 }
@@ -320,9 +320,10 @@ export function trackOf(input: GaugeLayoutInput, axis: GaugeAxis): Track {
   const inset = PAD + (vertical ? FONT : Math.max(FONT, 18));
   const thermo = input.container === 'thermometer' ? 18 : 0;
   // Vertical: the maximum at the top unless reversed; horizontal: the minimum at the left unless reversed.
-  const lo = inset + (vertical ? top : thermo);
-  const hi = along - inset - (vertical ? thermo - top : 0);
   const forward = vertical ? axis.reversed === true : axis.reversed !== true;
+  // The thermometer bulb sits past the minimum, whichever end that is.
+  const lo = inset + (vertical ? top : 0) + (forward ? thermo : 0);
+  const hi = along - inset + (vertical ? top : 0) - (forward ? 0 : thermo);
   const thickness = Math.min(24, Math.max(8, across * 0.18));
   return { p0: forward ? lo : hi, p1: forward ? hi : lo, cross: (vertical ? 0 : top) + across / 2, thickness, vertical, min, max };
 }
@@ -350,9 +351,11 @@ function minorTicks(axis: GaugeAxis, min: number, max: number, major: readonly n
   const step = axis.ticks?.minor;
   if (!step || step <= 0) return [];
   const out: number[] = [];
-  const n = Math.min(2000, Math.floor((max - min) / step + 1e-9));
+  // On multiples of the step, like the major ticks: `min` may be off the interval.
+  const first = Math.ceil(min / step - 1e-9);
+  const n = Math.min(2000, Math.floor(max / step + 1e-9) - first);
   for (let i = 0; i <= n; i++) {
-    const v = min + i * step;
+    const v = (first + i) * step;
     if (!major.some((m) => Math.abs(m - v) < step * 1e-6)) out.push(v);
   }
   return out;
@@ -416,7 +419,7 @@ export function layoutGauge(input: GaugeLayoutInput): GaugeModel {
   let slot = 0;
   const axes: AxisMark[] = input.axes.map((axis, ai) => {
     const { min, max } = axisRange(axis);
-    const labelFmt = labelFmtOf(input, axis);
+    const labelFmt = labelFmtOf(input.locale, axis);
     const ranges: RangeMark[] = [];
     const ticks: TickMark[] = [];
     const labels: LabelMark[] = [];
@@ -505,13 +508,15 @@ export function layoutGauge(input: GaugeLayoutInput): GaugeModel {
         const id = rangeId(range, ai, i);
         const [w0, w1] = rangeWidths(range);
         const pos = range.position ?? 'inside';
-        const base = pos === 'inside' ? t.cross - side * half : edge + side * input.rangeGap;
+        const base = pos === 'inside' ? t.cross - side * half : pos === 'cross' ? edge : edge + side * input.rangeGap;
+        // Across the track, from the band's near edge (0) to its far edge (1); a `cross` band is centered on the line.
+        const at = (w: number, f: number) => base + side * w * (pos === 'cross' ? f - 0.5 : f);
         const a = positionOf(t, range.from);
         const b = positionOf(t, range.to);
-        const pts: [number, number][] = [xy(t, a, base), xy(t, b, base), xy(t, b, base + side * w1), xy(t, a, base + side * w0)];
+        const pts: [number, number][] = [xy(t, a, at(w0, 0)), xy(t, b, at(w1, 0)), xy(t, b, at(w1, 1)), xy(t, a, at(w0, 1))];
         const color = range.color ?? seriesColor(slot++, input.palette);
-        const [mx, my] = xy(t, (a + b) / 2, base + (side * (w0 + w1)) / 4);
-        const ends = [...xy(t, a, base + (side * w0) / 2), ...xy(t, b, base + (side * w1) / 2)] as const;
+        const [mx, my] = xy(t, (a + b) / 2, at((w0 + w1) / 2, 0.5));
+        const ends = [...xy(t, a, at(w0, 0.5)), ...xy(t, b, at(w1, 0.5))] as const;
         ranges.push({ id, d: `M${pts.map(([x, y]) => `${n2(x)},${n2(y)}`).join('L')}Z`, color, label: range.label ?? `${labelFmt(range.from)}–${labelFmt(range.to)}`, hidden: input.hiddenRanges.has(id), from: range.from, to: range.to, ax: mx, ay: my, ends });
       });
       const tickBase = edge;
@@ -553,7 +558,9 @@ export function layoutGauge(input: GaugeLayoutInput): GaugeModel {
     const ai = clamp(p.axis ?? 0, 0, Math.max(0, input.axes.length - 1));
     const axis = input.axes[ai] ?? {};
     const { min, max } = axisRange(axis);
-    const value = clamp(input.values[i] ?? min, min, max);
+    // A value that is not a number (0 / 0) draws at the minimum: NaN is no path coordinate or `aria-valuenow`.
+    const raw = input.values[i] ?? min;
+    const value = clamp(Number.isNaN(raw) ? min : raw, min, max);
     const type = p.type ?? (input.shape === 'circular' ? 'needle' : 'bar');
     const id = p.id ?? `pointer${i}`;
     const color = p.color ?? (type === 'needle' ? 'var(--salmon-text-primary)' : 'var(--salmon-chart-1)');

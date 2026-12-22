@@ -117,6 +117,18 @@ describe('GeoMap model', () => {
     assert.equal(layoutLayer({ shapes: REGIONS, colorScale: { kind: 'range', field: 'area', stops: [{ from: 8, to: 9, color: '#0f0' }] } }, 0, frame, new Set(), new Set()).shapes[8]!.fill, '#0f0');
   });
 
+  it('fitTo a single marker keeps the scale of the map, centered on the marker', () => {
+    const one = frameOf({ layers: [{ shapes: REGIONS, markers: { data: [{ latitude: 50, longitude: 0 }] } }], activeBase: 0, projection: 'equirectangular', width: 400, height: 400, fitTo: 'markers' }, invert);
+    assert.ok(Math.abs(one.scale - frame.scale) < 1e-6);
+    assert.deepEqual(one.toBase(0, 50).map(Math.round), [200, 200]);
+  });
+
+  it('the opacity scale and the bubbles each span their own field', () => {
+    const m = layoutLayer({ shapes: REGIONS, data: POP, dataKey: 'region', colorScale: { kind: 'opacity', field: 'population', color: '#00f', opacity: [0, 1] }, bubbles: { valueField: 'area' } }, 0, frame, new Set(), new Set());
+    assert.deepEqual(m.bubbleExtent, [0, 8]);
+    assert.equal(m.shapes.find((s) => s.name === 'Southwest')!.opacity, 0);
+  });
+
   it('getShapeStyle and markers.getStyle', () => {
     const m = layoutLayer({ shapes: REGIONS, getShapeStyle: (ctx) => (ctx.name === 'East' ? { fill: '#123' } : ctx.name === 'West' ? { hidden: true } : undefined) }, 0, frame, new Set(), new Set());
     assert.equal(m.shapes.find((s) => s.name === 'East')!.fill, '#123');
@@ -196,6 +208,8 @@ describe('GeoMap server markup', () => {
     assert.match(b, /data-layer="b"/);
     assert.equal([...b.matchAll(/data-target="shape"/g)].length, 2);
     assert.match(render(createElement(GeoMap, { layers: two, defaultActiveLayer: 'b' })), /data-layer="b"/);
+    // An unknown id falls back to the first base layer, also after an overlay.
+    assert.match(render(createElement(GeoMap, { layers: [two[2]!, two[0]!], activeLayer: 'gone' })), /data-layer="a"/);
   });
 
   it('selectedShapes marks shapes', () => {
@@ -234,6 +248,7 @@ describe('GeoMap server markup', () => {
     const html = render(createElement(GeoMap, { layers, legend: true }));
     assert.match(html, /role="toolbar" aria-label="Legend"/);
     assert.match(html, /<span class="salmon-visually-hidden">Low<\/span>/);
+    assert.match(render(createElement(GeoMap, { layers, legend: { title: 'People' } })), /<text class="salmon-viz-legend-title"[^>]*>People<\/text>/);
     assert.match(render(createElement(GeoMap, { layers, legend: { source: 'markers', mode: 'list' } })), /<span class="salmon-visually-hidden">Markers 1<\/span>/);
   });
 
@@ -261,6 +276,12 @@ describe('GeoMap server markup', () => {
     const html = render(createElement(GeoMap, { layers: [{ shapes: REGIONS, markers: [{ id: 'pins', data: CITIES, labelField: 'name', draggable: true }, { id: 'fixed', data: CITIES }] }] }));
     assert.equal(html.match(/class="salmon-geo-map-handle"/g)!.length, 3);
     assert.match(html, /role="button" tabindex="0" class="salmon-geo-map-handle" aria-label="Alpha" aria-roledescription="movable marker" style="left:[\d.]+%;top:[\d.]+%"/);
+  });
+
+  it('markers.getStyle receives the layer id', () => {
+    const ids = new Set<string>();
+    render(createElement(GeoMap, { layers: [{ id: 'sites', shapes: REGIONS, markers: { data: CITIES, getStyle: (ctx: { layerId: string }) => void ids.add(ctx.layerId) } }] }));
+    assert.deepEqual([...ids], ['sites']);
   });
 
   it('annotations place React content', () => {

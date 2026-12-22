@@ -37,14 +37,13 @@ export function Gs1DataBar(props: Gs1DataBarProps): ReactNode {
     const shown = text === false ? null : typeof text === 'string' ? text : result.symbol.text;
     return layoutRows(result.symbol, { moduleSize, width, height, quietZone, text: shown });
   }, [result, moduleSize, width, height, quietZone, text]);
-  const reason = result.ok ? null : result.reason;
   const name = useSymbolName(result, value, props);
   return (
     <SymbolSvg
       family="salmon-barcode"
       drawing={drawing}
       label={name}
-      invalidReason={reason}
+      failure={result.ok ? null : result}
       color={color}
       background={background}
       className={className}

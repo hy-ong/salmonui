@@ -9,7 +9,7 @@
 // a committed step re-renders (onViewChange / onMarkerMove once per step).
 
 import { lazy, Suspense, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
-import { invert, layoutLegend, numberFormatter, pct, r2, tableModel, textWidth, tilesFor, truncateText, type LegendLayout, type ProjectionName } from '#viz';
+import { invert, layoutLegend, lineHeight, numberFormatter, pct, r2, tableModel, textWidth, tilesFor, truncateText, type LegendLayout, type ProjectionName } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
@@ -22,7 +22,7 @@ import { LegendButtons, LegendSvg, type VizLegendItem } from '../internal/viz/le
 import { useVizSelector, useVizStore } from '../internal/viz/store.js';
 import { VizTooltip } from '../internal/viz/tooltip.js';
 import {
-  fieldOf, frameOf, fromScreen, GeoMapLayer, layerIdOf, layoutLayer, layoutMarkers, markersOf, routePath, scaleColor, toScreen,
+  fieldOf, frameOf, fromScreen, GeoMapLayer, layerIdOf, layoutLayer, layoutMarkers, markersOf, num, routePath, scaleColor, toScreen,
   type ClusterMark, type GeoMapClusterContext, type GeoMapMarkerContext, type GeoMapMarkers, type LatLon, type LayerModel, type MarkerMark, type ShapeMark, type View,
 } from './model.js';
 
@@ -249,7 +249,8 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
   const layers = useMemo(() => (props.layers ?? childProps(props.children, GeoMapLayer)) as readonly GeoMapLayer[], [props.layers, props.children]);
   const bases = layers.map((l, i) => ({ l, i })).filter(({ l }) => (l.kind ?? 'base') === 'base');
   const [activeId, setActive] = useControllableState<string, [GeoMapChangeEvent]>(props.activeLayer, props.defaultActiveLayer ?? (bases[0] ? layerIdOf(bases[0].l, bases[0].i) : ''), props.onActiveLayerChange, 'GeoMap activeLayer');
-  const active = Math.max(0, layers.findIndex((l, i) => layerIdOf(l, i) === activeId && (l.kind ?? 'base') === 'base'));
+  // An unknown id (or layers that load after the mount) falls back to the first base layer, never to an overlay.
+  const active = (bases.find(({ l, i }) => layerIdOf(l, i) === activeId) ?? bases[0])?.i ?? 0;
   const [selectedList, setSelected] = useControllableState<readonly string[], [GeoMapChangeEvent]>(props.selectedShapes, props.defaultSelectedShapes ?? EMPTY, props.onSelectedShapesChange, 'GeoMap selectedShapes');
   const selected = new Set(selectedList);
   const zoomOpts = props.zoom ? (props.zoom === true ? {} : props.zoom) : null;
@@ -302,7 +303,7 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
       mapW -= l.width + 16;
       if (lp === 'start') ox = l.width + 16;
     }
-    legendLayout = { ...l, position: side, x, y, items: l.items.map((it) => ({ ...it, x: x + it.x, y: y + it.y })), title: undefined };
+    legendLayout = { ...l, position: side, x, y, items: l.items.map((it) => ({ ...it, x: x + it.x, y: y + it.y })), title: legendOpts?.title ? { x, y: y + lineHeight('sm') * 0.8, text: legendOpts.title } : undefined };
   }
   const sw = mapW + 2 * ox;
   const sh = mapH + 2 * oy;
@@ -366,7 +367,7 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
     for (const group of markersOf(l)) {
       const groupId = group.id ?? `${layerIdOf(l, li)}-markers${gi}`;
       const sp = spider?.startsWith(`${groupId}:c`) ? Number(spider.slice(groupId.length + 2)) : -1;
-      if (!(legendSource === 'markers' && hiddenItems.includes(gi))) markerGroups.push({ layerId: layerIdOf(l, li), groupId, gi, group, ...layoutMarkers(group, groupId, frame, view, sw, sh, sp) });
+      if (!(legendSource === 'markers' && hiddenItems.includes(gi))) markerGroups.push({ layerId: layerIdOf(l, li), groupId, gi, group, ...layoutMarkers(group, groupId, frame, view, sw, sh, sp, layerIdOf(l, li)) });
       gi++;
     }
   });
@@ -465,6 +466,13 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
     if (tilesRef.current) tilesRef.current.style.transform = '';
   };
 
+  // Drops the drag in progress without committing it: the marker goes back, the rectangle disappears.
+  const dropDrag = () => {
+    drag.current?.el?.removeAttribute('transform');
+    selRef.current?.setAttribute('d', '');
+    drag.current = null;
+  };
+
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const pts = (touches.current ??= new Map());
     pts.set(event.pointerId, [event.clientX, event.clientY]);
@@ -473,7 +481,7 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
       const [a, b] = [...pts.values()] as [[number, number], [number, number]];
       const [mx, my] = at({ clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2 });
       pinch.current = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, mx, my, s: 1 };
-      drag.current = null;
+      dropDrag();
       return;
     }
     if (event.button !== 0) return;
@@ -562,7 +570,8 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
       panBy(-arrow[0] * step, -arrow[1] * step, freeze('keyboard', 'pan'));
       return;
     }
-    const zk = zoomOpts ? ZOOM_KEYS[event.key] : undefined;
+    // Ctrl / Cmd with + - 0 is the browser's page zoom.
+    const zk = zoomOpts && !event.ctrlKey && !event.metaKey ? ZOOM_KEYS[event.key] : undefined;
     if (zk !== undefined) {
       event.preventDefault();
       zoomBy(zk, 'keyboard');
@@ -574,9 +583,11 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
     }
     const n = readingOrder.length;
     if (!n) return;
-    let next = focus;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = focus < 0 ? 0 : (focus + 1) % n;
-    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = focus <= 0 ? n - 1 : focus - 1;
+    // Hidden legend stops or new data can leave fewer shapes than the focused index.
+    const cur = Math.min(focus, n - 1);
+    let next = cur;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = cur < 0 ? 0 : (cur + 1) % n;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = cur <= 0 ? n - 1 : cur - 1;
     else if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = n - 1;
     else if ((event.key === 'Enter' || event.key === ' ') && focused) {
@@ -601,6 +612,8 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
     const el = plotRef.current;
     if (!el || !wheelOn) return;
     const handler = (e: WheelEvent) => {
+      // A horizontal scroll (Shift + wheel, a sideways swipe) is no zoom.
+      if (!e.deltaY) return;
       e.preventDefault();
       wheelRef.current(e);
     };
@@ -617,7 +630,7 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
       },
       fitBounds(b) {
         if (b === 'markers') {
-          fitBase(markerGroups.flatMap((g) => g.group.data.map((d) => frame.toBase(Number(fieldOf(d, g.group.longitudeField ?? 'longitude')), Number(fieldOf(d, g.group.latitudeField ?? 'latitude'))))), freeze('api', 'fit'));
+          fitBase(markerGroups.flatMap((g) => g.group.data.map((d) => frame.toBase(num(fieldOf(d, g.group.longitudeField ?? 'longitude')), num(fieldOf(d, g.group.latitudeField ?? 'latitude'))))).filter((p) => p.every(Number.isFinite)), freeze('api', 'fit'));
           return;
         }
         fitBase([frame.toBase(b[0][1], b[0][0]), frame.toBase(b[1][1], b[1][0])], freeze('api', 'fit'));
@@ -739,11 +752,16 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
         onPointerUp={onPointerUp}
         onPointerCancel={(e) => {
           touches.current?.delete(e.pointerId);
-          drag.current?.el?.removeAttribute('transform');
-          drag.current = pinch.current = null;
+          dropDrag();
+          pinch.current = null;
           settle();
         }}
-        onPointerLeave={() => {
+        onPointerLeave={(e) => {
+          // A press that leaves before it becomes a drag (no capture yet) is released elsewhere, unseen.
+          if (!drag.current?.moved) {
+            touches.current?.delete(e.pointerId);
+            drag.current = null;
+          }
           if (!drag.current && tooltipOpts?.trigger !== 'click') store.set({ hover: null });
         }}
         onKeyDown={onKeyDown}
@@ -817,8 +835,9 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
                     const t = hi > lo ? (v - lo) / (hi - lo) : 1;
                     const r = r2(Math.sqrt(rmin * rmin + t * (rmax * rmax - rmin * rmin)));
                     const [x, y] = scr(s.cx, s.cy);
-                    const fill = (b.colorScale ? scaleColor(b.colorScale, fieldOf(s.datum, b.colorScale.field), m.bubbleExtent).color : undefined) ?? b.color ?? 'var(--salmon-chart-2)';
-                    const common = { className: 'salmon-geo-map-bubble', fill, 'data-target': 'bubble', 'data-key': `${m.id}:${s.key}` };
+                    const c = b.colorScale ? scaleColor(b.colorScale, fieldOf(s.datum, b.colorScale.field) ?? fieldOf(s.feature.properties, b.colorScale.field), m.bubbleColorExtent) : undefined;
+                    // A style: the stylesheet's bubble opacity wins over an attribute.
+                    const common = { className: 'salmon-geo-map-bubble', fill: c?.color ?? b.color ?? 'var(--salmon-chart-2)', style: c?.opacity === undefined ? undefined : { fillOpacity: c.opacity }, 'data-target': 'bubble', 'data-key': `${m.id}:${s.key}` };
                     return b.shape === 'square' ? <rect key={s.key + s.index} {...common} x={r2(x - r)} y={r2(y - r)} width={r2(r * 2)} height={r2(r * 2)} /> : <circle key={s.key + s.index} {...common} cx={x} cy={y} r={r} />;
                   });
                 }
@@ -863,7 +882,7 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
                 );
               })}
               {markerGroups.map((g) => (
-                <g key={g.groupId} className="salmon-geo-map-markers" data-group={g.groupId}>
+                <g key={g.groupId} className="salmon-geo-map-markers" data-group={g.groupId} data-draggable={g.group.draggable ? '' : undefined}>
                   {g.markers.map((mk) => (mk.spoke ? <path key={`s${mk.index}`} className="salmon-geo-map-spoke" d={`M${mk.spoke[0]},${mk.spoke[1]}L${mk.x},${mk.y}`} /> : null))}
                   {g.markers.map((mk) =>
                     g.group.render ? (

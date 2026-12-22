@@ -338,14 +338,14 @@ describe('Data Matrix ECC200 encoder', () => {
     const { cw } = read(sym(encodeDataMatrix('123456')));
     assert.deepEqual(cw.slice(0, 3), [142, 164, 186]);
     assert.deepEqual(cw.slice(3), [114, 25, 5, 88, 102]);
-    for (const [value, opts] of [['Hello, Data Matrix!', {}], ['x'.repeat(600), {}], ['café ÿ', { encoding: 'base256' }], ['ABC', { size: '8x18' }], ['0123456789', { encoding: 'asciiNumeric' }]] as const) {
+    for (const [value, opts] of [['Hello, Data Matrix!', {}], ['x'.repeat(600), {}], ['café ÿ', { encoding: 'base256' }], ['ABC', { size: '8x18' }], ['x'.repeat(1500), { size: '144x144' }], ['0123456789', { encoding: 'asciiNumeric' }]] as const) {
       const r = encodeDataMatrix(value, opts);
       assert.ok(r.ok, value);
       const { cw: all, s } = read(r.symbol as never);
       for (let b = 0; b < s.blocks; b++) {
         const block: number[] = [];
         for (let i = b; i < s.data; i += s.blocks) block.push(all[i]!);
-        for (let j = 0; j < s.ecc / s.blocks; j++) block.push(all[s.data + j * s.blocks + b]!);
+        for (let j = 0; j < s.ecc / s.blocks; j++) block.push(all[s.data + j * s.blocks + ((b + s.blocks - (s.data % s.blocks)) % s.blocks)]!);
         for (let k = 1; k <= s.ecc / s.blocks; k++) assert.equal(dataMatrixSyndrome(block, k), 0, `${value} block ${b} root ${k}`);
       }
       // Finder: solid left column and bottom row; timing: alternating top row.
@@ -361,6 +361,7 @@ describe('Data Matrix ECC200 encoder', () => {
     const r = encodeDataMatrix('(01)09501101530003(17)250101', { gs1: true });
     assert.ok(r.ok);
     assert.equal(encodeDataMatrix('0950', { gs1: true }).ok, false);
+    assert.equal(encodeDataMatrix('(10)批次', { gs1: true }).ok, false, 'ISO 8859-1 only');
   });
 });
 
@@ -390,6 +391,9 @@ describe('Barcode and QRCode components', () => {
     // EAN-13 draws the digits in the three guard-separated groups.
     const ean = render(createElement(Barcode, { type: 'ean13', value: '590123412345' }));
     assert.deepEqual([...ean.matchAll(/<text[^>]*>(\d+)<\/text>/g)].map((m) => m[1]), ['5', '901234', '123457']);
+    // Without the quiet zone the first digit has no room beside the bars.
+    const bare = render(createElement(Barcode, { type: 'ean13', value: '590123412345', quietZone: false }));
+    assert.deepEqual([...bare.matchAll(/<text[^>]*>(\d+)<\/text>/g)].map((m) => m[1]), ['5901234123457']);
   });
 
   it('bearer bars, module size, width, colors and quiet zone', () => {

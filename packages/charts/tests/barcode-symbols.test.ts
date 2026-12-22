@@ -152,6 +152,8 @@ describe('PDF417 encoder', () => {
     const auto = pdf417DataCodewords(bytes('ABCDEF1234567890123VWXYZ')) as number[];
     assert.ok(auto.includes(902) && auto.includes(900));
     assert.deepEqual((pdf417DataCodewords([65, 66, 67, 68, 69, 0x80, 70, 71, 72, 73, 74]) as number[]).filter((c) => c === 913), [913]);
+    // A pad in Punctuation latches Alpha: the text after the byte shift starts there.
+    assert.deepEqual(pdf417DataCodewords([...bytes('ABC;;'), 0x80, ...bytes('ABCDE')]), [1, 88, 750, 29, 913, 128, 1, 63, 149]);
     assert.equal((pdf417DataCodewords(bytes('12345678')) as number[])[0], 902, 'a digits-only value goes numeric');
     assert.equal(sym(encodePdf417('ÿé', { compaction: 'byte' })).rows.length >= 3, true);
     assert.equal(encodePdf417('€').ok, false, 'ISO 8859-1 only');
@@ -198,6 +200,7 @@ describe('PDF417 encoder', () => {
     assert.equal(sym(encodePdf417('x')).rowHeights[0], 3, 'default ISO minimum row height');
     // 928 codewords at most: 8 x 29 x 32 symbol of ISO max (zint "Max codewords").
     assert.equal(sym(encodePdf417('ABCDEFGHIJKLMNOPQRSTUVWXYZ', { errorCorrection: 8, columns: 29, rows: 32 })).rows.length, 32);
+    assert.equal(encodePdf417('x', { columns: 30, rows: 40 }).ok, false, 'a padded symbol over 928 codewords');
   });
 
   it('Pdf417 renders the final symbol on the server', () => {

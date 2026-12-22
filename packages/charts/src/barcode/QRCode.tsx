@@ -56,7 +56,6 @@ export function QRCode(props: QRCodeProps): ReactNode {
     () => (result.ok ? layoutMatrix(result.symbol, { moduleSize, width, quietZone, logoFraction: hasLogo ? QR_LOGO_FRACTION : 0, text: typeof text === 'string' ? text : text === true ? value : null }) : null),
     [result, moduleSize, width, quietZone, hasLogo, text, value],
   );
-  const reason = result.ok ? null : result.reason;
   const name = useSymbolName(result, value, props, true);
   const extra = result.ok ? { ...rest, 'data-version': result.symbol.version, 'data-error-correction': result.symbol.errorCorrection } : rest;
   return (
@@ -64,7 +63,7 @@ export function QRCode(props: QRCodeProps): ReactNode {
       family="salmon-qr-code"
       drawing={drawing}
       label={name}
-      invalidReason={reason}
+      failure={result.ok ? null : result}
       color={color}
       background={background}
       logo={hasLogo ? logo : undefined}
