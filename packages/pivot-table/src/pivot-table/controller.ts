@@ -144,7 +144,10 @@ export class PivotController<Row = unknown> {
     return this.data;
   }
 
-  private set(patch: Partial<PivotState>): void {
+  private set(input: Partial<PivotState>): void {
+    let patch = input;
+    // A draft nobody edited yet follows the applied model, or Apply would undo a drill or a filter made meanwhile.
+    if (patch.model && patch.draft === undefined && this.state.draft === this.state.model) patch = { ...patch, draft: patch.model };
     let changed = false;
     for (const key of Object.keys(patch) as (keyof PivotState)[]) if (this.state[key] !== patch[key]) changed = true;
     if (!changed) return;
@@ -184,11 +187,18 @@ export class PivotController<Row = unknown> {
         const windowed = new WindowedPivot(this.engine, this.syncFromEngine);
         this.windowed = windowed;
         this.unsubscribeEngine = () => windowed.destroy();
+        const engine = this.engine;
+        windowed.ready.catch((error: unknown) => {
+          // Destroyed while loading: nothing to report.
+          if (this.engine !== engine) return;
+          this.set({ status: 'error', error: toError(error) });
+          this.emitError(toError(error), 'compute');
+        });
       } else this.unsubscribeEngine = this.engine.subscribe(this.syncFromEngine);
       this.syncFromEngine();
     } catch (error) {
       this.engine = null;
-      this.state = { ...this.state, status: 'error', error: toError(error) };
+      this.set({ status: 'error', error: toError(error) });
     }
   }
 
@@ -227,6 +237,7 @@ export class PivotController<Row = unknown> {
       } else {
         // Recreated after an unmount (Strict Mode); the previous result stays on screen until then.
         this.createEngine(this.state.model);
+        if (!this.engine) this.emitError(this.state.error as Error, 'compute');
       }
     } else if (initial) {
       this.emitCompute('onComputeStart', 'initial', 0);
@@ -342,6 +353,8 @@ export class PivotController<Row = unknown> {
         },
         (error: unknown) => {
           this.pending--;
+          // Destroyed while computing: nothing to report.
+          if (this.engine !== engine) return;
           this.set({ status: 'error', error: toError(error) });
           this.emitError(toError(error), action);
         },
@@ -408,10 +421,16 @@ export class PivotController<Row = unknown> {
   /** Moves a field between axes or inside one; `to: null` removes it (cancellable through `onBeforeFieldMove`). */
   moveField(field: string, to: PivotAxis | null, index = -1, options: PivotCommandOptions = {}): boolean {
     const base = options.draft ? (this.state.draft ?? this.state.model) : this.state.model;
-    const from = field === VALUES_FIELD ? base.valuesPlacement.axis : axisOf(base, field);
+    return this.move(base, field, field === VALUES_FIELD ? base.valuesPlacement.axis : axisOf(base, field), to, index, options);
+  }
+
+  private move(base: PivotModel, field: string, from: PivotAxis | null, to: PivotAxis | null, index: number, options: PivotCommandOptions): boolean {
     const source = options.source ?? 'api';
     if (!this.allowed<DataGridEventInit<PivotFieldMoveEvent>>('onBeforeFieldMove', source, { field, from, to, index })) return false;
-    const done = this.setModel(moveFieldOp(base, field, to, index, this.state.fields), { ...options, action: to === null ? 'removeField' : 'moveField', field });
+    const next = moveFieldOp(base, field, to, index, this.state.fields, from);
+    // Not a place this field can go to.
+    if (next === base) return false;
+    const done = this.setModel(next, { ...options, action: to === null ? 'removeField' : 'moveField', field });
     if (done) this.event<PivotFieldMoveEvent>('onFieldMove', source, { field, from, to, index });
     return done;
   }
@@ -423,7 +442,7 @@ export class PivotController<Row = unknown> {
     const i = items.indexOf(field);
     const j = i + step;
     if (i < 0 || j < 0 || j >= items.length) return false;
-    return this.moveField(field, axis, j, options);
+    return this.move(base, field, axis, axis, j, options);
   }
 
   /** Member, label or value filter of a field; null clears it (cancellable through `onBeforeFilterChange`). */
@@ -450,7 +469,7 @@ export class PivotController<Row = unknown> {
 
   /** Value sort; null clears it. */
   setValueSort(valueSort: PivotValueSort | null, options: PivotCommandOptions = {}): boolean {
-    const base = this.state.model;
+    const base = options.draft ? (this.state.draft ?? this.state.model) : this.state.model;
     const source = options.source ?? 'api';
     if (!this.allowed<DataGridEventInit<PivotSortChangeEvent>>('onBeforeSortChange', source, { field: null, sort: null, valueSort })) return false;
     const done = this.setModel({ ...base, valueSort }, { ...options, action: 'valueSort' });
@@ -482,6 +501,14 @@ export class PivotController<Row = unknown> {
     let values = base.values;
     if (calculatedField && options.addToValues !== false && !values.some((v) => v.field === calculatedField.name)) values = [...values, calculatedField.caption ? { field: calculatedField.name, caption: calculatedField.caption, aggregate: 'sum' } : { field: calculatedField.name, aggregate: 'sum' }];
     if (!calculatedField) values = values.filter((v) => v.field !== name);
+    else if (previous?.caption && previous.caption !== calculatedField.caption) {
+      // The value field took its caption from the calculated field when it was added.
+      values = values.map((v) => {
+        if (v.field !== name || v.caption !== previous.caption) return v;
+        const { caption: _c, ...rest } = v;
+        return calculatedField.caption ? { ...rest, caption: calculatedField.caption } : rest;
+      });
+    }
     const formats = calculatedField?.format ? { ...base.formats, [calculatedField.name]: calculatedField.format } : base.formats;
     const done = this.setModel({ ...base, calculatedFields, values, formats }, { ...options, action: 'calculatedField', field: name });
     if (done) this.event<PivotCalculatedFieldChangeEvent>('onCalculatedFieldChange', source, { name, calculatedField, previous });
@@ -490,24 +517,25 @@ export class PivotController<Row = unknown> {
 
   /** Number or date format of a value field or a member field (null clears it). */
   setFormat(field: string, format: PivotFormat | null, options: PivotCommandOptions = {}): boolean {
-    const base = this.state.model;
+    const base = options.draft ? (this.state.draft ?? this.state.model) : this.state.model;
     const formats = format ? { ...base.formats, [field]: format } : omit(base.formats, field);
     return this.setModel({ ...base, formats }, { ...options, action: 'format', field });
   }
 
   setConditionalFormats(conditionalFormats: readonly PivotConditionalFormat[], options: PivotCommandOptions = {}): boolean {
-    return this.setModel({ ...this.state.model, conditionalFormats }, { ...options, action: 'conditionalFormat' });
+    const base = options.draft ? (this.state.draft ?? this.state.model) : this.state.model;
+    return this.setModel({ ...base, conditionalFormats }, { ...options, action: 'conditionalFormat' });
   }
 
   /** Number range, date or custom grouping of a field; null ungroups it. */
   setGrouping(field: string, grouping: PivotGrouping | null, options: PivotCommandOptions = {}): boolean {
-    const base = this.state.model;
+    const base = options.draft ? (this.state.draft ?? this.state.model) : this.state.model;
     const groups = grouping ? { ...base.groups, [field]: grouping } : omit(base.groups, field);
     return this.setModel({ ...base, groups }, { ...options, action: 'group', field });
   }
 
   setTotals(totals: Partial<PivotTotals>, options: PivotCommandOptions = {}): boolean {
-    const base = this.state.model;
+    const base = options.draft ? (this.state.draft ?? this.state.model) : this.state.model;
     return this.setModel({ ...base, totals: { ...base.totals, ...totals } }, { ...options, action: 'totals' });
   }
 
@@ -537,7 +565,7 @@ export class PivotController<Row = unknown> {
   }
 
   private drill(path: PivotMemberPath, expand: boolean, source: PivotEventSource): boolean {
-    if (this.isExpanded(path) === expand && this.state.model.expanded !== 'all') return false;
+    if (this.isExpanded(path) === expand) return false;
     const action = expand ? 'expand' : 'collapse';
     const axis = path[0];
     if (!this.allowed<DataGridEventInit<PivotExpandedChangeEvent>>('onBeforeExpandedChange', source, { action, path, axis, expanded: expand })) return false;
@@ -623,7 +651,17 @@ export class PivotController<Row = unknown> {
     const cache = this.memberCache;
     let entry = cache.fields.get(field);
     if (!entry) {
-      entry = { members: null, promise: Promise.resolve(this.engine?.getMembers(field)).then((m) => (entry && (entry.members = m ?? []), m ?? [])) };
+      const engine = this.engine;
+      const promise = Promise.resolve(engine?.getMembers(field)).then(
+        (m) => (entry && (entry.members = m ?? []), m ?? []),
+        (error: unknown) => {
+          // A failed request is not cached: opening the editor again retries it.
+          cache.fields.delete(field);
+          if (this.engine === engine) this.emitError(toError(error), 'compute');
+          throw error;
+        },
+      );
+      entry = { members: null, promise };
       cache.fields.set(field, entry);
     }
     return entry.promise;
@@ -646,7 +684,13 @@ export class PivotController<Row = unknown> {
 
   /** Raw rows behind a value cell, waiting for an asynchronous engine. */
   async getCellRowsAsync(rowIndex: number, columnIndex: number): Promise<readonly Row[]> {
-    return ((await this.engine?.drillThrough(rowIndex, columnIndex)) ?? []) as readonly Row[];
+    const engine = this.engine;
+    try {
+      return ((await engine?.drillThrough(rowIndex, columnIndex)) ?? []) as readonly Row[];
+    } catch (error) {
+      if (this.engine === engine) this.emitError(toError(error), 'drillThrough');
+      throw error;
+    }
   }
 
   /** Raw row indexes behind a value cell. */
@@ -735,7 +779,7 @@ export class PivotController<Row = unknown> {
     let parsed: PivotTableState;
     try {
       parsed = typeof state === 'string' ? (JSON.parse(state) as PivotTableState) : state;
-      if (!parsed || typeof parsed !== 'object' || parsed.version !== 1 || typeof parsed.pivotModel !== 'object') throw new Error('restoreState: not a pivot state of version 1');
+      if (!parsed || typeof parsed !== 'object' || parsed.version !== 1 || !parsed.pivotModel || typeof parsed.pivotModel !== 'object') throw new Error('restoreState: not a pivot state of version 1');
     } catch (error) {
       this.emitError(toError(error), 'restore');
       return false;

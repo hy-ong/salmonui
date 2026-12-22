@@ -20,10 +20,10 @@ import {
   type PivotModelInput,
 } from '@salmonui/pivot-table';
 import { axisItems, moveField, VALUES_FIELD } from '../dist/pivot-table/model-ops.js';
-import { buildView, safeId, matchesRule, conditionalStyle } from '../dist/pivot-table/grid-model.js';
+import { buildView, memberLabel, safeId, matchesRule, conditionalStyle } from '../dist/pivot-table/grid-model.js';
 import { exportPivotTable, pivotCsv } from '../dist/pivot-table/export-impl.js';
 import { createText } from '../dist/pivot-table/locale.js';
-import { cellOf } from '../dist/pivot-table/columns.js';
+import { cellOf, columnLabel } from '../dist/pivot-table/columns.js';
 import { pivotAccumulationProps, pivotChartFamily } from '@salmonui/pivot-table/chart';
 import { createPivotEngine, type PivotResult } from '@salmonui/pivot-table/engine';
 import { createJsonPivotSource } from '@salmonui/data/json';
@@ -218,6 +218,55 @@ describe('PivotController', () => {
     assert.equal(other.restoreState({ version: 2 } as never), false);
     assert.deepEqual(errors, ['restore']);
   });
+
+  it('restoreState reports a state without a model', () => {
+    const errors: string[] = [];
+    const { pivot } = controller({ onError: (e: { action: string }) => errors.push(e.action) });
+    assert.equal(pivot.restoreState({ ...pivot.getState(), pivotModel: null } as never), false);
+    assert.deepEqual(errors, ['restore']);
+  });
+
+  it('a draft command keeps the other draft edits', () => {
+    const { pivot } = controller();
+    pivot.beginDraft();
+    pivot.moveField('country', 'columns', -1, { draft: true });
+    pivot.setTotals({ grand: false }, { draft: true });
+    assert.deepEqual(pivot.getSnapshot().draft?.columns.map((f) => f.field), ['year', 'country']);
+  });
+
+  it('an unedited draft follows the applied model', () => {
+    const { pivot } = controller();
+    pivot.beginDraft();
+    pivot.expand(['rows', 'Asia']);
+    assert.equal(pivot.getSnapshot().draft, pivot.model);
+    assert.deepEqual(pivot.getSnapshot().draft?.expanded, [['rows', 'Asia']]);
+  });
+
+  it('a new caption of a calculated field reaches its value field', () => {
+    const { pivot } = controller();
+    pivot.setCalculatedField('price', { name: 'price', caption: 'Price', formula: '"Sum(amount)" / "Sum(units)"' });
+    pivot.setCalculatedField('price', { name: 'price', caption: 'Unit price', formula: '"Sum(amount)" / "Sum(units)"' });
+    assert.equal(pivot.model.values.find((v) => v.field === 'price')?.caption, 'Unit price');
+  });
+
+  it('expanding a member that is already expanded by "all" changes nothing', () => {
+    const { pivot } = controller({ defaultPivotModel: { ...MODEL, expanded: 'all' } });
+    assert.equal(pivot.expand(['rows', 'Asia']), false);
+    assert.equal(pivot.model.expanded, 'all');
+  });
+
+  it('an asynchronous engine that fails to load reports the error', async () => {
+    const errors: string[] = [];
+    const none = () => () => {};
+    const engine = { ready: Promise.reject(new Error('offline')), subscribe: none, getSnapshot: () => null, getStatus: () => 'computing', getModel: () => MODEL, getWindow: () => new Promise(() => {}), destroy: () => {} };
+    engine.ready.catch(() => {});
+    const { pivot } = controller({ createEngine: () => engine, onError: (e: { action: string; error: Error }) => errors.push(`${e.action}: ${e.error.message}`) });
+    const unmount = pivot.mount();
+    for (let i = 0; i < 100 && !errors.length; i++) await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.deepEqual(errors, ['compute: offline']);
+    assert.equal(pivot.status, 'error');
+    unmount();
+  });
 });
 
 describe('pivot model edits', () => {
@@ -253,6 +302,33 @@ describe('pivot model edits', () => {
     assert.equal(label.values?.at(-1)?.aggregate, 'count');
   });
 
+  it('two summaries of one field survive a move', () => {
+    const { pivot } = controller();
+    const values = [{ field: 'amount', aggregate: 'sum' as const }, { field: 'amount', aggregate: 'average' as const }];
+    pivot.setModel((m) => ({ ...m, values }));
+    pivot.moveField('country', 'columns');
+    assert.deepEqual(pivot.model.values.map((v) => v.aggregate), ['sum', 'average']);
+  });
+
+  it('a calculated field stays a value', () => {
+    const { pivot } = controller();
+    pivot.setCalculatedField('price', { name: 'price', formula: '"Sum(amount)" / "Sum(units)"' });
+    assert.equal(pivot.moveField('price', 'rows'), false);
+    assert.deepEqual(pivot.model.rows.map((f) => f.field), ['region', 'country']);
+    assert.ok(pivot.model.values.some((v) => v.field === 'price'));
+  });
+
+  it('member labels are found below a value header', () => {
+    const { pivot } = controller({ defaultPivotModel: { rows: [{ field: 'year' }, { field: 'country' }], columns: [], values: [{ field: 'amount', aggregate: 'sum' }, { field: 'units', aggregate: 'sum' }], valuesPlacement: { axis: 'rows', index: 0 }, formats: { year: { number: { minimumIntegerDigits: 6, useGrouping: false } } }, expanded: 'all' } });
+    assert.equal(memberLabel(buildView(pivot.result!).view, [2024, 'Japan'], 0), '002024');
+  });
+
+  it('a subtotal column names its total once', () => {
+    const { pivot } = controller();
+    const node = { ...pivot.result!.memberAt('columns', 0), kind: 'subtotal' as const, label: '2024 Total' };
+    assert.equal(columnLabel(node, { text: createText(undefined), model: pivot.model }), '2024 total');
+  });
+
   it('safe column ids are injective and attribute-safe', () => {
     assert.equal(safeId('[2024]|amount'), 'c_5b_2024_5d__7c_amount');
     assert.notEqual(safeId('a_'), safeId('a%'));
@@ -269,6 +345,9 @@ describe('pivot model edits', () => {
     const style = conditionalStyle(result.model, cell);
     assert.equal(style.className, 'salmon-pivot-table-tone-success');
     assert.deepEqual(style.style, { fontWeight: '700' });
+    // The first rule that matches gives the tone.
+    pivot.setConditionalFormats([{ operator: 'greaterThan', value: 0, tone: 'success' }, { operator: 'greaterThan', value: 0, tone: 'danger' }]);
+    assert.equal(conditionalStyle(pivot.model, cell).className, 'salmon-pivot-table-tone-success');
   });
 });
 
@@ -293,6 +372,13 @@ describe('PivotTable rendering (SSR)', () => {
     assert.match(html, /data-column-id="pivot-row-0"/);
     assert.match(html, /data-column-id="pivot-row-1"/);
     assert.match(html, /data-repeat=""/);
+  });
+
+  it('tabular layout has a column per date part', () => {
+    const data = [{ day: '2024-01-05', amount: 1 }, { day: '2025-02-06', amount: 2 }];
+    const pivotModel: PivotModelInput = { rows: [{ field: 'day' }], values: [{ field: 'amount', aggregate: 'sum' }], groups: { day: { kind: 'date', parts: ['years', 'months'] } }, expanded: 'all' };
+    const html = render(createElement(PivotTable<{ day: string; amount: number }>, { data, fields: [{ field: 'day', type: 'date' }, { field: 'amount', type: 'number' }], pivotModel, layout: 'tabular', height: 400 }));
+    assert.match(html, /data-column-id="pivot-row-1"/);
   });
 
   it('renderCell, renderHeader and getCellClassName', () => {
@@ -382,6 +468,20 @@ describe('Pivot Chart adapters', () => {
     const byRows = pivotToSeries(pivot.result, { seriesBy: 'rows' });
     assert.deepEqual(byRows.series.map((s) => s.name), ['Asia', 'Europe']);
     assert.equal(byRows.pointAt('s1', 2)?.rowKey, '["Europe"]');
+  });
+
+  it('pivotToSeries leaves out the rows that only head their measures', () => {
+    const { pivot } = controller({ defaultPivotModel: { ...MODEL, values: [{ field: 'amount', aggregate: 'sum' }, { field: 'units', aggregate: 'sum' }], valuesPlacement: { axis: 'rows', index: 2 } } });
+    const chart = pivotToSeries(pivot.result, { measure: 'amount' });
+    assert.equal(chart.categories.length, 2);
+    assert.ok(chart.data.every((d) => d.s0 !== null));
+  });
+
+  it('pivotToSeries charts a report without column fields', () => {
+    const { pivot } = controller({ defaultPivotModel: { ...MODEL, columns: [] } });
+    const chart = pivotToSeries(pivot.result);
+    assert.deepEqual(chart.categories, ['Asia', 'Europe']);
+    assert.equal(chart.series.length, 1);
   });
 
   it('drillChartPoint expands the category member, then opens drill through', () => {
