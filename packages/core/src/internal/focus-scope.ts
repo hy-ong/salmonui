@@ -63,7 +63,8 @@ export interface FocusScopeOptions {
   readonly onTab?: ((event: KeyboardEvent) => void) | undefined;
   /**
    * Focus restore on unmount: true returns focus to the element that had it
-   * on mount, an element ref returns it there, false never. Focus is only
+   * on mount, an element ref returns it there (an empty one as `true`: a
+   * Popover with an `anchor` and no trigger), false never. Focus is only
    * moved when it is inside the scope or lost (on `<body>`), so a press
    * elsewhere keeps its focus. Default true.
    */
@@ -107,7 +108,7 @@ export function useFocusScope(ref: RefObject<HTMLElement | null>, options: Focus
       closeFocusReturn(session.current, root, key, previous, () => {
         const restore = latest.current.restoreFocus ?? true;
         if (restore === false) return;
-        const target = restore === true ? previous : restore.current;
+        const target = restore === true ? previous : (restore.current ?? previous);
         const active = doc.activeElement;
         const lost = !active || active === doc.body || root.contains(active);
         if (lost && target && target !== root && target.isConnected) target.focus({ preventScroll: true });
