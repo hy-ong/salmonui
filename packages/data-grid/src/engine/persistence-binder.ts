@@ -45,10 +45,13 @@ export function bindDataGridPersistence<Row>(engine: DataGridEngine<Row>, option
     const state = read();
     const text = stableStringify(state);
     if (text === lastSaved) return;
+    const previous = lastSaved;
     lastSaved = text;
     try {
       await options.storage.save(key, state);
     } catch (error) {
+      // Nothing was stored: the same state is saved again on the next save.
+      if (lastSaved === text) lastSaved = previous;
       report(error);
     }
   }
