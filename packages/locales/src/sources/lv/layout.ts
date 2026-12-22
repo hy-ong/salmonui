@@ -2,6 +2,13 @@
 
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Kopēt',
+  copied: 'Nokopēts',
+  expand: 'Izvērst',
+  collapse: 'Sakļaut',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Mainīt izmērus',
 });

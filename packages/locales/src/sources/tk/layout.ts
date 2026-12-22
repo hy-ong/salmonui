@@ -2,6 +2,13 @@
 
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Göçür',
+  copied: 'Göçürildi',
+  expand: 'Giňelt',
+  collapse: 'Ýygna',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Ölçegini üýtget',
 });

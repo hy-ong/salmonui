@@ -2,6 +2,13 @@
 
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'नकल करात',
+  copied: 'नकल केलें',
+  expand: 'विस्तार करात',
+  collapse: 'आंखडायात',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'आकार बदलात',
 });

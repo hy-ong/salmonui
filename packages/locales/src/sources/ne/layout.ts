@@ -1,6 +1,13 @@
 // Nepali text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'प्रतिलिपि गर्नुहोस्',
+  copied: 'प्रतिलिपि गरियो',
+  expand: 'विस्तार गर्नुहोस्',
+  collapse: 'खुम्च्याउनुहोस्',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'आकार बदल्नुहोस्',
 });

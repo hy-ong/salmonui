@@ -1,0 +1,85 @@
+/* @salmonui/layout/divider: Divider. Self-contained; logical properties only.
+   The lines are borders, so dashed, dotted and forced colors work. */
+
+.salmon-divider {
+  /* The props write thickness and offset inline; every divider resets the own
+     variables here, so a divider inside a title does not inherit them. */
+  --salmon-divider-own-thickness: 1px;
+  --salmon-divider-own-offset: 5%;
+  --salmon-divider-own-style: solid;
+  --salmon-divider-own-color: var(--salmon-border-subtle);
+  --salmon-divider-own-space: 1rem;
+  box-sizing: border-box;
+}
+
+.salmon-divider[data-variant='dashed'] { --salmon-divider-own-style: dashed; }
+.salmon-divider[data-variant='dotted'] { --salmon-divider-own-style: dotted; }
+
+.salmon-divider[data-size='none'] { --salmon-divider-own-space: 0px; }
+.salmon-divider[data-size='sm'] { --salmon-divider-own-space: 0.5rem; }
+.salmon-divider[data-size='lg'] { --salmon-divider-own-space: 1.5rem; }
+
+.salmon-divider[data-orientation='horizontal'] {
+  align-self: stretch;
+  inline-size: auto;
+  min-inline-size: 0;
+  margin-block: var(--salmon-divider-own-space);
+  margin-inline: 0;
+}
+
+hr.salmon-divider {
+  border: 0;
+  border-block-start: var(--salmon-divider-own-thickness) var(--salmon-divider-own-style) var(--salmon-divider-own-color);
+}
+
+/* Vertical steps are half the horizontal ones: 0, 0.25rem, 0.5rem, 0.75rem. */
+.salmon-divider[data-orientation='vertical'] {
+  display: inline-block;
+  flex-shrink: 0;
+  block-size: 0.9em;
+  margin-block: 0;
+  margin-inline: calc(var(--salmon-divider-own-space) / 2);
+  vertical-align: middle;
+  border-inline-start: var(--salmon-divider-own-thickness) var(--salmon-divider-own-style) var(--salmon-divider-own-color);
+}
+
+.salmon-divider[data-title-align] {
+  display: flex;
+  align-items: center;
+  column-gap: var(--salmon-space-4);
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-lg);
+  font-weight: var(--salmon-font-weight-medium);
+  line-height: var(--salmon-line-height-normal);
+  color: var(--salmon-text-primary);
+}
+
+.salmon-divider[data-plain] {
+  font-size: var(--salmon-font-size-md);
+  font-weight: var(--salmon-font-weight-regular);
+}
+
+.salmon-divider-line {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  border-block-start: var(--salmon-divider-own-thickness) var(--salmon-divider-own-style) var(--salmon-divider-own-color);
+}
+
+/* The line on the near side of the title has a fixed length; the other fills. */
+.salmon-divider[data-title-align='start'] > .salmon-divider-line:first-child,
+.salmon-divider[data-title-align='end'] > .salmon-divider-line:last-child {
+  flex: 0 0 var(--salmon-divider-own-offset);
+}
+
+.salmon-divider-title {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+  text-align: center;
+}
+
+@media (prefers-contrast: more) {
+  .salmon-divider {
+    --salmon-divider-own-color: var(--salmon-border-default);
+  }
+}

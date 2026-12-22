@@ -1,6 +1,13 @@
 // Scottish Gaelic text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Dèan lethbhreac',
+  copied: 'Chaidh lethbhreac a dhèanamh',
+  expand: 'Leudaich',
+  collapse: 'Co-theannaich',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Atharraich am meud',
 });

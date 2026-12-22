@@ -1,6 +1,13 @@
 // Bengali text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'কপি করুন',
+  copied: 'কপি করা হয়েছে',
+  expand: 'প্রসারিত করুন',
+  collapse: 'সংকুচিত করুন',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'আকার পরিবর্তন করুন',
 });

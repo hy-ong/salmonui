@@ -1,5 +1,12 @@
 // zh-Hant text of the @salmonui/layout families.
 
+export const typography = /* @__PURE__ */ Object.freeze({
+  copy: '複製',
+  copied: '已複製',
+  expand: '展開',
+  collapse: '收合',
+});
+
 export const splitter = /* @__PURE__ */ Object.freeze({
   resizePane: '調整大小',
 });

@@ -3,6 +3,13 @@
 
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Kopjo',
+  copied: 'U kopjua',
+  expand: 'Zgjero',
+  collapse: 'Palos',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Ndrysho madhësinë',
 });

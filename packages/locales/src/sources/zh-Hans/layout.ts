@@ -2,6 +2,13 @@
 
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: '复制',
+  copied: '已复制',
+  expand: '展开',
+  collapse: '收起',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: '调整大小',
 });

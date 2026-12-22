@@ -1,6 +1,13 @@
 // Azerbaijani (Latin script) text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Kopyala',
+  copied: 'Kopyalandı',
+  expand: 'Genişləndir',
+  collapse: 'Yığ',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Ölçüsünü dəyiş',
 });

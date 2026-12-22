@@ -1,6 +1,13 @@
 // Malayalam text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'പകർത്തുക',
+  copied: 'പകർത്തി',
+  expand: 'വികസിപ്പിക്കുക',
+  collapse: 'ചുരുക്കുക',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'വലുപ്പം മാറ്റുക',
 });

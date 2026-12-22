@@ -1,6 +1,13 @@
 // Finnish text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Kopioi',
+  copied: 'Kopioitu',
+  expand: 'Laajenna',
+  collapse: 'Tiivistä',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Muuta kokoa',
 });

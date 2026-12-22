@@ -1,6 +1,13 @@
 // Pashto text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'کاپي کول',
+  copied: 'کاپي شو',
+  expand: 'غځول',
+  collapse: 'راټولول',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'کچه بدلول',
 });

@@ -1,6 +1,13 @@
 // Vietnamese text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Sao chép',
+  copied: 'Đã sao chép',
+  expand: 'Mở rộng',
+  collapse: 'Thu gọn',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Đổi kích thước',
 });

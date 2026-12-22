@@ -1,6 +1,13 @@
 // Catalan text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Copia',
+  copied: 'S’ha copiat',
+  expand: 'Desplega',
+  collapse: 'Replega',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Canvia la mida',
 });

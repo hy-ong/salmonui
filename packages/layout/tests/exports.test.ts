@@ -14,5 +14,9 @@ describeExportSurface('@salmonui/layout', {
   './avatar': ['Avatar', 'AvatarGroup'],
   './timeline': ['Timeline', 'TimelineItem'],
   './list': ['List', 'ListItem'],
+  './divider': ['Divider'],
+  './descriptions': ['Descriptions'],
+  './statistic': ['Statistic', 'StatisticTimer'],
+  './typography': ['Text', 'Title', 'Paragraph', 'Link'],
   './dashboard-layout': ['DashboardLayout', 'DashboardLayoutPanel'],
 });

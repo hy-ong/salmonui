@@ -1,6 +1,13 @@
 // Uzbek (Latin) text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Nusxalash',
+  copied: 'Nusxalandi',
+  expand: 'Yoyish',
+  collapse: 'Yigʻish',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Oʻlchamini oʻzgartirish',
 });

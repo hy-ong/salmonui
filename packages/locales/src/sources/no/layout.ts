@@ -1,6 +1,13 @@
 // Norwegian (Bokmål) text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Kopier',
+  copied: 'Kopiert',
+  expand: 'Fold ut',
+  collapse: 'Fold sammen',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Endre størrelse',
 });

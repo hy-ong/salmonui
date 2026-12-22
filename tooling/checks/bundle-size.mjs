@@ -702,6 +702,18 @@ export const BUDGETS = [
   { name: '@salmonui/layout/dashboard-layout/styles.css', css: ['@salmonui/layout/dashboard-layout/styles.css'], budget: 1.5 * KB, external: [] },
   { name: '@salmonui/layout/list', exports: ['@salmonui/layout/list'], budget: 0.32 * KB, external: REACT },
   { name: '@salmonui/layout/list/styles.css', css: ['@salmonui/layout/list/styles.css'], budget: 0.75 * KB, external: [] },
+  // Divider: estimated, not measured yet (2026-12-22).
+  { name: '@salmonui/layout/divider', exports: ['@salmonui/layout/divider'], budget: 0.75 * KB, external: REACT },
+  { name: '@salmonui/layout/divider/styles.css', css: ['@salmonui/layout/divider/styles.css'], budget: 0.75 * KB, external: [] },
+  // Descriptions: estimated, not measured yet (2026-12-22).
+  { name: '@salmonui/layout/descriptions', exports: ['@salmonui/layout/descriptions'], budget: 1.5 * KB, external: REACT },
+  { name: '@salmonui/layout/descriptions/styles.css', css: ['@salmonui/layout/descriptions/styles.css'], budget: 1.35 * KB, external: [] },
+  // Statistic: estimated, not measured yet (2026-12-22).
+  { name: '@salmonui/layout/statistic', exports: ['@salmonui/layout/statistic'], budget: 2 * KB, external: REACT },
+  { name: '@salmonui/layout/statistic/styles.css', css: ['@salmonui/layout/statistic/styles.css'], budget: 1.1 * KB, external: [] },
+  // Typography: estimated, not measured yet (2026-12-22).
+  { name: '@salmonui/layout/typography', exports: ['@salmonui/layout/typography'], budget: 4.2 * KB, external: REACT },
+  { name: '@salmonui/layout/typography/styles.css', css: ['@salmonui/layout/typography/styles.css'], budget: 1.7 * KB, external: [] },
   { name: '@salmonui/export/xlsx (own code)', exports: ['@salmonui/export/xlsx'], budget: 15 * KB, external: 'third-party' },
   // 15.15 KB (2026-12-22): component review fixes, measured 15.10 KB.
   { name: '@salmonui/export/pdf (own code)', exports: ['@salmonui/export/pdf'], budget: 15.15 * KB, external: 'third-party' },

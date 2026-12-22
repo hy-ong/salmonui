@@ -1,6 +1,13 @@
 // Romanian text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Copiază',
+  copied: 'Copiat',
+  expand: 'Extinde',
+  collapse: 'Restrânge',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Redimensionează',
 });

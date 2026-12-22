@@ -1,6 +1,13 @@
 // English text of the @salmonui/layout families: the built-in text of the
 // components, kept equal to it by `npm run locales:english`.
 
+export const typography = /* @__PURE__ */ Object.freeze({
+  copy: 'Copy',
+  copied: 'Copied',
+  expand: 'Expand',
+  collapse: 'Collapse',
+});
+
 export const splitter = /* @__PURE__ */ Object.freeze({
   resizePane: 'Resize',
 });

@@ -2,6 +2,13 @@
 
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Ἀντιγραφή',
+  copied: 'Ἀντιγράφηκε',
+  expand: 'Ἀνάπτυξη',
+  collapse: 'Σύμπτυξη',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Ἀλλαγὴ μεγέθους',
 });

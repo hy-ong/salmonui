@@ -1,0 +1,232 @@
+/* @salmonui/layout/typography: Text, Title, Paragraph and Link. Self-contained; logical properties only. */
+
+.salmon-typography {
+  /* Lines of a multi-line truncation; reset so a nested element does not inherit it. */
+  --salmon-typography-own-lines: 1;
+  overflow-wrap: break-word;
+}
+
+.salmon-typography[data-size='sm'] { font-size: var(--salmon-font-size-sm); }
+.salmon-typography[data-size='md'] { font-size: var(--salmon-font-size-md); }
+.salmon-typography[data-size='lg'] { font-size: var(--salmon-font-size-lg); }
+
+.salmon-typography[data-kind='title'],
+.salmon-typography[data-kind='paragraph'] {
+  margin: 0;
+  font-family: var(--salmon-font-sans);
+  color: var(--salmon-text-primary);
+}
+
+.salmon-typography[data-kind='paragraph'] {
+  line-height: var(--salmon-line-height-normal);
+}
+
+.salmon-typography[data-kind='title'] {
+  font-weight: var(--salmon-font-weight-semibold);
+  line-height: var(--salmon-line-height-tight);
+}
+
+.salmon-typography[data-level='1'] { font-size: calc(var(--salmon-font-size-lg) * 2.25); }
+.salmon-typography[data-level='2'] { font-size: calc(var(--salmon-font-size-lg) * 1.875); }
+.salmon-typography[data-level='3'] { font-size: calc(var(--salmon-font-size-lg) * 1.5); }
+.salmon-typography[data-level='4'] { font-size: calc(var(--salmon-font-size-lg) * 1.25); }
+.salmon-typography[data-level='5'] { font-size: var(--salmon-font-size-lg); }
+
+.salmon-typography[data-kind='link'] {
+  color: var(--salmon-text-link);
+  text-decoration: none;
+}
+
+/* Color alone does not set a link apart from the text around it. */
+:is(p, .salmon-typography) .salmon-typography[data-kind='link'],
+.salmon-typography[data-kind='link'][href]:hover {
+  text-decoration: underline;
+}
+
+.salmon-typography[data-kind='link']:focus-visible {
+  border-radius: var(--salmon-radius-sm);
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
+.salmon-typography[data-tone='neutral'] { color: var(--salmon-text-primary); }
+.salmon-typography[data-tone='secondary'] { color: var(--salmon-text-secondary); }
+.salmon-typography[data-tone='primary'] { color: var(--salmon-color-primary-text); }
+.salmon-typography[data-tone='info'] { color: var(--salmon-color-info-text); }
+.salmon-typography[data-tone='success'] { color: var(--salmon-color-success-text); }
+.salmon-typography[data-tone='warning'] { color: var(--salmon-color-warning-text); }
+.salmon-typography[data-tone='danger'] { color: var(--salmon-color-danger-text); }
+
+.salmon-typography[data-disabled] {
+  color: var(--salmon-text-disabled);
+  cursor: not-allowed;
+  user-select: none;
+}
+
+.salmon-typography code,
+.salmon-typography kbd {
+  padding-inline: 0.25em;
+  border-radius: var(--salmon-radius-sm);
+  background: var(--salmon-surface-sunken);
+  font-family: var(--salmon-font-mono);
+  font-size: 0.875em;
+}
+
+.salmon-typography kbd {
+  border: 1px solid var(--salmon-border-default);
+  border-block-end-width: 2px;
+}
+
+.salmon-typography mark {
+  background: var(--salmon-color-warning-subtle-hover);
+  color: var(--salmon-text-primary);
+}
+
+@media (forced-colors: active) {
+  .salmon-typography mark {
+    background: Mark;
+    color: MarkText;
+  }
+
+  .salmon-typography[data-disabled] {
+    color: GrayText;
+  }
+}
+
+/* Truncation. The content is clamped, so the controls next to it stay visible. */
+.salmon-typography[data-lines],
+.salmon-typography-row[data-lines] {
+  display: flex;
+  align-items: baseline;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+:is(span, a).salmon-typography[data-lines],
+span.salmon-typography-row[data-lines] {
+  display: inline-flex;
+  vertical-align: bottom;
+}
+
+.salmon-typography[data-lines='multi'],
+.salmon-typography-row[data-lines='multi'] {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* A suffix is fitted to the available width, so the text takes all of it. */
+.salmon-typography[data-lines][data-suffix],
+.salmon-typography-row[data-lines][data-suffix] {
+  display: flex;
+}
+
+.salmon-typography-row > .salmon-typography[data-lines] {
+  flex: 0 1 auto;
+}
+
+.salmon-typography-row > .salmon-typography[data-suffix] {
+  flex: 1 1 auto;
+  align-self: stretch;
+}
+
+.salmon-typography-content[data-clamp] {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+}
+
+.salmon-typography-content[data-clamp='single'] {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.salmon-typography-content[data-clamp='multi'] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--salmon-typography-own-lines);
+  line-clamp: var(--salmon-typography-own-lines);
+}
+
+.salmon-typography-content[data-suffix] {
+  flex: 1 1 auto;
+  align-self: stretch;
+}
+
+/* A Title or Link with controls: the element and its buttons side by side. */
+.salmon-typography-row {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+span.salmon-typography-row {
+  display: inline-flex;
+  max-inline-size: 100%;
+}
+
+/* Copy, expand and the caller's actions. */
+.salmon-typography-controls {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--salmon-space-2);
+  margin-inline-start: var(--salmon-space-2);
+  font-size: min(1em, var(--salmon-font-size-lg));
+  vertical-align: middle;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.salmon-typography-controls:first-child {
+  margin-inline: 0 var(--salmon-space-2);
+}
+
+[data-lines='multi'] > .salmon-typography-controls {
+  margin-inline: 0;
+}
+
+.salmon-typography-copy,
+.salmon-typography-expand {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  /* A 24px target (WCAG 2.5.8) that does not make the line taller. */
+  margin-block: min(0px, calc((1em - 24px) / 2));
+  padding: 0;
+  border: 0;
+  border-radius: var(--salmon-radius-sm);
+  background: transparent;
+  color: var(--salmon-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.salmon-typography-expand {
+  padding-inline: var(--salmon-space-2);
+  color: var(--salmon-text-link);
+}
+
+.salmon-typography-copy[data-copied] {
+  color: var(--salmon-color-success-text);
+}
+
+.salmon-typography-copy:hover:not(:disabled),
+.salmon-typography-expand:hover:not(:disabled) {
+  background: var(--salmon-surface-hover);
+}
+
+.salmon-typography-copy:focus-visible,
+.salmon-typography-expand:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
+.salmon-typography-copy:disabled,
+.salmon-typography-expand:disabled {
+  color: var(--salmon-text-disabled);
+  cursor: not-allowed;
+}

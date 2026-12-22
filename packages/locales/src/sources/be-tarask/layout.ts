@@ -1,6 +1,13 @@
 // Belarusian (Taraškievica) text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Капіяваць',
+  copied: 'Скапіявана',
+  expand: 'Разгарнуць',
+  collapse: 'Згарнуць',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Зьмяніць памер',
 });

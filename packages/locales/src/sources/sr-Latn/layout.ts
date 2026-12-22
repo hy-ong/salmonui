@@ -1,6 +1,13 @@
 // Serbian (Latin, Ekavian) text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Kopiraj',
+  copied: 'Kopirano',
+  expand: 'Proširi',
+  collapse: 'Skupi',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Promeni veličinu',
 });

@@ -1,6 +1,13 @@
 // Odia text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'କପି କରନ୍ତୁ',
+  copied: 'କପି କରାଗଲା',
+  expand: 'ବିସ୍ତାର କରନ୍ତୁ',
+  collapse: 'ସଙ୍କୁଚିତ କରନ୍ତୁ',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'ଆକାର ବଦଳାନ୍ତୁ',
 });

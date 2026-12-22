@@ -2,6 +2,13 @@
 
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'คัดลอก',
+  copied: 'คัดลอกแล้ว',
+  expand: 'ขยาย',
+  collapse: 'ย่อ',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'ปรับขนาด',
 });
