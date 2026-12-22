@@ -19,6 +19,7 @@ export default function MenubarBasics() {
   const [open, setOpen] = useState<string | null>(null);
   const [last, setLast] = useState('nothing yet');
   const [hoverDelay, setHoverDelay] = useState(200);
+  const [page, setPage] = useState('alpha');
   return (
     <div style={{ display: 'grid', gap: 16 }}>
       <div className="demo-toolbar">
@@ -62,6 +63,15 @@ export default function MenubarBasics() {
       <p style={{ margin: 0 }}>
         Open menu: {open ?? 'none'} · Last action: {last}
       </p>
+      <div style={{ inlineSize: 240 }}>
+        <Menubar aria-label="Collapsing" selected={page} onSelectedChange={setPage}>
+          {['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot'].map((label) => (
+            <MenubarItem key={label} id={label.toLowerCase()}>
+              {label}
+            </MenubarItem>
+          ))}
+        </Menubar>
+      </div>
       <div style={{ inlineSize: 240 }}>
         <Menubar aria-label="Scrolling" overflow="scroll">
           {['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot'].map((label) => (

@@ -108,6 +108,14 @@
   outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 
+/* The selected item of a Menubar with a selection, and the submenu that contains it. */
+.salmon-menu-item[data-selected]:not([data-disabled]) {
+  color: var(--salmon-color-primary-text);
+}
+.salmon-menu-item[data-selected]:not([data-disabled], [data-highlighted], [data-submenu]) {
+  background: var(--salmon-surface-selected);
+}
+
 /* Danger tone: destructive commands; a disabled item keeps the disabled look below. */
 .salmon-menu-item[data-tone='danger']:not([data-disabled]) {
   color: var(--salmon-color-danger-text);
@@ -276,6 +284,19 @@
   display: none;
 }
 
+/* overflow: 'menu'. A collapsed item stays in the layout behind the overflow
+   item: its width is known when the bar grows again. */
+.salmon-menubar[data-overflow='menu'] {
+  overflow-x: clip;
+}
+.salmon-menubar-item[data-value='salmon-overflow'] {
+  order: 1;
+}
+.salmon-menubar-item[data-collapsed] {
+  order: 2;
+  visibility: hidden;
+}
+
 .salmon-menubar-item {
   box-sizing: border-box;
   display: inline-flex;
@@ -297,6 +318,11 @@
 .salmon-menubar-item:hover,
 .salmon-menubar-item[data-open] {
   background: var(--salmon-surface-hover);
+}
+
+.salmon-menubar-item[data-selected] {
+  color: var(--salmon-color-primary-text);
+  background: var(--salmon-surface-selected);
 }
 
 .salmon-menubar-item:focus-visible {

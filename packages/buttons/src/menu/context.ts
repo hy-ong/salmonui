@@ -15,6 +15,10 @@ export interface MenuRootContextValue {
   /** Submenus open on hover (after `hoverDelay` ms) or on click only. */
   readonly submenuOpen: MenuSubmenuOpen;
   readonly hoverDelay: number;
+  /** The selected `MenuItem` of a `Menubar` with a selection (`undefined`: no selection). */
+  readonly selected?: string | null | undefined;
+  /** A `MenuItem` was chosen and nothing prevented it. */
+  readonly select?: ((id: string, source: MenuSource) => void) | undefined;
   /** The key ('Enter' or ' ') whose synthetic click is being handled; read once by the item. */
   readonly takeKey: () => string | null;
   readonly setKey: (key: string | null) => void;

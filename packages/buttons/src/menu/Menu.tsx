@@ -46,11 +46,13 @@ export function useMenuRootValue(options: {
   readonly container: Element | null | undefined;
   readonly submenuOpen?: MenuSubmenuOpen | undefined;
   readonly hoverDelay?: number | undefined;
+  readonly selected?: string | null | undefined;
+  readonly onSelect?: ((id: string, source: MenuSource) => void) | undefined;
 }): MenuRootContextValue {
   const rootId = useId();
   const latest = useLatest(options);
   const key = useRef<string | null>(null);
-  const { popup, container, submenuOpen = 'hover', hoverDelay = SUBMENU_HOVER_MS } = options;
+  const { popup, container, submenuOpen = 'hover', hoverDelay = SUBMENU_HOVER_MS, selected } = options;
   return useMemo<MenuRootContextValue>(
     () => ({
       rootId,
@@ -58,6 +60,10 @@ export function useMenuRootValue(options: {
       container,
       submenuOpen,
       hoverDelay,
+      selected,
+      select(id, source) {
+        latest.current.onSelect?.(id, source);
+      },
       act(id, item, source, own, keepOpen) {
         const event = createActionEvent(id, item, source);
         own?.(event);
@@ -77,7 +83,7 @@ export function useMenuRootValue(options: {
         key.current = k;
       },
     }),
-    [rootId, popup, container, submenuOpen, hoverDelay, latest],
+    [rootId, popup, container, submenuOpen, hoverDelay, selected, latest],
   );
 }
 
@@ -193,6 +199,7 @@ export type MenuItemRenderProps = HTMLAttributes<HTMLElement> & {
   readonly tabIndex: number;
   readonly 'data-item-id'?: string;
   readonly 'data-tone'?: 'danger' | undefined;
+  readonly 'data-selected'?: '' | undefined;
   readonly href?: string;
   readonly target?: string;
 };
@@ -269,9 +276,14 @@ export function MenuItem(props: MenuItemProps): ReactElement {
     onClick?.(event);
     if (event.defaultPrevented) return;
     root.takeKey();
-    if (root.act(id, item, clickSource(event), onAction, false) && href !== undefined) event.preventDefault();
+    const source = clickSource(event);
+    if (!root.act(id, item, source, onAction, false)) root.select?.(id, source);
+    else if (href !== undefined) event.preventDefault();
   };
+  const selected = root.selected !== undefined && root.selected === id;
   const itemProps: MenuItemRenderProps = {
+    'aria-current': selected ? (href !== undefined ? 'page' : true) : undefined,
+    'data-selected': selected ? '' : undefined,
     ...rest,
     ref: setRef,
     role: 'menuitem',

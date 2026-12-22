@@ -7,21 +7,25 @@
 // another top-level item (arrows from inside the menu, or the pointer) opens
 // that one. `value` is the open top-level menu. `overflow: 'scroll'` scrolls
 // the bar; its start / end indicators are toggled from scroll and resize
-// listeners through data attributes, never React state.
+// listeners through data attributes, never React state. `overflow: 'menu'`
+// measures the items and renders the ones that do not fit a second time, as
+// submenus and items of a trailing menu; in the bar they stay in the layout,
+// invisible, so their widths are known when the bar grows again.
 
-import { createContext, use, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode, type Ref, type CSSProperties } from 'react';
-import { MenuRootContext } from './context.js';
+import { Children, createContext, Fragment, isValidElement, use, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode, type Ref, type CSSProperties } from 'react';
+import { MenuRootContext, useMenuRoot } from './context.js';
 import { MenuList } from './list.js';
-import { createActionEvent, useMenuRootValue, type MenuItemRenderProps } from './Menu.js';
+import { createActionEvent, MenuItem, Submenu, useMenuRootValue, type MenuItemRenderProps } from './Menu.js';
 import { usePopupMenuContent } from './content.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV } from '@salmonui/core/internal/dev';
-import { useLocaleText } from '@salmonui/core/internal/locale';
+import { LocaleContext, useLocaleText } from '@salmonui/core/internal/locale';
 import { isRtl } from '@salmonui/core/internal/position';
 import { pressSource } from '@salmonui/core/internal/press';
 import { applyRovingMove, isTypeaheadKey, useTypeahead } from '@salmonui/core/internal/roving';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
-import type { MenuActionEvent, MenuItemData, MenuOpenChangeReason, MenuSource, MenuSubmenuOpen } from './types.js';
+import type { SplitButtonLocaleText } from './SplitButton.js';
+import type { MenuActionEvent, MenuChangeEvent, MenuItemData, MenuOpenChangeReason, MenuSource, MenuSubmenuOpen } from './types.js';
 
 /** Why the open top-level menu changed; `'navigate'` is an arrow key or the pointer moving across the bar. */
 export type MenubarValueChangeReason = MenuOpenChangeReason | 'navigate';
@@ -64,13 +68,26 @@ export interface MenubarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
   readonly defaultValue?: string | null;
   readonly onValueChange?: (value: string | null, event: MenubarValueChangeEvent) => void;
   readonly onBeforeValueChange?: (event: MenubarBeforeValueChangeEvent) => void;
+  /**
+   * The selected `MenuItem` or `MenubarItem` (its `id`), or `null`: the current page of a navigation bar.
+   * It and the top-level item that contains it are highlighted. Without `selected`, `defaultSelected`
+   * and `onSelectedChange` the bar has no selection.
+   */
+  readonly selected?: string | null | undefined;
+  readonly defaultSelected?: string | null | undefined;
+  /** An item was chosen (not a checkbox or radio item). */
+  readonly onSelectedChange?: ((id: string, event: MenuChangeEvent) => void) | undefined;
   /** A chosen item of any menu or a `MenubarItem`; `event.preventDefault()` keeps the menu open. */
   readonly onAction?: (event: MenuActionEvent) => void;
   /** `'hover'` (default): nested submenus open after `hoverDelay`, and while a menu is open the pointer moves it across the bar. `'click'`: both need a click. */
   readonly submenuOpen?: MenuSubmenuOpen;
   readonly hoverDelay?: number;
-  /** `'scroll'`: the bar scrolls when its items do not fit, with indicators at the ends. Default `'none'`. */
-  readonly overflow?: 'none' | 'scroll';
+  /**
+   * What happens to the items that do not fit. `'menu'` (default): they move into a trailing
+   * "More options" menu (`value` `'salmon-overflow'`). `'scroll'`: the bar scrolls, with indicators at the
+   * ends. `'none'`: they overflow.
+   */
+  readonly overflow?: 'menu' | 'scroll' | 'none';
   /** Portal target of the menus (default `document.body`). */
   readonly container?: Element | null;
   readonly localeText?: Partial<MenubarLocaleText>;
@@ -90,6 +107,50 @@ interface MenubarContextValue {
   readonly submenuOpen: MenuSubmenuOpen;
   readonly hoverDelay: number | undefined;
   readonly container: Element | null | undefined;
+  /** The selected item, `undefined` without a selection. */
+  readonly selected: string | null | undefined;
+  readonly select: (id: string, source: MenuSource) => void;
+  /** `overflow: 'menu'`: items with an index from here on are collapsed. */
+  readonly fit: number;
+  /** The items render inside the overflow menu. */
+  readonly inMenu?: boolean;
+}
+
+/** Position of a child in the bar (`overflow: 'menu'`). */
+const IndexContext = createContext<number | undefined>(undefined);
+
+/** `Menubar value` of the overflow menu. */
+const MORE = 'salmon-overflow';
+/** Width of the overflow item before it is measured: an icon and its padding. */
+const MORE_WIDTH = 32;
+
+/** Each child with its position, in document order (arrays and fragments are flattened). */
+function indexed(children: ReactNode): ReactNode {
+  let next = 0;
+  const walk = (nodes: ReactNode): ReactNode =>
+    Children.map(nodes, (child) => {
+      if (!isValidElement<{ children?: ReactNode }>(child)) return child;
+      if (child.type === Fragment) return <Fragment key={child.key}>{walk(child.props.children)}</Fragment>;
+      return (
+        <IndexContext key={child.key} value={next++}>
+          {child}
+        </IndexContext>
+      );
+    });
+  return walk(children);
+}
+
+function dataHas(items: readonly MenuItemData[], id: string): boolean {
+  return items.some((item) => (item.items ? dataHas(item.items, id) : item.id === id));
+}
+
+/** The entries of a menu contain the item `id` (JSX entries or `items` data). An entry wrapped in a component is not seen. */
+function menuHas(node: ReactNode, items: readonly MenuItemData[] | undefined, id: string): boolean {
+  if (node == null) return !!items && dataHas(items, id);
+  return Children.toArray(node).some((child) => {
+    if (!isValidElement<{ id?: string; children?: ReactNode; items?: readonly MenuItemData[] }>(child)) return false;
+    return child.type === MenuItem ? child.props.id === id : menuHas(child.props.children, child.props.items, id);
+  });
 }
 
 const MenubarContext = createContext<MenubarContextValue | null>(null);
@@ -100,7 +161,7 @@ function useMenubar(component: string): MenubarContextValue {
   return bar;
 }
 
-const TOP = ':scope > [role="menuitem"]';
+const TOP = ':scope > [role="menuitem"]:not([data-collapsed])';
 
 function enabled(el: Element | undefined): el is HTMLElement {
   return !!el && el.getAttribute('aria-disabled') !== 'true';
@@ -110,6 +171,12 @@ function cx(...parts: (string | undefined | false)[]): string {
   return parts.filter(Boolean).join(' ');
 }
 
+const DOTS = (
+  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false">
+    <path d="M4.5 8a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0m4.75 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0M14 8a1.25 1.25 0 1 1-2.5 0A1.25 1.25 0 0 1 14 8" />
+  </svg>
+);
+
 const ARROW = (
   <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
     <path d="M10 3.5 5.5 8l4.5 4.5" />
@@ -118,17 +185,21 @@ const ARROW = (
 
 /** APG Menubar: `role="menubar"`, horizontal, one tab stop. */
 export function Menubar(props: MenubarProps): ReactElement {
-  const { children, value: valueProp, defaultValue, onValueChange, onBeforeValueChange, onAction, submenuOpen = 'hover', hoverDelay, overflow = 'none', container, localeText, ref, className, onKeyDown, onFocus, ...rest } = props;
+  const { children, value: valueProp, defaultValue, onValueChange, onBeforeValueChange, selected: selectedProp, defaultSelected, onSelectedChange, onAction, submenuOpen = 'hover', hoverDelay, overflow = 'menu', container, localeText, ref, className, onKeyDown, onFocus, ...rest } = props;
   const [value, setValue] = useControllableState<string | null, [MenubarValueChangeEvent]>(valueProp, defaultValue ?? null, onValueChange, 'Menubar value');
+  const [chosen, setChosen] = useControllableState<string | null, [MenuChangeEvent]>(selectedProp, defaultSelected ?? null, onSelectedChange as ((id: string | null, event: MenuChangeEvent) => void) | undefined, 'Menubar selected');
+  const selected = selectedProp !== undefined || defaultSelected !== undefined || onSelectedChange ? chosen : undefined;
+  const [measured, setFit] = useState(Infinity);
+  const fit = overflow === 'menu' ? measured : Infinity;
   const [edge, setEdge] = useState<Edge>('first');
   const own = useRef<HTMLDivElement | null>(null);
   const highlighted = useRef<HTMLElement | null>(null);
   const typeahead = useTypeahead();
   const labels = useRef<WeakMap<Element, string>>(new WeakMap());
   const controlled = valueProp !== undefined;
-  const latest = useRef({ value, committed: value, controlled, onBeforeValueChange, onAction, setValue });
+  const latest = useRef({ value, committed: value, controlled, onBeforeValueChange, onAction, setValue, setChosen });
   useLayoutEffect(() => {
-    latest.current = { value, committed: value, controlled, onBeforeValueChange, onAction, setValue };
+    latest.current = { value, committed: value, controlled, onBeforeValueChange, onAction, setValue, setChosen };
     labels.current = new WeakMap();
   });
 
@@ -170,8 +241,13 @@ export function Menubar(props: MenubarProps): ReactElement {
       submenuOpen,
       hoverDelay,
       container,
+      selected,
+      select(id, source) {
+        latest.current.setChosen(id, Object.freeze({ source, reason: 'action' as const }));
+      },
+      fit,
     }),
-    [value, edge, submenuOpen, hoverDelay, container],
+    [value, edge, submenuOpen, hoverDelay, container, selected, fit],
   );
 
   const items = (): HTMLElement[] => (own.current ? [...own.current.querySelectorAll<HTMLElement>(TOP)] : []);
@@ -179,7 +255,10 @@ export function Menubar(props: MenubarProps): ReactElement {
   // The roving tab stop: the first enabled item until one takes focus (set in the DOM, not React state).
   useLayoutEffect(() => {
     const h = highlighted.current;
-    if (h?.isConnected && own.current?.contains(h)) return;
+    if (h?.isConnected && own.current?.contains(h)) {
+      if (!h.hasAttribute('data-collapsed')) return;
+      h.tabIndex = -1;
+    }
     const first = items().find((el) => enabled(el));
     if (first) first.tabIndex = 0;
     highlighted.current = first ?? null;
@@ -203,6 +282,45 @@ export function Menubar(props: MenubarProps): ReactElement {
       observer?.disconnect();
     };
   }, [overflow, children]);
+
+  // overflow: 'menu': how many children fit. Collapsed ones keep their width, so growing measures the same.
+  const collapsing = fit !== Infinity;
+  useLayoutEffect(() => {
+    const el = own.current;
+    if (overflow !== 'menu' || !el) return;
+    const measure = (): void => {
+      const style = getComputedStyle(el);
+      const px = (value: string): number => parseFloat(value) || 0;
+      const gap = px(style.columnGap);
+      const room = el.getBoundingClientRect().width - px(style.paddingInlineStart) - px(style.paddingInlineEnd) - px(style.borderInlineStartWidth) - px(style.borderInlineEndWidth) + gap + 0.5;
+      const widths: number[] = [];
+      let more = MORE_WIDTH + gap;
+      // Other children (not menubar items) always stay.
+      let fixed = 0;
+      for (const child of el.children) {
+        const width = child.getBoundingClientRect().width + gap;
+        const index = (child as HTMLElement).dataset['index'];
+        if (index !== undefined) widths[Number(index)] = (widths[Number(index)] ?? 0) + width;
+        else if ((child as HTMLElement).dataset['value'] === MORE) more = width;
+        else fixed += width;
+      }
+      const total = widths.reduce((sum, width) => sum + width, fixed);
+      if (total <= room) return setFit(Infinity);
+      let used = fixed + more;
+      let count = 0;
+      for (; count < widths.length; count++) {
+        used += widths[count] ?? 0;
+        if (used > room) break;
+      }
+      setFit(count);
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    observer?.observe(el);
+    // Late fonts and icons change the items, not the bar.
+    for (const child of el.children) observer?.observe(child);
+    return () => observer?.disconnect();
+  }, [overflow, children, collapsing]);
 
   const focusEl = (el: HTMLElement | undefined): void => {
     if (el && el.ownerDocument.activeElement !== el) el.focus();
@@ -316,7 +434,9 @@ export function Menubar(props: MenubarProps): ReactElement {
     el.scrollBy({ left: direction * (isRtl(el) ? -1 : 1) * el.clientWidth * 0.8, behavior: 'smooth' });
   };
   const text = { ...MENUBAR_DEFAULT_LOCALE_TEXT, ...useLocaleText('menubar', localeText) };
+  const moreLabel = use(LocaleContext)?.('splitButton', undefined as SplitButtonLocaleText | undefined)?.menuLabel ?? 'More options';
   const setRef = useMergedRef(ref, own);
+  const content = overflow === 'menu' ? indexed(children) : children;
   return (
     <div
       {...rest}
@@ -324,7 +444,7 @@ export function Menubar(props: MenubarProps): ReactElement {
       role="menubar"
       aria-orientation="horizontal"
       className={cx('salmon-menubar', className)}
-      data-overflow={overflow === 'scroll' ? 'scroll' : undefined}
+      data-overflow={overflow === 'none' ? undefined : overflow}
       onKeyDown={handleKeyDown}
       onFocus={handleFocus}
     >
@@ -333,7 +453,14 @@ export function Menubar(props: MenubarProps): ReactElement {
           {ARROW}
         </span>
       ) : null}
-      <MenubarContext value={ctx}>{children}</MenubarContext>
+      <MenubarContext value={ctx}>
+        {content}
+        {collapsing ? (
+          <TopMenu value={MORE} label={DOTS} aria-label={moreLabel} title={moreLabel}>
+            <MenubarContext value={{ ...ctx, inMenu: true }}>{content}</MenubarContext>
+          </TopMenu>
+        ) : null}
+      </MenubarContext>
       {overflow === 'scroll' ? (
         <span className="salmon-menubar-scroll" data-direction="forward" aria-hidden="true" title={text.scrollForward} onClick={scrollBy(1)}>
           {ARROW}
@@ -366,6 +493,8 @@ export interface MenubarMenuProps extends TopItemDomProps {
   readonly style?: CSSProperties;
   readonly menuClassName?: string;
   readonly menuStyle?: CSSProperties;
+  /** Highlights the item (default: its menu contains the `selected` item of the bar; an entry wrapped in a component is not seen). */
+  readonly selected?: boolean | undefined;
   /** The top-level `role="menuitem"` element. */
   readonly ref?: Ref<HTMLDivElement>;
 }
@@ -384,15 +513,50 @@ function ItemBody(props: { icon: ReactNode; children: ReactNode }) {
 }
 
 /** A top-level item that opens a menu (`aria-haspopup="menu"`, `aria-expanded`). */
-export function MenubarMenu(props: MenubarMenuProps): ReactElement {
+export function MenubarMenu(props: MenubarMenuProps): ReactElement | null {
   const bar = useMenubar('MenubarMenu');
-  const { value: valueProp, label, icon, disabled, textValue, children, items, renderItem, id, className, style, menuClassName, menuStyle, ref, onClick, onPointerEnter, ...rest } = props;
+  const index = use(IndexContext);
+  const selected = props.selected ?? (bar.selected != null && menuHas(props.children, props.items, bar.selected));
+  if (!bar.inMenu) return <TopMenu {...props} selected={selected} index={index} />;
+  return index !== undefined && index >= bar.fit ? <CollapsedMenu {...props} selected={selected} /> : null;
+}
+
+/** A menu that did not fit: a submenu of the overflow menu. */
+function CollapsedMenu(props: MenubarMenuProps): ReactElement {
+  const { label, icon, disabled, textValue, children, items, renderItem, menuClassName, menuStyle, title, selected } = props;
+  const { content, menu } = usePopupMenuContent(children, items, renderItem, 'MenubarMenu');
+  const outer = useMenuRoot('MenubarMenu');
+  const own = menu?.onAction;
+  // The `Menu` element's own `onAction` runs after the item's, before the bar's.
+  const root = useMemo(
+    () =>
+      own
+        ? {
+            ...outer,
+            act: (id: string, item: MenuItemData | undefined, source: MenuSource, onAction: ((event: MenuActionEvent) => void) | undefined, keepOpen: boolean) =>
+              outer.act(id, item, source, (event) => (onAction?.(event), own(event)), keepOpen),
+          }
+        : outer,
+    [outer, own],
+  );
+  const style = menu?.style || menuStyle ? { ...menu?.style, ...menuStyle } : undefined;
+  return (
+    <Submenu label={label} icon={icon} disabled={disabled} textValue={textValue} title={title} menuClassName={cx(menu?.className, menuClassName)} {...(style ? { menuStyle: style } : {})} data-selected={selected ? '' : undefined}>
+      <MenuRootContext value={root}>{content}</MenuRootContext>
+    </Submenu>
+  );
+}
+
+function TopMenu(props: MenubarMenuProps & { readonly index?: number | undefined }): ReactElement {
+  const bar = useMenubar('MenubarMenu');
+  const { value: valueProp, label, icon, disabled, textValue, children, items, renderItem, id, className, style, menuClassName, menuStyle, selected, index, ref, onClick, onPointerEnter, ...rest } = props;
   const autoValue = useId();
   const autoId = useId();
   const menuId = useId();
   const value = valueProp ?? autoValue;
   const triggerId = id ?? autoId;
-  const open = bar.value === value;
+  const collapsed = index !== undefined && index >= bar.fit;
+  const open = bar.value === value && !collapsed;
   const triggerRef = useRef<HTMLDivElement | null>(null);
   const close = (reason: MenuOpenChangeReason, source: MenuSource): void => {
     // A menu that the bar already moved away from (focus left it for the next one).
@@ -403,6 +567,11 @@ export function MenubarMenu(props: MenubarMenuProps): ReactElement {
     const lost = !active || active === doc?.body || !!active.closest('[role="menu"]');
     if (bar.request(null, reason, source) && (reason !== 'outside' || lost)) trigger?.focus({ preventScroll: true });
   };
+  // Its item collapsed while the menu was open (or `value` names a collapsed menu).
+  const stranded = collapsed && bar.value === value;
+  useLayoutEffect(() => {
+    if (stranded) bar.request(null, 'outside', 'api');
+  }, [stranded]); // eslint-disable-line react-hooks/exhaustive-deps
   const { content, menu } = usePopupMenuContent(children, items, renderItem, 'MenubarMenu');
   const root = useMenuRootValue({
     onAction: (event) => {
@@ -414,6 +583,8 @@ export function MenubarMenu(props: MenubarMenuProps): ReactElement {
     container: bar.container,
     submenuOpen: bar.submenuOpen,
     hoverDelay: bar.hoverDelay,
+    selected: bar.selected,
+    onSelect: bar.select,
   });
   const popup = useMemo(() => ({ anchorRef: triggerRef as { current: HTMLElement | null }, side: 'block' as const, placement: 'bottom-start' as const, onOutside: () => root.close('outside', 'pointer') }), [root]);
   const setRef = useMergedRef(ref, triggerRef);
@@ -432,6 +603,9 @@ export function MenubarMenu(props: MenubarMenuProps): ReactElement {
         className={cx('salmon-menubar-item', className)}
         style={style}
         data-value={value}
+        data-index={index}
+        data-collapsed={collapsed ? '' : undefined}
+        data-selected={selected ? '' : undefined}
         data-open={open ? '' : undefined}
         data-disabled={disabled ? '' : undefined}
         data-text-value={textValue}
@@ -487,15 +661,29 @@ export interface MenubarItemProps extends TopItemDomProps {
   readonly render?: (props: MenuItemRenderProps) => ReactElement;
   readonly className?: string;
   readonly style?: CSSProperties;
+  /** Highlights the item (`aria-current`; default: it is the `selected` item of the bar). */
+  readonly selected?: boolean | undefined;
   readonly ref?: Ref<HTMLElement>;
 }
 
 /** A top-level command or link without a menu. */
-export function MenubarItem(props: MenubarItemProps): ReactElement {
+export function MenubarItem(props: MenubarItemProps): ReactElement | null {
+  const bar = useMenubar('MenubarItem');
+  const index = use(IndexContext);
+  const selected = props.selected ?? (bar.selected !== undefined && bar.selected === props.id);
+  if (!bar.inMenu) return <TopItem {...props} selected={selected} index={index} />;
+  if (index === undefined || index < bar.fit) return null;
+  // It did not fit: an item of the overflow menu. `className`, `style` and `ref` belong to the one in the bar.
+  const { className: _className, style: _style, ref: _ref, selected: _selected, ...item } = props;
+  return <MenuItem {...item} aria-current={selected ? (props.href !== undefined ? 'page' : true) : undefined} data-selected={selected ? '' : undefined} />;
+}
+
+function TopItem(props: MenubarItemProps & { readonly index?: number | undefined }): ReactElement {
   const bar = useMenubar('MenubarItem');
   const setRef = useMergedRef(props.ref);
-  const { id, children, icon, disabled, textValue, href, target, onAction, render, className, style, ref, onClick, ...rest } = props;
+  const { id, children, icon, disabled, textValue, href, target, onAction, render, className, style, selected, index, ref, onClick, ...rest } = props;
   const common = {
+    'aria-current': selected ? (href !== undefined ? ('page' as const) : true) : undefined,
     ...rest,
     role: 'menuitem',
     tabIndex: -1,
@@ -503,6 +691,9 @@ export function MenubarItem(props: MenubarItemProps): ReactElement {
     style,
     'aria-disabled': disabled ? true : undefined,
     'data-item-id': id,
+    'data-index': index,
+    'data-collapsed': index !== undefined && index >= bar.fit ? '' : undefined,
+    'data-selected': selected ? '' : undefined,
     'data-disabled': disabled ? '' : undefined,
     'data-text-value': textValue,
     onClick: (event: MouseEvent<HTMLElement>) => {
@@ -512,10 +703,12 @@ export function MenubarItem(props: MenubarItemProps): ReactElement {
       }
       onClick?.(event);
       if (event.defaultPrevented) return;
-      const action = createActionEvent(id, undefined, pressSource(event));
+      const source = pressSource(event);
+      const action = createActionEvent(id, undefined, source);
       onAction?.(action);
       bar.onAction(action);
-      if (action.defaultPrevented && href !== undefined) event.preventDefault();
+      if (!action.defaultPrevented) bar.select(id, source);
+      else if (href !== undefined) event.preventDefault();
     },
   };
   const body = <ItemBody icon={icon}>{children}</ItemBody>;

@@ -213,6 +213,16 @@ function Page() {
             ))}
           </Menubar>
         </div>
+        <div id="bar-menu-box" style={{ inlineSize: 220 }}>
+          <Menubar id="bar-menu" aria-label="Collapsing" defaultSelected="alpha-1" onSelectedChange={(id, event) => log('selected', id, event.source)} onAction={(event) => log('menu-action', event.id)}>
+            {['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo'].map((label) => (
+              <MenubarMenu key={label} value={label.toLowerCase()} label={label} id={`c-${label.toLowerCase()}`}>
+                <MenuItem id={`${label.toLowerCase()}-1`}>{label} 1</MenuItem>
+              </MenubarMenu>
+            ))}
+            <MenubarItem id="last">Last</MenubarItem>
+          </Menubar>
+        </div>
         <ControlledMenubar />
         <CanvasMenu />
         <ExternalTarget />
