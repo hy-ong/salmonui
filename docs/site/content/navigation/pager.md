@@ -116,7 +116,9 @@ ignored.
 />
 ```
 
-A click still pages through `onBeforePageChange` / `onPageChange`. The pager
+A click still pages through `onBeforePageChange` / `onPageChange`; on a link
+the change and `onPageChange` follow right after the click event, so the
+link's `href` does not move while it is being followed. The pager
 calls `preventDefault()` on the link when the item is disabled or the change
 is cancelled, so a router link does not navigate either. A click with
 Ctrl, Meta, Shift or Alt, or with another mouse button, is left to the

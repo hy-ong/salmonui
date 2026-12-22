@@ -341,7 +341,8 @@ export function Pager(props: PagerProps): ReactNode {
 
   // `focus`: a keyboard change moves focus to the new current page button (not from the page field).
   // False when the change was refused (disabled or cancelled), so a link does not navigate.
-  const goToPage = (target: number, source: PagerSource, focus = source === 'keyboard'): boolean => {
+  // `defer` (links): React would otherwise re-render during the click and change the `href` before it is followed.
+  const goToPage = (target: number, source: PagerSource, focus = source === 'keyboard', defer = false): boolean => {
     if (disabled && source !== 'api') return false;
     const next = clampPage(target, reachable);
     focusPage.current = 0;
@@ -349,7 +350,9 @@ export function Pager(props: PagerProps): ReactNode {
     const fields = { page: next, previousPage: page, source, reason: 'navigate' as const };
     if (vetoed(onBeforePageChange, fields)) return false;
     if (focus) focusPage.current = next;
-    setPage(next, onPageChange && Object.freeze(fields));
+    const commit = (): void => setPage(next, onPageChange && Object.freeze(fields));
+    if (defer) setTimeout(commit);
+    else commit();
     return true;
   };
 
@@ -387,7 +390,8 @@ export function Pager(props: PagerProps): ReactNode {
     }
     // A modified or non-primary click on a link is the browser's (new tab, download).
     if (link && (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
-    if (!goToPage(Number(item.dataset['page']), pressSource(event)) && link) event.preventDefault();
+    const source = pressSource(event);
+    if (!goToPage(Number(item.dataset['page']), source, source === 'keyboard', link !== null) && link) event.preventDefault();
   };
 
   const onNavKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
