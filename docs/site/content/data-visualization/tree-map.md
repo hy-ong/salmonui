@@ -49,7 +49,8 @@ by exact value, or to opacity (desaturation: 30 % at the first stop value, full 
 
 With `drill="click"` (default) a click on a group, or Enter, drills in;
 Backspace and Escape drill out; `drill={false}` turns drilling off. The path
-(an array of group keys from the root) is the `path` / `defaultPath` /
+(an array of group keys from the root; a label repeated among siblings counts
+up, `A` and `A (2)`) is the `path` / `defaultPath` /
 `onPathChange(path, { source, reason })` triad: with `path` the drill is
 controlled, so the application can persist it or veto it by not applying the
 change; with `defaultPath` the component keeps it. `reason` is `'drill'`,

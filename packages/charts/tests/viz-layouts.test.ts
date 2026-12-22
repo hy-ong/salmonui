@@ -187,6 +187,11 @@ describe('viz:treemap', () => {
     assert.equal(tree.value, 5);
     assert.deepEqual(tree.children[0]!.path, ['x']);
   });
+  it('keeps the paths of siblings with the same label apart', () => {
+    const tree = hierarchy([{ n: 'A', w: 1 }, { n: 'A', w: 2 }, { n: 'A (2)', w: 3 }, { n: 'B', w: 4 }], { weight: (d) => d.w, key: (d) => d.n });
+    assert.deepEqual(tree.children.map((c) => [c.key, ...c.path]), [['A', 'A'], ['A', 'A (3)'], ['A (2)', 'A (2)'], ['B', 'B']]);
+    assert.equal(findNode(tree, ['A (3)'])?.value, 2);
+  });
   it('squarifies with areas proportional to weight and no overlap', () => {
     const rects = treemapLayout(root, { width: 200, height: 100, levels: [{ gap: 0 }], leafGap: 0 });
     const leaves = rects.filter((r) => r.leaf);

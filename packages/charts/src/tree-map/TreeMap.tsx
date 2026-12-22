@@ -74,7 +74,7 @@ export function TreeMap(props: TreeMapProps): ReactNode {
 
   // Colors: top-level group slot, then field, scale and getItemStyle overrides.
   const colorCache = new Map<TreeNode<unknown>, string>();
-  const topIndex = (n: TreeNode<unknown>) => root.children.findIndex((c) => c.key === n.path[0]);
+  const topIndex = (n: TreeNode<unknown>) => root.children.findIndex((c) => c.path[0] === n.path[0]);
   const toItem = (n: TreeNode<unknown>, color: string): TreeMapItem => ({ path: n.path, label: n.key, value: n.value, depth: n.depth, leaf: n.children.length === 0, datum: n.item, color });
   const colorOf = (n: TreeNode<unknown>): string => {
     let c = colorCache.get(n);
@@ -91,7 +91,7 @@ export function TreeMap(props: TreeMapProps): ReactNode {
 
   const legendOpt = props.legend;
   const legendCfg = typeof legendOpt === 'object' ? legendOpt : {};
-  const legendItems: VizLegendItem[] = legendOpt ? current.children.map((c) => ({ id: c.key, label: c.key, color: colorOf(c), shape: 'rectangle', hidden: false })) : [];
+  const legendItems: VizLegendItem[] = legendOpt ? current.children.map((c) => ({ id: String(c.path[current.depth]), label: c.key, color: colorOf(c), shape: 'rectangle', hidden: false })) : [];
   const layout = layoutFrame({ width: size.width, height: size.height, title: props.title, subtitle: props.subtitle, legend: legendItems.length ? { position: legendCfg.position ?? 'bottom', items: legendItems, title: legendCfg.title } : null });
   const legendPager = useLegendPager(layout.legend, size.width, size.height);
   const top = layout.plot.y + (props.breadcrumbs ? BREADCRUMB : 0);
@@ -325,7 +325,7 @@ export function TreeMap(props: TreeMapProps): ReactNode {
           {...legendPager}
           label={legendCfg.title ?? text.legend}
           toggle={false}
-          onHighlight={legendCfg.mode === 'interactive' ? (id) => store.set({ legendHover: id === null ? -1 : siblings.findIndex((i) => rects[i]?.node.key === id) }) : undefined}
+          onHighlight={legendCfg.mode === 'interactive' ? (id) => store.set({ legendHover: id === null ? -1 : siblings.findIndex((i) => rects[i]?.node.path[current.depth] === id) }) : undefined}
         />
       ) : null}
       {props.tooltip !== false ? <TreeTooltip frame={frame} rects={rects} idBase={idBase} render={typeof props.tooltip === 'object' ? props.tooltip.render : undefined} item={(r) => toItem(r.node, colorOf(r.node))} format={valueFmt} /> : null}
@@ -432,7 +432,7 @@ function TreeList({ node, format, label }: { readonly node: TreeNode<unknown>; r
     n.children.length ? (
       <ul>
         {n.children.slice(0, 500).map((c) => (
-          <li key={c.key}>
+          <li key={c.path[c.depth - 1]}>
             {`${c.key}: ${format(c.value)}`}
             {depth < 6 ? list(c, depth + 1) : null}
           </li>

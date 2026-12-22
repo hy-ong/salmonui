@@ -8,7 +8,7 @@ import { r2 } from './ticks.js';
 
 export interface TreeNode<T> {
   readonly item: T | null;
-  /** Path of group keys or leaf labels from the root, the drill-down address. */
+  /** Path of group keys or leaf labels from the root, the drill-down address; a label its siblings already use counts up (`A`, `A (2)`). */
   readonly path: readonly string[];
   readonly key: string;
   readonly depth: number;
@@ -49,9 +49,15 @@ export function hierarchy<T>(data: readonly T[], options: HierarchyOptions<T>): 
       return out;
     }
     const out: TreeNode<T>[] = [];
+    const keys = items.map(options.key);
+    const taken = new Set(keys);
+    const uses = new Map<string, number>();
     items.forEach((it, i) => {
-      const k = options.key(it, i);
-      const p = [...path, k];
+      const k = keys[i] as string;
+      let n = (uses.get(k) ?? 0) + 1;
+      while (n > 1 && taken.has(`${k} (${n})`)) n++;
+      uses.set(k, n);
+      const p = [...path, n > 1 ? `${k} (${n})` : k];
       const kids = options.children?.(it);
       if (kids && kids.length) {
         const children = build(kids, depth + 1, p);
@@ -72,7 +78,7 @@ export function hierarchy<T>(data: readonly T[], options: HierarchyOptions<T>): 
 export function findNode<T>(root: TreeNode<T>, path: readonly string[]): TreeNode<T> | null {
   let node: TreeNode<T> | undefined = root;
   for (const k of path) {
-    node = node.children.find((c) => c.key === k);
+    node = node.children.find((c) => c.path[c.depth - 1] === k);
     if (!node) return null;
   }
   return node;
