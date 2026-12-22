@@ -56,6 +56,8 @@ export function createPivotWorkerEngine(worker: WorkerLike, options: PivotWorker
   const listeners = new Set<() => void>();
   let summary: PivotSummary | null = null;
   let model = normalizePivotModel(options.model);
+  /** `setModel` calls still waiting for their turn; `model` already holds the last one. */
+  let waiting = 0;
   let inFlight = 0;
   let failed = false;
   let destroyed = false;
@@ -84,7 +86,10 @@ export function createPivotWorkerEngine(worker: WorkerLike, options: PivotWorker
     notify();
     try {
       const s = await work;
-      if (!summary || s.version >= summary.version) (summary = s), (model = s.model);
+      if (!summary || s.version >= summary.version) {
+        summary = s;
+        if (!waiting) model = s.model;
+      }
       failed = false;
       return s;
     } catch (e) {
@@ -125,10 +130,16 @@ export function createPivotWorkerEngine(worker: WorkerLike, options: PivotWorker
     getStatus: () => (failed ? 'error' : inFlight > 0 ? 'computing' : summary ? 'ready' : 'idle'),
     getModel: () => model,
     setModel(input) {
-      if (typeof input !== 'function') model = normalizePivotModel(input);
+      const given = typeof input === 'function' ? null : normalizePivotModel(input);
+      if (given) {
+        model = given;
+        waiting++;
+      }
       return serial(() => {
-        if (typeof input === 'function') model = normalizePivotModel(input(model));
-        return track(send<PivotSummary>({ op: 'call', method: 'setModel', args: [model] }));
+        if (given) waiting--;
+        const next = given ?? normalizePivotModel((input as (m: PivotModel) => PivotModelInput)(summary?.model ?? model));
+        if (!waiting) model = next;
+        return track(send<PivotSummary>({ op: 'call', method: 'setModel', args: [next] }));
       });
     },
     setData: (rows) => serial(() => track((async () => (await upload(rows), send<PivotSummary>({ op: 'data' })))())),
