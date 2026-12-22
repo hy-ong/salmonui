@@ -3,6 +3,7 @@
 
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';
 import type { FieldValidation } from '@salmonui/core/validation';
+import type { FormControlProps } from '@salmonui/core/internal/field/form-control';
 import type { CollectionKey } from '../internal/collection/collection.js';
 import type { RemoteQuery, RemoteSource as SharedRemoteSource } from '../internal/collection/remote.js';
 
@@ -193,7 +194,7 @@ export interface DropdownCommonProps<Item> {
  * `aria-labelledby` / `aria-describedby` / `aria-errormessage`. Without any
  * of them the markup is the bare control.
  */
-export interface DropdownFieldProps {
+export interface DropdownFieldProps extends FormControlProps {
   /** Visible label above the control; names it through `aria-labelledby` (an explicit `aria-labelledby` prop wins). */
   readonly label?: ReactNode;
   /** Help text below the control, referenced by `aria-describedby`. */

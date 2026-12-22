@@ -25,11 +25,16 @@
 }
 
 .salmon-dropdown-field-description,
-.salmon-dropdown-field-error {
+.salmon-dropdown-field-error,
+.salmon-dropdown-field-warning {
   font-size: var(--salmon-font-size-sm);
   color: var(--salmon-text-secondary);
 }
 
 .salmon-dropdown-field-error {
   color: var(--salmon-color-danger-text);
+}
+
+.salmon-dropdown-field-warning {
+  color: var(--salmon-color-warning-text);
 }

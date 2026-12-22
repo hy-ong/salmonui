@@ -14,6 +14,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { changeEvent, HiddenSelect, Icon, ICON_CHEVRON, isImeKey, TriggerSizer, ICON_X, joinLabels, preventFocusLoss, resolvePopupContext, rootClass, sourceOf, type PopupContext } from '../dropdown/core.js';
 import type { DropdownEventSource, DropdownOpenChangeEvent, DropdownOpenChangeReason, DropdownValueChangeEvent, DropdownValueChangeReason } from '../dropdown/types.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
+import { CHOICE_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { createCollectionStore, type CollectionStore } from '@salmonui/core/internal/collection/store';
 import { createTreeStore, DISABLED, HAS_CHILDREN, type TreeKey, type TreeStore } from '@salmonui/core/internal/tree-store';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
@@ -111,7 +112,8 @@ export const SELECT_ALL_NODE = -2;
  * A dropdown whose popup is a tree. `ref`
  * receives the trigger `<button role="combobox">`.
  */
-export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactNode {
+export function TreeSelect<Item = unknown>(ownProps: TreeSelectProps<Item>): ReactNode {
+  const props = useFormControl(ownProps, CHOICE_CONTROL);
   const {
     data,
     getItemValue,
