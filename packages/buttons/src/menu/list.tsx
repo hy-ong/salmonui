@@ -41,6 +41,8 @@ export interface MenuListProps {
   readonly popup?: MenuPopupConfig | undefined;
   /** Focus moved into the list on mount: first or last enabled item. */
   readonly autoFocus?: 'first' | 'last' | null | undefined;
+  /** A new identity runs `autoFocus` again (an open submenu entered again from the keyboard). */
+  readonly focusKey?: unknown;
   /** Submenu lists: closes this level (Escape, back arrow) and refocuses the trigger. */
   readonly closeSelf?: (() => void) | undefined;
   /** Submenu lists: the pointer entered this list (the parent cancels a pending hover close). */
@@ -100,7 +102,7 @@ function MenuListElement(props: MenuListProps) {
     }),
     [level],
   );
-  const { popup, autoFocus } = props;
+  const { popup, autoFocus, focusKey } = props;
 
   const items = (): HTMLElement[] => {
     const list = ref.current;
@@ -159,7 +161,7 @@ function MenuListElement(props: MenuListProps) {
     focusOutside: isRoot,
   });
 
-  // Initial focus (popups) or the roving tab stop (standalone menus). After the top layer effect:
+  // Initial focus (popups). After the top layer effect:
   // an element inside a popover that is not shown yet cannot take focus.
   useLayoutEffect(() => {
     const list = ref.current;
@@ -175,12 +177,27 @@ function MenuListElement(props: MenuListProps) {
       if (enabled(el)) el.focus({ preventScroll: true, focusVisible: !!list.ownerDocument.activeElement?.matches(':focus-visible') } as FocusOptions);
       // Every item disabled: focus the menu itself so Escape and Tab still close it.
       else list.focus({ preventScroll: true });
-    } else if (!popup && !highlighted.current) {
-      const first = all.find((el) => enabled(el));
+    }
+  }, [autoFocus, focusKey, popup, ref]);
+
+  // After every commit: labels may have changed, and the highlighted item may be gone (or not there yet).
+  useLayoutEffect(() => {
+    labels.current = new WeakMap();
+    const list = ref.current;
+    const last = highlighted.current;
+    if (!list || last?.isConnected) return;
+    if (!popup) {
+      // Standalone menus: the roving tab stop.
+      const first = items().find((el) => enabled(el));
       if (first) first.tabIndex = 0;
       highlighted.current = first ?? null;
+    } else if (last) {
+      // Its focus fell to the body: the menu itself takes it, so the menu keys still work.
+      highlighted.current = null;
+      const { activeElement, body } = list.ownerDocument;
+      if (!activeElement || activeElement === body) list.focus({ preventScroll: true });
     }
-  }, [autoFocus, popup, ref]);
+  });
 
   /** Events bubble through portals in React: handle only this list's own DOM. */
   const owns = (event: { currentTarget: Element; target: EventTarget }): boolean => event.currentTarget.contains(event.target as Node);
@@ -219,7 +236,8 @@ function MenuListElement(props: MenuListProps) {
     else switch (event.key) {
       case 'Enter':
       case ' ':
-        if (current && enabled(current)) {
+        // A key held since it opened the menu must not run the first item.
+        if (!event.repeat && current && enabled(current)) {
           const sub = ctx.subs.get(current);
           if (sub) sub.open(true);
           else {
@@ -285,10 +303,11 @@ function MenuListElement(props: MenuListProps) {
   };
 
   const { externalRef } = props;
-  const setRef = (el: HTMLDivElement | null): void => {
+  const setRef = (el: HTMLDivElement | null) => {
     ref.current = el;
-    if (typeof externalRef === 'function') externalRef(el);
-    else if (externalRef) externalRef.current = el;
+    // A callback ref's cleanup (React 19) is passed through.
+    if (typeof externalRef === 'function') return externalRef(el);
+    if (externalRef) externalRef.current = el;
   };
   const element = (
     <div
@@ -309,7 +328,7 @@ function MenuListElement(props: MenuListProps) {
       onFocus={onFocus}
       onPointerMove={onPointerMove}
       // A context menu key or long-press inside a popup menu never shows the browser menu over it.
-      onContextMenu={popup ? preventDefault : undefined}
+      {...(popup ? { onContextMenu: preventDefault } : undefined)}
     >
       <MenuListContext value={ctx}>{props.children}</MenuListContext>
     </div>

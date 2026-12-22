@@ -146,9 +146,10 @@
   transform: rotate(180deg);
 }
 
-/* Directional icons supplied by the system mirror in RTL. */
-.salmon-menu[dir='rtl'] .salmon-menu-submenu-indicator svg {
-  transform: scaleX(-1);
+/* Directional icons supplied by the system mirror in RTL (--salmon-dir: button.css). */
+.salmon-menu-submenu-indicator svg,
+.salmon-menubar-scroll svg {
+  transform: scaleX(var(--salmon-dir, 1));
 }
 
 /* SplitButton is an attached ButtonGroup (button.css). Nested in an outer group
@@ -166,8 +167,12 @@
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
-[data-orientation='vertical'] > .salmon-split-button {
+[data-orientation='vertical'] > .salmon-split-button,
+.salmon-split-button:has(> [data-full-width]) {
   display: flex;
+}
+.salmon-split-button:has(> [data-full-width]) {
+  inline-size: 100%;
 }
 [data-orientation='vertical'] > .salmon-split-button > .salmon-split-button-primary {
   flex: 1 1 auto;
@@ -283,7 +288,7 @@
 }
 
 .salmon-menubar-scroll[data-direction='forward'] svg {
-  transform: scaleX(-1);
+  transform: scaleX(calc(-1 * var(--salmon-dir, 1)));
 }
 
 .salmon-menubar[data-scroll-start] > .salmon-menubar-scroll[data-direction='backward'],
@@ -291,13 +296,9 @@
   display: flex;
 }
 
-.salmon-menubar[dir='rtl'] .salmon-menubar-scroll svg,
-[dir='rtl'] .salmon-menubar .salmon-menubar-scroll svg {
-  transform: scaleX(-1);
-}
-
-[dir='rtl'] .salmon-menubar .salmon-menubar-scroll[data-direction='forward'] svg {
-  transform: none;
+/* The display of these classes would override the native hidden attribute. */
+:is(.salmon-menu, .salmon-menu-item, .salmon-menu-group, .salmon-menubar, .salmon-menubar-item)[hidden] {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
