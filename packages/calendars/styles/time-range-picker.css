@@ -1,0 +1,46 @@
+/* TimeRangePicker parts: two fields with a separator and the time columns of
+   both ends. The shell and the columns are picker.css; the fields are
+   date-field.css. */
+
+.salmon-time-range-picker__separator { flex: none; color: var(--salmon-text-secondary); }
+
+/* Only the end takes the free space, so the separator stays next to the start. */
+.salmon-time-range-picker .salmon-time-range-picker__start { flex: none; }
+.salmon-time-range-picker .salmon-time-range-picker__end { flex: 1 1 auto; }
+
+/* One watermark for the empty range covers the separator too. */
+.salmon-time-range-picker[data-empty] .salmon-picker__control:not(:focus-within):has(> .salmon-picker__placeholder) .salmon-time-range-picker__separator {
+  opacity: 0;
+}
+
+/* One watermark per field: both share a cell, so focusing does not resize it. */
+.salmon-time-range-picker .salmon-picker__cell { display: grid; min-inline-size: 0; }
+
+.salmon-time-range-picker .salmon-picker__cell > * {
+  grid-area: 1 / 1;
+  position: static;
+  transform: none;
+}
+
+.salmon-time-range-picker .salmon-picker__control:not(:focus-within) .salmon-picker__cell:has(> .salmon-picker__placeholder) > .salmon-picker__field {
+  opacity: 0;
+}
+
+.salmon-time-range-picker__ends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--salmon-space-4);
+}
+
+.salmon-time-range-picker__end-panel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--salmon-space-2);
+  min-inline-size: 8rem;
+}
+
+.salmon-time-range-picker__title {
+  color: var(--salmon-text-secondary);
+  font-size: var(--salmon-font-size-sm);
+}
