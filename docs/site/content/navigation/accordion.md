@@ -29,18 +29,50 @@ every app imports once.
 Each `AccordionItem` is one section: `value` is its stable key,
 `header` the header content, `icon` a decorative node before the header,
 `disabled` makes the header `aria-disabled` and inert, and
-`hidden` renders nothing. The children are the panel content. Build items
-from data with `data.map(...)`; there is no separate data-source
-and template API, because JSX children already cover both:
+`hidden` renders nothing. The children are the panel content.
+
+`items` on `Accordion` is the data form: each entry takes the `AccordionItem`
+props, with `content` in place of `children`, and `value` is its key. When
+`items` is given, the children are ignored.
 
 ```tsx
-data.map((d) => <AccordionItem key={d.id} value={d.id} header={d.title}>{d.body}</AccordionItem>)
+<Accordion items={[{ value: 'shipping', header: 'Shipping', content: 'Orders ship within two business days.' }]} />
 ```
 
 `className` and `style` reach the item; `headerProps` and `panelProps` pass
 any attribute, class, style or handler to the header `<button>` and the
 panel region. `ref` on `Accordion` is the root `<div>`, on
 `AccordionItem` the item `<div>`.
+
+## Header
+
+`extra` puts content at the inline end of the header row. It sits outside the
+header button, so it can hold buttons, links or switches: using them does not
+toggle the item, and the arrow keys act on the header buttons only.
+
+```tsx
+<AccordionItem value="shipping" header="Shipping" extra={<button type="button">Edit</button>}>
+  …
+</AccordionItem>
+```
+
+`toggleArea`, on `Accordion` or per item, decides what toggles: `'header'`
+(default), `'icon'` (only the expand icon is a button, labelled by the title,
+so the title can hold links) or `'none'` (the user cannot toggle; the button is
+`aria-disabled` without looking disabled, and a controlled `value` still opens
+and closes the panel).
+
+`expandIconPlacement` (`'end'` by default, or `'start'`) moves the expand icon,
+and `showExpandIcon={false}`, on `Accordion` or per item, hides it (not with
+`toggleArea="icon"`). `renderExpandIcon({ value, expanded, disabled })`
+replaces the chevron; the result is decorative (`aria-hidden`) and is not
+rotated.
+
+## Appearance
+
+`variant` is `'outlined'` (default), `'borderless'` (no frame, dividers and
+fill kept) or `'ghost'` (no frame, dividers or fill). `size` is `'sm'`, `'md'`
+(default) or `'lg'`. Both apply to their own accordion, not to nested ones.
 
 ## Expansion
 
@@ -115,17 +147,20 @@ outer accordion skips the inner headers.
 
 Each header is a `<button>` inside a heading (`headingLevel`, default 3) with
 `aria-expanded`, `aria-controls` and `aria-disabled` when disabled; each
-panel is `role="region"` labelled by its header. The
+panel is `role="region"` labelled by its header (with `toggleArea="icon"`,
+the button, the heading and the panel are all named by the title). The
 accordion has no built-in text, so it needs no `localeText`.
 
 ## Styling
 
-`.salmon-accordion` (`data-type`), `.salmon-accordion-item` (`data-state`
-`open` / `closed`, `data-disabled`), `.salmon-accordion-heading`,
+`.salmon-accordion` (`data-type`, `data-variant`, `data-size`),
+`.salmon-accordion-item` (`data-state` `open` / `closed`, `data-disabled`,
+`data-toggle-area`), `.salmon-accordion-header` and `.salmon-accordion-extra`
+(only with `extra` or `toggleArea="icon"`), `.salmon-accordion-heading`,
 `.salmon-accordion-trigger`, `.salmon-accordion-icon`,
 `.salmon-accordion-label`, `.salmon-accordion-indicator` (the chevron, turned
-when open), `.salmon-accordion-panel` and `.salmon-accordion-content`. Colors
-come from the theme; the CSS uses logical properties, so it follows `dir`.
+when open; `data-custom` with `renderExpandIcon`), `.salmon-accordion-panel`
+and `.salmon-accordion-content`. Colors come from the theme; the CSS uses logical properties, so it follows `dir`.
 
 ## Server rendering
 
