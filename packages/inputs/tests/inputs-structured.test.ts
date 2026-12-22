@@ -122,7 +122,7 @@ describe('NumberField markup', () => {
   });
 
   it('formatValue writes the text; stepperPlacement sides puts decrement first', () => {
-    const out = renderToString(h(NumberField, { 'aria-label': 'x', defaultValue: 3, formatValue: (v: number) => `${v} pcs`, stepperPlacement: 'sides' }));
+    const out = renderToString(h(NumberField<false>, { 'aria-label': 'x', defaultValue: 3, formatValue: (v: number) => `${v} pcs`, stepperPlacement: 'sides' }));
     assert.match(out, /value="3 pcs"/);
     assert.match(out, /aria-label="Decrement".*aria-label="Increment"/);
   });
