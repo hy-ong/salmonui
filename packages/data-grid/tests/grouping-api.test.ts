@@ -71,6 +71,21 @@ describe('grouping API', () => {
     assert.deepEqual(toggles.map((e) => [e.groupId, e.expanded]).sort(), [[FALSE_GROUP, true], [TRUE_GROUP, true]]);
     unmount();
   });
+
+  it('api.collapseAllGroups() does not report a group that was collapsed before and enters the window', () => {
+    const toggles: string[] = [];
+    const { instance, unmount } = make({ data: people(60), grouping: { groupBy: ['name'] }, onGroupToggle: (e) => toggles.push(e.groupId) });
+    // Row 30 (group 15 of one-row groups) is outside the initial window of 20 rows.
+    const id = instance.engine.getRowIdAt(30) as string;
+    assert.ok(id.startsWith('__g:'));
+    instance.api.toggleGroup(id);
+    toggles.length = 0;
+    instance.api.collapseAllGroups();
+    assert.equal(instance.engine.getRowIndex(id), 15);
+    assert.equal(toggles.length, 19, 'the other captions of the window');
+    assert.ok(!toggles.includes(id));
+    unmount();
+  });
 });
 
 describe('group toggle events', () => {

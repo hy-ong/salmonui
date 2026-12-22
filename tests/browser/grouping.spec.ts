@@ -84,6 +84,7 @@ test.describe('grouping', () => {
     await page.locator('.salmon-data-grid-group-chip[data-column-id="s2"] .salmon-data-grid-group-chip__label').focus();
     await page.keyboard.press('Delete');
     await expect(page.locator('.salmon-data-grid-group-chip')).toHaveCount(1);
+    await expect(page.locator('.salmon-data-grid-group-chip[data-column-id="s1"] .salmon-data-grid-group-chip__label')).toBeFocused();
     // Chip click reverses the group order (the chip toggle follows `sorting`); the remove button ungroups.
     const first = () => page.locator('.salmon-data-grid-group-caption').first().getAttribute('data-row-id');
     const before = await first();
