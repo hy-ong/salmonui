@@ -5,9 +5,10 @@ import { renderToString } from 'react-dom/server';
 import { Chart, ChartAxis, ChartSeries } from '../dist/chart.js';
 import { BulletChart } from '../dist/chart-bullet.js';
 import { indicatorSeries } from '../dist/chart/indicators.js';
-import { buildModel, compileSpec, readField } from '../dist/chart/model.js';
-import { plotPoint } from '../dist/chart/overlay.js';
-import { textWidth } from '../dist/viz/index.js';
+import { panRange, scaleRange } from '../dist/chart/interact.js';
+import { axisValue, buildModel, compileSpec, readField } from '../dist/chart/model.js';
+import { crosshairAt, plotPoint, sharedPoints } from '../dist/chart/overlay.js';
+import { nearestSorted, textWidth } from '../dist/viz/index.js';
 import type { ChartProps, ChartSeriesOptions } from '../dist/chart.js';
 import { assertBudget } from '../../../tooling/bench/budget.mjs';
 
@@ -953,5 +954,62 @@ describe('plot coordinates', () => {
     const hs = hm.series[0]!;
     const hat = plotPoint(hm, { x: hs.px[3] as number, y: hs.py[3] as number });
     assert.equal(hat.xValue, 'Apr');
+  });
+});
+
+describe('Chart: model regressions', () => {
+  const axisOf = (m: ReturnType<typeof model>, id: string) => m.axes.find((a) => a.id === id)!;
+  const two = [{ type: 'column', xField: 'month', yField: 'north' }, { type: 'column', xField: 'month', yField: 'south' }] as const;
+
+  it('the legend hides generated series by id', () => {
+    const m = model({ data: sales, hiddenSeries: ['north-trend-0'], series: [{ xField: 'month', yField: 'north', trendlines: [{ kind: 'linear' }] }] });
+    assert.deepEqual(m.series.map((s) => [s.id, s.hidden]), [['north', false], ['north-trend-0', true]]);
+  });
+  it('a Pareto point keeps the record of its sorted bar', () => {
+    const m = model({ data: [{ k: 'a', v: 5 }, { k: 'b', v: 20 }], series: [{ type: 'pareto', xField: 'k', yField: 'v' }] });
+    assert.deepEqual(m.series[0]?.datum(0), { k: 'b', v: 20 });
+  });
+  it('series with their own data stack and share table rows by x, not by index', () => {
+    const m = model({ stackLabels: true, series: [
+      { type: 'column', data: [{ x: 1, v: 10 }, { x: 2, v: 10 }], xField: 'x', yField: 'v', name: 'A', stack: true },
+      { type: 'column', data: [{ x: 2, v: 5 }, { x: 3, v: 5 }], xField: 'x', yField: 'v', name: 'B', stack: true },
+    ] });
+    assert.deepEqual(m.stackLabels.map((l) => l.text), ['10', '15', '5']);
+    assert.deepEqual(m.table?.rows.map((r) => r.slice(1)), [['10', ''], ['10', '5'], ['', '5']]);
+  });
+  it('a high-low series without a close has point anchors', () => {
+    const s = model({ data: [{ d: '2024-01-01', h: 5, l: 1 }, { d: '2024-01-02', h: 6, l: 2 }], series: [{ type: 'hilo', xField: 'd', highField: 'h', lowField: 'l' }] }).series[0];
+    assert.ok(Array.from(s?.py ?? [Number.NaN]).every(Number.isFinite));
+  });
+  it('a point zoomed out of the plot has no data label', () => {
+    const data = Array.from({ length: 10 }, (_, i) => ({ x: i, y: i }));
+    const m = model({ data, zoomRange: { x: [2, 4] }, series: [{ xField: 'x', yField: 'y', labels: true }] });
+    assert.deepEqual(m.series[0]?.labels.map((l) => l.text), ['2', '3', '4']);
+  });
+  it('a horizontal histogram draws its bars along the value axis', () => {
+    const m = model({ orientation: 'horizontal', data: [{ v: 1 }, { v: 2 }, { v: 2 }, { v: 9 }], series: [{ type: 'histogram', yField: 'v', binWidth: 5 }] });
+    const x0 = Number(/^M([\d.]+)/.exec(m.series[0]?.marks[0]?.d ?? '')?.[1]);
+    assert.ok(Math.abs(x0 - (axisOf(m, 'y').scale.map(0))) < 0.1);
+  });
+  it('labels rotated by a positive angle start at their tick', () => {
+    const out = html({ data: sales, xAxis: { labelAngle: 45 }, series: [{ xField: 'month', yField: 'north' }] });
+    assert.match(out, /text-anchor="start"[^>]*transform="rotate\(45 /);
+  });
+  it('a shared tooltip lists side-by-side columns of one category', () => {
+    const m = model({ data: sales, series: two });
+    assert.deepEqual(sharedPoints(m, { series: 0, index: 2 }, nearestSorted), [{ series: 0, index: 2 }, { series: 1, index: 2 }]);
+  });
+  it('a crosshair at an unknown category is not shown', () => {
+    const m = model({ data: sales, series: two });
+    assert.equal(crosshairAt(m, { x: 'Dec' }, axisValue), null);
+    assert.ok(crosshairAt(m, { x: 'Feb' }, axisValue));
+  });
+  it('zoom and pan of a logarithmic axis keep the domain above zero', () => {
+    const m = model({ data: [{ x: 1, y: 1 }, { x: 2, y: 1000 }], yAxis: { scale: 'log' }, series: [{ xField: 'x', yField: 'y' }] });
+    const { plot } = m;
+    const out = scaleRange(m, 1.25, plot.x + plot.width / 2, plot.y + plot.height / 2, 'y')['y'];
+    assert.ok(out && out[0] > 0 && out[0] < 1 && out[1] > 1000);
+    const moved = panRange(m, { y: [1, 1000] }, 0, -plot.height, 'y')['y'];
+    assert.ok(moved && moved[0] > 0 && Math.abs(moved[1] / moved[0] - 1000) < 1e-6);
   });
 });

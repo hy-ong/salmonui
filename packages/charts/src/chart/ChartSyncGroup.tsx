@@ -13,8 +13,8 @@ export interface SyncState {
   readonly x: number | null;
   /** Chart instance that owns the hover. */
   readonly source: string | null;
-  /** Shared x zoom range in data units. */
-  readonly zoom: readonly [number, number] | null;
+  /** Shared x zoom range in data units; `null` after a reset, undefined until a chart of the group zooms. */
+  readonly zoom: readonly [number, number] | null | undefined;
   /** Point indices selected in the chart `source` (shared selection). */
   readonly selection?: { readonly source: string; readonly indices: readonly number[] } | null | undefined;
 }
@@ -46,7 +46,7 @@ export interface ChartSyncGroupProps {
 }
 
 export function ChartSyncGroup(props: ChartSyncGroupProps): ReactNode {
-  const store = useVizStore<SyncState>(() => ({ x: null, source: null, zoom: null }));
+  const store = useVizStore<SyncState>(() => ({ x: null, source: null, zoom: undefined }));
   const value: SyncContextValue = { store, tooltip: props.tooltip !== false, crosshair: props.crosshair !== false, zoom: props.zoom !== false, selection: props.selection !== false };
   return <SyncContext value={value}>{props.children}</SyncContext>;
 }

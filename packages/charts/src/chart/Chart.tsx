@@ -8,7 +8,7 @@
 // never React state; committed changes go through the controlled triads.
 
 import { Children, isValidElement, lazy, Suspense, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
-import { lineHeight, nearestSorted, pct, textWidth, type BandScale } from '#viz';
+import { lineHeight, nearestSorted, pct, textWidth } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { warnOnce } from '@salmonui/core/internal/dev';
@@ -27,7 +27,7 @@ import type { buildPolarModel } from './polar.js';
 import type { InteractContext, Interactions, ZoomReason } from './interact.js';
 import type { OverlayTools } from './overlay.js';
 import { pluralOf } from '../internal/message.js';
-import { buildModel, compileSpec, currentZoom, DEFAULT_TEXT, hideAxes, readField, seriesId, type ChartModel, type SeriesModel } from './model.js';
+import { axisValue, buildModel, compileSpec, currentZoom, DEFAULT_TEXT, hideAxes, readField, seriesId, type ChartModel, type SeriesModel } from './model.js';
 import { ChartSvg } from './render.js';
 import type { ChartApi, ChartAxisOptions, ChartCrosshairOptions, ChartDatum, ChartPointContext, ChartPointRef, ChartProps, ChartSeriesOptions, ChartTooltipContext, ChartTooltipOptions, ChartZoomRange } from './types.js';
 
@@ -115,13 +115,13 @@ export function Chart(props: ChartProps): ReactNode {
   const width = useVizSelector(store, (s) => s.width);
   const height = useVizSelector(store, (s) => s.height);
   const frameZoom = useVizSelector(store, (s) => s.frame);
-  const legendPage = useVizSelector(store, (s) => s.legendPage);
+  const storedPage = useVizSelector(store, (s) => s.legendPage);
   const highlightId = useVizSelector(store, (s) => s.highlight);
   const tool = useVizSelector(store, (s) => s.tool);
   const hydrated = useHydrated();
   const version = useVizSelector(store, (s) => s.version);
   const sync = useChartSync();
-  const ownSync = useVizStore<SyncState>(() => ({ x: null, source: null, zoom: null }));
+  const ownSync = useVizStore<SyncState>(() => ({ x: null, source: null, zoom: undefined }));
   const syncStore = sync?.store ?? ownSync;
   const syncZoom = useVizSelector(syncStore, (s) => s.zoom);
 
@@ -154,7 +154,14 @@ export function Chart(props: ChartProps): ReactNode {
   }, [props, ownText, locale, children.axes]);
   const hiddenSet = useMemo(() => new Set(hidden), [hidden]);
   const spec = useMemo(() => compileSpec(effectiveProps, seriesList, hiddenSet), [effectiveProps.data, effectiveProps.xAxis, effectiveProps.yAxis, effectiveProps.axes, effectiveProps.orientation, effectiveProps.palette, seriesList, hiddenSet]); // eslint-disable-line react-hooks/exhaustive-deps
-  const zoom: ChartZoomRange = frameZoom ?? (sync?.zoom && syncZoom ? { ...zoomRange, x: syncZoom } : zoomRange);
+  // The group's x range replaces the chart's own; a reset anywhere in the group clears an uncontrolled one too.
+  const sharedX = sync?.zoom ? syncZoom : undefined;
+  const ownZoom = props.zoomRange !== undefined;
+  const viewZoom = useMemo<ChartZoomRange>(() => {
+    if (sharedX) return { ...zoomRange, x: sharedX };
+    return sharedX === undefined || ownZoom || !zoomRange.x ? zoomRange : Object.fromEntries(Object.entries(zoomRange).filter(([id]) => id !== 'x'));
+  }, [zoomRange, sharedX, ownZoom]);
+  const zoom = frameZoom ?? viewZoom;
   // Polar and radar: the opt-in `polar` feature of `@salmonui/charts/chart/features`.
   const polarOn = props.coordinate === 'polar' || props.coordinate === 'radar';
   const polar = polarOn ? ((props.features?.find((f) => f.name === 'polar') as { layout?: PolarLayout } | undefined)?.layout ?? null) : null;
@@ -164,6 +171,9 @@ export function Chart(props: ChartProps): ReactNode {
     () => (polar ? polar(effectiveProps, spec, { width, height, zoom }) : buildModel(effectiveProps, polarOn ? hideAxes(spec, []) : spec, { width, height, zoom }, indicatorLayout)),
     [spec, width, height, zoom, effectiveProps, polar, polarOn, indicatorLayout],
   );
+
+  // Fewer items or a wider chart can leave fewer pages than the stored one.
+  const legendPage = Math.min(storedPage, (model.frame.legend?.pages ?? 1) - 1);
 
   const tooltipOpt: ChartTooltipOptions | null = props.tooltip === false ? null : typeof props.tooltip === 'object' ? props.tooltip : {};
   const sharedTooltip = tooltipOpt?.mode === 'shared' || tooltipOpt?.mode === 'split' || Boolean(props.crosshair && typeof props.crosshair === 'object' && props.crosshair.snap);
@@ -177,7 +187,8 @@ export function Chart(props: ChartProps): ReactNode {
   const selectedKeys = useMemo(() => new Set(selected.map((p) => `${p.seriesId}:${p.index}`)), [selected]);
   const dimmed = useMemo(() => {
     const out = new Set<string>();
-    if (highlightId && (legendOpt.highlight !== false || props.highlight === 'series')) for (const s of model.series) if (s.id !== highlightId) out.add(s.id);
+    // Only a drawn series stands out: point and range keys, and hidden series, dim nothing.
+    if (model.series.some((s) => s.id === highlightId && !s.hidden) && (legendOpt.highlight !== false || props.highlight === 'series')) for (const s of model.series) if (s.id !== highlightId) out.add(s.id);
     return out;
   }, [highlightId, model, legendOpt.highlight, props.highlight]);
 
@@ -205,12 +216,12 @@ export function Chart(props: ChartProps): ReactNode {
   );
   const customLegend = new Set(legendContent.flatMap((x, i) => (x === undefined ? [] : [i])));
   const xFieldOf = (m: SeriesModel) => seriesList.find((s, i) => seriesId(s, i) === m.id)?.xField;
-  const datumOf = (m: SeriesModel, index: number): ChartDatum | undefined => spec.series.find((s) => s.id === m.id)?.data[index];
+  const datumOf = (m: SeriesModel, index: number): ChartDatum | undefined => m.datum(index);
 
   // --- latest values for event handlers (no stale closures, no re-subscription) ---
-  const latest = useRef({ model, props, zoomRange, selected, hidden, syncSelection: null as SyncState['selection'] });
+  const latest = useRef({ model, props, zoomRange: viewZoom, selected, hidden, syncSelection: null as SyncState['selection'] });
   useEffect(() => {
-    latest.current = { ...latest.current, model, props, zoomRange, selected, hidden };
+    latest.current = { ...latest.current, model, props, zoomRange: viewZoom, selected, hidden };
     // Development checks of the opt-in features (production drops them, leaving no empty effect).
     if (process.env.NODE_ENV !== 'production') {
       if (polarOn && !polar) warnOnce('chart-polar', 'Chart coordinate="polar" or "radar" needs features={[polar]} from @salmonui/charts/chart/features.');
@@ -252,15 +263,18 @@ export function Chart(props: ChartProps): ReactNode {
     visibleRanges.current = next;
   });
 
-  // Point and cluster highlight: fades the other marks through a DOM attribute, no React render.
+  // Series, point and cluster highlight: fades the other marks through a DOM attribute, no React render.
   useEffect(() => {
-    if (props.highlight !== 'point' && props.highlight !== 'cluster') return;
+    const mode = props.highlight;
+    if (!mode) return;
     return store.subscribe(() => {
       const a = store.get().active;
       const m = latest.current.model;
       const id = a ? m.series[a.series]?.id : undefined;
-      for (const el of svgHost.current?.querySelectorAll<SVGElement>('.salmon-viz-mark[data-index]') ?? []) {
-        const keep = !a || (Number(el.dataset['index']) === a.index && (props.highlight === 'cluster' || el.closest('[data-series]')?.getAttribute('data-series') === id));
+      for (const el of svgHost.current?.querySelectorAll<SVGElement>('[data-series] .salmon-viz-mark') ?? []) {
+        const index = el.dataset['index'];
+        const own = mode === 'cluster' || el.closest('[data-series]')?.getAttribute('data-series') === id;
+        const keep = !a || (mode === 'series' ? own : index === undefined || (own && Number(index) === a.index));
         if (keep) el.removeAttribute('data-faded');
         else el.setAttribute('data-faded', '');
       }
@@ -324,16 +338,15 @@ export function Chart(props: ChartProps): ReactNode {
   };
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (fx.current?.move(ctx(), event)) return;
     const p = toDrawing(event.clientX, event.clientY);
-    if (!p) return;
-    // A moving touch cancels a pending long press.
-    if (press.current && Math.hypot(p.x - press.current.x, p.y - press.current.y) > 10) clearTimeout(press.current.t);
+    // A moving touch cancels a pending long press, also while it drags.
+    if (p && press.current && Math.hypot(p.x - press.current.x, p.y - press.current.y) > 10) clearTimeout(press.current.t);
+    if (fx.current?.move(ctx(), event) || !p) return;
     const m = latest.current.model;
     if (props.onPlotPointerMove) props.onPlotPointerMove(hover.current?.plotPoint(m, p) ?? { ...p, xValue: undefined, yValue: undefined }, event);
     if (event.pointerType === 'touch') return;
     store.set({ pointer: p });
-    if (tooltipOpt || props.crosshair || props.onPointHover || props.highlight === 'point' || props.highlight === 'cluster') setActive(hitPoint(latest.current.model, p.x, p.y, sharedTooltip), 'pointer');
+    if (tooltipOpt || props.crosshair || props.onPointHover || props.highlight) setActive(hitPoint(latest.current.model, p.x, p.y, sharedTooltip), 'pointer');
   };
 
   const onPointerLeave = () => {
@@ -362,7 +375,7 @@ export function Chart(props: ChartProps): ReactNode {
 
   const commitZoom = (range: ChartZoomRange, reason: ZoomReason, source: 'pointer' | 'keyboard' | 'touch' | 'api') => {
     setZoomRange(range, { source, reason });
-    if (sync?.zoom) sync.store.set({ zoom: range.x ? [range.x[0], range.x[1]] : null });
+    if (sync?.zoom && (range.x || reason === 'reset')) sync.store.set({ zoom: range.x ? [range.x[0], range.x[1]] : null });
   };
 
   // Wheel zoom needs a non-passive listener to keep the page from scrolling.
@@ -376,7 +389,10 @@ export function Chart(props: ChartProps): ReactNode {
 
   // Touch: a long press shows the tooltip of the nearest point; moving the finger cancels it.
   const press = useRef<{ x: number; y: number; t: ReturnType<typeof setTimeout> } | null>(null);
+  useEffect(() => () => clearTimeout(press.current?.t), []);
+  const downAt = useRef<{ x: number; y: number } | null>(null);
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    downAt.current = { x: event.clientX, y: event.clientY };
     fx.current?.down(ctx(), event);
     const p = event.pointerType === 'touch' && toDrawing(event.clientX, event.clientY);
     if (!p || !tooltipOpt) return;
@@ -390,6 +406,10 @@ export function Chart(props: ChartProps): ReactNode {
     };
   };
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
+    // The click that ends a zoom, pan, selection or point drag is not a click on the plot.
+    const down = downAt.current;
+    downAt.current = null;
+    if (interactive && down && Math.hypot(event.clientX - down.x, event.clientY - down.y) > 4) return;
     const p = toDrawing(event.clientX, event.clientY);
     if (!p) return;
     const m = latest.current.model;
@@ -442,8 +462,10 @@ export function Chart(props: ChartProps): ReactNode {
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const m = latest.current.model;
+    // Browser and system shortcuts (Ctrl + 0, Alt + Left) pass; Ctrl or Cmd + Enter adds to the selection.
+    if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== 'Enter' && event.key !== ' ') return;
     if (fx.current?.key(ctx(), event)) return;
-    const action = plotKeyAction(event.key, { horizontal: m.horizontal, zoom: Boolean(zoomOpt) });
+    const action = plotKeyAction(event.key, { horizontal: m.horizontal, reversedX: m.axes.find((a) => a.id === m.xAxisId)?.options.reversed, zoom: Boolean(zoomOpt) });
     if (!action) return;
     event.preventDefault();
     const state = store.get();
@@ -481,7 +503,7 @@ export function Chart(props: ChartProps): ReactNode {
     get element() {
       return rootRef.current;
     },
-    export: (options = {}) => import('../internal/viz/export-data.js').then((m) => m.exportDocument(rootRef.current, latest.current.model.table, latest.current.props.exportWriters, options, latest.current.props.title ?? text.chart, 'chart')),
+    export: (options = {}) => import('../internal/viz/export-data.js').then((m) => m.exportDocument(rootRef.current, latest.current.model.table, latest.current.props.exportWriters, options, latest.current.props.title ?? text.chart, 'chart', locale)),
     toBlob: (format) => runExport('toBlob', format),
     toDataURL: (format) => runExport('toDataURL', format),
     // synchronous on every family.
@@ -503,7 +525,7 @@ export function Chart(props: ChartProps): ReactNode {
     showCrosshair(at) {
       // The overlay chunk resolves the position (it is loaded after hydration, before any API call can show a crosshair).
       const m = latest.current.model;
-      const hit = hover.current?.crosshairAt(m, at);
+      const hit = hover.current?.crosshairAt(m, at, axisValue);
       if (!hit) return;
       store.set({ pointer: hit.pointer });
       if (hit.target) setActive(hit.target, 'api');
@@ -584,7 +606,10 @@ export function Chart(props: ChartProps): ReactNode {
           if (press.current) clearTimeout(press.current.t);
           fx.current?.up(ctx(), event);
         }}
-        onPointerCancel={(event) => fx.current?.up(ctx(), event)}
+        onPointerCancel={(event) => {
+          clearTimeout(press.current?.t);
+          fx.current?.up(ctx(), event);
+        }}
         onClick={onClick}
         onDoubleClick={
           props.onPointDoubleClick
@@ -610,7 +635,7 @@ export function Chart(props: ChartProps): ReactNode {
           <ZoomToolbar
             tools={zoomOpt.toolbar === true ? ALL_TOOLS : zoomOpt.toolbar}
             tool={tool}
-            zoomed={Object.keys(zoomRange).length > 0}
+            zoomed={Object.keys(viewZoom).length > 0}
             position={zoomOpt.toolbarPosition ?? 'topEnd'}
             text={text}
             onTool={(t) => store.set({ tool: t })}
@@ -659,7 +684,8 @@ function ChartAnnouncer({ store, model }: { store: VizStore<ChartState>; model: 
   const active = useVizSelector(store, (s) => (s.activeSource === 'keyboard' ? s.active : null));
   if (!active) return null;
   const s = model.series[active.series];
-  if (!s) return null;
+  // The index can outlive its data (a shorter `data` array).
+  if (!s || active.index >= s.count) return null;
   return model.pointText(s, active.index);
 }
 
@@ -673,8 +699,7 @@ function ChartAnnotationView({ model, annotation }: { model: ChartModel; annotat
     const xa = model.axes.find((a) => a.id === (annotation.xAxis ?? 'x'));
     const ya = model.axes.find((a) => a.id === (annotation.yAxis ?? 'y'));
     if (!xa || !ya) return null;
-    const xv = xa.scale.kind === 'category' || xa.scale.kind === 'timeCategory' ? Math.max(0, (xa.scale as BandScale).domain.indexOf(String(annotation.x))) : annotation.x instanceof Date ? annotation.x.getTime() : Number(annotation.x);
-    const px = xa.scale.map(xv);
+    const px = xa.scale.map(axisValue(xa.scale, annotation.x));
     const py = ya.scale.map(annotation.y);
     [x, y] = model.horizontal ? [py, px] : [px, py];
   }

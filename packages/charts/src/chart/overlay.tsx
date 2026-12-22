@@ -85,7 +85,7 @@ export function hitPoint(model: ChartModel, x: number, y: number, shared: boolea
   return best;
 }
 
-/** Points shown together with `active` in a shared tooltip (same x index per series). */
+/** Points shown together with `active` in a shared tooltip: the point of every series at the same x value or pixel. */
 export function sharedPoints(model: ChartModel, active: PointTarget, nearestSorted: OverlayTools['nearestSorted']): PointTarget[] {
   const anchor = model.series[active.series];
   if (!anchor) return [];
@@ -94,8 +94,13 @@ export function sharedPoints(model: ChartModel, active: PointTarget, nearestSort
   model.series.forEach((s, si) => {
     if (s.hidden || !s.tooltip) return;
     const along = model.horizontal ? s.py : s.px;
-    const i = s.sortedX ? nearestSorted(along, pos) : active.index;
-    if (i >= 0 && i < s.count && Math.abs((along[i] as number) - pos) < 1) out.push({ series: si, index: i });
+    // Side-by-side columns and polar points of one x stand apart: match the x value on a common axis.
+    const common = s.xAxis === anchor.xAxis;
+    const x = anchor.x[active.index] as number;
+    let i = active.index;
+    if (s.sortedX && !(common && s.x[i] === x)) i = common ? nearestSorted(s.x, x) : nearestSorted(along, pos);
+    if (i < 0 || i >= s.count || !Number.isFinite(s.px[i]) || !Number.isFinite(s.py[i])) return;
+    if ((common && s.x[i] === x) || Math.abs((along[i] as number) - pos) < 1) out.push({ series: si, index: i });
   });
   return out;
 }
@@ -113,7 +118,7 @@ export function plotPoint(m: ChartModel, p: { readonly x: number; readonly y: nu
 }
 
 /** `api.showCrosshair` position: a point, or data values on the x axis and the first y axis. */
-export function crosshairAt(m: ChartModel, at: ChartPointRef | { readonly x: unknown; readonly y?: number | undefined }): { pointer: { x: number; y: number }; target?: PointTarget } | null {
+export function crosshairAt(m: ChartModel, at: ChartPointRef | { readonly x: unknown; readonly y?: number | undefined }, axisValue: (scale: ChartModel['axes'][number]['scale'], raw: unknown) => number): { pointer: { x: number; y: number }; target?: PointTarget } | null {
   if ('seriesId' in at) {
     const si = m.series.findIndex((s) => s.id === at.seriesId);
     const s = m.series[si];
@@ -122,8 +127,8 @@ export function crosshairAt(m: ChartModel, at: ChartPointRef | { readonly x: unk
   const xa = m.axes.find((a) => a.id === m.xAxisId);
   const ya = m.axes.find((a) => a.direction === 'y' && a.id === 'y') ?? m.axes.find((a) => a.direction === 'y');
   if (!xa) return null;
-  const xv = xa.scale.kind === 'category' || xa.scale.kind === 'timeCategory' ? (xa.scale as BandScale).domain.indexOf(String(at.x)) : at.x instanceof Date ? at.x.getTime() : Number(at.x);
-  const px = xa.scale.map(xv);
+  const px = xa.scale.map(axisValue(xa.scale, at.x));
+  if (!Number.isFinite(px)) return null;
   const py = ya && at.y !== undefined ? ya.scale.map(at.y) : m.plot.y + m.plot.height / 2;
   return { pointer: m.horizontal ? { x: py, y: px } : { x: px, y: py } };
 }
@@ -145,8 +150,11 @@ export default function ChartOverlay(props: OverlayProps): ReactNode {
   const lasso = useSlice(store, (s) => s.lasso);
   const dragPoint = useSlice(store, (s) => s.dragPoint);
   const syncX = useSlice(props.syncStore, (s) => (s.source !== props.uid ? s.x : null));
-  let target = active;
-  if (!target && syncX !== null && props.sync) {
+  // A point index can outlive its data (a shorter `data` array).
+  const own = active && active.index < (model.series[active.series]?.count ?? 0) ? active : null;
+  let target = own;
+  const shares = props.sync;
+  if (!own && syncX !== null && shares && (shares.tooltip || shares.crosshair)) {
     const a = model.axes.find((x) => x.id === model.xAxisId);
     if (a) {
       const pos = a.scale.kind === 'category' || a.scale.kind === 'timeCategory' ? (a.scale as BandScale).map(Math.round(syncX)) : a.scale.map(syncX);
@@ -163,20 +171,23 @@ export default function ChartOverlay(props: OverlayProps): ReactNode {
   const plot = model.plot;
   const ax = s && target ? (s.px[target.index] as number) : Number.NaN;
   const ay = s && target ? (s.py[target.index] as number) : Number.NaN;
-  const cx = crossOpt?.snap && Number.isFinite(ax) ? ax : pointer?.x;
-  const cy = crossOpt?.snap && Number.isFinite(ay) ? ay : pointer?.y;
-  const points = target && s ? (props.shared ? sharedPoints(model, target, nearestSorted) : [target]) : [];
+  // Hover in another chart of the group: the crosshair stands at this chart's own point.
+  const synced = !own && s !== undefined;
+  const snap = synced || crossOpt?.snap;
+  const cx = snap && Number.isFinite(ax) ? ax : pointer?.x;
+  const cy = snap && Number.isFinite(ay) ? ay : pointer?.y;
+  const points = target && s && (!synced || shares?.tooltip) ? (props.shared ? sharedPoints(model, target, nearestSorted) : [target]) : [];
   const ctxs = points.map((p) => {
     const m = model.series[p.series] as SeriesModel;
     return pointContext(m, p.index, props.datumOf(m, p.index), props.xFieldOf(m));
   });
   const header = ctxs[0]?.xText ?? '';
   const tooltipCtx: ChartTooltipContext = { header, points: ctxs };
-  const showTooltip = props.tooltip && s && target && Number.isFinite(ax) && ctxs.length > 0;
+  const showTooltip = props.tooltip && s && target && Number.isFinite(ax) && Number.isFinite(ay) && ctxs.length > 0;
   const split = props.tooltip?.mode === 'split' && !props.tooltip.render;
   const pos = props.tooltip?.position;
   const anchor = typeof pos === 'object' ? pos : pos === 'pointer' && pointer ? pointer : { x: ax, y: ay };
-  const crossOn = crossOpt !== null && cx !== undefined && cy !== undefined && cx >= plot.x && cx <= plot.x + plot.width && cy >= plot.y && cy <= plot.y + plot.height;
+  const crossOn = crossOpt !== null && (!synced || shares?.crosshair) && cx !== undefined && cy !== undefined && cx >= plot.x && cx <= plot.x + plot.width && cy >= plot.y && cy <= plot.y + plot.height;
   return (
     <>
       <svg className="salmon-chart-overlay" viewBox={`0 0 ${model.width} ${model.height}`} aria-hidden="true" focusable="false">
@@ -185,7 +196,8 @@ export default function ChartOverlay(props: OverlayProps): ReactNode {
           const m = model.series[p.series] as SeriesModel;
           const x = m.px[p.index] as number;
           const y = m.py[p.index] as number;
-          if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+          // No mark for a missing value or a point zoomed out of the plot.
+          if (!(x >= plot.x - 1 && x <= plot.x + plot.width + 1 && y >= plot.y - 1 && y <= plot.y + plot.height + 1)) return null;
           return <circle key={`${p.series}-${p.index}`} className={source === 'keyboard' ? 'salmon-viz-focus-mark' : 'salmon-chart-hover-mark'} cx={x} cy={y} r={source === 'keyboard' ? 7 : 4} style={source === 'keyboard' ? undefined : { fill: m.color }} />;
         })}
         {selecting ? (
