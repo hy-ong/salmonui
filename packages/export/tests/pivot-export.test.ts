@@ -169,6 +169,27 @@ describe('exportPivot CSV', () => {
     assert.equal(hooked?.data.split('\r\n')[0], 'Region / Country,2023 / Units,2024 / Units,All / Units');
   });
 
+  it('streams the row range of a window source like the whole export', async () => {
+    const result = pivotFixture({ regions: 9, countries: 5 });
+    const options = { rowLayout: 'tabular', rowRange: [2, 25] } as const;
+    let paged = '';
+    for await (const chunk of streamPivotCsv(windowSource(result), { ...options, windowCells: 6 * 3 })) paged += chunk;
+    assert.equal(paged, (await exportPivot(result, { ...options, format: 'csv' }))?.data);
+    assert.equal(paged.trim().split('\r\n').length, 24);
+  });
+
+  it('tabular: an outer label moves to the first exported row of its member', async () => {
+    const file = await exportPivot(pivotFixture(), { format: 'csv', rowLayout: 'tabular', includeRow: (h) => h.kind !== 'subtotal' });
+    const lines = file?.data.split('\r\n') ?? [];
+    assert.deepEqual([lines[1], lines[2]].map((l) => l?.split(',').slice(0, 2)), [['R0', 'R0C0'], ['', 'R0C1']]);
+    assert.deepEqual(lines[4]?.split(',').slice(0, 2), ['R2', 'R2C0']);
+  });
+
+  it('a text patch without value replaces the raw number', async () => {
+    const file = await exportPivot(pivotFixture(), { format: 'csv', cell: (ctx) => (ctx.pivotCell?.rowIndex === 0 && ctx.pivotCell.columnIndex === 0 ? { text: 'n/a' } : null) });
+    assert.equal(file?.data.split('\r\n')[1]?.split(',')[1], 'n/a');
+  });
+
   it('streams a result and pages a window source without holding it whole', async () => {
     const result = pivotFixture({ regions: 40 });
     const whole = (await exportPivot(result, { format: 'csv' }))?.data;

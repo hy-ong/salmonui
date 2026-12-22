@@ -318,9 +318,12 @@ export function writeICalendar(events: readonly ICalendarEvent[], options: ICale
   // Years per TZID for VTIMEZONE.
   if (options.vtimezone !== false) {
     const years = new Map<string, [number, number]>();
+    const earliest = new Map<string, string>();
     const note = (t: ICalendarTime | undefined): void => {
       if (!t || !('wall' in t) || !t.timeZone) return;
       const y = yearOf(t.wall);
+      const stamped = wallStamp(t.wall);
+      if (stamped < (earliest.get(t.timeZone) ?? '~')) earliest.set(t.timeZone, stamped);
       const r = years.get(t.timeZone);
       if (r) years.set(t.timeZone, [Math.min(r[0], y), Math.max(r[1], y)]);
       else years.set(t.timeZone, [y, y]);
@@ -333,7 +336,10 @@ export function writeICalendar(events: readonly ICalendarEvent[], options: ICale
     }
     for (const [zone, [a, b]] of years) {
       // At least two years, so a zone with daylight saving time gets yearly rules.
-      const block = vtimezone(zone, a, Math.max(b, a + 1));
+      let block = vtimezone(zone, a, Math.max(b, a + 1));
+      // A time before the first transition of its year is in the observance that began the year before.
+      const first = block?.filter((l) => l.startsWith('DTSTART:')).map((l) => l.slice(8)).sort()[0];
+      if (first !== undefined && (earliest.get(zone) as string) < first) block = vtimezone(zone, a - 1, Math.max(b, a + 1));
       if (block) lines.push(...block);
     }
   }

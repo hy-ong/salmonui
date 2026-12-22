@@ -139,17 +139,65 @@ export function excelNumberFormat(format: FormatDescriptor | null, type: string)
     return type === 'datetime' || format?.options.type === 'datetime' ? 22 : 14;
   }
   if (!format || format.kind !== 'number') return null;
-  if (format.pattern) return format.pattern;
   const o = format.options;
+  if (format.pattern) return excelNumberPattern(format.pattern, o.currency);
   const grouping = o.useGrouping === false ? '0' : '#,##0';
   if (format.style === 'percent') return `0${fractionCode(o.minimumFractionDigits, o.maximumFractionDigits, 0)}%`;
   if (format.style === 'currency') {
     const code = (o.currency ?? 'USD').toUpperCase();
     const symbol = CURRENCY_SYMBOLS[code];
-    const body = `${grouping}${fractionCode(o.minimumFractionDigits ?? 2, o.maximumFractionDigits ?? 2, 2)}`;
+    // The digits the grid shows: the currency's own by default (JPY has none), limited by a lone maximum.
+    const digits = new Intl.NumberFormat('en-US', { style: 'currency', currency: code, minimumFractionDigits: o.minimumFractionDigits, maximumFractionDigits: o.maximumFractionDigits }).resolvedOptions();
+    const body = `${grouping}${fractionCode(digits.minimumFractionDigits, digits.maximumFractionDigits, 2)}`;
     return symbol ? `"${symbol}"${body}` : `[$${code}] ${body}`;
   }
   return `${grouping}${fractionCode(o.minimumFractionDigits, o.maximumFractionDigits, 3)}`;
+}
+
+/**
+ * DataGrid number pattern (`#,##0.0 'kg';(#,##0.0)`) as an Excel code: `'`
+ * quotes are not Excel quotes, a letter outside `"` makes the code invalid,
+ * and an empty negative section would hide negative values.
+ */
+function excelNumberPattern(pattern: string, currency: string | undefined): string {
+  const literal = (text: string): string => {
+    let out = '';
+    let run = '';
+    const flush = (): void => {
+      // Characters Excel shows without quotes stay bare.
+      if (run) out += /^[ ()+-]*$/.test(run) ? run : `"${run}"`;
+      run = '';
+    };
+    let quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i] as string;
+      if (c === "'" && text[i + 1] !== "'") {
+        quoted = !quoted;
+        continue;
+      }
+      if (c === "'") i++;
+      if (c === '%' || c === '"' || (c === '$' && !quoted)) {
+        flush();
+        const code = currency?.toUpperCase();
+        out += c === '"' ? '\\"' : c === '%' || !code || code === 'USD' ? c : CURRENCY_SYMBOLS[code] ? `"${CURRENCY_SYMBOLS[code]}"` : `[$${code}]`;
+      } else run += c;
+    }
+    flush();
+    return out;
+  };
+  const section = (text: string): string => {
+    const first = text.search(/[#0,.]/);
+    const last = Math.max(text.lastIndexOf('#'), text.lastIndexOf('0'));
+    return first < 0 || last < first ? literal(text) : literal(text.slice(0, first)) + text.slice(first, last + 1) + literal(text.slice(last + 1));
+  };
+  // `;` inside quotes does not separate sections.
+  const sections = [''];
+  for (const part of pattern.match(/(?:'[^']*'|[^;'])+|;/g) ?? []) {
+    if (part === ';') sections.push('');
+    else sections[sections.length - 1] = part;
+  }
+  const [positive = '', negative = '', zero = ''] = sections.map(section);
+  return positive + (negative || zero ? `;${negative || `-${positive}`}` : '') + (zero ? `;${zero}` : '');
 }
 
 /** DataGrid date pattern (`dd/MM/yyyy HH:mm`) as an Excel code. */
@@ -189,7 +237,8 @@ export function excelDatePattern(pattern: string): string {
         out += token.length >= 2 ? 'ss' : 's';
         break;
       case 'f':
-        out += `.${'0'.repeat(Math.min(3, token.length))}`;
+        // `ss.fff`: the pattern already wrote the decimal point.
+        out += `${out.endsWith('.') ? '' : '.'}${'0'.repeat(Math.min(3, token.length))}`;
         break;
       case 'a':
         twelve = true;
@@ -210,9 +259,15 @@ export function excelDatePattern(pattern: string): string {
 const MS_PER_DAY = 86_400_000;
 const EPOCH_OFFSET = 25569; // 1970-01-01 in the 1900 date system
 
+/** Serial of a wall time (UTC ms). The 1900 date system counts a 1900-02-29 that never was: days before 1900-03-01 (61) are one lower. */
+function serialOf(wall: number): number {
+  const serial = wall / MS_PER_DAY + EPOCH_OFFSET;
+  return serial < 61 ? serial - 1 : serial;
+}
+
 function createSerial(timeZone: string | undefined): (d: Date) => number {
-  if (timeZone === 'UTC' || timeZone === 'Etc/UTC' || timeZone === 'GMT') return (d) => d.getTime() / MS_PER_DAY + EPOCH_OFFSET;
-  if (timeZone === undefined) return (d) => (d.getTime() - d.getTimezoneOffset() * 60_000) / MS_PER_DAY + EPOCH_OFFSET;
+  if (timeZone === 'UTC' || timeZone === 'Etc/UTC' || timeZone === 'GMT') return (d) => serialOf(d.getTime());
+  if (timeZone === undefined) return (d) => serialOf(d.getTime() - d.getTimezoneOffset() * 60_000);
   const fmt = new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' });
   const memo = new Map<number, number>();
   return (d) => {
@@ -221,8 +276,11 @@ function createSerial(timeZone: string | undefined): (d: Date) => number {
     if (hit === undefined) {
       const p: Record<string, number> = {};
       for (const part of fmt.formatToParts(d)) if (part.type !== 'literal') p[part.type] = Number(part.value);
-      const wall = Date.UTC(p['year'] ?? 1970, (p['month'] ?? 1) - 1, p['day'] ?? 1, p['hour'] ?? 0, p['minute'] ?? 0, p['second'] ?? 0) + (t % 1000 + 1000) % 1000;
-      hit = wall / MS_PER_DAY + EPOCH_OFFSET;
+      // Not `Date.UTC(year, ...)`: it reads the years 0 to 99 as 19xx.
+      const wall = new Date(0);
+      wall.setUTCFullYear(p['year'] ?? 1970, (p['month'] ?? 1) - 1, p['day'] ?? 1);
+      wall.setUTCHours(p['hour'] ?? 0, p['minute'] ?? 0, p['second'] ?? 0, (t % 1000 + 1000) % 1000);
+      hit = serialOf(wall.getTime());
       if (memo.size > 65_536) memo.clear();
       memo.set(t, hit);
     }
@@ -321,6 +379,8 @@ class Styles {
 
 const FLUSH_CHARS = 512 * 1024;
 const MAX_OUTLINE = 7;
+/** Characters an Excel cell holds; a longer shared string makes Excel repair the file. */
+const MAX_CELL_CHARS = 32_767;
 
 /**
  * Deepest row outline level of a model relative to its own rows: group
@@ -336,8 +396,9 @@ function outlineDepth(model: ExportModel<unknown>): number {
   return depth;
 }
 
+/** A valid, unused sheet name: no `[]:*?/\\`, no apostrophe at either end, at most 31 characters. */
 function sheetNameOf(name: string, used: Set<string>): string {
-  let base = name.replace(/[[\]:*?/\\]/g, ' ').trim().slice(0, 31) || 'Sheet';
+  let base = name.replace(/[[\]:*?/\\]/g, ' ').trim().slice(0, 31).replace(/^['\s]+|['\s]+$/g, '') || 'Sheet';
   let candidate = base;
   for (let i = 2; used.has(candidate.toLowerCase()); i++) {
     const suffix = ` (${i})`;
@@ -550,8 +611,10 @@ class SheetWriter<Row> {
     return level > 0 ? `<row r="${this.row}" outlineLevel="${level}"${extra}>` : `<row r="${this.row}"${extra}>`;
   }
 
-  private textCell(col: number, text: string, s: number): string {
-    if (text === '') return s ? `<c r="${this.ref(col)}${this.row}" s="${s}"/>` : '';
+  private textCell(col: number, full: string, s: number): string {
+    if (full === '') return s ? `<c r="${this.ref(col)}${this.row}" s="${s}"/>` : '';
+    // Cut before a surrogate pair, not inside it.
+    const text = full.length > MAX_CELL_CHARS ? full.slice(0, MAX_CELL_CHARS).replace(/[\uD800-\uDBFF]$/, '') : full;
     const style = isFormulaText(text) ? this.book.quotedStyle(s) : s;
     return `<c r="${this.ref(col)}${this.row}"${style ? ` s="${style}"` : ''} t="s"><v>${this.book.sharedString(text)}</v></c>`;
   }
@@ -571,7 +634,9 @@ class SheetWriter<Row> {
     if (value instanceof Date) {
       const t = value.getTime();
       if (Number.isNaN(t)) return this.textCell(col, text, s);
-      return `<c r="${r}" s="${dateS}"><v>${serial(value)}</v></c>`;
+      // Excel has no dates before 1900 (serial 1): a lower serial shows as ####.
+      const day = serial(value);
+      return day < 1 ? this.textCell(col, text, s) : `<c r="${r}" s="${dateS}"><v>${day}</v></c>`;
     }
     if (value === null || value === undefined) return s ? `<c r="${r}" s="${s}"/>` : '';
     return this.textCell(col, text, s);
@@ -677,7 +742,9 @@ class SheetWriter<Row> {
     const columns = model.columns;
     const n = columns.length;
     const off = at.colOffset;
-    const serial = createSerial(model.timeZone);
+    const gridSerial = createSerial(model.timeZone);
+    // A format's own `timeZone` wins over the grid's, as in the display text.
+    const serials = columns.map((c) => (c.format?.options.timeZone ? createSerial(c.format.options.timeZone) : gridSerial));
     const numFmts = columns.map((c) => excelNumberFormat(c.format, c.type));
     const align = (c: ExportColumn<Row>): ExportCellStyle => (c.textAlign === 'start' ? {} : { textAlign: c.textAlign });
     const recordStyles = columns.map((c, i) => book.styleId({ style: mergeStyle(theme.row, align(c)), numFmt: numFmts[i] ?? null, indent: 0 }));
@@ -719,14 +786,14 @@ class SheetWriter<Row> {
     const runStart = new Int32Array(n).fill(-1);
     const runText: (string | null)[] = new Array<string | null>(n).fill(null);
     const coverUntil = new Int32Array(n);
+    const closeRun = (c: number, last: number): void => {
+      const s = runStart[c] as number;
+      if (s >= 0 && last > s) this.merge(off + c, s, off + c, last);
+      runStart[c] = -1;
+      runText[c] = null;
+    };
     const closeRuns = (): void => {
-      if (!mergeRepeated) return;
-      for (let c = 0; c < n; c++) {
-        const s = runStart[c] as number;
-        if (s >= 0 && this.row > s) this.merge(off + c, s, off + c, this.row);
-        runStart[c] = -1;
-        runText[c] = null;
-      }
+      if (mergeRepeated) for (let c = 0; c < n; c++) closeRun(c, this.row);
     };
     const captionStyleCache = new Map<number, number>();
     const captionStyle = (depth: number): number => {
@@ -752,7 +819,7 @@ class SheetWriter<Row> {
           continue;
         }
         const ds = book.styleId({ style: cellStyle, numFmt: numFmts[c] ?? 14, indent: 0 });
-        xmlRow += this.valueCell(off + c, a.value, a.text, s, ds, serial);
+        xmlRow += this.valueCell(off + c, a.value, a.text, s, ds, serials[c] ?? gridSerial);
       }
       await this.emit(`${xmlRow}</row>`);
     };
@@ -769,8 +836,11 @@ class SheetWriter<Row> {
             const column = columns[c] as ExportColumn<Row>;
             if (skip > 0 || (coverUntil[c] as number) >= r) {
               if (skip > 0) skip--;
+              // The cell belongs to a span's merge: a run across it would overlap that merge.
+              if (mergeRepeated) closeRun(c, r - 1);
               continue;
             }
+            let spans = false;
             let cell: ExportCell;
             let s = recordStyles[c] as number;
             let ds = dateStyles[c] as number;
@@ -783,6 +853,7 @@ class SheetWriter<Row> {
               const cs = Math.max(1, Math.min(n - c, cell.colSpan ?? 1));
               const rs = Math.max(1, cell.rowSpan ?? 1);
               if (cs > 1 || rs > 1) {
+                spans = true;
                 this.merge(off + c, r, off + c + cs - 1, r + rs - 1);
                 skip = cs - 1;
                 if (rs > 1) for (let k = c; k < c + cs; k++) coverUntil[k] = r + rs - 1;
@@ -791,21 +862,25 @@ class SheetWriter<Row> {
             } else {
               cell = { value: column.value(row.row), text: this.typed ? '' : column.text(row.row), type: column.type };
             }
-            if (mergeRepeated) {
+            if (mergeRepeated && spans) closeRun(c, r - 1);
+            else if (mergeRepeated) {
               const text = this.typed && !model.hasCellHook ? column.text(row.row) : cell.text;
               if (runStart[c] !== -1 && runText[c] === text) {
                 xmlRow += s ? `<c r="${this.ref(off + c)}${r}" s="${s}"/>` : '';
                 continue;
               }
-              const st = runStart[c] as number;
-              if (st >= 0 && r - 1 > st) this.merge(off + c, st, off + c, r - 1);
+              closeRun(c, r - 1);
               runStart[c] = r;
               runText[c] = text;
             }
             const value = cell.value;
-            // Text is only needed for strings and the text mode; avoid formatting typed values.
-            const text = this.typed && !model.hasCellHook && (typeof value !== 'string' && value !== null && typeof value === 'object') ? column.text(row.row) : this.typed && !model.hasCellHook && typeof value === 'string' ? value : cell.text;
-            xmlRow += this.valueCell(off + c, value, text, s, ds, serial, cell.formula);
+            // Text is only needed for values Excel has no type for (strings, dates out of range, bigint, NaN) and the text mode; avoid formatting typed values.
+            let text = cell.text;
+            if (this.typed && !model.hasCellHook) {
+              if (typeof value === 'string') text = value;
+              else if (value !== null && value !== undefined && typeof value !== 'boolean' && !Number.isFinite(value)) text = column.text(row.row);
+            }
+            xmlRow += this.valueCell(off + c, value, text, s, ds, serials[c] ?? gridSerial, cell.formula);
           }
           // A row grows to its tallest image (Excel caps row heights at 409 pt).
           if (imageHeight > 15) xmlRow = xmlRow.replace(`<row r="${r}"`, `<row r="${r}" ht="${Math.min(409, Math.ceil(imageHeight * 4) / 4)}" customHeight="1"`);
@@ -835,12 +910,7 @@ class SheetWriter<Row> {
       }
     }
     // Last row of open runs.
-    if (mergeRepeated) {
-      for (let c = 0; c < n; c++) {
-        const s = runStart[c] as number;
-        if (s >= 0 && this.row > s) this.merge(off + c, s, off + c, this.row);
-      }
-    }
+    closeRuns();
     for (const f of model.footerRows) await aggregateRow(f.aggregates, at.outline, null, 0, theme.aggregate);
   }
 }

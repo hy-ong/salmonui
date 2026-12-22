@@ -64,6 +64,11 @@ describe('writeICalendar', () => {
     assert.equal(writeICalendar([{ uid: 'b', start: { wall: '2026-07-01T09:00:00', timeZone: 'Europe/Berlin' } }], { dtstamp: STAMP, vtimezone: false }).includes('VTIMEZONE'), false);
   });
 
+  it('VTIMEZONE covers an event before the first transition of its year', () => {
+    const text = writeICalendar([{ uid: 'jan', start: { wall: '2026-01-15T09:00:00', timeZone: 'Europe/Berlin' } }], { dtstamp: STAMP });
+    assert.ok(text.includes('BEGIN:STANDARD\r\nDTSTART:20251026T030000\r\nRRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU\r\n'), text);
+  });
+
   it('VTIMEZONE: southern hemisphere rules, fixed zones, unknown zones', () => {
     const sydney = vtimezone('Australia/Sydney', 2026, 2027)!.join('\n');
     assert.match(sydney, /BEGIN:DAYLIGHT\nDTSTART:20261004T020000\nRRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=1SU\nTZOFFSETFROM:\+1000\nTZOFFSETTO:\+1100/);

@@ -245,6 +245,16 @@ function leafPositions(tree: readonly PivotExportHeader[], count: number): Pivot
  * Excel codes (the XLSX entry passes the writer's converter).
  */
 export function createPivotExportModel(result: PivotExportResult, options: PivotExportOptions = {}, numberFormat?: PivotNumberFormatCode): ExportModel<number> {
+  return pivotModel(result, options, numberFormat);
+}
+
+/** The row an export wrote last, carried from one row window to the next (`streamPivotCsv`). */
+interface PivotSeam {
+  /** Position and key of its members, outermost first. */
+  members: readonly string[];
+}
+
+function pivotModel(result: PivotExportResult, options: PivotExportOptions, numberFormat?: PivotNumberFormatCode, seam?: PivotSeam): ExportModel<number> {
   const model = result.model;
   const tabular = options.rowLayout === 'tabular';
   const rowFields = model.rows ?? [];
@@ -270,7 +280,8 @@ export function createPivotExportModel(result: PivotExportResult, options: Pivot
     colIndexOf.set(c, colsKept.length);
     colsKept.push(c);
   }
-  const levels = options.rowHeaders === false ? 0 : tabular ? Math.max(1, rowFields.length, maxDepth + 1) : 1;
+  // Every window needs the same columns, whatever the depth of its own rows.
+  const levels = options.rowHeaders === false ? 0 : tabular ? Math.max(1, rowFields.length, maxDepth + 1, seam ? result.rowDepth : 0) : 1;
   const chains = tabular && levels ? leafPositions(result.rowTree, result.rowCount) : null;
 
   const codes = new Map<string, string | number | null>();
@@ -286,13 +297,24 @@ export function createPivotExportModel(result: PivotExportResult, options: Pivot
   // Columns
   const caption = (l: number): string => options.rowHeaderCaption ?? (tabular ? (rowFields[l]?.caption ?? rowFields[l]?.field ?? '') : rowFields.map((f) => f.caption ?? f.field).join(' / '));
   const columns: ExportColumn<number>[] = [];
-  const firstRow = rowsKept[0] ?? 0;
+  // Members of the exported row before each exported row.
+  const memberId = (node: PivotExportHeader): string => `${node.position}:${node.key}`;
+  const before = new Map<number, number>();
+  if (chains) rowsKept.forEach((r, i) => before.set(r, i > 0 ? (rowsKept[i - 1] as number) : -1));
+  const seamMembers = seam?.members;
+  const lastKept = rowsKept[rowsKept.length - 1];
+  if (seam && chains && lastKept !== undefined) seam.members = (chains[lastKept] ?? []).map(memberId);
+  const continues = (r: number, l: number, node: PivotExportHeader): boolean => {
+    const p = before.get(r) ?? -1;
+    const above = p < 0 ? undefined : chains?.[p]?.[l];
+    return (p < 0 ? seamMembers?.[l] : above && memberId(above)) === memberId(node);
+  };
   const labelOf = (r: number, l: number): string => {
     const leaf = result.memberAt('rows', r);
     if (!chains || l === leaf.depth) return leaf.label;
-    // Tabular: an outer member label shows on the first row of its member (or of the export).
+    // Tabular: an outer member label shows on the first exported row of its member.
     const node = l < leaf.depth ? chains[r]?.[l] : undefined;
-    return node && (node.position === r || r === firstRow) ? node.label : '';
+    return node && !continues(r, l, node) ? node.label : '';
   };
   for (let l = 0; l < levels; l++) {
     columns.push({
@@ -398,7 +420,9 @@ export function createPivotExportModel(result: PivotExportResult, options: Pivot
     const patch = options.cell?.({ row: leaf, column: columnHeader, pivotCell, level: pivotCell ? -1 : column.index, cell: out });
     if (!patch) return out;
     const merged = { ...out, ...patch, ...(patch.style ? { style: { ...out.style, ...patch.style } } : {}) };
-    return 'value' in patch && patch.text === undefined ? { ...merged, text: patch.value == null ? '' : String(patch.value) } : merged;
+    if ('value' in patch) return patch.text === undefined ? { ...merged, text: patch.value == null ? '' : String(patch.value) } : merged;
+    // A `text` patch without `value` replaces the typed value too (as in the grid export), so XLSX and raw CSV write the text.
+    return patch.text === undefined || patch.formula !== undefined ? merged : { ...merged, value: patch.text };
   };
 
   return {
@@ -618,8 +642,8 @@ const csvDefaults = <O extends CsvOptions>(options: O | undefined): O => ({ ...o
  * is its column path, the texts of every header cell above it (header hooks
  * applied) joined by ` / `; stacked merged headers have no CSV form.
  */
-function createPivotCsvModel(result: PivotExportResult, options: PivotExportOptions): ExportModel<number> {
-  const model = createPivotExportModel(result, options);
+function createPivotCsvModel(result: PivotExportResult, options: PivotExportOptions, seam?: PivotSeam): ExportModel<number> {
+  const model = pivotModel(result, options, undefined, seam);
   const paths: string[][] = model.columns.map(() => []);
   for (const row of model.headerRows) {
     for (const h of row) {
@@ -652,11 +676,14 @@ export async function* streamPivotCsv(source: PivotExportSource, options: PivotC
   const signal = options.signal ? { signal: options.signal } : {};
   const first = await source.loadWindow({ rows: [0, 1], columns: [0, ALL] }, signal);
   const step = Math.max(1, Math.floor((options.windowCells ?? 200_000) / Math.max(1, first.columnCount)));
-  for (let r0 = 0; r0 < first.rowCount || r0 === 0; r0 += step) {
-    const r1 = Math.min(first.rowCount, r0 + step);
-    const w = r0 === 0 && r1 === 1 ? first : await source.loadWindow({ rows: [r0, r1], columns: [0, first.columnCount] }, signal);
-    const part: PivotCsvStreamOptions = csvDefaults({ ...options, rowRange: [r0, r1], ...(r0 > 0 ? { includeHeaders: false, bom: false } : {}) });
-    yield* streamCsv(createPivotCsvModel(w, part), part);
-    if (r1 >= first.rowCount) break;
+  const start = Math.max(0, options.rowRange?.[0] ?? 0);
+  const end = Math.min(first.rowCount, options.rowRange?.[1] ?? first.rowCount);
+  const seam: PivotSeam = { members: [] };
+  for (let r0 = start; r0 < end || r0 === start; r0 += step) {
+    const r1 = Math.min(end, r0 + step);
+    // No rows: the first window has the columns of the header line.
+    const w = r1 <= r0 || (r0 === 0 && r1 === 1) ? first : await source.loadWindow({ rows: [r0, r1], columns: [0, first.columnCount] }, signal);
+    const part: PivotCsvStreamOptions = csvDefaults({ ...options, rowRange: [r0, r1], ...(r0 > start ? { includeHeaders: false, bom: false } : {}) });
+    yield* streamCsv(createPivotCsvModel(w, part, seam), part);
   }
 }

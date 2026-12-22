@@ -206,4 +206,15 @@ describe('writePdf spans and hierarchy', () => {
     const none = pdfText(await draw('none'));
     assert.ok(!none.includes('OrderID'));
   });
+
+  it('Helvetica draws the spaces, minus signs and direction marks of Intl texts', () => {
+    assert.deepEqual(winAnsi('1\u202f234\u2009% \u200e\u22125'), [...'1 234 % -5'].map((c) => c.charCodeAt(0)));
+  });
+
+  it('a group caption keeps the caption aggregate of the first column', async () => {
+    const engine = makeEngine({ defaultQuery: { grouping: [{ columnId: 'region' }], aggregates: [{ columnId: 'qty', type: 'sum', placement: ['groupCaption'] }] } });
+    const text = pdfStreams(await writePdf(createExportModel(engine, { columns: ['qty', 'id'] }))).flatMap(pdfText);
+    // North: 1 + 3 + 6.
+    assert.ok(text.some((t) => t.includes('North') && /\b10$/.test(t)), text.join('|'));
+  });
 });

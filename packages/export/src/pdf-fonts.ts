@@ -24,6 +24,7 @@ import type { PdfHelpers } from './pdf-writer.js';
 
 let concat: PdfHelpers['concat'];
 let latin1: PdfHelpers['latin1'];
+let standIn: PdfHelpers['standIn'];
 
 /** Font file bytes. */
 export type PdfFontData = Uint8Array | ArrayBuffer;
@@ -47,7 +48,8 @@ export interface EmbeddedFace {
   write(type0: number, alloc: () => number, add: (id: number, body: string) => void, stream: (id: number, data: Uint8Array, dict?: string) => Promise<void>): Promise<void>;
 }
 
-const bytesOf = (d: PdfFontData): Uint8Array => (d instanceof Uint8Array ? d : ArrayBuffer.isView(d) ? new Uint8Array((d as ArrayBufferView).buffer, (d as ArrayBufferView).byteOffset, (d as ArrayBufferView).byteLength) : new Uint8Array(d));
+// Always a plain `Uint8Array`: `slice()` of a Node `Buffer` shares its memory, and subsetting patches the sliced tables.
+const bytesOf = (d: PdfFontData): Uint8Array => (ArrayBuffer.isView(d) ? new Uint8Array((d as ArrayBufferView).buffer, (d as ArrayBufferView).byteOffset, (d as ArrayBufferView).byteLength) : new Uint8Array(d));
 const hex4 = (n: number): string => n.toString(16).padStart(4, '0').toUpperCase();
 
 // --- Unicode classes ---------------------------------------------------------
@@ -234,14 +236,15 @@ function parseFont(bytes: Uint8Array): Font {
             sub += v.getUint32(sub + 4);
           }
           const format = v.getUint16(sub);
-          const cov = coverage(sub + v.getUint16(sub + 2));
+          // Only these two layouts start with a coverage offset (contextual lookups may not).
+          const covered = (): number[] => coverage(sub + v.getUint16(sub + 2));
           if (type === 1 && slot < 4) {
             const map = forms[slot] as Map<number, number>;
-            cov.forEach((g, ci) => {
+            covered().forEach((g, ci) => {
               if (!map.has(g)) map.set(g, format === 1 ? (g + v.getInt16(sub + 4)) & 0xffff : v.getUint16(sub + 6 + ci * 2));
             });
           } else if (type === 4 && slot === 4) {
-            cov.forEach((g, ci) => {
+            covered().forEach((g, ci) => {
               const set = sub + v.getUint16(sub + 6 + ci * 2);
               for (let j = 0, ln = v.getUint16(set); j < ln; j++) {
                 const lig = set + v.getUint16(set + 2 + j * 2);
@@ -409,7 +412,7 @@ interface Cluster {
 
 /** @internal Creates the embedded face of one font file. */
 export function createEmbeddedFace(data: PdfFontData, rtl: boolean, helpers: PdfHelpers): EmbeddedFace {
-  ({ concat, latin1 } = helpers);
+  ({ concat, latin1, standIn } = helpers);
   const font = parseFont(bytesOf(data));
   const scale = 1000 / font.upem;
   const order: number[] = [0];
@@ -428,7 +431,7 @@ export function createEmbeddedFace(data: PdfFontData, rtl: boolean, helpers: Pdf
     }
     return id;
   };
-  const glyphFor = (cp: number): number => font.gid(cp);
+  const glyphFor = (cp: number): number => font.gid(cp) || font.gid(Math.max(0, standIn(cp)));
   const gsubForms = font.forms.some((m) => m.size > 0);
 
   /** Clusters of a text in logical order (marks attach to their base). */
@@ -454,6 +457,8 @@ export function createEmbeddedFace(data: PdfFontData, rtl: boolean, helpers: Pdf
       const cls = bidiClass(c);
       const jt = types ? (types[i] as number) : 0;
       if (!types || jt === 0 || jt === 3) {
+        // An invisible character the font lacks draws nothing, not the missing-glyph box.
+        if (standIn(c) < 0 && !font.gid(c)) continue;
         push(glyphFor(c), String.fromCodePoint(c), cls);
         continue;
       }
