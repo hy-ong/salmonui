@@ -206,8 +206,9 @@ export class InfiniteStore<Row> {
       const stop = Math.min(start + B, end);
       const short = stop - start < B;
       if (short && !(reachedEnd || (this.total !== null && stop >= this.total) || info.hasNextPage !== true)) break;
-      // A short block ends the data (a source that returned fewer rows than a block).
-      if (short) reachedEnd = this.total === null;
+      // A short block ends the data (a source that returned fewer rows than a block), unless the source reports the
+      // total. An end found by an earlier read may lie past the real one: this block sets it again.
+      if (short) reachedEnd = !this.totalKnown;
       const blockRows = rows.slice(start - offset, stop - offset);
       const ids: RowId[] = new Array<RowId>(blockRows.length);
       for (let k = 0; k < blockRows.length; k++) {
