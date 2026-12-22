@@ -50,6 +50,18 @@ export default function ListDemo() {
           </ListItem>
         ))}
       </List>
+      <List
+        bordered
+        aria-label="Team"
+        header="Team"
+        items={PEOPLE}
+        getItemKey={([name]) => name}
+        renderItem={([name, role]) => (
+          <ListItem extra={role}>
+            <List.Meta media={<Avatar name={name} size="sm" shape="circle" />} title={name} />
+          </ListItem>
+        )}
+      />
     </div>
   );
 }
