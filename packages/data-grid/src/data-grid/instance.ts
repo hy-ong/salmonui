@@ -149,6 +149,18 @@ function selectionOptions(selection: DataGridSelection | null, hasSelectionColum
   }) as Omit<SelectionOptions, 'defaultSelectedRowIds'>;
 }
 
+/** Engine defaults of the optional `selection` settings: a setting the prop no longer has returns to its default. */
+const SELECTION_DEFAULTS: Omit<SelectionOptions, 'defaultSelectedRowIds'> = {
+  mode: 'row',
+  cellSelectionMode: 'flow',
+  columns: false,
+  checkbox: false,
+  checkboxOnly: false,
+  checkboxMode: 'default',
+  toggle: true,
+  persist: false,
+};
+
 function virtualizationOf(value: boolean | DataGridVirtualization | undefined): DataGridVirtualization {
   if (value === false) return { rows: false, columns: false };
   return value === true || value === undefined ? {} : value;
@@ -718,6 +730,7 @@ export class DataGridInstance<Row> {
     }
     this.layout.setResizeMode(props.resizeMode);
     this.interaction.syncKeyBindings(prev.keyBindings, props.keyBindings);
+    const hadSelectionColumn = this.hasSelectionColumn;
     const dir = this.resolvedDir(props);
     if (dir !== undefined && dir !== this.resolvedDir(prev) && (dir === 'rtl') !== this.rtl) this.setDirection(dir);
     const resolved = this.resolveColumns(props);
@@ -747,8 +760,12 @@ export class DataGridInstance<Row> {
     const previousSelection = selectionOf(prev.selection);
     this.withSync(() => {
       const options = selectionOptions(selection, this.hasSelectionColumn);
-      if (JSON.stringify(options) !== JSON.stringify(selectionOptions(previousSelection, this.hasSelectionColumn))) {
-        this.engine.dispatch({ type: 'selection.setOptions', options });
+      // The columns decide `type` and `checkbox` too: compare with the ones the previous options were made for.
+      const previousOptions = selectionOptions(previousSelection, hadSelectionColumn);
+      if (JSON.stringify(options) !== JSON.stringify(previousOptions)) {
+        // `simpleMultiRow` is also switched at runtime (adaptive selection): reset it only when the prop had set it.
+        const additive = previousOptions.simpleMultiRow === undefined ? {} : { simpleMultiRow: false };
+        this.engine.dispatch({ type: 'selection.setOptions', options: selection ? { ...SELECTION_DEFAULTS, ...additive, ...options } : options });
       }
       const ids = selection?.rowIds;
       if (ids && !(previousSelection?.rowIds && sameList(previousSelection.rowIds, ids))) {
@@ -852,11 +869,13 @@ export class DataGridInstance<Row> {
 
   /** Dispatches a command attributed to a user input source. */
   dispatchFrom(source: DataGridEventSource, command: DataGridCommand): CommandResult {
+    // An event handler may dispatch in turn: the outer command keeps its source for its after-event.
+    const outer = this.pendingSource;
     this.pendingSource = source;
     try {
       return this.engine.dispatch(command);
     } finally {
-      this.pendingSource = null;
+      this.pendingSource = outer;
     }
   }
 
@@ -1114,8 +1133,16 @@ export class DataGridInstance<Row> {
     let panelHot = false;
     const visible = this.engine.getSnapshot().columns.visible;
     const from = visible.indexOf(column);
+    const stop = (): void => {
+      root.removeEventListener('pointermove', move);
+      root.removeEventListener('pointerup', end);
+      root.removeEventListener('pointercancel', end);
+    };
     const move = (e: PointerEvent): void => {
+      if (e.pointerId !== pointerId) return;
       if (!dragging) {
+        // Released outside the grid before the drag captured the pointer: its pointerup never came here.
+        if ((e.buttons & 1) === 0) return stop();
         if (Math.abs(e.clientX - startX) < DRAG_THRESHOLD && Math.abs(e.clientY - startY) < DRAG_THRESHOLD) return;
         dragging = true;
         cell.setPointerCapture(pointerId);
@@ -1171,9 +1198,8 @@ export class DataGridInstance<Row> {
       this.dragEvent('onColumnDrag', column, from, toIndex);
     };
     const end = (e: PointerEvent): void => {
-      root.removeEventListener('pointermove', move);
-      root.removeEventListener('pointerup', end);
-      root.removeEventListener('pointercancel', end);
+      if (e.pointerId !== pointerId) return;
+      stop();
       if (cell.hasPointerCapture(pointerId)) cell.releasePointerCapture(pointerId);
       if (!dragging) return;
       // A cancelled pointer (the browser took over the gesture) drops nothing: no move, no grouping.
@@ -1295,6 +1321,8 @@ export class DataGridInstance<Row> {
         if (toIndex < 0 || toIndex >= visible.length) return true;
         this.focusAfterCommit = column.columnId;
         this.dispatchFrom('keyboard', { type: 'columns.move', columnId: column.columnId, toIndex });
+        // Cancelled or without effect: no commit follows, and a later one must not take the focus.
+        if (this.engine.getSnapshot().columns.visible === visible) this.focusAfterCommit = null;
         return true;
       }
       case 'resizeNarrower':
@@ -1350,8 +1378,10 @@ export class DataGridInstance<Row> {
    */
   readonly onPointerOver = (event: ReactPointerEvent<HTMLElement>): void => {
     const cell = (event.target as Element).closest('[data-clip="tooltip"], [data-max-lines]');
-    if (!cell || cell === this.tooltipCell) return;
+    if (cell === this.tooltipCell) return;
+    // Leaving the cell forgets it: its width or text may differ on the next hover.
     this.tooltipCell = cell;
+    if (!cell) return;
     const lines = cell.hasAttribute('data-max-lines') ? cell.querySelector(':scope > .salmon-data-grid-cell__lines') : null;
     // The lines box is a block only while the cell wraps (an inline box has no client height).
     const cut = lines && lines.clientHeight > 0 ? lines.scrollHeight > lines.clientHeight : cell.matches('[data-clip="tooltip"]') && cell.scrollWidth > cell.clientWidth;

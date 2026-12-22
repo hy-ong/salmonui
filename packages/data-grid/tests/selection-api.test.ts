@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DATA_GRID_SELECTION_COLUMN_ID, type DataGridColumn, type DataGridProps, type DataGridSelectionChangeEvent } from '@salmonui/data-grid';
+import type { SelectionState } from '@salmonui/data-grid/engine';
 import { DataGridInstance } from '../dist/data-grid/instance.js';
 import { people, personColumns, type Person, newInstance } from './fixtures.ts';
 
@@ -374,6 +375,27 @@ describe('keyBindings after mount', () => {
     instance.syncProps({ ...base } as never);
     assert.equal(resolve(key('a', { ctrlKey: true })), 'selection.selectAll');
     assert.equal(resolve(key('J')), null);
+    unmount();
+  });
+});
+
+describe('selection options after mount', () => {
+  it('follow a selection column that is added and removed, and return to the default when a setting is dropped', () => {
+    const base = { data: people(10), columns: personColumns, 'aria-label': 'People', selection: { mode: 'cell' } } as const;
+    const { instance, unmount } = make(base as never);
+    const options = () => {
+      const { type, checkbox, mode } = instance.engine.getModuleState<SelectionState>('selection')!.options;
+      return { type, checkbox, mode };
+    };
+    assert.deepEqual(options(), { type: 'single', checkbox: false, mode: 'cell' });
+    const selection = {};
+    instance.syncProps({ ...base, selection } as never);
+    assert.deepEqual(options(), { type: 'single', checkbox: false, mode: 'row' });
+    // The `selection` prop stays the same: only the columns change.
+    instance.syncProps({ ...base, selection, columns: withCheckbox } as never);
+    assert.deepEqual(options(), { type: 'multiple', checkbox: true, mode: 'row' });
+    instance.syncProps({ ...base, selection } as never);
+    assert.deepEqual(options(), { type: 'single', checkbox: false, mode: 'row' });
     unmount();
   });
 });
