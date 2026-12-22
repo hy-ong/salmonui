@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Sogeza vichupo mbele',
   moreTabs: 'Vichupo zaidi',
   close: 'Funga',
+  addTab: 'Ongeza kichupo',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

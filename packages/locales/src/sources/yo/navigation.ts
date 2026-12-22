@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Yí àwọn táàbù lọ síwájú',
   moreTabs: 'Àwọn táàbù mìíràn',
   close: 'Pa dé',
+  addTab: 'Fi táàbù kún un',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

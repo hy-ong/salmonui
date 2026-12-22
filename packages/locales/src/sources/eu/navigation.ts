@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Korritu fitxak aurrera',
   moreTabs: 'Fitxa gehiago',
   close: 'Itxi',
+  addTab: 'Gehitu fitxa',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

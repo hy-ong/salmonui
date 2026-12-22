@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Rulla flikar framåt',
   moreTabs: 'Fler flikar',
   close: 'Stäng',
+  addTab: 'Lägg till flik',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

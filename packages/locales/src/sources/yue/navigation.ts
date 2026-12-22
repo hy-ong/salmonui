@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: '向前捲動分頁標籤',
   moreTabs: '更多分頁標籤',
   close: '關閉',
+  addTab: '新增分頁標籤',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

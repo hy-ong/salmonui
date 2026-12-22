@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Lapfülek görgetése előre',
   moreTabs: 'További lapfülek',
   close: 'Bezárás',
+  addTab: 'Lapfül hozzáadása',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

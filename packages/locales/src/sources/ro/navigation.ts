@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Derulează filele înainte',
   moreTabs: 'Mai multe file',
   close: 'Închide',
+  addTab: 'Adaugă o filă',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

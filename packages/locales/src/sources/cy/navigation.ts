@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Sgrolio’r tabiau ymlaen',
   moreTabs: 'Rhagor o dabiau',
   close: 'Cau',
+  addTab: 'Ychwanegu tab',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

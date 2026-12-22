@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Rajtarki doprědka kulić',
   moreTabs: 'Dalše rajtarki',
   close: 'Začinić',
+  addTab: 'Rajtark přidać',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

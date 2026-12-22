@@ -53,6 +53,7 @@ export const tabs = /* @__PURE__ */ Object.freeze({
   scrollForward: '往後捲動索引標籤',
   moreTabs: '更多索引標籤',
   close: '關閉',
+  addTab: '新增索引標籤',
 });
 
 export const toolbar = /* @__PURE__ */ Object.freeze({

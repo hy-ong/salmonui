@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Gulung tab maju',
   moreTabs: 'Tab liyane',
   close: 'Tutup',
+  addTab: 'Tambah tab',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

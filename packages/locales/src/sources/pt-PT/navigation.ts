@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Deslocar os separadores para a frente',
   moreTabs: 'Mais separadores',
   close: 'Fechar',
+  addTab: 'Adicionar separador',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

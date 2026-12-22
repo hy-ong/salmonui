@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Keri vahekaarte edasi',
   moreTabs: 'Rohkem vahekaarte',
   close: 'Sule',
+  addTab: 'Lisa vahekaart',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

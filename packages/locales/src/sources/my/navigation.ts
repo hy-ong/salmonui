@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'တဘ်များကို ရှေ့သို့ လှိမ့်ရန်',
   moreTabs: 'နောက်ထပ် တဘ်များ',
   close: 'ပိတ်ရန်',
+  addTab: 'တဘ် ထည့်ရန်',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

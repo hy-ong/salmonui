@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Posunout karty vpřed',
   moreTabs: 'Další karty',
   close: 'Zavřít',
+  addTab: 'Přidat kartu',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

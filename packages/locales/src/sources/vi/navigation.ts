@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Cuộn tới các thẻ',
   moreTabs: 'Thẻ khác',
   close: 'Đóng',
+  addTab: 'Thêm thẻ',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

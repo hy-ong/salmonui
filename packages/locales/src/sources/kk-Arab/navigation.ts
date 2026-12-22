@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'قويىندىلاردى العا اينالدىرۋ',
   moreTabs: 'باسقا قويىندىلار',
   close: 'جابۋ',
+  addTab: 'قويىندى قوسۋ',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

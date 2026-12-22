@@ -56,6 +56,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'ትሮችን ወደ ፊት ሸብልል',
   moreTabs: 'ተጨማሪ ትሮች',
   close: 'ዝጋ',
+  addTab: 'ትር አክል',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

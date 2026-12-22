@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'ເລື່ອນແຖບໄປໜ້າ',
   moreTabs: 'ແຖບອື່ນໆ',
   close: 'ປິດ',
+  addTab: 'ເພີ່ມແຖບ',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

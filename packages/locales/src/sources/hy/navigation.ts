@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Ոլորել ներդիրները առաջ',
   moreTabs: 'Այլ ներդիրներ',
   close: 'Փակել',
+  addTab: 'Ավելացնել ներդիր',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

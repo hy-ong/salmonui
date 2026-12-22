@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Өтмөктөрдү алдыга сыдыруу',
   moreTabs: 'Дагы өтмөктөр',
   close: 'Жабуу',
+  addTab: 'Өтмөк кошуу',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

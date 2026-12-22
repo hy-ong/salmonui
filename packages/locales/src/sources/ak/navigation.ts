@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Twe tab no kɔ anim',
   moreTabs: 'Tab foforɔ',
   close: 'To mu',
+  addTab: 'Fa tab ka ho',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

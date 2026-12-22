@@ -54,6 +54,7 @@ export const tabs = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Scroll tabs forward',
   moreTabs: 'More tabs',
   close: 'Close',
+  addTab: 'Add tab',
 });
 
 export const toolbar = /* @__PURE__ */ Object.freeze({

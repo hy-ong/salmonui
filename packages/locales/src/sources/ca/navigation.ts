@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Desplaça les pestanyes endavant',
   moreTabs: 'Més pestanyes',
   close: 'Tanca',
+  addTab: 'Afegeix una pestanya',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

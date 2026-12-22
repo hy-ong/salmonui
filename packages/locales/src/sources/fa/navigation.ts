@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'پیمایش زبانه‌ها به جلو',
   moreTabs: 'زبانه‌های بیشتر',
   close: 'بستن',
+  addTab: 'افزودن زبانه',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

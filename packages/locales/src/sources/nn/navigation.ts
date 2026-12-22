@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Rull fanene framover',
   moreTabs: 'Fleire faner',
   close: 'Lukk',
+  addTab: 'Legg til fane',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

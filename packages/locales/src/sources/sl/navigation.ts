@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Pomakni zavihke naprej',
   moreTabs: 'Več zavihkov',
   close: 'Zapri',
+  addTab: 'Dodaj zavihek',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({
