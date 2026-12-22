@@ -72,11 +72,13 @@ export function selectedValues<T>(draft: SelectionDraft, collection: Collection<
 
 /**
  * Select all over a local collection: every enabled value plus the
- * already selected disabled ones, up to `limit` values. O(n), no Set copies
- * of unselected values.
+ * already selected disabled ones, up to `limit` values. Selected values that
+ * are not in the collection (created items, `selectedItems`) stay, first.
+ * O(n), no Set copies of unselected values.
  */
 export function selectAllValues<T>(collection: Collection<T>, current: ReadonlySet<CollectionKey>, limit = Infinity): CollectionKey[] {
   const out: CollectionKey[] = [];
+  for (const v of current) if (collection.indexOf(v) < 0) out.push(v);
   let room = limit - current.size;
   for (let i = 0; i < collection.size; i++) {
     const v = collection.value(i);

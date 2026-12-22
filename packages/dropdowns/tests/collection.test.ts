@@ -180,6 +180,7 @@ describe('selection draft (base plus toggles)', () => {
     assert.deepEqual(selectAllValues(items, new Set()), [1, 3, 4]);
     assert.deepEqual(selectAllValues(items, new Set([2])), [1, 2, 3, 4]);
     assert.deepEqual(selectAllValues(items, new Set(), 2), [1, 3]);
+    assert.deepEqual(selectAllValues(items, new Set([9, 3])), [9, 1, 3, 4], 'a selected value outside the data stays');
   });
 });
 
@@ -408,6 +409,19 @@ describe('remote adapter', () => {
     assert.equal(s.search, 'Item 000');
     assert.equal(s.total, 10, 'only the newest response is applied');
     assert.equal(s.loading, false);
+    r.dispose();
+  });
+
+  it('is not loading after a scroll back to loaded rows aborts the pending read', async () => {
+    const { source, requests, flush } = fakeSource({ async: true });
+    const r = createRemoteCollection(source, { blockSize: 50, debounce: 0 });
+    r.ensure(0, 20);
+    await flush();
+    r.ensure(100, 120);
+    assert.equal(r.getSnapshot().loading, true);
+    r.ensure(0, 20);
+    assert.equal(requests[1]!.signal.aborted, true);
+    assert.equal(r.getSnapshot().loading, false);
     r.dispose();
   });
 
