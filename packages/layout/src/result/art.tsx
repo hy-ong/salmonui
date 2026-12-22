@@ -18,7 +18,7 @@ const art = (children: ReactElement): ReactElement => (
 );
 
 /** @internal */
-export const RESULT_GRAPHICS = {
+export const RESULT_GRAPHICS: Readonly<Record<'success' | 'error' | 'info' | 'warning' | '404' | '403' | '500', ReactElement>> = {
   success: glyph('M19 33l9 9 17-19'),
   error: glyph('M23 23l18 18M41 23L23 41'),
   info: glyph('M32 29v18M32 18v1'),
@@ -47,4 +47,4 @@ export const RESULT_GRAPHICS = {
       <path className="salmon-result-art-accent" d="M93 90l14 14M107 90l-14 14" />
     </>,
   ),
-} as const;
+};

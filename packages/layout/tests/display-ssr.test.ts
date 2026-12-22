@@ -243,7 +243,7 @@ describe('Card', () => {
   it('title, extra, cover and actions build the parts; loading replaces the body', () => {
     assert.equal(
       html(h(Card, { title: 'Orders', extra: 'All', actions: [h('button', null, 'Go')], variant: 'borderless', hoverable: true, inner: true }, 'Body')),
-      '<div class="salmon-card" data-orientation="vertical" data-variant="borderless" data-hoverable="" data-inner=""><div class="salmon-card-header"><div class="salmon-card-header-caption"><h3 class="salmon-card-title">Orders</h3></div><div class="salmon-card-header-extra">All</div></div><div class="salmon-card-body">Body</div><div data-orientation="horizontal" class="salmon-card-actions"><button>Go</button></div></div>',
+      '<div class="salmon-card" data-orientation="vertical" data-salmon-frame="card" data-variant="borderless" data-hoverable="" data-inner=""><div class="salmon-card-header"><div class="salmon-card-header-caption"><h3 class="salmon-card-title">Orders</h3></div><div class="salmon-card-header-extra">All</div></div><div data-salmon-frame="body" class="salmon-card-body">Body</div><div data-orientation="horizontal" class="salmon-card-actions"><button>Go</button></div></div>',
     );
     const out = html(h(Card, { loading: true }, 'Body'));
     assert.match(out, /^<div aria-busy="true" class="salmon-card"/);
@@ -257,7 +257,8 @@ describe('Card', () => {
 
   it('the parts are dot and flat exports', () => {
     assert.equal(Card.Header, CardHeader);
-    assert.equal(Card.Actions, CardActions);  });
+    assert.equal(Card.Actions, CardActions);
+  });
 });
 
 describe('Timeline', () => {
