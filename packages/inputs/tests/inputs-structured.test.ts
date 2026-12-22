@@ -82,6 +82,11 @@ describe('NumberField markup', () => {
     assert.match(out, /value="1,234.5"/);
     assert.match(out, /type="hidden" name="qty" value="1234.5"/);  });
 
+  it('a validation.required rule sets aria-required, like required', () => {
+    assert.match(renderToString(h(NumberField, { label: 'Qty', validation: { required: true } })), /aria-required="true"/);
+    assert.match(renderToString(h(NumberField, { label: 'Qty', required: true })), /aria-required="true"/);
+  });
+
   it('Intl options, Data Grid presets, currency and locale', () => {
     assert.match(renderToString(h(NumberField, { 'aria-label': 'x', defaultValue: 0.256, formatOptions: { style: 'percent', maximumFractionDigits: 1 } })), /value="25.6%"/);
     assert.match(renderToString(h(NumberField, { 'aria-label': 'x', defaultValue: 1234.5, format: 'N2' })), /value="1,234.50"/);

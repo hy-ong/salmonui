@@ -5,6 +5,7 @@ import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
 import { assignRef, useFormReset } from '@salmonui/core/internal/form';
 import { useLocaleText } from '@salmonui/core/internal/locale';
+import { DEFAULT_VALIDATION_MESSAGES } from '@salmonui/core/validation';
 import { clearOnEscape, InputGroup } from '../internal/input-group/input-group.js';
 import { apply, display, insert, isComplete, parseMask, rawOf, remove, removeBackward, removeForward, type MaskState, type MaskTokens } from './mask.js';
 
@@ -66,6 +67,7 @@ const OWN = new Set(['fullWidth', 'mask', 'tokens', 'placeholderChar', 'placehol
 export function MaskedField(props: MaskedFieldProps): ReactNode {
   const { mask: maskText, tokens, placeholderChar = '_', submitValue = 'raw' } = props;
   const localeText = useLocaleText('maskedField', props.localeText);
+  const validationText = useLocaleText('validation', localeText);
   const mask = parseMask(maskText, tokens);
   const initial = useRef(props.defaultValue ?? '');
   const [value, setValue] = useControllableState<string, [MaskedChangeDetails]>(props.value, initial.current, props.onValueChange, 'MaskedField value');
@@ -82,7 +84,9 @@ export function MaskedField(props: MaskedFieldProps): ReactNode {
   const masked = display(mask, slots, placeholderChar);
   const complete = isComplete(mask, slots);
   const incomplete = value !== '' && !complete ? (localeText?.incomplete ?? 'Please complete the value.') : null;
-  const field = useField({ ...props, localeText, value, inputRef, extraError: incomplete });
+  // A focused empty field shows its mask, which satisfies the native `required`.
+  const missing = props.required && value === '' && !props.disabled && !props.readOnly ? (validationText?.validationRequired ?? DEFAULT_VALIDATION_MESSAGES.required) : null;
+  const field = useField({ ...props, localeText, value, inputRef, extraError: incomplete ?? missing });
 
   const commit = (next: MaskState, at: number, reason: MaskedChangeDetails['reason'], source: MaskedChangeDetails['source'] = 'keyboard'): void => {
     const raw = rawOf(mask, next);
@@ -92,7 +96,11 @@ export function MaskedField(props: MaskedFieldProps): ReactNode {
     if (raw !== value) setValue(raw, { source, reason, masked: display(mask, next, placeholderChar), complete: isComplete(mask, next) });
   };
 
-  useFormReset(inputRef, () => props.value === undefined && setValue(initial.current, { source: 'api', reason: 'reset', masked: display(mask, apply(mask, initial.current), placeholderChar), complete: false }));
+  useFormReset(inputRef, () => {
+    if (props.value !== undefined) return;
+    const next = apply(mask, initial.current);
+    setValue(initial.current, { source: 'api', reason: 'reset', masked: display(mask, next, placeholderChar), complete: isComplete(mask, next) });
+  });
 
   const latest = useRef({ slots, commit });
   useLayoutEffect(() => {
@@ -128,6 +136,8 @@ export function MaskedField(props: MaskedFieldProps): ReactNode {
       const current = latest.current;
       let base = current.slots;
       const type = event.inputType;
+      // Enter submits the form; it inserts nothing and keeps the selected text.
+      if (type === 'insertLineBreak' || type === 'insertParagraph') return;
       if (type.startsWith('insert')) {
         event.preventDefault();
         const text = event.data ?? event.dataTransfer?.getData('text/plain') ?? '';
@@ -175,6 +185,7 @@ export function MaskedField(props: MaskedFieldProps): ReactNode {
               assignRef(props.ref as never, el);
             }}
             type="text"
+            form={props.form}
             className={cx('salmon-input', props.classNames?.input)}
             value={shown}
             placeholder={props.placeholder}

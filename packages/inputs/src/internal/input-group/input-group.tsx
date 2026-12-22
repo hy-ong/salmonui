@@ -68,9 +68,9 @@ export function InputGroup({ children, size, start, end, clear, reveal, multilin
   );
 }
 
-/** Escape clears a clearable field with a value; returns true when it did. */
+/** Escape clears a clearable field with a value (not the Escape that cancels an IME composition); returns true when it did. */
 export function clearOnEscape(event: KeyboardEvent, enabled: boolean, onClear: () => void): boolean {
-  if (!enabled || event.key !== 'Escape' || event.defaultPrevented) return false;
+  if (!enabled || event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing) return false;
   event.preventDefault();
   onClear();
   return true;

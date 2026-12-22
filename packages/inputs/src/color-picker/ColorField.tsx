@@ -105,7 +105,8 @@ export function ColorField(props: ColorFieldProps): ReactNode {
             type="text"
             autoComplete={(native['autoComplete'] as string | undefined) ?? 'off'}
             spellCheck={false}
-            aria-required={props.required || undefined}
+            form={props.form}
+            aria-required={field.inputProps['aria-required'] || props.required || undefined}
             className={cx('salmon-input', props.classNames?.input)}
             value={draft ?? value ?? ''}
             onChange={(event) => {

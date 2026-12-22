@@ -69,7 +69,7 @@ export function normalizeOtp(raw: string, length: number, type: 'numeric' | 'alp
   return transform === 'uppercase' ? out.toUpperCase() : transform === 'lowercase' ? out.toLowerCase() : out;
 }
 
-const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'length', 'type', 'mask', 'value', 'defaultValue', 'onValueChange', 'onComplete', 'placeholder', 'separator', 'groupSize', 'transform', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onPaste', 'onSelect', 'onClick', 'onFocus'];
+const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'length', 'type', 'mask', 'value', 'defaultValue', 'onValueChange', 'onComplete', 'placeholder', 'separator', 'groupSize', 'transform', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onPaste', 'onSelect', 'onClick'];
 
 /**
  * One-time code input: one native `<input
