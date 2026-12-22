@@ -2,7 +2,7 @@
 // ratio presets, 90-degree turns and flips of oriented coordinates, zoom
 // around a point. Pure; loaded with the interaction chunk.
 
-import { centerOf, clampPan, clampRect, fitView, type Point, type Rect, type Size } from './geometry.js';
+import { centerOf, clamp, clampPan, clampRect, fitView, type Point, type Rect, type Size } from './geometry.js';
 
 const RAD = Math.PI / 180;
 import type { ImageEditorCropRatio } from './types.js';
@@ -40,6 +40,20 @@ export function fitRatio(within: Rect, ratio: number | null, bounds: Size): Rect
     width = height * ratio;
   }
   return clampRect({ x: within.x + (within.width - width) / 2, y: within.y + (within.height - height) / 2, width, height }, bounds);
+}
+
+/**
+ * Scales `r` down until it fits `bounds`, keeping its ratio; the point at the
+ * fractions `fx`, `fy` of the rect (0 start, 0.5 center, 1 end) stays fixed.
+ */
+export function shrinkInto(r: Rect, fx: number, fy: number, bounds: Size): Rect {
+  const ax = clamp(r.x + fx * r.width, 0, bounds.width);
+  const ay = clamp(r.y + fy * r.height, 0, bounds.height);
+  const room = (at: number, f: number, size: number): number => Math.min(f ? at / f : Infinity, f < 1 ? (size - at) / (1 - f) : Infinity);
+  const k = Math.min(1, room(ax, fx, bounds.width) / r.width, room(ay, fy, bounds.height) / r.height);
+  const width = r.width * k;
+  const height = r.height * k;
+  return { x: ax - fx * width, y: ay - fy * height, width, height };
 }
 
 /** Maps an oriented point through a further 90-degree turn (`dir` 1 clockwise, -1 counter-clockwise). */

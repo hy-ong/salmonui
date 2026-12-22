@@ -136,9 +136,12 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>): ReactElement 
   const restoreFocus = useRef(false);
   const draftRef = useRef<{ readonly v: T } | null>(null);
   const pressInside = useRef(false);
+  // Counts ended edits: async work started in an earlier edit must not touch a later one.
+  const session = useRef(0);
 
   useEffect(
     () => () => {
+      session.current++;
       abortRef.current?.abort();
     },
     [],
@@ -149,9 +152,13 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>): ReactElement 
     if (editing) {
       const editor = editorRef.current;
       if (editor && !editor.contains(editor.ownerDocument.activeElement)) focusFirst(editor);
-    } else if (restoreFocus.current) {
-      restoreFocus.current = false;
-      previewRef.current?.focus();
+    } else {
+      session.current++;
+      busy.current = false;
+      if (restoreFocus.current) {
+        restoreFocus.current = false;
+        previewRef.current?.focus();
+      }
     }
   }, [editing]);
 
@@ -208,19 +215,30 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>): ReactElement 
   const validateValue = async (value: T): Promise<readonly string[]> => {
     const result = runValidation(validator, value);
     if (!(result instanceof Promise)) return result;
+    // `validate()` during a pending save leaves the pending state to the save.
+    if (busy.current) return result;
+    const edit = session.current;
     setBusy(true);
     try {
       return await result;
     } finally {
-      setBusy(false);
+      if (session.current === edit) setBusy(false);
     }
   };
 
   const commit = async (trigger: InlineEditTrigger, source: InlineEditSource): Promise<boolean> => {
     if (!editing || busy.current) return false;
     const value = draftRef.current ? draftRef.current.v : saved;
-    const found = await validateValue(value);
+    const started = session.current;
+    const checking = validateValue(value);
+    const asyncRule = busy.current;
+    const found = await checking;
+    const edit = session.current;
+    // Cancelled, closed or unmounted while an async rule ran: the draft is gone.
+    if (asyncRule && edit !== started) return false;
     setErrors(found);
+    // The error of an earlier attempt would hide the messages of this one.
+    setSaveError(null);
     if (found.length) return false;
     const base = { value, previousValue: saved, source, trigger };
     if (onBeforeSave) {
@@ -231,25 +249,29 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>): ReactElement 
     if (saveAction) {
       const controller = new AbortController();
       abortRef.current = controller;
-      setSaveError(null);
       setBusy(true);
       try {
         await saveAction(value, { signal: controller.signal });
       } catch (error) {
         if (controller.signal.aborted) return false;
-        abortRef.current = null;
-        setBusy(false);
-        // A rejection keeps the editor open with the error, announced politely.
-        setSaveError(locale.saveFailed);
+        if (session.current === edit) {
+          abortRef.current = null;
+          setBusy(false);
+          // A rejection keeps the editor open with the error, announced politely.
+          setSaveError(locale.saveFailed);
+        }
         onSaveError?.(Object.freeze({ value, error }));
         return false;
       }
       if (controller.signal.aborted) return false;
-      abortRef.current = null;
-      setBusy(false);
+      if (session.current === edit) {
+        abortRef.current = null;
+        setBusy(false);
+      }
     }
     setSaved(value);
-    finish('save', source, trigger);
+    // Closed from outside while saving: a later edit stays open.
+    if (session.current === edit) finish('save', source, trigger);
     onSave?.(Object.freeze(base));
     return true;
   };
@@ -262,8 +284,9 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>): ReactElement 
       onBeforeEditCancel(event);
       if (event.defaultPrevented) return;
     }
-    abortRef.current?.abort();
+    if (busy.current) abortRef.current?.abort();
     abortRef.current = null;
+    session.current++;
     setBusy(false);
     finish('cancel', source, trigger);
     onEditCancel?.(Object.freeze(base));
@@ -285,14 +308,16 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>): ReactElement 
     save: () => commit('api', 'api'),
     cancelEdit: () => cancel('api', 'api'),
     validate: async () => {
+      const edit = session.current;
       const found = await validateValue(editing ? current : saved);
-      if (editing) setErrors(found);
+      if (editing && session.current === edit) setErrors(found);
       return found;
     },
   }));
 
   const onEditorKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
-    if (event.key === 'Escape' && !event.defaultPrevented) {
+    // Escape during an IME composition only cancels the composition.
+    if (event.key === 'Escape' && !event.defaultPrevented && !event.nativeEvent.isComposing) {
       // Escape inside a field's own overlay (it bubbles here through the portal) closes that overlay only.
       const overlay = (event.target as Element).closest('[data-salmon-overlay]');
       if (overlay && !overlay.contains(event.currentTarget)) return;
@@ -303,7 +328,9 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>): ReactElement 
   const onEditorBlur = (event: FocusEvent<HTMLElement>): void => {
     const next = event.relatedTarget as Element | null;
     // Focus moving inside the editor, or into a popup the editor opened (a picker), is not a blur.
-    if (busy.current || (next && (event.currentTarget.contains(next) || next.closest('[data-salmon-overlay]')))) return;
+    // An overlay that holds this InlineEdit itself (a Dialog) is not such a popup.
+    const overlay = next?.closest('[data-salmon-overlay]');
+    if (busy.current || (next && (event.currentTarget.contains(next) || (overlay && !overlay.contains(rootRef.current))))) return;
     if (!next && pressInside.current) {
       // A press on a non-focusable part of the editor or of a field's portaled popup drops focus
       // to the body. The edit continues, and focus comes back so Escape and Tab keep working.
@@ -327,7 +354,8 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>): ReactElement 
     value: textOf(current),
     onChange: (event) => setValue(event.target.value as T),
     onKeyDown: (event) => {
-      if (event.key !== 'Enter' || !saveOnEnter || event.nativeEvent.isComposing) return;
+      // Safari ends the composition before the keydown of its Enter, which then reports keyCode 229.
+      if (event.key !== 'Enter' || !saveOnEnter || event.nativeEvent.isComposing || event.keyCode === 229) return;
       // A multiline editor keeps Enter for new lines and saves with Mod+Enter.
       if ((event.target as Element).tagName === 'TEXTAREA' && !(event.ctrlKey || event.metaKey)) return;
       event.preventDefault();
@@ -470,7 +498,7 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>): ReactElement 
       data-editing={editing ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
     >
-      {name ? <input type="hidden" name={name} value={textOf(saved)} /> : null}
+      {name ? <input type="hidden" name={name} value={textOf(saved)} disabled={disabled} /> : null}
       {display}
       {editing && !popover ? editor : null}
       {editing && popover ? (

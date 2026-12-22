@@ -45,8 +45,8 @@ const HEADINGS = [0, 1, 2, 3, 4, 5, 6];
 
 const cx = (...names: (string | false | undefined)[]): string => names.filter(Boolean).join(' ');
 
-/** Letter of a key press independent of the keyboard layout's Alt characters. */
-const letterOf = (event: KeyboardEvent): string => (event.code.startsWith('Key') ? event.code.slice(3).toLowerCase() : event.key.toLowerCase());
+/** Letter of a key press: the one the layout types (Dvorak, QWERTZ), else the physical key (Alt characters, non-Latin layouts). */
+const letterOf = (event: KeyboardEvent): string => (/^[a-z]$/i.test(event.key) || !event.code.startsWith('Key') ? event.key : event.code.slice(3)).toLowerCase();
 
 /** The command of a Mod shortcut, or null. Undo / redo stay native. */
 export function shortcutCommand(event: Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'>): MarkdownToolbarItemId | null {
@@ -138,6 +138,9 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
   const reason = useRef<'command' | 'input'>('input');
   const history = useRef<{ undo: Snapshot[]; redo: Snapshot[] }>({ undo: [], redo: [] });
   const uploads = useRef(new Set<AbortController>());
+  // Where the images of each paste still go; edits made while they upload move the ranges.
+  const pastes = useRef(new Set<{ start: number; end: number }>());
+  const lastText = useRef(text);
 
   useEffect(() => {
     const set = uploads.current;
@@ -155,7 +158,25 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
     return () => form.removeEventListener('reset', onReset);
   });
 
+  const movePastes = (next: string): void => {
+    if (pastes.current.size && lastText.current !== next) {
+      const d = textDiff(lastText.current, next);
+      const shift = d.text.length - (d.end - d.start);
+      for (const r of pastes.current) {
+        if (d.start >= r.end) continue;
+        if (d.end <= r.start) {
+          r.start += shift;
+          r.end += shift;
+        } else r.start = r.end = d.start + d.text.length; // The pasted-over selection was edited: keep the edit.
+      }
+    }
+    lastText.current = next;
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => movePastes(text), [text]);
+
   const items = toolbar;
+  const hasPreview = Boolean(renderPreview);
   const overflowMenu = toolbarOverflow === 'menu';
   // Measures the toolbar once per resize: item widths are read, then one state write.
   useLayoutEffect(() => {
@@ -163,8 +184,15 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
     if (!overflowMenu || !bar || typeof ResizeObserver !== 'function') return;
     const children = Array.from(bar.querySelectorAll<HTMLElement>('[data-index]'));
     const gap = parseFloat(getComputedStyle(bar).columnGap) || 0;
-    const widths = children.map((el) => el.offsetWidth + gap);
-    const more = (widths.find((w) => w > gap + 8) ?? 32) + gap;
+    // Items already moved to the menu have no width while hidden; they are shown for the read.
+    const hidden = children.filter((el) => el.hidden);
+    for (const el of hidden) el.hidden = false;
+    const widths = children.map((el) => {
+      const s = getComputedStyle(el);
+      return el.offsetWidth + (parseFloat(s.marginLeft) || 0) + (parseFloat(s.marginRight) || 0) + gap;
+    });
+    for (const el of hidden) el.hidden = true;
+    const more = (widths.find((_, i) => children[i]!.getAttribute('role') !== 'separator') ?? 32) + gap;
     const measure = (): void => {
       const available = bar.clientWidth - 8;
       const total = widths.reduce((a, b) => a + b, 0);
@@ -180,11 +208,19 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
     return () => observer.disconnect();
     // Widths depend on the item list only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [overflowMenu, items]);
+  }, [overflowMenu, items, hasPreview]);
 
   const readState = (): TextState => {
     const ta = taRef.current;
     return ta ? { text: ta.value, start: ta.selectionStart, end: ta.selectionEnd } : { text, start: text.length, end: text.length };
+  };
+
+  /** Adds a step to the internal history (changes the native undo stack does not hold). */
+  const record = (before: TextState, after: string): void => {
+    const h = history.current;
+    h.undo.push({ before, after });
+    if (h.undo.length > undoLimit) h.undo.shift();
+    h.redo = [];
   };
 
   /** Applies `next` as one replacement; native undo where `insertText` works, else the internal history. */
@@ -197,32 +233,32 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
       reason.current = 'command';
       const native = replaceText(ta, d.start, d.end, d.text);
       reason.current = 'input';
-      if (!native) {
-        const h = history.current;
-        h.undo.push({ before, after: next.text });
-        if (h.undo.length > undoLimit) h.undo.shift();
-        h.redo = [];
-      }
+      if (!native) record(before, next.text);
     }
     ta.focus();
     ta.setSelectionRange(next.start, next.end);
   };
 
-  const restore = (state: TextState): void => {
+  /** Replaces the whole text without the native undo stack and without taking focus. */
+  const write = (state: TextState): void => {
     const ta = taRef.current;
     if (!ta) return;
     reason.current = 'command';
     ta.setRangeText(state.text, 0, ta.value.length);
     ta.dispatchEvent(new Event('input', { bubbles: true }));
     reason.current = 'input';
-    ta.focus();
     ta.setSelectionRange(state.start, state.end);
+  };
+
+  const restore = (state: TextState): void => {
+    write(state);
+    taRef.current?.focus();
   };
 
   /** Undo / redo from the internal history when it holds the current text; else native. */
   const historyStep = (redo: boolean, native: boolean): boolean => {
     const ta = taRef.current;
-    if (!ta) return false;
+    if (!ta || readOnly || disabled) return false;
     const h = history.current;
     const stack = redo ? h.redo : h.undo;
     const top = stack[stack.length - 1];
@@ -255,6 +291,8 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
 
   const run = (id: string, source: MarkdownEditorSource): void => {
     const custom = items.find((item): item is MarkdownToolbarCustomItem => isCustom(item) && item.id === id);
+    // Shortcuts and the ref API reach a locked editor too.
+    if ((readOnly || disabled) && !custom && !ALWAYS_ENABLED.has(id)) return;
     if (onBeforeCommand) {
       let prevented = false;
       onBeforeCommand({
@@ -277,7 +315,6 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
         setPopup({ kind: 'heading', anchor: headingRef });
       }
     } else if (id === 'link' || id === 'image' || id === 'table') {
-      if (readOnly || disabled) return;
       readHost();
       setDialog({ kind: id, selection: readState() });
     } else if (id === 'undo' || id === 'redo') historyStep(id === 'redo', true);
@@ -329,7 +366,8 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
       if (historyStep(letterOf(event) === 'y' || event.shiftKey, false)) event.preventDefault();
       return;
     }
-    if (event.key === 'Enter' && !mod && !event.shiftKey && !event.altKey) {
+    // Safari ends an IME composition before the keydown of its Enter, which then reports keyCode 229.
+    if (event.key === 'Enter' && event.keyCode !== 229 && !mod && !event.shiftKey && !event.altKey) {
       const next = continueList(readState());
       if (next) {
         event.preventDefault();
@@ -337,7 +375,7 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
       }
       return;
     }
-    if (event.key === 'Tab' && tabIndents && !mod && !event.altKey) {
+    if (event.key === 'Tab' && tabIndents && !readOnly && !mod && !event.altKey) {
       event.preventDefault();
       apply(indentLines(readState(), event.shiftKey));
       return;
@@ -348,27 +386,49 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
     }
   };
 
+  /** Inserts an uploaded image where its paste happened; the caret and focus stay where the user went meanwhile. */
+  const insertUpload = (range: { start: number; end: number }, snippet: string): void => {
+    const ta = taRef.current;
+    if (!ta || ta.readOnly || ta.disabled) return;
+    const { text: value, start: from, end: to } = readState();
+    const start = Math.min(range.start, value.length);
+    const end = Math.min(Math.max(range.end, start), value.length);
+    const stayed = from === range.start && to === range.end;
+    const after = start + snippet.length;
+    const map = (pos: number): number => (stayed ? after : pos <= start ? pos : pos >= end ? pos + after - end : after);
+    const next: TextState = { text: value.slice(0, start) + snippet + value.slice(end), start: map(from), end: map(to) };
+    if (ta.ownerDocument.activeElement === ta) apply(next);
+    else {
+      record({ text: value, start: from, end: to }, next.text);
+      write(next);
+    }
+    movePastes(ta.value);
+    // The next image of the same paste follows this one.
+    range.start = range.end = after;
+  };
+
   const onTextareaPaste = (event: ClipboardEvent<HTMLTextAreaElement>): void => {
     onPaste?.(event);
     if (event.defaultPrevented || !onUpload || readOnly || disabled) return;
     const files = Array.from(event.clipboardData.files).filter((f) => f.type.startsWith('image/'));
     if (!files.length) return;
     event.preventDefault();
-    const at = readState();
+    const range = { start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd };
+    pastes.current.add(range);
+    let pending = files.length;
+    const settle = (controller: AbortController): void => {
+      uploads.current.delete(controller);
+      if (!--pending) pastes.current.delete(range);
+    };
     for (const file of files) {
       const controller = new AbortController();
       uploads.current.add(controller);
       Promise.resolve(onUpload(file, { signal: controller.signal })).then(
         (result) => {
-          uploads.current.delete(controller);
-          if (controller.signal.aborted) return;
-          const ta = taRef.current;
-          if (!ta) return;
-          // Inserted where the paste happened, clamped to the current text.
-          const pos = Math.min(at.start, ta.value.length);
-          apply(insertSnippet({ text: ta.value, start: pos, end: Math.min(Math.max(at.end, pos), ta.value.length) }, imageMarkdown(result.alt ?? file.name, result.src)));
+          if (!controller.signal.aborted) insertUpload(range, imageMarkdown(result.alt ?? file.name, result.src));
+          settle(controller);
         },
-        () => uploads.current.delete(controller),
+        () => settle(controller),
       );
     }
   };
@@ -390,8 +450,12 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
     if (target) rove(bar, target);
   };
 
-  const tabMode = preview === 'tab';
+  // Without a renderer there is nothing to show instead of the source.
+  const tabMode = preview === 'tab' && hasPreview;
   const locked = Boolean(readOnly || disabled);
+  /** The toolbar button and its More menu entry are disabled alike. */
+  const isDisabled = (item: MarkdownToolbarItemId | MarkdownToolbarCustomItem): boolean =>
+    isCustom(item) ? Boolean(item.disabled) || Boolean(disabled) : ALWAYS_ENABLED.has(item) ? Boolean(disabled) : locked || (tabMode && item !== 'undo' && item !== 'redo');
   const label = (item: MarkdownToolbarItemId): string => {
     const shortcut = SHORTCUTS[item];
     const name = item.startsWith('heading') && item !== 'heading' ? headingLabel(locale, Number(item.slice(7))) : (locale as Record<string, string>)[item] ?? item;
@@ -406,7 +470,7 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
     if (item === '|') return <span key={`sep-${index}`} className="salmon-markdown-editor-separator" role="separator" aria-orientation="vertical" data-index={index} hidden={hidden} />;
     const id = isCustom(item) ? item.id : item;
     const name = isCustom(item) ? item.label : nameOf(item);
-    const itemDisabled = isCustom(item) ? Boolean(item.disabled) || Boolean(disabled) : ALWAYS_ENABLED.has(item) ? Boolean(disabled) : locked || (tabMode && item !== 'undo' && item !== 'redo');
+    const itemDisabled = isDisabled(item);
     const tabIndex = !hidden && !itemDisabled && firstFocusable ? 0 : -1;
     if (tabIndex === 0) firstFocusable = false;
     const common = {
@@ -453,11 +517,22 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
       ? HEADINGS.map((level) => ({ id: level ? `heading${level}` : 'paragraph', label: headingLabel(locale, level) }))
       : overflowItems.map((item) =>
           isCustom(item)
-            ? { id: item.id, label: item.label, disabled: Boolean(item.disabled) }
+            ? { id: item.id, label: item.label, disabled: isDisabled(item) }
             : item === 'heading'
-              ? { type: 'group' as const, label: locale.heading, items: HEADINGS.map((level) => ({ id: level ? `heading${level}` : 'paragraph', label: headingLabel(locale, level), disabled: locked || tabMode })) }
-              : { id: item, label: nameOf(item), disabled: ALWAYS_ENABLED.has(item) ? Boolean(disabled) : locked || tabMode },
+              ? { type: 'group' as const, label: locale.heading, items: HEADINGS.map((level) => ({ id: level ? `heading${level}` : 'paragraph', label: headingLabel(locale, level), disabled: isDisabled(item) })) }
+              : { id: item, label: nameOf(item), disabled: isDisabled(item) },
         );
+
+  // Roving moves the tab stop in the DOM; when its item gets disabled or moves to the More menu,
+  // the toolbar still needs exactly one.
+  useLayoutEffect(() => {
+    const bar = toolbarRef.current;
+    if (!bar) return;
+    const list = enabledItems(bar);
+    const stops = list.filter((el) => el.tabIndex === 0);
+    const target = stops.find((el) => el === bar.ownerDocument.activeElement) ?? stops[0] ?? list[0];
+    if (target && stops.length !== 1) rove(bar, target, false);
+  }, [items, fit, locked, disabled, tabMode, hasPreview]);
 
   const count = text.length;
   const countStatus = maxLength !== undefined && maxLength > 0 ? (count >= maxLength ? locale.countAtLimit : count >= maxLength * 0.9 ? locale.countNearLimit : '') : '';

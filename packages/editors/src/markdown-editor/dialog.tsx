@@ -55,6 +55,12 @@ function DialogBody(props: MarkdownDialogProps): ReactElement {
     };
   }, []);
   useEffect(() => () => upload.current?.abort(), []);
+  // Outside an open modal dialog everything is inert, the textarea included: close first, so the
+  // editor can focus it and insert on the native undo stack.
+  const leave = (done: () => void): void => {
+    ref.current?.close();
+    done();
+  };
   const title = locale[kind];
   const field = (name: string, label: string, extra: Record<string, unknown> = {}) => (
     <label className="salmon-markdown-editor-dialog-field">
@@ -70,22 +76,26 @@ function DialogBody(props: MarkdownDialogProps): ReactElement {
       data-salmon-overlay=""
       aria-labelledby={`${id}-title`}
       onCancel={(event) => {
+        // A dismissed file picker sends a bubbling `cancel` from its input.
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
-        onClose();
+        leave(onClose);
       }}
     >
       <form
         onSubmit={(event) => {
           event.preventDefault();
+          // React events bubble through the portal: the application's form must not see this submit.
+          event.stopPropagation();
           const data = new FormData(event.currentTarget);
           const get = (name: string): string => String(data.get(name) ?? '').trim();
           if (kind === 'link') {
-            if (get('url')) onInsert(linkMarkdown(get('text'), get('url')), false);
+            if (get('url')) leave(() => onInsert(linkMarkdown(get('text'), get('url')), false));
           } else if (kind === 'image') {
-            if (get('src')) onInsert(imageMarkdown(get('alt'), get('src')), false);
+            if (get('src')) leave(() => onInsert(imageMarkdown(get('alt'), get('src')), false));
           } else {
             const header = (i: number): string => locale.tableHeader.replace('{0}', String(i + 1));
-            onInsert(tableMarkdown(Number(get('rows')) || 2, Number(get('cols')) || 2, header), true);
+            leave(() => onInsert(tableMarkdown(Number(get('rows')) || 2, Number(get('cols')) || 2, header), true));
           }
         }}
       >
@@ -117,7 +127,7 @@ function DialogBody(props: MarkdownDialogProps): ReactElement {
                         if (controller.signal.aborted) return;
                         setSrc(result.src);
                         if (result.alt !== undefined) setAlt(result.alt);
-                        else if (!alt) setAlt(file.name);
+                        else setAlt((typed) => typed || file.name);
                         setStatus('');
                       },
                       () => {
@@ -141,7 +151,7 @@ function DialogBody(props: MarkdownDialogProps): ReactElement {
           <Button type="submit" tone="primary" disabled={status === locale.uploading}>
             {locale.insert}
           </Button>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={() => leave(onClose)}>
             {locale.cancel}
           </Button>
         </div>

@@ -66,7 +66,7 @@
 }
 
 .salmon-image-editor-message[data-status='error'] {
-  color: var(--salmon-danger-text, var(--salmon-text-primary));
+  color: var(--salmon-color-danger-text);
 }
 
 .salmon-image-editor-panel {

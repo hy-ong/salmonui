@@ -82,6 +82,8 @@ export class ImageEditorEngine {
   private stop: (() => void) | null = null;
   private filterOk: boolean | null = null;
   private loadToken = 0;
+  /** The bitmap this engine decoded from a Blob; closed when it is replaced (a caller's own ImageBitmap never is). */
+  private bitmap: ImageBitmap | null = null;
 
   constructor(host: EngineHost) {
     this.host = host;
@@ -99,10 +101,23 @@ export class ImageEditorEngine {
     const observer = win && 'ResizeObserver' in win ? new win.ResizeObserver(measure) : null;
     observer?.observe(canvas);
     measure();
+    // Moving to a display of another density changes no CSS size: the observer stays silent.
+    let media: MediaQueryList | undefined;
+    const onDensity = (): void => {
+      measure();
+      watchDensity();
+    };
+    const watchDensity = (): void => {
+      media?.removeEventListener('change', onDensity);
+      media = win?.matchMedia?.(`(resolution: ${this.dpr}dppx)`);
+      media?.addEventListener('change', onDensity);
+    };
+    watchDensity();
     const wheel = (e: WheelEvent): void => this.ui?.wheel(e);
     canvas.addEventListener('wheel', wheel, { passive: false });
     this.stop = () => {
       observer?.disconnect();
+      media?.removeEventListener('change', onDensity);
       canvas.removeEventListener('wheel', wheel);
       if (this.frame) win?.cancelAnimationFrame(this.frame);
       this.frame = 0;
@@ -132,6 +147,7 @@ export class ImageEditorEngine {
     const doc = this.canvas?.ownerDocument;
     let img: CanvasImageSource;
     let size: Size;
+    let bitmap: ImageBitmap | null = null;
     if (typeof src === 'string') {
       if (!doc) return null;
       const el = doc.createElement('img');
@@ -146,17 +162,22 @@ export class ImageEditorEngine {
       img = c;
       size = { width: src.width, height: src.height };
     } else if (typeof Blob !== 'undefined' && src instanceof Blob) {
-      const bmp = await createImageBitmap(src);
-      img = bmp;
-      size = { width: bmp.width, height: bmp.height };
+      bitmap = await createImageBitmap(src);
+      img = bitmap;
+      size = { width: bitmap.width, height: bitmap.height };
     } else {
       const el = src as HTMLImageElement | HTMLCanvasElement | ImageBitmap;
       if ('decode' in el && !el.complete) await el.decode();
       img = el;
       size = 'naturalWidth' in el ? { width: el.naturalWidth, height: el.naturalHeight } : { width: el.width, height: el.height };
     }
-    if (token !== this.loadToken) return null;
+    if (token !== this.loadToken) {
+      bitmap?.close();
+      return null;
+    }
     if (!size.width || !size.height) throw new Error('ImageEditor: the image has no size');
+    this.bitmap?.close();
+    this.bitmap = bitmap;
     this.source = img;
     this.size = size;
     this.orientedCache = this.outputCache = null;
@@ -168,6 +189,8 @@ export class ImageEditorEngine {
 
   clear(): void {
     this.loadToken++;
+    this.bitmap?.close();
+    this.bitmap = null;
     this.source = this.size = null;
     this.orientedCache = this.outputCache = null;
     this.invalidate();

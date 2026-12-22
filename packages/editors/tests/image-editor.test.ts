@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { clamp, clampPan, cropOf, fitView, normRotation, normStraighten, orientedSize, outputSize, straightenScale } from '../dist/image-editor/geometry.js';
-import { fitRatio, flipRect, panForZoom, ratioValue, resizeFromHandle, resizeKeepingAspect, rotatePoint90, rotateRect90 } from '../dist/image-editor/transform.js';
+import { fitRatio, flipRect, panForZoom, ratioValue, resizeFromHandle, resizeKeepingAspect, rotatePoint90, rotateRect90, shrinkInto } from '../dist/image-editor/transform.js';
 import { emptyHistory, pushHistory, redoHistory, undoHistory } from '../dist/image-editor/history.js';
 import { cssFilter, FILTER_PRESETS, filterOps, IMAGE_EDITOR_FILTERS } from '../dist/image-editor/adjust.js';
 import { applyFilterOps, blurPixels, boxRadius, pixelatePixels } from '../dist/image-editor/pixels.js';
@@ -86,6 +86,14 @@ describe('ImageEditor geometry', () => {
     const r = resizeFromHandle(box, 90, 'e', { x: 50, y: 85 });
     close(r.width, 110);
     close(r.height, 50);
+  });
+
+  it('a locked ratio shrinks at the image edge with its fixed side in place', () => {
+    const bounds = { width: 200, height: 100 };
+    // A corner drag that is too tall, and an edge drag that grows past the top and bottom.
+    assert.deepEqual(shrinkInto({ x: 50, y: 20, width: 160, height: 160 }, 0, 0, bounds), { x: 50, y: 20, width: 80, height: 80 });
+    assert.deepEqual(shrinkInto({ x: 0, y: -75, width: 200, height: 200 }, 0, 0.5, bounds), { x: 0, y: 0, width: 50, height: 50 });
+    assert.deepEqual(shrinkInto({ x: 10, y: 10, width: 30, height: 30 }, 1, 1, bounds), { x: 10, y: 10, width: 30, height: 30 });
   });
 
   it('fits the scene, clamps pan and zooms around a point', () => {

@@ -6,7 +6,7 @@
 // events preview through the engine (no React state per drag step) and the
 // native `change` event commits one history entry.
 
-import { useEffect, useId, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { Button } from '@salmonui/buttons/button';
 import { Toolbar } from '@salmonui/navigation/toolbar';
 import { FILTER_PRESETS } from './adjust.js';
@@ -55,14 +55,37 @@ const onNativeChange =
     return () => el.removeEventListener('change', h);
   };
 
+/**
+ * Ref of an uncontrolled input that commits on the native `change`. The input
+ * and its `<output>` show `value` again after every commit, so a cancelled one
+ * does not leave the refused value behind; the element (and its focus) stays.
+ */
+function useCommitRef(value: string, commit: (el: HTMLInputElement) => void): (el: HTMLInputElement | null) => (() => void) | undefined {
+  const input = useRef<HTMLInputElement | null>(null);
+  const [commits, setCommits] = useState(0);
+  useLayoutEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.value = value;
+    if (el.nextElementSibling) el.nextElementSibling.textContent = value;
+  }, [value, commits]);
+  return (el) => {
+    input.current = el;
+    return onNativeChange((target) => {
+      commit(target);
+      setCommits((n) => n + 1);
+    })(el);
+  };
+}
+
 /** Range input: `onInput` previews, the native `change` commits. */
 function Range(props: { label: string; min: number; max: number; value: number; onPreview?: (v: number) => void; onCommit: (v: number) => void }): ReactElement {
   const { label, min, max, value, onPreview, onCommit } = props;
+  const ref = useCommitRef(String(value), (el) => onCommit(Number(el.value)));
   return (
     <label className="salmon-image-editor-field">
       <span className="salmon-image-editor-field-label">{label}</span>
       <input
-        key={value}
         aria-label={label}
         type="range"
         min={min}
@@ -74,7 +97,7 @@ function Range(props: { label: string; min: number; max: number; value: number; 
           if (out) out.textContent = String(v);
           onPreview?.(v);
         }}
-        ref={onNativeChange((el) => onCommit(Number(el.value)))}
+        ref={ref}
       />
       <output className="salmon-image-editor-field-value">{value}</output>
     </label>
@@ -82,10 +105,12 @@ function Range(props: { label: string; min: number; max: number; value: number; 
 }
 
 function Color(props: { label: string; value: string; onCommit: (v: string) => void }): ReactElement {
+  const value = /^#[0-9a-f]{6}$/i.test(props.value) ? props.value : '#000000';
+  const ref = useCommitRef(value, (el) => props.onCommit(el.value));
   return (
     <label className="salmon-image-editor-field">
       <span className="salmon-image-editor-field-label">{props.label}</span>
-      <input key={props.value} aria-label={props.label} type="color" defaultValue={/^#[0-9a-f]{6}$/i.test(props.value) ? props.value : '#000000'} ref={onNativeChange((el) => props.onCommit(el.value))} />
+      <input aria-label={props.label} type="color" defaultValue={value} ref={ref} />
     </label>
   );
 }
@@ -134,6 +159,8 @@ function ResizePanel({ c }: P): ReactElement {
   const { text, natural, transform } = c;
   const size = natural ? outputSize(transform, natural) : { width: 1, height: 1 };
   const [draft, setDraft] = useState<Size>(size);
+  // The field being typed in keeps its raw text (empty while a number is replaced).
+  const [typed, setTyped] = useState<{ readonly key: keyof Size; readonly text: string } | null>(null);
   const [keep, setKeep] = useState(true);
   const aspect = size.width / size.height;
   const id = useId();
@@ -141,7 +168,18 @@ function ResizePanel({ c }: P): ReactElement {
   const field = (key: 'width' | 'height'): ReactElement => (
     <label className="salmon-image-editor-field" htmlFor={id + key}>
       <span className="salmon-image-editor-field-label">{text[key]}</span>
-      <input id={id + key} type="number" min={1} value={draft[key]} onChange={(e) => setDraft(resizeKeepingAspect(draft, { [key]: Number(e.currentTarget.value) || 1 }, keep, aspect))} />
+      <input
+        id={id + key}
+        type="number"
+        min={1}
+        value={typed?.key === key ? typed.text : draft[key]}
+        onChange={(e) => {
+          const raw = e.currentTarget.value;
+          setTyped({ key, text: raw });
+          if (Number(raw) > 0) setDraft(resizeKeepingAspect(draft, { [key]: Number(raw) }, keep, aspect));
+        }}
+        onBlur={() => setTyped(null)}
+      />
     </label>
   );
   return (
@@ -292,6 +330,7 @@ function StraightenPanel({ c }: P): ReactElement {
         const t = l.current.transform;
         const prev = { rotation: normRotation(t.rotation), straighten: normStraighten(t.straighten) };
         l.engine.preview = null;
+        l.engine.invalidate();
         if (v !== prev.straighten) l.edit('rotate', prev, { ...prev, straighten: v }, { ...l.current, transform: { ...t, straighten: v } }, 'pointer', { detail: `${v}°` });
       }}
     />

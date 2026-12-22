@@ -188,6 +188,12 @@ export function ImageEditor(props: ImageEditorProps): ReactElement {
   const [editing, setEditing] = useState<string | null>(null);
   const [history, setHistoryState] = useState<History<ImageEditorEditState>>(emptyHistory);
   const [opened, setOpened] = useState<ImageEditorSource | null>(null);
+  // A new `src` replaces a file opened in the editor.
+  const [lastSrc, setLastSrc] = useState(src);
+  if (lastSrc !== src) {
+    setLastSrc(src);
+    setOpened(null);
+  }
   const source = opened ?? src ?? null;
   const [status, setStatus] = useState<Status>(source ? 'loading' : 'empty');
   const [natural, setNatural] = useState<Size | null>(null);
@@ -203,6 +209,8 @@ export function ImageEditor(props: ImageEditorProps): ReactElement {
   const liveRef = useRef<HTMLDivElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const textRef = useRef<HTMLTextAreaElement | null>(null);
+  // The open text editor has committed: the blur that closing causes is not a second commit.
+  const textDone = useRef(false);
   const filePurpose = useRef<FilePurpose>({ kind: 'open' });
   const openedByUser = useRef(false);
   const panFrom = useRef<Point>({ x: 0, y: 0 });
@@ -236,7 +244,7 @@ export function ImageEditor(props: ImageEditorProps): ReactElement {
   const run = <T,>(op: ImageEditorOperation, previous: T, value: T, source: ImageEditorInputSource, apply: (() => void) | null, action?: AnnotationAction): boolean => {
     const name = EVENTS[op];
     const p = props as unknown as Record<string, ((e: unknown) => void) | undefined>;
-    const base: ImageEditorEvent<T> = { operation: op, previous, value, source, action: action === 'clone' ? 'add' : action };
+    const base: ImageEditorEvent<T> = { operation: op, previous, value, source, action };
     const before = name ? p[`onBefore${name}`] : undefined;
     if (before) {
       let prevented = false;
@@ -267,6 +275,8 @@ export function ImageEditor(props: ImageEditorProps): ReactElement {
   /** Proposes a new edit state: records history, calls the changed parts' callbacks, reports completion. */
   const commit = (op: ImageEditorOperation, next: ImageEditorEditState, source: ImageEditorInputSource, reason: ImageEditorChangeEvent['reason'], key?: string, record = true, detail?: string, complete = true): void => {
     const ev = freeze<ImageEditorChangeEvent>({ source, reason });
+    // A committed value (undo included) is never covered by an old slider preview.
+    engine.preview = null;
     if (record) setHistory(pushHistory(historyRef.current, current, undoLimit, key, key ? Date.now() : 0));
     if (next.transform !== current.transform) setTransform((prev) => (prev.zoom === undefined ? next.transform : { ...next.transform, zoom: prev.zoom }), ev);
     if (next.adjustments !== current.adjustments) setAdjustments(next.adjustments, ev);
@@ -304,10 +314,11 @@ export function ImageEditor(props: ImageEditorProps): ReactElement {
     return ok;
   };
 
-  const proposeZoom = (z: number, source: ImageEditorInputSource): boolean => {
+  /** `base`: the transform proposed earlier in the same event (a controlled `prev` is still the committed one). */
+  const proposeZoom = (z: number, source: ImageEditorInputSource, base?: ImageEditorTransform): boolean => {
     const next = clamp(z, minZoom, maxZoom);
     return run('zoom', zoom, next, source, () => {
-      setTransform((prev) => ({ ...prev, zoom: next }), freeze({ source, reason: 'zoom' }));
+      setTransform((prev) => ({ ...(base ?? prev), zoom: next }), freeze({ source, reason: 'zoom' }));
       say('zoom', `${Math.round(next * 100)}%`);
     });
   };
@@ -338,7 +349,7 @@ export function ImageEditor(props: ImageEditorProps): ReactElement {
   const reset = (source: ImageEditorInputSource): void => {
     restore(initial, 'reset', source, pushHistory(historyRef.current, current, undoLimit));
     engine.ui?.zoomAround(1);
-    if (zoom !== 1) proposeZoom(1, source);
+    if (zoom !== 1) proposeZoom(1, source, initial.transform);
   };
 
   const withOps = (fn: (o: Ops, c: Ctx) => void): void => {
@@ -408,9 +419,10 @@ export function ImageEditor(props: ImageEditorProps): ReactElement {
   };
   const loaded = (size: Size): void => {
     onLoad?.(freeze({ width: size.width, height: size.height }));
-    if (!openedByUser.current) return say('open', `${size.width} × ${size.height}`);
-    // A file opened in the editor starts a fresh edit.
+    const byUser = openedByUser.current && opened !== null;
     openedByUser.current = false;
+    if (!byUser) return say('open', `${size.width} × ${size.height}`);
+    // A file opened in the editor starts a fresh edit.
     setHistory(emptyHistory());
     setInitial(FRESH);
     setSelected(null);
@@ -507,6 +519,7 @@ export function ImageEditor(props: ImageEditorProps): ReactElement {
       },
       (error: unknown) => {
         if (!live) return;
+        openedByUser.current = false;
         setStatus('error');
         onLoadError?.(error);
       },
@@ -519,6 +532,7 @@ export function ImageEditor(props: ImageEditorProps): ReactElement {
 
   // The text editor takes focus when it opens.
   useEffect(() => {
+    textDone.current = false;
     if (editing) requestAnimationFrame(() => textRef.current?.focus());
   }, [editing]);
 
@@ -573,7 +587,11 @@ export function ImageEditor(props: ImageEditorProps): ReactElement {
   const quick = ready && quickAccessToolbar !== false && (tool === 'crop' || (!!selectedAnnotation && !editing)) ? quickAccessToolbar || [] : [];
   const editingText = editing ? annotations.find((a) => a.id === editing) : undefined;
   const message = status === 'ready' ? null : text[status === 'error' ? 'loadError' : status];
-  const commitText = (value: string, source: ImageEditorInputSource): void => withOps((o, c) => o.commitText(c, value, source));
+  const commitText = (value: string, source: ImageEditorInputSource): void => {
+    if (textDone.current) return;
+    textDone.current = true;
+    withOps((o, c) => o.commitText(c, value, source));
+  };
 
   return (
     <div
@@ -632,6 +650,8 @@ export function ImageEditor(props: ImageEditorProps): ReactElement {
             defaultValue={editingText.text}
             rows={Math.max(1, editingText.text.split('\n').length)}
             onKeyDown={(e) => {
+              // Keys of an IME composition (Safari reports its last Enter as keyCode 229) belong to the IME.
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return;
               if (e.key !== 'Escape' && (e.key !== 'Enter' || e.shiftKey)) return;
               e.preventDefault();
               e.stopPropagation();
