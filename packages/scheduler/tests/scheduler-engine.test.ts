@@ -81,6 +81,16 @@ describe('field mapping and time zones', () => {
     assert.equal(ny.day(single.end) - ny.day(single.start), 1);
   });
 
+  it('writes floating values in the zone they are read in, and a time once an event is no longer all-day', () => {
+    const ctx = ctxFor();
+    const berlin = { id: 1, start: '2026-11-23T09:00', end: '2026-11-23T10:00', startTimeZone: 'Europe/Berlin' };
+    const rec = normalizeEvent(berlin, ctx)!;
+    const moved = writeRow<Row>(berlin, { start: rec.start + DAY_MS, end: rec.end + DAY_MS }, ctx, []);
+    assert.deepEqual([moved['start'], moved['end']], ['2026-11-24T09:00:00', '2026-11-24T10:00:00']);
+    const timed = writeRow<Row>({ id: 2, start: '2026-11-23', end: '2026-11-24', allDay: true }, { allDay: false, start: Date.UTC(2026, 10, 23, 14), end: Date.UTC(2026, 10, 23, 15) }, ctx, []);
+    assert.deepEqual([timed['start'], timed['end']], ['2026-11-23T09:00:00', '2026-11-23T10:00:00']);
+  });
+
   it('the zone converter keeps wall time across DST and caches per hour', () => {
     const w = Date.UTC(2026, 2, 8, 9, 0);
     assert.equal(new Date(ny.instant(w)).toISOString(), '2026-03-08T13:00:00.000Z');
@@ -133,6 +143,12 @@ describe('layout', () => {
     assert.equal(by(4).lanes, 1);
     assert.equal(by(1).top, 60);
     assert.equal(by(4).bottom - by(4).top, 15);
+  });
+
+  it('an event before the visible hours stays hidden with a minimum duration', () => {
+    const days = [day('2026-11-23')];
+    const occ = occurrencesIn(records([{ id: 1, start: '2026-11-23T06:00', end: '2026-11-23T07:00' }], utc), { start: utc.dayStart(days[0]!), end: utc.dayStart(days[0]! + 1) }, { zone: utc, zoneFor });
+    assert.equal(layoutDays(occ, { zone: utc, days, startMinute: 8 * 60, endMinute: 18 * 60, minimumDuration: 30 }).timed[0]!.length, 0);
   });
 
   it('spanned events go to the all-day row with continuation flags; timeSlot splits them', () => {
@@ -241,6 +257,23 @@ describe('writes and recurrence scopes', () => {
     assert.equal(set.rows.length, 1);
     assert.equal(set.rows[0]!['start'], '2026-11-23T10:00:00');
     assert.equal(set.deleted.length, 1);
+  });
+
+  it("'series' keeps exceptions and edited occurrences when time and rule are unchanged", () => {
+    const rows: Row[] = [{ ...base[0]!, recurrenceExceptions: '20261124T090000Z,20261126T090000Z' }, { id: 2, title: 'child', start: '2026-11-24T11:00', end: '2026-11-24T11:30', recurrenceId: 1 }];
+    const recs = records(rows, utc);
+    const set = saveEvent(rows, { event: recs[0]!, occurrenceStart: occStart }, { title: 'Renamed', start: occStart, end: occStart + 1_800_000, allDay: false, recurrenceRule: 'FREQ=DAILY;COUNT=10', startTimeZone: null }, 'series', [recs[1]!], crud(rows, utc));
+    assert.equal(set.rows.length, 2);
+    assert.equal(set.rows[0]!['title'], 'Renamed');
+    assert.equal(set.rows[0]!['recurrenceExceptions'], '20261124T090000Z,20261126T090000Z');
+  });
+
+  it("'following' with the unchanged rule keeps the remaining COUNT and only the deleted occurrences", () => {
+    const rows: Row[] = [{ ...base[0]!, recurrenceExceptions: '20261126T090000Z,20261127T090000Z' }, { id: 2, title: 'child', start: '2026-11-26T11:00', end: '2026-11-26T11:30', recurrenceId: 1 }];
+    const recs = records(rows, utc);
+    const set = saveEvent(rows, { event: recs[0]!, occurrenceStart: occStart }, { title: 'Later', recurrenceRule: 'FREQ=DAILY;COUNT=10' }, 'following', [recs[1]!], crud(rows, utc));
+    assert.equal(set.added[0]!['recurrenceRule'], 'FREQ=DAILY;COUNT=8');
+    assert.equal(set.added[0]!['recurrenceExceptions'], '20261127T090000Z');
   });
 
   it('delete scopes: occurrence, following and series', () => {

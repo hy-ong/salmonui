@@ -6,7 +6,7 @@
 
 import { formatRecurrenceRule, parseRecurrenceRule, plainDate } from '@salmonui/core/internal/dates/index';
 import { writeRow, type EventChanges, type NormalizeContext, type ResourceFieldInfo } from './fields.js';
-import { seriesStarts, type ExpandContext } from './occurrences.js';
+import { deletedOccurrences, seriesStarts, type ExpandContext } from './occurrences.js';
 import type { EventId, EventRecord } from './types.js';
 
 export type EditScope = 'occurrence' | 'following' | 'series';
@@ -109,9 +109,13 @@ export function saveEvent<Row>(rows: readonly Row[], target: EventTarget<Row>, c
       deleted.push(c.row);
     }
   }
-  const rule = changes.recurrenceRule ?? remainingRule(e.recurrenceRule as string, e, occ, ctx);
+  // The editor always reports the rule: an unchanged one continues with the remaining COUNT.
+  const given = changes.recurrenceRule;
+  const rule = given === undefined || given === e.recurrenceRule ? remainingRule(e.recurrenceRule as string, e, occ, ctx) : given;
   const duration = e.end - e.start;
-  const draft = writeRow(e.row, { start: occ, end: occ + duration, recurrenceExceptions: e.recurrenceExceptions.filter((t) => t >= occ), followingId: e.id, ...changes, recurrenceRule: rule }, ctx, ctx.resourceInfo);
+  // The edited occurrences were dropped above, so their exceptions go too: only deleted occurrences stay skipped.
+  const exceptions = rule === null ? [] : deletedOccurrences(e, children, ctx.zone).filter((t) => t >= occ);
+  const draft = writeRow(e.row, { start: occ, end: occ + duration, recurrenceExceptions: exceptions, followingId: e.id, ...changes, recurrenceRule: rule }, ctx, ctx.resourceInfo);
   const next = writeRow(draft, { id: ctx.createId(draft) }, ctx, ctx.resourceInfo);
   return { rows: [...replace(rows, ctx.idOf, map), next], added: [next], changed, deleted };
 }
@@ -121,7 +125,13 @@ function saveSeries<Row>(rows: readonly Row[], e: EventRecord<Row>, occurrenceSt
   const shifted: { -readonly [K in keyof EventChanges]: EventChanges[K] } = { ...changes };
   if (changes.start !== undefined) shifted.start = e.start + (changes.start - occurrenceStart);
   if (changes.end !== undefined) shifted.end = e.end + (changes.end - (occurrenceStart + (e.end - e.start)));
-  const reset = changes.start !== undefined || changes.end !== undefined || changes.recurrenceRule !== undefined;
+  // The editor and `api.saveEvent` report every role: only values that differ count as a change.
+  const reset =
+    (shifted.start !== undefined && shifted.start !== e.start) ||
+    (shifted.end !== undefined && shifted.end !== e.end) ||
+    (changes.recurrenceRule !== undefined && (changes.recurrenceRule || undefined) !== e.recurrenceRule) ||
+    (changes.allDay !== undefined && changes.allDay !== e.allDay) ||
+    (changes.startTimeZone !== undefined && (changes.startTimeZone || undefined) !== e.startTimeZone);
   const map = new Map<EventId, Row | null>();
   const deleted: Row[] = [];
   if (reset) {

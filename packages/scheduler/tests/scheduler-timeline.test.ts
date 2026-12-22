@@ -96,6 +96,12 @@ describe('timeline row layout', () => {
     assert.equal(auto.lanes, 2);
   });
 
+  it('a zero-length event in the hidden hours takes no column', () => {
+    const cols = slotColumns([day('2026-11-23'), day('2026-11-24')], 8 * 60, 10 * 60, 30);
+    const o = occs([{ id: 1, start: '2026-11-23T20:00', end: '2026-11-23T20:00' }, { id: 2, start: '2026-11-24T08:00', end: '2026-11-24T08:00' }], '2026-11-23', '2026-11-25');
+    assert.deepEqual(layoutTimelineRow(o, cols, utc, null).parts.map((p) => p.occurrence.eventId), [2]);
+  });
+
   it('timeline pages and navigation: day, work week, month and year with orientation-free ranges', () => {
     const v = { interval: 1, agendaDayCount: 7, firstDayOfWeek: 0, workDays: [1, 2, 3, 4, 5], showWeekend: true, monthCount: 12, firstMonthOfYear: 1 };
     assert.deepEqual(visibleDays({ ...v, type: 'timelineWorkWeek' }, day('2026-11-24')).map(iso), ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27']);
