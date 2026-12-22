@@ -29,7 +29,7 @@ import type { DataGridColumnChooser, DataGridMenuItem } from './chrome-types.js'
 import type { DataGridColumnChooserContext } from './feature-types.js';
 import { barOperatorFor, conditionsCommand, editableConditions, editorClassName, filterEditorProps, filterSource, formatFilterValue, inputTypeOf, LIST_OPERATORS, NO_VALUE_OPERATORS, operatorLabel, operatorsFor, parseFilterValue, valueTypeOf, type FilterCondition } from './filter-ui.js';
 import { FilterValuesLoading } from './filter-loading.js';
-import { filteringOf, sortingOf } from './query-config.js';
+import { filteringOf, sortingOf, sortOrderOf } from './query-config.js';
 import type { DataGridErrorEvent } from './query-types.js';
 import type { DateEditorProps } from './editing/date-picker.js';
 import type { DataGridEditorContext, DataGridEditorProps } from './editing/edit-types.js';
@@ -693,7 +693,7 @@ function FilterMenu({
     setView('custom');
   };
   const keys = excelKeys(column);
-  const sortOrder = sortingOf(instance.props)?.order ?? DEFAULT_SORT_ORDER;
+  const sortOrder = sortOrderOf(sortingOf(instance.props), column) ?? DEFAULT_SORT_ORDER;
   const sortable = excel && chrome.sortable(column);
   const sortDirection = chrome.sortDirection(columnId);
   const panelItems: PanelItem[] = [];

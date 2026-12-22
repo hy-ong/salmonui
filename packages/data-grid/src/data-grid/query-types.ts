@@ -41,6 +41,8 @@ export interface DataGridSorting {
    * active direction highlighted.
    */
   indicators?: 'sorted' | 'always';
+  /** Hovering a sortable header names what a click does next (sort ascending, descending, clear). Default false. */
+  tooltip?: boolean;
 }
 
 /** `onBeforeSortChange` (`type: 'beforeSortChange'`) and `onSortChange` (`'sortChange'`). */
@@ -376,6 +378,14 @@ export interface DataGridQueryProps {
 
 /** Column additions of the query UI. */
 export interface DataGridQueryColumn<Row> {
+  /** Header click cycle of this column; overrides `sorting.order`. */
+  readonly sortOrder?: readonly (DataGridSortDirection | null)[];
+  /** Initial sort of the column, while `sorting.sortBy` is absent. Read at creation. */
+  readonly defaultSort?: DataGridSortDirection;
+  /** Priority in a multi-column sort built from the header: a higher number sorts first, whatever the click order. */
+  readonly sortPriority?: number;
+  /** Overrides `sorting.tooltip` for this column; a string replaces the text. */
+  readonly sortTooltip?: boolean | string;
   readonly filter?: DataGridColumnFilter;
   /** Replaces the value editor of the menu dialog and of both conditions in the Excel custom filter dialog. */
   readonly renderFilter?: (ctx: DataGridFilterContext<Row>) => ReactNode;

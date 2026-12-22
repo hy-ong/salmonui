@@ -246,6 +246,8 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   const selectionRadio = typeof props.selection === 'object' && props.selection.control === 'radio';
   const selectionMenu = typeof props.selection === 'object' && Boolean(props.selection.menu);
   const headerGroupToggle = instance.groupable && groupingOf(props)?.showHeaderToggle === true;
+  const sortTooltip = typeof props.sorting === 'object' && props.sorting.tooltip === true;
+  const sortOrder = (typeof props.sorting === 'object' && props.sorting.order?.join()) || '';
   const sortIndicators = typeof props.sorting === 'object' && props.sorting.indicators === 'always';
   const groupChipRemove = groupingOf(props)?.showRemoveButton !== false;
   const groupChipReorder = groupingOf(props)?.reorderable === true;
@@ -259,12 +261,12 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
     () => ({
       renderRow, renderEmpty, getRowProps, rowClassName, getCellProps, classNames, styles, textWrap, resizable, reorderable, overflow, headerRows, mergeCells,
       columnMenu, filtering, toolbar, filterBar, frozenTop, frozenBottom, footerRows, cellRangeBorder, headerGroupToggle, sortIndicators, groupChipRemove, groupChipReorder, renderGroupCaption, text, searchHighlight,
-      selectionRadio, selectionMenu, rowClick,
+      sortTooltip, sortOrder, selectionRadio, selectionMenu, rowClick,
     }),
     [
       renderRow, renderEmpty, getRowProps, rowClassName, getCellProps, classNames, styles, textWrap, resizable, reorderable, overflow, headerRows, mergeCells,
       columnMenu, filtering, toolbar, filterBar, frozenTop, frozenBottom, footerRows, cellRangeBorder, headerGroupToggle, sortIndicators, groupChipRemove, groupChipReorder, renderGroupCaption, text, searchHighlight,
-      selectionRadio, selectionMenu, rowClick,
+      sortTooltip, sortOrder, selectionRadio, selectionMenu, rowClick,
     ],
   );
 

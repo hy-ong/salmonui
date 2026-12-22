@@ -12,6 +12,7 @@ import { DataGridFilterBar } from './FilterBar.js';
 import { customIcon, useDataGridIcons } from './icons.js';
 import { UI_SELECTED, UI_TABSTOP } from './interaction.js';
 import { widthVar, type ColumnView } from './layout.js';
+import { nextSortDirection } from './query-config.js';
 import type { DataGridColumn, DataGridHeaderContext } from './types.js';
 
 
@@ -70,6 +71,9 @@ function DataGridHeaderCellImpl<Row>({ column, colIndex, rowSpan }: HeaderCellPr
   const sortable = instance.sortable && column.flags.allowSorting;
   const resizable = render.resizable && column.flags.allowResizing;
   const reorderable = render.reorderable && column.flags.allowReordering && !column.flags.lockColumn;
+  const tip = sortable ? (def.sortTooltip ?? render.sortTooltip) : false;
+  const nextSort = tip === true ? nextSortDirection(def.sortOrder ?? (render.sortOrder ? render.sortOrder.split(',').map((d) => (d as 'asc' | 'desc') || null) : undefined), direction) : null;
+  const sortTitle = tip === true ? render.text(nextSort === 'asc' ? 'sortAscending' : nextSort === 'desc' ? 'sortDescending' : 'clearSort') : tip || undefined;
   const headerText = header?.headerText ?? column.headerText;
   const content: ReactNode = selectionColumn ? (
     <SelectAllCheckbox label={render.text('selectAllRows')} fallback={headerText} />
@@ -119,7 +123,7 @@ function DataGridHeaderCellImpl<Row>({ column, colIndex, rowSpan }: HeaderCellPr
       data-lookup-status={lookupStatus ?? undefined}
       aria-busy={lookupStatus === 'loading' ? true : undefined}
     >
-      <div className="salmon-data-grid-header-cell__content" id={nameId}>
+      <div className="salmon-data-grid-header-cell__content" id={nameId} title={sortTitle}>
         {content}
       </div>
       {lookupStatus ? (

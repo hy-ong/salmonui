@@ -45,6 +45,9 @@ export interface DataGridRenderOptions<Row> {
   readonly cellRangeBorder: boolean;
   /** `sorting.indicators: 'always'`: sortable headers show the arrow pair while unsorted too. */
   readonly sortIndicators: boolean;
+  /** `sorting.tooltip`, and `sorting.order` joined with commas ('' without one; an unsorted step is empty). */
+  readonly sortTooltip: boolean;
+  readonly sortOrder: string;
   /** `grouping.showHeaderToggle`: headers of groupable columns show the group toggle button. */
   readonly headerGroupToggle: boolean;
   /** `grouping.showRemoveButton` (default true) and `grouping.reorderable`: the group chips re-render when they change. */
