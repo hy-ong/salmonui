@@ -73,6 +73,19 @@ test.describe('row pinning', () => {
     expect(problems).toEqual([]);
   });
 
+  test('pinned and sticky rows select by click and edit by double click', async ({ page }) => {
+    const problems = collectProblems(page);
+    await openGrid(page, `${URL}&edit=row`);
+    for (const id of ['r10', 'r0']) {
+      const row = page.locator(`.salmon-data-grid-frozen-rows [data-row-id="${id}"]`);
+      await row.locator('.salmon-data-grid-cell[data-column-id="s1"]').click();
+      await expect(row).toHaveAttribute('aria-selected', 'true');
+    }
+    await page.locator('.salmon-data-grid-frozen-rows [data-row-id="r10"] .salmon-data-grid-cell[data-column-id="s1"]').dblclick();
+    await expect(page.locator('.salmon-data-grid-frozen-rows [data-row-id="r10"] .salmon-data-grid-cell[data-column-id="s1"] input')).toBeFocused();
+    expect(problems).toEqual([]);
+  });
+
   test('pinRows, unpinRows and sorting at runtime', async ({ page }) => {
     const problems = collectProblems(page);
     await openGrid(page, URL);

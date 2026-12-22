@@ -274,7 +274,7 @@ export class DataGridAdaptiveController<Row> {
   readonly onClickCapture = (event: ReactMouseEvent<HTMLElement>): void => {
     if (this.interaction?.consumeClick(event)) return;
     if (this.touchSelected || (event.nativeEvent as PointerEvent).pointerType !== 'touch') return;
-    if (!(event.target as Element).closest('.salmon-data-grid-rows [data-row-id]')) return;
+    if (!(event.target as Element).closest('.salmon-data-grid-rows [data-row-id], .salmon-data-grid-frozen-rows [data-row-id]')) return;
     if (!this.multiSelectAvailable()) return;
     this.markTouchSelected();
   };

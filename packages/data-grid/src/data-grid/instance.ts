@@ -609,6 +609,11 @@ export class DataGridInstance<Row> {
     return this.rowsElement;
   }
 
+  /** The rendered row of this grid that matches `selector`: a scrolling row, or a pinned or sticky row in the rowgroups beside them. */
+  findRowElement(selector: string): HTMLElement | null {
+    return this.rowsElement?.parentElement?.querySelector<HTMLElement>(`:scope > [role="rowgroup"] > ${selector}`) ?? null;
+  }
+
   /** getServerSnapshot for fine-grained reads: the value the server rendered for `key`, frozen until mount. */
   serverRead<T>(key: string, read: () => T): T {
     const reads = this.serverReads;
