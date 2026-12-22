@@ -8,8 +8,9 @@ import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { DEFAULT_VALIDATION_MESSAGES as MESSAGES } from '@salmonui/core/validation';
-import { clearOnEscape, InputGroup } from '../internal/input-group/input-group.js';
+import { clearOnEscape, InputGroup, onEnter, type FieldAddonProps, type FieldAppearanceProps } from '../internal/input-group/input-group.js';
 import { usePressRepeat } from '@salmonui/core/internal/press';
+import { addSteps, compareDecimals, fractionDigits, roundDecimal, shiftDecimal, toDecimal } from './decimal.js';
 
 /** Second argument of `onValueChange`. */
 export interface NumberChangeDetails {
@@ -18,6 +19,17 @@ export interface NumberChangeDetails {
   /** The value as the blurred field shows it. */
   readonly formattedValue: string;
 }
+
+/** Second argument of `onStep`. */
+export interface NumberStepDetails {
+  readonly direction: 'up' | 'down';
+  /** The distance asked for: `step`, or ten steps with a Page key. */
+  readonly offset: number;
+  readonly source: Exclude<NumberChangeDetails['source'], 'api'>;
+}
+
+/** Value type of a `NumberField`: a decimal string with `stringMode`, else a number. */
+export type NumberFieldValue<S extends boolean = false> = S extends true ? string : number;
 
 /** User-visible strings of NumberField. */
 export type NumberFieldLocaleText = FieldValidationText & { readonly increment?: string; readonly decrement?: string; readonly clear?: string };
@@ -31,16 +43,36 @@ declare module '@salmonui/core/locale' {
 
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'size' | 'type' | 'className' | 'style' | 'children' | 'min' | 'max' | 'step'>;
 
-export interface NumberFieldProps extends FieldCommonProps, FieldWidthProps, NativeInput {
-  readonly value?: number | null | undefined;
-  readonly defaultValue?: number | null | undefined;
-  readonly onValueChange?: ((value: number | null, details: NumberChangeDetails) => void) | undefined;
-  readonly min?: number | undefined;
-  readonly max?: number | undefined;
+export interface NumberFieldProps<S extends boolean = false> extends FieldCommonProps, FieldWidthProps, FieldAppearanceProps, FieldAddonProps, NativeInput {
+  /** Values are decimal strings of any length, computed exactly (`'0.1234567890123456789'`). Default `false`. */
+  readonly stringMode?: S | undefined;
+  readonly value?: NumberFieldValue<S> | null | undefined;
+  readonly defaultValue?: NumberFieldValue<S> | null | undefined;
+  readonly onValueChange?: ((value: NumberFieldValue<S> | null, details: NumberChangeDetails) => void) | undefined;
+  /** Lowest value; a decimal string keeps its precision with `stringMode`. */
+  readonly min?: number | string | undefined;
+  /** Highest value; a decimal string keeps its precision with `stringMode`. */
+  readonly max?: number | string | undefined;
   /** Arrow keys and the stepper change the value by `step`; Page keys by ten steps. Default 1. */
-  readonly step?: number | undefined;
+  readonly step?: number | string | undefined;
+  /** After an arrow key, Page key, stepper button or wheel step, also one a limit held back. */
+  readonly onStep?: ((value: NumberFieldValue<S>, details: NumberStepDetails) => void) | undefined;
+  /** `false`: arrow, Page, Home and End keys leave the value. Default true. */
+  readonly keyboard?: boolean | undefined;
+  /** Text of a value, instead of `formatOptions` and `format`. With `parseValue` it also writes the focused text (`editing`). */
+  readonly formatValue?: ((value: NumberFieldValue<S>, ctx: { readonly editing: boolean }) => string) | undefined;
+  /** Reads typed text: the value, `null` for empty, `NaN` for text that is not a number. */
+  readonly parseValue?: ((text: string) => number | string | null) | undefined;
   /** Increment and decrement buttons. Default true. */
   readonly showStepper?: boolean | undefined;
+  /** `'end'` stacks the buttons at the end; `'sides'` puts decrement before and increment after the centered value. Default `'end'`. */
+  readonly stepperPlacement?: 'end' | 'sides' | undefined;
+  /** Icon of the increment button. */
+  readonly incrementIcon?: ReactNode;
+  /** Icon of the decrement button. */
+  readonly decrementIcon?: ReactNode;
+  /** Enter in the input, except the Enter that confirms an IME composition. */
+  readonly onEnterPress?: ((event: KeyboardEvent<HTMLInputElement>) => void) | undefined;
   /** `Intl.NumberFormat` options of the blurred text. */
   readonly formatOptions?: Intl.NumberFormatOptions | undefined;
   /** A Data Grid `column.format` preset or pattern instead (`'n2'`, `'C2'`, `'P1'`, `'#,##0.00'`). */
@@ -68,7 +100,7 @@ export interface NumberFieldProps extends FieldCommonProps, FieldWidthProps, Nat
   readonly ref?: Ref<HTMLInputElement> | undefined;
 }
 
-const OWN = new Set(['fullWidth', 'value', 'defaultValue', 'onValueChange', 'min', 'max', 'step', 'showStepper', 'formatOptions', 'format', 'currency', 'locale', 'decimals', 'restrictDecimals', 'clampBehavior', 'incrementOnWheel', 'clearable', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'name', 'form', 'onBlur', 'onFocus', 'onKeyDown', 'onChange', 'onWheel']);
+const OWN = new Set(['fullWidth', 'variant', 'warning', 'startAddon', 'endAddon', 'stringMode', 'onStep', 'keyboard', 'formatValue', 'parseValue', 'stepperPlacement', 'incrementIcon', 'decrementIcon', 'onEnterPress', 'value', 'defaultValue', 'onValueChange', 'min', 'max', 'step', 'showStepper', 'formatOptions', 'format', 'currency', 'locale', 'decimals', 'restrictDecimals', 'clampBehavior', 'incrementOnWheel', 'clearable', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'name', 'form', 'onBlur', 'onFocus', 'onKeyDown', 'onChange', 'onWheel']);
 
 const formats = new Map<string, Intl.NumberFormat>();
 function numberFormat(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
@@ -92,29 +124,76 @@ const precisionOf = (n: number): number => {
   return dot < 0 ? 0 : s.length - dot - 1;
 };
 
+type Value = number | string;
+
+/** Localized text as an exact decimal string; `NaN` and `null` as `parseNumber`. */
+function parseDecimal(text: string, locale: string, options: Intl.NumberFormatOptions): Value | null {
+  const n = parseNumber(text, { locale, formatOptions: options });
+  if (n === null || Number.isNaN(n)) return n;
+  const parts = numberFormat(locale, { useGrouping: true }).formatToParts(12345.6);
+  const decimal = parts.find((p) => p.type === 'decimal')?.value ?? '.';
+  const group = parts.find((p) => p.type === 'group')?.value;
+  const digits = [...numberFormat(locale, { useGrouping: false, minimumIntegerDigits: 10 }).format(123456789)];
+  let out = '';
+  for (const ch of text) {
+    const local = digits.indexOf(ch);
+    if (/[0-9]/.test(ch)) out += ch;
+    else if (local >= 0) out += String(local);
+    else if (ch === decimal || (ch === '.' && group !== '.')) out += '.';
+  }
+  const exact = toDecimal(`${n < 0 || Object.is(n, -0) ? '-' : ''}${out}`);
+  // A symbol with a point of its own (`Rs.`): the number is what the text says.
+  if (exact === null) return toDecimal(n);
+  const value = options.style === 'percent' ? shiftDecimal(exact, -2) : exact;
+  return Math.abs(Number(value) - n) <= Math.abs(n) * 1e-9 ? value : toDecimal(n);
+}
+
 /**
  * Numeric input: a text input with
  * `role="spinbutton"`, formatted with `Intl.NumberFormat` (or a Data Grid
  * format preset) when blurred and shown raw while focused. A hidden input
  * with `name` submits the number. `ref` is the visible input.
  */
-export function NumberField(props: NumberFieldProps): ReactNode {
-  const { min, max, step = 1, decimals, clampBehavior = 'blur' } = props;
+export function NumberField<S extends boolean = false>(props: NumberFieldProps<S>): ReactNode {
+  const { decimals, clampBehavior = 'blur', stringMode } = props;
+  // Numbers, or plain decimal strings with `stringMode`.
+  const read = (v: Value): Value => (stringMode ? (toDecimal(v) ?? Number.NaN) : Number(v));
+  const min = props.min === undefined ? undefined : read(props.min);
+  const max = props.max === undefined ? undefined : read(props.max);
+  const step = read(props.step ?? 1);
+  const compare = (a: Value, b: Value): number => (stringMode ? compareDecimals(String(a), String(b)) : Number(a) - Number(b));
+  const roundTo = (v: Value, digits: number | undefined): Value => (digits === undefined ? v : typeof v === 'string' ? roundDecimal(v, Math.max(0, digits)) : round(v, digits));
   const locale = useLocale(props.locale) ?? 'en-US';
   // Own keys, then the `numberField` family, then the shared `validation` one (range and number messages).
   const m = useLocaleText('validation', useLocaleText('numberField', props.localeText));
-  const initial = useRef(props.defaultValue ?? null);
-  const [value, setValue] = useControllableState<number | null, [NumberChangeDetails]>(props.value === undefined ? undefined : props.value, initial.current, props.onValueChange, 'NumberField value');
+  const initial = useRef<Value | null>(props.defaultValue ?? null);
+  const [state, setValue] = useControllableState<Value | null, [NumberChangeDetails]>(props.value, initial.current, props.onValueChange as never, 'NumberField value');
+  const value = stringMode && state !== null ? toDecimal(state) : state;
   const options: Intl.NumberFormatOptions = props.formatOptions ?? (props.currency && !props.format ? { style: 'currency', currency: props.currency } : {});
   const percent = options.style === 'percent' || /^p\d*$/i.test(props.format ?? '');
-  const formatted = (n: number | null): string => {
+  const formatted = (n: Value | null): string => {
     if (n === null || Number.isNaN(n)) return '';
-    if (props.format) return formatValue(n, props.format, { locale, ...(props.currency ? { currency: props.currency } : {}), type: 'number' });
-    return numberFormat(locale, decimals !== undefined && options.maximumFractionDigits === undefined ? { ...options, maximumFractionDigits: decimals } : options).format(n);
+    if (props.formatValue) return props.formatValue(n as NumberFieldValue<S>, { editing: false });
+    if (props.format) return formatValue(Number(n), props.format, { locale, ...(props.currency ? { currency: props.currency } : {}), type: 'number' });
+    const digits = decimals ?? (typeof n === 'string' && !percent && !props.currency ? Math.min(100, Math.max(3, options.minimumFractionDigits ?? 0, fractionDigits(n))) : undefined);
+    // Intl formats a decimal string exactly.
+    return numberFormat(locale, digits !== undefined && options.maximumFractionDigits === undefined ? { ...options, maximumFractionDigits: digits } : options).format(n as number);
   };
   // Raw editing text: locale decimal symbol, no grouping; percent shown as the percent number.
-  const editText = (n: number | null): string => (n === null ? '' : numberFormat(locale, { useGrouping: false, maximumFractionDigits: 20 }).format(percent ? round(n * 100, 12) : n));
-  const parse = (text: string): number | null => parseNumber(text, { locale, formatOptions: percent ? { ...options, style: 'percent' } : options });
+  const editText = (n: Value | null): string => {
+    if (n === null) return '';
+    if (props.formatValue && props.parseValue) return props.formatValue(n as NumberFieldValue<S>, { editing: true });
+    const raw = !percent ? n : typeof n === 'string' ? shiftDecimal(n, 2) : round(n * 100, 12);
+    return numberFormat(locale, { useGrouping: false, maximumFractionDigits: typeof raw === 'string' ? Math.min(100, Math.max(20, fractionDigits(raw))) : 20 }).format(raw as number);
+  };
+  const parse = (text: string): Value | null => {
+    if (props.parseValue) {
+      const v = props.parseValue(text);
+      return v === null || v === '' ? null : read(v);
+    }
+    const formatOptions: Intl.NumberFormatOptions = percent ? { ...options, style: 'percent' } : options;
+    return stringMode ? parseDecimal(text, locale, formatOptions) : parseNumber(text, { locale, formatOptions });
+  };
   const [draft, setDraft] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const setRef = useMergedRef(props.ref, inputRef);
@@ -126,22 +205,22 @@ export function NumberField(props: NumberFieldProps): ReactNode {
     setSeen(value);
     if (draft !== null && draft === editText(seen)) setDraft(editText(value));
   }
-  const outOfRange = value !== null && ((min !== undefined && value < min) || (max !== undefined && value > max));
-  const rangeError =
-    !outOfRange || value === null ? null : min !== undefined && value < min ? (m?.validationMin ?? MESSAGES.min).replace('{0}', formatted(min)) : (m?.validationMax ?? MESSAGES.max).replace('{0}', formatted(max ?? 0));
+  const below = value !== null && min !== undefined && compare(value, min) < 0;
+  const above = value !== null && max !== undefined && compare(value, max) > 0;
+  const rangeError = below ? (m?.validationMin ?? MESSAGES.min).replace('{0}', formatted(min)) : above ? (m?.validationMax ?? MESSAGES.max).replace('{0}', formatted(max)) : null;
   const badText = draft !== null && draft.trim() !== '' && Number.isNaN(parse(draft) as number) ? (m?.validationNumber ?? MESSAGES.number) : null;
   const field = useField({ ...props, localeText: m, value, inputRef, extraError: badText ?? rangeError });
 
-  const emit = (next: number | null, source: NumberChangeDetails['source'], reason: NumberChangeDetails['reason']): void => setValue(next, { source, reason, formattedValue: formatted(next) });
-  const clamp = (n: number): number => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
-  const stepBy = (delta: number, source: NumberChangeDetails['source']): void => {
+  const emit = (next: Value | null, source: NumberChangeDetails['source'], reason: NumberChangeDetails['reason']): void => setValue(next, { source, reason, formattedValue: formatted(next) });
+  const clamp = (n: Value): Value => (max !== undefined && compare(n, max) > 0 ? max : min !== undefined && compare(n, min) < 0 ? min : n);
+  const stepBy = (delta: number, source: NumberStepDetails['source']): void => {
     if (props.disabled || props.readOnly) return;
     const base = draft !== null ? (parse(draft) ?? 0) : (value ?? 0);
     const start = Number.isNaN(base) ? 0 : base;
-    const digits = Math.max(precisionOf(step), precisionOf(start));
-    const next = clamp(round(start + delta * step, digits));
+    const next = clamp(stringMode ? addSteps(String(start), String(step), delta) : round(Number(start) + delta * Number(step), Math.max(precisionOf(Number(step)), precisionOf(Number(start)))));
     if (draft !== null) setDraft(editText(next));
     emit(next, source, delta > 0 ? 'increment' : 'decrement');
+    props.onStep?.(next as NumberFieldValue<S>, { direction: delta > 0 ? 'up' : 'down', offset: Math.abs(delta) * Number(step), source });
   };
 
   useFormReset(inputRef, () => {
@@ -172,8 +251,8 @@ export function NumberField(props: NumberFieldProps): ReactNode {
     return () => el.removeEventListener('wheel', onWheel);
   }, [props.incrementOnWheel]);
 
-  const up = usePressRepeat<HTMLButtonElement>({ onPress: (s) => stepBy(1, s === 'keyboard' ? 'keyboard' : 'pointer'), disabled: props.disabled || props.readOnly || (max !== undefined && value !== null && value >= max) });
-  const down = usePressRepeat<HTMLButtonElement>({ onPress: (s) => stepBy(-1, s === 'keyboard' ? 'keyboard' : 'pointer'), disabled: props.disabled || props.readOnly || (min !== undefined && value !== null && value <= min) });
+  const up = usePressRepeat<HTMLButtonElement>({ onPress: (s) => stepBy(1, s === 'keyboard' ? 'keyboard' : 'pointer'), disabled: props.disabled || props.readOnly || (max !== undefined && value !== null && compare(value, max) >= 0) });
+  const down = usePressRepeat<HTMLButtonElement>({ onPress: (s) => stepBy(-1, s === 'keyboard' ? 'keyboard' : 'pointer'), disabled: props.disabled || props.readOnly || (min !== undefined && value !== null && compare(value, min) <= 0) });
 
   const native: Record<string, unknown> = {};
   for (const key of Object.keys(props)) if (!OWN.has(key)) native[key] = (props as unknown as Record<string, unknown>)[key];
@@ -185,12 +264,35 @@ export function NumberField(props: NumberFieldProps): ReactNode {
     return i < 0 ? 0 : t.length - i - 1;
   };
 
+  const sides = props.stepperPlacement === 'sides';
+  const stepButton = (direction: 'up' | 'down'): ReactNode => {
+    const icon = direction === 'up' ? props.incrementIcon : props.decrementIcon;
+    return (
+      <button
+        type="button"
+        tabIndex={-1}
+        className="salmon-number-field-step"
+        data-direction={direction}
+        data-placement={sides ? 'sides' : undefined}
+        data-icon={icon === undefined ? undefined : ''}
+        aria-label={direction === 'up' ? (m?.increment ?? 'Increment') : (m?.decrement ?? 'Decrement')}
+        disabled={props.disabled}
+        {...(direction === 'up' ? up : down)}
+      >
+        {icon === undefined ? null : <span aria-hidden="true">{icon}</span>}
+      </button>
+    );
+  };
+
   return (
     <FieldStateContext value={field}>
-      <div className={cx('salmon-field salmon-number-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} {...field.rootProps}>
+      <div className={cx('salmon-field salmon-number-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} data-stepper={sides && props.showStepper !== false ? 'sides' : undefined} data-warning={props.warning ? '' : undefined} {...field.rootProps}>
         <FieldLabel field={field} className={props.classNames?.label}>{props.label}</FieldLabel>
         <InputGroup
           size={props.size}
+          variant={props.variant}
+          startAddon={props.startAddon}
+          endAddon={props.endAddon}
           start={props.startAdornment}
           end={props.endAdornment}
           clear={canClear ? { label: m?.clear ?? 'Clear', onClear: () => (setDraft(draft === null ? null : ''), emit(null, 'pointer', 'clear')) } : null}
@@ -206,9 +308,9 @@ export function NumberField(props: NumberFieldProps): ReactNode {
             inputMode={(native['inputMode'] as InputHTMLAttributes<HTMLInputElement>['inputMode']) ?? 'decimal'}
             role="spinbutton"
             autoComplete={(native['autoComplete'] as string | undefined) ?? 'off'}
-            aria-valuenow={value ?? undefined}
-            aria-valuemin={min}
-            aria-valuemax={max}
+            aria-valuenow={value === null ? undefined : Number(value)}
+            aria-valuemin={min === undefined ? undefined : Number(min)}
+            aria-valuemax={max === undefined ? undefined : Number(max)}
             aria-valuetext={value === null ? undefined : formatted(value)}
             aria-required={field.inputProps['aria-required'] || props.required || undefined}
             className={cx('salmon-input', props.classNames?.input)}
@@ -237,22 +339,24 @@ export function NumberField(props: NumberFieldProps): ReactNode {
               const parsed = draft === null ? value : parse(draft);
               setDraft(null);
               if (!props.readOnly && parsed !== null && !Number.isNaN(parsed)) {
-                let next = round(parsed, decimals);
+                let next = roundTo(parsed, decimals);
                 if (clampBehavior === 'blur') next = clamp(next);
-                if (next !== value) emit(next, 'keyboard', next !== parsed ? 'clamp' : 'input');
+                if (value === null || compare(next, value) !== 0) emit(next, 'keyboard', compare(next, parsed) !== 0 ? 'clamp' : 'input');
               }
               field.onBlur();
             }}
             onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
               props.onKeyDown?.(event);
               if (event.defaultPrevented || clearOnEscape(event, canClear, () => (setDraft(''), emit(null, 'keyboard', 'clear')))) return;
+              onEnter(event, props.onEnterPress);
+              if (props.keyboard === false) return;
               const k = event.key;
               const handled = k === 'ArrowUp' || k === 'ArrowDown' || k === 'PageUp' || k === 'PageDown' || (k === 'Home' && min !== undefined) || (k === 'End' && max !== undefined);
               if (!handled) return;
               event.preventDefault();
               if (k === 'Home' || k === 'End') {
                 if (props.readOnly) return;
-                const next = k === 'Home' ? (min as number) : (max as number);
+                const next = k === 'Home' ? (min as Value) : (max as Value);
                 setDraft(editText(next));
                 emit(next, 'keyboard', k === 'Home' ? 'decrement' : 'increment');
                 return;
@@ -260,10 +364,15 @@ export function NumberField(props: NumberFieldProps): ReactNode {
               stepBy(k === 'ArrowUp' ? 1 : k === 'ArrowDown' ? -1 : k === 'PageUp' ? 10 : -10, 'keyboard');
             }}
           />
-          {props.showStepper === false ? null : (
+          {props.showStepper === false ? null : sides ? (
+            <>
+              {stepButton('down')}
+              {stepButton('up')}
+            </>
+          ) : (
             <span className={cx('salmon-number-field-stepper', props.classNames?.stepper)}>
-              <button type="button" tabIndex={-1} className="salmon-number-field-step" data-direction="up" aria-label={m?.increment ?? 'Increment'} disabled={props.disabled} {...up} />
-              <button type="button" tabIndex={-1} className="salmon-number-field-step" data-direction="down" aria-label={m?.decrement ?? 'Decrement'} disabled={props.disabled} {...down} />
+              {stepButton('up')}
+              {stepButton('down')}
             </span>
           )}
         </InputGroup>

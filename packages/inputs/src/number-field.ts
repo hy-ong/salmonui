@@ -4,7 +4,7 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 // `@salmonui/inputs/number-field`: a locale-aware
 // numeric spin button. CSS: `@salmonui/inputs/number-field/styles.css`.
 export { NumberField } from './number-field/NumberField.js';
-export type { NumberChangeDetails, NumberFieldLocaleText, NumberFieldProps } from './number-field/NumberField.js';
+export type { NumberChangeDetails, NumberFieldLocaleText, NumberFieldProps, NumberFieldValue, NumberStepDetails } from './number-field/NumberField.js';
 
 // Development: warns once when this family renders without its stylesheet. A textual
 // NODE_ENV test, so production bundles drop the call even across chunks.

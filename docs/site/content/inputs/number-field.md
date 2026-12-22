@@ -1,6 +1,6 @@
 ---
 title: NumberField
-description: A locale-aware numeric spin button from @salmonui/inputs/number-field, with Intl and Data Grid formats, stepping, clamping and form submission.
+description: A locale-aware numeric spin button from @salmonui/inputs/number-field, with Intl, Data Grid and custom formats, exact decimal strings, stepping, clamping and form submission.
 category: Components
 order: 21
 demos: [number-field-basics, number-field-precision]
@@ -38,6 +38,20 @@ import '@salmonui/inputs/number-field/styles.css';
 - `decimals` rounds the committed value; `restrictDecimals` refuses typing
   more fraction digits.
 
+- `formatValue(value, { editing })` writes the text of a value instead, and
+  `parseValue(text)` reads typed text (`null` for empty, `NaN` for text that
+  is not a number). With both, the focused field shows the formatted text
+  too; with `formatValue` alone it shows the raw number. Typing is never
+  reformatted under the caret.
+- `stringMode` makes the value a decimal string of any length. Stepping,
+  clamping and rounding are exact, and `min`, `max` and `step` take
+  strings. `format` presets still format through a number.
+
+```tsx
+<NumberField label="Rate" stringMode defaultValue="0.1234567890123456789" step="0.0000000000000000001" />
+<NumberField label="Count" formatValue={(value) => `${value} pcs`} parseValue={(text) => Number.parseFloat(text)} />
+```
+
 <!-- demo: number-field-precision -->
 
 ## Range and stepping
@@ -49,6 +63,12 @@ import '@salmonui/inputs/number-field/styles.css';
   `validationMin` / `validationMax` messages).
 - `showStepper` (default true) shows increment and decrement buttons that
   repeat while held; they are not tab stops.
+- `stepperPlacement="sides"` puts a minus button before and a plus button
+  after the centered value. `incrementIcon` and `decrementIcon` replace the
+  glyphs.
+- `onStep(value, { direction, offset, source })` runs after every step,
+  also one a limit held back.
+- `keyboard={false}` turns the arrow, Page, Home and End keys off.
 - `incrementOnWheel` lets the wheel step a focused field. It is off by
   default because scrolling a page over a focused field should not change
   data (see [Design notes](#design-notes)).
@@ -60,6 +80,7 @@ import '@salmonui/inputs/number-field/styles.css';
 | ArrowUp / ArrowDown | Step by `step` |
 | PageUp / PageDown | Step by ten steps |
 | Home / End | Go to `min` / `max` (when set) |
+| Enter | `onEnterPress` |
 | Escape | Clears a `clearable` field |
 
 Screen readers hear a spin button with `aria-valuenow`, `aria-valuemin`,
@@ -91,17 +112,24 @@ input submits the number.
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `value`, `defaultValue` | `number \| null` | `null` |
+| `value`, `defaultValue` | `number \| null`, `string \| null` with `stringMode` | `null` |
+| `stringMode` | `boolean` | `false` |
 | `onValueChange` | `(value, { formattedValue, source, reason }) => void` | |
-| `min`, `max`, `step` | `number` | step `1` |
+| `onStep` | `(value, { direction, offset, source }) => void` | |
+| `min`, `max`, `step` | `number \| string` | step `1` |
+| `formatValue`, `parseValue` | `(value, { editing }) => string`, `(text) => number \| string \| null` | |
 | `formatOptions` | `Intl.NumberFormatOptions` | |
 | `format`, `currency`, `locale` | `string` | locale `'en-US'` |
 | `decimals`, `restrictDecimals` | `number`, `boolean` | |
 | `clampBehavior` | `'blur' \| 'none'` | `'blur'` |
 | `showStepper`, `incrementOnWheel` | `boolean` | `true`, `false` |
+| `stepperPlacement` | `'end' \| 'sides'` | `'end'` |
+| `incrementIcon`, `decrementIcon` | `ReactNode` | |
+| `keyboard` | `boolean` | `true` |
+| `onEnterPress` | `(event) => void` | |
 | `localeText` | `{ increment, decrement, clear, validation* }` | English |
 | `fullWidth` | `boolean` | `false` |
-| shared field props | `label`, `description`, `errorMessage`, `invalid`, `validation`, `validateOn`, `size`, `clearable`, adornments | |
+| shared field props | `label`, `description`, `errorMessage`, `invalid`, `validation`, `validateOn`, `size`, `variant`, `warning`, `clearable`, adornments, `startAddon`, `endAddon` | |
 
 `ref` is the visible native `<input>`; unknown props go to it. Full
 signatures: [`@salmonui/inputs/number-field` API reference](/docs/reference/inputs/number-field).

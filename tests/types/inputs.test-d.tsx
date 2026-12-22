@@ -50,3 +50,7 @@ export const maskedText: string = formatMasked('00-00', '1234');
 export const num = <NumberField value={null} onValueChange={(v: number | null, d: NumberChangeDetails) => [v, d.formattedValue]} formatOptions={{ style: 'currency', currency: 'EUR' }} clampBehavior="none" />;
 // @ts-expect-error a string value is not a number
 export const badNum = <NumberField value="1" />;
+// stringMode: string | null.
+export const precise = <NumberField stringMode value="0.10" step="0.01" onValueChange={(v: string | null) => v} onStep={(v: string, d) => [v, d.direction, d.offset]} />;
+// @ts-expect-error a stringMode value is a string
+export const badPrecise = <NumberField stringMode value={1} />;
