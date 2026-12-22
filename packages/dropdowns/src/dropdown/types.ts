@@ -1,7 +1,7 @@
 // Public prop types shared by Select and Combobox. Each component re-exports them under its own
 // prefix (`SelectProps`, `ComboboxProps`).
 
-import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref, UIEvent } from 'react';
 import type { FieldValidation } from '@salmonui/core/validation';
 import type { CollectionKey } from '../internal/collection/collection.js';
 import type { RemoteQuery, RemoteSource as SharedRemoteSource } from '../internal/collection/remote.js';
@@ -99,10 +99,58 @@ declare module '@salmonui/core/locale' {
   }
 }
 
+/** A group written in `data`: its heading and its items. */
+export interface DropdownItemGroup<Item> {
+  readonly label: string;
+  readonly options: readonly Item[];
+}
+
+/** Where the popup opens; it flips to the other side when there is no room. */
+export type DropdownPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
+
+export type DropdownVariant = 'outlined' | 'filled' | 'borderless' | 'underlined';
+
+export type DropdownStatus = 'error' | 'warning';
+
+/** Replacements of the built-in icons (decorative: each keeps its button's label). */
+export interface DropdownIcons {
+  /** The chevron of the trigger; `null` removes it. */
+  readonly trigger?: ReactNode;
+  /** The clear button. */
+  readonly clear?: ReactNode;
+  /** The remove button of a chip. */
+  readonly remove?: ReactNode;
+  /** The mark of a selected option (`indicator="check"`). */
+  readonly selected?: ReactNode;
+  /** The spinner. */
+  readonly loading?: ReactNode;
+}
+
+/** Look of the control and placement of the popup, shared by every dropdown with a trigger. */
+export interface DropdownControlProps {
+  /** Default `'bottom-start'`. */
+  readonly placement?: DropdownPlacement | undefined;
+  /** `true`: the popup is as wide as the trigger; a number: that many px, never narrower than the trigger. Default `false`: at least as wide, growing with its content. */
+  readonly matchTriggerWidth?: boolean | number | undefined;
+  /** Scroll events of the popup list. */
+  readonly onPopupScroll?: ((event: UIEvent<HTMLElement>) => void) | undefined;
+  /** The list was scrolled to its end; once per list length, so it can append the next page to `data`. */
+  readonly onScrollToEnd?: (() => void) | undefined;
+  /** Content before the value. */
+  readonly startAdornment?: ReactNode;
+  /** Content after the value, before the clear button and the chevron. */
+  readonly endAdornment?: ReactNode;
+  readonly icons?: DropdownIcons | undefined;
+  /** Default `'outlined'`. */
+  readonly variant?: DropdownVariant | undefined;
+  /** Validation color; `'error'` also sets `aria-invalid`. */
+  readonly status?: DropdownStatus | undefined;
+}
+
 /** Props shared by `Select` and `Combobox`. */
-export interface DropdownCommonProps<Item> {
-  /** Items (objects or primitives) or an `@salmonui/data` source. */
-  readonly data: readonly Item[] | RemoteSource<Item>;
+export interface DropdownCommonProps<Item> extends DropdownControlProps {
+  /** Items (objects or primitives), groups of items (`{ label, options }`) after any ungrouped ones, or an `@salmonui/data` source. */
+  readonly data: readonly (Item | DropdownItemGroup<Item>)[] | RemoteSource<Item>;
   readonly getItemValue?: (item: Item) => DropdownValue;
   readonly getItemLabel?: (item: Item) => string;
   readonly getItemGroup?: (item: Item) => string | null | undefined;
@@ -116,6 +164,8 @@ export interface DropdownCommonProps<Item> {
   readonly onOpenChange?: (open: boolean, event: DropdownOpenChangeEvent) => void;
 
   readonly searchOperator?: SearchOperator<Item>;
+  /** Order of the matches of a local search (an `Array.sort` comparator); default data order. Groups stay together. */
+  readonly searchSort?: ((a: Item, b: Item, text: string) => number) | undefined;
   /** Case-sensitive search. Default `false`. */
   readonly matchCase?: boolean;
   /** Diacritics-insensitive search. Default `false`. */
@@ -152,7 +202,8 @@ export interface DropdownCommonProps<Item> {
   readonly groupSelection?: boolean;
   readonly hideSelected?: boolean;
   readonly closeOnSelect?: boolean;
-  readonly maxVisibleValues?: number;
+  /** Values shown before "+N"; `'responsive'` shows as many as fit on one line. */
+  readonly maxVisibleValues?: number | 'responsive';
   /** Separator of `valueDisplay="text"`; default `Intl.ListFormat` of `locale`. */
   readonly valueSeparator?: string;
   /** BCP 47 locale for list and plural formatting. Default `'en-US'` (identical on server and client). */

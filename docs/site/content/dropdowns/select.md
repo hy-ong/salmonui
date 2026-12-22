@@ -106,7 +106,10 @@ search text, as `'contains'` would.
 The popup renders after a user action only, in a portal at the end of the
 theme scope, in the top layer, below the trigger (above when there is no
 room) and at least as wide; it follows scrolling and closes on an outside
-press. `maxVisibleItems` (default 8) sets its height. There is no resize
+press. `placement` picks another corner and `matchTriggerWidth` its width
+(see [Popup size, placement and
+dismissal](/docs/dropdowns/dropdown-popup-data#popup-size-placement-and-dismissal)).
+`maxVisibleItems` (default 8) sets its height. There is no resize
 handle: a resizable popup needs a
 pointer drag surface and persisted sizes for a rarely used feature. Size
 the popup with a suitable `maxVisibleItems` and a width through

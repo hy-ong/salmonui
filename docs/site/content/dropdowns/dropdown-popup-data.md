@@ -46,6 +46,19 @@ are not loaded.
 />
 ```
 
+`Select` and `Combobox` also take groups written in the data: an entry with
+only `label` and `options` (and `key`) is a group. Ungrouped items come
+first, whatever their position:
+
+```tsx
+<Select
+  data={[
+    { label: 'Fruit', options: [{ value: 'apple', label: 'Apple' }, { value: 'pear', label: 'Pear' }] },
+    { label: 'Nuts', options: [{ value: 'almond', label: 'Almond' }] },
+  ]}
+/>
+```
+
 List order is data order: `Select`, `Combobox`, `Listbox`,
 `TreeSelect` and `Mention` have no sort option. Sorting 100,000 labels
 with a collator on every `data` change would land on the open path, and a
@@ -71,6 +84,8 @@ built, or set `query.sorting` for a remote source:
   `searchOperator={() => true}` so the component keeps every item it is
   given. A function `searchOperator(item, text)` is the other way to own
   the match.
+- `searchSort(a, b, text)` on `Select` and `Combobox` orders the matches of a
+  local search (a group keeps its place, its matches are ordered inside).
 
 ```tsx
 const [text, setText] = useState('');
@@ -138,13 +153,18 @@ renders every option.
 
 - Height: `maxVisibleItems` (default 8) items; `styles.popup` and
   `classNames.popup` style the popup itself.
-- Width: at least the trigger width (`min-inline-size`), `styles.popup`
-  widens it.
-- Placement: below the trigger and aligned to its inline start
-  (mirrored under `dir="rtl"`), flipped above when there is no room below
+- Width: at least the trigger width, growing with its content up to 32rem.
+  `matchTriggerWidth` makes it exactly as wide as the trigger; a number sets
+  that many pixels, never narrower than the trigger.
+- Placement: `placement` is `'bottom-start'` (default), `'bottom-end'`,
+  `'top-start'` or `'top-end'`: below or above the trigger, aligned to its
+  inline start or end (mirrored under `dir="rtl"`), flipped when there is no room
   and shifted to stay on screen, so a short viewport (an on-screen keyboard)
   keeps the popup and its active option visible. Geometry is measured once
   per open and re-placed at most once per frame while open.
+- Paging: `onScrollToEnd` fires when the list is scrolled to its end, once
+  per list length, so it can append the next page to `data`; `onPopupScroll`
+  receives every scroll event of the list. A remote source pages on its own.
 - Stacking: the popup renders in a portal and stacks above
   page content without coordination between components, so there is no
   z-index prop. If one of your own overlays covers the popup, change that

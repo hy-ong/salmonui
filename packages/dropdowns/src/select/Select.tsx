@@ -10,7 +10,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import type { DropdownValue } from '../dropdown/types.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { createTypeahead, isTypeaheadKey, typeahead as typeaheadMatch, TYPEAHEAD_MS } from '@salmonui/core/internal/roving';
-import { changeEvent, isImeKey, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, TriggerSizer, ICON_CHEVRON, ICON_X, rootClass, joinLabels, partClass, partStyle, preventFocusLoss, sourceOf, useDropdownController, type DropdownController } from '../dropdown/core.js';
+import { Adornment, changeEvent, controlClass, controlData, isImeKey, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, TriggerSizer, ICON_CHEVRON, ICON_X, rootClass, joinLabels, Spinner, partClass, partStyle, preventFocusLoss, sourceOf, useDropdownController, type DropdownController } from '../dropdown/core.js';
 import { DROPDOWN_DEFAULT_LOCALE_TEXT } from '../dropdown/locale.js';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
@@ -82,6 +82,16 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
     style,
     size,
     fullWidth,
+    startAdornment,
+    endAdornment,
+    icons,
+    status,
+    variant: _variant,
+    placement: _placement,
+    matchTriggerWidth: _matchTriggerWidth,
+    onPopupScroll: _onPopupScroll,
+    onScrollToEnd: _onScrollToEnd,
+    searchSort: _searchSort,
     searchable = false,
     searchPlaceholder,
     onSearchChange,
@@ -396,8 +406,8 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
   else if (!multiple) display = labelAt(values[0] as DropdownValue);
   else if (valueDisplay === 'count') display = text.selectedCount(values.length, new Intl.PluralRules(locale).select(values.length));
   else {
-    // Text display: up to `maxVisibleValues` labels (default 100), then "+N".
-    const max = maxVisibleValues ?? 100;
+    // Text display: up to `maxVisibleValues` labels (default 100), then "+N"; the line ellipsizes, which is all `'responsive'` asks for.
+    const max = typeof maxVisibleValues === 'number' ? maxVisibleValues : 100;
     const shown = joinLabels(values.slice(0, max).map(labelAt), valueSeparator, locale);
     display = values.length > max ? `${shown} ${text.moreValues(values.length - max)}` : shown;
   }
@@ -469,9 +479,11 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
         aria-readonly={readOnly || undefined}
         aria-required={required || undefined}
         aria-busy={ctl.loading || undefined}
+        aria-invalid={dom['aria-invalid'] ?? (status === 'error' ? true : undefined)}
         disabled={disabled}
         autoFocus={props.autoFocus}
-        className={partClass('salmon-select-trigger', props as never, 'trigger')}
+        {...controlData(props)}
+        className={partClass(controlClass('salmon-select-trigger', props), props as never, 'trigger')}
         style={partStyle(props as never, 'trigger')}
         onClick={(event) => {
           dom.onClick?.(event as never);
@@ -491,18 +503,22 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
           if (open && next && !rootRef.current?.contains(next) && !ctl.listRef.current?.closest('.salmon-dropdown-popup')?.contains(next)) setOpen(false, 'keyboard', 'blur');
         }}
       >
+        <Adornment>{startAdornment}</Adornment>
         <span className={partClass('salmon-select-value', props as never, 'value')} style={partStyle(props as never, 'value')}>
           {display}
         </span>
+        <Adornment end>{endAdornment}</Adornment>
         {/* Loading (a pending remote read or `loading`) replaces the chevron with the spinner, also while closed. */}
-        <span className="salmon-select-chevron" aria-hidden="true">
-          {ctl.loading ? <span className="salmon-dropdown-spinner" /> : <Icon d={ICON_CHEVRON} />}
-        </span>
+        {ctl.loading || icons?.trigger !== null ? (
+          <span className="salmon-select-chevron" aria-hidden="true">
+            {ctl.loading ? <Spinner icon={icons?.loading} /> : (icons?.trigger ?? <Icon d={ICON_CHEVRON} />)}
+          </span>
+        ) : null}
       </button>
       <TriggerSizer className="salmon-select-sizer" count={ctl.collection.size} labelAt={sizerLabel} placeholder={placeholder} clearable={clearable} />
       {clearable && !empty && !disabled && !readOnly ? (
         <button type="button" tabIndex={-1} className="salmon-select-clear" aria-label={text.clear} onPointerDown={preventFocusLoss} onClick={(event) => ctl.clear(sourceOf(event))}>
-          <Icon d={ICON_X} />
+          {icons?.clear ?? <Icon d={ICON_X} />}
         </button>
       ) : null}
       {name !== undefined ? (
