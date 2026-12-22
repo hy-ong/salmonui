@@ -377,8 +377,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
       newGroup: () => ({ id: nextId(), logic: 'and', filters: addRuleToNewGroups ? [newRule()] : [] }),
       onChange: (fn, change) => {
         if (change.action === 'edit') clearError(change.nodeId);
-        // The tree asks for the focus before the change; a cancelled one must not move it on a later render.
-        if (!propose(fn, change.action as QueryBuilderAction, change.nodeId, 'pointer')) focus.current = null;
+        return propose(fn, change.action as QueryBuilderAction, change.nodeId, 'pointer');
       },
       renderButton: ({ action, label, onClick, disabled: off }: QueryTreeButton) => {
         if (action === 'removeGroup' && show.deleteGroup === false) return null;
