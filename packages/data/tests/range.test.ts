@@ -50,4 +50,17 @@ describe('createRangeSource', () => {
     assert.equal((failing.getSnapshot().error as Error).message, 'down');
     assert.equal(failing.getSnapshot().loading, false);
   });
+
+  it('returning to the cached range after a failed load clears the error', async () => {
+    let down = false;
+    const source = createRangeSource({ overscan: 0, load: async () => (down ? Promise.reject(new Error('down')) : [{ x: 1 }]) });
+    source.request([0, 10]);
+    await tick();
+    down = true;
+    source.request([20, 30]);
+    await tick();
+    assert.notEqual(source.getSnapshot().error, null);
+    source.request([0, 10]);
+    assert.equal(source.getSnapshot().error, null);
+  });
 });

@@ -84,19 +84,24 @@ function parseClause(clause: string, typeOnly: boolean): { names: ImportedName[]
   return { names, namespace };
 }
 
+/** An import or export clause; it never runs into the next statement (code without semicolons). */
+const CLAUSE = String.raw`((?:(?!\b(?:import|export)\b)[\w$\s{},*])+?)`;
+const IMPORT_FROM = new RegExp(String.raw`\bimport\s+(type\s+)?${CLAUSE}\s*from\s*(['"])([^'"\n]+)\3`, 'g');
+const EXPORT_FROM = new RegExp(String.raw`\bexport\s+(type\s+)?${CLAUSE}\s*from\s*(['"])([^'"\n]+)\3`, 'g');
+
 /** Every static, side-effect, re-export and dynamic import of a module source, in source order. */
 export function parseImports(source: string): ParsedImport[] {
   const code = blankComments(source);
   const found: (ParsedImport & { offset: number })[] = [];
   const add = (offset: number, item: Omit<ParsedImport, 'line'>) => found.push({ ...item, offset, line: lineAt(code, offset) });
-  for (const m of code.matchAll(/\bimport\s+(type\s+)?([\w$\s{},*]+?)\s*from\s*(['"])([^'"\n]+)\3/g)) {
+  for (const m of code.matchAll(IMPORT_FROM)) {
     const typeOnly = m[1] !== undefined;
     add(m.index, { specifier: m[4]!, form: 'import', typeOnly, ...parseClause(m[2]!, typeOnly) });
   }
   for (const m of code.matchAll(/\bimport\s*(['"])([^'"\n]+)\1/g)) {
     add(m.index, { specifier: m[2]!, form: 'side-effect', typeOnly: false, names: [], namespace: false });
   }
-  for (const m of code.matchAll(/\bexport\s+(type\s+)?([\w$\s{},*]+?)\s*from\s*(['"])([^'"\n]+)\3/g)) {
+  for (const m of code.matchAll(EXPORT_FROM)) {
     const typeOnly = m[1] !== undefined;
     const clause = m[2]!.trim();
     // `export { a as b }`: the exported side is local here, the imported name is `a`.
@@ -227,6 +232,14 @@ export function migrateSpecifier(specifier: string, map: ExportsMap): string | n
   return null;
 }
 
+/** `a`, `a as b`, `type a`: a name as written in the clause. */
+const written = (name: ImportedName, typeOnly: boolean): string =>
+  `${name.typeOnly && !typeOnly ? 'type ' : ''}${name.local === name.imported ? name.imported : `${name.imported} as ${name.local}`}`;
+
+/** The statement of `imp` for `names` of another entry: a re-export stays a re-export. */
+const statementFor = (imp: ParsedImport, names: readonly ImportedName[], to: string, typeOnly: boolean): string =>
+  `${imp.form === 'export-from' ? 'export' : 'import'} ${typeOnly ? 'type ' : ''}{ ${names.map((n) => written(n, typeOnly)).join(', ')} } from '${to}';`;
+
 const CORE_STYLES = '@salmonui/core/styles.css';
 
 /**
@@ -255,7 +268,7 @@ export function checkImports(source: string, map: ExportsMap, options: { stylesh
       if (imp.form === 'side-effect' && replacement) fix = `import '${replacement}';`;
       else if (targets.length > 0) {
         fix = targets
-          .map((to) => `import ${imp.typeOnly ? 'type ' : ''}{ ${perName.filter((x) => x.to === to).map((x) => (x.n.typeOnly && !imp.typeOnly ? 'type ' : '') + (x.n.local === x.n.imported ? x.n.imported : `${x.n.imported} as ${x.n.local}`)).join(', ')} } from '${to}';`)
+          .map((to) => statementFor(imp, perName.filter((x) => x.to === to).map((x) => x.n), to, imp.typeOnly))
           .join('\n');
       } else if (replacement) fix = `'${replacement}'`;
       const missing = perName.filter((x) => x.to === null).map((x) => x.n.imported);
@@ -316,7 +329,7 @@ export function checkImports(source: string, map: ExportsMap, options: { stylesh
         line,
         specifier,
         message: `\`${name.imported}\` is not exported by \`${specifier}\`.${elsewhere.length ? ` It is exported by ${elsewhere.slice(0, 3).map((e) => `\`${e}\``).join(', ')}.` : ci ? ` Did you mean \`${ci}\`?` : ' No entry exports it.'}`,
-        ...(elsewhere[0] ? { fix: `import ${name.typeOnly ? 'type ' : ''}{ ${name.imported} } from '${elsewhere[0]}';` } : ci ? { fix: ci } : {}),
+        ...(elsewhere[0] ? { fix: statementFor(imp, [name], elsewhere[0], name.typeOnly) } : ci ? { fix: ci } : {}),
       });
     }
     const valueImport = !imp.typeOnly && (imp.namespace || imp.form === 'dynamic' || imp.names.some((n) => !n.typeOnly));

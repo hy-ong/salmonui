@@ -99,6 +99,18 @@ describe('pivot windows', () => {
     assert.equal(snap.rowTree.length, full.rowCount);
   });
 
+  it('a scroll that supersedes a model change still loads the new model', async () => {
+    const { transport, handler } = server();
+    const engine = createJsonPivotSource({ transport }).createEngine({ model, window: { rows: [0, 3], columns: [0, 2] }, overscan: { rows: 0, columns: 0 } });
+    await engine.refresh();
+    const next = { ...model, rows: [{ field: 'EmployeeID' }] };
+    const change = engine.setModel(next as never);
+    await engine.setWindow({ rows: [0, 2], columns: [0, 2] });
+    await change;
+    assert.equal(engine.getStatus(), 'ready');
+    assert.equal(engine.getSnapshot().rowCount, handler.compute(next).rowCount);
+  });
+
   it('loadWindow inside the held result sends no request; outside it, or during a reload, it queries', async () => {
     const { transport, sent, handler } = server();
     const engine = createJsonPivotSource({ transport }).createEngine({ model, window: { rows: [0, 4], columns: [0, 3] }, overscan: { rows: 0, columns: 0 } });

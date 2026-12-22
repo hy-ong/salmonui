@@ -116,7 +116,9 @@ export function createRequestRunner(policy: RequestPolicy, scheduler: Scheduler)
           return Promise.resolve(hit);
         }
       }
-      if (dedupe) {
+      // Only reads are joined: two identical writes are two writes.
+      const joinable = dedupe && cacheable;
+      if (joinable) {
         const existing = inFlight.get(key);
         if (existing) {
           stats.deduped++;
@@ -143,11 +145,13 @@ export function createRequestRunner(policy: RequestPolicy, scheduler: Scheduler)
       // Unobserved rejections are handled by the consumers.
       promise.catch(() => {});
       const entry: InFlight = { promise, controller, consumers: 0 };
-      if (dedupe) inFlight.set(key, entry);
+      if (joinable) inFlight.set(key, entry);
       return consume<T>(entry, key, signal);
     },
     invalidate(scope) {
       generation++;
+      // Requests in flight predate the invalidation: later reads do not join them.
+      inFlight.clear();
       if (scope === 'all') {
         cache.clear();
         return;

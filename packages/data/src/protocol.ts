@@ -292,9 +292,10 @@ export function isWirePivotRequest(request: WireAnyRequest): request is WirePivo
 
 /**
  * Brings response tuples into the client's field order and expands
- * dictionary-encoded cells. Works in place on the freshly parsed arrays: when
- * the server already used the requested order and no dictionary, this is a
- * no-op (no per-row work at all). Returns the tuples.
+ * dictionary-encoded cells. Dictionary cells are expanded in place; reordered
+ * tuples come back in a new array, so decoding a cached response again gives
+ * the same tuples. When the server already used the requested order and no
+ * dictionary, this is a no-op (no per-row work at all). Returns the tuples.
  */
 export function decodeTuples(
   rows: readonly WireTuple[],
@@ -322,6 +323,7 @@ export function decodeTuples(
   }
   if (remap) {
     const width = remap.length;
+    const mapped = new Array<unknown[]>(out.length);
     for (let r = 0; r < out.length; r++) {
       const src = out[r] as unknown[];
       const dst = new Array<unknown>(width);
@@ -329,8 +331,9 @@ export function decodeTuples(
         const at = remap[i] as number;
         dst[i] = at < 0 ? null : src[at];
       }
-      out[r] = dst;
+      mapped[r] = dst;
     }
+    return mapped;
   }
   return out;
 }

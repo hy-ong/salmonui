@@ -31,5 +31,6 @@ describe('Bm25', () => {
     assert.equal(bm25.size, 3);
     const ssr = new Bm25([[{ text: 'Server rendering and hydration', weight: 1 }], [{ text: 'Colors', weight: 1 }]]);
     assert.equal(ssr.search('SSR')[0]?.ref, 0);
+    assert.deepEqual(ssr.search('constructor'), [], 'not an abbreviation');
   });
 });

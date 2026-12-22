@@ -2,7 +2,7 @@
 
 import { stableStringify } from './canonical.js';
 import { createAbortController } from './scheduler.js';
-import { postJson, type FetchTransportOptions } from './transport.js';
+import { postJson, ProtocolError, type FetchTransportOptions } from './transport.js';
 import type { AbortSignalLike, DataGridState } from './types.js';
 
 export type SaveResult = { readonly status: 'saved'; readonly version?: string } | { readonly status: 'conflict'; readonly server: DataGridState };
@@ -78,8 +78,12 @@ export function createKeyValueStateStorage(store: KeyValueStore, options: { read
  * -> `{ v: 1, state: DataGridState | null, version?, status?: 'saved' | 'conflict' }`.
  */
 export function createJsonStateStorage(options: FetchTransportOptions): DataGridStateStorage {
-  const call = async (body: unknown, signal?: AbortSignalLike): Promise<{ state?: DataGridState | null; version?: string; status?: 'saved' | 'conflict' }> =>
-    (await postJson(options, { v: 1, state: body }, signal ?? createAbortController().signal)) as { state?: DataGridState | null; version?: string; status?: 'saved' | 'conflict' };
+  type Answer = { state?: DataGridState | null; version?: string; status?: 'saved' | 'conflict'; error?: { code: string; message: string } };
+  const call = async (body: unknown, signal?: AbortSignalLike): Promise<Answer> => {
+    const res = (await postJson(options, { v: 1, state: body }, signal ?? createAbortController().signal)) as Answer;
+    if (res.error) throw new ProtocolError(res.error.code, res.error.message);
+    return res;
+  };
   return {
     async load(gridId, signal) {
       return (await call({ op: 'load', gridId }, signal)).state ?? null;

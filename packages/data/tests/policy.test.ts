@@ -155,6 +155,20 @@ describe('dedupe and cache', () => {
     assert.equal(calls.length, 4, 'no call for page 3; then prefetch page 4 (page 2 is cached)');
   });
 
+  it('decodes a cached response with reordered fields the same way every time', async () => {
+    const inner = orderServer(20);
+    const transport: JsonTransport = async (req) => {
+      const res = JSON.parse(JSON.stringify(inner.handle(req))) as WireReadResponse;
+      return { ...res, fields: [...res.fields].reverse(), rows: res.rows.map((r) => [...r].reverse()) };
+    };
+    const source = createJsonDataSource({ transport, key: 'OrderID', fields: ORDER_FIELDS, policy: { cache: { ttlMs: 10_000 } } });
+    const first = await source.read(request(paged(1)));
+    const second = await source.read(request(paged(1)));
+    assert.equal(source.getStats().transportCalls, 1);
+    assert.deepEqual(second.rows, first.rows);
+    assert.equal((second.rows[0] as unknown[])[0], 10248);
+  });
+
   it('serves repeats from the TTL cache until expiry', async () => {
     const scheduler = createManualScheduler();
     const { transport, calls } = manualTransport(orderServer());

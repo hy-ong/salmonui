@@ -245,6 +245,8 @@ export function createJsonDataSource<Row = readonly unknown[]>(options: JsonData
   let prefetch: AbortControllerLike | null = null;
   let lastMain: { request: DataSourceRequest; result: DataSourceResult<Row> } | null = null;
   let rows: Row[] = [];
+  /** Total of the last main result, moved by the rows writes add and remove; undefined when the server sent none. */
+  let mainTotal: number | undefined;
   let rowIndex: Map<RowId, number> | null = null;
   const listeners = new Set<(event: DataSourceEvent<Row>) => void>();
   const writeListeners = new Set<(event: WriteStateEvent) => void>();
@@ -278,7 +280,8 @@ export function createJsonDataSource<Row = readonly unknown[]>(options: JsonData
     blocks = new Map();
     blockCursors = new Map([[0, null]]);
     blockTotal = undefined;
-    abortChannels((name) => name !== 'main');
+    // Writes outlive the query they were made on.
+    abortChannels((name) => name !== 'main' && !name.startsWith('write:'));
   };
 
   const abortChannels = (match: (name: string) => boolean): void => {
@@ -405,6 +408,7 @@ export function createJsonDataSource<Row = readonly unknown[]>(options: JsonData
       if (paging.kind === 'cursor' && pageNumber !== null && response.next !== undefined) cursors.set(pageNumber + 1, response.next);
       const result = mainResult(request, response, decoded, page);
       setMainRows(decoded);
+      mainTotal = response.total;
       lastMain = { request, result };
       schedulePrefetch(request, response);
       return result;
@@ -485,7 +489,13 @@ export function createJsonDataSource<Row = readonly unknown[]>(options: JsonData
       let loaded: [number, WireReadResponse][];
       if (paging.strategy === 'cursor') {
         loaded = [];
-        for (const b of needed) loaded.push(await load(b));
+        for (const b of needed) {
+          if (b > 0 && blockCursors.get(b) === null) break; // the block before it was the last one
+          const [, res] = await load(b);
+          if (signal.aborted) throw abortError(signal);
+          if (res.next !== undefined) blockCursors.set(b + 1, res.next);
+          loaded.push([b, res]);
+        }
       } else loaded = await Promise.all(needed.map(load));
       accept(ch, request.version, signal);
       let response: WireReadResponse | undefined;
@@ -521,6 +531,7 @@ export function createJsonDataSource<Row = readonly unknown[]>(options: JsonData
         ...(lo > 0 ? { rowOffset: lo * size } : {}),
       });
       setMainRows(out);
+      mainTotal = blockTotal;
       lastMain = { request, result };
       return result;
     } finally {
@@ -582,13 +593,16 @@ export function createJsonDataSource<Row = readonly unknown[]>(options: JsonData
 
   const readTree = async (request: DataSourceRequest & { parentRowId: RowId | null }): Promise<TreeLoadResult<Row>> => {
     const parent = request.parentRowId;
+    // The root level walks the same cursor chain as a main read.
+    if (parent === null && paging.kind === 'cursor') resetStructural(structuralQueryKey(request.query));
     const { ch, signal, done } = begin(`tree:${parent === null ? '' : 'r:' + parent}`, request);
     try {
       // The root level pages like a main read (`pageBy: 'root'`); child levels page by `range` only.
-      const page = request.range ? { offset: request.range.start, limit: request.range.end - request.range.start } : parent === null ? pageOf(request).page : undefined;
+      const { page, pageNumber }: ReturnType<typeof pageOf> = request.range || parent === null ? pageOf(request) : { page: undefined, pageNumber: null };
       const wire = readRequest(parent === null ? request.query : { ...request.query, paging: null }, page, { parent });
       const response = (await send('tree', wire, signal, 'rows')) as WireReadResponse;
       accept(ch, request.version, signal);
+      if (paging.kind === 'cursor' && pageNumber !== null && response.next !== undefined) cursors.set(pageNumber + 1, response.next);
       const decoded = decodeRows(response);
       const counts = response.childCounts;
       const parents = response.parents;
@@ -660,6 +674,58 @@ export function createJsonDataSource<Row = readonly unknown[]>(options: JsonData
 
   const cellKey = (rowId: RowId, columnId: ColumnId): CellKey => `${rowId}:${columnId}`;
 
+  /** Dates travel as epoch milliseconds. */
+  const wireValue = (value: unknown): unknown => (value instanceof Date ? value.getTime() : value);
+
+  /** Identity of the page the main rows belong to: rows a write adds or restores only join the page it was made on. */
+  const viewKey = (): string => (lastMain ? stableStringify({ ...lastMain.request.query, expansion: null }) : '');
+
+  const totalOf = (): { totalRowCount?: number } => (mainTotal !== undefined ? { totalRowCount: mainTotal } : {});
+
+  /** Replaces the main rows after a local change; the total follows the rows added and removed. */
+  const setWrittenRows = (next: Row[]): void => {
+    if (mainTotal !== undefined) mainTotal = Math.max(0, mainTotal + next.length - rows.length);
+    setMainRows(next);
+  };
+
+  /** Undoes this write's optimistic changes that `failed` matches, leaving rows a newer read or another write replaced. */
+  const revert = (list: readonly Row[], request: WriteRequest<Row>, before: readonly Row[], sameView: boolean, failed: (rowId: RowId) => boolean): { next: Row[]; moved: boolean } => {
+    const previous = new Map<Row, Row>();
+    for (const c of request.changed) if (failed(c.rowId)) previous.set(c.row, c.previous);
+    const drafts = new Set<Row>();
+    for (const a of request.added) if (failed(a.tempId)) drafts.add(a.row);
+    const next: Row[] = [];
+    for (const row of list) if (!drafts.has(row)) next.push(previous.get(row) ?? row);
+    let moved = next.length !== list.length;
+    const lost = new Map(request.deleted.filter((d) => failed(d.rowId)).map((d) => [d.rowId, d.row] as const));
+    if (sameView && lost.size > 0) {
+      for (const row of next) lost.delete(rowIdOf(row));
+      // Ascending original positions, so each row lands where it was.
+      before.forEach((row, i) => {
+        const deleted = lost.get(rowIdOf(row));
+        if (deleted === undefined) return;
+        next.splice(Math.min(i, next.length), 0, deleted);
+        moved = true;
+      });
+    }
+    return { next, moved };
+  };
+
+  /** Brings the loaded infinite blocks in line with a settled write, so later reads do not bring the old rows back. */
+  const updateBlocks = (written: readonly { readonly rowId: RowId; readonly row: Row }[], structuralChange: boolean): void => {
+    if (blocks.size === 0) return;
+    if (structuralChange) {
+      blocks = new Map();
+      blockTotal = undefined;
+      return;
+    }
+    const byId = new Map(written.map((w) => [w.rowId, w.row] as const));
+    if (byId.size === 0) return;
+    for (const [b, list] of blocks) {
+      if (list.some((row) => byId.has(rowIdOf(row)))) blocks.set(b, list.map((row) => byId.get(rowIdOf(row)) ?? row));
+    }
+  };
+
   const write = async (request: WriteRequest<Row>): Promise<WriteResult<Row>> => {
     const optimistic = options.optimistic ?? (request.mode === 'batch' || request.mode === 'cell');
     const header = fields ?? (request.added[0] ? Object.keys(request.added[0].row as object) : []);
@@ -671,12 +737,12 @@ export function createJsonDataSource<Row = readonly unknown[]>(options: JsonData
       id: `w${++requestSeq}`,
       write: {
         fields: header,
-        added: request.added.map((a) => (tuple ? toTuple(a.row) : objectToTuple(a.row, header))),
+        added: request.added.map((a) => (tuple ? toTuple(a.row) : objectToTuple(a.row, header)).map(wireValue)),
         changed: request.changed.map((c) => {
           const set: Record<string, unknown> = {};
           for (const id of c.changedColumnIds) {
             const f = fieldOf(id);
-            set[f] = get(c.row, f);
+            set[f] = wireValue(get(c.row, f));
           }
           const version = versionOf(c.previous);
           return version === undefined ? { key: keyOf(c.row), set } : { key: keyOf(c.row), set, version };
@@ -697,10 +763,12 @@ export function createJsonDataSource<Row = readonly unknown[]>(options: JsonData
     const touchedCells: CellKey[] = [];
     for (const c of request.changed) for (const id of c.changedColumnIds) touchedCells.push(cellKey(c.rowId, id));
     const snapshot = rows;
-    const tempIds = new Map<RowId, RowId>(); // rowIdOf(added row) -> tempId
-    for (const a of request.added) tempIds.set(rowIdOf(a.row), a.tempId);
+    const totalBefore = mainTotal;
+    const view = viewKey();
+    let applied = rows;
     if (optimistic) {
       applyLocal(request.added.map((a) => a.row), request.changed.map((c) => c.row), request.deleted.map((d) => d.rowId));
+      applied = rows;
       for (const id of touched) pending.add(id);
       emitWrite(touched, touchedCells);
     }
@@ -711,8 +779,14 @@ export function createJsonDataSource<Row = readonly unknown[]>(options: JsonData
       response = (await send('write', wire, signal, 'rows', false)) as WireWriteResponse;
     } catch (error) {
       if (optimistic) {
-        setMainRows(snapshot);
-        emit(Object.freeze({ type: 'reset', rows, totalRowCount: rows.length }));
+        if (rows === applied) {
+          setMainRows(snapshot);
+          mainTotal = totalBefore;
+        } else {
+          // A newer read or another write changed the rows meanwhile: undo this write's rows only.
+          setWrittenRows(revert(rows, request, snapshot, view === viewKey(), () => true).next);
+        }
+        emit(Object.freeze({ type: 'reset', rows, ...totalOf() }));
         for (const id of touched) pending.delete(id);
         emitWrite(touched, touchedCells);
       }
@@ -774,62 +848,65 @@ export function createJsonDataSource<Row = readonly unknown[]>(options: JsonData
 
     // Reconcile local rows
     const echoIds: RowId[] = [];
-    const next = rows.slice();
-    const idx = new Map<RowId, number>();
-    for (let i = 0; i < next.length; i++) idx.set(rowIdOf(next[i] as Row), i);
+    let next = rows.slice();
+    const sameView = view === viewKey();
     let structuralChange = false;
-    const placeAdded = (tempRow: Row, row: Row | null): void => {
-      const at = idx.get(rowIdOf(tempRow));
-      if (row === null) {
-        if (at !== undefined) next.splice(at, 1);
+    if (optimistic && failed.size > 0) {
+      const reverted = revert(rows, request, snapshot, sameView, (id) => failed.has(id));
+      next = reverted.next;
+      structuralChange = reverted.moved;
+    }
+    const idx = new Map<RowId, number>();
+    const draftAt = new Map<Row, number>();
+    next.forEach((row, i) => {
+      idx.set(rowIdOf(row), i);
+      draftAt.set(row, i);
+    });
+    if (optimistic) for (const c of request.changed) if (failed.has(c.rowId) && idx.has(c.rowId)) echoIds.push(c.rowId);
+    const drafts = new Map(request.added.map((a) => [a.tempId, a.row] as const));
+    for (const echo of addedEcho) {
+      const id = rowIdOf(echo.row);
+      // The optimistic row (its key may still be empty), else the row a newer read brought.
+      const at = draftAt.get(drafts.get(echo.tempId) as Row) ?? idx.get(id);
+      if (at !== undefined) {
+        if (rowIdOf(next[at] as Row) !== id) structuralChange = true;
+        next[at] = echo.row;
+        echoIds.push(id);
+      } else if (sameView) {
+        idx.set(id, next.length);
+        next.push(echo.row);
         structuralChange = true;
-      } else if (at !== undefined) next[at] = row;
-      else {
-        next.push(row);
-        structuralChange = true;
       }
-    };
-    if (optimistic) {
-      for (const a of request.added) {
-        const echo = addedEcho.find((e) => e.tempId === a.tempId);
-        placeAdded(a.row, echo ? echo.row : failed.has(a.tempId) ? null : a.row);
-        if (echo && rowIdOf(echo.row) !== rowIdOf(a.row)) structuralChange = true;
-      }
-      for (const c of request.changed) {
-        const at = idx.get(c.rowId);
-        if (at === undefined) continue;
-        const echo = changedEcho.find((e) => e.rowId === c.rowId);
-        if (echo) next[at] = echo.row;
-        else if (failed.has(c.rowId)) next[at] = c.previous;
-        echoIds.push(c.rowId);
-      }
-      for (const d of request.deleted) {
-        if (failed.has(d.rowId)) {
-          const original = snapshot.findIndex((r) => rowIdOf(r) === d.rowId);
-          next.splice(Math.min(Math.max(original, 0), next.length), 0, d.row);
-          structuralChange = true;
-        }
-      }
-    } else {
-      for (const echo of addedEcho) placeAdded(echo.row, echo.row);
-      for (const echo of changedEcho) {
-        const at = idx.get(echo.rowId);
-        if (at !== undefined) {
-          next[at] = echo.row;
-          echoIds.push(echo.rowId);
-        }
-      }
-      if (deletedOk.length) {
-        const drop = new Set(deletedOk);
-        for (let i = next.length - 1; i >= 0; i--) if (drop.has(rowIdOf(next[i] as Row))) next.splice(i, 1);
+    }
+    for (const echo of changedEcho) {
+      const at = idx.get(echo.rowId);
+      if (at === undefined) continue;
+      next[at] = echo.row;
+      echoIds.push(echo.rowId);
+    }
+    if (deletedOk.length) {
+      // Optimistic writes removed them already, unless a read brought them back.
+      const drop = new Set(deletedOk);
+      for (let i = next.length - 1; i >= 0; i--) {
+        if (!drop.has(rowIdOf(next[i] as Row))) continue;
+        next.splice(i, 1);
         structuralChange = true;
       }
     }
     // Row reorder (`moved` hint): place the rows in the cached page once the server accepted them.
     if (request.moved && failed.size === 0 && placeRows(next, request.moved)) structuralChange = true;
-    setMainRows(next);
-    if (structuralChange) emit(Object.freeze({ type: 'reset', rows, totalRowCount: response.total ?? rows.length }));
-    else if (echoIds.length) emit(Object.freeze({ type: 'patch', rows, updated: Object.freeze(echoIds), added: EMPTY_IDS, removed: EMPTY_IDS, ...(response.total !== undefined ? { totalRowCount: response.total } : {}) }));
+    setWrittenRows(next);
+    // A write carries no query, so its total counts every row: it fits the page only when nothing is filtered out.
+    const shown = lastMain?.request.query;
+    if (response.total !== undefined && !(shown && (shown.filters.length > 0 || shown.search?.text))) mainTotal = response.total;
+    // Before the event: its listeners may read again at once.
+    const okCount = addedEcho.length + changedEcho.length + deletedOk.length;
+    if (okCount > 0) {
+      updateBlocks(changedEcho, structuralChange);
+      if ((policy.invalidate ?? 'onWrite') === 'onWrite') runner.invalidate('all');
+    }
+    if (structuralChange) emit(Object.freeze({ type: 'reset', rows, ...totalOf() }));
+    else if (echoIds.length) emit(Object.freeze({ type: 'patch', rows, updated: Object.freeze(echoIds), added: EMPTY_IDS, removed: EMPTY_IDS, ...totalOf() }));
 
     // Write state
     for (const id of touched) pending.delete(id);
@@ -843,9 +920,7 @@ export function createJsonDataSource<Row = readonly unknown[]>(options: JsonData
     conflicts = [...conflicts.filter((c) => !touched.includes(c.rowId)), ...newConflicts];
     emitWrite([...new Set([...touched, ...clearedRows])], [...new Set([...touchedCells, ...(Object.keys(cellErr) as CellKey[])])]);
 
-    const okCount = addedEcho.length + changedEcho.length + deletedOk.length;
     const status = failed.size === 0 ? 'applied' : okCount > 0 ? 'partial' : 'rejected';
-    if (okCount > 0 && (policy.invalidate ?? 'onWrite') === 'onWrite') runner.invalidate('all');
     return Object.freeze({
       version: request.version,
       status,
@@ -909,9 +984,9 @@ export function createJsonDataSource<Row = readonly unknown[]>(options: JsonData
       next.push(row);
       addedIds.push(rowIdOf(row));
     }
-    setMainRows(next);
-    if (structural) emit(Object.freeze({ type: 'reset', rows, totalRowCount: rows.length }));
-    else emit(Object.freeze({ type: 'patch', rows, updated: Object.freeze(updated), added: Object.freeze(addedIds), removed: EMPTY_IDS }));
+    setWrittenRows(next);
+    if (structural) emit(Object.freeze({ type: 'reset', rows, ...totalOf() }));
+    else emit(Object.freeze({ type: 'patch', rows, updated: Object.freeze(updated), added: Object.freeze(addedIds), removed: EMPTY_IDS, ...totalOf() }));
   };
 
   // ------------------------------------------------------------------------
@@ -969,11 +1044,12 @@ export function createJsonDataSource<Row = readonly unknown[]>(options: JsonData
       runner.invalidate('rows');
       if (paging.kind === 'infinite') {
         blocks = new Map();
+        blockTotal = undefined;
       }
       const { request } = lastMain;
       const controller = createAbortController();
-      linkSignal(signal, controller);
-      return readMain({ ...request, version: Math.max(request.version, channel('main').applied), signal: controller.signal });
+      const unlink = linkSignal(signal, controller);
+      return readMain({ ...request, version: Math.max(request.version, channel('main').applied), signal: controller.signal }).finally(unlink);
     },
     getRows: () => rows,
     getWriteState: () => Object.freeze({ pending: new Set(pending), rowErrors, cellErrors, conflicts: Object.freeze([...conflicts]) }),

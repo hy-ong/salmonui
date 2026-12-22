@@ -43,6 +43,23 @@ describe('cursor paging', () => {
     assert.equal(source.capabilities.cursor, true);
   });
 
+  it('pages the root level of a tree along the cursor chain', async () => {
+    const { transport } = recording();
+    const source = createJsonDataSource({ transport, key: 'OrderID', fields: ORDER_FIELDS, paging: { kind: 'cursor' } });
+    const root = async (page: number) =>
+      (await source.read(request(query({ paging: { page, pageSize: 50 } }), { parentRowId: null }))) as unknown as TreeLoadResult<unknown>;
+    assert.equal(((await root(1)).rows[0]!.row as unknown[])[0], 10248);
+    assert.equal(((await root(2)).rows[0]!.row as unknown[])[0], 10298);
+  });
+
+  it('infinite cursor blocks: one range over several blocks follows the chain', async () => {
+    const { transport } = recording(orderServer(60));
+    const source = createJsonDataSource({ transport, key: 'OrderID', fields: ORDER_FIELDS, paging: { kind: 'infinite', blockSize: 25, strategy: 'cursor' } });
+    const result = await source.read(request(query(), { range: { start: 0, end: 100 } }));
+    assert.equal(result.rows.length, 60);
+    assert.equal(result.pageInfo?.hasNextPage, false);
+  });
+
   it('reports the last page without a next cursor', async () => {
     const { transport } = recording(orderServer(60));
     const source = createJsonDataSource({ transport, key: 'OrderID', fields: ORDER_FIELDS, paging: { kind: 'cursor' } });

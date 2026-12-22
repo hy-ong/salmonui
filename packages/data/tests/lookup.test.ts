@@ -83,6 +83,31 @@ describe('createJsonLookup', () => {
   });
 });
 
+describe('createLookup shared loads', () => {
+  it('one aborted caller does not fail the others; ttl 0 still returns rows; a load older than invalidate() is not cached', async () => {
+    const release: (() => void)[] = [];
+    const lookup = createLookup({
+      load: ({ keys, signal: s }) =>
+        new Promise((resolve, reject) => {
+          s.addEventListener('abort', () => reject(new Error('aborted')));
+          release.push(() => resolve(customers.filter((c) => keys.includes(c.CustomerID))));
+        }),
+    });
+    const controller = new AbortController();
+    const first = lookup.load({ ...req([1]), signal: controller.signal });
+    const second = lookup.load(req([1]));
+    controller.abort();
+    await assert.rejects(first);
+    lookup.invalidate();
+    release[0]!();
+    assert.equal((await second).length, 1);
+    assert.equal(lookup.peek(1), undefined);
+
+    const uncached = createLookup({ ttl: 0, load: async ({ keys }) => customers.filter((c) => keys.includes(c.CustomerID)) });
+    assert.equal((await uncached.load(req([1, 2]))).length, 2);
+  });
+});
+
 describe('grid-state storage with data-grid-core persistence', () => {
   it('saves the grid state through createKeyValueStateStorage and restores it', async () => {
     const map = new Map<string, string>();

@@ -45,6 +45,7 @@ export function createRangeSource<T>(options: RangeSourceOptions<T>): RangeSourc
   let snapshot: RangeSourceSnapshot<T> = { rows: options.initialRows ?? [], range: null, loading: false, error: null };
   let cache: { range: Range; rows: readonly T[] }[] = [];
   let inflight: AbortControllerLike | null = null;
+  let generation = 0;
   const listeners = new Set<() => void>();
   const set = (patch: Partial<RangeSourceSnapshot<T>>) => {
     snapshot = { ...snapshot, ...patch };
@@ -66,7 +67,7 @@ export function createRangeSource<T>(options: RangeSourceOptions<T>): RangeSourc
         inflight?.abort();
         inflight = null;
         cache = [hit, ...cache.filter((c) => c !== hit)];
-        if (snapshot.range !== hit.range || snapshot.loading) set({ rows: hit.rows, range: hit.range, loading: false, error: null });
+        if (snapshot.range !== hit.range || snapshot.loading || snapshot.error !== null) set({ rows: hit.rows, range: hit.range, loading: false, error: null });
         return;
       }
       const pad = (hi - lo) * overscan;
@@ -74,12 +75,14 @@ export function createRangeSource<T>(options: RangeSourceOptions<T>): RangeSourc
       inflight?.abort();
       const controller = createAbortController();
       inflight = controller;
+      const gen = generation;
       set({ loading: true, error: null });
       options.load(wide, { signal: controller.signal }).then(
         (rows) => {
           if (controller.signal.aborted) return;
           inflight = null;
-          cache = [{ range: wide, rows }, ...cache].slice(0, cacheSize);
+          // Rows requested before an `invalidate()` are shown but not kept.
+          if (gen === generation) cache = [{ range: wide, rows }, ...cache].slice(0, cacheSize);
           set({ rows, range: wide, loading: false });
         },
         (error: unknown) => {
@@ -90,6 +93,7 @@ export function createRangeSource<T>(options: RangeSourceOptions<T>): RangeSourc
       );
     },
     invalidate() {
+      generation++;
       cache = [];
     },
   };
