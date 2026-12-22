@@ -1,15 +1,19 @@
 'use client';
 
 // DateRangePicker popup (lazy chunk):
-// presets, the two-month RangeCalendar, the summary and Apply / Cancel.
+// presets, the RangeCalendar, the time columns, the summary and Apply / Cancel.
 // Loaded when idle after mount (DateRangePicker.tsx).
 
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { getRangeDays, type DateRange, type PlainDate } from '@salmonui/core/internal/dates/index';
+import { getRangeDays, compare, plainDateTime, plainTime, toPlainDate, type DateRange, type PlainDate, type PlainTime } from '@salmonui/core/internal/dates/index';
 import { RangeCalendar, type RangeCalendarProps } from '../calendar.js';
 import { defined, formatText, sourceOf, type ChangeSource } from '../internal/picker.js';
 import { PickerPopup, type PickerPopupProps } from '../internal/picker-popup.js';
-import { fullRange, rangeOf, sameRange, type DateRangeAllowEmpty, type DateRangePickerLocaleText, type DateRangePickerProps, type Granularity } from './DateRangePicker.js';
+import { PresetList } from '../internal/PresetList.js';
+import { TIME_GRANULARITIES } from '../internal/picker-values.js';
+import { TimeColumns } from '../internal/TimeColumns.js';
+import type { TimeGranularity } from '../internal/time-columns.js';
+import { fullRange, isRange, rangeOf, sameRange, type DateRangeAllowEmpty, type DateRangePickerLocaleText, type DateRangePickerProps, type Granularity } from './DateRangePicker.js';
 
 type ContentProps = RangePopupProps;
 
@@ -21,6 +25,11 @@ interface RangePopupProps extends Omit<DateRangePickerProps<DateRangeAllowEmpty>
   readonly min: PlainDate | null;
   readonly max: PlainDate | null;
   readonly zone: string | null;
+  readonly firstDay: number;
+  /** The disabled end when only one is, with its date. */
+  readonly locked: { readonly side: 'start' | 'end'; readonly date: PlainDate | null } | null;
+  /** The date of the other end. */
+  readonly movable: PlainDate | null;
   readonly text: DateRangePickerLocaleText;
   readonly rangeLabel: (r: DateRange) => string;
   /** An open-ended range: its one end and the en dash on the empty side. */
@@ -37,18 +46,46 @@ interface RangePopupProps extends Omit<DateRangePickerProps<DateRangeAllowEmpty>
 function RangePopupContent(props: RangePopupProps) {
   const { granularity, min, max } = props;
   const locale = props.locale ?? 'en-US';
-  const confirm = props.confirm !== false;
+  const timed = TIME_GRANULARITIES.has(granularity);
+  const confirm = props.confirm ?? timed;
+  const order = props.order !== false;
+  const { locked } = props;
   const [presets, setPresets] = useState<readonly { label: ReactNode; range: DateRange | null }[]>([]);
   // With `allowEmpty`, the first click alone is an open-ended range; the second one makes it full.
   const [draft, setDraft] = useState<DateRange<PlainDate | null> | null>(props.value);
+  // The times of the two ends, kept apart so that they can be set before the dates.
+  const [times, setTimes] = useState<{ start: PlainTime; end: PlainTime }>(() => {
+    const of = (d: PlainDate | null | undefined, fallback: PlainTime): PlainTime => {
+      if (!d) return fallback;
+      const { hour = 0, minute = 0, second = 0 } = d as PlainDate & Partial<PlainTime>;
+      return plainTime(hour, minute, second);
+    };
+    const last = plainTime(23, granularity === 'hour' ? 0 : 59, granularity === 'second' ? 59 : 0);
+    return { start: of(props.value?.start ?? (locked?.side === 'start' ? locked.date : null), plainTime(0, 0)), end: of(props.value?.end ?? (locked?.side === 'end' ? locked.date : null), last) };
+  });
+  // The day of the last one-click choice beside an empty disabled end.
+  const picked = useRef<PlainDate | null>(null);
   const full = fullRange(draft);
-  const [activePreset, setActivePreset] = useState(0);
   const presetsRef = useRef<HTMLDivElement | null>(null);
   const calendarRef = useRef<HTMLDivElement | null>(null);
+  const timesRef = useRef<HTMLDivElement | null>(null);
   const actionsRef = useRef<HTMLDivElement | null>(null);
-  const presetId = useId();
+  const timeId = useId();
+  const day = (d: PlainDate): PlainDate => toPlainDate(d) as PlainDate;
+  const at = (d: PlainDate, side: 'start' | 'end'): PlainDate => (timed ? plainDateTime(d, times[side]) : d);
+  const movableSide = locked?.side === 'start' ? 'end' : 'start';
   useLayoutEffect(() => {
-    setPresets((props.presets ?? []).map((p) => ({ label: p.label, range: rangeOf(typeof p.value === 'function' ? p.value() : p.value, granularity, props.zone) })));
+    setPresets(
+      (props.presets ?? []).map((p) => {
+        let range = rangeOf(typeof p.value === 'function' ? p.value() : p.value, granularity, props.zone, undefined, order, props.firstDay) as DateRange<PlainDate> | null;
+        // Only the end that is not disabled takes the preset.
+        if (range && locked) {
+          const next = { start: range.start as PlainDate | null, end: range.end as PlainDate | null, [locked.side]: locked.date };
+          range = isRange(next.start, next.end, props.allowEmpty ?? [false, false], order) ? (next as DateRange) : null;
+        }
+        return { label: p.label, range };
+      }),
+    );
     // Evaluated once per open.
   }, []);
   const bodyRef = useRef<HTMLDivElement | null>(null);
@@ -56,19 +93,45 @@ function RangePopupContent(props: RangePopupProps) {
     bodyRef.current?.querySelector<HTMLElement>('[data-salmon-focus]')?.focus({ preventScroll: true });
   }, []);
 
+  const report = (next: DateRange<PlainDate | null>, source: ChangeSource): void => {
+    setDraft(next);
+    if (confirm) return;
+    // With time columns the popup stays open for them: committed when it closes.
+    if (timed) props.onPending(next);
+    else props.onCommit(next, source, 'calendar');
+  };
+  const emptyAllowed = props.allowEmpty ?? [false, false];
+  const [emptyStart, emptyEnd] = emptyAllowed;
+  const halfSide = locked ? null : emptyStart && emptyEnd ? props.side : emptyEnd ? 'start' : emptyStart ? 'end' : null;
+  // A disabled end without a date: one day makes the open-ended range, when that end may stay empty.
+  const emptyLock = locked !== null && locked.date === null;
+  const lockEmptyOk = emptyLock && emptyAllowed[locked.side === 'start' ? 0 : 1];
+  const half = (date: PlainDate, side: 'start' | 'end'): DateRange<PlainDate | null> => (side === 'start' ? { start: at(date, side), end: null } : { start: null, end: at(date, side) });
   // `rangeOverDisabled`, `minDays` and `maxDays` are applied by RangeCalendar before it reports a range.
   const chooseRange = (range: DateRange, source: ChangeSource): void => {
-    setDraft(range);
-    props.onRangeSelect?.(range);
-    if (!confirm) props.onCommit(range, source, 'calendar');
+    if (emptyLock) {
+      // The second click of the calendar: it is the newly chosen day.
+      if (lockEmptyOk && picked.current) {
+        const date = compare(range.start, picked.current) === 0 ? range.end : range.start;
+        picked.current = date;
+        report(half(date, movableSide), source);
+      }
+      return;
+    }
+    const next = { start: locked?.side === 'start' ? (locked.date as PlainDate) : at(range.start, 'start'), end: locked?.side === 'end' ? (locked.date as PlainDate) : at(range.end, 'end') };
+    props.onRangeSelect?.(next);
+    report(next, source);
   };
-  const [emptyStart, emptyEnd] = props.allowEmpty ?? [false, false];
-  const halfSide = emptyStart && emptyEnd ? props.side : emptyEnd ? 'start' : emptyStart ? 'end' : null;
-  const chooseStart = (date: PlainDate): void => {
+  const chooseStart = (date: PlainDate, source: ChangeSource): void => {
+    if (lockEmptyOk) {
+      picked.current = date;
+      report(half(date, movableSide), source);
+      return;
+    }
     if (!halfSide) return;
-    const half = halfSide === 'start' ? { start: date, end: null } : { start: null, end: date };
-    setDraft(half);
-    if (!confirm) props.onPending(half);
+    const next = half(date, halfSide);
+    setDraft(next);
+    if (!confirm) props.onPending(next);
   };
   const choosePreset = (range: DateRange | null, source: ChangeSource): void => {
     if (!range) return;
@@ -76,10 +139,38 @@ function RangePopupContent(props: RangePopupProps) {
     props.onRangeSelect?.(range);
     props.onCommit(range, source, 'preset');
   };
+  const chooseTimeOf = (end: 'start' | 'end', t: PlainTime): void => {
+    setTimes((now) => ({ ...now, [end]: t }));
+    const d = draft?.[end];
+    if (!draft || !d) return;
+    const next = { ...draft, [end]: plainDateTime(d, t) };
+    setDraft(next);
+    if (!confirm) props.onPending(next);
+  };
+  const timeOff = (t: PlainTime, date: PlainDate | null, end: 'start' | 'end'): boolean => {
+    if (!date) return false;
+    const value = plainDateTime(date, t);
+    return (min !== null && compare(value, min) < 0) || (max !== null && compare(value, max) > 0) || Boolean(props.isTimeDisabled?.(t, day(date), end));
+  };
+  const endOff = (d: PlainDate | null, end: 'start' | 'end'): boolean => {
+    if (!d || locked?.side === end) return false;
+    if (props.isDateDisabled?.(d)) return true;
+    const { hour = 0, minute = 0, second = 0 } = d as PlainDate & Partial<PlainTime>;
+    return timed && timeOff(plainTime(hour, minute, second), d, end);
+  };
+  const reversed = full !== null && compare(full.start, full.end) > 0;
+  const applicable = draft !== null && isRange(draft.start, draft.end, emptyAllowed, false) && !(order && locked && reversed) && !endOff(draft.start, 'start') && !endOff(draft.end, 'end');
+  const apply = (source: ChangeSource): void => {
+    if (!draft || !applicable) return;
+    const next = order && !locked && full && reversed ? { start: full.end, end: full.start } : draft;
+    props.onCommit(next, source, 'apply');
+  };
+  const sorted = full ? (reversed ? { start: day(full.end), end: day(full.start) } : { start: day(full.start), end: day(full.end) }) : null;
+  const focused = locked ? (props.movable ?? locked.date) : (draft?.start ?? draft?.end);
   // Alt+Left / Alt+Right move between the popup regions.
   const onRegionKey = (e: KeyboardEvent<HTMLDivElement>): void => {
     if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
-    const regions = [presetsRef.current, calendarRef.current, actionsRef.current].filter((r): r is HTMLDivElement => r !== null);
+    const regions = [presetsRef.current, calendarRef.current, timesRef.current, actionsRef.current].filter((r): r is HTMLDivElement => r !== null);
     const doc = e.currentTarget.ownerDocument;
     const current = regions.findIndex((r) => r.contains(doc.activeElement));
     const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
@@ -87,73 +178,36 @@ function RangePopupContent(props: RangePopupProps) {
     const next = regions[(current + dir + regions.length) % regions.length];
     e.preventDefault();
     e.stopPropagation();
-    const target = next === calendarRef.current ? next?.querySelector<HTMLElement>('[data-salmon-focus]') : next === presetsRef.current ? next : next?.querySelector<HTMLElement>('button:not([disabled])');
+    const target = next === calendarRef.current ? next?.querySelector<HTMLElement>('[data-salmon-focus]') : next === presetsRef.current ? next : next?.querySelector<HTMLElement>('[role="listbox"], button:not([disabled])');
     target?.focus();
-  };
-  const onPresetKey = (e: KeyboardEvent<HTMLDivElement>): void => {
-    const count = presets.length;
-    if (e.altKey || count === 0) return;
-    let next = activePreset;
-    if (e.key === 'ArrowDown') next = Math.min(count - 1, activePreset + 1);
-    else if (e.key === 'ArrowUp') next = Math.max(0, activePreset - 1);
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = count - 1;
-    else if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      choosePreset(presets[activePreset]?.range ?? null, 'keyboard');
-      return;
-    } else return;
-    e.preventDefault();
-    setActivePreset(next);
   };
   const days = full ? getRangeDays(full) : 0;
   return (
     <div ref={bodyRef} className="salmon-date-range-picker__body" onKeyDownCapture={onRegionKey}>
-      {presets.length ? (
-        <div
-          ref={presetsRef}
-          role="listbox"
-          tabIndex={0}
-          className="salmon-date-range-picker__presets"
-          aria-label={formatText(props.text.presets, {}, locale)}
-          aria-activedescendant={`${presetId}-${activePreset}`}
-          onKeyDown={onPresetKey}
-        >
-          {presets.map((p, i) => {
-            const selected = p.range !== null && draft !== null && sameRange(p.range, draft);
-            return (
-              <div
-                key={i}
-                id={`${presetId}-${i}`}
-                role="option"
-                className="salmon-date-range-picker__preset"
-                aria-selected={selected}
-                data-active={i === activePreset ? '' : undefined}
-                data-selected={selected ? '' : undefined}
-                onClick={(e) => {
-                  setActivePreset(i);
-                  choosePreset(p.range, sourceOf(e));
-                }}
-              >
-                {p.label}
-              </div>
-            );
-          })}
-        </div>
-      ) : null}
+      <PresetList
+        ref={presetsRef}
+        className="salmon-date-range-picker__presets"
+        optionClassName="salmon-date-range-picker__preset"
+        aria-label={formatText(props.text.presets, {}, locale)}
+        items={presets.map((p) => ({ label: p.label, selected: p.range !== null && draft !== null && sameRange(p.range, draft), disabled: p.range === null }))}
+        onChoose={(i, source) => choosePreset(presets[i]?.range ?? null, source)}
+      />
       <div className="salmon-date-range-picker__main">
-        <div ref={calendarRef} className="salmon-date-range-picker__calendars">
+        <div className="salmon-date-range-picker__panel">
+        <div ref={calendarRef} className="salmon-date-range-picker__calendars" data-months={(props.visibleMonths ?? (timed ? 1 : 2)) === 1 ? '1' : undefined}>
           <RangeCalendar
             {...(defined({
-              value: full,
+              // A disabled end without a date leaves the calendar empty: each choice is one day.
+              value: emptyLock ? null : sorted,
+              fixedEnd: locked?.date ? { side: locked.side, date: day(locked.date) } : undefined,
               onValueChange: (r: DateRange | null, details: { source: 'pointer' | 'keyboard' | 'api' }) => r && chooseRange(r, details.source),
               onRangeStart: chooseStart,
-              firstIsEnd: halfSide === 'end',
-              visibleMonths: props.visibleMonths ?? 2,
-              granularity,
-              defaultFocusedValue: draft ? (draft.start ?? draft.end) : undefined,
-              min: min ?? undefined,
-              max: max ?? undefined,
+              firstIsEnd: halfSide === 'end' || (emptyLock && movableSide === 'end'),
+              visibleMonths: props.visibleMonths ?? (timed ? 1 : 2),
+              granularity: timed ? 'day' : granularity,
+              defaultFocusedValue: focused ? day(focused) : undefined,
+              min: min ? day(min) : undefined,
+              max: max ? day(max) : undefined,
               minDays: granularity === 'day' ? props.minDays : undefined,
               maxDays: granularity === 'day' ? props.maxDays : undefined,
               rangeOverDisabled: props.rangeOverDisabled,
@@ -176,6 +230,37 @@ function RangePopupContent(props: RangePopupProps) {
             }) as RangeCalendarProps)}
           />
         </div>
+        {timed ? (
+          <div ref={timesRef} className="salmon-date-range-picker__times">
+            {(['start', 'end'] as const).map((end) => {
+              const title = formatText(end === 'start' ? props.text.startTime : props.text.endTime, {}, locale);
+              const date = draft?.[end] ?? null;
+              return (
+                <div key={end} className="salmon-date-range-picker__time">
+                  <div className="salmon-date-range-picker__time-title">{title}</div>
+                  <TimeColumns
+                    id={`${timeId}${end}`}
+                    aria-label={title}
+                    locale={locale}
+                    granularity={granularity as TimeGranularity}
+                    format={props.format}
+                    hourCycle={props.hourCycle}
+                    hourStep={props.hourStep}
+                    minuteStep={props.minuteStep}
+                    secondStep={props.secondStep}
+                    hideDisabledOptions={props.hideDisabledOptions}
+                    changeOnScroll={props.changeOnScroll}
+                    value={times[end]}
+                    isDisabled={(t) => locked?.side === end || timeOff(t, date, end)}
+                    onChange={(t) => chooseTimeOf(end, t)}
+                    onEnter={() => apply('keyboard')}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+        </div>
         <div className="salmon-date-range-picker__footer">
           <div className="salmon-date-range-picker__summary" aria-live="polite">
             {full ? (
@@ -195,7 +280,7 @@ function RangePopupContent(props: RangePopupProps) {
                 {formatText(props.text.cancel, {}, locale)}
               </button>
               {confirm ? (
-                <button type="button" className="salmon-picker__button" data-primary="" disabled={!draft} onClick={(e) => draft && props.onCommit(draft, sourceOf(e), 'apply')}>
+                <button type="button" className="salmon-picker__button" data-primary="" disabled={!applicable} onClick={(e) => apply(sourceOf(e))}>
                   {formatText(props.text.apply, {}, locale)}
                 </button>
               ) : null}
