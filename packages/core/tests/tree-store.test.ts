@@ -184,6 +184,33 @@ describe('lazy loading', () => {
     await new Promise((r) => setTimeout(r, 0));
     assert.equal(s.nodeOf('late'), -1);
   });
+
+  it('a response for replaced data does not land in the load started after it', async () => {
+    const pending: ((v: Node[]) => void)[] = [];
+    const s = store(tree(), { loadChildren: () => new Promise<Node[]>((r) => pending.push(r)) });
+    s.setExpanded(node(s, 'c'), true);
+    s.setOptions({ data: tree() });
+    s.load(node(s, 'c'));
+    pending[1]!([{ id: 'new', name: 'New' }]);
+    pending[0]!([{ id: 'old', name: 'Old' }]);
+    await new Promise((r) => setTimeout(r, 0));
+    assert.deepEqual(visibleIds(s), ['a', 'b', 'c', 'new']);
+  });
+
+  it('restored expanded ids load level by level as their nodes arrive', async () => {
+    const calls: string[] = [];
+    const s = store([], {
+      loadChildren: async (n: Node) => {
+        calls.push(n.id);
+        return n.id === 'c' ? [{ id: 'c1', name: 'C1', lazy: true }] : [{ id: 'c2', name: 'C2' }];
+      },
+    });
+    s.setExpandedIds(['c', 'c1']);
+    s.setOptions({ data: tree() });
+    await new Promise((r) => setTimeout(r, 0));
+    assert.deepEqual(calls, ['c', 'c1']);
+    assert.deepEqual(visibleIds(s), ['a', 'b', 'c', 'c1', 'c2']);
+  });
 });
 
 describe('checks', () => {

@@ -237,7 +237,6 @@ function lowerBound(order: Int32Array, node: number, from = 0): number {
 
 interface LoadEntry {
   status: LoadStatus;
-  version: number;
   controller: AbortController | null;
   error: unknown;
 }
@@ -510,9 +509,8 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
     const prev = loads.get(id);
     if (prev?.status === 'loading') return;
     prev?.controller?.abort();
-    const entry: LoadEntry = { status: 'loading', version: (prev?.version ?? 0) + 1, controller: typeof AbortController === 'function' ? new AbortController() : null, error: undefined };
+    const entry: LoadEntry = { status: 'loading', controller: typeof AbortController === 'function' ? new AbortController() : null, error: undefined };
     loads.set(id, entry);
-    const v = entry.version;
     const signal = (entry.controller?.signal ?? ({ aborted: false } as AbortSignal));
     let promise: Promise<readonly T[]>;
     try {
@@ -522,26 +520,35 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
     }
     promise.then(
       (children) => {
-        const e = loads.get(id);
-        if (!e || e.version !== v) return;
-        e.status = 'idle';
-        e.controller = null;
+        // Replaced by a newer load, or dropped with the data it was started for.
+        if (loads.get(id) !== entry) return;
+        entry.status = 'idle';
+        entry.controller = null;
         loaded.set(id, children ?? []);
         rebuild();
+        // Expanded ids among the new children (a restored expansion) load next.
+        loadExpanded();
         notify(true);
         options.onLoaded?.(item, id, children ?? []);
       },
       (error: unknown) => {
-        const e = loads.get(id);
-        if (!e || e.version !== v) return;
-        if (signal.aborted) return;
-        e.status = 'error';
-        e.controller = null;
-        e.error = error;
+        if (loads.get(id) !== entry || signal.aborted) return;
+        entry.status = 'error';
+        entry.controller = null;
+        entry.error = error;
         notify(false);
         options.onLoadError?.(error, item, id);
       },
     );
+  }
+
+  /** Loads the visible expanded nodes with unknown children; with `known`, only those that index did not have. */
+  function loadExpanded(known?: ReadonlyMap<TreeKey, number>): void {
+    if (!options.loadChildren) return;
+    for (const id of expanded) {
+      const i = model.index.get(id);
+      if (i !== undefined && !known?.has(id) && (model.flags[i] as number) & UNKNOWN && store.positionOf(i) >= 0 && !loads.has(id)) startLoad(i);
+    }
   }
 
   function splice(node: number, open: boolean): void {
@@ -635,7 +642,10 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
         for (const entry of loads.values()) entry.controller?.abort();
         loads.clear();
       }
+      const known = model.index;
       rebuild(checks);
+      // Nodes that arrive already expanded (data fetched after mount) load like on mount.
+      loadExpanded(known);
       notify(true);
     },
     positionOf(node) {
@@ -664,6 +674,8 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
       else expanded.delete(id);
       splice(node, open);
       if (open && (model.flags[node] as number) & UNKNOWN) startLoad(node);
+      // Expanded descendants that just became visible.
+      else if (open) loadExpanded();
       notify(true);
       return true;
     },
@@ -680,10 +692,7 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
       notify(true);
     },
     loadPending() {
-      for (const id of expanded) {
-        const i = model.index.get(id);
-        if (i !== undefined && (model.flags[i] as number) & UNKNOWN && store.positionOf(i) >= 0 && !loads.has(id)) startLoad(i);
-      }
+      loadExpanded();
     },
     isBusy() {
       for (const entry of loads.values()) if (entry.status === 'loading') return true;
