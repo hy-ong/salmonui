@@ -1,6 +1,6 @@
 'use client';
 
-import { Children, createContext, isValidElement, use, useRef, useState, type CSSProperties, type FocusEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type OlHTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react';
+import { Children, createContext, isValidElement, use, useRef, useState, useSyncExternalStore, type CSSProperties, type FocusEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type OlHTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV } from '@salmonui/core/internal/dev';
@@ -89,6 +89,11 @@ export interface StepperProps extends Omit<OlHTMLAttributes<HTMLOListElement>, '
   /** Default `'horizontal'`; `'inline'` is always horizontal. */
   orientation?: 'horizontal' | 'vertical' | undefined;
   /**
+   * Turns a horizontal Stepper vertical on viewports narrower than 40rem
+   * (default `true`; not `'inline'`). The server renders horizontal.
+   */
+  responsive?: boolean | undefined;
+  /**
    * Label side relative to the indicator; logical. Default `'bottom'` horizontally,
    * `'end'` vertically and for `'navigation'` / `'panel'`; `'inline'` is always `'bottom'`.
    */
@@ -175,6 +180,17 @@ const STEP = '.salmon-stepper-step-button';
 const freeze = <T extends object>(object: T): T => (DEV ? Object.freeze(object) : object);
 const cx = (base: string, extra: string | undefined): string => (extra ? `${base} ${extra}` : base);
 
+// The server and the hydration render are wide; `matchMedia` is missing in some test DOMs.
+const NARROW = '(width < 40rem)';
+const subscribeNarrow = (notify: () => void): (() => void) => {
+  const query = window.matchMedia?.(NARROW);
+  query?.addEventListener('change', notify);
+  return () => query?.removeEventListener('change', notify);
+};
+const subscribeNothing = (): (() => void) => () => {};
+const isNarrow = (): boolean => !!window.matchMedia?.(NARROW).matches;
+const isWide = (): boolean => false;
+
 /** Status of step `index` when `status` is unset: before, at or after the active step. */
 export function stepStatus(index: number, value: number): StepStatus {
   return index < value ? 'completed' : index === value ? 'inProgress' : 'notStarted';
@@ -190,7 +206,8 @@ export function linearAllows(index: number, value: number): boolean {
  * `aria-current="step"`. Selectable steps are buttons with one tab stop
  * (arrows by orientation, mirrored in RTL, Home / End). `.salmon-stepper`
  * with `data-orientation`, `data-label-placement`, `data-variant`,
- * `data-size`. `ref` is the `<ol>`.
+ * `data-size`; vertical on narrow viewports unless `responsive={false}`.
+ * `ref` is the `<ol>`.
  */
 export function Stepper(props: StepperProps): ReactElement {
   const {
@@ -208,6 +225,7 @@ export function Stepper(props: StepperProps): ReactElement {
     labelPlacement: ownLabelPlacement,
     variant = 'default',
     size = 'md',
+    responsive = true,
     percent,
     status,
     renderStep,
@@ -218,7 +236,9 @@ export function Stepper(props: StepperProps): ReactElement {
     ref,
     ...rest
   } = props;
-  const orientation = variant === 'inline' ? 'horizontal' : ownOrientation;
+  const stacks = responsive && variant !== 'inline' && ownOrientation === 'horizontal';
+  const narrow = useSyncExternalStore(stacks ? subscribeNarrow : subscribeNothing, stacks ? isNarrow : isWide, isWide);
+  const orientation = variant === 'inline' ? 'horizontal' : narrow ? 'vertical' : ownOrientation;
   const labelPlacement = variant === 'inline' ? 'bottom' : (ownLabelPlacement ?? (orientation === 'vertical' || variant === 'navigation' || variant === 'panel' ? 'end' : 'bottom'));
   const [current, propose] = useControllableState<number, [StepperChangeEvent]>(value, defaultValue ?? startIndex, onValueChange, 'Stepper value');
   const [focus, setFocus] = useState<number | null>(null);

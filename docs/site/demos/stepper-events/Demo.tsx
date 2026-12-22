@@ -12,8 +12,6 @@ export default function StepperEventsDemo() {
   const add = (entry: string) => setLog((list) => [entry, ...list].slice(0, 5));
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
-      {/* Four text steps need about 340px: on a narrower screen the strip scrolls instead of squeezing. */}
-      <div style={{ overflowX: 'auto', padding: 2 }}>
       <Stepper
         aria-label="Sign up"
         value={step}
@@ -47,7 +45,6 @@ export default function StepperEventsDemo() {
           </span>
         </Step>
       </Stepper>
-      </div>
       <TextField label="Workspace name" value={name} onValueChange={(value) => setName(value)} placeholder="Required to continue" style={{ maxInlineSize: 320 }} />
       <div className="demo-log" aria-live="polite">
         {log.length === 0 ? (

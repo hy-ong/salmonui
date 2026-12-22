@@ -100,6 +100,10 @@ place labels at the `end` by default.
   `'bottom'` horizontally and `'end'` vertically; `'end'` for `navigation`
   and `panel`; `inline` is always horizontal with `'bottom'`). `start` and `end` are
   logical and follow `dir`.
+- `responsive` (default `true`): below 40rem of viewport width a horizontal
+  Stepper is laid out vertically, with the vertical defaults for
+  `labelPlacement` and the arrow keys (`inline` stays horizontal). Pass
+  `responsive={false}` to keep it horizontal.
 - There is no step type prop: the `Step` content already says what
   a step shows. Omit `label` for indicator-only steps; for label-only steps,
   hide the indicator with CSS on `.salmon-stepper-indicator` or use
@@ -182,7 +186,9 @@ in the `description`.
 
 The Stepper reads no layout: statuses, connectors and the roving tab stop
 follow from the props, so the server markup equals the client tree and
-hydrates without warnings.
+hydrates without warnings. The viewport width of `responsive` is unknown on
+the server: a horizontal Stepper is rendered horizontal and, on a narrow
+viewport, turns vertical right after hydration.
 
 ## API reference
 

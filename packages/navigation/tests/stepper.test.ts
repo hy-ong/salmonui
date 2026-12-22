@@ -195,3 +195,9 @@ describe('Stepper items, variants and status', () => {
     assert.equal(html.match(/salmon-stepper-indicator/g)?.length, 2);
   });
 });
+
+describe('Stepper responsive', () => {
+  it('the server renders horizontal whatever `responsive` says', () => {
+    for (const responsive of [true, false]) assert.match(stepper({ responsive }), /data-orientation="horizontal"/);
+  });
+});

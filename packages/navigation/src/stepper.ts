@@ -1,7 +1,7 @@
 'use client';
 import { expectStylesheet } from '@salmonui/core/internal/dev';
 // `@salmonui/navigation/stepper`: Stepper and Step.
-// Render-safe: browser APIs only in event handlers.
+// Render-safe: browser APIs only in event handlers and after hydration.
 export { Stepper, Step, STEPPER_DEFAULT_LOCALE_TEXT } from './stepper/Stepper.js';
 export type { StepperProps, StepProps, StepTriggerProps, StepData, StepStatus, StepperStatus, StepperSource, StepperLocaleText, StepperChangeEvent, StepperBeforeChangeEvent, StepClickEvent, StepRenderContext } from './stepper/Stepper.js';
 
