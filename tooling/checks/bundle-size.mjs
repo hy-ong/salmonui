@@ -68,9 +68,11 @@ const VIZ_FORBIDDEN = [/\/dist\/data-grid[./]/];
 const PDF_VIEWER_EXTERNAL = ['react', 'react-dom', ...composedPackages('@salmonui/pdf-viewer'), 'pdfjs-dist'];
 // Initial: measured 16.06 KB (2026-11-24) + about 5 %; all chunks gate the 30 KB budget.
 // styles.css carries the composed families: measured 5.20 KB + about 5 %.
-const PDF_VIEWER_INITIAL = 16.9 * KB;
+// 16.9 -> 16.97 KB (2026-12-22): component parity features, measured 16.92 KB.
+const PDF_VIEWER_INITIAL = 16.97 * KB;
 // 6.11 KB (2026-12-11): the Dialog body fill host, measured 5.82 KB + 5 %.
-const PDF_VIEWER_CSS = 6.11 * KB;
+// 6.11 -> 7.21 KB (2026-12-22): component parity features of the composed families, measured 7.16 KB.
+const PDF_VIEWER_CSS = 7.21 * KB;
 const DATA = ['@salmonui/data'];
 /** What the pivot rows subtract: the Data Grid renderer they share. */
 const PIVOT_BASELINE = { source: "export { DataGrid } from '@salmonui/data-grid';\n" };
@@ -861,7 +863,7 @@ const FEATURE_CLOSURES = [
   { name: 'grouping', budget: 15 * KB },
   { name: 'aggregates', budget: 6.25 * KB },
   { name: 'summary', budget: 2.25 * KB },
-  { name: 'detail', budget: 9.5 * KB },
+  { name: 'detail', budget: 9.93 * KB }, // Component parity (2026-12-22): measured 9.88 KB.
   { name: 'editing', budget: 6.5 * KB },
   { name: 'persistState', budget: 3 * KB },
   { name: 'search', budget: 3 * KB },
