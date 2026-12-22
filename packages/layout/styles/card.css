@@ -37,6 +37,22 @@
    parent's to choose. */
 .salmon-card > * {
   --salmon-container-radius: var(--salmon-radius-md);
+  --salmon-card-line-start: 0px;
+  --salmon-card-line-end: 0px;
+}
+
+/* A Data Grid or Table that fills the card edge to edge (directly in it, or
+   in the body of a padding="none" card) drops its frame: the card's border
+   and clipped corners are its frame. It keeps a line where another part
+   touches it, unless a Separator draws one. */
+:is(.salmon-card:not([data-orientation='horizontal']), .salmon-card-body) > :not(.salmon-card-separator) + * {
+  --salmon-card-line-start: 1px;
+}
+.salmon-card-separator + * {
+  --salmon-card-line-start: 0px;
+}
+.salmon-card:not([data-orientation='horizontal']) > :has(~ :is(.salmon-card-header, .salmon-card-media, .salmon-card-body, .salmon-card-actions)):not(:has(~ .salmon-card-separator)) {
+  --salmon-card-line-end: 1px;
 }
 
 /* A card inside a card sits on the raised surface already: an inset fill. */

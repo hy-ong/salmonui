@@ -85,6 +85,27 @@ Inside the body, a Stack, Grid or FormRenderer without its own `gap`
 spaces its children 12px apart, and the buttons of `Card.Actions` are 8px
 apart ([Spacing](/docs/layout/spacing)).
 
+## A Data Grid or Table in a card
+
+In a padded body a framed container (a Data Grid, a Table, an Accordion,
+another Card) takes the medium corner radius, one level below the card's.
+Dialog, Drawer and Popover do the same for their content.
+
+To fill the card edge to edge, put the `DataGrid` or `Table` directly in the
+`Card`, or in the `Card.Body` of a `padding="none"` card. It drops its own
+border and corners and follows the card's; next to a header or the actions
+it keeps a straight edge with one separator line, so no `Card.Separator` is
+needed there.
+
+```tsx
+<Card>
+  <Card.Header>
+    <Card.Title>Orders</Card.Title>
+  </Card.Header>
+  <DataGrid aria-label="Orders" data={orders} columns={columns} />
+</Card>
+```
+
 The stylesheet is 0.85 KB gzip; the JavaScript is 0.64 KB.
 
 API reference: [`@salmonui/layout/card`](/docs/reference/layout/card) and [`@salmonui/layout/avatar`](/docs/reference/layout/avatar).

@@ -83,12 +83,14 @@
 }
 
 .salmon-data-grid-toolbar + .salmon-data-grid-adaptive-bar {
+  --salmon-card-line-start: 1px;
   border-block-start-color: var(--salmon-border-subtle);
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
 
 .salmon-data-grid-adaptive-bar + .salmon-data-grid {
+  --salmon-card-line-start: 1px;
   border-block-start-color: var(--salmon-border-subtle);
   border-start-start-radius: 0;
   border-start-end-radius: 0;

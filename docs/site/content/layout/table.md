@@ -58,6 +58,9 @@ none after the last cell or on a cell with `colSpan`; it takes no width. There i
 or striping. The rules use child selectors, so a table nested in a cell is not
 affected.
 
+Directly in a [Card](/docs/layout/card#a-data-grid-or-table-in-a-card), a
+Table fills it edge to edge without a frame of its own.
+
 ## Keyboard and accessibility
 
 Tab follows the native order, cell by cell, through the fields in each row.
