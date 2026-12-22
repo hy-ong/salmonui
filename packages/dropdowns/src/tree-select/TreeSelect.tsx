@@ -263,6 +263,10 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
   }, [store, data, checkPropagation, loadChildren !== undefined]);
   // Model and visible order (data, loads, expansion): labels in the trigger follow it.
   useSyncExternalStore(store.subscribe, store.getOrderVersion, store.getOrderVersion);
+  // Lazy loads of initially expanded nodes start after mount (never on the server).
+  useEffect(() => {
+    store.loadPending();
+  }, [store]);
   useEffect(() => () => store.dispose(), [store]);
   useEffect(() => {
     if (!DEV) return;
