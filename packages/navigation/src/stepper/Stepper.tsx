@@ -1,6 +1,6 @@
 'use client';
 
-import { Children, createContext, use, useRef, useState, type FocusEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type OlHTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react';
+import { Children, createContext, isValidElement, use, useRef, useState, type FocusEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type OlHTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV } from '@salmonui/core/internal/dev';
@@ -207,7 +207,7 @@ export function Stepper(props: StepperProps): ReactElement {
     onKeyDown?.(event);
     const el = root.current;
     const target = event.target as HTMLElement;
-    if (event.defaultPrevented || !el || !target.matches(STEP)) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || !el || !target.matches(STEP)) return;
     const move = rovingMove(event.key, { orientation, rtl: getComputedStyle(target).direction === 'rtl' });
     if (!move) return;
     const steps = [...el.querySelectorAll<HTMLElement>(STEP)];
@@ -222,12 +222,18 @@ export function Stepper(props: StepperProps): ReactElement {
     else if (ref) ref.current = node;
   };
 
-  const state: StepperState = { value: current, linear, readOnly, tabStop: focus ?? current, text, renderStep, select, focused: setFocus };
+  // Conditional children (`cond && <Step />`) that render nothing take no index.
+  const steps = Children.toArray(children);
+  // `value` may be past the last step (every step completed): the nearest step is the tab stop.
+  const tabStop = Math.max(0, Math.min(focus ?? current, steps.length - 1));
+  const state: StepperState = { value: current, linear, readOnly, tabStop, text, renderStep, select, focused: setFocus };
   return (
     <ol {...rest} ref={setRef} className={cx('salmon-stepper', className)} data-orientation={orientation} data-label-placement={labelPlacement} data-readonly={readOnly ? '' : undefined} onKeyDown={handleKeyDown}>
       <StepperContext value={state}>
-        {Children.map(children, (child, index) => (
-          <StepIndexContext value={index}>{child}</StepIndexContext>
+        {steps.map((child, index) => (
+          <StepIndexContext key={isValidElement(child) ? child.key : index} value={index}>
+            {child}
+          </StepIndexContext>
         ))}
       </StepperContext>
     </ol>
