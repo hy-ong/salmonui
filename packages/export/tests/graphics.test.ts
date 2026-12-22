@@ -80,4 +80,29 @@ describe('writeGraphicsPdf', () => {
     assert.deepEqual(parseColor('color(srgb 1 0 0)'), [1, 0, 0, 1]);
     assert.equal(parseColor('none'), null);
   });
+
+  it('reads arc flags that touch the next number', () => {
+    const m = [1, 0, 0, 1, 0, 0] as const;
+    assert.equal(pathOps('M0 0a5 5 0 0110 0l1 1', m), pathOps('M0 0a5 5 0 0 1 10 0l1 1', m));
+  });
+
+  it('a percentage size takes the viewBox size, and the viewBox scales uniformly', async () => {
+    const path = async (attrs: string) => pdfStreams((await writeGraphicsPdf(`<svg xmlns="http://www.w3.org/2000/svg" ${attrs}><rect width="400" height="200" fill="#000"/></svg>`)).data)[0] as string;
+    const plain = await path('width="400" height="200" viewBox="0 0 400 200"');
+    assert.equal(await path('width="100%" height="100%" viewBox="0 0 400 200"'), plain);
+    assert.equal(await path('width="800" viewBox="0 0 400 200"'), plain);
+    // A square box keeps the 2:1 drawing.
+    const square = / (-?[\d.]+) (-?[\d.]+) m (-?[\d.]+) -?[\d.]+ l -?[\d.]+ (-?[\d.]+) l /.exec(await path('width="300" height="300" viewBox="0 0 400 200"'))?.slice(1).map(Number) as number[];
+    assert.ok(Math.abs(((square[2] as number) - (square[0] as number)) / ((square[1] as number) - (square[3] as number)) - 2) < 0.01, String(square));
+  });
+
+  it('text-anchor aligns the runs of a text together and keeps the space between them', async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><text x="100" y="50" text-anchor="middle" font-size="10">Total <tspan font-weight="700">Total</tspan></text></svg>';
+    const content = pdfStreams((await writeGraphicsPdf(svg)).data)[0] as string;
+    const runs = [...content.matchAll(/ rg ([\d.]+) 0 0 [\d.]+ ([\d.]+) [\d.]+ Tm \(([^)]*)\) Tj/g)].map((r) => ({ k: Number(r[1]), x: Number(r[2]), text: r[3] }));
+    assert.deepEqual(runs.map((r) => r.text), ['Total', ' Total']);
+    const [a, b] = runs as [(typeof runs)[0], (typeof runs)[0]];
+    // Helvetica "Total" is 2.223 em wide: the bold run starts where the first ends.
+    assert.ok(Math.abs(b.x - a.x - 22.23 * a.k) < 0.1, JSON.stringify(runs));
+  });
 });

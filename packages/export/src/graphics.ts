@@ -193,7 +193,7 @@ function parseTransform(s: string | undefined): Mat {
 
 /** SVG path data to absolute PDF path operators under `m` (arcs and quadratics become cubics). */
 export function pathOps(d: string, m: Mat): string {
-  const tokens = d.match(/[a-df-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) ?? [];
+  const tokens: string[] = d.match(/[a-df-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) ?? [];
   const out: string[] = [];
   const pt = (x: number, y: number): string => {
     const [px, py] = apply(m, x, y);
@@ -209,6 +209,13 @@ export function pathOps(d: string, m: Mat): string {
   let cy = 0;
   let prev = '';
   const next = (): number => Number(tokens[i++]);
+  /** An arc flag: one digit, which may touch the next number (`a5 5 0 01 10 0`). */
+  const flag = (): boolean => {
+    const t = tokens[i] ?? '';
+    if (/^[01]./.test(t)) tokens[i] = t.slice(1);
+    else i++;
+    return t[0] === '1';
+  };
   const cubic = (x1: number, y1: number, x2: number, y2: number, ex: number, ey: number): void => {
     out.push(`${pt(x1, y1)} ${pt(x2, y2)} ${pt(ex, ey)} c`);
     cx = x2;
@@ -269,10 +276,12 @@ export function pathOps(d: string, m: Mat): string {
       cx = qx;
       cy = qy;
     } else if (C === 'A') {
-      const [rxIn, ryIn, rot, large, sweep] = [next(), next(), next(), next(), next()];
+      const [rxIn, ryIn, rot] = [next(), next(), next()];
+      const large = flag();
+      const sweep = flag();
       const ex = ox + next();
       const ey = oy + next();
-      arc(x, y, Math.abs(rxIn), Math.abs(ryIn), rot, large !== 0, sweep !== 0, ex, ey, cubic);
+      arc(x, y, Math.abs(rxIn), Math.abs(ryIn), rot, large, sweep, ex, ey, cubic);
       x = ex;
       y = ey;
     } else break;
@@ -325,10 +334,12 @@ function arc(x1: number, y1: number, rx: number, ry: number, rotDeg: number, lar
   }
 }
 
+/** A length attribute in px, a percentage of `of`; 0 when missing. */
+const len = (v: string | undefined, of: number): number => (v === undefined ? 0 : v.endsWith('%') ? (Number.parseFloat(v) / 100) * of : Number.parseFloat(v) || 0);
+
 /** Path data of a basic shape element; null when it is not a shape. */
 function shapeData(el: El, vw: number, vh: number): string | null {
   const a = el.attrs;
-  const len = (v: string | undefined, of: number): number => (v === undefined ? 0 : v.endsWith('%') ? (Number.parseFloat(v) / 100) * of : Number.parseFloat(v) || 0);
   switch (el.tag) {
     case 'path':
       return a['d'] ?? null;
@@ -482,16 +493,24 @@ function draw(el: El, m: Mat, parent: Style, cv: Canvas, vw: number, vh: number)
   let h = vh;
   if (el.tag === 'svg') {
     // Nested viewport (combined exports place each drawing at x / y).
-    const x = Number.parseFloat(el.attrs['x'] ?? '0') || 0;
-    const y = Number.parseFloat(el.attrs['y'] ?? '0') || 0;
+    const x = len(el.attrs['x'], vw);
+    const y = len(el.attrs['y'], vh);
     ctm = mul(ctm, [1, 0, 0, 1, x, y]);
     const box = nums(el.attrs['viewBox']);
-    w = Number.parseFloat(el.attrs['width'] ?? '') || box[2] || vw;
-    h = Number.parseFloat(el.attrs['height'] ?? '') || box[3] || vh;
-    if (box.length === 4 && box[2] && box[3]) ctm = mul(ctm, [w / (box[2] as number), 0, 0, h / (box[3] as number), -(box[0] as number) * (w / (box[2] as number)), -(box[1] as number) * (h / (box[3] as number))]);
+    // A missing size is 100 % of the viewport.
+    w = len(el.attrs['width'], vw) || vw;
+    h = len(el.attrs['height'], vh) || vh;
     if (box.length === 4 && box[2] && box[3]) {
-      w = box[2] as number;
-      h = box[3] as number;
+      const [bx, by, bw, bh] = box as [number, number, number, number];
+      // `preserveAspectRatio`: scaled uniformly and centered unless it says otherwise.
+      const ratio = el.attrs['preserveAspectRatio'] ?? '';
+      let kx = w / bw;
+      let ky = h / bh;
+      if (!ratio.includes('none')) kx = ky = ratio.includes('slice') ? Math.max(kx, ky) : Math.min(kx, ky);
+      const shift = (axis: string, rest: number): number => (ratio.includes(`${axis}Min`) ? 0 : ratio.includes(`${axis}Max`) ? rest : rest / 2);
+      ctm = mul(ctm, [kx, 0, 0, ky, shift('x', w - kx * bw) - bx * kx, shift('Y', h - ky * bh) - by * ky]);
+      w = bw;
+      h = bh;
     }
   }
   const clip = /^url\(\s*['"]?#([^'")]+)['"]?\s*\)/.exec(el.attrs['clip-path'] ?? '');
@@ -536,29 +555,52 @@ function drawShape(d: string, m: Mat, st: Style, cv: Canvas, open: boolean): voi
 
 function drawText(el: El, m: Mat, base: Style, cv: Canvas): void {
   const pos = { x: nums(el.attrs['x'])[0] ?? 0, y: nums(el.attrs['y'])[0] ?? 0 };
+  // `text-anchor` aligns a whole chunk (the runs up to the next absolute position), so runs wait for its end.
+  let chunk: ((shift: number) => void)[] = [];
+  let chunkX = 0;
+  let anchor = 'start';
+  /** White space between two runs of a chunk, collapsed to one space. */
+  let space = false;
+  const flush = (): void => {
+    const w = pos.x - chunkX;
+    for (const show of chunk) show(anchor === 'middle' ? -w / 2 : anchor === 'end' ? -w : 0);
+    chunk = [];
+    space = false;
+  };
   const run = (node: El, st: Style): void => {
     for (const c of node.children) {
       if (typeof c === 'string') {
-        const text = c.replace(/\s+/g, ' ').trim();
-        if (!text) continue;
+        const words = c.replace(/\s+/g, ' ').trim();
+        space = chunk.length > 0 && (space || /^\s/.test(c));
+        if (!words) continue;
+        const text = space ? ` ${words}` : words;
+        space = /\s$/.test(c);
         const fill = paintOf(st.fill, cv.ids);
         const alpha = fill ? fill[3] * st.fillOpacity * st.opacity : 0;
         if (!fill || alpha <= 0.001) continue;
         const face = st.bold ? cv.bold : cv.regular;
         const shown = face.fit(text, 1e6, st.fontSize);
         if (!shown) continue;
-        const dx = st.anchor === 'middle' ? -shown.w / 2 : st.anchor === 'end' ? -shown.w : 0;
+        if (!chunk.length) {
+          chunkX = pos.x;
+          anchor = st.anchor;
+        }
         const dy = st.baseline === 'middle' || st.baseline === 'central' ? st.fontSize * 0.35 : st.baseline === 'hanging' || st.baseline === 'text-before-edge' ? st.fontSize * 0.8 : 0;
-        const tm = mul(m, [1, 0, 0, -1, pos.x + dx, pos.y + dy]);
+        const x = pos.x;
+        const y = pos.y + dy;
         const font = st.bold && !cv.fakeBold ? 'F2' : 'F1';
         const fake = st.bold && cv.fakeBold ? `${rgbOp(fill, 'RG')} 2 Tr ${n2(st.fontSize * 0.025)} w ` : '';
-        cv.ops.push(`q ${alphaOp(cv, alpha, alpha)}BT /${font} ${n2(st.fontSize)} Tf ${rgbOp(fill, 'rg')} ${fake}${tm.map((v) => n2r(v)).join(' ')} Tm ${shown.s} Tj ET Q`);
+        chunk.push((shift) => {
+          const tm = mul(m, [1, 0, 0, -1, x + shift, y]);
+          cv.ops.push(`q ${alphaOp(cv, alpha, alpha)}BT /${font} ${n2(st.fontSize)} Tf ${rgbOp(fill, 'rg')} ${fake}${tm.map((v) => n2r(v)).join(' ')} Tm ${shown.s} Tj ET Q`);
+        });
         pos.x += shown.w;
       } else if (c.tag === 'tspan') {
         const { style, hidden } = styleOf(c, st);
         if (hidden) continue;
         const xs = nums(c.attrs['x']);
         const ys = nums(c.attrs['y']);
+        if (xs.length || ys.length) flush();
         if (xs.length) pos.x = xs[0] as number;
         if (ys.length) pos.y = ys[0] as number;
         pos.x += size(c.attrs['dx'] ?? '0', style.fontSize);
@@ -570,6 +612,7 @@ function drawText(el: El, m: Mat, base: Style, cv: Canvas): void {
   pos.x += size(el.attrs['dx'] ?? '0', base.fontSize);
   pos.y += size(el.attrs['dy'] ?? '0', base.fontSize);
   run(el, base);
+  flush();
 }
 
 function collectIds(el: El, out: Map<string, El>): void {
@@ -577,12 +620,14 @@ function collectIds(el: El, out: Map<string, El>): void {
   for (const c of el.children) if (typeof c !== 'string') collectIds(c, out);
 }
 
-/** Drawing size in px: `width` / `height`, else the `viewBox`. */
+/** Drawing size in px: `width` / `height`, else the `viewBox` (a percentage has no container to refer to here). */
 function drawingSize(svg: El): [number, number] {
   const box = nums(svg.attrs['viewBox']);
-  const w = Number.parseFloat(svg.attrs['width'] ?? '') || box[2] || 300;
-  const h = Number.parseFloat(svg.attrs['height'] ?? '') || box[3] || 150;
-  return [w, h];
+  const w = len(svg.attrs['width'], 0);
+  const h = len(svg.attrs['height'], 0);
+  const ratio = box[2] && box[3] ? box[2] / box[3] : 0;
+  // One missing side follows the `viewBox` aspect.
+  return [w || (h && ratio ? h * ratio : box[2] || 300), h || (w && ratio ? w / ratio : box[3] || 150)];
 }
 
 type Pt = readonly [number, number];
