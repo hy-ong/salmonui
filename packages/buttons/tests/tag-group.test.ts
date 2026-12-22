@@ -92,6 +92,10 @@ describe('TagGroup markup', () => {
     assert.doesNotMatch(group({ empty: 'No labels' }), /salmon-tag-group-empty/);
   });
 
+  it('children that render nothing (a false condition, null entries) count as no tags', () => {
+    for (const children of [false, [null, null]]) assert.match(html(h(TagGroup, { 'aria-label': 'L', empty: 'No labels', children })), /salmon-tag-group-empty/);
+  });
+
   it('the stylesheet uses logical properties only and has focus-visible, forced-colors and reduced-motion rules', () => {
     const css = readFileSync(new URL('../styles/tag-group.css', import.meta.url), 'utf8');
     assert.doesNotMatch(css, /(?:^|[\s;{])(?:margin|padding|border)-(?:left|right|top|bottom)\s*:|(?:^|[\s;{])(?:left|right|top|bottom)\s*:/m);

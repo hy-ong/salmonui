@@ -9,7 +9,7 @@
 import { Children, createContext, isValidElement, use, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { holdInput, PRESS_EVENTS, replayInput } from '@salmonui/core/internal/held-input';
-import { assignRef, useFormReset } from '@salmonui/core/internal/form';
+import { useFormReset } from '@salmonui/core/internal/form';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { pointerSource, pressSource } from '@salmonui/core/internal/press';
 import { applyRovingMove, rovingMove } from '@salmonui/core/internal/roving';
@@ -162,7 +162,9 @@ export function TagGroup(props: TagGroupProps): ReactElement {
   const setRef = useCallback(
     (el: HTMLDivElement | null) => {
       root.current = el;
-      assignRef<HTMLDivElement>(ref as never, el);
+      // A callback ref's cleanup (React 19) is passed through.
+      if (typeof ref === 'function') return ref(el);
+      if (ref) ref.current = el;
     },
     [ref],
   );
@@ -174,14 +176,17 @@ export function TagGroup(props: TagGroupProps): ReactElement {
     const p = pending.current;
     if (p) {
       pending.current = null;
+      // The application may apply the change later: never take focus from where the user went meanwhile.
+      const active = (el.getRootNode() as Document | ShadowRoot).activeElement;
+      const free = !active || active === el.ownerDocument.body || el.contains(active);
       const same = rows.find((row) => valueOf(row) === p.value);
       // A vetoed removal keeps focus; a moved tag gets it back; a removed one hands it on.
       const next = p.moved ? same : same ? null : rows[Math.min(p.index, rows.length - 1)];
       if (next) {
-        if (next !== el.ownerDocument.activeElement) next.focus();
+        if (free && next !== active) next.focus();
         return setFocusValue(valueOf(next));
       }
-      if (!rows.length) el.focus();
+      if (!rows.length && free) el.focus();
     }
     if (!rows.some((row) => row.tabIndex === 0)) {
       const first = rows.find(enabled);
@@ -229,12 +234,11 @@ export function TagGroup(props: TagGroupProps): ReactElement {
     if (key === 'Delete' || key === 'Backspace') {
       if (!removable) return;
       event.preventDefault();
-      const values = withSelection(rows, target)
-        .filter((row) => row.hasAttribute('aria-keyshortcuts'))
-        .map(valueOf);
-      if (!values.length) return;
-      pending.current = { value: item, index, moved: false };
-      onRemove?.(values, Object.freeze({ source: 'keyboard', reason: key === 'Delete' ? 'delete' : 'backspace' }));
+      const removed = withSelection(rows, target).filter((row) => row.hasAttribute('aria-keyshortcuts'));
+      if (!removed.length) return;
+      // The place of this tag once the removed tags before it are gone.
+      pending.current = { value: item, index: index - removed.filter((row) => rows.indexOf(row) < index).length, moved: false };
+      onRemove?.(removed.map(valueOf), Object.freeze({ source: 'keyboard', reason: key === 'Delete' ? 'delete' : 'backspace' }));
       return;
     }
     if (key === ' ' || key === 'Enter') {
@@ -338,7 +342,7 @@ export function TagGroup(props: TagGroupProps): ReactElement {
       }}
     >
       <TagGroupContext value={state}>{children}</TagGroupContext>
-      {empty != null && Children.count(children) === 0 ? (
+      {empty != null && Children.toArray(children).length === 0 ? (
         <div role="row" className="salmon-tag-group-empty">
           <div role="gridcell">{empty}</div>
         </div>
