@@ -371,7 +371,8 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
   useLayoutEffect(() => {
     latest.current = { view, values, current, count, rows, virtual, props, collection, itemHeight, multiple, search, remote };
   });
-  const anchor = useRef(-1);
+  // Start of a Shift range, kept by value: a search or new data moves the entries.
+  const anchor = useRef<{ readonly entry: number; readonly value: ListboxKey | undefined } | null>(null);
   const pendingMove = useRef<{ value: ListboxKey; label: string } | null>(null);
   const activeValue = useRef<ListboxKey | undefined>(undefined);
 
@@ -450,7 +451,7 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
       }
     }
     if (searchChanged && search && el) el.scrollTop = 0;
-    const range = windowRange(Math.ceil(v.count / columns), el ? Math.floor(el.scrollTop / store.getState().itemHeight) : 0, maxVisibleItems);
+    const range = windowRange(Math.ceil(v.count / columns), el ? Math.floor(el.scrollTop / store.getState().itemHeight) : 0, Math.max(maxVisibleItems, Math.ceil((el?.clientHeight ?? 0) / store.getState().itemHeight)));
     store.set({ active: nextActive, first: range.first, last: range.last, sticky: v.count > 0 && collection.grouped ? (groupAtEntry(entries, range.first) ?? null) : null });
   });
 
@@ -459,6 +460,10 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
     if (!remote) return;
     remote.ensure(first * columns, (last + OVERSCAN) * columns);
   }, [remote, first, last, columns, snapshot?.generation]);
+  // Also applies the text to a new adapter (typed before its chunk loaded, or `query` changed).
+  useEffect(() => {
+    remote?.setSearch(search);
+  }, [remote, search]);
   const remoteError = snapshot?.error ?? null;
   useEffect(() => {
     if (remoteError !== null) onLoadError?.(remoteError);
@@ -572,6 +577,18 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
     else if (!limitReached(1)) commit([...values, v], 'select', source);
   };
 
+  const setAnchor = (entry: number): void => {
+    anchor.current = { entry, value: view.value(view.code(entry)) };
+  };
+  /** Entry of the anchor in the current view, or -1. */
+  const anchorEntry = (): number => {
+    const a = anchor.current;
+    if (!a || a.value === undefined) return -1;
+    if (remoteSource) return a.entry < count && view.value(a.entry) === a.value ? a.entry : -1;
+    const index = collection.indexOf(a.value);
+    return index < 0 ? -1 : view.entryOf(index);
+  };
+
   const selectRange = (fromEntry: number, toEntry: number, source: ListboxEventSource): void => {
     if (!multiple || !canChange) return;
     const lo = Math.max(0, Math.min(fromEntry, toEntry));
@@ -647,7 +664,10 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
     if (!reveal) return;
     const el = listRef.current;
     if (!el) return;
-    const top = revealOffset(Math.floor(entry / columns), itemHeight, el.scrollTop, el.clientHeight || maxVisibleItems * itemHeight);
+    // The sticky group header lies over the first row.
+    const cover = virtual && sticky !== null ? itemHeight : 0;
+    const offset = Math.floor(entry / columns) * itemHeight;
+    const top = offset < el.scrollTop + cover ? Math.max(0, offset - cover) : revealOffset(Math.floor(entry / columns), itemHeight, el.scrollTop, el.clientHeight || maxVisibleItems * itemHeight);
     if (top !== null) {
       el.scrollTop = top;
       onScroll();
@@ -692,7 +712,16 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
 
   // --- keyboard ------------------------------------------------------------------
   const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>, fromSearch: boolean): void => {
-    if (disabled || count === 0) return;
+    // keyCode 229: Safari sends the Enter that confirms an IME composition after `compositionend`.
+    if (disabled || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+    if (fromSearch && event.key === 'Escape') {
+      if (search) {
+        event.preventDefault();
+        changeSearch('');
+      }
+      return;
+    }
+    if (count === 0) return;
     // The grid keys (lazy chunk); other keys of a control inside a cell belong to it.
     if (grid && !fromSearch && (gridModule?.gridKeyDown(event, listRef.current as HTMLElement, view, count, columns, activeEntry, maxVisibleItems, setActive) || event.target !== listRef.current)) return;
     const mod = event.ctrlKey || event.metaKey;
@@ -713,7 +742,7 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
         const code = view.code(target);
         if (code < 0) return;
         // Shift+Arrow toggles the option it lands on, which becomes the anchor; a plain move keeps the anchor (APG listbox).
-        if (multiple && event.shiftKey) toggle(code, 'keyboard'), (anchor.current = target);
+        if (multiple && event.shiftKey) toggle(code, 'keyboard'), setAnchor(target);
         else if (!multiple && !mod && !grid) selectOnly(code, 'keyboard');
         return;
       }
@@ -743,16 +772,9 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
         event.preventDefault();
         const code = view.code(from);
         if (code < 0) return;
-        if (multiple && event.shiftKey && anchor.current >= 0) selectRange(anchor.current, from, 'keyboard');
+        if (multiple && event.shiftKey && anchorEntry() >= 0) selectRange(anchorEntry(), from, 'keyboard');
         else toggle(code, 'keyboard');
-        anchor.current = from;
-        return;
-      }
-      case 'Escape': {
-        if (fromSearch && search) {
-          event.preventDefault();
-          changeSearch('');
-        }
+        setAnchor(from);
         return;
       }
       case 'a':
@@ -811,7 +833,6 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
   const changeSearch = (next: string): void => {
     setSearch(next);
     onSearchChange?.({ text: next });
-    remote?.setSearch(next);
   };
 
   // --- pointer ----------------------------------------------------------------------
@@ -838,10 +859,10 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
     setActive(entry, false);
     // A click on a control inside a grid cell only makes the cell active.
     if (grid && gridModule?.controlOf(event.target, listRef.current as HTMLElement)) return;
-    if (multiple && event.shiftKey && anchor.current >= 0) selectRange(anchor.current, entry, source);
+    if (multiple && event.shiftKey && anchorEntry() >= 0) selectRange(anchorEntry(), entry, source);
     else if (multiple || event.ctrlKey || event.metaKey) toggle(code, source);
     else selectOnly(code, source);
-    anchor.current = entry;
+    setAnchor(entry);
   };
 
   const dragging = useRef<(() => void) | null>(null);

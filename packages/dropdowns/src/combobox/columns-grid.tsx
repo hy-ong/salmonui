@@ -73,13 +73,23 @@ export default function ColumnsGrid<Item>(props: ColumnsGridProps<Item>) {
   const { first, last, h } = useWindow(ctl, props.rowHeight);
   const start = virtual ? first : 0;
   const end = virtual ? last : count;
+  // The active row when it is outside the mounted window, else -1 (as in the listbox popup).
+  const outside = useSyncExternalStore(
+    store.subscribe,
+    () => {
+      const a = store.getState().active;
+      return virtual && a >= 0 && a < count && (a < start || a >= end) ? a : -1;
+    },
+    () => -1,
+  );
+  const outsideItem = outside >= 0 ? ctl.rowInfo(outside).item : undefined;
   const template: CSSProperties = { gridTemplateColumns: columns.map((c) => track(c.width)).join(' '), minInlineSize: minRowWidth(columns as readonly ComboboxColumn<unknown>[]) };
   const locale = ctl.locale ?? 'en-US';
   const rows: ReactNode[] = [];
+  const gridRow = (r: number, item: Item | undefined): ReactNode => <GridRow key={r} ctl={ctl} row={r} item={item} columns={columns} template={template} locale={locale} rowHeight={props.rowHeight} onChoose={props.onChoose} />;
   for (let r = start; r < end; r++) {
     const info = ctl.rowInfo(r);
-    if (info.kind === 'group') continue;
-    rows.push(<GridRow key={r} ctl={ctl} row={r} item={info.item} columns={columns} template={template} locale={locale} rowHeight={props.rowHeight} onChoose={props.onChoose} />);
+    if (info.kind !== 'group') rows.push(gridRow(r, info.item));
   }
   const onScroll = (): void => {
     const el = listRef.current;
@@ -148,6 +158,12 @@ export default function ColumnsGrid<Item>(props: ColumnsGridProps<Item>) {
             <div className="salmon-dropdown-window" style={{ transform: `translateY(${start * h}px)` }}>
               {rows}
             </div>
+            {outsideItem !== undefined ? (
+              // The active row stays mounted outside the window, so aria-activedescendant resolves.
+              <div className="salmon-dropdown-window" style={{ transform: `translateY(${outside * h}px)` }}>
+                {gridRow(outside, outsideItem)}
+              </div>
+            ) : null}
           </div>
         ) : (
           rows

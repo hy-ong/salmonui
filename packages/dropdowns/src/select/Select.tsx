@@ -10,7 +10,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import type { DropdownValue } from '../dropdown/types.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { createTypeahead, isTypeaheadKey, typeahead as typeaheadMatch, TYPEAHEAD_MS } from '@salmonui/core/internal/roving';
-import { assignRef, changeEvent, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, TriggerSizer, ICON_CHEVRON, ICON_X, rootClass, joinLabels, partClass, partStyle, preventFocusLoss, sourceOf, useDropdownController, type DropdownController } from '../dropdown/core.js';
+import { assignRef, changeEvent, isImeKey, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, TriggerSizer, ICON_CHEVRON, ICON_X, rootClass, joinLabels, partClass, partStyle, preventFocusLoss, sourceOf, useDropdownController, type DropdownController } from '../dropdown/core.js';
 import { DROPDOWN_DEFAULT_LOCALE_TEXT } from '../dropdown/locale.js';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 
@@ -273,7 +273,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
   };
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>, inSearch: boolean): void => {
-    if (disabled || event.defaultPrevented || event.nativeEvent.isComposing) return;
+    if (disabled || event.defaultPrevented || isImeKey(event)) return;
     const { key, altKey, ctrlKey, metaKey } = event;
     let handled = true;
     // A space inside a type-ahead buffer is part of the text ("Item 9"), not an open or select key.
@@ -437,6 +437,8 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
   useLayoutEffect(() => {
     if (!open || !popupContext || !showSearch) return;
     store.set({ first: 0, last: 0 });
+    // The window follows the list's own offset and height (Escape clears a scrolled result; a sheet is taller than `maxVisibleItems`).
+    if (ctl.virtual && ctl.listRef.current) ctl.scrolled(ctl.listRef.current.scrollTop);
     if (search) ctl.setActive(ctl.move('first') === SELECT_ALL_ROW ? SELECT_ALL_ROW : store.getState().active);
     // Only when a new result set arrives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -485,7 +487,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
           dom.onBlur?.(event as never);
           // Focus left the trigger and the popup: close.
           const next = event.relatedTarget as Node | null;
-          if (open && next && !rootRef.current?.contains(next) && !searchRef.current?.closest('.salmon-dropdown-popup')?.contains(next)) setOpen(false, 'keyboard', 'blur');
+          if (open && next && !rootRef.current?.contains(next) && !ctl.listRef.current?.closest('.salmon-dropdown-popup')?.contains(next)) setOpen(false, 'keyboard', 'blur');
         }}
       >
         <span className={partClass('salmon-select-value', props as never, 'value')} style={partStyle(props as never, 'value')}>

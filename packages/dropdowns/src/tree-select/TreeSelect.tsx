@@ -11,7 +11,7 @@
 // a lazy chunk loaded after mount.
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
-import { assignRef, changeEvent, HiddenSelect, Icon, ICON_CHEVRON, TriggerSizer, ICON_X, joinLabels, preventFocusLoss, resolvePopupContext, rootClass, sourceOf, type PopupContext } from '../dropdown/core.js';
+import { assignRef, changeEvent, HiddenSelect, Icon, ICON_CHEVRON, isImeKey, TriggerSizer, ICON_X, joinLabels, preventFocusLoss, resolvePopupContext, rootClass, sourceOf, type PopupContext } from '../dropdown/core.js';
 import type { DropdownEventSource, DropdownOpenChangeEvent, DropdownOpenChangeReason, DropdownValueChangeEvent, DropdownValueChangeReason } from '../dropdown/types.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { createCollectionStore, type CollectionStore } from '@salmonui/core/internal/collection/store';
@@ -279,6 +279,15 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
       if (values !== emitted.current) store.setCheckedIds(values);
     } else store.setSelected(values);
   }, [store, values, checkbox]);
+  // Checked values whose nodes are not loaded: the store holds no check for them, so they are checked when a load brings them in.
+  const unloaded = useRef<readonly DropdownValue[]>(EMPTY);
+  const treeModel = store.model;
+  useLayoutEffect(() => {
+    if (!checkbox) return;
+    const arrived = unloaded.current.some((v) => store.nodeOf(v) >= 0);
+    unloaded.current = values.filter((v) => store.nodeOf(v) < 0);
+    if (arrived) store.setCheckedIds(values);
+  }, [store, treeModel, values, checkbox]);
 
   // Expansion: controlled `expanded` is applied when it changes; echoes of emitted arrays are no-ops.
   const emittedExpanded = useRef<readonly DropdownValue[] | null>(null);
@@ -347,6 +356,8 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
     }
     setValues(frozen, changeEvent<Item>(source, reason, previous, () => itemsFor(frozen)));
   };
+  /** The store's checks plus the current values whose nodes are not loaded (`selectedItems`). */
+  const checkedValues = (): DropdownValue[] => [...values.filter((v) => store.nodeOf(v) < 0), ...store.checkedIds()];
   const emitExpanded = (id: DropdownValue | null, source: DropdownEventSource): void => {
     const handler = latest.current.onExpandedChange;
     if (!handler) return;
@@ -438,7 +449,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
           if (checkbox) {
             const on = store.checkState(node) !== 1;
             store.setChecked(node, on);
-            commit(store.checkedIds(), on ? 'select' : 'deselect', source);
+            commit(checkedValues(), on ? 'select' : 'deselect', source);
             return true;
           }
           if (!multiple) {
@@ -496,7 +507,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
           if (checkbox) {
             if (all) store.uncheckAll();
             else store.checkAll();
-            commit(store.checkedIds(), 'selectAll', source);
+            commit(all ? store.checkedIds() : checkedValues(), 'selectAll', source);
             return;
           }
           if (all) {
@@ -569,7 +580,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
   }, [open, popupContext, popupModule, store, win, showSearch, listId]);
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>, inSearch: boolean): void => {
-    if (event.defaultPrevented || event.nativeEvent.isComposing || disabled) return;
+    if (event.defaultPrevented || isImeKey(event) || disabled) return;
     const { key } = event;
     let handled = true;
     if (!open) {
@@ -708,7 +719,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
         onBlur={(event) => {
           dom.onBlur?.(event as never);
           const next = event.relatedTarget as Node | null;
-          if (open && next && !rootRef.current?.contains(next) && !searchRef.current?.closest('.salmon-dropdown-popup')?.contains(next)) setOpen(false, 'keyboard', 'blur');
+          if (open && next && !rootRef.current?.contains(next) && !listRef.current?.closest('.salmon-dropdown-popup')?.contains(next)) setOpen(false, 'keyboard', 'blur');
         }}
       >
         <span className={partClass('salmon-tree-select-value', classNames, 'value')} style={styles?.value}>

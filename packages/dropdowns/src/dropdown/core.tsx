@@ -88,6 +88,9 @@ export function partStyle(props: DropdownCommonProps<unknown>, part: DropdownPar
 /** Change source of a click (shared `pressSource`: `detail === 0` is keyboard, `pointerType` decides touch). */
 export const sourceOf: (event: { readonly detail?: number; readonly nativeEvent?: unknown }) => DropdownEventSource = pressSource;
 
+/** A key that belongs to an IME composition; Safari sends the confirming Enter after `compositionend`, marked only by keyCode 229. */
+export const isImeKey = (event: ReactKeyboardEvent): boolean => event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;
+
 /** A frozen change event whose `items` getter materializes the items only when read. */
 export function changeEvent<Item>(source: DropdownEventSource, reason: DropdownValueChangeReason, previousValue: readonly DropdownValue[], items: () => readonly Item[]): DropdownValueChangeEvent<Item> {
   let cached: readonly Item[] | null = null;
@@ -272,7 +275,7 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
     if (remote && open) remote.setSearch(searchText);
   }, [remote, open, searchText]);
   const remoteState: RemoteState = {
-    status: !source ? 'idle' : !snapshot ? 'loading' : snapshot.error !== null ? 'error' : snapshot.loading || snapshot.total < 0 ? 'loading' : 'ready',
+    status: !source ? 'idle' : !snapshot ? 'loading' : snapshot.error !== null ? 'error' : snapshot.loading || (snapshot.total < 0 && !snapshot.held) ? 'loading' : 'ready',
     error: snapshot ? snapshot.error : null,
     total: snapshot ? Math.max(0, snapshot.total) : 0,
   };
@@ -320,13 +323,15 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error]);
 
+  // Items chosen from a remote list: the local collection is empty, so the value keeps its label from here.
+  const [picked, setPicked] = useState<ReadonlyMap<DropdownValue, Item>>(() => new Map());
   const selectedItems = props.selectedItems;
   const itemFor = (value: DropdownValue): Item | undefined => {
     const e = extra?.get(value);
     if (e !== undefined) return e;
     for (const it of selectedItems ?? snapshot?.known ?? []) if (valueOf(it) === value) return it;
     const i = collection.indexOf(value);
-    return i >= 0 ? collection.items[i] : undefined;
+    return i >= 0 ? collection.items[i] : picked.get(value);
   };
   const itemsFor = (vs: readonly DropdownValue[]): Item[] => {
     const out: Item[] = [];
@@ -363,7 +368,10 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
     const s = store.getState();
     const h = s.itemHeight;
     const start = Math.floor(scrollTop / h);
-    const next = virtual ? nextWindow({ first: s.first, last: s.last }, count, start, maxVisible) : { first: 0, last: count };
+    // The list can be taller than `maxVisibleItems` rows (the full-screen sheet, `styles.list`).
+    const el = listRef.current;
+    const visible = Math.max(maxVisible, Math.floor(((el?.clientHeight ?? 0) - (el ? stickyHead(el) : 0)) / h));
+    const next = virtual ? nextWindow({ first: s.first, last: s.last }, count, start, visible) : { first: 0, last: count };
     // Sticky group header of a windowed grouped list.
     const sticky = virtual && collection.grouped && !source ? (stickyGroup(view, start) ?? null) : null;
     store.set({ ...next, sticky });
@@ -373,9 +381,10 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
     const el = listRef.current;
     if (!el || row < 0) return;
     if (virtual) {
-      // A sticky header (the grid popup) covers the top of the scroll viewport.
-      const head = el.querySelector<HTMLElement>('[data-sticky-head]')?.offsetHeight ?? 0;
-      const offset = revealOffset(row, store.getState().itemHeight, el.scrollTop, el.clientHeight - head);
+      // A sticky header (the grid popup) covers the top of the scroll viewport; the sticky group lies over the rows.
+      const h = store.getState().itemHeight;
+      const cover = el.querySelector<HTMLElement>('.salmon-dropdown-sticky-group')?.offsetHeight ?? 0;
+      const offset = row * h < el.scrollTop + cover ? Math.max(0, row * h - cover) : revealOffset(row, h, el.scrollTop, el.clientHeight - stickyHead(el));
       if (offset !== null) el.scrollTop = offset;
       scrolled(offset ?? el.scrollTop);
     } else {
@@ -383,7 +392,8 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
       if (!opt) return;
       const top = opt.offsetTop;
       const bottom = top + opt.offsetHeight;
-      if (top < el.scrollTop) el.scrollTop = top;
+      const cover = stickyHead(el) || (opt.closest('[role="group"]')?.querySelector<HTMLElement>('[data-group-header]')?.offsetHeight ?? 0);
+      if (top < el.scrollTop + cover) el.scrollTop = top - cover;
       else if (bottom > el.scrollTop + el.clientHeight) el.scrollTop = bottom - el.clientHeight;
     }
   };
@@ -488,6 +498,7 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
       const item = view.item(view.code(row)) as Item;
       const value = valueOf(item);
       const known = remote ? [item] : undefined;
+      if (remote && !selected.has(value)) setPicked(new Map(picked).set(value, item));
       if (!multiple) {
         if (values.length === 1 && values[0] === value) return true;
         commit([value], addReason, source, known);
@@ -569,6 +580,9 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
   };
   return ctl;
 }
+
+/** Height of the sticky header row of the grid popup (0 for a listbox). */
+const stickyHead = (list: HTMLElement): number => list.querySelector<HTMLElement>('[data-sticky-head]')?.offsetHeight ?? 0;
 
 /** Group of the entry at or before `entry` in the view. */
 function stickyGroup<Item>(view: ListView<Item>, entry: number): string | undefined {

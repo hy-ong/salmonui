@@ -186,14 +186,15 @@ export function createRemoteCollection<T>(source: RemoteSource<T>, options: Remo
     lastWanted = [start, end];
     const from = Math.floor(Math.max(0, start) / blockSize);
     const to = Math.floor(Math.max(start, end - 1) / blockSize);
+    let changed = false;
     // A new window aborts reads for blocks it no longer needs.
     for (const [block, controller] of pending) {
       if (block < from || block > to) {
         controller.abort();
         pending.delete(block);
+        changed = true;
       }
     }
-    let changed = false;
     for (let b = from; b <= to; b++) {
       if (total >= 0 && b * blockSize >= total) break;
       if (!blocks.has(b) && !pending.has(b)) {

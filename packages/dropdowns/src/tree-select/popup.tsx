@@ -206,7 +206,9 @@ export function TreeSelectPopup(props: TreeSelectPopupProps): ReactNode {
     const el = listRef.current;
     if (!el || !virtual) return;
     const s = win.getState();
-    const next = nextWindow({ first: s.first, last: s.last }, count, Math.floor(el.scrollTop / s.itemHeight), maxVisible);
+    // The list can be taller than `maxVisibleItems` rows (the full-screen sheet, `styles.tree`).
+    const visible = Math.max(maxVisible, Math.floor(el.clientHeight / s.itemHeight));
+    const next = nextWindow({ first: s.first, last: s.last }, count, Math.floor(el.scrollTop / s.itemHeight), visible);
     win.set(next);
   };
   const reveal = (pos: number): void => {
@@ -264,6 +266,7 @@ export function TreeSelectPopup(props: TreeSelectPopupProps): ReactNode {
     }
     store.setFocused(target >= 0 ? (model.ids[target] as TreeKey) : null);
     if (listRef.current) listRef.current.scrollTop = 0;
+    scrolled();
     // Only when a new result set arrives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);
@@ -295,7 +298,8 @@ export function TreeSelectPopup(props: TreeSelectPopupProps): ReactNode {
         s.load(node);
         return;
       }
-      if (c.isDisabled(node)) return;
+      // A control of a custom `renderError` (its own retry button) does not choose the row.
+      if (c.isDisabled(node) || target.closest('.salmon-tree-select-status :is(button, a)')) return;
       const id = s.model.ids[node] as TreeKey;
       c.win.set({ active: -1 });
       s.setFocused(id);
@@ -317,7 +321,7 @@ export function TreeSelectPopup(props: TreeSelectPopupProps): ReactNode {
     doubleClick(node, event) {
       const c = latest.current;
       const s = c.store;
-      if ((event.target as HTMLElement).closest('[data-part]') || c.isDisabled(node) || c.view.current?.filter) return;
+      if ((event.target as HTMLElement).closest('[data-part], .salmon-tree-select-status :is(button, a)') || c.isDisabled(node) || c.view.current?.filter) return;
       if ((c.props.expandOn ?? 'auto') === 'doubleClick' && (s.model.flags[node] as number) & HAS_CHILDREN) c.setExpanded(node, !s.isExpanded(node), 'pointer');
     },
     hover(node) {
