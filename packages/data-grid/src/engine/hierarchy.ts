@@ -4,6 +4,7 @@
 // (nested levels included). Descriptors are created on demand, so expanding
 // every parent creates only the descriptors the renderer asks for.
 
+import { createFieldSetter } from './columns.js';
 import { visibleRowOf } from './expansion.js';
 import { defineDataGridModule } from './engine.js';
 import { createLocalDataSource } from './local-data-source.js';
@@ -117,16 +118,6 @@ export function readField(row: unknown, path: string): unknown {
   return v;
 }
 
-function writeField<T>(row: T, path: string, value: unknown): T {
-  const parts = path.split('.');
-  const set = (obj: unknown, i: number): unknown => {
-    const base = obj !== null && typeof obj === 'object' ? (obj as Record<string, unknown>) : {};
-    const key = parts[i] as string;
-    return { ...base, [key]: i === parts.length - 1 ? value : set(base[key], i + 1) };
-  };
-  return set(row, 0) as T;
-}
-
 /** Index key of a relation value (dates by instant, numbers and strings distinct). */
 function relationKey(value: unknown): string {
   if (value instanceof Date) return `d:${value.getTime()}`;
@@ -149,11 +140,14 @@ interface ChildIndex {
 }
 
 const buckets = new WeakMap<object, Map<string, ChildIndex>>();
-const EMPTY_ROWS: readonly never[] = Object.freeze([]);
 
-function bucketOf(index: ChildIndex, value: unknown): unknown[] | undefined {
-  if (value instanceof Date) return index.dates.get(value.getTime());
-  return index.values.get(value === undefined ? null : value);
+/** The children of a value; a value without children keeps one empty list of its own (stable identity per value). */
+function bucketOf(index: ChildIndex, value: unknown): unknown[] {
+  const map: Map<unknown, unknown[]> = value instanceof Date ? (index.dates as Map<unknown, unknown[]>) : index.values;
+  const key = value instanceof Date ? value.getTime() : value === undefined ? null : value;
+  let list = map.get(key);
+  if (!list) map.set(key, (list = []));
+  return list;
 }
 
 /** Children of one relation value, from an index built once per (rows identity, field). */
@@ -183,7 +177,7 @@ export function childRowsOf<Child>(rows: readonly Child[], childField: string, v
     index = { values, dates };
     byField.set(childField, index);
   }
-  return (bucketOf(index, value) as Child[] | undefined) ?? EMPTY_ROWS;
+  return bucketOf(index, value) as Child[];
 }
 
 // ---------------------------------------------------------------------------
@@ -202,6 +196,14 @@ export function childRelationFilter(scope: ChildScope): FilterDescriptor {
   return Object.freeze({ columnId: scope.childField, operator: 'equal', value: relationJson(scope.value), predicate: 'and', source: 'api' });
 }
 
+/** @internal The write with the relation value filled in on added rows that miss it. */
+export function stampRelation<Child>(request: WriteRequest<Child>, scope: ChildScope): WriteRequest<Child> {
+  if (!request.added.length) return request;
+  const set = createFieldSetter<Child>(scope.childField);
+  const stamp = (row: Child): Child => (readField(row, scope.childField) === undefined ? set(row, scope.value) : row);
+  return { ...request, added: request.added.map((a) => ({ tempId: a.tempId, row: stamp(a.row) })) };
+}
+
 const arraySources = new WeakMap<object, Map<string, DataSource<unknown>>>();
 
 /**
@@ -212,9 +214,7 @@ const arraySources = new WeakMap<object, Map<string, DataSource<unknown>>>();
  */
 export function createChildDataSource<Child>(source: readonly Child[] | DataSource<Child>, scope: ChildScope): DataSource<Child> {
   const getRowId = scope.getRowId as ((row: Child, index: number) => RowId) | undefined;
-  const stamp = (row: Child): Child => (readField(row, scope.childField) === undefined ? writeField(row, scope.childField, scope.value) : row);
-  const stampAdded = (request: WriteRequest<Child>): WriteRequest<Child> =>
-    request.added.length ? { ...request, added: request.added.map((a) => ({ tempId: a.tempId, row: stamp(a.row) })) } : request;
+  const stampAdded = (request: WriteRequest<Child>): WriteRequest<Child> => stampRelation(request, scope);
   if (Array.isArray(source)) {
     const rows = source as readonly Child[];
     let byKey = arraySources.get(rows);

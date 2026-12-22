@@ -174,6 +174,13 @@ describe('hierarchy', () => {
     assert.equal(result?.added?.[0]?.row.EmployeeID, 2);
   });
 
+  it('stamps a relation path through an array without turning the array into an object', async () => {
+    type Linked = { id: string; refs: { kind: string; id?: number }[] };
+    const scoped = createChildDataSource<Linked>([], { childField: 'refs.0.id', value: 2, getRowId: (o: Linked) => o.id });
+    const result = await scoped.write?.({ version: 1, added: [{ tempId: 'n', row: { id: 'n', refs: [{ kind: 'order' }] } }], changed: [], deleted: [], mode: 'row', signal: new AbortController().signal });
+    assert.deepEqual(result?.added?.[0]?.row.refs, [{ kind: 'order', id: 2 }]);
+  });
+
   it('indexes a child array once per identity (O(1) per parent)', () => {
     const a = childRowsOf(orders, 'EmployeeID', 1);
     assert.equal(childRowsOf(orders, 'EmployeeID', 1), a);

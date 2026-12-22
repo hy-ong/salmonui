@@ -8,6 +8,7 @@ import { describe, it } from 'node:test';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { defineChildGrid, DataGrid, type DataGridProps } from '@salmonui/data-grid';
+import { defineDataGridModule, type DataGridOptions, type DataSource } from '@salmonui/data-grid/engine';
 import { count, people, personColumns, render, type Person } from './fixtures.ts';
 
 interface Order {
@@ -124,5 +125,28 @@ describe('row drag SSR', () => {
     const both = clean(render({ rows: 2, rowDrag: true, renderDetail: () => 'x' }));
     assert.ok(both.indexOf('data-column-id="__salmon_drag"') < both.indexOf('data-column-id="__salmon_detail"'));
     assert.match(both, /salmon-data-grid-pin--left[^]*__salmon_drag[^]*__salmon_detail[^]*data-column-id="id"/);
+  });
+});
+
+describe('child grid writes', () => {
+  it('a row added to an array child grid gets the relation field, also under a parent without children', async () => {
+    const sources: DataSource<Order>[] = [];
+    const probe = defineDataGridModule({
+      name: 'probe',
+      commands: [],
+      initialState: (options: DataGridOptions<Order>) => {
+        sources.push(options.dataSource as DataSource<Order>);
+        return null;
+      },
+    });
+    const child = defineChildGrid<Order, Person>({ data: orders, childField: 'personId', parentField: 'id', columns: [{ field: 'orderId', primaryKey: true }], modules: [probe] });
+    render({ rows: 10, defaultExpandedDetails: ['p1', 'p7'], childGrid: child });
+    assert.equal(sources.length, 2);
+    const added: unknown[] = [];
+    for (const source of sources) {
+      const result = await source.write?.({ version: 1, added: [{ tempId: 'n', row: { orderId: 'n', total: 1 } as Order }], changed: [], deleted: [], mode: 'row', signal: new AbortController().signal });
+      added.push(result?.added?.[0]?.row.personId);
+    }
+    assert.deepEqual(added, ['p1', 'p7']);
   });
 });
