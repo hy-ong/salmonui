@@ -78,7 +78,7 @@ warns in development when `indicators` is set). Trendlines are part of
 
 `series.emptyPoints` decides what a missing value does: `'gap'` (default)
 breaks the line, `'zero'` plots 0, `'average'` the mean of the neighbors,
-`'drop'` skips the point.
+`'drop'` skips the point: the line runs on between its neighbors.
 
 The trendlines demo above also switches `emptyPoints`. `ChartTrendline`
 and `ChartIndicator` are in the [API reference](/docs/reference/charts/chart),

@@ -6,12 +6,12 @@
 // chart's x zoom range, the navigator and the period buttons. Imports go
 // through the public subpaths, so `/stock-chart` carries only its own code.
 
-import { lazy, Suspense, useMemo, useRef, type ReactNode } from 'react';
+import { lazy, Suspense, useImperativeHandle, useMemo, useRef, type ReactNode } from 'react';
 import { Chart, type ChartApi, type ChartProps, type ChartSeriesOptions, type ChartSeriesType, type ChartTrendline } from '@salmonui/charts/chart';
 import { MenuButton, type MenuActionEvent } from '@salmonui/buttons/menu';
 import { Toolbar, ToolbarItem } from '@salmonui/navigation/toolbar';
 import { PeriodSelector, RangeSelector, periodRange, type Period, type RangeSelectorProps, type RangeValue } from '@salmonui/charts/range-selector';
-import { atr, bollinger, ema, macd, momentum, rsi, sma, stochastic, accumulationDistribution, tma } from '#viz';
+import { atr, bollinger, ema, macd, momentum, readField, rsi, sma, stochastic, accumulationDistribution, tma, toNumber } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
@@ -188,7 +188,8 @@ const NO_ZOOM = {};
 export function indicatorSeries(kind: IndicatorKind, data: readonly Record<string, unknown>[], f: { x: string; open?: string | undefined; high?: string | undefined; low?: string | undefined; close: string; volume?: string | undefined }, stockText?: Partial<StockChartText>): ChartSeriesOptions[] {
   const text = { ...DEFAULT_TEXT, ...stockText };
   const name = text.indicatorPeriod.replace('{name}', () => text[kind]).replace('{period}', '14');
-  const col = (name?: string | undefined) => Float64Array.from(data, (d) => Number(name ? d[name] : Number.NaN));
+  // As the Chart reads its fields: a null price is missing, not 0.
+  const col = (name?: string | undefined) => Float64Array.from(data, (d) => toNumber(readField(d, name)));
   const close = col(f.close);
   const high = f.high ? col(f.high) : close;
   const low = f.low ? col(f.low) : close;
@@ -230,6 +231,8 @@ export function indicatorSeries(kind: IndicatorKind, data: readonly Record<strin
 
 export function StockChart(props: StockChartProps): ReactNode {
   const chartRef = useRef<ChartApi | null>(null);
+  // The Chart binds its (stable) instance before this effect runs.
+  useImperativeHandle(props.ref, () => chartRef.current as ChartApi, []);
   const ownText = useLocaleText('stockChart', props.stockText);
   const text = { ...DEFAULT_TEXT, ...ownText };
   // The trendline menu shares its words with the Chart, which names the lines.
@@ -356,12 +359,7 @@ export function StockChart(props: StockChartProps): ReactNode {
         crosshair={{ snap: true }}
         tooltip={{ mode: 'shared' }}
         {...chartRest}
-        ref={(api: ChartApi | null) => {
-          chartRef.current = api;
-          const r = props.ref;
-          if (typeof r === 'function') r(api);
-          else if (r) (r as { current: ChartApi | null }).current = api;
-        }}
+        ref={chartRef}
         series={series}
         axes={axes}
         annotations={annotations}

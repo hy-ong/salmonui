@@ -13,7 +13,8 @@ import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { VizFigure } from '../internal/viz/figure.js';
 import { changeEvent, FocusAnnouncement, FrameTitles, pointerSource, surfaceStyle, toDrawing, toggleIn, useFrame, useVizInstance, type Frame, type VizChangeSource } from '../internal/viz/frame.js';
-import { LegendButtons, LegendSvg, type VizLegendItem } from '../internal/viz/legend.js';
+import { isShortcut } from '../internal/viz/keyboard.js';
+import { LegendButtons, LegendSvg, useLegendPager, type VizLegendItem } from '../internal/viz/legend.js';
 import { useVizSelector } from '../internal/viz/store.js';
 import { VizTooltip } from '../internal/viz/tooltip.js';
 import type { TreeMapColorScale, TreeMapHeaderOptions, TreeMapItem, TreeMapPath, TreeMapProps } from './types.js';
@@ -73,7 +74,7 @@ export function TreeMap(props: TreeMapProps): ReactNode {
 
   // Colors: top-level group slot, then field, scale and getItemStyle overrides.
   const colorCache = new Map<TreeNode<unknown>, string>();
-  const topIndex = (n: TreeNode<unknown>) => root.children.findIndex((c) => c.key === n.path[0]);
+  const topIndex = (n: TreeNode<unknown>) => root.children.findIndex((c) => c.path[0] === n.path[0]);
   const toItem = (n: TreeNode<unknown>, color: string): TreeMapItem => ({ path: n.path, label: n.key, value: n.value, depth: n.depth, leaf: n.children.length === 0, datum: n.item, color });
   const colorOf = (n: TreeNode<unknown>): string => {
     let c = colorCache.get(n);
@@ -90,8 +91,9 @@ export function TreeMap(props: TreeMapProps): ReactNode {
 
   const legendOpt = props.legend;
   const legendCfg = typeof legendOpt === 'object' ? legendOpt : {};
-  const legendItems: VizLegendItem[] = legendOpt ? current.children.map((c) => ({ id: c.key, label: c.key, color: colorOf(c), shape: 'rectangle', hidden: false })) : [];
+  const legendItems: VizLegendItem[] = legendOpt ? current.children.map((c) => ({ id: String(c.path[current.depth]), label: c.key, color: colorOf(c), shape: 'rectangle', hidden: false })) : [];
   const layout = layoutFrame({ width: size.width, height: size.height, title: props.title, subtitle: props.subtitle, legend: legendItems.length ? { position: legendCfg.position ?? 'bottom', items: legendItems, title: legendCfg.title } : null });
+  const legendPager = useLegendPager(layout.legend, size.width, size.height);
   const top = layout.plot.y + (props.breadcrumbs ? BREADCRUMB : 0);
   const parents = props.showParentLevels ? currentPath.length : 0;
   const plot = { x: layout.plot.x, y: top + parents * PARENT_BAND, width: layout.plot.width, height: Math.max(1, layout.plot.height - (top - layout.plot.y) - parents * PARENT_BAND) };
@@ -119,7 +121,9 @@ export function TreeMap(props: TreeMapProps): ReactNode {
 
   const drillTo = (p: TreeMapPath, source: VizChangeSource, reason: 'drill' | 'breadcrumb' | 'keyboard') => {
     setPath(p, changeEvent(source, reason));
-    store.set({ focus: -1, hover: -1, tip: null });
+    // The hovered item is gone too: `onItemHover` ends with null.
+    hoverAt(-1, 0, 0);
+    store.set({ focus: -1, tip: null });
     // The pressed breadcrumb is gone after the drill: the map takes the focus.
     if (reason === 'breadcrumb') frame.surfaceRef.current?.querySelector<HTMLElement>('.salmon-viz-plot')?.focus({ preventScroll: true });
   };
@@ -159,6 +163,7 @@ export function TreeMap(props: TreeMapProps): ReactNode {
     if (i >= 0) activate(i, pointerSource((event.nativeEvent as globalThis.PointerEvent).pointerType));
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (isShortcut(event)) return;
     const cur = store.get().focus;
     const pos = siblings.indexOf(cur);
     let next = -1;
@@ -269,7 +274,7 @@ export function TreeMap(props: TreeMapProps): ReactNode {
           })}
         </g>
         <TreeFocus frame={frame} rects={rects} siblings={siblings} highlight={props.highlight !== false} />
-        {layout.legend ? <LegendSvg layout={layout.legend} items={legendItems} page={0} /> : null}
+        {layout.legend ? <LegendSvg layout={layout.legend} items={legendItems} page={legendPager.page} /> : null}
       </svg>
       {rects.map((r) => {
         // HTML content: leaf `render` over the leaf, header `render` over the header band.
@@ -317,10 +322,10 @@ export function TreeMap(props: TreeMapProps): ReactNode {
           items={legendItems}
           width={size.width}
           height={size.height}
-          page={0}
+          {...legendPager}
           label={legendCfg.title ?? text.legend}
           toggle={false}
-          onHighlight={legendCfg.mode === 'interactive' ? (id) => store.set({ legendHover: id === null ? -1 : siblings.findIndex((i) => rects[i]?.node.key === id) }) : undefined}
+          onHighlight={legendCfg.mode === 'interactive' ? (id) => store.set({ legendHover: id === null ? -1 : siblings.findIndex((i) => rects[i]?.node.path[current.depth] === id) }) : undefined}
         />
       ) : null}
       {props.tooltip !== false ? <TreeTooltip frame={frame} rects={rects} idBase={idBase} render={typeof props.tooltip === 'object' ? props.tooltip.render : undefined} item={(r) => toItem(r.node, colorOf(r.node))} format={valueFmt} /> : null}
@@ -427,7 +432,7 @@ function TreeList({ node, format, label }: { readonly node: TreeNode<unknown>; r
     n.children.length ? (
       <ul>
         {n.children.slice(0, 500).map((c) => (
-          <li key={c.key}>
+          <li key={c.path[c.depth - 1]}>
             {`${c.key}: ${format(c.value)}`}
             {depth < 6 ? list(c, depth + 1) : null}
           </li>

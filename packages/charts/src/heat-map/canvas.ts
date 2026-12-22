@@ -2,8 +2,10 @@
 // in an ImageData, scaled into the plot with smoothing off, so 1,000,000
 // cells draw in one `putImageData` and one `drawImage`. Colors are resolved
 // once per distinct color through the computed style (`var(--salmon-*)`).
+// Bubble cells are arcs over that image, which then holds the empty cells.
 
 import { resolveColor } from '../internal/viz/plot-canvas.js';
+import type { HeatBubble } from './model.js';
 
 function rgba(css: string): [number, number, number, number] {
   const m = /rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+%?))?/.exec(css);
@@ -36,7 +38,11 @@ export interface HeatCanvasInput {
   /** CSS size of the canvas (the plot rectangle in drawing px). */
   readonly width: number;
   readonly height: number;
+  /** Bubble of a cell (`cells.shape: 'bubble'`), null for an empty cell. */
+  readonly bubble: ((i: number) => HeatBubble | null) | null;
 }
+
+const CLEAR: [number, number, number, number] = [0, 0, 0, 0];
 
 export function drawHeatCells(canvas: HTMLCanvasElement, input: HeatCanvasInput): void {
   const { columns, rows } = input;
@@ -59,7 +65,7 @@ export function drawHeatCells(canvas: HTMLCanvasElement, input: HeatCanvasInput)
     const ty = input.reversedY ? rows - 1 - y : y;
     for (let x = 0; x < columns; x++) {
       const c = input.colors[y * columns + x] as string;
-      let v = lut.get(c);
+      let v = input.bubble?.(y * columns + x) ? CLEAR : lut.get(c);
       if (!v) lut.set(c, (v = toRgba(canvas, c, pctx, cache)));
       const o = (ty * columns + (input.reversedX ? columns - 1 - x : x)) * 4;
       px[o] = v[0];
@@ -77,4 +83,21 @@ export function drawHeatCells(canvas: HTMLCanvasElement, input: HeatCanvasInput)
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+  if (!input.bubble) return;
+  ctx.scale(canvas.width / input.width, canvas.height / input.height);
+  const w = input.width / columns;
+  const h = input.height / rows;
+  for (let i = 0; i < columns * rows; i++) {
+    const b = input.bubble(i);
+    if (!b) continue;
+    const x = i % columns;
+    const y = Math.floor(i / columns);
+    const cx = ((input.reversedX ? columns - 1 - x : x) + 0.5) * w;
+    const cy = ((input.reversedY ? rows - 1 - y : y) + 0.5) * h;
+    ctx.fillStyle = resolveColor(canvas, b.color, cache);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, b.r, -Math.PI / 2, b.sweep - Math.PI / 2);
+    ctx.fill();
+  }
 }

@@ -31,8 +31,9 @@ import '@salmonui/charts/pie-chart/styles.css';
 | `series` | concentric rings, inner to outer: `[{ data, valueField, labelField, name }]` |
 | `size="small"` | the pie sparkline: no title, legend or labels |
 
-`radius` defaults to `'80%'`, `innerRadius` to 0, `startAngle` / `endAngle`
-to 0 / 360. `centerLabel` is a node or `({ point, total }) => node`; it
+`radius` defaults to `'70%'` when labels may sit outside the slices (labels
+on, `position` not `'inside'`) and to `'90%'` otherwise, `innerRadius` to 0,
+`startAngle` / `endAngle` to 0 / 360. `centerLabel` is a node or `({ point, total }) => node`; it
 shows the hovered or focused slice (`point` is null at rest). `explode`
 (`true` or `{ offset, all }`, offset default 10 px) offsets slices; with it
 a click or Enter toggles the slice through the `explodedPoints` /

@@ -47,6 +47,7 @@ describe('viz:accumulation pie', () => {
     assert.deepEqual(groupSmall([50, 30, 5, 4, 1], { threshold: 6 }), { kept: [0, 1], grouped: [2, 3, 4], other: 10 });
     assert.deepEqual(groupSmall([5, 50, 30, 4], { threshold: 2, by: 'count' }).kept, [1, 2]);
     assert.deepEqual(groupSmall([50, 49, 1], { threshold: 2 }).grouped, [], 'one small slice is not grouped');
+    assert.deepEqual(groupSmall([5, Number.NaN, 50, Number.NaN, 30, 4], { threshold: 2, by: 'count' }).kept, [2, 4], 'missing values rank last');
   });
   it('fills empty points by drop, zero or average (viz:stats)', () => {
     assert.ok(Number.isNaN(fillEmpty([1, Number.NaN, 3], 'drop')[1]!));
@@ -185,6 +186,11 @@ describe('viz:treemap', () => {
     const tree = hierarchy([{ n: 'x', w: 0, kids: [{ n: 'y', w: 2, kids: [] }, { n: 'z', w: 3, kids: [] }] }], { weight: (d) => d.w, key: (d) => d.n, children: (d) => d.kids });
     assert.equal(tree.value, 5);
     assert.deepEqual(tree.children[0]!.path, ['x']);
+  });
+  it('keeps the paths of siblings with the same label apart', () => {
+    const tree = hierarchy([{ n: 'A', w: 1 }, { n: 'A', w: 2 }, { n: 'A (2)', w: 3 }, { n: 'B', w: 4 }], { weight: (d) => d.w, key: (d) => d.n });
+    assert.deepEqual(tree.children.map((c) => [c.key, ...c.path]), [['A', 'A'], ['A', 'A (3)'], ['A (2)', 'A (2)'], ['B', 'B']]);
+    assert.equal(findNode(tree, ['A (3)'])?.value, 2);
   });
   it('squarifies with areas proportional to weight and no overlap', () => {
     const rects = treemapLayout(root, { width: 200, height: 100, levels: [{ gap: 0 }], leafGap: 0 });

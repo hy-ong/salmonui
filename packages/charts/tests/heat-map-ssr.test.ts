@@ -77,6 +77,12 @@ describe('HeatMap server render', () => {
     // Interval labels that still collide hide among themselves.
     assert.ok(xLabels(render({ data: wide, width: 120, xAxis: { interval: 50 }, legend: false })).length < 8);
   });
+  it('hides y labels of rows closer than a text line, unless labelOverlap is none', () => {
+    const tall = Array.from({ length: 60 }, (_, y) => [y]);
+    const yLabels = (labelOverlap?: 'none') => count(/<g class="salmon-heat-map-axis" data-axis="y">(.*?)<\/g>/.exec(render({ data: tall, height: 300, legend: false, yAxis: labelOverlap ? { labelOverlap } : {} }))![1]!, /<text/g);
+    assert.equal(yLabels('none'), 60);
+    assert.ok(yLabels() < 30);
+  });
   it('draws multi-level label groups', () => {
     const html = render({ data: [[1, 2, 3, 4]], xAxis: { labels: ['Q1', 'Q2', 'Q3', 'Q4'], labelGroups: [{ from: 0, to: 1, text: 'H1' }, { from: 2, to: 3, text: 'H2' }] } });
     assert.equal(count(html, /class="salmon-heat-map-label-group"/g), 2);

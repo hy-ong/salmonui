@@ -25,7 +25,8 @@ import '@salmonui/charts/heat-map/styles.css';
 `'time'`: numeric and time keys are sorted and filtered by `min` / `max`),
 `interval` (every n-th label), `format` (`Intl` options or a function of the
 key), `labelOverlap` (`'none'`, `'hide'`, `'trim'`, `'wrap'`, `'rotate45'`,
-`'rotate90'`), `maxLabelWidth`, `position`
+`'rotate90'`; on `yAxis` every value but `'none'` hides the labels that
+collide), `maxLabelWidth`, `position`
 (`'bottom'` / `'top'`, `'start'` / `'end'`), `reversed`, `title` and
 `labelGroups: [{ from, to, text }]` for a second level of labels. Time keys
 format in `timeZone` (UTC by default, so server and client agree).
@@ -76,7 +77,8 @@ nothing.
 ## Large matrices
 
 `renderer` is `'svg'`, `'canvas'` or `'auto'` (default): from 10,000 cells
-the cells draw on a lazily loaded canvas (one pixel per cell, scaled), while
+the cells draw on a lazily loaded canvas (one pixel per cell, scaled; bubbles as
+circles or sectors), while
 axes, legend, labels and the accessible table stay SVG and DOM. A
 1,000 × 1,000 heat map mounts within 200 ms and hit-testing is index
 arithmetic. The server renders the axes and an empty, sized canvas.

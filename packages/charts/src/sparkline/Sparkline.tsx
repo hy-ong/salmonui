@@ -129,7 +129,7 @@ export function Sparkline(props: SparklineProps): ReactNode {
         {canvas ? (
           // the canvas mark layer, sized in drawing px; empty in server markup, drawn on commit.
           <foreignObject width={W} height={H}>
-            <canvas ref={(el) => void (el && canvas(el, marks, W, H))} aria-hidden="true" style={{ display: 'block', width: '100%', height: '100%' }} />
+            <canvas ref={(el) => (el ? canvas(el, marks, W, H) : undefined)} aria-hidden="true" style={{ display: 'block', width: '100%', height: '100%' }} />
           </foreignObject>
         ) : (
           marks

@@ -112,7 +112,7 @@ export const LEGEND_SYMBOL = 10;
 export const LEGEND_SYMBOL_GAP = 6;
 export const LEGEND_ITEM_GAP = 16;
 export const LEGEND_ROW_GAP = 4;
-/** Room kept for the legend pager (two arrows and the page count) beside paged rows. */
+/** Room kept for the legend pager (two arrows and the page count) beside paged rows, or under a paged column. */
 export const LEGEND_PAGER_WIDTH = 68;
 
 /** Places legend items in rows (top / bottom) or a column (start / end) inside `room`. */
@@ -126,15 +126,18 @@ export function layoutLegend(spec: LegendSpec, position: LegendPosition, room: S
   const items: LegendItemBox[] = [];
   if (position === 'start' || position === 'end') {
     const colW = Math.ceil(Math.max(0, ...widths));
-    const perPage = Math.max(1, Math.floor((room.height - titleHeight + LEGEND_ROW_GAP) / (itemH + LEGEND_ROW_GAP)));
+    const fit = Math.max(1, Math.floor((room.height - titleHeight + LEGEND_ROW_GAP) / (itemH + LEGEND_ROW_GAP)));
+    // A paged column keeps its last row for the pager.
+    const pager = texts.length > fit ? 1 : 0;
+    const perPage = Math.max(1, fit - pager);
     texts.forEach((text, i) => {
       const page = Math.floor(i / perPage);
       const row = i % perPage;
       items.push({ index: i, x: 0, y: titleHeight + row * (itemH + LEGEND_ROW_GAP), width: widths[i] as number, height: itemH, text, page });
     });
     const pages = Math.max(1, Math.ceil(texts.length / perPage));
-    const rows = Math.min(texts.length, perPage);
-    return { width: Math.max(colW, spec.title ? textWidth(spec.title, LEGEND_SIZE, true) : 0), height: titleHeight + rows * itemH + Math.max(0, rows - 1) * LEGEND_ROW_GAP, items, pages, titleHeight };
+    const rows = Math.min(texts.length, perPage) + pager;
+    return { width: Math.max(colW, pager * (LEGEND_PAGER_WIDTH - 4), spec.title ? textWidth(spec.title, LEGEND_SIZE, true) : 0), height: titleHeight + rows * itemH + Math.max(0, rows - 1) * LEGEND_ROW_GAP, items, pages, titleHeight };
   }
   // Rows: greedy wrap, or a fixed column grid. Paged rows leave room for the pager after them.
   const avail = room.width - (spec.overflow === 'page' ? LEGEND_PAGER_WIDTH : 0);

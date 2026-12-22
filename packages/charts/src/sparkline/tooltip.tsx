@@ -56,6 +56,8 @@ export default function SparklineTooltip({ model, options, show, onPointHover, o
       emit(-1, e, 'pointer');
     };
     const key = (e: KeyboardEvent) => {
+      // Browser and system shortcuts (Alt + Left) pass.
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
       const { model: m, active: cur } = latest.current;
       const last = m.points.length - 1;
       let i = cur;

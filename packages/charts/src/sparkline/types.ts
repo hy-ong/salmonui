@@ -44,8 +44,8 @@ export interface SparklinePointEvent {
   readonly nativeEvent: MouseEvent | KeyboardEvent | PointerEvent;
 }
 
-/** Draws the mark elements (`<path>`, `<rect>`, `<circle>`) on a canvas of `width` x `height` drawing px. */
-export type SparklineCanvasRenderer = (canvas: HTMLCanvasElement, marks: readonly ReactElement[], width: number, height: number) => void;
+/** Draws the mark elements (`<path>`, `<rect>`, `<circle>`) on a canvas of `width` x `height` drawing px; may return a cleanup, run before the next draw and on unmount. */
+export type SparklineCanvasRenderer = (canvas: HTMLCanvasElement, marks: readonly ReactElement[], width: number, height: number) => void | (() => void);
 
 /** Built-in text of a Sparkline (`text` prop; the `sparkline` entry of a `LocaleProvider` catalog). */
 export interface SparklineText {
@@ -91,7 +91,7 @@ export interface SparklineProps {
   readonly locale?: string | undefined;
   readonly bands?: readonly SparklineBand[] | undefined;
   readonly domain?: { readonly x?: readonly [number, number] | undefined; readonly y?: readonly [number, number] | undefined } | undefined;
-  /** Value of the axis line (and the column / area base). Default 0 when the data crosses it, else none. */
+  /** Draws the axis line at this value, and grows columns and areas from it. Without it there is no line and they grow from 0. */
   readonly baseline?: number | undefined;
   /** Range padding around the y extent. Default `normal` (half a marker). */
   readonly padding?: 'none' | 'normal' | 'additional' | undefined;

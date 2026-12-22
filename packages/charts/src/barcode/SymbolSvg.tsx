@@ -4,8 +4,9 @@
 // mirrored in RTL (`direction: ltr` on the root: a mirrored symbol does not
 // scan). Export code is a lazy chunk (`internal/viz/export.ts`).
 
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
+import { useStableHandle } from '../internal/handle.js';
 import type { EncodeFailure } from './encode/fail.js';
 import { drawingToSvg, FONT_SIZE, hexContrast, type Drawing } from './render.js';
 
@@ -61,7 +62,7 @@ export function SymbolSvg(props: SymbolSvgProps): ReactNode {
   const { drawing: dr, failure, color, background, onInvalid } = props;
   const svgRef = useRef<SVGSVGElement | null>(null);
   const markup = () => (dr ? drawingToSvg(dr, props.label, color, background) : `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${props.label.replace(/"/g, '&quot;')}"/>`);
-  useImperativeHandle(props.apiRef, () => {
+  useStableHandle(props.apiRef, () => {
     const blob = async (format: BarcodeImageFormat = 'png', options: { scale?: number | undefined } = {}): Promise<Blob> => {
       const svg = svgRef.current;
       if (format === 'svg' || !svg) return new Blob([svg ? new XMLSerializer().serializeToString(svg) : markup()], { type: 'image/svg+xml;charset=utf-8' });

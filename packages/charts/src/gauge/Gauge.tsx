@@ -7,15 +7,17 @@
 // pointer. The drag preview and the hover target live in the per-instance
 // store, never in React state.
 
-import { lazy, Suspense, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { layoutLegend, layoutTitles, lineHeight, numberFormatter, pct, tableModel, type LegendLayout } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
+import { useStableHandle } from '../internal/handle.js';
 import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { warnLowContrastDataColors } from '../internal/data-colors.js';
 import { childProps } from '../internal/viz/children.js';
 import { VizFigure } from '../internal/viz/figure.js';
 import { FrameTitles } from '../internal/viz/frame.js';
+import { isShortcut } from '../internal/viz/keyboard.js';
 import { LegendButtons, LegendSvg, type VizLegendItem } from '../internal/viz/legend.js';
 import { useVizSelector, useVizStore } from '../internal/viz/store.js';
 import { snap, stepOf, valueAtPoint } from './drag.js';
@@ -349,7 +351,7 @@ export function Gauge(props: GaugeProps): ReactNode {
   };
   const onThumbKeyDown = (t: Thumb) => (event: KeyboardEvent<HTMLDivElement>) => {
     // Arrow keys follow the data direction, which never mirrors.
-    const steps = KEY_STEPS[event.key];
+    const steps = isShortcut(event) ? undefined : KEY_STEPS[event.key];
     if (steps === undefined) return;
     event.preventDefault();
     const next = snap(steps === 1e9 ? t.hi : steps === -1e9 ? t.lo : t.value + steps * t.step, t.step, axisRange(axes[t.axis]!).min, t.lo, t.hi);
@@ -389,7 +391,7 @@ export function Gauge(props: GaugeProps): ReactNode {
     userChange.current = false;
   });
 
-  useImperativeHandle(props.ref, () => {
+  useStableHandle(props.ref, () => {
     const svg = () => svgRef.current;
     const io = () => import('../internal/viz/export.js');
     const blob = async (format: 'png' | 'jpeg' | 'svg' = 'png', scale?: number) => (await io()).toBlob(svg()!, { format, scale });

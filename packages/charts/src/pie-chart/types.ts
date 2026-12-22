@@ -14,7 +14,7 @@ export type AccumulationChangeEvent = VizChangeEvent<'click' | 'legend' | 'keybo
 export interface AccumulationPoint {
   /** Ring (series) index; 0 without `series`. */
   readonly series: number;
-  /** Index in the series data (`-1` for the grouped "Others" slice). */
+  /** Index in the series data (the data length for the grouped "Others" slice). */
   readonly index: number;
   readonly label: string;
   readonly value: number;
@@ -164,7 +164,7 @@ export interface PieChartProps extends AccumulationBaseProps {
   readonly text?: Partial<PieChartText> | undefined;
   /** Concentric rings, inner to outer; overrides `data` / `valueField` / `labelField`. */
   readonly series?: readonly AccumulationSeries[] | undefined;
-  /** Outer radius: px or a percent of the half of the shorter side (`'80%'`). Default `'80%'`. */
+  /** Outer radius: px or a percent of the half of the shorter side (`'80%'`). Default `'90%'`, or `'70%'` when labels may sit outside (labels on, `position` not `'inside'`, not `size="small"`). */
   readonly radius?: number | string | undefined;
   /** Doughnut hole: px, or a percent of the radius (`'50%'`). Default 0. */
   readonly innerRadius?: number | string | undefined;

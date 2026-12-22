@@ -11,7 +11,8 @@ import { layoutFrame, lineHeight, n2, numberFormatter, rectAt, sankeyLayout, san
 import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { VizFigure } from '../internal/viz/figure.js';
 import { FocusAnnouncement, FrameTitles, pointerSource, surfaceStyle, toDrawing, useFrame, useVizInstance, type Frame } from '../internal/viz/frame.js';
-import { LegendButtons, LegendSvg, type VizLegendItem } from '../internal/viz/legend.js';
+import { isShortcut } from '../internal/viz/keyboard.js';
+import { LegendButtons, LegendSvg, useLegendPager, type VizLegendItem } from '../internal/viz/legend.js';
 import { useVizSelector } from '../internal/viz/store.js';
 import { VizTooltip } from '../internal/viz/tooltip.js';
 import type { SankeyChartProps, SankeyLinkInfo, SankeyNodeInfo } from './types.js';
@@ -67,6 +68,7 @@ export function SankeyChart(props: SankeyChartProps): ReactNode {
     return c ? { ...base, color: c } : base;
   });
   const links: SankeyLinkInfo[] = layout.links.map((l) => ({ index: l.index, source: nodes[l.source] as SankeyNodeInfo, target: nodes[l.target] as SankeyNodeInfo, value: l.value }));
+  const legendPager = useLegendPager(frameLayout.legend, size.width, size.height);
   // The legend follows `getNodeStyle` like the nodes, links and tooltip.
   const legendMarks = legendItems.map((it, i) => ({ ...it, color: nodes[i]?.color ?? it.color }));
   const linkStyle = links.map((l) => props.getLinkStyle?.(l));
@@ -140,7 +142,7 @@ export function SankeyChart(props: SankeyChartProps): ReactNode {
     return b ? [...b.sourceLinks, ...b.targetLinks] : [];
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!N) return;
+    if (!N || isShortcut(event)) return;
     let cur = store.get().focus;
     // New data can remove the focused target (or its flow from the entered node): start over.
     if (cur >= N && !nodeLinks(originRef.current).includes(cur - N)) cur = -1;
@@ -211,6 +213,13 @@ export function SankeyChart(props: SankeyChartProps): ReactNode {
     emitHover(next);
   };
 
+  const onBlur = () => {
+    // The keyboard target was reported as a hover.
+    const { focus, hover } = store.get();
+    if (focus >= 0 && hover < 0) emitHover(-1);
+    store.set({ focus: -1, tip: null });
+  };
+
   const counted = (message: LocaleMessage, count: number) => formatMessage(message, { count }, locale);
   const describeLink = (l: SankeyLinkInfo) => formatMessage(text.link, { source: l.source.label, target: l.target.label, value: format(l.value) });
   const describe = (t: number): string => {
@@ -266,7 +275,7 @@ export function SankeyChart(props: SankeyChartProps): ReactNode {
           </defs>
         ) : null}
         <SankeyMarks frame={frame} model={model} highlight={props.highlight !== false} labels={labelsOpt !== false} outside={outside} vertical={vertical} formatLabel={props.formatLabel} />
-        {frameLayout.legend ? <LegendSvg layout={frameLayout.legend} items={legendMarks} page={0} /> : null}
+        {frameLayout.legend ? <LegendSvg layout={frameLayout.legend} items={legendMarks} page={legendPager.page} /> : null}
       </svg>
       <div
         className="salmon-viz-plot"
@@ -279,7 +288,7 @@ export function SankeyChart(props: SankeyChartProps): ReactNode {
         onPointerLeave={() => hoverAt(-1, 0, 0)}
         onClick={onClick}
         onKeyDown={onKeyDown}
-        onBlur={() => store.set({ focus: -1, tip: null })}
+        onBlur={onBlur}
       />
       {frameLayout.legend ? (
         <LegendButtons
@@ -287,7 +296,7 @@ export function SankeyChart(props: SankeyChartProps): ReactNode {
           items={legendItems}
           width={size.width}
           height={size.height}
-          page={0}
+          {...legendPager}
           label={legendCfg.title ?? text.legend}
           toggle={false}
           onHighlight={(id) => store.set({ legendHover: id === null ? -1 : props.nodes.findIndex((n) => n.id === id) })}

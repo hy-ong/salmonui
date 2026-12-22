@@ -5,9 +5,11 @@
 // separate entry rather than a lazy chunk: `/sparkline` stays a few
 // kilobytes for grid cells and never carries a loader for it. Colors
 // (`var(--salmon-*)` or data colors) are resolved through the computed style
-// once per distinct value; the canvas is drawn at the device pixel ratio.
+// once per distinct value, again after a theme change; the canvas is drawn at
+// the device pixel ratio.
 
 import type { ReactElement } from 'react';
+import { onThemeChange } from '../internal/theme-change.js';
 import type { SparklineCanvasRenderer } from './types.js';
 
 type MarkProps = {
@@ -40,8 +42,7 @@ function resolver(canvas: HTMLCanvasElement): (color: string) => string {
   };
 }
 
-/** Draws the sparkline marks (`<path>`, `<rect>`, `<circle>` elements) on `canvas`, sized `width` x `height` drawing px. */
-export const sparklineCanvas: SparklineCanvasRenderer = (canvas, marks, width, height) => {
+function draw(canvas: HTMLCanvasElement, marks: readonly ReactElement[], width: number, height: number): void {
   const dpr = Math.max(1, globalThis.devicePixelRatio || 1);
   canvas.width = Math.max(1, Math.round(width * dpr));
   canvas.height = Math.max(1, Math.round(height * dpr));
@@ -77,4 +78,11 @@ export const sparklineCanvas: SparklineCanvasRenderer = (canvas, marks, width, h
       ctx.fill();
     }
   }
+}
+
+/** Draws the sparkline marks (`<path>`, `<rect>`, `<circle>` elements) on `canvas`, sized `width` x `height` drawing px, and redraws them when the theme changes. */
+export const sparklineCanvas: SparklineCanvasRenderer = (canvas, ...rest) => {
+  const redraw = () => draw(canvas, ...rest);
+  redraw();
+  return onThemeChange(canvas, redraw);
 };

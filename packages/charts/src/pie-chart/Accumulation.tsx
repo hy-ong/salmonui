@@ -11,7 +11,8 @@ import { useLocale } from '@salmonui/core/internal/locale';
 import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { VizFigure } from '../internal/viz/figure.js';
 import { changeEvent, FrameTitles, pointerSource, surfaceStyle, toDrawing, toggleIn, useFrame, useVizInstance, type Frame, type VizChangeSource } from '../internal/viz/frame.js';
-import { LegendButtons, LegendSvg, type VizLegendItem } from '../internal/viz/legend.js';
+import { isShortcut } from '../internal/viz/keyboard.js';
+import { LegendButtons, LegendSvg, useLegendPager, type VizLegendItem } from '../internal/viz/legend.js';
 import { useVizSelector } from '../internal/viz/store.js';
 import { VizTooltip } from '../internal/viz/tooltip.js';
 import type { AccumulationBaseProps, AccumulationPoint, AccumulationPointRef, AccumulationSeries, PieChartText } from './types.js';
@@ -172,6 +173,7 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
     subtitle: small ? undefined : base.subtitle,
     legend: legendOn && legendItems.length ? { position: legendOptions.position ?? 'bottom', items: legendItems, title: legendOptions.title } : null,
   });
+  const legendPager = useLegendPager(layout.legend, size.width, size.height);
   const labelOf = (p: AccumulationPoint) => (base.formatLabel ? base.formatLabel(p) : `${p.label}: ${format(p.value)}`);
   const active = hover >= 0 ? hover : focus;
   const geo = props.geometry({ rings, hidden, plot: layout.plot, frame: layout, format, labelOf, active }, frame);
@@ -216,7 +218,7 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const n = marks.length;
-    if (!n) return;
+    if (!n || isShortcut(event)) return;
     const cur = store.get().focus;
     let next = cur;
     switch (event.key) {
@@ -370,7 +372,7 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
             {text.noData}
           </text>
         ) : null}
-        {layout.legend ? <LegendSvg layout={layout.legend} items={legendItems} page={0} /> : null}
+        {layout.legend ? <LegendSvg layout={layout.legend} items={legendItems} page={legendPager.page} /> : null}
       </svg>
       {visibleCount === 0 && base.renderEmpty ? <div className="salmon-accumulation-empty">{base.renderEmpty()}</div> : null}
       {geo.overlay}
@@ -400,7 +402,7 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
           items={legendItems}
           width={size.width}
           height={size.height}
-          page={0}
+          {...legendPager}
           label={legendOptions.title ?? text.legend}
           toggle={legendOptions.toggle !== false}
           onToggle={legendOptions.toggle === false ? undefined : (id, event) => setHidden(toggleIn(hiddenList, Number(id)), changeEvent(event.type === 'click' && (event as MouseEvent).detail === 0 ? 'keyboard' : 'pointer', 'legend'))}

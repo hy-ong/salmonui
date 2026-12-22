@@ -184,6 +184,11 @@ describe('StockChart', () => {
       assert.ok(indicatorSeries(kind, daily, { x: 'd', open: 'o', high: 'h', low: 'l', close: 'c', volume: 'v' }).length >= 1, kind);
     }
   });
+  it('a null close is a missing value of the indicators, not 0', () => {
+    const rows = daily.slice(0, 40).map((r, i) => (i === 20 ? { ...r, c: null } : r));
+    const v = indicatorSeries('momentum', rows, { x: 'd', close: 'c' })[0]?.data?.map((r) => (r as { v: number }).v) ?? [];
+    assert.ok(Number.isNaN(v[20]) && Number.isNaN(v[34]) && Number.isFinite(v[35]));
+  });
   it('stock events are drawn and listed for assistive technology; volume renders on its own axis', () => {
     const out = renderToString(h(StockChart, { ...base, volumeField: 'v', events: [{ date: '2024-03-01', label: 'Split', description: '2:1' }] }));
     assert.match(out, /class="salmon-stock-chart-event"[^>]*>Split</);
