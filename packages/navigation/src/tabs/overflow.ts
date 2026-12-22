@@ -28,6 +28,7 @@ export function useTabsOverflow(
   enabled: boolean,
   vertical: boolean,
   value: string | undefined,
+  spaced: boolean,
 ): TabsOverflowMenu | null {
   const [hidden, setHidden] = useState<ReadonlySet<string>>(NONE);
   const [open, setOpen] = useState(false);
@@ -35,7 +36,9 @@ export function useTabsOverflow(
   const watcher = useRef<{ readonly measure: () => void; readonly stop: () => void } | null>(null);
   const options = useRef<UseOverflowOptions>({});
   useLayoutEffect(() => {
-    options.current = { orientation: vertical ? 'vertical' : 'horizontal', pinned: value ?? null };
+    // `tabGap` is the gap of the strip, not of the measured wrapper.
+    const gap = enabled && spaced && strip.current ? parseFloat(getComputedStyle(strip.current).columnGap) || 0 : undefined;
+    options.current = { orientation: vertical ? 'vertical' : 'horizontal', pinned: value ?? null, gap };
     watcher.current?.measure();
   });
   useLayoutEffect(() => {

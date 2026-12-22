@@ -4,8 +4,18 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 // Render-safe: browser APIs only in effects and event handlers. The overflow
 // menu (`@salmonui/buttons/menu`) and drag reordering are lazy chunks.
 export { Tabs, TabList, Tab, TabPanel, TABS_DEFAULT_LOCALE_TEXT } from './tabs/Tabs.js';
-export type { TabsProps, TabListProps, TabProps, TabRenderProps, TabPanelProps } from './tabs/Tabs.js';
+export type { TabsProps, TabListProps, TabProps, TabRenderProps, TabPanelProps, TabData } from './tabs/Tabs.js';
 export type {
+  TabsAddEvent,
+  TabsAlign,
+  TabsAnimation,
+  TabsIndicator,
+  TabsListScrollEvent,
+  TabsMoreMenuContext,
+  TabsOverflowEntry,
+  TabsRenderMoreMenu,
+  TabsSize,
+  TabsVariant,
   TabCloseEvent,
   TabIconPlacement,
   TabsActivation,

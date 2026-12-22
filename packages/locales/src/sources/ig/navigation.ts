@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Pịgharịa taabụ ihu',
   moreTabs: 'Taabụ ndị ọzọ',
   close: 'Mechie',
+  addTab: 'Tinye taabụ',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

@@ -35,7 +35,7 @@ test.describe('LocaleProvider with the zh-Hant pack', () => {
     await expect(page.getByRole('navigation', { name: '分頁' }).first()).toBeVisible();
     await expect(pager.getByRole('button', { name: '下一頁', exact: true })).toBeVisible();
     await expect(pager.getByRole('button', { name: '上一頁', exact: true })).toBeVisible();
-    await expect(pager).toContainText('第 1 頁，共 40 頁');
+    await expect(pager).toContainText('第 1 頁，共 48 頁');
     expect(problems).toEqual([]);
   });
 

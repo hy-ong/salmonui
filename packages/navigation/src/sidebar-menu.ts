@@ -4,8 +4,8 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 // Vertical application navigation: links, submenus, group headings, router
 // links through `renderLink`, and an icon rail with flyout submenus.
 export { SidebarMenu } from './sidebar-menu/SidebarMenu.js';
-export type { SidebarMenuExpandedChangeEvent, SidebarMenuLinkProps, SidebarMenuProps, SidebarMenuSelectedChangeEvent, SidebarMenuSource } from './sidebar-menu/SidebarMenu.js';
-export type { SidebarMenuEntry, SidebarMenuGroup, SidebarMenuItem } from './sidebar-menu/model.js';
+export type { SidebarMenuExpandedChangeEvent, SidebarMenuExpandIconContext, SidebarMenuLinkProps, SidebarMenuProps, SidebarMenuSelectedChangeEvent, SidebarMenuSource } from './sidebar-menu/SidebarMenu.js';
+export type { SidebarMenuChild, SidebarMenuDivider, SidebarMenuEntry, SidebarMenuFlyoutOffset, SidebarMenuGroup, SidebarMenuItem } from './sidebar-menu/model.js';
 export { SIDEBAR_MENU_DEFAULT_LOCALE_TEXT } from './sidebar-menu/locale.js';
 export type { SidebarMenuLocaleText } from './sidebar-menu/locale.js';
 

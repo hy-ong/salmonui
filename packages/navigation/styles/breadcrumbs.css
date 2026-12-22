@@ -1,6 +1,6 @@
 /* @salmonui/react/breadcrumbs.
    Colors-only: --salmon-* variables, logical properties. Self-contained; the
-   ellipsis menu popup uses @salmonui/react/menu/styles.css. */
+   ellipsis and item menu popups use @salmonui/react/menu/styles.css. */
 
 .salmon-breadcrumbs {
   min-inline-size: 0;
@@ -51,7 +51,7 @@
 :where([dir='rtl']) { --salmon-dir: -1; }
 :where([dir='ltr']) { --salmon-dir: 1; }
 
-.salmon-breadcrumbs:not([data-separator]) .salmon-breadcrumbs-item:not(:first-child)::before {
+.salmon-breadcrumbs-item:not([data-separator]):not(:first-child)::before {
   content: '';
   inline-size: 0.35em;
   block-size: 0.35em;
@@ -95,7 +95,8 @@
 }
 
 .salmon-breadcrumbs-link:focus-visible,
-.salmon-breadcrumbs .salmon-breadcrumbs-ellipsis:focus-visible {
+.salmon-breadcrumbs .salmon-breadcrumbs-ellipsis:focus-visible,
+.salmon-breadcrumbs .salmon-breadcrumbs-menu:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
   outline-offset: var(--salmon-state-focus-ring-offset);
 }
@@ -109,7 +110,8 @@
   color: var(--salmon-text-disabled);
 }
 
-.salmon-breadcrumbs .salmon-breadcrumbs-ellipsis {
+.salmon-breadcrumbs .salmon-breadcrumbs-ellipsis,
+.salmon-breadcrumbs .salmon-breadcrumbs-menu {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -126,12 +128,19 @@
   cursor: pointer;
 }
 
-.salmon-breadcrumbs .salmon-breadcrumbs-ellipsis:hover:not(:disabled) {
+.salmon-breadcrumbs .salmon-breadcrumbs-ellipsis:hover:not(:disabled),
+.salmon-breadcrumbs .salmon-breadcrumbs-menu:hover:not(:disabled) {
   color: var(--salmon-text-primary);
   background: var(--salmon-surface-hover);
 }
 
-.salmon-breadcrumbs .salmon-breadcrumbs-ellipsis:disabled {
+.salmon-breadcrumbs .salmon-breadcrumbs-ellipsis:disabled,
+.salmon-breadcrumbs .salmon-breadcrumbs-menu:disabled {
   color: var(--salmon-text-disabled);
   cursor: default;
+}
+
+/* The icon, label and arrow of a menu button. */
+.salmon-breadcrumbs .salmon-breadcrumbs-menu {
+  gap: var(--salmon-space-2);
 }

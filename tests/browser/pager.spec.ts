@@ -23,26 +23,26 @@ test.describe('Pager', () => {
     const problems = await open(page);
     const basic = nav(page, 'basic');
     await expect(current(page, 'basic')).toHaveText('1');
-    await expect(info(page, 'basic')).toHaveText('1 of 84 pages (1,000 items)');
+    await expect(info(page, 'basic')).toHaveText('1 of 100 pages (1,000 items)');
     await basic.getByRole('button', { name: 'Next page', exact: true }).click();
     await expect(current(page, 'basic')).toHaveText('2');
     await basic.getByRole('button', { name: 'Page 5', exact: true }).click();
-    await expect(info(page, 'basic')).toHaveText('5 of 84 pages (1,000 items)');
+    await expect(info(page, 'basic')).toHaveText('5 of 100 pages (1,000 items)');
     await basic.getByRole('button', { name: 'Next pages', exact: true }).click();
     await expect(current(page, 'basic')).toHaveText('9');
     await expect(basic.locator('[data-part="number"]')).toHaveText(['9', '10', '11', '12', '13', '14', '15', '16']);
     await basic.getByRole('button', { name: 'Last page', exact: true }).click();
-    await expect(current(page, 'basic')).toHaveText('84');
+    await expect(current(page, 'basic')).toHaveText('100');
     await expect(basic.getByRole('button', { name: 'Next page', exact: true })).toHaveAttribute('aria-disabled', 'true');
     await basic.getByRole('button', { name: 'Next page', exact: true }).click({ force: true }); // aria-disabled: Playwright treats it as disabled; the click must be inert
-    await expect(current(page, 'basic')).toHaveText('84');
+    await expect(current(page, 'basic')).toHaveText('100');
     await basic.getByRole('button', { name: 'First page', exact: true }).click();
     await expect(current(page, 'basic')).toHaveText('1');
     expect(await events(page)).toEqual([
       ['basic', 2, 'pointer'],
       ['basic', 5, 'pointer'],
       ['basic', 9, 'pointer'],
-      ['basic', 84, 'pointer'],
+      ['basic', 100, 'pointer'],
       ['basic', 1, 'pointer'],
     ]);
     expect(problems).toEqual([]);
@@ -60,12 +60,12 @@ test.describe('Pager', () => {
     await page.keyboard.press('PageUp');
     await expect(current(page, 'basic')).toHaveText('1');
     await page.keyboard.press('End');
-    await expect(current(page, 'basic')).toHaveText('84');
+    await expect(current(page, 'basic')).toHaveText('100');
     await expect(current(page, 'basic')).toBeFocused();
     await page.keyboard.press('Home');
     await expect(current(page, 'basic')).toHaveText('1');
     await page.keyboard.press('Control+Alt+PageDown');
-    await expect(current(page, 'basic')).toHaveText('84');
+    await expect(current(page, 'basic')).toHaveText('100');
     await page.keyboard.press('Control+Alt+PageUp');
     await expect(current(page, 'basic')).toHaveText('1');
     // Tab moves between the controls; Enter / Space press the focused button.
@@ -84,15 +84,15 @@ test.describe('Pager', () => {
     ]);
     // Keys on the page size select do not page: End stays with the select instead of paging to the
     // last page. What the select itself does with End is platform behavior: Chromium on Linux and
-    // Windows picks the last option (20 per page, which re-pages from item 37 to page 2), Chromium on
-    // macOS leaves a closed select unchanged (12 per page, page 4). The select's value is final when
+    // Windows picks the last option (100 per page, which re-pages from item 31 to page 1), Chromium on
+    // macOS leaves a closed select unchanged (10 per page, page 4). The select's value is final when
     // the key press returns; either way the pager's own key map must not run.
     const select = nav(page, 'basic').locator('select');
     await select.focus();
     await page.keyboard.press('End');
     const size = await select.inputValue();
-    expect(['12', '20']).toContain(size);
-    await expect(current(page, 'basic')).toHaveText(size === '20' ? '2' : '4');
+    expect(['10', '100']).toContain(size);
+    await expect(current(page, 'basic')).toHaveText(size === '100' ? '1' : '4');
     expect((await events(page)).filter((e) => e[2] === 'keyboard')).toEqual([]);
   });
 
@@ -207,13 +207,13 @@ test.describe('Pager', () => {
     await expect(info(page, 'controlled')).toHaveText('1 of 1 pages (200 items)');
     await expect(select).toHaveValue('all');
     await expect(c.getByRole('button', { name: 'Last page', exact: true })).toHaveAttribute('aria-disabled', 'true');
-    // Uncontrolled page size: the default 12, `true` options.
+    // Uncontrolled page size: the default 10, `true` options.
     const basic = nav(page, 'basic').locator('select');
-    await expect(basic).toHaveValue('12');
-    await expect(basic.locator('option')).toHaveText(['All', '5', '10', '12', '20']);
+    await expect(basic).toHaveValue('10');
+    await expect(basic.locator('option')).toHaveText(['10', '20', '50', '100']);
     await nav(page, 'basic').getByRole('button', { name: 'Page 8', exact: true }).click();
-    await basic.selectOption('5');
-    await expect(info(page, 'basic')).toHaveText('17 of 200 pages (1,000 items)');
+    await basic.selectOption('20');
+    await expect(info(page, 'basic')).toHaveText('4 of 50 pages (1,000 items)');
   });
 
   test('pageJump: Enter or blur goes to the typed page once, clamped; Escape and non-numbers restore the page', async ({ page }) => {
@@ -228,18 +228,18 @@ test.describe('Pager', () => {
     await expect(field).toBeFocused();
     await field.fill('999');
     await field.blur();
-    await expect(current(page, 'basic')).toHaveText('84');
-    await expect(field).toHaveValue('84');
+    await expect(current(page, 'basic')).toHaveText('100');
+    await expect(field).toHaveValue('100');
     await field.fill('3');
     await field.press('Escape');
-    await expect(field).toHaveValue('84');
+    await expect(field).toHaveValue('100');
     await field.fill('x');
     await field.press('Enter');
-    await expect(field).toHaveValue('84');
-    await expect(current(page, 'basic')).toHaveText('84');
+    await expect(field).toHaveValue('100');
+    await expect(current(page, 'basic')).toHaveText('100');
     expect(await events(page)).toEqual([
       ['basic', 7, 'keyboard'],
-      ['basic', 84, 'keyboard'],
+      ['basic', 100, 'keyboard'],
     ]);
   });
 
@@ -275,7 +275,7 @@ test.describe('Pager', () => {
     await expect(n.locator('[data-part="number"]:visible')).toHaveText(['10']);
     await expect(n.locator('[data-part$="-set"]:visible')).toHaveCount(0);
     await expect(n.locator('.salmon-pager-items')).toBeHidden();
-    await expect(n.locator('.salmon-pager-pages')).toHaveText('10 of 42 pages');
+    await expect(n.locator('.salmon-pager-pages')).toHaveText('10 of 50 pages');
     await expect(n.getByRole('button', { name: 'Next page', exact: true })).toBeVisible();
     await expect(nav(page, 'basic').locator('[data-part="number"]:visible')).toHaveCount(8);
     await expect(nav(page, 'basic').locator('.salmon-pager-items')).toBeVisible();

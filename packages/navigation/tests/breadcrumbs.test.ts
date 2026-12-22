@@ -222,3 +222,43 @@ describe('disabled', () => {
     assert.match(html, /<a class="salmon-breadcrumbs-text" aria-disabled="true">Item 0<\/a>/);
   });
 });
+
+describe('items, menus and separators', () => {
+  const render = (props: Props) => renderToString(h(Breadcrumbs, props));
+
+  it('items render as BreadcrumbItem; path accumulates, params fill paths and string labels', () => {
+    const html = render({
+      params: { id: 'a b' },
+      items: [{ label: 'Home', path: '/' }, { label: 'Users', path: '/users/' }, { label: 'User :id :x', path: ':id' }, { label: 'Own', path: 'edit', href: '/own' }, { label: 'End' }],
+    });
+    assert.match(html, /href="\/">Home<\/a>/);
+    assert.match(html, /href="\/users">Users<\/a>/);
+    assert.match(html, /href="\/users\/a%20b">User a b :x<\/a>/);
+    assert.match(html, /href="\/own">Own<\/a>/);
+    assert.match(html, /<span class="salmon-breadcrumbs-text" aria-current="page">End<\/span>/);
+  });
+
+  it('renderItem renders links and the current text with the path context', () => {
+    const html = render({
+      items: [{ label: 'A', path: 'a' }, { label: 'B', path: 'b' }],
+      renderItem: ({ props, paths, current }: { props: Props; paths: string[]; current: boolean }) => h(current ? 'b' : 'a', { ...props, 'data-paths': paths.join(',') }),
+    });
+    assert.match(html, /href="\/a" data-paths="a">A<\/a>/);
+    assert.match(html, /<b class="salmon-breadcrumbs-text" aria-current="page" data-paths="a,b">B<\/b>/);
+  });
+
+  it('an item separator replaces only the separator after that item', () => {
+    const html = render({ items: [{ label: 'A', separator: '>' }, { label: 'B' }, { label: 'C' }] });
+    assert.match(tag(html, /<li[^>]*data-index="1"[^>]*>/), /data-separator="custom"/);
+    assert.doesNotMatch(tag(html, /<li[^>]*data-index="2"[^>]*>/), /data-separator/);
+  });
+
+  it('menu: the whole label is the button without href, a separate arrow with href', () => {
+    const menu = [{ id: 'x', label: 'X' }];
+    const html = render({ items: [{ label: 'Docs', href: '/docs', menu }, { label: 'Page', menu }] });
+    assert.match(html, />Docs<\/a><button[^>]*aria-label="Docs"/);
+    const whole = tag(html, /<button[^>]*salmon-breadcrumbs-menu"[^>]*>/);
+    assert.match(whole, /aria-haspopup="menu"/);
+    assert.match(whole, /aria-current="page"/);
+  });
+});

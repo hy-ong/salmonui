@@ -53,6 +53,79 @@
 :where([dir='rtl']) { --salmon-dir: -1; }
 :where([dir='ltr']) { --salmon-dir: 1; }
 
+/* loop: the first slides stand after the last one while the carousel is at an edge. The spacer
+   is the room they need: a transformed slide alone leaves no space for the end peek. */
+.salmon-carousel-track[data-wrap]::after {
+  content: '';
+  flex: 0 0 calc((100% + var(--salmon-carousel-gap)) * 2);
+}
+
+.salmon-carousel-slide[data-wrapped] {
+  translate: calc((100% + var(--salmon-carousel-gap)) * var(--salmon-carousel-total, 0) * var(--salmon-dir, 1)) 0;
+}
+
+.salmon-carousel[data-orientation='vertical'] .salmon-carousel-slide[data-wrapped] {
+  translate: 0 calc((100% + var(--salmon-carousel-gap)) * var(--salmon-carousel-total, 0));
+}
+
+/* A timed move or a drag holds the track. */
+.salmon-carousel-track[data-moving] {
+  scroll-snap-type: none;
+}
+
+.salmon-carousel[data-draggable] .salmon-carousel-track {
+  cursor: grab;
+}
+
+.salmon-carousel[data-draggable] .salmon-carousel-track[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.salmon-carousel[data-adaptive] .salmon-carousel-track {
+  align-items: flex-start;
+  transition: block-size var(--salmon-carousel-duration, var(--salmon-motion-duration-normal)) var(--salmon-carousel-easing, var(--salmon-motion-easing));
+}
+
+/* Vertical: the script sets the track's height to the tallest slide. Not a scroller for the
+   wheel or touch, which stay with the page. */
+.salmon-carousel[data-orientation='vertical'] .salmon-carousel-track {
+  box-sizing: border-box;
+  flex-direction: column;
+  padding-block: var(--salmon-carousel-peek-size);
+  padding-inline: 0;
+  overflow: hidden;
+  scroll-snap-type: y mandatory;
+  scroll-padding-block: var(--salmon-carousel-peek-size);
+  scroll-padding-inline: 0;
+}
+
+.salmon-carousel[data-orientation='vertical'] .salmon-carousel-track[data-moving] {
+  scroll-snap-type: none;
+}
+
+.salmon-carousel[data-orientation='vertical'] .salmon-carousel-slide {
+  min-block-size: 0;
+}
+
+/* Before mount, and while the script measures: stacked in one cell, as tall as the tallest. */
+.salmon-carousel[data-orientation='vertical']:not([data-ready]) .salmon-carousel-track {
+  display: grid;
+}
+
+.salmon-carousel[data-orientation='vertical']:not([data-ready]) .salmon-carousel-track::after {
+  content: none;
+}
+
+.salmon-carousel[data-orientation='vertical']:not([data-ready]) .salmon-carousel-slide {
+  grid-area: 1 / 1;
+  translate: none;
+}
+
+.salmon-carousel[data-orientation='vertical']:not([data-ready]) .salmon-carousel-slide:not([data-active]) {
+  visibility: hidden;
+}
+
 /* Server render and first paint: the selected slide is placed by CSS (no layout read before mount). */
 .salmon-carousel:not([data-ready]) .salmon-carousel-slide {
   translate: calc((100% + var(--salmon-carousel-gap)) * var(--salmon-carousel-index, 0) * -1 * var(--salmon-dir, 1)) 0;
@@ -69,7 +142,7 @@
   translate: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--salmon-motion-duration-normal) var(--salmon-motion-easing), visibility 0s linear var(--salmon-motion-duration-normal);
+  transition: opacity var(--salmon-carousel-duration, var(--salmon-motion-duration-normal)) var(--salmon-carousel-easing, var(--salmon-motion-easing)), visibility 0s linear var(--salmon-carousel-duration, var(--salmon-motion-duration-normal));
 }
 
 .salmon-carousel[data-effect='fade'] .salmon-carousel-slide[data-active] {
@@ -116,6 +189,20 @@
 .salmon-carousel-play {
   inset-block-start: var(--salmon-space-2);
   inset-inline-end: var(--salmon-space-2);
+}
+
+.salmon-carousel[data-orientation='vertical'] :is(.salmon-carousel-previous, .salmon-carousel-next) {
+  inset-inline: 0;
+  margin-inline: auto;
+  translate: none;
+}
+
+.salmon-carousel[data-orientation='vertical'] .salmon-carousel-previous {
+  inset-block-start: var(--salmon-space-2);
+}
+
+.salmon-carousel[data-orientation='vertical'] .salmon-carousel-next {
+  inset-block: auto var(--salmon-space-2);
 }
 
 :is(.salmon-carousel-previous, .salmon-carousel-next, .salmon-carousel-play):hover:not(:disabled) {
@@ -168,6 +255,16 @@
 .salmon-carousel-next .salmon-carousel-icon {
   margin-inline-end: 3px;
   rotate: calc(135deg * var(--salmon-dir, 1));
+}
+
+.salmon-carousel[data-orientation='vertical'] .salmon-carousel-previous .salmon-carousel-icon {
+  margin: 3px 0 0;
+  rotate: calc(45deg * var(--salmon-dir, 1));
+}
+
+.salmon-carousel[data-orientation='vertical'] .salmon-carousel-next .salmon-carousel-icon {
+  margin: 0 0 3px;
+  rotate: calc(-135deg * var(--salmon-dir, 1));
 }
 
 .salmon-carousel-play .salmon-carousel-icon {
@@ -248,6 +345,29 @@
   block-size: 100%;
   background: var(--salmon-color-primary);
   transition: inline-size var(--salmon-motion-duration-normal) var(--salmon-motion-easing);
+}
+
+/* indicatorPlacement="start" | "end": a column beside the slides. */
+.salmon-carousel[data-indicators='start'] {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.salmon-carousel[data-indicators='end'] {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.salmon-carousel:is([data-indicators='start'], [data-indicators='end']) > .salmon-carousel-indicators {
+  flex-direction: column;
+}
+
+.salmon-carousel:is([data-indicators='start'], [data-indicators='end']) > .salmon-carousel-indicators[data-type='progress'] {
+  inline-size: 4px;
+  block-size: auto;
+}
+
+.salmon-carousel:is([data-indicators='start'], [data-indicators='end']) .salmon-carousel-progress {
+  inline-size: 100%;
+  transition-property: block-size;
 }
 
 @media (prefers-reduced-motion: reduce) {

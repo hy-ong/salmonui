@@ -100,7 +100,8 @@
   outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 
-.salmon-sidebar-menu-link[aria-current] {
+/* Selected: aria-current, or aria-pressed on an action with multiple selection. */
+.salmon-sidebar-menu-link:is([aria-current], [aria-pressed='true']) {
   font-weight: var(--salmon-font-weight-medium);
   color: var(--salmon-sidebar-menu-selected-fg);
   background: var(--salmon-sidebar-menu-selected-bg);
@@ -109,6 +110,15 @@
 /* A submenu that holds the selected item. */
 .salmon-sidebar-menu-link[data-active] {
   color: var(--salmon-sidebar-menu-selected-fg);
+}
+
+/* Danger items: destructive commands, in every state but disabled. */
+.salmon-sidebar-menu-item[data-danger] > .salmon-sidebar-menu-link:not(:disabled, [aria-disabled='true']) {
+  color: var(--salmon-color-danger-text);
+}
+
+.salmon-sidebar-menu-item[data-danger] > .salmon-sidebar-menu-link:not(:disabled, [aria-disabled='true']):is(:hover, [aria-current], [aria-pressed='true'], [data-sidebar-menu-flyout]:is([data-active], [aria-expanded='true'])) {
+  background: var(--salmon-color-danger-subtle);
 }
 
 .salmon-sidebar-menu-link:is(:disabled, [aria-disabled='true']) {
@@ -143,6 +153,32 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.salmon-sidebar-menu-extra {
+  flex: none;
+  font-size: var(--salmon-font-size-sm);
+  color: var(--salmon-sidebar-menu-group-fg);
+}
+
+.salmon-sidebar-menu-expand-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.salmon-sidebar-menu-expand-icon:empty {
+  display: none;
+}
+
+.salmon-sidebar-menu-divider {
+  margin-block: var(--salmon-space-2);
+  margin-inline: calc(var(--salmon-sidebar-menu-item-inset, 8px) + var(--salmon-space-2));
+  border-block-start: 1px solid var(--salmon-sidebar-menu-border);
+}
+
+.salmon-sidebar-menu-divider[data-dashed] {
+  border-block-start-style: dashed;
 }
 
 .salmon-sidebar-menu-badge {
@@ -207,8 +243,8 @@
   padding-inline: 0;
 }
 
-.salmon-sidebar-menu[data-collapsed] > .salmon-sidebar-menu-list > .salmon-sidebar-menu-item > .salmon-sidebar-menu-link > :is(.salmon-sidebar-menu-label, .salmon-sidebar-menu-badge),
-.salmon-sidebar-menu[data-collapsed] > .salmon-sidebar-menu-list > .salmon-sidebar-menu-group > .salmon-sidebar-menu-list > .salmon-sidebar-menu-item > .salmon-sidebar-menu-link > :is(.salmon-sidebar-menu-label, .salmon-sidebar-menu-badge),
+.salmon-sidebar-menu[data-collapsed] > .salmon-sidebar-menu-list > .salmon-sidebar-menu-item > .salmon-sidebar-menu-link > :is(.salmon-sidebar-menu-label, .salmon-sidebar-menu-extra, .salmon-sidebar-menu-badge),
+.salmon-sidebar-menu[data-collapsed] > .salmon-sidebar-menu-list > .salmon-sidebar-menu-group > .salmon-sidebar-menu-list > .salmon-sidebar-menu-item > .salmon-sidebar-menu-link > :is(.salmon-sidebar-menu-label, .salmon-sidebar-menu-extra, .salmon-sidebar-menu-badge),
 .salmon-sidebar-menu[data-collapsed] .salmon-sidebar-menu-group-label {
   position: absolute;
   inline-size: 1px;
@@ -292,7 +328,7 @@
 }
 
 @media (forced-colors: active) {
-  .salmon-sidebar-menu-link[aria-current] {
+  .salmon-sidebar-menu-link:is([aria-current], [aria-pressed='true']) {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }

@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'ٽيب اڳتي سرڪايو',
   moreTabs: 'وڌيڪ ٽيب',
   close: 'بند ڪريو',
+  addTab: 'ٽيب شامل ڪريو',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

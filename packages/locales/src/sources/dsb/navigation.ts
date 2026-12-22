@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Rejtariki doprědka kulnuś',
   moreTabs: 'Dalšne rejtariki',
   close: 'Zacyniś',
+  addTab: 'Rejtarik pśidaś',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

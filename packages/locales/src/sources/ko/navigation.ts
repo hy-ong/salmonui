@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: '탭을 앞으로 스크롤',
   moreTabs: '탭 더 보기',
   close: '닫기',
+  addTab: '탭 추가',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

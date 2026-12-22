@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Faire défiler les onglets vers l’avant',
   moreTabs: 'Plus d’onglets',
   close: 'Fermer',
+  addTab: 'Ajouter un onglet',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

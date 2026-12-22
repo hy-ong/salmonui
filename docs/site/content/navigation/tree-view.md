@@ -73,10 +73,10 @@ const [expanded, setExpanded] = useState<readonly TreeViewKey[]>(['docs']);
 ```
 
 `expanded` and `selected` are reactive rather than strictly controlled:
-without the prop the tree keeps its own state (starting empty), with the
-prop the tree starts from it and re-applies it whenever you pass a new
-array. There is no `defaultExpanded` or `defaultSelected`; pass the initial
-array once and update it from the change event when you need to read it.
+without the prop the tree keeps its own state, starting from
+`defaultExpanded` (a list, or `'all'` for every loaded item) and
+`defaultSelected`; with the prop the tree starts from it and re-applies it
+whenever you pass a new array.
 
 `expandOn` picks what toggles a parent besides its twisty:
 `'auto'` (default: double-click with a mouse, a tap on touch), `'click'`,
@@ -87,6 +87,26 @@ that contains the focused item moves focus to the parent.
  change many items with one store update and one flatten; `level`
 is 1-based (`expandAll({ level: 2 })` opens the first two levels,
 `collapseAll({ level: 2 })` closes level 2 and deeper).
+
+## Filtering
+
+`filter` searches the loaded items: a string is matched in the label (case
+ignored) and marked there, a function tests the item. Pass the text of your
+own search field:
+
+```tsx
+const [search, setSearch] = useState('');
+
+<TextField aria-label="Search files" value={search} onValueChange={setSearch} />
+<TreeView filter={search} /* ... */ />
+```
+
+`filterMode="hide"` (default) shows only the matches with their ancestors
+and descendants; `'mark'` keeps every item and marks the matches. Ancestors
+of a match show expanded while the filter is on, and return to their own
+state when it is cleared: `expanded` and `onExpandedChange` never include
+them. Keep the identity of a function stable; a new one filters again.
+`renderItem` receives `matched`.
 
 ## Selection
 
@@ -112,6 +132,8 @@ whole row shows hover and selection; `'label'` highlights the label
 only.
 
 `onItemClick({ id, item, source })` fires on a click or Enter.
+`onItemContextMenu({ id, item, event })` fires on a right-click or the
+context menu key; call `event.preventDefault()` and open your own menu.
 
 ## Keyboard
 
@@ -189,6 +211,11 @@ each render and kept per id.
 picks the collator.
 
 <!-- demo: tree-view-large -->
+
+`variant="directory"` is a file tree: folder and file icons where
+`getItemIcon` gives none, a click opens a folder (`expandOn` defaults to
+`'click'`) and the selected row is solid. `showLines` draws lines from
+parents to their children.
 
 ## Server rendering
 

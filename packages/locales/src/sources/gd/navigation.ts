@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Sgrolaich na tabaichean air adhart',
   moreTabs: 'Barrachd thabaichean',
   close: 'Dùin',
+  addTab: 'Cuir taba ris',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

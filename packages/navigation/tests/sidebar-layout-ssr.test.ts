@@ -14,7 +14,7 @@ for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'requestAn
 
 const { createElement: h } = await import('react');
 const { renderToString } = await import('react-dom/server');
-const { SidebarLayout, SidebarHeader, SidebarPanel, SidebarMain, SidebarTrigger, SIDEBAR_LAYOUT_DEFAULT_LOCALE_TEXT } = await import('@salmonui/navigation/sidebar-layout');
+const { SidebarLayout, SidebarHeader, SidebarPanel, SidebarMain, SidebarFooter, SidebarTrigger, SIDEBAR_LAYOUT_DEFAULT_LOCALE_TEXT } = await import('@salmonui/navigation/sidebar-layout');
 
 type Props = Record<string, unknown>;
 const layout = (props: Props = {}, panel: Props = {}, trigger: Props = {}) =>
@@ -128,6 +128,33 @@ describe('push mode, size, rail and side', () => {
 
   it('collapsed controlled prop wins over defaultCollapsed', () => {
     assert.doesNotMatch(tag(layout({ collapsed: false, defaultCollapsed: true }), /<aside[^>]*>/), /data-collapsed/);
+  });
+});
+
+describe('footers and panel triggers', () => {
+  it('SidebarFooter renders a <footer> after the main area', () => {
+    const html = renderToString(h(SidebarLayout, null, h(SidebarPanel), h(SidebarMain, null, 'Content'), h(SidebarFooter, { id: 'end' }, 'Status')));
+    assert.match(html, /Content<\/div><footer id="end" class="salmon-sidebar-footer">Status<\/footer>/);
+    assert.throws(() => renderToString(h(SidebarFooter)), /SidebarFooter must be rendered inside a SidebarLayout/);
+  });
+
+  it('panel footer and trigger share the bottom block; none without the props', () => {
+    assert.doesNotMatch(layout(), /salmon-sidebar-panel__footer|zero-trigger/);
+    const html = layout({}, { footer: h('i', null, 'v1'), trigger: true });
+    assert.match(html, /<div class="salmon-sidebar-panel__footer"><i>v1<\/i><button[^>]*salmon-sidebar-panel__trigger/);
+    assert.match(tag(html, /<button[^>]*salmon-sidebar-panel__trigger[^>]*>/), /data-action="collapse"/);
+    assert.doesNotMatch(layout({ mode: 'overlay' }, { trigger: true }), /salmon-sidebar-panel__trigger/);
+  });
+
+  it('zeroWidthTrigger renders outside the panel only at zero width', () => {
+    const closed = layout({ defaultOpen: false }, { zeroWidthTrigger: true });
+    assert.match(closed, /<\/aside><button[^>]*salmon-sidebar-zero-trigger/);
+    assert.match(tag(closed, /<button[^>]*zero-trigger[^>]*>/), /aria-expanded="false"/);
+    assert.doesNotMatch(layout({}, { zeroWidthTrigger: true }), /zero-trigger/);
+    const rail = layout({ defaultCollapsed: true, railSize: 0 }, { zeroWidthTrigger: true });
+    assert.match(tag(rail, /<aside[^>]*>/), /inert=""/);
+    assert.match(rail, /salmon-sidebar-zero-trigger/);
+    assert.doesNotMatch(layout({ defaultOpen: false, collapseBelow: 500 }, { zeroWidthTrigger: true }), /zero-trigger/);
   });
 });
 

@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Skrolela amathebhu phambili',
   moreTabs: 'Amanye amathebhu',
   close: 'Vala',
+  addTab: 'Engeza ithebhu',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

@@ -35,15 +35,15 @@ the Data Grid pager's, so both pagers show the same buttons. `ref` is the `<nav>
 
 `page` is 1-based. Pass `page` and `onPageChange` to control it, or
 `defaultPage` for an uncontrolled pager. `pageSize` / `defaultPageSize` /
-`onPageSizeChange` work the same way; the default size is 12. The rendered page is clamped into `1..pageCount`, so a
+`onPageSizeChange` work the same way; the default size is 10. The rendered page is clamped into `1..pageCount`, so a
 stale `page` after the total shrinks shows the last page.
 
 `buttonCount` (default 8) is the number of numeric buttons at a time.
 Buttons come in sets: on page 20 with 8 buttons the pager shows
 17 to 24, and the `…` buttons jump to page 16 and page 25.
 
-`size="sm"` makes 24 px buttons for a dense footer (the default `'md'`
-follows the theme's control height), and `variant="outline"` marks the
+`size="sm"` makes 24 px buttons for a dense footer and `size="lg"` 40 px
+ones (the default `'md'` follows the theme's control height), and `variant="outline"` marks the
 current page with a primary border on a tinted fill instead of the solid
 primary button. Both write `data-size` / `data-variant` on `.salmon-pager`
 only when set; their metrics and colors are inline custom properties and
@@ -54,9 +54,11 @@ styles, so pages without them load no extra CSS.
 ```
 
 `pageSizeOptions` adds the page size control: `true` offers
-All, 5, 10, 12 and 20 (the Data Grid defaults), an array offers
+10, 20, 50 and 100 (the Data Grid defaults), an array offers
 its own values, and `'all'` makes one page of every item. A `pageSize`
 outside the options is still shown as the selected value.
+`pageSizeThreshold={50}` shows the control only when the total is greater
+than 50 (it stays while the total is unknown).
 
 `pageJump` adds a "Go to page" field after the page size control. It shows
 the current page; type a page and press Enter, or leave the field, to go
@@ -68,9 +70,60 @@ focus stays in the field. The field is a labelled native input
 (`localeText.goToPage`) at the buttons' control height, and it stays
 visible in the narrow layout.
 
+`pageJump={{ goButton: true }}` adds a button with an arrow icon after the
+field, named by `localeText.goToPage`; pass a node instead of `true` to use
+it as the button content. Pressing it goes to the typed page.
+
 ```tsx
-<Pager totalCount={1234} pageSize={20} pageJump />
+<Pager totalCount={1234} pageSize={20} pageJump={{ goButton: true }} />
 ```
+
+## Layout and state
+
+| Prop | Effect |
+| --- | --- |
+| `align="start" \| "center" \| "end"` | aligns the whole row, the info included; without it the info sits at the inline end |
+| `disabled` | the buttons are `aria-disabled`, the page field and size select are disabled, keys do nothing; `goToPage` and `setPageSize` of the render context still work |
+| `hideOnSinglePage` | renders nothing while the known total fits one page (also when a page size change leaves one page) |
+| `buttonTitles={false}` | no `title` tooltips; the buttons keep their accessible names |
+
+## Simple mode
+
+`simple` shows only previous, a page field followed by the page count
+("3 / 10") and next. The field works like the `pageJump` field and is named
+by `localeText.goToPage`; `simple={{ readOnly: true }}` shows the page as
+text. With an unknown total there is no page count. The info is shown only
+when `renderInfo` is given, `pageSizeOptions` still works and `pageJump` is
+ignored.
+
+```tsx
+<Pager totalCount={96} simple />
+```
+
+## Custom items
+
+`renderItem(item)` replaces one button at a time. `item` has `type`
+(`'page'`, `'first'`, `'previous'`, `'next'`, `'last'`, `'previousSet'`,
+`'nextSet'`), `page` (where it goes), `current`, `disabled`, `label`,
+`props` and `defaultItem`. Spread `props` on a link to give every page a URL:
+
+```tsx
+<Pager
+  totalCount={95}
+  page={page}
+  renderItem={(item) => <a {...item.props} href={`?page=${item.page}`} />}
+  onPageChange={(e) => setPage(e.page)}
+/>
+```
+
+A click still pages through `onBeforePageChange` / `onPageChange`; on a link
+the change and `onPageChange` follow right after the click event, so the
+link's `href` does not move while it is being followed. The pager
+calls `preventDefault()` on the link when the item is disabled or the change
+is cancelled, so a router link does not navigate either. A click with
+Ctrl, Meta, Shift or Alt, or with another mouse button, is left to the
+browser and does not change the page. The pager keys change the page without
+following the link, so keep the URL in `onPageChange` if both must agree.
 
 ## Events
 
@@ -113,7 +166,9 @@ extra message.
 
 `renderPager(ctx)` replaces everything inside the `<nav>`. The
 context is the Data Grid one: `page`, `pageSize`, `pageCount`
-(`null` for an unknown total), `totalCount`, `hasNextPage`, `goToPage(n)`,
+(`null` for an unknown total), `totalCount`, `range` (first and last item
+of the page, 1-based; `[0, 0]` when empty, `null` for an unknown total),
+`hasNextPage`, `goToPage(n)`,
 `setPageSize(n | 'all')`, plus `defaultPager`, the built-in content, which
 you can wrap.
 
@@ -135,7 +190,8 @@ The built-in control is a native `<select>` labelled by
 `localeText.pageSize`. It keeps the Pager within its 3.5 KB budget; the
 Dropdowns `Select` would add about 11 KB. To use `Select` or any other
 control, pass `renderPageSize(ctx)`. The context has `value` (`number` or
-`'all'`), `options` (`{ value, label }[]`), `label` and `setPageSize`.
+`'all'`), `options` (`{ value, label }[]`), `label`, `disabled` and
+`setPageSize`.
 
 ```tsx
 import { Select } from '@salmonui/dropdowns/select';
@@ -145,6 +201,7 @@ import { Select } from '@salmonui/dropdowns/select';
   pageSizeOptions={[10, 20, 50]}
   renderPageSize={(ctx) => (
     <Select
+      disabled={ctx.disabled}
       aria-label={ctx.label}
       value={ctx.value}
       onValueChange={(value) => value !== null && ctx.setPageSize(value as number | 'all')}
@@ -172,7 +229,7 @@ use the locale's number format ("(1,000 items)").
 | `pagerInfoUnknown` | `Page {page}` |
 | `pagerItems` | `(1 item)` / `({count} items)` |
 | `pageSize`, `allItems` | `Items per page`, `All` |
-| `goToPage` | `Go to page` (the label of the `pageJump` field) |
+| `goToPage` | `Go to page` (the label of the `pageJump` field and its button, and the name of the `simple` field) |
 
 `icons` (`first`, `previous`, `next`, `last`) replaces the built-in icons
 with your nodes. The built-in icons are CSS masks in the text color and

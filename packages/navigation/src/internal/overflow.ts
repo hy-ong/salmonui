@@ -168,6 +168,8 @@ export interface UseOverflowOptions {
   readonly reserve?: number | undefined;
   /** Item key that never overflows (the selected tab). */
   readonly pinned?: string | null | undefined;
+  /** Space between two items when it is not the container's own gap. */
+  readonly gap?: number | undefined;
   /** Mode of an item without `data-overflow-mode` (default `'auto'`). */
   readonly resolveMode?: ((item: HTMLElement) => OverflowMode) | undefined;
 }
@@ -201,9 +203,11 @@ function px(value: string): number {
 function measureContainer(el: HTMLElement, store: Store, options: UseOverflowOptions): string {
   const vertical = options.orientation === 'vertical';
   const style = el.ownerDocument.defaultView?.getComputedStyle(el);
-  const gap = style ? px(vertical ? style.rowGap : style.columnGap) : 0;
+  const gap = options.gap ?? (style ? px(vertical ? style.rowGap : style.columnGap) : 0);
   const padding = style ? (vertical ? px(style.paddingTop) + px(style.paddingBottom) : px(style.paddingInlineStart) + px(style.paddingInlineEnd)) : 0;
-  const available = (vertical ? el.clientHeight : el.clientWidth) - padding;
+  let available = (vertical ? el.clientHeight : el.clientWidth) - padding;
+  // Parts beside the items that always show (`data-overflow-fixed`) take their space first.
+  for (const part of el.querySelectorAll<HTMLElement>(':scope > [data-overflow-fixed]')) available -= vertical ? part.offsetHeight : part.offsetWidth;
   const keys: string[] = [];
   const entries: OverflowEntry[] = [];
   for (const item of el.querySelectorAll<HTMLElement>(ITEM)) {

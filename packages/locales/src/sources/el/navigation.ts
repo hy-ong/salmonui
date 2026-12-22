@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Κύλιση καρτελών προς τα εμπρός',
   moreTabs: 'Περισσότερες καρτέλες',
   close: 'Κλείσιμο',
+  addTab: 'Προσθήκη καρτέλας',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

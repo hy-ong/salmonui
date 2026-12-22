@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Pistañakunata qatiqman suchuchiy',
   moreTabs: 'Aswan pistañakuna',
   close: 'Wichqay',
+  addTab: 'Pistañata yapay',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

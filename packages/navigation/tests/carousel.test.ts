@@ -157,6 +157,24 @@ describe('effects and peek', () => {
   });
 });
 
+describe('items, orientation and timing', () => {
+  it('items render as CarouselSlide children do', () => {
+    const items = [1, 2, 3].map((i) => ({ id: i, content: `Content ${i}` }));
+    const plain = (html: string) => html.replace(/(id|aria-controls)="[^"]*"/g, '');
+    assert.equal(plain(renderToString(h(Carousel, { 'aria-label': 'Featured', items }))), plain(render()));
+  });
+
+  it('vertical puts the indicators at the end; a start placement renders them before the slides', () => {
+    assert.match(tag(render({ orientation: 'vertical' }), /<section[^>]*>/), /data-orientation="vertical" data-indicators="end"/);
+    assert.match(render({ indicatorPlacement: 'start' }), /<section[^>]*data-indicators="start"[^>]*><div class="salmon-carousel-indicators"/);
+    assert.doesNotMatch(render(), /data-(orientation|indicators)=/);
+  });
+
+  it('duration and easing reach the CSS', () => {
+    assert.match(render({ effect: 'fade', duration: 400, easing: 'linear' }), /--salmon-carousel-duration:400ms;--salmon-carousel-easing:linear/);
+  });
+});
+
 describe('indicators', () => {
   it('dots: one labelled button per slide in a named group, the selected one aria-current', () => {
     const html = render({ defaultIndex: 1 });

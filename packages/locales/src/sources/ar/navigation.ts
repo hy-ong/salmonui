@@ -62,6 +62,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'تمرير علامات التبويب إلى الأمام',
   moreTabs: 'المزيد من علامات التبويب',
   close: 'إغلاق',
+  addTab: 'إضافة علامة تبويب',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

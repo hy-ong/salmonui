@@ -40,15 +40,28 @@ import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { pressSource, type PressSource } from '@salmonui/core/internal/press';
 import { useCollapse } from '../internal/collapse.js';
 import { SIDEBAR_MENU_DEFAULT_LOCALE_TEXT, type SidebarMenuLocaleText } from './locale.js';
-import { ancestorsOf, indexSidebarMenu, initialExpanded, initialOf, isGroup, moveIndex, revealSelected, textOf, toggleExpanded, type SidebarMenuEntry, type SidebarMenuIndex, type SidebarMenuItem } from './model.js';
+import { indexSidebarMenu, initialExpanded, initialOf, isBranch, isDivider, isGroup, moveIndex, revealSelected, selectedAncestors, selectedIds, textOf, toggleExpanded, type SidebarMenuChild, type SidebarMenuEntry, type SidebarMenuFlyoutOffset, type SidebarMenuIndex, type SidebarMenuItem } from './model.js';
 
 /** Input that caused a change. */
 export type SidebarMenuSource = PressSource;
 
 /** Second argument of `onSelectedChange`. */
 export interface SidebarMenuSelectedChangeEvent {
+  /** The item that was clicked. */
   readonly item: SidebarMenuItem;
   readonly source: SidebarMenuSource;
+  /** Every selected id after the change. */
+  readonly selected: readonly string[];
+  /** Whether the clicked item is now selected. */
+  readonly isSelected: boolean;
+}
+
+/** Argument of `renderExpandIcon`. */
+export interface SidebarMenuExpandIconContext {
+  readonly item: SidebarMenuItem;
+  readonly expanded: boolean;
+  /** 1 for top-level items, 2 for their children, ... */
+  readonly level: number;
 }
 
 /** Second argument of `onExpandedChange`. */
@@ -63,7 +76,7 @@ export interface SidebarMenuExpandedChangeEvent {
 export interface SidebarMenuLinkProps {
   readonly href: string;
   readonly className: string;
-  readonly 'aria-current'?: 'page' | undefined;
+  readonly 'aria-current'?: 'page' | 'true' | undefined;
   /** The item id; the menu reads it to select the item on click. */
   readonly 'data-sidebar-menu-item': string;
   readonly 'data-sidebar-menu-leaf': '';
@@ -71,12 +84,14 @@ export interface SidebarMenuLinkProps {
 }
 
 export interface SidebarMenuProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'onSelect' | 'defaultValue'> {
-  /** Items, and top-level `{ type: 'group' }` headings with their items. */
+  /** Items, `{ type: 'divider' }` rules, and top-level `{ type: 'group' }` headings with their items. */
   readonly items: readonly SidebarMenuEntry[];
-  /** Selected item id (`null`: none). Controlled; route-driven apps derive it from the location. */
-  readonly selected?: string | null | undefined;
-  readonly defaultSelected?: string | null | undefined;
-  /** A leaf was clicked without modifier keys (a modified click opens a new tab and selects nothing). */
+  /** `'multiple'` toggles items on click; `'none'` selects nothing on click (`selected` still shows). Default `'single'`. */
+  readonly selection?: 'single' | 'multiple' | 'none' | undefined;
+  /** Selected item id or ids (`null`: none). Controlled; route-driven apps derive it from the location. */
+  readonly selected?: string | readonly string[] | null | undefined;
+  readonly defaultSelected?: string | readonly string[] | null | undefined;
+  /** A leaf was clicked without modifier keys (a modified click opens a new tab and selects nothing). `id` is the clicked item. */
   readonly onSelectedChange?: ((id: string, event: SidebarMenuSelectedChangeEvent) => void) | undefined;
   /** Ids of the open submenus. Controlled. */
   readonly expanded?: readonly string[] | undefined;
@@ -93,6 +108,18 @@ export interface SidebarMenuProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
   readonly landmark?: boolean | undefined;
   /** Draws a rule between the groups. Default false (groups are separated by space only). */
   readonly dividers?: boolean | undefined;
+  /** Replaces the arrow of an inline submenu; `undefined` keeps the default. The content is decorative. */
+  readonly renderExpandIcon?: ((context: SidebarMenuExpandIconContext) => ReactNode) | undefined;
+  /** A submenu button was clicked, before it toggles; `preventDefault()` keeps it as it is. */
+  readonly onSubmenuClick?: ((item: SidebarMenuItem, event: MouseEvent<HTMLElement>) => void) | undefined;
+  /** Offset of the rail flyouts. Default 4. */
+  readonly flyoutOffset?: SidebarMenuFlyoutOffset | undefined;
+  /** Class of the rail flyouts. */
+  readonly flyoutClassName?: string | undefined;
+  /** Wraps the list of a rail flyout; render `content` inside. */
+  readonly renderFlyout?: ((content: ReactElement, item: SidebarMenuItem) => ReactNode) | undefined;
+  /** Renders the rail submenus in hidden containers while closed (server HTML included). Default false. */
+  readonly forceMountFlyouts?: boolean | undefined;
   readonly localeText?: Partial<SidebarMenuLocaleText> | undefined;
   /** The root `<nav>` (or `<div>`). */
   readonly ref?: Ref<HTMLElement> | undefined;
@@ -108,7 +135,9 @@ interface Flyout {
 
 interface Ctx {
   readonly index: SidebarMenuIndex;
-  readonly selected: string | null;
+  readonly selected: ReadonlySet<string>;
+  readonly multiple: boolean;
+  readonly menu: SidebarMenuProps;
   readonly active: ReadonlySet<string>;
   readonly expanded: ReadonlySet<string>;
   readonly collapsed: boolean;
@@ -155,6 +184,7 @@ const cls = (base: string, extra: string | undefined): string => (extra ? `${bas
 export function SidebarMenu(props: SidebarMenuProps): ReactElement {
   const {
     items,
+    selection = 'single',
     selected: selectedProp,
     defaultSelected,
     onSelectedChange,
@@ -166,6 +196,12 @@ export function SidebarMenu(props: SidebarMenuProps): ReactElement {
     onItemClick,
     landmark = true,
     dividers = false,
+    renderExpandIcon,
+    onSubmenuClick,
+    flyoutOffset,
+    flyoutClassName,
+    renderFlyout,
+    forceMountFlyouts,
     localeText: ownText,
     ref,
     className,
@@ -175,16 +211,21 @@ export function SidebarMenu(props: SidebarMenuProps): ReactElement {
   } = props;
   const localeText = useLocaleText('sidebarMenu', ownText);
   const index = useMemo(() => indexSidebarMenu(items), [items]);
-  const [selected, setSelected] = useControllableState<string | null, [SidebarMenuSelectedChangeEvent]>(selectedProp, defaultSelected ?? null, onSelectedChange as ((id: string | null, event: SidebarMenuSelectedChangeEvent) => void) | undefined, 'SidebarMenu selected');
+  const [selected, setSelected] = useControllableState<string | readonly string[] | null, [SidebarMenuSelectedChangeEvent]>(selectedProp, defaultSelected ?? null, onSelectedChange && ((_, event) => onSelectedChange(event.item.id, event)), 'SidebarMenu selected');
+  // Compared by content: a controlled array may be new on every render.
+  const selectedKey = JSON.stringify(selectedIds(selected));
+  const selectedList = useMemo(() => JSON.parse(selectedKey) as readonly string[], [selectedKey]);
 
   // Expansion: uncontrolled state also follows a new selection (its submenus open).
-  const [innerExpanded, setInnerExpanded] = useState(() => initialExpanded(index, defaultExpanded, selected));
-  const [revealed, setRevealed] = useState({ selected, index });
+  const [innerExpanded, setInnerExpanded] = useState(() => initialExpanded(index, defaultExpanded, selectedList));
+  const [revealed, setRevealed] = useState({ selectedKey, index });
   const expandedControlled = expandedProp !== undefined;
-  if (revealed.selected !== selected || revealed.index !== index) {
-    setRevealed({ selected, index });
+  if (revealed.selectedKey !== selectedKey || revealed.index !== index) {
+    setRevealed({ selectedKey, index });
     if (!expandedControlled) {
-      const next = revealSelected(index, innerExpanded, selected);
+      // Only what is new: another toggle must not reopen the submenus of the items selected before.
+      const before = revealed.index === index ? (JSON.parse(revealed.selectedKey) as readonly string[]) : [];
+      const next = revealSelected(index, innerExpanded, selectedList.filter((id) => !before.includes(id)));
       if (next !== innerExpanded) setInnerExpanded(next);
     }
   }
@@ -255,10 +296,13 @@ export function SidebarMenu(props: SidebarMenuProps): ReactElement {
   };
 
   const rail = useRailModule(collapsed);
-  const active = useMemo(() => new Set(ancestorsOf(index, selected)), [index, selected]);
+  const selectedSet = useMemo(() => new Set(selectedList), [selectedList]);
+  const active = useMemo(() => new Set(selectedAncestors(index, selectedList)), [index, selectedList]);
   const ctx: Ctx = {
     index,
-    selected,
+    selected: selectedSet,
+    multiple: selection === 'multiple',
+    menu: props,
     active,
     expanded: new Set(expandedIds),
     collapsed,
@@ -290,7 +334,14 @@ export function SidebarMenu(props: SidebarMenuProps): ReactElement {
     }
     onItemClick?.(node.item, event);
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    setSelected(node.item.id, { item: node.item, source: pressSource(event) });
+    if (selection !== 'none') {
+      const id = node.item.id;
+      const multiple = selection === 'multiple';
+      const ids = !multiple ? [id] : selectedSet.has(id) ? selectedList.filter((x) => x !== id) : [...selectedList, id];
+      // Single: the same id again proposes the current value, which reports nothing.
+      const next = multiple ? ids : selectedList.length === 1 && selectedList[0] === id ? selected : id;
+      setSelected(next, { item: node.item, source: pressSource(event), selected: ids, isSelected: ids.includes(id) });
+    }
     // Focus inside the closing flyout returns to its trigger instead of falling to <body>.
     const flyout = el.closest('.salmon-sidebar-menu-flyout');
     if (flyout?.contains(event.currentTarget.ownerDocument.activeElement)) flyout.parentElement?.querySelector<HTMLElement>(`:scope > .${LINK}`)?.focus();
@@ -307,7 +358,7 @@ export function SidebarMenu(props: SidebarMenuProps): ReactElement {
     const flyout = target.closest('.salmon-sidebar-menu-flyout');
     const scope: Element = flyout ?? event.currentTarget;
     const links = Array.from(scope.querySelectorAll<HTMLElement>(`.${LINK}`)).filter(
-      (el) => el.closest('.salmon-sidebar-menu-flyout') === flyout && !el.closest('[data-state="closed"]') && !el.matches(':disabled, [aria-disabled="true"]'),
+      (el) => el.closest('.salmon-sidebar-menu-flyout') === flyout && !el.closest('[data-state="closed"], [hidden]') && !el.matches(':disabled, [aria-disabled="true"]'),
     );
     const next = moveIndex(event.key, links.indexOf(target), links.length);
     if (next >= 0) {
@@ -321,7 +372,7 @@ export function SidebarMenu(props: SidebarMenuProps): ReactElement {
     const id = target.getAttribute('data-sidebar-menu-item') ?? '';
     const node = index.nodes.get(id);
     if (!node) return;
-    const branch = !!node.item.children?.length && !target.hasAttribute('data-sidebar-menu-leaf');
+    const branch = isBranch(node.item) && !target.hasAttribute('data-sidebar-menu-leaf');
     const focusItem = (itemId: string | null): void => {
       if (itemId === null) return;
       for (const el of links) if (el.getAttribute('data-sidebar-menu-item') === itemId) return el.focus();
@@ -331,7 +382,7 @@ export function SidebarMenu(props: SidebarMenuProps): ReactElement {
       event.preventDefault();
       if (target.hasAttribute('data-sidebar-menu-flyout')) ctx.setFlyout({ id, focus: true, pinned: true });
       else if (!ctx.expanded.has(id)) toggle(id, true, 'keyboard');
-      else focusItem(node.item.children?.find((c) => !c.disabled)?.id ?? null);
+      else focusItem(node.item.children?.find((c): c is SidebarMenuItem => !isDivider(c) && !c.disabled)?.id ?? null);
       return;
     }
     event.preventDefault();
@@ -360,14 +411,23 @@ export function SidebarMenu(props: SidebarMenuProps): ReactElement {
         onKeyDown={handleKeyDown}
       >
         <ul className="salmon-sidebar-menu-list">
-          {items.map((entry) => (isGroup(entry) ? <Group key={entry.id} id={entry.id} label={entry.label} items={entry.children} /> : <Item key={entry.id} item={entry} depth={1} rail={collapsed} />))}
+          {renderEntries(items, 1, collapsed)}
         </ul>
       </Tag>
     </SidebarMenuContext>
   );
 }
 
-function Group(props: { readonly id: string; readonly label: ReactNode; readonly items: readonly SidebarMenuItem[] }): ReactElement {
+/** The `<li>`s of one list (groups only reach it from the top level). */
+function renderEntries(entries: readonly SidebarMenuEntry[], depth: number, rail: boolean): ReactNode {
+  return entries.map((entry, i) => {
+    if (isGroup(entry)) return <Group key={entry.id} id={entry.id} label={entry.label} items={entry.children} />;
+    if (isDivider(entry)) return <li key={entry.id ?? `divider-${i}`} aria-hidden="true" className="salmon-sidebar-menu-divider" data-dashed={entry.dashed ? '' : undefined} />;
+    return <Item key={entry.id} item={entry} depth={depth} rail={rail} />;
+  });
+}
+
+function Group(props: { readonly id: string; readonly label: ReactNode; readonly items: readonly SidebarMenuChild[] }): ReactElement {
   const labelId = useId();
   const rail = useNav().collapsed;
   return (
@@ -376,15 +436,13 @@ function Group(props: { readonly id: string; readonly label: ReactNode; readonly
         {props.label}
       </div>
       <ul className="salmon-sidebar-menu-list" aria-labelledby={labelId}>
-        {props.items.map((item) => (
-          <Item key={item.id} item={item} depth={1} rail={rail} />
-        ))}
+        {renderEntries(props.items, 1, rail)}
       </ul>
     </li>
   );
 }
 
-function Content(props: { readonly item: SidebarMenuItem; readonly rail: boolean; readonly chevron?: boolean }): ReactElement {
+function Content(props: { readonly item: SidebarMenuItem; readonly rail: boolean; readonly chevron?: ReactNode }): ReactElement {
   const { item, rail } = props;
   return (
     <>
@@ -398,8 +456,9 @@ function Content(props: { readonly item: SidebarMenuItem; readonly rail: boolean
         </span>
       ) : null}
       <span className="salmon-sidebar-menu-label">{item.label}</span>
+      {item.extra != null && <span className="salmon-sidebar-menu-extra">{item.extra}</span>}
       {item.badge != null && <span className="salmon-sidebar-menu-badge">{item.badge}</span>}
-      {props.chevron && <span className="salmon-sidebar-menu-chevron" aria-hidden="true" />}
+      {props.chevron}
     </>
   );
 }
@@ -407,7 +466,7 @@ function Content(props: { readonly item: SidebarMenuItem; readonly rail: boolean
 /** One item: a leaf link (or action button), an inline submenu, or (rail, top level) a flyout trigger. */
 function Item(props: { readonly item: SidebarMenuItem; readonly depth: number; readonly rail: boolean }): ReactElement {
   const { item, depth, rail } = props;
-  if (item.children?.length) return rail ? <RailBranch item={item} /> : <Branch item={item} depth={depth} />;
+  if (isBranch(item)) return rail ? <RailBranch item={item} /> : <Branch item={item} depth={depth} />;
   return <Leaf item={item} rail={rail} />;
 }
 
@@ -415,7 +474,7 @@ function Leaf(props: { readonly item: SidebarMenuItem; readonly rail: boolean })
   const { item, rail } = props;
   const ctx = useNav();
   const li = useRef<HTMLLIElement>(null);
-  const current = ctx.selected === item.id;
+  const current = ctx.selected.has(item.id);
   const content = <Content item={item} rail={rail} />;
   let link: ReactNode;
   if (item.disabled) {
@@ -425,17 +484,17 @@ function Leaf(props: { readonly item: SidebarMenuItem; readonly rail: boolean })
       </a>
     );
   } else if (item.href !== undefined) {
-    const linkProps: SidebarMenuLinkProps = { href: item.href, className: LINK, 'aria-current': current ? 'page' : undefined, 'data-sidebar-menu-item': item.id, 'data-sidebar-menu-leaf': '', children: content };
+    const linkProps: SidebarMenuLinkProps = { href: item.href, className: LINK, 'aria-current': current ? (ctx.multiple ? 'true' : 'page') : undefined, 'data-sidebar-menu-item': item.id, 'data-sidebar-menu-leaf': '', children: content };
     link = ctx.renderLink ? ctx.renderLink(linkProps, item) : <a {...linkProps} />;
   } else {
     link = (
-      <button type="button" className={LINK} aria-current={current ? 'true' : undefined} data-sidebar-menu-item={item.id} data-sidebar-menu-leaf="">
+      <button type="button" className={LINK} aria-current={current && !ctx.multiple ? 'true' : undefined} aria-pressed={ctx.multiple ? current : undefined} data-sidebar-menu-item={item.id} data-sidebar-menu-leaf="">
         {content}
       </button>
     );
   }
   return (
-    <li ref={li} className="salmon-sidebar-menu-item" {...(rail ? tipHandlers(ctx, item.id) : null)}>
+    <li ref={li} className="salmon-sidebar-menu-item" data-danger={item.danger ? '' : undefined} {...(rail ? tipHandlers(ctx, item.id) : null)}>
       {link}
       {rail && ctx.rail && ctx.tip === item.id && <ctx.rail.Tip anchor={li}>{item.label}</ctx.rail.Tip>}
     </li>
@@ -460,8 +519,17 @@ function Branch(props: { readonly item: SidebarMenuItem; readonly depth: number 
   const open = ctx.expanded.has(item.id);
   const panelId = useId();
   const collapse = useCollapse<HTMLUListElement>(open, { forceMount: true, onReveal: () => ctx.toggle(item.id, true, 'find') });
+  const icon = ctx.menu.renderExpandIcon?.({ item, expanded: open, level: ctx.index.nodes.get(item.id)?.level ?? depth });
+  const chevron =
+    icon === undefined ? (
+      <span className="salmon-sidebar-menu-chevron" aria-hidden="true" />
+    ) : (
+      <span className="salmon-sidebar-menu-expand-icon" aria-hidden="true">
+        {icon}
+      </span>
+    );
   return (
-    <li className="salmon-sidebar-menu-item" data-expanded={open ? '' : undefined}>
+    <li className="salmon-sidebar-menu-item" data-danger={item.danger ? '' : undefined} data-expanded={open ? '' : undefined}>
       <button
         type="button"
         className={LINK}
@@ -470,14 +538,15 @@ function Branch(props: { readonly item: SidebarMenuItem; readonly depth: number 
         disabled={item.disabled || undefined}
         data-sidebar-menu-item={item.id}
         data-active={ctx.active.has(item.id) ? '' : undefined}
-        onClick={(e) => ctx.toggle(item.id, !open, pressSource(e))}
+        onClick={(e) => {
+          ctx.menu.onSubmenuClick?.(item, e);
+          if (!e.defaultPrevented) ctx.toggle(item.id, !open, pressSource(e));
+        }}
       >
-        <Content item={item} rail={false} chevron />
+        <Content item={item} rail={false} chevron={chevron} />
       </button>
       <ul ref={collapse.ref} id={panelId} className="salmon-sidebar-menu-list salmon-sidebar-menu-submenu" data-state={collapse.state} style={levelStyle(depth + 1)}>
-        {item.children!.map((child) => (
-          <Item key={child.id} item={child} depth={depth + 1} rail={false} />
-        ))}
+        {renderEntries(item.children!, depth + 1, false)}
       </ul>
     </li>
   );
@@ -492,10 +561,25 @@ function RailBranch(props: { readonly item: SidebarMenuItem }): ReactElement {
   const buttonId = useId();
   const flyoutId = useId();
   const tips = tipHandlers(ctx, item.id);
+  const { renderFlyout, forceMountFlyouts, flyoutClassName } = ctx.menu;
+  const offset = item.flyoutOffset ?? ctx.menu.flyoutOffset ?? {};
+  const { mainAxis = 4, crossAxis = 0 } = typeof offset === 'number' ? { mainAxis: offset } : offset;
+  // One copy at a time: in the open flyout, else (with `forceMountFlyouts`) hidden.
+  const open = flyout !== null && ctx.rail !== null;
+  let content: ReactNode = null;
+  if (open || forceMountFlyouts) {
+    const list = (
+      <ul className="salmon-sidebar-menu-list" aria-labelledby={buttonId} style={levelStyle(1)}>
+        {renderEntries(item.children!, 1, false)}
+      </ul>
+    );
+    content = renderFlyout ? renderFlyout(list, item) : list;
+  }
   return (
     <li
       ref={li}
       className="salmon-sidebar-menu-item"
+      data-danger={item.danger ? '' : undefined}
       data-expanded={flyout ? '' : undefined}
       onPointerEnter={(e) => {
         if (e.pointerType === 'mouse' && !item.disabled) ctx.hover(item.id, 'flyout', true);
@@ -518,6 +602,8 @@ function RailBranch(props: { readonly item: SidebarMenuItem }): ReactElement {
         data-sidebar-menu-flyout=""
         data-active={ctx.active.has(item.id) ? '' : undefined}
         onClick={(e) => {
+          ctx.menu.onSubmenuClick?.(item, e);
+          if (e.defaultPrevented) return;
           const source = pressSource(e);
           // A hover-opened flyout stays open on the press (pinned); a pinned one closes.
           if (flyout?.pinned) ctx.setFlyout(null);
@@ -526,14 +612,12 @@ function RailBranch(props: { readonly item: SidebarMenuItem }): ReactElement {
       >
         <Content item={item} rail />
       </button>
-      {flyout && ctx.rail && (
-        <ctx.rail.FlyoutPanel id={flyoutId} anchor={li} trigger={button} title={item.label} focus={flyout.focus} onDismiss={() => ctx.setFlyout(null)}>
-          <ul className="salmon-sidebar-menu-list" aria-labelledby={buttonId} style={levelStyle(1)}>
-            {item.children!.map((child) => (
-              <Item key={child.id} item={child} depth={1} rail={false} />
-            ))}
-          </ul>
+      {flyout && ctx.rail ? (
+        <ctx.rail.FlyoutPanel id={flyoutId} anchor={li} trigger={button} title={item.label} focus={flyout.focus} offset={mainAxis} crossOffset={crossAxis} className={flyoutClassName} onDismiss={() => ctx.setFlyout(null)}>
+          {content}
         </ctx.rail.FlyoutPanel>
+      ) : (
+        forceMountFlyouts && <div hidden>{content}</div>
       )}
       {!flyout && ctx.rail && ctx.tip === item.id && <ctx.rail.Tip anchor={li}>{item.label}</ctx.rail.Tip>}
     </li>

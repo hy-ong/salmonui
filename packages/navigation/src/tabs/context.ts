@@ -1,5 +1,5 @@
-import { createContext } from 'react';
-import type { TabsActivation, TabsLocaleText, TabsOverflow, TabsPanelMount, TabsSource } from './types.js';
+import { createContext, type ReactNode } from 'react';
+import type { TabsActivation, TabsAlign, TabsIndicator, TabsListScrollEvent, TabsLocaleText, TabsOverflow, TabsPanelMount, TabsPlacement, TabsRenderMoreMenu, TabsSize, TabsSource, TabsVariant } from './types.js';
 
 // The two DOM reads below are the one-liners of internal/position.ts `isRtl` and
 // internal/press.ts `pressSource`. Importing those modules would pull their
@@ -24,6 +24,11 @@ export interface TabsActions {
   removed(value: string): void;
   /** Fires the reorder events; false when cancelled or unhandled. */
   reorder(value: string, fromIndex: number, toIndex: number, source: TabsSource): boolean;
+  /** `Tabs onTabClose` for a tab without its own `onClose`. */
+  tabClose(value: string, source: TabsSource): void;
+  /** The new-tab button. */
+  add(source: TabsSource): void;
+  listScroll(direction: TabsListScrollEvent['direction']): void;
   /** No `value` / `defaultValue`: the first enabled tab becomes the initial value. */
   initial(value: string): void;
 }
@@ -31,6 +36,7 @@ export interface TabsActions {
 export interface TabsContextValue {
   readonly base: string;
   readonly value: string | undefined;
+  readonly placement: TabsPlacement;
   readonly vertical: boolean;
   readonly activation: TabsActivation;
   readonly panelMount: TabsPanelMount;
@@ -38,6 +44,22 @@ export interface TabsContextValue {
   readonly scrollStep: number;
   readonly reorderable: boolean;
   readonly disabled: boolean;
+  readonly variant: TabsVariant;
+  readonly size: TabsSize;
+  readonly align: TabsAlign | undefined;
+  readonly indicatorSize: TabsIndicator['size'];
+  readonly indicatorAlign: TabsAlign;
+  readonly tabGap: number | string | undefined;
+  readonly animateIndicator: boolean;
+  readonly animatePanel: boolean;
+  /** `Tabs onTabClose` is set: every tab is closable unless it says otherwise. */
+  readonly closable: boolean;
+  /** `Tabs onAdd` is set. */
+  readonly addable: boolean;
+  readonly closeIcon: ReactNode;
+  readonly addIcon: ReactNode;
+  readonly moreIcon: ReactNode;
+  readonly renderMoreMenu: TabsRenderMoreMenu | undefined;
   readonly text: TabsLocaleText;
   readonly actions: TabsActions;
 }

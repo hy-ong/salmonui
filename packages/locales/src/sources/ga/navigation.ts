@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Scrollaigh na cluaisíní ar aghaidh',
   moreTabs: 'Tuilleadh cluaisíní',
   close: 'Dún',
+  addTab: 'Cuir cluaisín leis',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

@@ -329,3 +329,31 @@ describe('selection, focus and bits', () => {
     assert.equal(s.getOrderVersion(), 1);
   });
 });
+
+describe('tree filter and loaded ids', () => {
+  it('opens the ancestors of a match without expanding them, and restores the order when cleared', () => {
+    const s = store();
+    s.setExpanded(node(s, 'b'), true);
+    s.setFilter((_n, label) => label === 'X', true);
+    assert.deepEqual(visibleIds(s), ['a', 'a1', 'a1x']);
+    assert.deepEqual(s.expandedIds(), ['b']);
+    assert.equal(s.setsize(node(s, 'a1x')), 1);
+    s.setFilter(null, true);
+    assert.deepEqual(visibleIds(s), ['a', 'b', 'b1', 'c']);
+  });
+
+  it('collapses a branch the filter opened, and keeps every node without hide', () => {
+    const s = store();
+    s.setFilter((_n, label) => label === 'X', false);
+    assert.deepEqual(visibleIds(s), ['a', 'a1', 'a1x', 'a1y', 'a2', 'b', 'c']);
+    s.setExpanded(node(s, 'a'), false);
+    assert.deepEqual(visibleIds(s), ['a', 'b', 'c']);
+  });
+
+  it('setLoadedIds marks an item as loaded', () => {
+    const s = store(tree(), { loadChildren: () => Promise.resolve([]) });
+    s.setLoadedIds(['c']);
+    assert.equal((s.model.flags[node(s, 'c')] as number) & UNKNOWN, 0);
+    assert.deepEqual(s.loadedIds(), ['c']);
+  });
+});

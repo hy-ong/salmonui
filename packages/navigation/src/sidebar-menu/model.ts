@@ -17,12 +17,32 @@ export interface SidebarMenuItem {
   /** Renders a link (through `renderLink` when given). Ignored on an item with `children`. */
   readonly href?: string | undefined;
   /** Nested items: the item becomes a disclosure button for a submenu. */
-  readonly children?: readonly SidebarMenuItem[] | undefined;
+  readonly children?: readonly SidebarMenuChild[] | undefined;
   readonly disabled?: boolean | undefined;
   /** Trailing content (a count, a status dot); part of the accessible name. */
   readonly badge?: ReactNode;
+  /** Secondary trailing text before the badge (a shortcut, a count); part of the accessible name. */
+  readonly extra?: ReactNode;
+  /** A destructive item: danger text, icon, hover and selected colors. */
+  readonly danger?: boolean | undefined;
+  /** Rail flyout offset of this submenu; replaces the menu's `flyoutOffset`. */
+  readonly flyoutOffset?: SidebarMenuFlyoutOffset | undefined;
   readonly type?: 'item' | undefined;
 }
+
+/** Offset of a rail flyout in px: a number is `mainAxis` (away from the item, default 4); `crossAxis` moves it down. */
+export type SidebarMenuFlyoutOffset = number | { readonly mainAxis?: number | undefined; readonly crossAxis?: number | undefined };
+
+/** A rule between entries. */
+export interface SidebarMenuDivider {
+  readonly type: 'divider';
+  /** Render key; default the position. */
+  readonly id?: string | undefined;
+  readonly dashed?: boolean | undefined;
+}
+
+/** An entry of a group or a submenu. */
+export type SidebarMenuChild = SidebarMenuItem | SidebarMenuDivider;
 
 /** A non-collapsible heading over a list of items. */
 export interface SidebarMenuGroup {
@@ -30,11 +50,11 @@ export interface SidebarMenuGroup {
   readonly id: string;
   readonly label: ReactNode;
   readonly textValue?: string | undefined;
-  readonly children: readonly SidebarMenuItem[];
+  readonly children: readonly SidebarMenuChild[];
 }
 
 /** An entry of `items`: groups only at the top level. */
-export type SidebarMenuEntry = SidebarMenuItem | SidebarMenuGroup;
+export type SidebarMenuEntry = SidebarMenuItem | SidebarMenuGroup | SidebarMenuDivider;
 
 export interface SidebarMenuNode {
   readonly item: SidebarMenuItem;
@@ -51,19 +71,30 @@ export interface SidebarMenuIndex {
 }
 
 export const isGroup = (entry: SidebarMenuEntry): entry is SidebarMenuGroup => entry.type === 'group';
+export const isDivider = (entry: SidebarMenuEntry): entry is SidebarMenuDivider => entry.type === 'divider';
+
+/** Whether `item` is a submenu: it has children other than dividers. */
+export const isBranch = (item: SidebarMenuItem): boolean => !!item.children?.some((child) => !isDivider(child));
+
+/** `selected` as a list of ids. */
+export function selectedIds(selected: string | readonly string[] | null | undefined): readonly string[] {
+  if (selected == null) return [];
+  return typeof selected === 'string' ? [selected] : selected;
+}
 
 /** Walks `items` once. Duplicate ids keep the first occurrence (the component warns in development). */
 export function indexSidebarMenu(items: readonly SidebarMenuEntry[]): SidebarMenuIndex & { readonly duplicates: readonly string[] } {
   const nodes = new Map<string, SidebarMenuNode>();
   const branches: string[] = [];
   const duplicates: string[] = [];
-  const walk = (list: readonly SidebarMenuItem[], parentId: string | null, level: number): void => {
+  const walk = (list: readonly SidebarMenuChild[], parentId: string | null, level: number): void => {
     for (const item of list) {
+      if (isDivider(item)) continue;
       if (nodes.has(item.id)) duplicates.push(item.id);
       else nodes.set(item.id, { item, parentId, level });
-      if (item.children?.length) {
+      if (isBranch(item)) {
         branches.push(item.id);
-        walk(item.children, item.id, level + 1);
+        walk(item.children!, item.id, level + 1);
       }
     }
   };
@@ -85,16 +116,21 @@ export function ancestorsOf(index: SidebarMenuIndex, id: string | null | undefin
   return out;
 }
 
-/** The uncontrolled starting expansion: `'all'`, the given ids, or the submenus around the selected item. */
-export function initialExpanded(index: SidebarMenuIndex, defaultExpanded: readonly string[] | 'all' | undefined, selected: string | null | undefined): readonly string[] {
+/** Submenu ids that contain any of the selected items, without repeats. */
+export function selectedAncestors(index: SidebarMenuIndex, selected: string | readonly string[] | null | undefined): string[] {
+  return [...new Set(selectedIds(selected).flatMap((id) => ancestorsOf(index, id)))];
+}
+
+/** The uncontrolled starting expansion: `'all'`, the given ids, or the submenus around the selected items. */
+export function initialExpanded(index: SidebarMenuIndex, defaultExpanded: readonly string[] | 'all' | undefined, selected: string | readonly string[] | null | undefined): readonly string[] {
   if (defaultExpanded === 'all') return index.branches;
   if (defaultExpanded) return defaultExpanded;
-  return ancestorsOf(index, selected);
+  return selectedAncestors(index, selected);
 }
 
 /** `ids` plus the submenus around `selected` (a new selection reveals itself); the same array when nothing is added. */
-export function revealSelected(index: SidebarMenuIndex, ids: readonly string[], selected: string | null | undefined): readonly string[] {
-  const missing = ancestorsOf(index, selected).filter((id) => !ids.includes(id));
+export function revealSelected(index: SidebarMenuIndex, ids: readonly string[], selected: string | readonly string[] | null | undefined): readonly string[] {
+  const missing = selectedAncestors(index, selected).filter((id) => !ids.includes(id));
   return missing.length ? [...ids, ...missing] : ids;
 }
 

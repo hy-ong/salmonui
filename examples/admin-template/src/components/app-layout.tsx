@@ -84,6 +84,7 @@ const selectedId = (pathname: string): string | null => {
   let best: string | null = null;
   const visit = (entries: readonly SidebarMenuEntry[]): void => {
     for (const entry of entries) {
+      if (entry.type === 'divider') continue;
       if (entry.type === 'group' || entry.children) visit(entry.children ?? []);
       else if ((pathname === entry.id || pathname.startsWith(`${entry.id}/`)) && entry.id.length > (best?.length ?? 0)) best = entry.id;
     }

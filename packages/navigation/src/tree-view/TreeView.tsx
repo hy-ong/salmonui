@@ -31,6 +31,7 @@ import {
   BIT_ERROR,
   BIT_EXPANDED,
   BIT_LOADING,
+  BIT_MATCH,
   BIT_MIXED,
   BIT_RENAMING,
   BIT_SELECTED,
@@ -83,6 +84,26 @@ function cancelable<F extends object>(fields: F): F & { preventDefault(): void; 
   return DEV ? Object.freeze(event) : event;
 }
 
+/** The label with the occurrences of `query` marked (case ignored). */
+function markText(label: string, query: string): ReactNode {
+  const hay = label.toLowerCase();
+  const needle = query.toLowerCase();
+  // Lower case can change the length of a text (İ): its offsets then do not fit the label.
+  if (!needle || hay.length !== label.length) return label;
+  const out: ReactNode[] = [];
+  let from = 0;
+  for (let at = hay.indexOf(needle); at >= 0; at = hay.indexOf(needle, from)) {
+    out.push(
+      label.slice(from, at),
+      <mark key={at} className="salmon-tree-view-mark">
+        {label.slice(at, at + needle.length)}
+      </mark>,
+    );
+    from = at + needle.length;
+  }
+  return out.length ? [...out, label.slice(from)] : label;
+}
+
 function frozen<F extends object>(fields: F): F {
   return DEV ? Object.freeze(fields) : fields;
 }
@@ -105,6 +126,9 @@ interface RowContext<T> {
   readonly draggable: boolean;
   readonly virtual: boolean;
   readonly text: TreeViewLocaleText;
+  readonly query: string;
+  readonly directory: boolean;
+  readonly renderExpandIcon: TreeViewProps<T>['renderExpandIcon'];
   readonly renderItem: TreeViewProps<T>['renderItem'];
   readonly getItemIcon: TreeViewProps<T>['getItemIcon'];
   readonly getItemHref: TreeViewProps<T>['getItemHref'];
@@ -116,6 +140,7 @@ interface RowContext<T> {
 interface Actions {
   rowClick(id: TreeKey, event: ReactMouseEvent<HTMLElement>): void;
   rowDoubleClick(id: TreeKey, event: ReactMouseEvent<HTMLElement>): void;
+  rowContextMenu(id: TreeKey, event: ReactMouseEvent<HTMLElement>): void;
   rowFocus(id: TreeKey): void;
   retry(id: TreeKey): void;
   commitRename(id: TreeKey, label: string | null): void;
@@ -135,10 +160,12 @@ interface RowProps {
   readonly flags: number;
   readonly top: number | null;
   readonly tabStop: boolean;
+  /** `showLines`: per level under the roots, whether its line runs on below this row (`1` / `0`); '' without lines. */
+  readonly lines: string;
 }
 
 /** One treeitem. Memoized: a state change re-renders only the rows whose bits changed. */
-const TreeRow = memo(function TreeRow({ ctx, id, node, item, label, level, setsize, posinset, flags, top, tabStop }: RowProps): ReactNode {
+const TreeRow = memo(function TreeRow({ ctx, id, node, item, label, level, setsize, posinset, flags, top, tabStop, lines }: RowProps): ReactNode {
   const { store, actions } = ctx;
   const bits = useSyncExternalStore(
     store.subscribe,
@@ -152,6 +179,7 @@ const TreeRow = memo(function TreeRow({ ctx, id, node, item, label, level, setsi
   const disabled = ctx.disabled || (flags & DISABLED) !== 0;
   const loading = (bits & BIT_LOADING) !== 0;
   const failed = (bits & BIT_ERROR) !== 0;
+  const matched = (bits & BIT_MATCH) !== 0;
   const context: TreeViewItemContext<unknown> = {
     item,
     id,
@@ -162,19 +190,22 @@ const TreeRow = memo(function TreeRow({ ctx, id, node, item, label, level, setsi
     checked,
     disabled,
     loading,
+    matched,
     error: failed ? store.loadError(node) : undefined,
     retry: () => actions.retry(id),
   };
   const href = ctx.getItemHref?.(item);
   // renderItem returning undefined keeps the default label; a link wraps either.
   let content: ReactNode = ctx.renderItem?.(context);
-  if (content === undefined) content = label;
+  if (content === undefined) content = matched && ctx.query ? markText(label, ctx.query) : label;
   // A disabled item is not a link (no `href` to follow, natively or through a router).
   if (href !== undefined && !disabled) {
     const linkProps = { href, className: 'salmon-tree-view-link', tabIndex: -1 as const, children: content };
     content = ctx.renderLink ? ctx.renderLink(linkProps, item) : <a {...linkProps} />;
   }
-  const icon = ctx.getItemIcon?.(item);
+  const expandIcon = hasKids ? ctx.renderExpandIcon?.(context) : undefined;
+  let icon = ctx.getItemIcon?.(item);
+  if (icon === undefined && ctx.directory) icon = <span className="salmon-tree-view-glyph" data-glyph={!hasKids ? 'file' : expanded ? 'open' : 'folder'} />;
   const extra = ctx.getItemProps?.(item, context);
   const { className: extraClass, style: extraStyle, ...rest } = extra ?? {};
   const style: CSSProperties = { ...extraStyle, ['--salmon-tree-view-level' as string]: level - 1 };
@@ -205,14 +236,28 @@ const TreeRow = memo(function TreeRow({ ctx, id, node, item, label, level, setsi
       data-disabled={disabled ? '' : undefined}
       data-loading={loading ? '' : undefined}
       data-error={failed ? '' : undefined}
+      data-matched={matched ? '' : undefined}
       data-draggable={ctx.draggable && !disabled ? '' : undefined}
       onClick={(event) => actions.rowClick(id, event)}
       onDoubleClick={(event) => actions.rowDoubleClick(id, event)}
+      onContextMenu={(event) => {
+        extra?.onContextMenu?.(event);
+        actions.rowContextMenu(id, event);
+      }}
       onFocus={(event) => {
         if (event.target === event.currentTarget) actions.rowFocus(id);
       }}
     >
-      <span className="salmon-tree-view-twisty" aria-hidden="true" data-part="twisty" data-leaf={hasKids ? undefined : ''} />
+      {lines ? (
+        <span className="salmon-tree-view-lines" aria-hidden="true">
+          {Array.from(lines, (on, i) => (
+            <span key={i} data-on={on === '1' ? '' : undefined} data-own={i === lines.length - 1 ? '' : undefined} />
+          ))}
+        </span>
+      ) : null}
+      <span className="salmon-tree-view-twisty" aria-hidden="true" data-part="twisty" data-leaf={hasKids ? undefined : ''} data-custom={expandIcon === undefined ? undefined : ''}>
+        {expandIcon}
+      </span>
       {ctx.checkable ? <span className="salmon-tree-view-checkbox" aria-hidden="true" data-part="checkbox" /> : null}
       {icon != null && icon !== false ? (
         <span className="salmon-tree-view-icon" aria-hidden="true">
@@ -253,20 +298,29 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     hasChildren,
     loadChildren,
     onLoadError,
+    loaded,
+    onLoadedChange,
     isItemDisabled,
     getItemIcon,
     getItemHref,
     renderLink,
     getItemProps,
     renderItem,
+    renderExpandIcon,
+    filter,
+    filterMode = 'hide',
     selection = 'single',
     selected,
+    defaultSelected,
     onBeforeSelectedChange,
     onSelectedChange,
     expanded,
+    defaultExpanded,
     onBeforeExpandedChange,
     onExpandedChange,
-    expandOn = 'auto',
+    variant = 'default',
+    showLines = false,
+    expandOn = variant === 'directory' ? 'click' : 'auto',
     checkable = false,
     checked,
     defaultChecked,
@@ -285,6 +339,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     onBeforeMove,
     onMove,
     onItemClick,
+    onItemContextMenu,
     onKeyDown: userKeyDown,
     sort = null,
     locale: ownLocale,
@@ -335,10 +390,35 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     cascadeToDisabled,
     loadChildren: loadChildren ? (item: T, o: { readonly signal: AbortSignal }) => (latest.current.loadChildren as NonNullable<typeof loadChildren>)(item, o) : undefined,
   };
+  const query = typeof filter === 'string' ? filter.trim() : '';
+  const hideOthers = filterMode === 'hide';
+  const test = useMemo(() => {
+    if (typeof filter === 'function') return (item: T) => filter(item);
+    const needle = query.toLowerCase();
+    return needle ? (_item: T, label: string) => label.toLowerCase().includes(needle) : null;
+  }, [filter, query]);
+  // Arrays the tree itself emitted: echoing them back as props is a no-op.
+  const emitted = useRef<{ expanded: unknown; selected: unknown; checked: unknown; loaded: unknown }>({ expanded: null, selected: null, checked: null, loaded: null });
   const [store] = useState(() => {
-    const s = createTreeStore<T>({ ...options, onLoadError: (error, item, id) => latest.current.onLoadError?.(error, item, id) });
+    const s: TreeStore<T> = createTreeStore<T>({
+      ...options,
+      onLoadError: (error, item, id) => latest.current.onLoadError?.(error, item, id),
+      onLoaded: (item, id, children) => {
+        const handler = latest.current.onLoadedChange;
+        if (!handler) return;
+        const ids = s.loadedIds();
+        emitted.current.loaded = ids;
+        handler(frozen({ loaded: ids, id, item, children }));
+      },
+    });
+    // Before the expansion: no load starts here, also on the server.
+    if (loaded) s.setLoadedIds(loaded);
     if (expanded) s.setExpandedIds(expanded, false);
-    if (selected) s.setSelected(selected);
+    else if (defaultExpanded === 'all') s.expandAll();
+    else if (defaultExpanded) s.setExpandedIds(defaultExpanded, false);
+    const initialSelected = selected ?? defaultSelected;
+    if (initialSelected) s.setSelected(initialSelected);
+    s.setFilter(test, hideOthers);
     const initialChecked = checked ?? defaultChecked;
     if (initialChecked) s.setCheckedIds(initialChecked);
     return s;
@@ -348,9 +428,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     const range = windowRange(store.visibleCount, 0, rows);
     return createCollectionStore({ active: rows, first: range.first, last: range.last, itemHeight: ROW_HEIGHT, sticky: null });
   });
-  const prev = useRef({ expanded, selected, checked });
-  // Arrays the tree itself emitted: echoing them back as props is a no-op.
-  const emitted = useRef<{ expanded: unknown; selected: unknown; checked: unknown }>({ expanded: null, selected: null, checked: null });
+  const prev = useRef({ expanded, selected, checked, loaded, test, hideOthers });
 
   useLayoutEffect(() => {
     store.setOptions(options);
@@ -358,6 +436,15 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
   useLayoutEffect(() => {
     const p = prev.current;
     store.batch(() => {
+      if (loaded !== p.loaded) {
+        p.loaded = loaded;
+        if (loaded && loaded !== emitted.current.loaded) store.setLoadedIds(loaded);
+      }
+      if (test !== p.test || hideOthers !== p.hideOthers) {
+        p.test = test;
+        p.hideOthers = hideOthers;
+        store.setFilter(test, hideOthers);
+      }
       if (expanded !== p.expanded) {
         p.expanded = expanded;
         if (expanded && expanded !== emitted.current.expanded) store.setExpandedIds(expanded);
@@ -371,7 +458,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
         if (checked && checked !== emitted.current.checked) store.setCheckedIds(checked);
       }
     });
-  }, [store, expanded, selected, checked]);
+  }, [store, expanded, selected, checked, loaded, test, hideOthers]);
   // Lazy loads of initially expanded nodes start after mount (never on the server).
   useEffect(() => {
     store.loadPending();
@@ -654,7 +741,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
   function selectAll(source: TreeViewEventSource): void {
     if (!multiple) return;
     const out: TreeKey[] = [];
-    for (let n = 0; n < store.model.count; n++) if (!isDisabled(n)) out.push(store.model.ids[n] as TreeKey);
+    for (let n = 0; n < store.model.count; n++) if (!isDisabled(n) && store.isKept(n)) out.push(store.model.ids[n] as TreeKey);
     commitSelected(out, null, source);
   }
   function activate(id: TreeKey, source: TreeViewEventSource): void {
@@ -712,7 +799,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     let nextSib = -1;
     const end = parent < 0 ? m.count : parent + (m.size[parent] as number);
     for (let c = parent < 0 ? 0 : parent + 1; c < end && nextSib < 0; c += m.size[c] as number) {
-      if (moving.has(m.ids[c] as TreeKey)) continue;
+      if (moving.has(m.ids[c] as TreeKey) || !store.isKept(c)) continue;
       if (c < n) prevSib = c;
       else nextSib = c;
     }
@@ -770,6 +857,14 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
       const n = store.nodeOf(id);
       if (part || n < 0 || disabled || isDisabled(n)) return;
       if (expandOn === 'doubleClick' || (expandOn === 'auto' && lastPointer.current !== 'touch')) setExpanded(id, !store.isExpanded(n), 'pointer');
+    },
+    rowContextMenu(id, event) {
+      const handler = latest.current.onItemContextMenu;
+      const item = itemOf(id);
+      // The rename field keeps the browser's text menu.
+      if (!handler || item === undefined || (event.target as HTMLElement).closest('input')) return;
+      focusId(id, false);
+      handler(frozen({ id, item, event }));
     },
     rowFocus(id) {
       store.setFocused(id);
@@ -944,7 +1039,8 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     focusItem(id) {
       if (store.nodeOf(id) < 0) return;
       api.scrollToItem(id);
-      focusId(id);
+      // An item the filter hides has no row: a pending focus would take the focus when the filter ends.
+      if (store.positionOf(store.nodeOf(id)) >= 0) focusId(id);
     },
     getItem(id) {
       const n = store.nodeOf(id);
@@ -1071,6 +1167,9 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
       draggable,
       virtual: virtualize,
       text,
+      query,
+      directory: variant === 'directory',
+      renderExpandIcon: renderExpandIcon as RowContext<unknown>['renderExpandIcon'],
       renderItem: renderItem as RowContext<unknown>['renderItem'],
       getItemIcon: getItemIcon as RowContext<unknown>['getItemIcon'],
       getItemHref: getItemHref as RowContext<unknown>['getItemHref'],
@@ -1078,10 +1177,14 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
       getItemProps: getItemProps as RowContext<unknown>['getItemProps'],
       actions: stableActions,
     }),
-    [store, checkable, selectable, disabled, draggable, virtualize, text, renderItem, getItemIcon, getItemHref, renderLink, getItemProps, stableActions],
+    [store, checkable, selectable, disabled, draggable, virtualize, text, query, variant, renderExpandIcon, renderItem, getItemIcon, getItemHref, renderLink, getItemProps, stableActions],
   );
+  const linesOf = (node: number): string => {
+    let out = '';
+    for (let n = node; (model.parent[n] as number) >= 0; n = model.parent[n] as number) out = (store.posinset(n) < store.setsize(n) ? '1' : '0') + out;
+    return out;
+  };
   const row = (p: number, node: number, id: TreeKey): ReactNode => {
-    const parentNode = model.parent[node] as number;
     return (
       <TreeRow
         key={keyOf(id)}
@@ -1091,11 +1194,12 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
         item={model.items[node]}
         label={store.label(node)}
         level={(model.depth[node] as number) + 1}
-        setsize={parentNode < 0 ? model.rootCount : (model.childCount[parentNode] as number)}
-        posinset={(model.rank[node] as number) + 1}
+        setsize={store.setsize(node)}
+        posinset={store.posinset(node)}
         flags={model.flags[node] as number}
         top={virtualize ? metrics.offsetOf(p) : null}
         tabStop={id === tabStop}
+        lines={showLines ? linesOf(node) : ''}
       />
     );
   };
@@ -1129,6 +1233,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
         data-virtual={virtualize ? '' : undefined}
         data-wrap={textWrap ? '' : undefined}
         data-highlight={rowHighlight}
+        data-variant={variant === 'default' ? undefined : variant}
         data-checkable={checkable ? '' : undefined}
         data-disabled={disabled ? '' : undefined}
         onKeyDown={onKeyDown}

@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Vieritä välilehtiä eteenpäin',
   moreTabs: 'Lisää välilehtiä',
   close: 'Sulje',
+  addTab: 'Lisää välilehti',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

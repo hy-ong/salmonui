@@ -41,6 +41,10 @@
   block-size: 100%;
 }
 
+/* Around a TabList that renderTabList wraps. */
+.salmon-tab-list-slot { grid-area: list; min-width: 0; min-height: 0; }
+
+/* The list carries placement and orientation itself, so its rules never reach a Tabs nested in a panel. */
 .salmon-tab-list {
   grid-area: list;
   display: flex;
@@ -49,21 +53,37 @@
   min-height: 0;
   border-block-end: 1px solid var(--salmon-border-subtle);
 }
-.salmon-tabs[data-placement="bottom"] > .salmon-tab-list { border-block-end: 0; border-block-start: 1px solid var(--salmon-border-subtle); }
-.salmon-tabs[data-orientation="vertical"] > .salmon-tab-list { flex-direction: column; border-block-end: 0; border-inline-end: 1px solid var(--salmon-border-subtle); }
-.salmon-tabs[data-placement="end"] > .salmon-tab-list { border-inline-end: 0; border-inline-start: 1px solid var(--salmon-border-subtle); }
+.salmon-tab-list[data-placement="bottom"] { border-block-end: 0; border-block-start: 1px solid var(--salmon-border-subtle); }
+.salmon-tab-list[data-orientation="vertical"] { flex-direction: column; border-block-end: 0; border-inline-end: 1px solid var(--salmon-border-subtle); }
+.salmon-tab-list[data-placement="end"] { border-inline-end: 0; border-inline-start: 1px solid var(--salmon-border-subtle); }
 
 .salmon-tab-list-strip {
   display: flex;
   flex: 1 1 auto;
+  gap: var(--salmon-tab-gap, 0px);
   min-width: 0;
   min-height: 0;
   overflow: hidden;
   scrollbar-width: none;
 }
-.salmon-tabs[data-orientation="vertical"] .salmon-tab-list-strip { flex-direction: column; }
+.salmon-tab-list[data-orientation="vertical"] .salmon-tab-list-strip { flex-direction: column; }
 .salmon-tab-list[data-overflow="scroll"] > .salmon-tab-list-strip { overflow: auto; overscroll-behavior: contain; }
 .salmon-tab-list-strip::-webkit-scrollbar { display: none; }
+
+/* align, or a new-tab button: the strip is as long as its tabs and the free space goes to
+   ::before and ::after, inside the start and end content. */
+.salmon-tab-list[data-align] > .salmon-tab-list-strip { flex-grow: 0; }
+.salmon-tab-list[data-align]::after,
+.salmon-tab-list:is([data-align="center"], [data-align="end"])::before { content: ""; flex: 1 1 0; }
+.salmon-tab-list[data-align="end"]::after { content: none; }
+.salmon-tab-list[data-align]::before { order: -1; }
+.salmon-tab-list[data-align]::after { order: 1; }
+.salmon-tab-list-extra { display: flex; flex: none; align-items: center; gap: var(--salmon-space-3); }
+.salmon-tab-list-extra[data-side="start"] { order: -2; margin-inline-end: var(--salmon-space-3); }
+.salmon-tab-list-extra[data-side="end"] { order: 2; margin-inline-start: var(--salmon-space-3); }
+.salmon-tab-list[data-orientation="vertical"] > .salmon-tab-list-extra { margin-inline: 0; }
+.salmon-tab-list[data-orientation="vertical"] > .salmon-tab-list-extra[data-side="start"] { margin-block-end: var(--salmon-space-3); }
+.salmon-tab-list[data-orientation="vertical"] > .salmon-tab-list-extra[data-side="end"] { margin-block-start: var(--salmon-space-3); }
 
 .salmon-tab {
   position: relative;
@@ -104,12 +124,51 @@
   block-size: 2px;
   background: var(--salmon-color-primary);
 }
-.salmon-tabs[data-placement="bottom"] .salmon-tab { border-radius: 0; border-end-start-radius: var(--salmon-radius-sm); border-end-end-radius: var(--salmon-radius-sm); }
-.salmon-tabs[data-placement="bottom"] .salmon-tab[data-selected]::after { inset-block: 0 auto; }
-.salmon-tabs[data-orientation="vertical"] .salmon-tab { justify-content: flex-start; border-radius: 0; border-start-start-radius: var(--salmon-radius-sm); border-end-start-radius: var(--salmon-radius-sm); }
-.salmon-tabs[data-orientation="vertical"] .salmon-tab[data-selected]::after { inset-block: 0; inset-inline: auto 0; block-size: auto; inline-size: 2px; }
-.salmon-tabs[data-placement="end"] .salmon-tab { border-radius: 0; border-start-end-radius: var(--salmon-radius-sm); border-end-end-radius: var(--salmon-radius-sm); }
-.salmon-tabs[data-placement="end"] .salmon-tab[data-selected]::after { inset-inline: 0 auto; }
+.salmon-tab-list[data-placement="bottom"] .salmon-tab { border-radius: 0; border-end-start-radius: var(--salmon-radius-sm); border-end-end-radius: var(--salmon-radius-sm); }
+.salmon-tab-list[data-placement="bottom"] .salmon-tab[data-selected]::after { inset-block: 0 auto; }
+.salmon-tab-list[data-orientation="vertical"] .salmon-tab { justify-content: flex-start; border-radius: 0; border-start-start-radius: var(--salmon-radius-sm); border-end-start-radius: var(--salmon-radius-sm); }
+.salmon-tab-list[data-orientation="vertical"] .salmon-tab[data-selected]::after { inset-block: 0; inset-inline: auto 0; block-size: auto; inline-size: 2px; }
+.salmon-tab-list[data-placement="end"] .salmon-tab { border-radius: 0; border-start-end-radius: var(--salmon-radius-sm); border-end-end-radius: var(--salmon-radius-sm); }
+.salmon-tab-list[data-placement="end"] .salmon-tab[data-selected]::after { inset-inline: 0 auto; }
+
+/* The line slides from the tab it was on: TabList writes the offset and scale of that line. */
+.salmon-tab[data-line-from]::after {
+  transform-origin: 0 0;
+  animation: salmon-tab-line var(--salmon-motion-duration-normal) var(--salmon-motion-easing);
+}
+@keyframes salmon-tab-line {
+  from { transform: translate(var(--salmon-tab-line-x), var(--salmon-tab-line-y)) scale(var(--salmon-tab-line-scale)); }
+}
+
+/* indicator.size and indicator.align. */
+.salmon-tab-list[data-line-align] .salmon-tab[data-selected]::after { inline-size: min(100%, var(--salmon-tab-line-size)); margin-inline: auto; }
+.salmon-tab-list[data-line-align="start"] .salmon-tab[data-selected]::after { margin-inline-start: 0; }
+.salmon-tab-list[data-line-align="end"] .salmon-tab[data-selected]::after { margin-inline-end: 0; }
+.salmon-tab-list[data-orientation="vertical"][data-line-align] .salmon-tab[data-selected]::after { inline-size: 2px; block-size: min(100%, var(--salmon-tab-line-size)); margin-block: auto; margin-inline: 0; }
+.salmon-tab-list[data-orientation="vertical"][data-line-align="start"] .salmon-tab[data-selected]::after { margin-block-start: 0; }
+.salmon-tab-list[data-orientation="vertical"][data-line-align="end"] .salmon-tab[data-selected]::after { margin-block-end: 0; }
+
+.salmon-tab-list[data-size="sm"] .salmon-tab { min-height: calc(var(--salmon-control-height-md, 32px) - 4px); padding-block: var(--salmon-space-1); padding-inline: var(--salmon-space-3); font-size: var(--salmon-font-size-sm); }
+.salmon-tab-list[data-size="lg"] .salmon-tab { min-height: calc(var(--salmon-control-height-md, 32px) + 12px); padding-block: var(--salmon-space-3); padding-inline: var(--salmon-space-5); font-size: var(--salmon-font-size-lg); }
+
+/* variant="card": the strip covers the list's border, so the selected tab opens into the panel. */
+.salmon-tab-list[data-variant="card"] > .salmon-tab-list-strip { gap: var(--salmon-tab-gap, var(--salmon-space-2)); }
+.salmon-tab-list[data-variant="card"] .salmon-tab { border: 1px solid var(--salmon-border-subtle); border-radius: var(--salmon-radius-md); background: var(--salmon-surface-sunken); }
+.salmon-tab-list[data-variant="card"] .salmon-tab:hover:not([data-selected], [data-disabled]) { background: var(--salmon-surface-hover); }
+.salmon-tab-list[data-variant="card"] .salmon-tab[data-selected] { background: var(--salmon-surface-raised); }
+.salmon-tab-list[data-variant="card"] .salmon-tab[data-selected]::after { content: none; }
+.salmon-tab-list[data-variant="card"][data-placement="top"] > .salmon-tab-list-strip { margin-block-end: -1px; }
+.salmon-tab-list[data-variant="card"][data-placement="top"] .salmon-tab { border-end-start-radius: 0; border-end-end-radius: 0; }
+.salmon-tab-list[data-variant="card"][data-placement="top"] .salmon-tab[data-selected] { border-block-end-color: transparent; }
+.salmon-tab-list[data-variant="card"][data-placement="bottom"] > .salmon-tab-list-strip { margin-block-start: -1px; }
+.salmon-tab-list[data-variant="card"][data-placement="bottom"] .salmon-tab { border-start-start-radius: 0; border-start-end-radius: 0; }
+.salmon-tab-list[data-variant="card"][data-placement="bottom"] .salmon-tab[data-selected] { border-block-start-color: transparent; }
+.salmon-tab-list[data-variant="card"][data-placement="start"] > .salmon-tab-list-strip { margin-inline-end: -1px; }
+.salmon-tab-list[data-variant="card"][data-placement="start"] .salmon-tab { border-start-end-radius: 0; border-end-end-radius: 0; }
+.salmon-tab-list[data-variant="card"][data-placement="start"] .salmon-tab[data-selected] { border-inline-end-color: transparent; }
+.salmon-tab-list[data-variant="card"][data-placement="end"] > .salmon-tab-list-strip { margin-inline-start: -1px; }
+.salmon-tab-list[data-variant="card"][data-placement="end"] .salmon-tab { border-start-start-radius: 0; border-end-start-radius: 0; }
+.salmon-tab-list[data-variant="card"][data-placement="end"] .salmon-tab[data-selected] { border-inline-start-color: transparent; }
 
 .salmon-tab[data-icon-placement="end"] { flex-direction: row-reverse; }
 .salmon-tab[data-icon-placement="top"] { flex-direction: column; }
@@ -118,6 +177,7 @@
 
 .salmon-tab-close,
 .salmon-tab-scroll,
+.salmon-tab-add,
 .salmon-tab-more {
   position: relative;
   display: inline-flex;
@@ -137,13 +197,21 @@
 .salmon-tab-close { inline-size: 24px; block-size: 24px; margin-inline-end: calc(-1 * var(--salmon-space-3)); }
 .salmon-tab-close:hover,
 .salmon-tab-scroll:hover,
+.salmon-tab-add:hover,
 .salmon-tab-more:hover { background: var(--salmon-surface-hover); color: var(--salmon-text-primary); }
 /* Close and more glyphs: 16px SVG masks centered in the square button (never a font character). */
 .salmon-tab-close::before,
+.salmon-tab-add::before,
 .salmon-tab-more::before { content: ""; inline-size: 16px; block-size: 16px; background: currentColor; mask: center / contain no-repeat; forced-color-adjust: none; }
 .salmon-tab-close::before { mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4.5 4.5l7 7M11.5 4.5l-7 7' stroke='black' stroke-width='1.5' stroke-linecap='round'/></svg>"); }
 
+.salmon-tab-add::before { mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M8 3v10M3 8h10' stroke='black' stroke-width='1.5' stroke-linecap='round'/></svg>"); }
+.salmon-tab-add:disabled { color: var(--salmon-text-disabled); background: none; cursor: default; }
+/* closeIcon, addIcon and moreIcon replace the glyph. */
+:is(.salmon-tab-close, .salmon-tab-add, .salmon-tab-more)[data-custom-icon]::before { content: none; }
+
 .salmon-tab-scroll,
+.salmon-tab-add,
 .salmon-tab-more { align-self: center; inline-size: 28px; block-size: 28px; }
 /* Both buttons take their space while the strip overflows (no layout shift); the inactive one is invisible. */
 .salmon-tab-scroll { display: none; visibility: hidden; }
@@ -164,12 +232,13 @@
   scale: var(--salmon-dir, 1) 1;
 }
 .salmon-tab-scroll[data-direction="forward"]::before { transform: translateX(-1px) rotate(-135deg); }
-.salmon-tabs[data-orientation="vertical"] .salmon-tab-scroll::before { transform: translateY(1px) rotate(135deg); scale: none; }
-.salmon-tabs[data-orientation="vertical"] .salmon-tab-scroll[data-direction="forward"]::before { transform: translateY(-1px) rotate(-45deg); }
+.salmon-tab-list[data-orientation="vertical"] .salmon-tab-scroll::before { transform: translateY(1px) rotate(135deg); scale: none; }
+.salmon-tab-list[data-orientation="vertical"] .salmon-tab-scroll[data-direction="forward"]::before { transform: translateY(-1px) rotate(-45deg); }
 .salmon-tab-more[hidden] { display: none; }
 .salmon-tab-more::before { mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='3.5' cy='8' r='1.25'/><circle cx='8' cy='8' r='1.25'/><circle cx='12.5' cy='8' r='1.25'/></svg>"); }
 .salmon-tab-more[data-open] { background: var(--salmon-surface-selected); }
 .salmon-tab-scroll:focus-visible,
+.salmon-tab-add:focus-visible,
 .salmon-tab-more:focus-visible { outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring); outline-offset: calc(-1 * var(--salmon-state-focus-ring-width)); }
 
 .salmon-tabs-menu-layer { z-index: 1000; padding: 0; border: 0; background: none; overflow: visible; }
@@ -196,8 +265,12 @@
 /* A fill panel scrolls content taller than its height (the parent does not). */
 .salmon-tab-panel[data-fill] { overflow: auto; }
 .salmon-tab-panel[hidden] { display: none; }
+.salmon-tab-panel[data-animate] { animation: salmon-tab-panel var(--salmon-motion-duration-normal) var(--salmon-motion-easing); }
+@keyframes salmon-tab-panel { from { opacity: 0; } }
 .salmon-tab-panel:focus-visible { outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring); outline-offset: calc(-1 * var(--salmon-state-focus-ring-width)); }
 
 @media (prefers-reduced-motion: reduce) {
   .salmon-tab-list-strip[data-reordering] .salmon-tab { transition: none; }
+  .salmon-tab[data-line-from]::after,
+  .salmon-tab-panel[data-animate] { animation: none; }
 }

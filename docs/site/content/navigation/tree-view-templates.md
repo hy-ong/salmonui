@@ -23,6 +23,10 @@ label stays the accessible name.
 <TreeView getItemIcon={(f) => (f.children ? <FolderIcon /> : <FileIcon />)} /* ... */ />
 ```
 
+`renderExpandIcon(context)` replaces the expand arrow of an item with
+children; it reads `expanded` and `loading` from the context, and
+`undefined` keeps the arrow.
+
 ## Links
 
 `getItemHref(item)` renders the label as a link. A

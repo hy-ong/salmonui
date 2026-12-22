@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Slinkti skirtukus pirmyn',
   moreTabs: 'Daugiau skirtukų',
   close: 'Uždaryti',
+  addTab: 'Pridėti skirtuką',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

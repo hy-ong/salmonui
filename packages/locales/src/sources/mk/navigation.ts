@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Лизгај ги картичките нанапред',
   moreTabs: 'Повеќе картички',
   close: 'Затвори',
+  addTab: 'Додај картичка',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

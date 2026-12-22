@@ -86,6 +86,45 @@ describe('Accordion markup', () => {
   });
 });
 
+describe('Accordion options', () => {
+  it('items render like AccordionItem children, keyed by value', () => {
+    const html = render(h(Accordion, { items: [{ value: 'a', header: 'A', content: 'first body' }, { value: 'b', header: 'B' }], defaultValue: ['a'] } as AccordionProps, 'ignored'));
+    assert.equal(buttons(html).length, 2);
+    assert.match(html, /first body/);
+    assert.doesNotMatch(html, /ignored/);
+  });
+
+  it('extra sits beside the heading, outside the header button', () => {
+    const html = render(h(Accordion, null, h(AccordionItem, { value: 'a', header: 'A', extra: h('button', { id: 'more' }) })));
+    assert.match(html, /<div class="salmon-accordion-header"><h3 class="salmon-accordion-heading"><button[^>]*>(?:(?!<\/button>).)*<\/button><\/h3><div class="salmon-accordion-extra"><button id="more">/);
+  });
+
+  it('toggleArea="icon" labels the button and the panel by the title; "none" is aria-disabled only', () => {
+    const html = render(h(Accordion, { toggleArea: 'icon', showExpandIcon: false }, h(AccordionItem, { value: 'a', header: 'A' })));
+    const label = /<span class="salmon-accordion-label" id="([^"]+)">A<\/span>/.exec(html)?.[1];
+    assert.ok(label);
+    assert.equal(attr(buttons(html)[0]!, 'aria-labelledby'), label);
+    assert.equal(attr(regions(html)[0]!, 'aria-labelledby'), label);
+    assert.match(html, /salmon-accordion-indicator/);
+
+    const fixed = items({ toggleArea: 'none' });
+    assert.equal(attr(buttons(fixed)[0]!, 'aria-disabled'), 'true');
+    assert.match(fixed, /class="salmon-accordion-item" data-state="closed" data-toggle-area="none"/);
+  });
+
+  it('custom expand icon, placement, variant and size', () => {
+    const html = render(
+      h(
+        Accordion,
+        { variant: 'ghost', size: 'sm', expandIconPlacement: 'start', renderExpandIcon: ({ expanded }) => (expanded ? '-' : '+') },
+        h(AccordionItem, { value: 'a', header: 'A' }),
+      ),
+    );
+    assert.match(html, /data-variant="ghost" data-size="sm"/);
+    assert.match(html, /<span class="salmon-accordion-indicator" aria-hidden="true" data-custom="">\+<\/span><span class="salmon-accordion-label">A/);
+  });
+});
+
 describe('Accordion value', () => {
   it('value / defaultValue hold item values (not indexes); controlled value wins', () => {
     const fromDefault = items({ defaultValue: ['faq'] });

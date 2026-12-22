@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'ჩანართების წინ გადაადგილება',
   moreTabs: 'სხვა ჩანართები',
   close: 'დახურვა',
+  addTab: 'ჩანართის დამატება',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

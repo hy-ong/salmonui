@@ -29,9 +29,26 @@ export interface AccordionBeforeChangeEvent extends AccordionChangeEvent {
   preventDefault(): void;
 }
 
+/** What toggles an item: the whole header, only the expand icon, or nothing. */
+export type AccordionToggleArea = 'header' | 'icon' | 'none';
+export type AccordionVariant = 'outlined' | 'borderless' | 'ghost';
+export type AccordionSize = 'sm' | 'md' | 'lg';
+
+/** Argument of `renderExpandIcon`. */
+export interface AccordionExpandIconContext {
+  readonly value: string;
+  readonly expanded: boolean;
+  readonly disabled: boolean;
+}
+
+/** One entry of `items`: `AccordionItem` props with `content` as the panel content; `value` is the key. */
+export type AccordionData = Omit<AccordionItemProps, 'children' | 'content' | 'ref'> & { readonly content?: ReactNode };
+
 export interface AccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
   /** `AccordionItem` children. */
   children?: ReactNode;
+  /** Items as data; when given, `children` is ignored. */
+  items?: readonly AccordionData[] | undefined;
   /** `'single'` keeps at most one item expanded; default `'multiple'`. */
   type?: 'single' | 'multiple' | undefined;
   /** In single mode, whether the expanded item may be collapsed. Default `true`. */
@@ -50,6 +67,18 @@ export interface AccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'de
   forceMount?: boolean | undefined;
   /** Disables every item. */
   disabled?: boolean | undefined;
+  /** What toggles the items. Default `'header'`. */
+  toggleArea?: AccordionToggleArea | undefined;
+  /** Replaces the chevron; rendered in an `aria-hidden` element and not rotated. */
+  renderExpandIcon?: ((context: AccordionExpandIconContext) => ReactNode) | undefined;
+  /** Side of the header the expand icon is on. Default `'end'`. */
+  expandIconPlacement?: 'start' | 'end' | undefined;
+  /** Whether headers show the expand icon. Default `true`. */
+  showExpandIcon?: boolean | undefined;
+  /** Frame style. Default `'outlined'`. */
+  variant?: AccordionVariant | undefined;
+  /** Header and content padding and font size. Default `'md'`. */
+  size?: AccordionSize | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
@@ -60,6 +89,12 @@ export interface AccordionItemProps extends Omit<HTMLAttributes<HTMLDivElement>,
   header: ReactNode;
   /** Decorative icon before the header content. */
   icon?: ReactNode;
+  /** Content at the inline end of the header row, outside the header button (may be interactive). */
+  extra?: ReactNode;
+  /** Overrides the accordion's `toggleArea` for this item. */
+  toggleArea?: AccordionToggleArea | undefined;
+  /** Overrides the accordion's `showExpandIcon`; `toggleArea="icon"` always shows it. */
+  showExpandIcon?: boolean | undefined;
   /** Header button gets `aria-disabled` and does not toggle. */
   disabled?: boolean | undefined;
   /** Renders nothing. */
@@ -85,6 +120,10 @@ interface AccordionState {
   readonly keepMounted: boolean;
   readonly forceMount: boolean;
   readonly disabled: boolean;
+  readonly toggleArea: AccordionToggleArea;
+  readonly renderExpandIcon: AccordionProps['renderExpandIcon'];
+  readonly placement: 'start' | 'end';
+  readonly showExpandIcon: boolean;
   toggle(item: string, source: AccordionSource): void;
 }
 
@@ -110,6 +149,13 @@ const cx = (base: string, extra: string | undefined): string => (extra ? `${base
 export function Accordion(props: AccordionProps): ReactElement {
   const {
     children,
+    items,
+    toggleArea = 'header',
+    renderExpandIcon,
+    expandIconPlacement = 'end',
+    showExpandIcon = true,
+    variant = 'outlined',
+    size = 'md',
     type = 'multiple',
     collapsible = true,
     value,
@@ -173,8 +219,16 @@ export function Accordion(props: AccordionProps): ReactElement {
   const setRef = useMergedRef(ref, root);
 
   return (
-    <div {...rest} ref={setRef} className={cx('salmon-accordion', className)} data-type={type} data-disabled={disabled ? '' : undefined} onKeyDown={handleKeyDown}>
-      <AccordionContext value={{ expanded, single, collapsible, level: headingLevel, keepMounted, forceMount, disabled, toggle }}>{children}</AccordionContext>
+    <div {...rest} ref={setRef} className={cx('salmon-accordion', className)} data-type={type} data-variant={variant === 'outlined' ? undefined : variant} data-size={size === 'md' ? undefined : size} data-disabled={disabled ? '' : undefined} onKeyDown={handleKeyDown}>
+      <AccordionContext value={{ expanded, single, collapsible, level: headingLevel, keepMounted, forceMount, disabled, toggleArea, renderExpandIcon, placement: expandIconPlacement, showExpandIcon, toggle }}>
+        {items
+          ? items.map(({ value: itemValue, content, ...item }) => (
+              <AccordionItem {...item} key={itemValue} value={itemValue}>
+                {content}
+              </AccordionItem>
+            ))
+          : children}
+      </AccordionContext>
     </div>
   );
 }
@@ -189,7 +243,8 @@ const chevron = (
  * One accordion section. `.salmon-accordion-item` with `data-state`
  * (`open` / `closed`) and `data-disabled`; parts `.salmon-accordion-heading`,
  * `.salmon-accordion-trigger`, `.salmon-accordion-panel`,
- * `.salmon-accordion-content`. `ref` is the item `<div>`.
+ * `.salmon-accordion-content`; with `extra` or `toggleArea="icon"` the heading
+ * sits in `.salmon-accordion-header`. `ref` is the item `<div>`.
  */
 export function AccordionItem(props: AccordionItemProps): ReactElement | null {
   return props.hidden ? null : <ShownItem {...props} />;
@@ -197,22 +252,25 @@ export function AccordionItem(props: AccordionItemProps): ReactElement | null {
 
 // Its own component: `useCollapse` sets up the panel element on mount, so an item shown again mounts anew.
 function ShownItem(props: AccordionItemProps): ReactElement {
-  const { value, header, icon, disabled: ownDisabled, hidden: _hidden, keepMounted, forceMount, headerProps, panelProps, children, className, ref, ...rest } = props;
+  const { value, header, icon, extra, toggleArea, showExpandIcon, disabled: ownDisabled, hidden: _hidden, keepMounted, forceMount, headerProps, panelProps, children, className, ref, ...rest } = props;
   const ctx = use(AccordionContext);
   const id = useId();
   const open = ctx ? ctx.expanded.includes(value) : false;
   const disabled = ownDisabled || ctx?.disabled || false;
   // APG: the header of an expanded panel that cannot collapse is aria-disabled.
   const locked = open && !!ctx && ctx.single && !ctx.collapsible;
+  const area = toggleArea ?? ctx?.toggleArea ?? 'header';
+  const iconOnly = area === 'icon';
   const collapse = useCollapse<HTMLDivElement>(open, {
     keepMounted: keepMounted ?? ctx?.keepMounted,
     forceMount: forceMount ?? ctx?.forceMount,
     onReveal: () => {
-      if (!disabled) ctx?.toggle(value, 'find');
+      if (!disabled && area !== 'none') ctx?.toggle(value, 'find');
     },
   });
   const headerId = `${id}h`;
   const panelId = `${id}p`;
+  const labelId = `${id}l`;
   const Heading = `h${ctx?.level ?? 3}` as 'h3';
   const state = collapse.state;
   const { className: headerClass, onClick, ...headerRest } = headerProps ?? {};
@@ -220,34 +278,83 @@ function ShownItem(props: AccordionItemProps): ReactElement {
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>): void => {
     onClick?.(event);
-    if (event.defaultPrevented || disabled || locked) return;
+    if (event.defaultPrevented || disabled || locked || area === 'none') return;
     ctx?.toggle(value, pressSource(event));
   };
 
+  const custom = ctx?.renderExpandIcon;
+  const indicator =
+    !iconOnly && !(showExpandIcon ?? ctx?.showExpandIcon ?? true) ? null : custom ? (
+      <span className="salmon-accordion-indicator" aria-hidden="true" data-custom="">
+        {custom({ value, expanded: open, disabled })}
+      </span>
+    ) : (
+      <span className="salmon-accordion-indicator">{chevron}</span>
+    );
+  const atStart = ctx?.placement === 'start';
+  const title = (
+    <>
+      {icon != null ? (
+        <span className="salmon-accordion-icon" aria-hidden="true">
+          {icon}
+        </span>
+      ) : null}
+      <span className="salmon-accordion-label" id={iconOnly ? labelId : undefined}>
+        {header}
+      </span>
+    </>
+  );
+  const trigger = (
+    <button
+      type="button"
+      {...headerRest}
+      id={headerId}
+      className={cx('salmon-accordion-trigger', headerClass)}
+      aria-expanded={open}
+      aria-controls={panelId}
+      aria-labelledby={iconOnly ? labelId : headerRest['aria-labelledby']}
+      aria-disabled={disabled || locked || area === 'none' ? true : undefined}
+      data-state={state}
+      onClick={handleClick}
+    >
+      {iconOnly ? (
+        indicator
+      ) : (
+        <>
+          {atStart ? indicator : null}
+          {title}
+          {atStart ? null : indicator}
+        </>
+      )}
+    </button>
+  );
+  const hasExtra = extra != null && typeof extra !== 'boolean';
+  // In icon mode the heading also holds the button, so it is named by the title alone.
+  const heading = (
+    <Heading className="salmon-accordion-heading" aria-labelledby={iconOnly ? labelId : undefined}>
+      {iconOnly ? (
+        <>
+          {atStart ? trigger : null}
+          {title}
+          {atStart ? null : trigger}
+        </>
+      ) : (
+        trigger
+      )}
+    </Heading>
+  );
+
   return (
-    <div {...rest} ref={ref} className={cx('salmon-accordion-item', className)} data-state={state} data-disabled={disabled ? '' : undefined}>
-      <Heading className="salmon-accordion-heading">
-        <button
-          type="button"
-          {...headerRest}
-          id={headerId}
-          className={cx('salmon-accordion-trigger', headerClass)}
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-disabled={disabled || locked ? true : undefined}
-          data-state={state}
-          onClick={handleClick}
-        >
-          {icon != null ? (
-            <span className="salmon-accordion-icon" aria-hidden="true">
-              {icon}
-            </span>
-          ) : null}
-          <span className="salmon-accordion-label">{header}</span>
-          <span className="salmon-accordion-indicator">{chevron}</span>
-        </button>
-      </Heading>
-      <div {...panelRest} ref={collapse.ref} id={panelId} role="region" aria-labelledby={headerId} className={cx('salmon-accordion-panel', panelClass)} data-state={state}>
+    <div {...rest} ref={ref} className={cx('salmon-accordion-item', className)} data-state={state} data-disabled={disabled ? '' : undefined} data-toggle-area={area === 'header' ? undefined : area}>
+      {hasExtra || iconOnly ? (
+        <div className="salmon-accordion-header">
+          {heading}
+          {hasExtra ? <div className="salmon-accordion-extra">{extra}</div> : null}
+        </div>
+      ) : (
+        heading
+      )}
+      <div {...panelRest} ref={collapse.ref} id={panelId} role="region" aria-labelledby={iconOnly ? labelId : headerId} className={cx('salmon-accordion-panel', panelClass)} data-state={state}>
         <div className="salmon-accordion-content">{collapse.mounted ? children : null}</div>
       </div>
     </div>

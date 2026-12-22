@@ -64,16 +64,22 @@
   cursor: default;
 }
 
+/* A disabled pager still shows where it is. */
+.salmon-pager-button[aria-current='page']:where([aria-disabled='true']) {
+  background: var(--salmon-surface-disabled);
+}
+
 .salmon-pager-button:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
   outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
 .salmon-pager-size-select:hover:where(:not(:disabled)),
-.salmon-pager-jump-input:hover {
+.salmon-pager-jump-input:hover:where(:not(:disabled)) {
   border-color: var(--salmon-border-strong);
 }
-.salmon-pager-size-select:disabled {
+.salmon-pager-size-select:disabled,
+.salmon-pager-jump-input:disabled {
   border-color: var(--salmon-border-subtle);
   background-color: var(--salmon-surface-disabled);
   color: var(--salmon-text-disabled);
@@ -111,13 +117,22 @@
   scale: calc(-1 * var(--salmon-dir, 1)) 1;
 }
 
-:is([data-part='next'], [data-part='last']) > .salmon-pager-icon::before {
+:is([data-part='next'], [data-part='last'], [data-part='go']) > .salmon-pager-icon::before {
   scale: var(--salmon-dir, 1) 1;
 }
 
 .salmon-pager-size,
-.salmon-pager-jump {
+.salmon-pager-jump,
+.salmon-pager-jump-group,
+.salmon-pager-simple {
+  display: inline-flex;
+  align-items: center;
   gap: var(--salmon-space-2);
+}
+
+/* `simple`: the "page / page count" field between previous and next. */
+.salmon-pager-simple {
+  margin-inline: var(--salmon-space-2);
 }
 
 /* Page field (`pageJump`): a field (default border) about five digits wide. */
@@ -152,6 +167,12 @@
 .salmon-pager-message {
   flex-basis: 100%;
 }
+
+/* `align`: the whole row, so the info no longer takes the free space. */
+.salmon-pager[data-align='start'] { justify-content: flex-start; }
+.salmon-pager[data-align='center'] { justify-content: center; }
+.salmon-pager[data-align='end'] { justify-content: flex-end; }
+.salmon-pager[data-align] > .salmon-pager-info { margin-inline-start: 0; }
 
 /* Narrow pagers (the Data Grid layout): drop the other numbers, the `…` sets and the item count. */
 @container (max-width: 480px) {

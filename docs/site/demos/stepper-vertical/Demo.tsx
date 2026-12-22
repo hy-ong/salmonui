@@ -21,7 +21,7 @@ export default function StepperVerticalDemo() {
           <Select aria-label="Label placement" data={placements} value={placement} onValueChange={(value) => value != null && setPlacement(value as (typeof placements)[number])} />
         </label>
       </div>
-      <Stepper aria-label="Deployment" orientation={orientation} labelPlacement={placement} defaultValue={2} onStepClick={(event) => console.log('step', event.index, event.source)}>
+      <Stepper aria-label="Deployment" orientation={orientation} responsive={false} labelPlacement={placement} defaultValue={2} onStepClick={(event) => console.log('step', event.index, event.source)}>
         <Step label="Build" />
         <Step label="Test" status="completed" />
         <Step label="Deploy" />

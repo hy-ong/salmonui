@@ -74,7 +74,7 @@ const COMMANDS: Readonly<Record<string, Feature>> = Object.freeze({
 });
 
 /** `paging.pageSizeOptions: true`. */
-export const DEFAULT_PAGE_SIZE_OPTIONS: readonly (number | 'all')[] = Object.freeze(['all', 5, 10, 12, 20]);
+export const DEFAULT_PAGE_SIZE_OPTIONS: readonly (number | 'all')[] = Object.freeze([10, 20, 50, 100]);
 export const DEFAULT_PAGE_BUTTON_COUNT = 8;
 export const DEFAULT_FILTER_DEBOUNCE = 1500;
 

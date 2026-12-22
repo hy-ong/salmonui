@@ -22,13 +22,16 @@ export interface FlyoutPanelProps {
   readonly onDismiss: () => void;
   /** The submenu list. */
   readonly children: ReactNode;
+  readonly offset: number;
+  readonly crossOffset: number;
+  readonly className: string | undefined;
 }
 
 export function FlyoutPanel(props: FlyoutPanelProps): ReactElement {
   const { trigger, onDismiss } = props;
   const ref = useRef<HTMLDivElement>(null);
   useTopLayer(ref);
-  useOverlayPosition(ref, props.anchor, { placement: 'end-start', offset: 4 });
+  useOverlayPosition(ref, props.anchor, { placement: 'end-start', offset: props.offset, crossOffset: props.crossOffset });
   useDismiss(ref, {
     insideRefs: [trigger],
     focusOutside: true,
@@ -42,7 +45,7 @@ export function FlyoutPanel(props: FlyoutPanelProps): ReactElement {
     if (focusFirst) ref.current?.querySelector<HTMLElement>('.salmon-sidebar-menu-link:not(:disabled):not([aria-disabled="true"])')?.focus();
   }, [focusFirst]);
   return (
-    <div ref={ref} id={props.id} className="salmon-sidebar-menu-flyout" style={FLOATING} data-salmon-overlay="">
+    <div ref={ref} id={props.id} className={props.className ? `salmon-sidebar-menu-flyout ${props.className}` : 'salmon-sidebar-menu-flyout'} style={FLOATING} data-salmon-overlay="">
       <div className="salmon-sidebar-menu-flyout-title" aria-hidden="true">
         {props.title}
       </div>

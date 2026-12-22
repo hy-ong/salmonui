@@ -24,8 +24,9 @@ import '@salmonui/buttons/menu/styles.css';
 itself. Its one composition edge is the ellipsis of `overflow="menu"`: a
 Buttons `MenuButton` from `@salmonui/buttons/menu`, loaded as a lazy chunk the
 first time the ellipsis is hovered, focused or pressed, so its code is not
-part of the initial JavaScript. Import the menu stylesheet (it carries the
-Button rules) when a trail can collapse into a menu.
+part of the initial JavaScript. Item menus (`menu`) load the same way. Import
+the menu stylesheet (it carries the Button rules) when a trail can collapse
+into a menu or has item menus.
 
 ## Items
 
@@ -45,6 +46,53 @@ route metadata), each with a readable label.
 The children of an item are its label and are rendered by the application,
 so any markup goes there. Fragments and arrays of
 items are flattened.
+
+### Data items and route paths
+
+`items` is the data form of the trail and wins over `children`. Each entry
+takes the `BreadcrumbItem` props, with `label` in place of the children, an
+optional `key` (default the index) and `path`. Paths accumulate: each is
+appended to the ones before it, doubled slashes are dropped and the result
+starts with `/`. It is used as `href` when the entry has none; an entry
+without `path` (or with `path: ''`) adds no segment. `:key` parts are
+replaced from `params`, URL-encoded in paths and as written in string labels;
+an unknown key stays.
+
+```tsx
+<Breadcrumbs
+  params={{ id: 42 }}
+  items={[
+    { label: 'Home', path: '/' },
+    { label: 'Users', path: 'users' },
+    { label: 'User :id', path: ':id' }, // href "/users/42"
+  ]}
+/>
+```
+
+`renderItem` renders every label element, links and text alike (also the
+links in the ellipsis menu). It receives `item`, `index`, `href`, `paths`
+(the segments up to that item; empty with JSX children), `params`, `current`
+and `props`, which must be spread onto the returned element. An item's own
+`render` wins.
+
+```tsx
+<Breadcrumbs
+  items={items}
+  renderItem={({ href, props }) => (href ? <Link {...props} href={href} /> : <span {...props} />)}
+/>
+```
+
+### Item menus
+
+`menu` gives an item a menu of `{ id, label, href?, target?, rel?, icon?,
+disabled?, onClick? }` entries, for sibling pages for example. Without `href`
+the label and its arrow are one menu button; with `href` the label stays a
+link and a separate arrow button, named after the label, follows it.
+`onMenuItemClick` reports the entry's `id`, the entry as `item` and the
+`source`; `preventDefault()` cancels its navigation. A collapsed item with a
+menu is a submenu of the ellipsis menu, holding its own link and then its
+entries. An item that is only a menu button does not go through `render` or
+`renderItem`.
 
 ### Router links
 
@@ -74,7 +122,9 @@ is not a tab stop; `currentNavigable` keeps it a link when it has an `href`.
 The default separator is a CSS chevron drawn on each item after the first,
 so it is not in the accessibility tree and needs no markup; it mirrors in
 right-to-left layouts. `separator` replaces it with any node (a
-`/`, an icon), rendered `aria-hidden`.
+`/`, an icon), rendered `aria-hidden`. `separator` on an item replaces only
+the one after that item; the other positions keep theirs. The ellipsis takes
+the first item's separator before it.
 
 ## Overflow
 
@@ -139,19 +189,21 @@ exported as `BREADCRUMBS_DEFAULT_LOCALE_TEXT`.
 
 Classes: `.salmon-breadcrumbs` (`data-overflow`, `data-disabled`,
 `data-separator="custom"`), `.salmon-breadcrumbs-list`,
-`.salmon-breadcrumbs-item` (`data-current`, `data-disabled`),
-`.salmon-breadcrumbs-link`, `.salmon-breadcrumbs-text`,
+`.salmon-breadcrumbs-item` (`data-current`, `data-disabled`,
+`data-separator="custom"`), `.salmon-breadcrumbs-menu`
+(`.salmon-breadcrumbs-menu-arrow`), `.salmon-breadcrumbs-link`, `.salmon-breadcrumbs-text`,
 `.salmon-breadcrumbs-icon`, `.salmon-breadcrumbs-separator`,
 `.salmon-breadcrumbs-ellipsis`. Colors come from the theme variables only.
 
 ## API
 
-`Breadcrumbs`: `children`, `overflow`, `maxItems`, `separator`,
+`Breadcrumbs`: `children`, `items`, `params`, `renderItem`, `overflow`, `maxItems`, `separator`,
 `currentNavigable`, `disabled`, `onItemClick`, `localeText`, `ref` (the
 `<nav>`), and any `<nav>` attribute.
 
 `BreadcrumbItem`: `children`, `href`, `target`, `rel`, `icon`, `disabled`,
-`current`, `render`, `onClick`, `className`, `style`, `id`, `title`.
+`current`, `render`, `onClick`, `className`, `style`, `id`, `title`,
+`separator`, `menu`, `onMenuItemClick`.
 
 The trail has no internal state to control: the current item and the
 collapsed items follow from the props (`current`, `maxItems`) and the

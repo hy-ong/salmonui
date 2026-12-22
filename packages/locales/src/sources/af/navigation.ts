@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Rol oortjies vorentoe',
   moreTabs: 'Meer oortjies',
   close: 'Maak toe',
+  addTab: 'Voeg oortjie by',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

@@ -54,6 +54,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Desprazar as lapelas cara adiante',
   moreTabs: 'Máis lapelas',
   close: 'Pechar',
+  addTab: 'Engadir lapela',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

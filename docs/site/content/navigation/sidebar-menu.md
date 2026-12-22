@@ -59,10 +59,13 @@ besides `@salmonui/core/styles.css`.
 | `{ id, label }` (no `href`, no `children`) | a button | An action (sign out, open a dialog); selectable like a link, `aria-current="true"` when selected |
 | `{ id, label, children }` | a disclosure button and a nested list | `aria-expanded` and `aria-controls`; `href` is ignored |
 | `{ type: 'group', id, label, children }` | a heading and a list it names | Top level only, never collapses; the heading is the list's accessible name |
+| `{ type: 'divider', id?, dashed? }` | a decorative rule (`aria-hidden`) | At the top level, in a group or in a submenu; a submenu with nothing but dividers is a plain item |
 
 Every item also takes `icon` (a decorative `ReactNode`, `aria-hidden`; Salmon
 UI ships no icon set, use any icon component), `badge` (trailing content
-that is part of the accessible name, such as a count), `disabled` (a
+that is part of the accessible name, such as a count), `extra` (secondary
+text before the badge, such as a keyboard shortcut; SidebarMenu does not bind
+the keys), `danger` (a destructive item, in the danger colors), `disabled` (a
 disabled link has no `href` and `aria-disabled="true"`; a disabled submenu
 button is `disabled`) and `textValue` (the plain text of a non-string
 `label`, used for the rail initial). Ids must be unique: they are the keys
@@ -70,12 +73,18 @@ of `selected` and `expanded`. A duplicate logs a development warning.
 
 ## Selection and router links
 
-- `selected` / `defaultSelected` / `onSelectedChange(id, { item, source })`:
-  `selected` is one id or `null`. With a router, derive it from the current
+- `selected` / `defaultSelected` / `onSelectedChange(id, { item, source,
+  selected, isSelected })`: `selected` is an id, a list of ids or `null`;
+  `id` is the clicked item and the event's `selected` holds every selected id
+  after the change. With a router, derive it from the current
   location (`selected={pathname}` when ids are paths) and the highlight
   follows navigation from anywhere. A click on a leaf proposes it; a click
   with a modifier key (Ctrl, Cmd, Shift, Alt) or another button opens a new
   tab or window instead and selects nothing.
+- `selection` is `'single'` by default. `'multiple'` toggles the clicked
+  item: a button without `href` carries `aria-pressed`, a link
+  `aria-current="true"`. `'none'` selects nothing on click and does not call
+  `onSelectedChange`; a given `selected` still shows.
 - `onItemClick(item, event)` runs for every press on an enabled leaf,
   modified clicks included: close a mobile drawer here.
 - `renderLink(props, item)` renders a link item with another element.
@@ -107,6 +116,12 @@ navigating elsewhere reveals the current page. Closed submenus stay in the
 server markup with `hidden="until-found"`: the browser's find-in-page
 reveals them (`source: 'find'`). The open and close transition animates the
 height in CSS, off under `prefers-reduced-motion`.
+
+`renderExpandIcon({ item, expanded, level })` replaces the arrow of an inline
+submenu (`undefined` keeps the default). The content is decorative and is not
+rotated for you. `onSubmenuClick(item, event)` runs when a submenu button is
+clicked, rail buttons included, before it toggles; `event.preventDefault()`
+keeps the submenu as it is.
 
 <!-- demo: sidebar-menu-nested -->
 
@@ -167,6 +182,15 @@ const [collapsed, setCollapsed] = useState(false);
 </SidebarLayout>
 ```
 
+The flyouts take these props:
+
+| Prop | Sets |
+| --- | --- |
+| `flyoutOffset` | the distance from the item in px (default 4), or `{ mainAxis, crossAxis }`; an item's `flyoutOffset` replaces it |
+| `flyoutClassName` | a class on the flyout |
+| `renderFlyout(content, item)` | a wrapper around the list; render `content` inside |
+| `forceMountFlyouts` | closed submenus render in hidden containers, in the server markup too |
+
 <!-- demo: sidebar-menu-rail -->
 
 ## Keyboard and screen readers
@@ -188,7 +212,7 @@ reading) and the plain Tab order users expect from navigation.
 | Key | Action |
 | --- | --- |
 | Tab / Shift+Tab | Every enabled link and submenu button, in order (disabled and closed items are skipped) |
-| Enter, Space | Follow a link; toggle a submenu; open a rail flyout into its first link |
+| Enter, Space | Follow a link; with multiple selection, toggle an action; toggle a submenu; open a rail flyout into its first link |
 | Down / Up | Next / previous visible item (shortcut on top of Tab) |
 | Home / End | First / last visible item |
 | Right | Open a closed submenu, or move into an open one; open a rail flyout |
@@ -216,8 +240,8 @@ the theme for a dark sider (every sidebar menu, flyout and tooltip
 follows), or on one container. `--salmon-sidebar-menu-item-height` (36px)
 and `--salmon-sidebar-menu-indent` (24px per level) adjust the rows.
 `className`, `style` and DOM props reach the root; parts carry
-`.salmon-sidebar-menu-*` classes (`-link`, `-icon`, `-label`, `-badge`,
-`-group-label`, `-submenu`, `-flyout`, `-tooltip`).
+`.salmon-sidebar-menu-*` classes (`-link`, `-icon`, `-label`, `-extra`,
+`-badge`, `-divider`, `-group-label`, `-submenu`, `-flyout`, `-tooltip`).
 
 <!-- demo: sidebar-menu-dark -->
 
@@ -230,5 +254,6 @@ the landmark name). Item labels are application content.
 
 [`@salmonui/navigation/sidebar-menu`](/docs/reference/navigation/sidebar-menu):
 `SidebarMenu`, `SIDEBAR_MENU_DEFAULT_LOCALE_TEXT` and the `SidebarMenuItem`,
-`SidebarMenuGroup`, `SidebarMenuEntry`, `SidebarMenuLinkProps` and event
-types.
+`SidebarMenuGroup`, `SidebarMenuDivider`, `SidebarMenuEntry`,
+`SidebarMenuChild`, `SidebarMenuFlyoutOffset`, `SidebarMenuLinkProps`,
+`SidebarMenuExpandIconContext` and event types.

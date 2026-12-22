@@ -152,3 +152,52 @@ describe('Stepper rendering', () => {
     assert.match(html, /Terminé/);
   });
 });
+
+describe('Stepper items, variants and status', () => {
+  it('items render steps with sub labels and content; items win over children', () => {
+    const html = render(h(Stepper, { items: [{ key: 'a', label: 'A', subLabel: 'now' }, { label: 'B', content: h('i', null, 'own') }] }, h(Step, { label: 'ignored' })));
+    assert.equal(lis(html).length, 2);
+    assert.match(html, /<span class="salmon-stepper-title"><span class="salmon-stepper-label">A<\/span><span class="salmon-stepper-sub-label">now<\/span><\/span>/);
+    assert.match(html, /<i>own<\/i>/);
+    assert.doesNotMatch(html, /ignored/);
+  });
+
+  it('variant and size are data hooks; dots have no number; inline shows the description as a title', () => {
+    assert.doesNotMatch(stepper(), /data-variant|data-size|data-progress/);
+    assert.match(stepper({ variant: 'dot', size: 'sm' }), /data-variant="dot" data-size="sm"/);
+    assert.match(stepper({ variant: 'dot' }), /<span class="salmon-stepper-indicator" aria-hidden="true"><\/span>/);
+    const inline = stepper({ variant: 'inline', orientation: 'vertical' }, [{ label: 'A', description: 'Sign in' }]);
+    assert.match(inline, /data-orientation="horizontal" data-label-placement="bottom"/);
+    assert.match(inline, /<button[^>]* title="Sign in"/);
+    assert.doesNotMatch(inline, /salmon-stepper-description/);
+  });
+
+  it('startIndex shifts the values, numbers and tab stop', () => {
+    const html = stepper({ startIndex: 2 });
+    assert.equal(attr(lis(html)[0]!, 'aria-current'), 'step');
+    assert.deepEqual(buttons(html).map((b) => attr(b, 'tabindex')), ['0', '-1', '-1']);
+    assert.match(html, /<span class="salmon-stepper-indicator" aria-hidden="true">5<\/span>/);
+    assert.deepEqual(buttons(stepper({ startIndex: 2, value: 9 })).map((b) => attr(b, 'tabindex')), ['-1', '-1', '0']);
+  });
+
+  it('status applies to the active step unless the step sets its own; percent is clamped and announced', () => {
+    assert.match(lis(stepper({ status: 'error' }))[0]!, /data-invalid=""/);
+    assert.doesNotMatch(stepper({ status: 'error' }, [{ label: 'A', status: 'completed' }]), /data-invalid/);
+    assert.match(lis(stepper({}, [{ label: 'A', status: 'error' }]))[0]!, /data-status="inProgress".*data-invalid=""/);
+    const html = stepper({ percent: 140 });
+    assert.equal(html.match(/data-progress=""/g)?.length, 1);
+    assert.match(html, /<span class="salmon-stepper-status">100%<\/span>/);
+  });
+
+  it('renderIndicator replaces the indicator', () => {
+    const html = stepper({ renderIndicator: (ctx, indicator) => (ctx.active ? h('b', null, 'now') : indicator) });
+    assert.match(html, /<b>now<\/b>/);
+    assert.equal(html.match(/salmon-stepper-indicator/g)?.length, 2);
+  });
+});
+
+describe('Stepper responsive', () => {
+  it('the server renders horizontal whatever `responsive` says', () => {
+    for (const responsive of [true, false]) assert.match(stepper({ responsive }), /data-orientation="horizontal"/);
+  });
+});

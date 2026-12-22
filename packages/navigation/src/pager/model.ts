@@ -3,11 +3,11 @@
 // `@salmonui/data-grid/engine` (the engine's paging module stays the grid's).
 
 /** Default page size. */
-export const DEFAULT_PAGE_SIZE = 12;
+export const DEFAULT_PAGE_SIZE = 10;
 /** Default number of numeric page buttons shown. */
 export const DEFAULT_BUTTON_COUNT = 8;
 /** `pageSizeOptions={true}`: the Data Grid defaults. */
-export const DEFAULT_PAGE_SIZE_OPTIONS: readonly (number | 'all')[] = Object.freeze(['all', 5, 10, 12, 20]);
+export const DEFAULT_PAGE_SIZE_OPTIONS: readonly (number | 'all')[] = Object.freeze([10, 20, 50, 100]);
 const NO_OPTIONS: readonly (number | 'all')[] = Object.freeze([]);
 
 /** A positive integer at least `min`. */

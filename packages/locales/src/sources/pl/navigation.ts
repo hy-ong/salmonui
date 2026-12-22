@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Przewiń karty do przodu',
   moreTabs: 'Więcej kart',
   close: 'Zamknij',
+  addTab: 'Dodaj kartę',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

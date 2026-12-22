@@ -55,6 +55,7 @@ export const tabs: LocalePack['tabs'] = /* @__PURE__ */ Object.freeze({
   scrollForward: 'Прокрутить вкладки вперёд',
   moreTabs: 'Другие вкладки',
   close: 'Закрыть',
+  addTab: 'Добавить вкладку',
 });
 
 export const toolbar: LocalePack['toolbar'] = /* @__PURE__ */ Object.freeze({

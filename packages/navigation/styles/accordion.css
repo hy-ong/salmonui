@@ -16,6 +16,19 @@
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-normal);
   overflow: hidden;
+  /* Declared on every root, so a nested accordion does not inherit the outer size. */
+  --salmon-accordion-pad-block: var(--salmon-space-4);
+  --salmon-accordion-pad-inline: var(--salmon-space-4);
+}
+.salmon-accordion[data-size='sm'] {
+  --salmon-accordion-pad-block: var(--salmon-space-3);
+  --salmon-accordion-pad-inline: var(--salmon-space-3);
+  font-size: var(--salmon-font-size-sm);
+}
+.salmon-accordion[data-size='lg'] {
+  --salmon-accordion-pad-block: var(--salmon-space-5);
+  --salmon-accordion-pad-inline: var(--salmon-space-5);
+  font-size: var(--salmon-font-size-lg);
 }
 
 .salmon-accordion-item + .salmon-accordion-item {
@@ -34,8 +47,8 @@
   inline-size: 100%;
   box-sizing: border-box;
   margin: 0;
-  padding-block: var(--salmon-space-4);
-  padding-inline: var(--salmon-space-4);
+  padding-block: var(--salmon-accordion-pad-block);
+  padding-inline: var(--salmon-accordion-pad-inline);
   border: 0;
   background: transparent;
   color: inherit;
@@ -53,21 +66,84 @@
   outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
 /* The frame clips its corners: the first and last triggers follow them, so the inset ring stays whole. */
-.salmon-accordion-item:first-child,
-.salmon-accordion-item:first-child > .salmon-accordion-heading,
-.salmon-accordion-item:first-child > .salmon-accordion-heading > .salmon-accordion-trigger {
+.salmon-accordion:not([data-variant='ghost']) > .salmon-accordion-item:first-child,
+.salmon-accordion:not([data-variant='ghost']) > .salmon-accordion-item:first-child > .salmon-accordion-heading,
+.salmon-accordion:not([data-variant='ghost']) > .salmon-accordion-item:first-child > .salmon-accordion-heading > .salmon-accordion-trigger,
+.salmon-accordion:not([data-variant='ghost']) > .salmon-accordion-item:first-child > .salmon-accordion-header,
+.salmon-accordion:not([data-variant='ghost']) > .salmon-accordion-item:first-child > .salmon-accordion-header > .salmon-accordion-heading {
   border-start-start-radius: inherit;
   border-start-end-radius: inherit;
 }
-.salmon-accordion-item:last-child,
-.salmon-accordion-item:last-child > .salmon-accordion-heading,
-.salmon-accordion-item:last-child > .salmon-accordion-heading > .salmon-accordion-trigger[data-state='closed'] {
+.salmon-accordion:not([data-variant='ghost']) > .salmon-accordion-item:last-child,
+.salmon-accordion:not([data-variant='ghost']) > .salmon-accordion-item:last-child > .salmon-accordion-heading,
+.salmon-accordion:not([data-variant='ghost']) > .salmon-accordion-item:last-child > .salmon-accordion-heading > .salmon-accordion-trigger[data-state='closed'],
+.salmon-accordion:not([data-variant='ghost']) > .salmon-accordion-item:last-child > .salmon-accordion-header,
+.salmon-accordion:not([data-variant='ghost']) > .salmon-accordion-item:last-child > .salmon-accordion-header > .salmon-accordion-heading {
   border-end-start-radius: inherit;
   border-end-end-radius: inherit;
 }
-.salmon-accordion-item[data-disabled] > .salmon-accordion-heading > .salmon-accordion-trigger {
+/* Beside `extra` the trigger reaches only the inline-start corners of the row. */
+.salmon-accordion:not([data-variant='ghost']) > .salmon-accordion-item:first-child:not([data-toggle-area='icon']) > .salmon-accordion-header > .salmon-accordion-heading > .salmon-accordion-trigger {
+  border-start-start-radius: inherit;
+}
+.salmon-accordion:not([data-variant='ghost']) > .salmon-accordion-item:last-child:not([data-toggle-area='icon']) > .salmon-accordion-header > .salmon-accordion-heading > .salmon-accordion-trigger[data-state='closed'] {
+  border-end-start-radius: inherit;
+}
+.salmon-accordion-item[data-disabled] > .salmon-accordion-heading > .salmon-accordion-trigger,
+.salmon-accordion-item[data-disabled] > .salmon-accordion-header > .salmon-accordion-heading,
+.salmon-accordion-item[data-disabled] > .salmon-accordion-header > .salmon-accordion-heading > .salmon-accordion-trigger {
   color: var(--salmon-text-disabled);
   cursor: default;
+}
+.salmon-accordion-item[data-toggle-area='none'] > .salmon-accordion-heading > .salmon-accordion-trigger,
+.salmon-accordion-item[data-toggle-area='none'] > .salmon-accordion-header > .salmon-accordion-heading > .salmon-accordion-trigger {
+  cursor: default;
+}
+
+/* A header row with content beside the heading (`extra`, or an icon-only trigger). */
+.salmon-accordion-header {
+  display: flex;
+  align-items: center;
+  transition: background-color var(--salmon-motion-duration-fast) var(--salmon-motion-easing);
+}
+.salmon-accordion-header > .salmon-accordion-heading {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.salmon-accordion-extra {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--salmon-space-3);
+  min-inline-size: 0;
+  padding-inline-end: var(--salmon-accordion-pad-inline);
+}
+/* The whole row carries the hover fill, not just the trigger. */
+.salmon-accordion-item:not([data-toggle-area]) > .salmon-accordion-header:has(> .salmon-accordion-heading > .salmon-accordion-trigger:not([aria-disabled='true'])):hover {
+  background: var(--salmon-surface-hover);
+}
+.salmon-accordion-item:not([data-toggle-area]) > .salmon-accordion-header > .salmon-accordion-heading > .salmon-accordion-trigger:hover:not([aria-disabled='true']) {
+  background: transparent;
+}
+
+/* toggleArea="icon": the heading lays out the title; only the expand icon is a button. */
+.salmon-accordion-item[data-toggle-area='icon'] > .salmon-accordion-header > .salmon-accordion-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--salmon-space-3);
+  padding-block: var(--salmon-accordion-pad-block);
+  padding-inline: var(--salmon-accordion-pad-inline);
+  font-weight: var(--salmon-font-weight-semibold);
+}
+.salmon-accordion-item[data-toggle-area='icon'] > .salmon-accordion-header > .salmon-accordion-heading > .salmon-accordion-trigger {
+  flex: none;
+  justify-content: center;
+  inline-size: var(--salmon-space-6);
+  block-size: var(--salmon-space-6);
+  /* Keeps the row as tall as a text header. */
+  margin-block: calc(-1 * var(--salmon-space-1));
+  padding: 0;
+  border-radius: var(--salmon-radius-sm);
 }
 
 .salmon-accordion-icon,
@@ -83,7 +159,7 @@
   color: var(--salmon-text-secondary);
   transition: transform var(--salmon-motion-duration-normal) var(--salmon-motion-easing);
 }
-.salmon-accordion-trigger[data-state='open'] > .salmon-accordion-indicator {
+.salmon-accordion-trigger[data-state='open'] > .salmon-accordion-indicator:not([data-custom]) {
   transform: rotate(180deg);
 }
 
@@ -103,12 +179,12 @@
   visibility: hidden;
 }
 .salmon-accordion-content {
-  padding-block: 0 var(--salmon-space-4);
-  padding-inline: var(--salmon-space-4);
+  padding-block: 0 var(--salmon-accordion-pad-inline);
+  padding-inline: var(--salmon-accordion-pad-inline);
   /* Groups inside a container are 12px apart (Stack, Grid, FormRenderer);
-     content is inside the 12px inset (a TabPanel adds none). */
+     content is inside the inset, 12px at the default size (a TabPanel adds none). */
   --salmon-group-gap: var(--salmon-space-4);
-  --salmon-parent-inset: var(--salmon-space-4);
+  --salmon-parent-inset: var(--salmon-accordion-pad-inline);
   color: var(--salmon-text-secondary);
 }
 /* A nested Accordion sits inside the padded panel: one radius level lower,
@@ -118,6 +194,24 @@
   background: var(--salmon-surface-sunken);
 }
 
+/* Variants style their own items only (`>`), never a nested accordion's. */
+.salmon-accordion[data-variant='borderless'] {
+  border: 0;
+}
+.salmon-accordion[data-variant='ghost'] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.salmon-accordion[data-variant='ghost'] > .salmon-accordion-item + .salmon-accordion-item {
+  border-block-start: 0;
+}
+.salmon-accordion[data-variant='ghost'] > .salmon-accordion-item > .salmon-accordion-heading > .salmon-accordion-trigger,
+.salmon-accordion[data-variant='ghost'] > .salmon-accordion-item > .salmon-accordion-header,
+.salmon-accordion[data-variant='ghost'] > .salmon-accordion-item:not([data-toggle-area='icon']) > .salmon-accordion-header > .salmon-accordion-heading > .salmon-accordion-trigger {
+  border-radius: var(--salmon-radius-md);
+}
+
 @media (prefers-contrast: more) {
   .salmon-accordion {
     border-color: var(--salmon-border-default);
@@ -125,6 +219,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .salmon-accordion-header,
   .salmon-accordion-trigger,
   .salmon-accordion-indicator,
   .salmon-accordion-panel {

@@ -8,7 +8,7 @@ demos: [paging, paged-groups, cursor-paging]
 
 `paging` turns paging on: `true` for the defaults, or a `DataGridPaging` object.
 Pages are a window over the processed (filtered, sorted, grouped) rows; the
-grid never copies rows per page. `paging.pageSize` is the page size, 12 by
+grid never copies rows per page. `paging.pageSize` is the page size, 10 by
 default.
 
 ```tsx
@@ -63,7 +63,7 @@ The pager shows first, previous, numbered, next and last buttons.
 `paging.buttonCount` (default 8) is how many numbered buttons show at once;
 the buttons before and after them move to the previous or next set.
 `paging.pageSizeOptions` adds a page size dropdown: `true` for
-`All, 5, 10, 12, 20`, or your own list where `'all'` shows every row.
+`10, 20, 50, 100`, or your own list where `'all'` shows every row.
 `paging.pageJump` adds a "Go to page" field after it. The field shows the
 current page; type a page and press Enter, or leave the field, to go
 there. A number past the ends is clamped into `1..pageCount` (the page
