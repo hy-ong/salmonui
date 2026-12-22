@@ -45,6 +45,21 @@ The switch is as wide as its track and label, also in a grid cell or a
 column flexbox, which do not stretch it: text placed after it in a row
 follows it, and only the track and the label toggle it.
 
+## Track content and loading
+
+`checkedContent` and `uncheckedContent` draw short text or an icon inside
+the track, beside the thumb. The track takes the width of the wider one and
+keeps it when toggled. Both are decorative (`aria-hidden`): `role="switch"`
+already announces the state.
+
+```tsx
+<Switch checkedContent="On" uncheckedContent="Off">Wi-Fi</Switch>
+```
+
+`loading` draws a spinner in the thumb (in place of `thumbIcon`), sets
+`aria-busy` and disables the input, so a loading switch cannot be toggled
+and, like any disabled control, submits nothing with its form.
+
 ## Form submission
 
 `name`, `value` (default `'on'`), `form` and `required` are native: an on switch submits `name=value`.
@@ -69,9 +84,8 @@ from `useId` and the checked state is right before hydration.
 
 ## Design notes
 
-- there is no text inside the track: text in a fixed-width track breaks with translated strings, and `role="switch"`
-  already announces the state. Use the label, a `description` that
-  reflects `checked`, or `thumbIcon`.
+- track content is not part of the name or the state: name the switch with
+  its children.
 - no toggle method: the `ref` is the native input and toggling
   is a state change of the owner. Use `setChecked((c) => !c)` on a
   controlled switch.
@@ -88,6 +102,8 @@ from `useId` and the checked state is right before hydration.
 | `children` | `ReactNode` (label) | |
 | `labelPlacement` | `'start' \| 'end'` | `'end'` |
 | `thumbIcon` | `ReactNode` | |
+| `checkedContent`, `uncheckedContent` | `ReactNode` | |
+| `loading` | `boolean` | `false` |
 | `name`, `value`, `form`, `required`, `disabled` | native | `value: 'on'` |
 | `description`, `errorMessage`, `invalid`, `validation`, `validateOn` | see [Field](/docs/inputs/field) | |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |

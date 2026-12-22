@@ -35,7 +35,7 @@ export interface ToggleFieldProps extends Omit<FieldCommonProps, 'label'>, Nativ
   readonly ref?: Ref<HTMLInputElement> | undefined;
 }
 
-const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'checked', 'defaultChecked', 'onCheckedChange', 'indeterminate', 'children', 'labelPlacement', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'group', 'thumbIcon'];
+const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'checked', 'defaultChecked', 'onCheckedChange', 'indeterminate', 'children', 'labelPlacement', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'group', 'thumbIcon', 'loading', 'checkedContent', 'uncheckedContent'];
 
 /** Props that go to the native input: everything the component does not own. */
 export function nativeOf(props: object): Record<string, unknown> {
@@ -52,7 +52,7 @@ export function useIndeterminate(ref: RefObject<HTMLInputElement | null>, indete
 }
 
 /** A standalone checkbox-backed field. Checkbox and Switch render it. */
-export function ToggleField({ kind, indeterminate, extra, ...props }: ToggleFieldProps & { readonly kind: 'checkbox' | 'switch'; readonly indeterminate?: boolean | undefined; readonly extra?: ReactNode }): ReactNode {
+export function ToggleField({ kind, indeterminate, extra, trackContent, ...props }: ToggleFieldProps & { readonly kind: 'checkbox' | 'switch'; readonly indeterminate?: boolean | undefined; readonly extra?: ReactNode; readonly trackContent?: ReactNode }): ReactNode {
   const initial = useRef(props.defaultChecked ?? false);
   const [checked, setChecked] = useControllableState<boolean, [CheckedChangeDetails]>(props.checked, initial.current, props.onCheckedChange, `${kind} checked`);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -77,6 +77,7 @@ export function ToggleField({ kind, indeterminate, extra, ...props }: ToggleFiel
           labelPlacement={props.labelPlacement}
           parts={{ input: props.classNames?.input, label: props.classNames?.label }}
           extra={extra}
+          trackContent={trackContent}
           onChange={(event: ChangeEvent<HTMLInputElement>) => {
             props.onChange?.(event);
             setChecked(event.currentTarget.checked, details(props.onCheckedChange, { source: source.take(), reason: 'toggle' }));

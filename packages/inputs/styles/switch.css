@@ -48,9 +48,88 @@
   inset-inline-start: 15px;
 }
 
+.salmon-switch-spinner {
+  box-sizing: border-box;
+  inline-size: 10px;
+  block-size: 10px;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: salmon-switch-spin 0.8s linear infinite;
+}
+
+@keyframes salmon-switch-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Track content: the control takes the width of the wider content and the
+   input fills it. Both contents share one cell, so toggling keeps the width. */
+.salmon-toggle-control:has(> .salmon-switch-content) {
+  display: inline-grid;
+  inline-size: max-content;
+  min-inline-size: 32px;
+}
+
+.salmon-toggle-control:has(> .salmon-switch-content) > .salmon-toggle-switch,
+.salmon-switch-content {
+  grid-area: 1 / 1;
+}
+
+.salmon-toggle-control:has(> .salmon-switch-content) > .salmon-toggle-switch {
+  inline-size: 100%;
+}
+
+.salmon-toggle-control:has(> .salmon-switch-content) > .salmon-toggle-switch:checked::before {
+  inset-inline-start: calc(100% - 15px);
+}
+
+.salmon-toggle-control:has(> .salmon-switch-content):has(:checked) > .salmon-toggle-extra {
+  inset-inline-start: calc(100% - 17px);
+}
+
+.salmon-switch-content {
+  position: relative;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding-inline: calc(16px + var(--salmon-space-2)) var(--salmon-space-3);
+  font-size: var(--salmon-font-size-sm);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--salmon-surface-raised);
+  pointer-events: none;
+}
+
+.salmon-switch-content > * {
+  grid-area: 1 / 1;
+}
+
+.salmon-switch-content-checked,
+.salmon-toggle-control:has(:checked) .salmon-switch-content-unchecked {
+  visibility: hidden;
+}
+
+.salmon-toggle-control:has(:checked) .salmon-switch-content {
+  padding-inline: var(--salmon-space-3) calc(16px + var(--salmon-space-2));
+  color: var(--salmon-color-primary-on);
+}
+
+.salmon-toggle-control:has(:checked) .salmon-switch-content-checked {
+  visibility: visible;
+}
+
+.salmon-toggle-control:has(:disabled) .salmon-switch-content {
+  color: var(--salmon-text-disabled);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .salmon-toggle-switch::before,
   .salmon-toggle-extra {
     transition: none;
+  }
+  .salmon-switch-spinner {
+    animation: none;
   }
 }

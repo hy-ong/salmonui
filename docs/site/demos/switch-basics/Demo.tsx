@@ -18,6 +18,10 @@ export default function SwitchBasicsDemo() {
       <Switch checked={sync} onCheckedChange={(on) => (wifi || !on) && setSync(on)}>
         Sync over Wi-Fi only
       </Switch>
+      <Switch checkedContent="On" uncheckedContent="Off" defaultChecked>
+        Notifications
+      </Switch>
+      <Switch loading>Updating</Switch>
     </div>
   );
 }
