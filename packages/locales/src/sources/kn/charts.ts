@@ -302,4 +302,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked segmentsPerRow, 2 ಮತ್ತು 22 ರ ನಡುವಿನ ಸಮಸಂಖ್ಯೆಯಾಗಿರಬೇಕು',
   dotCodeColumns: 'DotCode ಕಾಲಮ್‌ಗಳ ಸಂಖ್ಯೆಯು 5 ಮತ್ತು 200 ರ ನಡುವೆ ಇರಬೇಕು',
   dotCapacity: 'DotCode ಡೇಟಾ 200 x 200 ಚುಕ್ಕೆಗಳಲ್ಲಿ ಹಿಡಿಸುವುದಿಲ್ಲ',
+  qrLoading: 'ಲೋಡ್ ಆಗುತ್ತಿದೆ',
+  qrExpired: 'QR ಕೋಡ್ ಅವಧಿ ಮುಗಿದಿದೆ',
+  qrRefresh: 'ರಿಫ್ರೆಶ್ ಮಾಡಿ',
+  qrScanned: 'ಸ್ಕ್ಯಾನ್ ಆಗಿದೆ',
 });

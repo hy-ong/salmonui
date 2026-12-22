@@ -36,6 +36,7 @@ export default {
       'asciiNumeric', 'gs1Ascii', 'unknownSize', 'sizeCapacity',
       'numericCompaction', 'textCompaction', 'pdf417ErrorCorrection', 'pdf417Columns', 'pdf417Rows', 'codewordCount', 'rowHeightRatio', 'doesNotFit', 'gridCapacity',
       'gtin', 'limitedGtin', 'characterCount', 'compressedField', 'cannotEncode', 'dataCharacterCount', 'segmentsPerRow', 'dotCodeColumns', 'dotCapacity',
+      'qrLoading', 'qrExpired', 'qrRefresh', 'qrScanned',
     ],
   },
 };

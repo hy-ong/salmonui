@@ -299,4 +299,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked: segmentsPerRow 2 முதல் 22 வரையிலான இரட்டைப்படை எண்ணாக இருக்க வேண்டும்',
   dotCodeColumns: 'DotCode: நெடுவரிசைகள் 5 முதல் 200 வரை இருக்க வேண்டும்',
   dotCapacity: 'DotCode: தரவு 200 × 200 புள்ளிகளில் பொருந்தவில்லை',
+  qrLoading: 'ஏற்றப்படுகிறது',
+  qrExpired: 'QR குறியீடு காலாவதியானது',
+  qrRefresh: 'புதுப்பிக்கவும்',
+  qrScanned: 'ஸ்கேன் செய்யப்பட்டது',
 });

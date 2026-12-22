@@ -300,4 +300,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked: segmentsPerRow peab olema paarisarv vahemikus 2–22',
   dotCodeColumns: 'DotCode’i veergude arv peab olema vahemikus 5–200',
   dotCapacity: 'DotCode’i andmed ei mahu 200 × 200 punkti piiresse',
+  qrLoading: 'Laadimine',
+  qrExpired: 'QR-kood on aegunud',
+  qrRefresh: 'Värskenda',
+  qrScanned: 'Skannitud',
 });

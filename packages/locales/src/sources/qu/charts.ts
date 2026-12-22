@@ -300,4 +300,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked segmentsPerRow nisqaqa 2 – 22 ukupi iskaymanta rakikuq yupay kananmi',
   dotCodeColumns: 'DotCode nisqapa kulumnankunaqa 5 – 200 ukupi kananmi',
   dotCapacity: 'DotCode willakuyqa 200 x 200 chikupi manam yaykunchu',
+  qrLoading: 'Apamukuchkan',
+  qrExpired: 'QR kudigu tukurqaña',
+  qrRefresh: 'Musuqyachiy',
+  qrScanned: 'Escaneasqa',
 });

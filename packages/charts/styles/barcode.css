@@ -1,7 +1,7 @@
 /* Barcode and QRCode (SVG only).
    Symbol colors are data colors given as props (dark on light by default in
-   every color scheme, for scanners); the stylesheet only sizes the SVG and
-   never mirrors it in RTL. */
+   every color scheme, for scanners); the stylesheet sizes the SVG, never
+   mirrors it in RTL, and draws the QRCode border and status layer. */
 .salmon-barcode,
 .salmon-qr-code {
   display: inline-block;
@@ -23,4 +23,105 @@
 .salmon-qr-code-logo > * {
   max-inline-size: 100%;
   max-block-size: 100%;
+}
+
+.salmon-qr-code-frame {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  vertical-align: middle;
+}
+
+.salmon-qr-code-frame[data-bordered] {
+  padding: var(--salmon-space-4);
+  border: 1px solid var(--salmon-border-subtle);
+  border-radius: var(--salmon-radius-lg);
+}
+
+.salmon-qr-code-frame > .salmon-qr-code {
+  display: block;
+}
+
+/* A value still on its way (empty) keeps room for the status layer. */
+.salmon-qr-code-frame:not([data-status='active']) > [data-invalid] {
+  inline-size: 10rem;
+  block-size: 10rem;
+}
+
+/* Nearly opaque: the covered symbol must not scan. */
+.salmon-qr-code-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--salmon-space-2);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--salmon-surface-base) 97%, transparent);
+  color: var(--salmon-text-primary);
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-sm);
+  text-align: center;
+}
+
+.salmon-qr-code-spinner {
+  box-sizing: border-box;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 2px solid var(--salmon-color-primary);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: salmon-qr-code-spin 0.8s linear infinite;
+}
+
+@keyframes salmon-qr-code-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.salmon-qr-code-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.salmon-qr-code-refresh {
+  padding: var(--salmon-space-2) var(--salmon-space-4);
+  border: 1px solid var(--salmon-border-default);
+  border-radius: var(--salmon-radius-md);
+  background: var(--salmon-surface-base);
+  color: var(--salmon-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.salmon-qr-code-refresh:hover {
+  background: var(--salmon-surface-hover);
+}
+
+.salmon-qr-code-refresh:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salmon-qr-code-spinner {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .salmon-qr-code-status {
+    background: Canvas;
+    color: CanvasText;
+  }
+  .salmon-qr-code-refresh {
+    border-color: ButtonText;
+  }
 }

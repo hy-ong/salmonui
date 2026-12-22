@@ -302,4 +302,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked の segmentsPerRow は 2～22 の偶数で指定してください',
   dotCodeColumns: 'DotCode の列数は 5～200 で指定してください',
   dotCapacity: 'データが 200 × 200 ドットの DotCode に収まりません',
+  qrLoading: '読み込み中',
+  qrExpired: 'QR コードの有効期限が切れました',
+  qrRefresh: '更新',
+  qrScanned: 'スキャン済み',
 });

@@ -345,4 +345,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked: feumaidh segmentsPerRow a bhith na àireamh chothrom eadar 2 agus 22',
   dotCodeColumns: 'DotCode: feumaidh àireamh nan colbhan a bhith eadar 5 agus 200',
   dotCapacity: 'DotCode: tha cus dàta ann airson 200 × 200 dotag',
+  qrLoading: 'Ga luchdadh',
+  qrExpired: 'Dh’fhalbh an ùine air a’ chòd QR',
+  qrRefresh: 'Ath-nuadhaich',
+  qrScanned: 'Air a sganadh',
 });

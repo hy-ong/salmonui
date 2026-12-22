@@ -300,4 +300,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked: a segmentsPerRow értéke 2 és 22 közötti páros szám lehet',
   dotCodeColumns: 'DotCode: az oszlopok száma 5 és 200 közötti lehet',
   dotCapacity: 'DotCode: az adatok nem férnek el 200 × 200 ponton',
+  qrLoading: 'Betöltés',
+  qrExpired: 'A QR-kód lejárt',
+  qrRefresh: 'Frissítés',
+  qrScanned: 'Beolvasva',
 });

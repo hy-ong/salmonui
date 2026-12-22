@@ -301,4 +301,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'የGS1 DataBar Expanded Stacked segmentsPerRow ከ2 እስከ 22 ያለ ተጋማሽ ቁጥር መሆን አለበት',
   dotCodeColumns: 'የDotCode ዓምዶች ብዛት ከ5 እስከ 200 መሆን አለበት',
   dotCapacity: 'የDotCode ውሂብ በ200 x 200 ነጥቦች ውስጥ አይበቃም',
+  qrLoading: 'በመጫን ላይ',
+  qrExpired: 'የQR ኮዱ ጊዜው አልፎበታል',
+  qrRefresh: 'አድስ',
+  qrScanned: 'ተቃኝቷል',
 });

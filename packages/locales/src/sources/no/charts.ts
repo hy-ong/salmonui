@@ -302,4 +302,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'segmentsPerRow for GS1 DataBar Expanded Stacked må være et partall fra 2 til 22',
   dotCodeColumns: 'antall kolonner i DotCode må være fra 5 til 200',
   dotCapacity: 'det er ikke plass til dataene i DotCode med 200 × 200 punkter',
+  qrLoading: 'Laster inn',
+  qrExpired: 'QR-koden er utløpt',
+  qrRefresh: 'Oppdater',
+  qrScanned: 'Skannet',
 });

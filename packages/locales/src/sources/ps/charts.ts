@@ -305,4 +305,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'د GS1 DataBar Expanded Stacked د segmentsPerRow ارزښت باید له 2 تر 22 یو جفت عدد وي',
   dotCodeColumns: 'د DotCode ستنې باید له 5 تر 200 وي',
   dotCapacity: 'د DotCode ډېټا په 200 × 200 ټکو کې نه ځایېږي',
+  qrLoading: 'بارېږي',
+  qrExpired: 'د QR کوډ موده پای ته رسېدلې',
+  qrRefresh: 'تازه کول',
+  qrScanned: 'سکن شو',
 });

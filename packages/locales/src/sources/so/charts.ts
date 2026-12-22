@@ -309,4 +309,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked: segmentsPerRow waa inay noqotaa tiro dhaban ah oo u dhexaysa 2 ilaa 22',
   dotCodeColumns: 'DotCode: tirada tiirarku waa inay u dhexaysaa 5 ilaa 200',
   dotCapacity: 'DotCode: xogtu kuma filna 200 x 200 dhibcood',
+  qrLoading: 'Waa la soo rarayaa',
+  qrExpired: 'Koodhka QR wuu dhacay',
+  qrRefresh: 'Cusboonaysii',
+  qrScanned: 'Waa la iskaan gareeyay',
 });

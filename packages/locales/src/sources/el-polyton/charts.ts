@@ -303,4 +303,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'ἡ τιμὴ segmentsPerRow τοῦ GS1 DataBar Expanded Stacked πρέπει νὰ εἶναι ἄρτιος ἀριθμὸς ἀπὸ 2 ἕως 22',
   dotCodeColumns: 'οἱ στῆλες DotCode πρέπει νὰ εἶναι ἀπὸ 5 ἕως 200',
   dotCapacity: 'τὰ δεδομένα DotCode δὲν χωροῦν σὲ 200 × 200 κουκκίδες',
+  qrLoading: 'Φόρτωση',
+  qrExpired: 'Ὁ κωδικὸς QR ἔληξε',
+  qrRefresh: 'Ἀνανέωση',
+  qrScanned: 'Σαρώθηκε',
 });

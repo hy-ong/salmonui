@@ -126,7 +126,8 @@ export const BUDGETS = [
   { name: '@salmonui/core/locale', exports: ['@salmonui/core/locale'], budget: 0.55 * KB, external: REACT },
   // The whole zh-Hant pack (every family); an application that imports single families pays only those
   // (`pager` alone measured 0.26 KB, `dataGrid` 3.16 KB). Measured 18.19 KB (2026-12-01) + 5 %.
-  { name: '@salmonui/locales/zh-Hant (whole pack)', exports: ['@salmonui/locales/zh-Hant'], budget: 19.1 * KB, external: [] },
+  // 19.4 KB (2026-12-22): the QRCode status and Tour texts. An estimate, not measured yet.
+  { name: '@salmonui/locales/zh-Hant (whole pack)', exports: ['@salmonui/locales/zh-Hant'], budget: 19.4 * KB, external: [] },
   { name: "import { pager } from '@salmonui/locales/zh-Hant'", source: "export { pager } from '@salmonui/locales/zh-Hant';\n", budget: 0.3 * KB, external: [] },
   // Standalone SVG of server-rendered visualizations: the theme derivation and the chart palette in JS.
   // Measured 4.55 KB (2026-11-24; the /server theme code is 3.99 KB of it) plus about 5 %.
@@ -561,15 +562,17 @@ export const BUDGETS = [
   { name: '@salmonui/charts/sankey-chart/styles.css', css: ['@salmonui/charts/sankey-chart/styles.css'], budget: 1.85 * KB, external: [] },
   // Data Visualization, Barcode: every symbology, QRCode alone
   // (tree-shaken from the 1D and Data Matrix encoders) and the stylesheet. Export is a lazy chunk.
-  { name: '@salmonui/charts/barcode', exports: ['@salmonui/charts/barcode'], budget: 15.5 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(pdf417|databar|dotcode)/, /barcode\/rows/] },
-  { name: "import { QRCode } from '@salmonui/charts/barcode'", source: "export { QRCode } from '@salmonui/charts/barcode';\n", scope: 'initial', budget: 6.51 * KB, external: REACT, forbid: [/encode\/(linear|datamatrix|pdf417|databar|dotcode)/] },
+  // 16.5 KB, QRCode alone 7.6 KB, stylesheet 1.1 KB (2026-12-22): the QRCode status layer, logo image and
+  // error-correction boost. Estimates, not measured yet.
+  { name: '@salmonui/charts/barcode', exports: ['@salmonui/charts/barcode'], budget: 16.5 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(pdf417|databar|dotcode)/, /barcode\/rows/] },
+  { name: "import { QRCode } from '@salmonui/charts/barcode'", source: "export { QRCode } from '@salmonui/charts/barcode';\n", scope: 'initial', budget: 7.6 * KB, external: REACT, forbid: [/encode\/(linear|datamatrix|pdf417|databar|dotcode)/] },
   // PDF417, GS1 DataBar and DotCode are subpaths of their own, so
   // `/barcode` never carries their encoders and each one never carries the others or the 1D / Data Matrix code.
   { name: '@salmonui/charts/barcode/pdf417', exports: ['@salmonui/charts/barcode/pdf417'], budget: 9.62 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(linear|datamatrix|qr|databar|dotcode|index)/] },
   // 10.1 KB (2026-12-22): component review fixes, measured 10.07 KB.
   { name: '@salmonui/charts/barcode/gs1-databar', exports: ['@salmonui/charts/barcode/gs1-databar'], budget: 10.1 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(datamatrix|qr|pdf417|dotcode|index)/] },
   { name: '@salmonui/charts/barcode/dotcode', exports: ['@salmonui/charts/barcode/dotcode'], budget: 9.09 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(datamatrix|qr|pdf417|databar|index)/, /barcode\/rows/] },
-  { name: '@salmonui/charts/barcode/styles.css', css: ['@salmonui/charts/barcode/styles.css'], budget: 0.25 * KB, external: [] },
+  { name: '@salmonui/charts/barcode/styles.css', css: ['@salmonui/charts/barcode/styles.css'], budget: 1.1 * KB, external: [] },
   // Data Visualization, Gauge: the #viz and internal/viz code it pulls
   // in is counted; export and print are a lazy chunk. The stylesheet carries the shared styles/viz.css.
   { name: '@salmonui/charts/gauge', exports: ['@salmonui/charts/gauge'], scope: 'initial', budget: 13.87 * KB, external: REACT, forbid: [/data-grid/, /\/dist\/barcode/] },

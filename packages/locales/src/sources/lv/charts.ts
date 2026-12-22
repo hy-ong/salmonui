@@ -330,4 +330,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked segmentsPerRow vērtībai jābūt pāra skaitlim no 2 līdz 22',
   dotCodeColumns: 'DotCode kolonnu skaitam jābūt no 5 līdz 200',
   dotCapacity: 'DotCode dati neietilpst 200 × 200 punktos',
+  qrLoading: 'Notiek ielāde',
+  qrExpired: 'QR koda derīgums ir beidzies',
+  qrRefresh: 'Atsvaidzināt',
+  qrScanned: 'Noskenēts',
 });

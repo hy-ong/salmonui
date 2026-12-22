@@ -299,4 +299,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'segmentsPerRow của GS1 DataBar Expanded Stacked phải là số chẵn từ 2 đến 22',
   dotCodeColumns: 'số cột của DotCode phải từ 5 đến 200',
   dotCapacity: 'dữ liệu DotCode không vừa với 200 x 200 chấm',
+  qrLoading: 'Đang tải',
+  qrExpired: 'Mã QR đã hết hạn',
+  qrRefresh: 'Làm mới',
+  qrScanned: 'Đã quét',
 });

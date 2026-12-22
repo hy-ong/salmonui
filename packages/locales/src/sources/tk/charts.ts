@@ -301,4 +301,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked segmentsPerRow 2-den 22-ä çenli jübüt san bolmaly',
   dotCodeColumns: 'DotCode sütün sany 5 – 200 aralygynda bolmaly',
   dotCapacity: 'DotCode maglumatlary 200 × 200 nokada sygmaýar',
+  qrLoading: 'Ýüklenýär',
+  qrExpired: 'QR koduň möhleti gutardy',
+  qrRefresh: 'Täzele',
+  qrScanned: 'Skanirlendi',
 });

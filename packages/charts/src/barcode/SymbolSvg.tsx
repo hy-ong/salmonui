@@ -47,6 +47,8 @@ export interface SymbolSvgProps {
   readonly color: string;
   readonly background: string;
   readonly logo?: ReactNode;
+  /** Logo image URL, drawn when there is no `logo` node. */
+  readonly logoSrc?: string | undefined;
   readonly className?: string | undefined;
   readonly style?: CSSProperties | undefined;
   readonly apiRef?: Ref<BarcodeApi> | undefined;
@@ -61,13 +63,23 @@ export const MIN_SCAN_CONTRAST = 3;
 export function SymbolSvg(props: SymbolSvgProps): ReactNode {
   const { drawing: dr, failure, color, background, onInvalid } = props;
   const svgRef = useRef<SVGSVGElement | null>(null);
-  const markup = () => (dr ? drawingToSvg(dr, props.label, color, background) : `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${props.label.replace(/"/g, '&quot;')}"/>`);
+  const markup = () => (dr ? drawingToSvg(dr, props.label, color, background, props.logoSrc) : `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${props.label.replace(/"/g, '&quot;')}"/>`);
   useStableHandle(props.apiRef, () => {
     const blob = async (format: BarcodeImageFormat = 'png', options: { scale?: number | undefined } = {}): Promise<Blob> => {
       const svg = svgRef.current;
-      if (format === 'svg' || !svg) return new Blob([svg ? new XMLSerializer().serializeToString(svg) : markup()], { type: 'image/svg+xml;charset=utf-8' });
+      const type = 'image/svg+xml;charset=utf-8';
+      // An SVG loaded as an image (or saved as a file) does not fetch external images: inline them.
+      const url = dr?.logo && props.logoSrc && !props.logoSrc.startsWith('data:') ? props.logoSrc : undefined;
+      if (!url && (format === 'svg' || !svg)) return new Blob([svg ? new XMLSerializer().serializeToString(svg) : markup()], { type });
       const io = await import('../internal/viz/export.js');
-      return io.toBlob(svg, { format, scale: options.scale, background });
+      if (!url) return io.toBlob(svg!, { format, scale: options.scale, background });
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Salmon UI: logo request failed with status ${response.status}`);
+      const data = await io.blobToDataURL(await response.blob());
+      const inline = (source: string) => source.replace(/(<image\b[^>]*?\shref=")[^"]*/, `$1${data}`);
+      if (format === 'svg' || !svg) return new Blob([inline(svg ? new XMLSerializer().serializeToString(svg) : markup())], { type });
+      const { width, height } = io.sizeOf(svg);
+      return io.svgToBlob(inline(io.serializeSvg(svg, background)), width, height, format, options.scale);
     };
     return {
       get element() {
@@ -133,6 +145,8 @@ export function SymbolSvg(props: SymbolSvgProps): ReactNode {
         <foreignObject x={dr.logo.x} y={dr.logo.y} width={dr.logo.size} height={dr.logo.size}>
           <div className={`${props.family}-logo`}>{props.logo}</div>
         </foreignObject>
+      ) : dr.logo && props.logoSrc ? (
+        <image x={dr.logo.x} y={dr.logo.y} width={dr.logo.size} height={dr.logo.size} href={props.logoSrc} preserveAspectRatio="xMidYMid meet" />
       ) : null}
     </svg>
   );

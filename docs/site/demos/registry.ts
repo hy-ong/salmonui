@@ -390,6 +390,7 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'gauge-linear': () => import('./gauge-linear/Demo'),
   'barcode-types': () => import('./barcode-types/Demo'),
   'qr-code-basic': () => import('./qr-code-basic/Demo'),
+  'qr-code-status': () => import('./qr-code-status/Demo'),
   'pdf417-basic': () => import('./pdf417-basic/Demo'),
   'gs1-databar-variants': () => import('./gs1-databar-variants/Demo'),
   'dotcode-basic': () => import('./dotcode-basic/Demo'),

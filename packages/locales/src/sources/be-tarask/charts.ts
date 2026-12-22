@@ -355,4 +355,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'значэньне segmentsPerRow для GS1 DataBar Expanded Stacked мусіць быць цотным лікам ад 2 да 22',
   dotCodeColumns: 'колькасьць слупкоў DotCode мусіць быць ад 5 да 200',
   dotCapacity: 'зьвесткі не зьмяшчаюцца ў DotCode памерам 200 × 200 кропак',
+  qrLoading: 'Загрузка',
+  qrExpired: 'Тэрмін дзеяньня QR-коду скончыўся',
+  qrRefresh: 'Абнавіць',
+  qrScanned: 'Адсканавана',
 });

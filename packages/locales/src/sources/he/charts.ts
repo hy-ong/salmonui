@@ -337,4 +337,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'הערך segmentsPerRow של GS1 DataBar Expanded Stacked חייב להיות מספר זוגי בין 2 ל-22',
   dotCodeColumns: 'מספר העמודות ב-DotCode חייב להיות בין 5 ל-200',
   dotCapacity: 'אין מספיק מקום לנתונים ב-DotCode בגודל 200 על 200 נקודות',
+  qrLoading: 'בטעינה',
+  qrExpired: 'תוקף קוד ה-QR פג',
+  qrRefresh: 'רענון',
+  qrScanned: 'נסרק',
 });

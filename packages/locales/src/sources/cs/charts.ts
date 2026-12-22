@@ -322,4 +322,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'hodnota segmentsPerRow pro GS1 DataBar Expanded Stacked musí být sudé číslo od 2 do 22',
   dotCodeColumns: 'počet sloupců DotCode musí být v rozsahu od 5 do 200',
   dotCapacity: 'data se nevejdou do DotCode o velikosti 200 × 200 bodů',
+  qrLoading: 'Načítání',
+  qrExpired: 'Platnost QR kódu vypršela',
+  qrRefresh: 'Obnovit',
+  qrScanned: 'Naskenováno',
 });

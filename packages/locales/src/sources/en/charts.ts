@@ -301,4 +301,8 @@ export const barcode = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked segmentsPerRow must be an even number from 2 to 22',
   dotCodeColumns: 'DotCode columns must be 5 to 200',
   dotCapacity: 'DotCode data does not fit 200 x 200 dots',
+  qrLoading: 'Loading',
+  qrExpired: 'QR code expired',
+  qrRefresh: 'Refresh',
+  qrScanned: 'Scanned',
 });

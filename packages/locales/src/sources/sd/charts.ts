@@ -305,4 +305,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked جو segmentsPerRow 2 کان 22 تائين ٻڌي عدد هجڻ گهرجي',
   dotCodeColumns: 'DotCode جا ڪالم 5 کان 200 تائين هجڻ گهرجن',
   dotCapacity: 'DotCode جي ڊيٽا 200 × 200 نقطن ۾ نٿي اچي سگهي',
+  qrLoading: 'لوڊ ٿي رهيو آهي',
+  qrExpired: 'QR ڪوڊ جي مدت ختم ٿي وئي',
+  qrRefresh: 'ريفريش ڪريو',
+  qrScanned: 'اسڪين ٿي ويو',
 });

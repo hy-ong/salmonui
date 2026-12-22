@@ -300,4 +300,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked: segmentsPerRow უნდა იყოს ლუწი რიცხვი, დასაშვები დიაპაზონი: 2 – 22',
   dotCodeColumns: 'DotCode: სვეტების დასაშვები რაოდენობაა 5 – 200',
   dotCapacity: 'DotCode: მონაცემები არ ეტევა, მაქსიმალური ზომა: 200 x 200 წერტილი',
+  qrLoading: 'იტვირთება',
+  qrExpired: 'QR კოდს ვადა გაუვიდა',
+  qrRefresh: 'განახლება',
+  qrScanned: 'დასკანერებულია',
 });

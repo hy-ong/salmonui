@@ -3,7 +3,7 @@ title: QRCode
 description: A zero-dependency QR Code encoder and SVG component with automatic modes and versions 1 to 40, the four error correction levels, mask selection, GS1 element strings and a logo in a cleared center.
 category: Barcodes
 order: 20
-demos: [qr-code-basic]
+demos: [qr-code-basic, qr-code-status]
 ---
 
 ```tsx
@@ -13,8 +13,8 @@ import '@salmonui/charts/barcode/styles.css';
 <QRCode value="https://salmonui.dev" errorCorrection="q" />;
 ```
 
-`import { QRCode } from '@salmonui/charts/barcode'` alone stays under 6 KB
-gzip: it imports only the QR encoder, not the 1D or Data Matrix code.
+`import { QRCode } from '@salmonui/charts/barcode'` imports only the QR
+encoder, not the 1D or Data Matrix code.
 
 ## Encoding
 
@@ -31,10 +31,47 @@ gzip: it imports only the QR encoder, not the 1D or Data Matrix code.
 
 ## Logo
 
-`logo` (any React content) is centered over a cleared area of about 22 % of
-the symbol width, and the default error correction rises to `'h'` so the
-covered modules are recoverable. An explicit `errorCorrection`
-still wins.
+`logo` (any React content) or `logoSrc` (an image URL) is centered over a
+cleared area of about 22 % of the symbol width; `logo` wins when both are
+given. `logoSize` sets the area in px of the drawn symbol, up to 30 % of its
+width (a larger value is reduced, with a warning in development).
+
+A logo raises the default error correction to `'h'` so the covered modules
+are recoverable. An explicit `errorCorrection` still wins.
+`boostErrorCorrection={false}` turns the automatic raise off.
+`boostErrorCorrection={true}` also raises the level as far as the symbol
+version allows without growing, for example from the default `'m'`.
+
+## Status
+
+`status` is `'active'`, `'loading'`, `'expired'` or `'scanned'`. All but
+`'active'` cover the symbol with a layer (`role="status"`) so it cannot be
+scanned. An expired code shows a refresh button when `onRefresh` is given.
+`renderStatus({ status, localeText, onRefresh, defaultContent })` replaces
+the content of the layer. The texts are `qrLoading`, `qrExpired`, `qrRefresh`
+and `qrScanned` of `localeText`.
+
+The layer is only on screen: the `ref` API still exports the symbol.
+
+## Border
+
+`bordered` (default false) adds a border and padding around the symbol.
+
+With `status` or `bordered` the root is a `<div>` around the `<svg>`:
+`className` and `style` go to the `<div>`, other SVG attributes stay on the
+`<svg>`. Without them the root is the `<svg>`.
+
+## Download
+
+The component is SVG-only (no canvas rendering); download it through the
+`ref`: `export({ format })` with `'png'`, `'jpeg'` or `'svg'`, or
+`toBlob(format)`.
+
+A `logoSrc` that is not a `data:` URL is fetched and inlined for `export`,
+`toBlob` and `toDataURL`, so its server must allow the request (CORS); the
+call rejects when it fails. `toSVGString()` keeps the URL. Images inside a
+`logo` node are not inlined, so use `logoSrc` for a logo that must be in PNG
+or JPEG files.
 
 ## Shared options
 

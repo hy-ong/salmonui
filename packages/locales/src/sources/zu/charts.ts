@@ -303,4 +303,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'segmentsPerRow ye-GS1 DataBar Expanded Stacked kumele ibe yinombolo elinganayo kusuka ku-2 kuya ku-22',
   dotCodeColumns: 'amakholomu e-DotCode kumele abe ngu-5 kuya ku-200',
   dotCapacity: 'idatha ye-DotCode ayingeni kumachashazi angu-200 x 200',
+  qrLoading: 'Iyalayisha',
+  qrExpired: 'Ikhodi ye-QR iphelelwe yisikhathi',
+  qrRefresh: 'Vuselela',
+  qrScanned: 'Iskeniwe',
 });

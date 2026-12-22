@@ -299,4 +299,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'ɛsɛ sɛ GS1 DataBar Expanded Stacked segmentsPerRow yɛ nɔma a wotumi kyɛ mu mmienu, firi 2 kɔsi 22',
   dotCodeColumns: 'ɛsɛ sɛ DotCode kɔlɔm no da 5 ne 200 ntam',
   dotCapacity: 'DotCode data no nkɔ pɔint 200 x 200 mu',
+  qrLoading: 'Ɛreba',
+  qrExpired: 'QR koodu no berɛ atwam',
+  qrRefresh: 'Yɛ no foforɔ',
+  qrScanned: 'Wɔayɛ scan',
 });

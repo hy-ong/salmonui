@@ -27,8 +27,8 @@ export interface Drawing {
   /** Bearer bars path (ITF-14). */
   readonly bearer: string;
   readonly texts: readonly DrawText[];
-  /** Cleared logo box (QR), in px. */
-  readonly logo?: { readonly x: number; readonly y: number; readonly size: number } | undefined;
+  /** Cleared logo box (QR), in px; `clamped` when the requested `logoSize` was reduced. */
+  readonly logo?: { readonly x: number; readonly y: number; readonly size: number; readonly clamped: boolean } | undefined;
 }
 
 export type BearerBar = 'frame' | 'horizontal' | 'none';
@@ -101,8 +101,12 @@ export interface MatrixLayoutOptions {
   readonly quietZone?: boolean | undefined;
   /** Logo box as a fraction of the symbol width (QR), 0 for none. */
   readonly logoFraction?: number | undefined;
+  /** Logo box in px; replaces `logoFraction`, at most `MAX_LOGO_FRACTION` of the symbol width. */
+  readonly logoSize?: number | undefined;
   readonly text: string | null;
 }
+
+const MAX_LOGO_FRACTION = 0.3;
 
 export function layoutMatrix(symbol: MatrixLike, o: MatrixLayoutOptions): Drawing {
   const q = o.quietZone === false ? 0 : symbol.quietZone;
@@ -110,13 +114,16 @@ export function layoutMatrix(symbol: MatrixLike, o: MatrixLayoutOptions): Drawin
   const m = o.width ? o.width / wide : (o.moduleSize ?? 4);
   let skip: ((x: number, y: number) => boolean) | undefined;
   let logo: Drawing['logo'];
-  if (o.logoFraction) {
-    // An odd module count centered on the symbol, at most the given fraction of its width.
-    let n = Math.floor(symbol.width * o.logoFraction);
+  if (o.logoFraction || o.logoSize) {
+    // An odd module count centered on the symbol, at most the requested width.
+    const wanted = o.logoSize ? o.logoSize / m : symbol.width * o.logoFraction!;
+    const max = symbol.width * MAX_LOGO_FRACTION;
+    let n = Math.floor(Math.min(wanted, max) + 1e-9);
     if (n % 2 !== symbol.width % 2) n--;
+    n = Math.max(1, n);
     const a = (symbol.width - n) / 2;
     skip = (x, y) => x >= a && x < a + n && y >= a && y < a + n;
-    logo = { x: r2((q + a) * m), y: r2((q + a) * m), size: r2(n * m) };
+    logo = { x: r2((q + a) * m), y: r2((q + a) * m), size: r2(n * m), clamped: wanted > max };
   }
   const d = matrixPath(symbol.modules, symbol.width, symbol.height, q * m, q * m, m, skip);
   const symbolH = (symbol.height + q * 2) * m;
@@ -127,9 +134,10 @@ export function layoutMatrix(symbol: MatrixLike, o: MatrixLayoutOptions): Drawin
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 /** Standalone SVG markup of a drawing (`api.toSVGString()` without a DOM). */
-export function drawingToSvg(dr: Drawing, label: string, color: string, background: string): string {
+export function drawingToSvg(dr: Drawing, label: string, color: string, background: string, logoSrc?: string): string {
   const texts = dr.texts.map((t) => `<text x="${t.x}" y="${t.y}" text-anchor="${t.anchor}" font-family="system-ui, sans-serif" font-size="${FONT_SIZE}" fill="${esc(color)}">${esc(t.text)}</text>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${dr.width}" height="${dr.height}" viewBox="0 0 ${dr.width} ${dr.height}" role="img" aria-label="${esc(label)}"><rect width="${dr.width}" height="${dr.height}" fill="${esc(background)}"/><path d="${dr.d}" fill="${esc(color)}" shape-rendering="crispEdges"/>${dr.bearer ? `<path d="${dr.bearer}" fill="${esc(color)}" shape-rendering="crispEdges"/>` : ''}${texts}</svg>`;
+  const logo = logoSrc && dr.logo ? `<image x="${dr.logo.x}" y="${dr.logo.y}" width="${dr.logo.size}" height="${dr.logo.size}" href="${esc(logoSrc)}" preserveAspectRatio="xMidYMid meet"/>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${dr.width}" height="${dr.height}" viewBox="0 0 ${dr.width} ${dr.height}" role="img" aria-label="${esc(label)}"><rect width="${dr.width}" height="${dr.height}" fill="${esc(background)}"/><path d="${dr.d}" fill="${esc(color)}" shape-rendering="crispEdges"/>${dr.bearer ? `<path d="${dr.bearer}" fill="${esc(color)}" shape-rendering="crispEdges"/>` : ''}${texts}${logo}</svg>`;
 }
 
 /** WCAG relative-luminance contrast of two `#rgb` / `#rrggbb` colors, or undefined for other syntaxes. */
