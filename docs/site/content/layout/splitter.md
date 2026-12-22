@@ -67,6 +67,31 @@ an uncontrolled pane; `onAfterCollapsedChange` fires after it was applied.
 To collapse or expand from code, set the controlled `collapsed` prop on the
 pane, addressed by its `id`.
 
+`collapsible` also puts a collapse button on the pane's separators. By
+default the buttons appear when the pointer is over the separator (this is
+new: `collapsible` used to show nothing), when a button has focus, and
+always on devices without hover. Pass an object to choose:
+
+```tsx
+<Splitter.Pane id="nav" collapsible={{ end: true, showButton: true }}>
+```
+
+- `start` / `end`: a button on the separator before / after the pane. A side
+  you leave out is false; `true` is both.
+- `showButton`: `'auto'` (default), `true` (always visible) or `false` (no
+  button; Enter still collapses).
+
+While a pane next to a separator is collapsed, only its expand button is
+shown there. A `disabled` splitter has no buttons. `collapseIcon={{ start,
+end }}` replaces the chevrons: `start` points to the previous side, `end` to
+the next one; your icons are used as they are, also in vertical and
+right-to-left splitters.
+
+`unmountCollapsed` (on `Splitter` or a pane, the pane wins) removes the
+content of a collapsed pane instead of clipping it. `animated` transitions
+the pane sizes on collapse and expand, never while resizing, and not under
+`prefers-reduced-motion`.
+
 <!-- demo: splitter-panes -->
 
 ## Keyboard and accessibility
@@ -81,7 +106,12 @@ name (`localeText.resizePane`, default "Resize") and `aria-valuenow` /
 | Left / Right (horizontal), Up / Down (vertical) | Resize by 10 px |
 | Shift + arrow | Resize by 50 px |
 | Home / End | The pane's minimum / maximum |
-| Enter | Collapse or expand the collapsible pane |
+| Enter | Collapse or expand the collapsible pane (the one before the separator if both are) |
+
+Collapse buttons are siblings of the separator, named by
+`localeText.collapsePane` (default "Collapse") and `localeText.expandPane`
+(default "Expand"), with `aria-expanded` and `aria-controls`. They are out of
+the Tab order when their separator is focusable, and in it when it is not.
 
 ## Nesting, RTL and styling
 
@@ -93,11 +123,8 @@ name (`localeText.resizePane`, default "Resize") and `aria-valuenow` /
 - `className` / `style` on `Splitter` and on each pane; hooks
   `.salmon-splitter[data-orientation]`, `.salmon-splitter-pane[data-pane]`
   (`data-collapsed`), `.salmon-splitter-separator` (`data-dragging`,
-  `data-disabled`). Content is `ReactNode`; React owns the
+  `data-disabled`), `.salmon-splitter-collapse` (`data-side`,
+  `data-pane-id`). Content is `ReactNode`; React owns the
   lifecycle.
 
 API reference: [`@salmonui/layout/splitter`](/docs/reference/layout/splitter).
-
-## Bundle
-
-The JavaScript is 2.6 KB gzip and the stylesheet 0.44 KB.

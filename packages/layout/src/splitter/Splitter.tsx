@@ -6,7 +6,7 @@
 // writes `flex-basis` once per frame through internal/pointer-drag.ts and
 // calls `onResize`; React state changes once, on release (`onSizesChange`).
 
-import { Children, isValidElement, useId, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { Children, isValidElement, useId, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode, type Ref, type TransitionEvent } from 'react';
 import { startPointerDrag } from '@salmonui/core/internal/pointer-drag';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
@@ -21,6 +21,16 @@ export interface SplitterCollapseEvent {
   preventDefault(): void;
 }
 
+/** Which separators of a pane carry its collapse button. */
+export interface SplitterCollapsible {
+  /** A button on the separator before the pane (inline start). Default false. */
+  readonly start?: boolean | undefined;
+  /** A button on the separator after the pane. Default false. */
+  readonly end?: boolean | undefined;
+  /** `'auto'` (default): on hover, button focus or a device without hover; `true`: always; `false`: no button. */
+  readonly showButton?: boolean | 'auto' | undefined;
+}
+
 export interface SplitterPaneProps extends Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'content'> {
   /** Stable pane id: the key of `sizes`, the target of `aria-controls`. */
   readonly id: string;
@@ -31,7 +41,8 @@ export interface SplitterPaneProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   readonly maxSize?: SplitterSize | undefined;
   /** Default true; a separator between two non-resizable panes is not focusable. */
   readonly resizable?: boolean | undefined;
-  readonly collapsible?: boolean | undefined;
+  /** `true` is `{ start: true, end: true, showButton: 'auto' }`. Default false. */
+  readonly collapsible?: boolean | SplitterCollapsible | undefined;
   readonly collapsed?: boolean | undefined;
   readonly defaultCollapsed?: boolean | undefined;
   readonly onCollapsedChange?: ((collapsed: boolean, event: SplitterCollapseEvent) => void) | undefined;
@@ -39,6 +50,8 @@ export interface SplitterPaneProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   readonly onAfterCollapsedChange?: ((collapsed: boolean) => void) | undefined;
   /** Size while collapsed (a rail). Default 0. */
   readonly collapsedSize?: SplitterSize | undefined;
+  /** Do not render the content while collapsed. Default: the `Splitter`'s value (false). */
+  readonly unmountCollapsed?: boolean | undefined;
 }
 
 /** `Splitter.Pane`: a descriptor read by its `Splitter` (it renders through the splitter). */
@@ -49,6 +62,10 @@ export function SplitterPane(_props: SplitterPaneProps): ReactElement | null {
 export interface SplitterLocaleText {
   /** Separator label. Default `"Resize"`. */
   readonly resizePane?: string | undefined;
+  /** Collapse button label. Default `"Collapse"`. */
+  readonly collapsePane?: string | undefined;
+  /** Expand button label. Default `"Expand"`. */
+  readonly expandPane?: string | undefined;
 }
 
 export type {} from '@salmonui/core/locale';
@@ -75,6 +92,12 @@ export interface SplitterProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onR
   readonly onResize?: ((sizes: Readonly<Record<string, number>>) => void) | undefined;
   /** Separators are inert. */
   readonly disabled?: boolean | undefined;
+  /** Icons of the collapse buttons: `start` points to the previous side, `end` to the next one. */
+  readonly collapseIcon?: { readonly start?: ReactNode; readonly end?: ReactNode } | undefined;
+  /** Do not render the content of collapsed panes. Default false. */
+  readonly unmountCollapsed?: boolean | undefined;
+  /** Transition pane sizes on collapse and expand. Default false. */
+  readonly animated?: boolean | undefined;
   readonly localeText?: SplitterLocaleText | undefined;
   /** The splitter element. */
   readonly ref?: Ref<HTMLDivElement> | undefined;
@@ -114,9 +137,20 @@ const event = (source: SplitterCollapseEvent['source']) => {
   return e;
 };
 
+type Side = 'start' | 'end';
+
+/** The collapse settings of a pane, or undefined when it cannot collapse. */
+function collapsing(p: SplitterPaneProps): SplitterCollapsible | undefined {
+  const c = p.collapsible === true ? { start: true, end: true } : p.collapsible;
+  return c && (c.start || c.end) ? c : undefined;
+}
+
+// Chevrons pointing [start, end] in a horizontal LTR (mirrored in CSS for RTL) and a vertical splitter.
+const CHEVRONS = { horizontal: ['M10 4 6 8l4 4', 'm6 4 4 4-4 4'], vertical: ['m4 10 4-4 4 4', 'm4 6 4 4 4-4'] } as const;
+
 /** Splitter (`.salmon-splitter`, `data-orientation`). */
 export function Splitter(props: SplitterProps): ReactElement {
-  const { children, panes: panesProp, orientation = 'horizontal', sizes: sizesProp, defaultSizes, onSizesChange, onResizeStart, onResize, disabled, localeText: ownText, className, ref, ...rest } = props;
+  const { children, panes: panesProp, orientation = 'horizontal', sizes: sizesProp, defaultSizes, onSizesChange, onResizeStart, onResize, disabled, collapseIcon, unmountCollapsed, animated, localeText: ownText, className, ref, ...rest } = props;
   const localeText = useLocaleText('splitter', ownText);
   const panes: Pane[] = panesProp
     ? [...panesProp]
@@ -146,7 +180,7 @@ export function Splitter(props: SplitterProps): ReactElement {
   });
 
   const toggle = (p: Pane, source: SplitterCollapseEvent['source']): void => {
-    if (!p.collapsible) return;
+    if (!collapsing(p)) return;
     const next = !isCollapsed(p);
     const e = event(source);
     p.onCollapsedChange?.(next, e);
@@ -154,6 +188,16 @@ export function Splitter(props: SplitterProps): ReactElement {
     if (p.collapsed === undefined) setInnerCollapsed((m) => ({ ...m, [p.id]: next }));
     p.onAfterCollapsedChange?.(next);
   };
+
+  // The transition is switched on for a collapse or expand only, so that resizing never animates.
+  // This runs before `syncAria`, whose layout read would otherwise apply the new sizes first.
+  const collapsedKey = panes.map((p) => (isCollapsed(p) ? '1' : '0')).join('');
+  const shownKey = useRef(collapsedKey);
+  useLayoutEffect(() => {
+    if (shownKey.current === collapsedKey) return;
+    shownKey.current = collapsedKey;
+    if (animated) root.current?.setAttribute('data-animating', '');
+  }, [animated, collapsedKey]);
 
   // aria-valuenow / -min / -max: the primary pane's share of the splitter in percent, written after
   // every render and resize (layout reads happen here, never during render).
@@ -176,6 +220,8 @@ export function Splitter(props: SplitterProps): ReactElement {
   /** Measures the two panes around separator `i` and returns a resize function (px delta along the logical axis). */
   const begin = (i: number) => {
     const el = root.current as HTMLDivElement;
+    // Ends a running collapse transition, so the panes measure at their final size.
+    el.removeAttribute('data-animating');
     const { panes: ps, sizes: ss } = latest.current;
     const a = ps[i] as Pane;
     const b = ps[i + 1] as Pane;
@@ -258,7 +304,7 @@ export function Splitter(props: SplitterProps): ReactElement {
     const b = panes[i + 1] as Pane;
     if (e.key === 'Enter') {
       e.preventDefault();
-      toggle(a.collapsible ? a : b, 'keyboard');
+      toggle(collapsing(a) ? a : b, 'keyboard');
       return;
     }
     if (isCollapsed(a) || isCollapsed(b)) return;
@@ -280,11 +326,46 @@ export function Splitter(props: SplitterProps): ReactElement {
   };
 
   const label = localeText?.resizePane ?? 'Resize';
+  const collapseLabel = localeText?.collapsePane ?? 'Collapse';
+  const expandLabel = localeText?.expandPane ?? 'Expand';
+  /** The button of `p` on a neighboring separator; `toward` is the side of that separator `p` is on. */
+  const collapseButton = (p: Pane, toward: Side, neighbor: Pane, separatorFocusable: boolean): ReactElement | null => {
+    const c = collapsing(p);
+    // `end` is the separator after the pane, so the pane is on that separator's start side.
+    if (disabled || !c || !c[toward === 'start' ? 'end' : 'start'] || c.showButton === false) return null;
+    const collapsed = isCollapsed(p);
+    // Next to a collapsed pane only its expand button is offered.
+    if (!collapsed && isCollapsed(neighbor)) return null;
+    // Where the chevron points, which is also the side of the line the button sits on, so the expand
+    // button of a collapsed edge pane stays inside the splitter.
+    const side: Side = collapsed === (toward === 'start') ? 'end' : 'start';
+    return (
+      <button
+        key={p.id}
+        type="button"
+        className="salmon-splitter-collapse"
+        data-side={side}
+        data-pane-id={p.id}
+        data-always={c.showButton === true ? '' : undefined}
+        aria-label={collapsed ? expandLabel : collapseLabel}
+        aria-controls={domId(p)}
+        aria-expanded={!collapsed}
+        tabIndex={separatorFocusable ? -1 : undefined}
+        onClick={() => toggle(p, 'pointer')}
+      >
+        {collapseIcon?.[side] ?? (
+          <svg className="salmon-splitter-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <path d={CHEVRONS[orientation][side === 'start' ? 0 : 1]} />
+          </svg>
+        )}
+      </button>
+    );
+  };
   const out: ReactNode[] = [];
   panes.forEach((p, i) => {
     const collapsed = isCollapsed(p);
     const size = collapsed ? (p.collapsedSize ?? 0) : (sizes[p.id] ?? p.defaultSize);
-    const { id: _id, children: paneChildren, content, defaultSize: _ds, minSize, maxSize, resizable: _r, collapsible: _c, collapsed: _cd, defaultCollapsed: _dc, onCollapsedChange: _oc, onAfterCollapsedChange: _oa, collapsedSize: _cs, className: paneClass, style: paneStyle, ...paneRest } = p;
+    const { id: _id, children: paneChildren, content, defaultSize: _ds, minSize, maxSize, resizable: _r, collapsible: _c, collapsed: _cd, defaultCollapsed: _dc, onCollapsedChange: _oc, onAfterCollapsedChange: _oa, collapsedSize: _cs, unmountCollapsed: unmount, className: paneClass, style: paneStyle, ...paneRest } = p;
     const style: CSSProperties = {
       flexBasis: px(size) ?? 0,
       flexGrow: size === undefined ? 1 : 0,
@@ -311,10 +392,20 @@ export function Splitter(props: SplitterProps): ReactElement {
           onKeyDown={active ? onKeyDown(i - 1) : undefined}
         />,
       );
+      const before = collapseButton(prev, 'start', p, active);
+      const after = collapseButton(p, 'end', prev, active);
+      if (before || after) {
+        out.push(
+          <div key={`controls-${p.id}`} className="salmon-splitter-controls">
+            {before}
+            {after}
+          </div>,
+        );
+      }
     }
     out.push(
       <div key={p.id} {...paneRest} id={domId(p)} className={cx('salmon-splitter-pane', paneClass)} data-pane={p.id} data-collapsed={collapsed ? '' : undefined} style={style}>
-        {content ?? paneChildren}
+        {collapsed && (unmount ?? unmountCollapsed) ? null : (content ?? paneChildren)}
       </div>,
     );
   });
@@ -325,6 +416,17 @@ export function Splitter(props: SplitterProps): ReactElement {
       className={cx('salmon-splitter', className)}
       data-orientation={orientation}
       data-disabled={disabled ? '' : undefined}
+      {...(animated
+        ? {
+            onTransitionEnd: (e: TransitionEvent<HTMLDivElement>) => {
+              rest.onTransitionEnd?.(e);
+              if (e.target instanceof Element && e.target.parentElement === e.currentTarget) {
+                e.currentTarget.removeAttribute('data-animating');
+                syncAria();
+              }
+            },
+          }
+        : null)}
     >
       {out}
     </div>
