@@ -502,6 +502,9 @@ export const BUDGETS = [
   // Icon: a server-safe wrapper. First gates, estimated: set them to measured + 5 %.
   { name: '@salmonui/buttons/icon', exports: ['@salmonui/buttons/icon'], budget: 0.6 * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
   { name: '@salmonui/buttons/icon/styles.css', css: ['@salmonui/buttons/icon/styles.css'], budget: 450, external: [] },
+  // FloatingButtonGroup and BackToTop on Button. First gates, estimated: set them to measured + 5 %.
+  { name: '@salmonui/buttons/floating-button', exports: ['@salmonui/buttons/floating-button'], budget: 4.5 * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
+  { name: '@salmonui/buttons/floating-button/styles.css', css: ['@salmonui/buttons/floating-button/styles.css'], budget: 3.8 * KB, external: [] },
   // Pivot engine: the whole engine entry (the formula
   // parser included, since compute is synchronous) and the formula parser alone (`./pivot/formula`, what a
   // calculated field editor loads to validate formulas).

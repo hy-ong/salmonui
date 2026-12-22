@@ -1,6 +1,6 @@
 # @salmonui/buttons
 
-Button, ToggleButton, button groups, Menu, MenuButton, SplitButton, ContextMenu, Menubar, TagGroup and Icon for Salmon UI.
+Button, ToggleButton, button groups, Menu, MenuButton, SplitButton, ContextMenu, Menubar, FloatingButtonGroup, BackToTop, TagGroup and Icon for Salmon UI.
 
 ```sh
 npm install @salmonui/buttons @salmonui/core react react-dom
@@ -34,6 +34,7 @@ Public entry points:
 - `@salmonui/buttons/button`
 - `@salmonui/buttons/menu`
 - `@salmonui/buttons/tag-group`
+- `@salmonui/buttons/floating-button`
 - `@salmonui/buttons/icon`
 
 ## License

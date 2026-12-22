@@ -122,6 +122,7 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'chips': () => import('./chips/Demo'),
   'segmented-control': () => import('./segmented-control/Demo'),
   'icon': () => import('./icon/Demo'),
+  'floating-button-group': () => import('./floating-button-group/Demo'),
   'tag-group': () => import('./tag-group/Demo'),
   'button-attributes': () => import('./button-attributes/Demo'),
   'button-group-menus': () => import('./button-group-menus/Demo'),
