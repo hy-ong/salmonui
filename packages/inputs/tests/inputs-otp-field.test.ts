@@ -20,13 +20,13 @@ describe('OtpField markup', () => {
   it('one native input with maxLength and one-time-code autocomplete, cells hidden from AT', () => {
     const out = html(h(OtpField, { label: 'Code', defaultValue: '12' }));
     assert.equal(inputs(out).length, 1);
-    assert.equal(attr(out, 'input', 'maxLength'), '4');
+    assert.equal(attr(out, 'input', 'maxLength'), '6');
     assert.equal(attr(out, 'input', 'autoComplete'), 'one-time-code');
     assert.equal(attr(out, 'label', 'for'), attr(out, 'input', 'id'));
-    assert.equal(count(out, /class="salmon-otp-cell"/g), 4);
+    assert.equal(count(out, /class="salmon-otp-cell"/g), 6);
     assert.match(out, /<div class="salmon-otp-cells" aria-hidden="true">/);
     assert.equal(attr(out, 'input', 'value'), '12');
-    assert.equal(attr(html(h(OtpField, { label: 'C', length: 6 })), 'input', 'maxLength'), '6');  });
+    assert.equal(attr(html(h(OtpField, { label: 'C', length: 4 })), 'input', 'maxLength'), '4');  });
 
   it('type maps to inputmode and pattern; mask hides characters behind a password input', () => {
     const numeric = html(h(OtpField, { label: 'C' }));
@@ -45,12 +45,12 @@ describe('OtpField markup', () => {
   });
 
   it('defaultValue is normalized to the type and length', () => {
-    assert.equal(attr(html(h(OtpField, { label: 'C', defaultValue: '1a2345678' })), 'input', 'value'), '1234');
+    assert.equal(attr(html(h(OtpField, { label: 'C', defaultValue: '1a2345678' })), 'input', 'value'), '123456');
   });
 
   it('placeholder is one character per empty cell or repeated', () => {
     const one = html(h(OtpField, { label: 'C', placeholder: '_', defaultValue: '1' }));
-    assert.equal(count(one, /data-placeholder="">_</g), 3);
+    assert.equal(count(one, /data-placeholder="">_</g), 5);
     const many = html(h(OtpField, { label: 'C', placeholder: 'abcd' }));
     assert.match(many, />a<.*>b<.*>c<.*>d</);
   });
@@ -58,12 +58,14 @@ describe('OtpField markup', () => {
   it('separator between groups of groupSize cells', () => {
     const out = html(h(OtpField, { label: 'C', length: 6, separator: '-', groupSize: 3 }));
     assert.equal(count(out, /class="salmon-otp-separator">-</g), 1);
-    assert.equal(count(html(h(OtpField, { label: 'C', separator: '·' })), /salmon-otp-separator/g), 3);
+    assert.equal(count(html(h(OtpField, { label: 'C', separator: '·' })), /salmon-otp-separator/g), 5);
+    assert.match(html(h(OtpField, { label: 'C', length: 3, separator: (index: number) => (index ? '/' : '-') })), /separator">-<.*separator">\/</);
   });
 
   it('transform normalizes letters', () => {
     assert.equal(attr(html(h(OtpField, { label: 'C', type: 'alphanumeric', transform: 'uppercase', defaultValue: 'ab' })), 'input', 'value'), 'AB');
     assert.equal(normalizeOtp('AbC', 4, 'alphanumeric', 'lowercase'), 'abc');
+    assert.equal(normalizeOtp('1o2', 3, 'alphanumeric', (value) => value.replaceAll('o', '0')), '102');
   });
 
   it('numeric codes keep left-to-right order; description and errors are tied to the input', () => {

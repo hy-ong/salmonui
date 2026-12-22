@@ -103,7 +103,7 @@ rule: a static `<label>` above the input.
 | `submitValue` | `'raw' \| 'masked'` | `'raw'` |
 | `localeText` | `{ incomplete, clear, validation* }` | English |
 | `fullWidth` | `boolean` | `false` |
-| shared field props | `label`, `description`, `errorMessage`, `invalid`, `validation`, `validateOn`, `size`, `clearable`, adornments | |
+| shared field props | `label`, `description`, `errorMessage`, `invalid`, `validation`, `validateOn`, `size`, `variant`, `warning`, `clearable`, adornments, `startAddon`, `endAddon`, `onEnterPress` | |
 
 `ref` is the visible native `<input>`. Full signatures:
 [`@salmonui/inputs/masked-field` API reference](/docs/reference/inputs/masked-field).

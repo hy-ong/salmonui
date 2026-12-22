@@ -25,8 +25,8 @@ export function OtpSection() {
           onValueChange={(v, d) => log({ kind: 'otp', value: v, reason: d.reason })}
           onComplete={(v) => log({ kind: 'otp-complete', value: v })}
         />
-        <OtpField id="otp-alpha" name="key" label="Key" type="alphanumeric" transform="uppercase" defaultValue="ab" />
-        <OtpField id="otp-mask" name="pin" label="PIN" mask placeholder="0000" />
+        <OtpField id="otp-alpha" name="key" label="Key" length={4} type="alphanumeric" transform="uppercase" defaultValue="ab" />
+        <OtpField id="otp-mask" name="pin" label="PIN" length={4} mask placeholder="0000" />
         <OtpField id="otp-auto" label="Auto focus target" autoFocus={autoFocus} />
         <button type="submit" id="otp-submit">
           Submit codes
