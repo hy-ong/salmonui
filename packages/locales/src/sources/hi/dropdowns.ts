@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'लोड हो रहा है…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'कोई आइटम नहीं',
   noResults: 'कोई मिलान नहीं मिला',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'कोई परिणाम नहीं',
   loading: 'लोड हो रहा है…',
   loadError: 'सुझाव लोड नहीं हो सके',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'उपलब्ध',
+  targetList: 'चुने गए',
+  moveToTarget: 'चुने गए में ले जाएँ',
+  moveToSource: 'उपलब्ध में वापस ले जाएँ',
+  remove: 'हटाएँ: {label}',
+  selectAll: 'सभी चुनें',
+  searchLabel: 'खोजें',
+  noData: 'कोई आइटम नहीं',
+  noResults: 'कोई मिलान नहीं मिला',
+  previousPage: 'पिछला पेज',
+  nextPage: 'अगला पेज',
 });

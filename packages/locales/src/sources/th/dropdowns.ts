@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'กำลังโหลด…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'ไม่มีรายการ',
   noResults: 'ไม่พบรายการที่ตรงกัน',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'ไม่มีผลลัพธ์',
   loading: 'กำลังโหลด…',
   loadError: 'ไม่สามารถโหลดคำแนะนำได้',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'ที่เลือกได้',
+  targetList: 'ที่เลือกแล้ว',
+  moveToTarget: 'ย้ายไปยังรายการที่เลือก',
+  moveToSource: 'ย้ายกลับไปยังรายการที่เลือกได้',
+  remove: 'นำ {label} ออก',
+  selectAll: 'เลือกทั้งหมด',
+  searchLabel: 'ค้นหา',
+  noData: 'ไม่มีรายการ',
+  noResults: 'ไม่พบรายการที่ตรงกัน',
+  previousPage: 'หน้าก่อนหน้า',
+  nextPage: 'หน้าถัดไป',
 });

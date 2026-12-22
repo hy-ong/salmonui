@@ -41,6 +41,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Á lódáil…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Níl aon mhír ann',
   noResults: 'Níor aimsíodh aon rud a mheaitseálann',
@@ -59,4 +61,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Níl aon toradh ann',
   loading: 'Á lódáil…',
   loadError: 'Níorbh fhéidir na moltaí a lódáil',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Ar fáil',
+  targetList: 'Roghnaithe',
+  moveToTarget: 'Bog chuig na cinn roghnaithe',
+  moveToSource: 'Bog ar ais chuig na cinn atá ar fáil',
+  remove: 'Bain {label}',
+  selectAll: 'Roghnaigh gach rud',
+  searchLabel: 'Cuardaigh',
+  noData: 'Níl aon mhír ann',
+  noResults: 'Níor aimsíodh aon rud a mheaitseálann',
+  previousPage: 'An leathanach roimhe seo',
+  nextPage: 'An chéad leathanach eile',
 });

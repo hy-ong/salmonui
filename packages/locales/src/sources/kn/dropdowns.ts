@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'ಲೋಡ್ ಆಗುತ್ತಿದೆ…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'ಯಾವುದೇ ಐಟಂಗಳಿಲ್ಲ',
   noResults: 'ಯಾವುದೇ ಹೊಂದಿಕೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'ಯಾವುದೇ ಫಲಿತಾಂಶಗಳಿಲ್ಲ',
   loading: 'ಲೋಡ್ ಆಗುತ್ತಿದೆ…',
   loadError: 'ಸಲಹೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'ಲಭ್ಯವಿರುವವು',
+  targetList: 'ಆಯ್ಕೆಮಾಡಿದವು',
+  moveToTarget: 'ಆಯ್ಕೆಮಾಡಿದವುಗಳಿಗೆ ಸರಿಸಿ',
+  moveToSource: 'ಲಭ್ಯವಿರುವವುಗಳಿಗೆ ಹಿಂತಿರುಗಿಸಿ',
+  remove: 'ತೆಗೆದುಹಾಕಿ: {label}',
+  selectAll: 'ಎಲ್ಲವನ್ನೂ ಆಯ್ಕೆಮಾಡಿ',
+  searchLabel: 'ಹುಡುಕಿ',
+  noData: 'ಯಾವುದೇ ಐಟಂಗಳಿಲ್ಲ',
+  noResults: 'ಯಾವುದೇ ಹೊಂದಿಕೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ',
+  previousPage: 'ಹಿಂದಿನ ಪುಟ',
+  nextPage: 'ಮುಂದಿನ ಪುಟ',
 });

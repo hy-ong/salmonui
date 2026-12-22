@@ -34,6 +34,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Hleður…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Engin atriði',
   noResults: 'Ekkert fannst sem passar',
@@ -52,4 +54,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Engar niðurstöður',
   loading: 'Hleður…',
   loadError: 'Ekki tókst að sækja tillögur',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Í boði',
+  targetList: 'Valin',
+  moveToTarget: 'Færa í valin',
+  moveToSource: 'Færa aftur í tiltæk',
+  remove: 'Fjarlægja: {label}',
+  selectAll: 'Velja allt',
+  searchLabel: 'Leita',
+  noData: 'Engin atriði',
+  noResults: 'Ekkert fannst sem passar',
+  previousPage: 'Fyrri síða',
+  nextPage: 'Næsta síða',
 });

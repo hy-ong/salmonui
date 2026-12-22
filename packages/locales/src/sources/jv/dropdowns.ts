@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Lagi ngemot…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Ora ana item',
   noResults: 'Ora ana sing cocog',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Ora ana asil',
   loading: 'Lagi ngemot…',
   loadError: 'Saran ora bisa dimot',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Kasedhiya',
+  targetList: 'Dipilih',
+  moveToTarget: 'Pindhah menyang sing dipilih',
+  moveToSource: 'Balekake menyang sing kasedhiya',
+  remove: 'Copot {label}',
+  selectAll: 'Pilih kabeh',
+  searchLabel: 'Golek',
+  noData: 'Ora ana item',
+  noResults: 'Ora ana sing cocog',
+  previousPage: 'Kaca sadurunge',
+  nextPage: 'Kaca sabanjure',
 });

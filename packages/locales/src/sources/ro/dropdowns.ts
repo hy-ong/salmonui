@@ -34,6 +34,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Se încarcă…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Niciun element',
   noResults: 'Nu s-a găsit nicio potrivire',
@@ -52,4 +54,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Niciun rezultat',
   loading: 'Se încarcă…',
   loadError: 'Sugestiile nu au putut fi încărcate',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Disponibile',
+  targetList: 'Selectate',
+  moveToTarget: 'Mută la selectate',
+  moveToSource: 'Mută la disponibile',
+  remove: 'Elimină {label}',
+  selectAll: 'Selectează tot',
+  searchLabel: 'Caută',
+  noData: 'Niciun element',
+  noResults: 'Nu s-a găsit nicio potrivire',
+  previousPage: 'Pagina anterioară',
+  nextPage: 'Pagina următoare',
 });

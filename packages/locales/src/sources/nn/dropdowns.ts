@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Lastar inn …',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Ingen element',
   noResults: 'Fann ingen treff',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Ingen resultat',
   loading: 'Lastar inn …',
   loadError: 'Kunne ikkje laste inn forslaga',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Tilgjengelege',
+  targetList: 'Valde',
+  moveToTarget: 'Flytt til valde',
+  moveToSource: 'Flytt til tilgjengelege',
+  remove: 'Fjern {label}',
+  selectAll: 'Vel alle',
+  searchLabel: 'Søk',
+  noData: 'Ingen element',
+  noResults: 'Fann ingen treff',
+  previousPage: 'Førre side',
+  nextPage: 'Neste side',
 });

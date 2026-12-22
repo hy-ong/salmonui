@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'පූරණය වෙමින්…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'අයිතම නැත',
   noResults: 'ගැළපීම් හමු නොවීය',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'ප්‍රතිඵල නැත',
   loading: 'පූරණය වෙමින්…',
   loadError: 'යෝජනා පූරණය කළ නොහැකි විය',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'ලබා ගත හැකි',
+  targetList: 'තෝරාගත්',
+  moveToTarget: 'තෝරාගත් වෙත ගෙන යන්න',
+  moveToSource: 'ලබා ගත හැකි වෙත ආපසු ගෙන යන්න',
+  remove: 'ඉවත් කරන්න: {label}',
+  selectAll: 'සියල්ල තෝරන්න',
+  searchLabel: 'සොයන්න',
+  noData: 'අයිතම නැත',
+  noResults: 'ගැළපීම් හමු නොවීය',
+  previousPage: 'පෙර පිටුව',
+  nextPage: 'ඊළඟ පිටුව',
 });

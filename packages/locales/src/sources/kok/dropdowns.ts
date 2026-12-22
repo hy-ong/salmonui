@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'लोड जाता…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'घटक नात',
   noResults: 'जुळपी घटक मेळूंक नात',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'परिणाम नात',
   loading: 'लोड जाता…',
   loadError: 'सुचोवण्यो लोड जावंक नात',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'उपलब्ध',
+  targetList: 'वेंचिल्लीं',
+  moveToTarget: 'वेंचिल्ल्यांत व्हरात',
+  moveToSource: 'उपलब्धांत परत व्हरात',
+  remove: 'काडात: {label}',
+  selectAll: 'सगळे वेंचात',
+  searchLabel: 'सोदात',
+  noData: 'घटक नात',
+  noResults: 'जुळपी घटक मेळूंक नात',
+  previousPage: 'फाटलें पान',
+  nextPage: 'फुडलें पान',
 });

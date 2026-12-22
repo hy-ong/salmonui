@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: '加载中…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: '没有项目',
   noResults: '未找到匹配项',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: '没有结果',
   loading: '加载中…',
   loadError: '无法加载建议',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: '可选',
+  targetList: '已选',
+  moveToTarget: '移到已选',
+  moveToSource: '移回可选',
+  remove: '移除 {label}',
+  selectAll: '全选',
+  searchLabel: '搜索',
+  noData: '没有项目',
+  noResults: '未找到匹配项',
+  previousPage: '上一页',
+  nextPage: '下一页',
 });

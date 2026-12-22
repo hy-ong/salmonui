@@ -34,6 +34,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'በመጫን ላይ…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'ምንም ንጥል የለም',
   noResults: 'ምንም ተዛማጅ አልተገኘም',
@@ -52,4 +54,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'ምንም ውጤት የለም',
   loading: 'በመጫን ላይ…',
   loadError: 'የጥቆማ አስተያየቶችን መጫን አልተቻለም',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'የሚገኙ',
+  targetList: 'የተመረጡ',
+  moveToTarget: 'ወደ ተመረጡ አንቀሳቅስ',
+  moveToSource: 'ወደ የሚገኙ መልስ',
+  remove: 'አስወግድ፦ {label}',
+  selectAll: 'ሁሉንም ምረጥ',
+  searchLabel: 'ፈልግ',
+  noData: 'ምንም ንጥል የለም',
+  noResults: 'ምንም ተዛማጅ አልተገኘም',
+  previousPage: 'ቀዳሚ ገጽ',
+  nextPage: 'ቀጣይ ገጽ',
 });

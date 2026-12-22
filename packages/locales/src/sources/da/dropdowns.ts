@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Indlæser…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Ingen elementer',
   noResults: 'Der blev ikke fundet nogen match',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Ingen resultater',
   loading: 'Indlæser…',
   loadError: 'Forslagene kunne ikke indlæses',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Tilgængelige',
+  targetList: 'Valgte',
+  moveToTarget: 'Flyt til valgte',
+  moveToSource: 'Flyt til tilgængelige',
+  remove: 'Fjern {label}',
+  selectAll: 'Markér alle',
+  searchLabel: 'Søg',
+  noData: 'Ingen elementer',
+  noResults: 'Der blev ikke fundet nogen match',
+  previousPage: 'Forrige side',
+  nextPage: 'Næste side',
 });

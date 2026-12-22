@@ -34,6 +34,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Įkeliama…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Elementų nėra',
   noResults: 'Atitikmenų nerasta',
@@ -52,4 +54,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Rezultatų nėra',
   loading: 'Įkeliama…',
   loadError: 'Nepavyko įkelti pasiūlymų',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Galimi',
+  targetList: 'Pasirinkti',
+  moveToTarget: 'Perkelti į pasirinktus',
+  moveToSource: 'Grąžinti į galimus',
+  remove: 'Pašalinti: {label}',
+  selectAll: 'Pasirinkti viską',
+  searchLabel: 'Ieškoti',
+  noData: 'Elementų nėra',
+  noResults: 'Atitikmenų nerasta',
+  previousPage: 'Ankstesnis puslapis',
+  nextPage: 'Kitas puslapis',
 });

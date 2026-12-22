@@ -31,6 +31,8 @@ export const treeSelect = /* @__PURE__ */ Object.freeze({
   loadingChildren: '載入中…',
 });
 
+export const cascader = treeSelect;
+
 export const listbox = /* @__PURE__ */ Object.freeze({
   noData: '沒有項目',
   noResults: '找不到相符的項目',
@@ -49,4 +51,18 @@ export const mention = /* @__PURE__ */ Object.freeze({
   noResults: '沒有結果',
   loading: '載入中…',
   loadError: '無法載入建議',
+});
+
+export const transfer = /* @__PURE__ */ Object.freeze({
+  sourceList: '可選',
+  targetList: '已選',
+  moveToTarget: '移到已選',
+  moveToSource: '移回可選',
+  remove: '移除 {label}',
+  selectAll: '全選',
+  searchLabel: '搜尋',
+  noData: '沒有項目',
+  noResults: '找不到相符的項目',
+  previousPage: '上一頁',
+  nextPage: '下一頁',
 });

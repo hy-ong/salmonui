@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Φόρτωση…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Δὲν ὑπάρχουν στοιχεῖα',
   noResults: 'Δὲν βρέθηκαν ἀποτελέσματα',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Κανένα ἀποτέλεσμα',
   loading: 'Φόρτωση…',
   loadError: 'Δὲν ἦταν δυνατὴ ἡ φόρτωση τῶν προτάσεων',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Διαθέσιμα',
+  targetList: 'Ἐπιλεγμένα',
+  moveToTarget: 'Μετακίνηση στὰ ἐπιλεγμένα',
+  moveToSource: 'Μετακίνηση στὰ διαθέσιμα',
+  remove: 'Κατάργηση: {label}',
+  selectAll: 'Ἐπιλογὴ ὅλων',
+  searchLabel: 'Ἀναζήτηση',
+  noData: 'Δὲν ὑπάρχουν στοιχεῖα',
+  noResults: 'Δὲν βρέθηκαν ἀποτελέσματα',
+  previousPage: 'Προηγούμενη σελίδα',
+  nextPage: 'Ἑπόμενη σελίδα',
 });

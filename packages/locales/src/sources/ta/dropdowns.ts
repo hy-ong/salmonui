@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'ஏற்றப்படுகிறது…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'உருப்படிகள் எதுவும் இல்லை',
   noResults: 'பொருத்தங்கள் எதுவும் கிடைக்கவில்லை',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'முடிவுகள் இல்லை',
   loading: 'ஏற்றப்படுகிறது…',
   loadError: 'பரிந்துரைகளை ஏற்ற முடியவில்லை',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'கிடைப்பவை',
+  targetList: 'தேர்ந்தெடுத்தவை',
+  moveToTarget: 'தேர்ந்தெடுத்தவைக்கு நகர்த்து',
+  moveToSource: 'கிடைப்பவைக்குத் திருப்பி நகர்த்து',
+  remove: 'அகற்று: {label}',
+  selectAll: 'அனைத்தையும் தேர்ந்தெடு',
+  searchLabel: 'தேடு',
+  noData: 'உருப்படிகள் எதுவும் இல்லை',
+  noResults: 'பொருத்தங்கள் எதுவும் கிடைக்கவில்லை',
+  previousPage: 'முந்தைய பக்கம்',
+  nextPage: 'அடுத்த பக்கம்',
 });

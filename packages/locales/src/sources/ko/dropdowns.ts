@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: '로딩 중…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: '항목이 없습니다',
   noResults: '일치하는 항목이 없습니다',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: '결과 없음',
   loading: '로딩 중…',
   loadError: '추천 항목을 불러올 수 없습니다',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: '선택 가능',
+  targetList: '선택됨',
+  moveToTarget: '선택 목록으로 이동',
+  moveToSource: '선택 가능 목록으로 이동',
+  remove: '{label} 제거',
+  selectAll: '전체 선택',
+  searchLabel: '검색',
+  noData: '항목이 없습니다',
+  noResults: '일치하는 항목이 없습니다',
+  previousPage: '이전 페이지',
+  nextPage: '다음 페이지',
 });

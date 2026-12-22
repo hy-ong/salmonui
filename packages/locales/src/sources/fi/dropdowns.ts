@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Ladataan…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Ei kohteita',
   noResults: 'Osumia ei löytynyt',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Ei tuloksia',
   loading: 'Ladataan…',
   loadError: 'Ehdotusten lataaminen epäonnistui',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Saatavilla',
+  targetList: 'Valitut',
+  moveToTarget: 'Siirrä valittuihin',
+  moveToSource: 'Palauta saatavilla oleviin',
+  remove: 'Poista: {label}',
+  selectAll: 'Valitse kaikki',
+  searchLabel: 'Hae',
+  noData: 'Ei kohteita',
+  noResults: 'Osumia ei löytynyt',
+  previousPage: 'Edellinen sivu',
+  nextPage: 'Seuraava sivu',
 });

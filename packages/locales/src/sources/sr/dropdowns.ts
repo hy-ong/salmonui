@@ -40,6 +40,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Учитавање…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Нема ставки',
   noResults: 'Нема подударања',
@@ -63,4 +65,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Нема резултата',
   loading: 'Учитавање…',
   loadError: 'Учитавање предлога није успело',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Доступне',
+  targetList: 'Изабране',
+  moveToTarget: 'Премести у изабране',
+  moveToSource: 'Врати у доступне',
+  remove: 'Уклони: {label}',
+  selectAll: 'Изабери све',
+  searchLabel: 'Претрага',
+  noData: 'Нема ставки',
+  noResults: 'Нема подударања',
+  previousPage: 'Претходна страница',
+  nextPage: 'Следећа страница',
 });

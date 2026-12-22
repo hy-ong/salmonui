@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Load ho raha hai…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Koi item nahin',
   noResults: 'Koi match nahin mila',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Koi result nahin',
   loading: 'Load ho raha hai…',
   loadError: 'Sujhaav load nahin ho paaye',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Uplabdh',
+  targetList: 'Chune gaye',
+  moveToTarget: 'Chune gaye mein le jaayein',
+  moveToSource: 'Uplabdh mein wapas le jaayein',
+  remove: 'Hataayein: {label}',
+  selectAll: 'Sabhi chunein',
+  searchLabel: 'Khojein',
+  noData: 'Koi item nahin',
+  noResults: 'Koi match nahin mila',
+  previousPage: 'Pichhla page',
+  nextPage: 'Agla page',
 });

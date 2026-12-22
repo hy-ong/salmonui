@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Đang tải…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Không có mục nào',
   noResults: 'Không tìm thấy mục phù hợp',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Không có kết quả',
   loading: 'Đang tải…',
   loadError: 'Không thể tải các gợi ý',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Có sẵn',
+  targetList: 'Đã chọn',
+  moveToTarget: 'Chuyển sang mục đã chọn',
+  moveToSource: 'Chuyển về mục có sẵn',
+  remove: 'Gỡ bỏ {label}',
+  selectAll: 'Chọn tất cả',
+  searchLabel: 'Tìm kiếm',
+  noData: 'Không có mục nào',
+  noResults: 'Không tìm thấy mục phù hợp',
+  previousPage: 'Trang trước',
+  nextPage: 'Trang sau',
 });

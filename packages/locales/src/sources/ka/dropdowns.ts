@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'იტვირთება…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'ელემენტები არ არის',
   noResults: 'დამთხვევა ვერ მოიძებნა',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'შედეგები არ არის',
   loading: 'იტვირთება…',
   loadError: 'შემოთავაზებების ჩატვირთვა ვერ მოხერხდა',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'ხელმისაწვდომი',
+  targetList: 'არჩეული',
+  moveToTarget: 'არჩეულებში გადატანა',
+  moveToSource: 'ხელმისაწვდომებში დაბრუნება',
+  remove: 'მოცილება: {label}',
+  selectAll: 'ყველას არჩევა',
+  searchLabel: 'ძიება',
+  noData: 'ელემენტები არ არის',
+  noResults: 'დამთხვევა ვერ მოიძებნა',
+  previousPage: 'წინა გვერდი',
+  nextPage: 'შემდეგი გვერდი',
 });

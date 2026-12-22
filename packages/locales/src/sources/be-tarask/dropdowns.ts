@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Загрузка…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Няма элемэнтаў',
   noResults: 'Няма супадзеньняў',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Няма вынікаў',
   loading: 'Загрузка…',
   loadError: 'Не атрымалася загрузіць прапановы',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Даступныя',
+  targetList: 'Абраныя',
+  moveToTarget: 'Перамясьціць у абраныя',
+  moveToSource: 'Вярнуць у даступныя',
+  remove: 'Выдаліць: {label}',
+  selectAll: 'Абраць усё',
+  searchLabel: 'Пошук',
+  noData: 'Няма элемэнтаў',
+  noResults: 'Няма супадзеньняў',
+  previousPage: 'Папярэдняя старонка',
+  nextPage: 'Наступная старонка',
 });

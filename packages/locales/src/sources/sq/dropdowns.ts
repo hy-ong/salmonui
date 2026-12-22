@@ -34,6 +34,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Po ngarkohet…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Nuk ka elemente',
   noResults: 'Nuk u gjet asnjë përputhje',
@@ -52,4 +54,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Asnjë rezultat',
   loading: 'Po ngarkohet…',
   loadError: 'Sugjerimet nuk u ngarkuan dot',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Të disponueshme',
+  targetList: 'Të zgjedhura',
+  moveToTarget: 'Zhvendos te të zgjedhurat',
+  moveToSource: 'Kthe te të disponueshmet',
+  remove: 'Hiq: {label}',
+  selectAll: 'Zgjidh të gjitha',
+  searchLabel: 'Kërko',
+  noData: 'Nuk ka elemente',
+  noResults: 'Nuk u gjet asnjë përputhje',
+  previousPage: 'Faqja e mëparshme',
+  nextPage: 'Faqja tjetër',
 });

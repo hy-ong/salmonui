@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Yn llwytho…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Dim eitemau',
   noResults: 'Heb ganfod dim sy’n cyfateb',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Dim canlyniadau',
   loading: 'Yn llwytho…',
   loadError: 'Doedd dim modd llwytho’r awgrymiadau',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Ar gael',
+  targetList: 'Wedi’u dewis',
+  moveToTarget: 'Symud i’r rhai a ddewiswyd',
+  moveToSource: 'Symud yn ôl i’r rhai sydd ar gael',
+  remove: 'Tynnu {label}',
+  selectAll: 'Dewis y cyfan',
+  searchLabel: 'Chwilio',
+  noData: 'Dim eitemau',
+  noResults: 'Heb ganfod dim sy’n cyfateb',
+  previousPage: 'Y dudalen flaenorol',
+  nextPage: 'Y dudalen nesaf',
 });

@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'লোড হচ্ছে…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'কোনো আইটেম নেই',
   noResults: 'কোনো মিল পাওয়া যায়নি',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'কোনো ফলাফল নেই',
   loading: 'লোড হচ্ছে…',
   loadError: 'পরামর্শ লোড করা যায়নি',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'উপলব্ধ',
+  targetList: 'নির্বাচিত',
+  moveToTarget: 'নির্বাচিত তালিকায় সরান',
+  moveToSource: 'উপলব্ধ তালিকায় ফিরিয়ে নিন',
+  remove: '{label} সরান',
+  selectAll: 'সব নির্বাচন করুন',
+  searchLabel: 'খুঁজুন',
+  noData: 'কোনো আইটেম নেই',
+  noResults: 'কোনো মিল পাওয়া যায়নি',
+  previousPage: 'আগের পৃষ্ঠা',
+  nextPage: 'পরের পৃষ্ঠা',
 });

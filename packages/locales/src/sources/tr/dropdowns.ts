@@ -34,6 +34,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Yükleniyor…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Öğe yok',
   noResults: 'Eşleşme bulunamadı',
@@ -52,4 +54,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Sonuç yok',
   loading: 'Yükleniyor…',
   loadError: 'Öneriler yüklenemedi',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Kullanılabilir',
+  targetList: 'Seçilen',
+  moveToTarget: 'Seçilenlere taşı',
+  moveToSource: 'Kullanılabilirlere geri taşı',
+  remove: 'Kaldır: {label}',
+  selectAll: 'Tümünü seç',
+  searchLabel: 'Ara',
+  noData: 'Öğe yok',
+  noResults: 'Eşleşme bulunamadı',
+  previousPage: 'Önceki sayfa',
+  nextPage: 'Sonraki sayfa',
 });

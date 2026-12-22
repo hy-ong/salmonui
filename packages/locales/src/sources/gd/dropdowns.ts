@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Ga luchdadh…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Chan eil nì ann',
   noResults: 'Cha deach maids a lorg',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Gun toradh',
   loading: 'Ga luchdadh…',
   loadError: 'Cha deach na molaidhean a luchdadh',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Ri fhaighinn',
+  targetList: 'Air an taghadh',
+  moveToTarget: 'Gluais dhan fheadhainn a chaidh a thaghadh',
+  moveToSource: 'Gluais air ais dhan fheadhainn ri fhaighinn',
+  remove: 'Thoir air falbh {label}',
+  selectAll: 'Tagh na h-uile',
+  searchLabel: 'Lorg',
+  noData: 'Chan eil nì ann',
+  noResults: 'Cha deach maids a lorg',
+  previousPage: 'An duilleag roimhe',
+  nextPage: 'An ath-dhuilleag',
 });

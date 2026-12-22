@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'ল’ড হৈ আছে…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'কোনো বস্তু নাই',
   noResults: 'একো মিল পোৱা নগ’ল',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'কোনো ফলাফল নাই',
   loading: 'ল’ড হৈ আছে…',
   loadError: 'পৰামৰ্শ ল’ড কৰিব পৰা নগ’ল',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'উপলব্ধ',
+  targetList: 'বাছনি কৰা',
+  moveToTarget: 'বাছনি কৰালৈ নিয়ক',
+  moveToSource: 'উপলব্ধলৈ ঘূৰাই নিয়ক',
+  remove: 'আঁতৰাওক: {label}',
+  selectAll: 'সকলো বাছনি কৰক',
+  searchLabel: 'সন্ধান কৰক',
+  noData: 'কোনো বস্তু নাই',
+  noResults: 'একো মিল পোৱা নগ’ল',
+  previousPage: 'পূৰ্বৱৰ্তী পৃষ্ঠা',
+  nextPage: 'পৰৱৰ্তী পৃষ্ঠা',
 });

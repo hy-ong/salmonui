@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'ກຳລັງໂຫຼດ…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'ບໍ່ມີລາຍການ',
   noResults: 'ບໍ່ພົບລາຍການທີ່ກົງກັນ',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'ບໍ່ມີຜົນການຄົ້ນຫາ',
   loading: 'ກຳລັງໂຫຼດ…',
   loadError: 'ໂຫຼດຄຳແນະນຳບໍ່ສຳເລັດ',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'ທີ່ມີຢູ່',
+  targetList: 'ທີ່ເລືອກ',
+  moveToTarget: 'ຍ້າຍໄປທີ່ເລືອກ',
+  moveToSource: 'ຍ້າຍກັບໄປທີ່ມີຢູ່',
+  remove: 'ເອົາ {label} ອອກ',
+  selectAll: 'ເລືອກທັງໝົດ',
+  searchLabel: 'ຄົ້ນຫາ',
+  noData: 'ບໍ່ມີລາຍການ',
+  noResults: 'ບໍ່ພົບລາຍການທີ່ກົງກັນ',
+  previousPage: 'ໜ້າກ່ອນ',
+  nextPage: 'ໜ້າຕໍ່ໄປ',
 });

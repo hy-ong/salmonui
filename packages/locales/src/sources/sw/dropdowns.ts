@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Inapakia…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Hakuna vipengee',
   noResults: 'Hakuna kinacholingana',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Hakuna matokeo',
   loading: 'Inapakia…',
   loadError: 'Imeshindwa kupakia mapendekezo',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Vinavyopatikana',
+  targetList: 'Vilivyochaguliwa',
+  moveToTarget: 'Hamishia kwenye vilivyochaguliwa',
+  moveToSource: 'Rudisha kwenye vinavyopatikana',
+  remove: 'Ondoa {label}',
+  selectAll: 'Chagua vyote',
+  searchLabel: 'Tafuta',
+  noData: 'Hakuna vipengee',
+  noResults: 'Hakuna kinacholingana',
+  previousPage: 'Ukurasa uliotangulia',
+  nextPage: 'Ukurasa unaofuata',
 });

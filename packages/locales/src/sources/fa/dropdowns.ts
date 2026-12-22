@@ -34,6 +34,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'در حال بارگیری…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'موردی وجود ندارد',
   noResults: 'مورد منطبقی پیدا نشد',
@@ -52,4 +54,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'نتیجه‌ای وجود ندارد',
   loading: 'در حال بارگیری…',
   loadError: 'پیشنهادها بارگیری نشدند',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'موجود',
+  targetList: 'انتخاب‌شده',
+  moveToTarget: 'انتقال به انتخاب‌شده‌ها',
+  moveToSource: 'بازگرداندن به موجودها',
+  remove: 'برداشتن {label}',
+  selectAll: 'انتخاب همه',
+  searchLabel: 'جستجو',
+  noData: 'موردی وجود ندارد',
+  noResults: 'مورد منطبقی پیدا نشد',
+  previousPage: 'صفحهٔ قبل',
+  nextPage: 'صفحهٔ بعد',
 });
