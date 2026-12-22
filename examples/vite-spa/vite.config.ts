@@ -96,6 +96,8 @@ export default defineConfig({
         'tree-view': fileURLToPath(new URL('tree-view.html', import.meta.url)),
         // Transfer (tests/browser/transfer.spec.ts).
         transfer: fileURLToPath(new URL('transfer.html', import.meta.url)),
+        // Cascader (tests/browser/cascader.spec.ts).
+        cascader: fileURLToPath(new URL('cascader.html', import.meta.url)),
         // TreeSelect (tests/browser/tree-select*.spec.ts).
         'tree-select': fileURLToPath(new URL('tree-select.html', import.meta.url)),
         stepper: fileURLToPath(new URL('stepper.html', import.meta.url)),
