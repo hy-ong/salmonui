@@ -13,9 +13,9 @@ import '@salmonui/notifications/spinner/styles.css';
 <Spinner label="Loading orders" />;
 ```
 
-`Spinner` is a server component: the entry has no `"use client"` directive,
-no hooks and no client JavaScript, so a React Server Component can render it
-directly. The ring is one CSS animation (the shared `salmon-spin` keyframes),
+`Spinner` renders in React Server Components: the entry has no
+`"use client"` directive and the spinner has no hooks. Its only client code
+is a small island that reads the app-wide indicator. The ring is one CSS animation (the shared `salmon-spin` keyframes),
 stopped under `prefers-reduced-motion`.
 
 <!-- demo: spinner-overlay -->
@@ -43,6 +43,24 @@ stopped under `prefers-reduced-motion`.
   SVG. The node is shown as is: it brings
   its own animation, if any, and should stop it under
   `prefers-reduced-motion`.
+
+## Delay, progress and full screen
+
+```tsx
+<Spinner delay={300} label="Loading" />
+<Spinner percent={progress} label="Uploading" />
+<Spinner percent="auto" label="Importing" />
+<Spinner fullscreen loading={saving} label="Saving" />
+```
+
+- `delay`: milliseconds before the spinner appears, so a quick load does not
+  flash it. It is pure CSS. Covered children stay visible until then, but
+  they are `inert` as soon as `loading` is true.
+- `percent`: a still ring filled from 0 to 100 (values outside are clamped).
+  `'auto'` approaches 95 over about 30 s; under `prefers-reduced-motion` it
+  is a fixed arc. It takes precedence over `indicator`. With a `label`, a
+  number makes the spinner a `progressbar` named by the label.
+- `fullscreen`: covers the viewport with a scrim.
 
 ## Covering content
 
@@ -76,11 +94,15 @@ Salmon UI has one visual language driven by the five theme
 seeds, so a per-spinner design-system style would draw a ring that does not
 match the rest of the interface; use `indicator` for a different shape.
 
-There is no global function that changes every spinner:
-it would need module-level state, which would leak
-between server requests and break the React Compiler rules. An application
-component such as
-`function AppSpinner(props) { return <Spinner size="lg" indicator={<Logo />} {...props} />; }`
-gives the same app-wide default.
+To change the indicator of every spinner, set it on the provider from
+`@salmonui/core/config`; `indicator` on a spinner takes precedence.
+
+```tsx
+import { ConfigProvider } from '@salmonui/core/config';
+
+<ConfigProvider spinnerIndicator={<Logo />}>
+  <App />
+</ConfigProvider>;
+```
 
 API reference: [`@salmonui/notifications/spinner`](/docs/reference/notifications/spinner).

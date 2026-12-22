@@ -1,7 +1,7 @@
 import { expectStylesheet } from '@salmonui/core/internal/dev';
-// `@salmonui/notifications/spinner`: server-safe, so
-// it has no "use client" directive and renders in React Server Components
-// (server:boundary:check).
+// `@salmonui/notifications/spinner`: render-safe with a client island
+// (spinner/Indicator), so the entry has no "use client" directive and renders
+// in React Server Components (server:boundary:check).
 export { Spinner } from './spinner/Spinner.js';
 export type { SpinnerProps, SpinnerSize } from './spinner/Spinner.js';
 

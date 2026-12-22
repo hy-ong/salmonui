@@ -33,8 +33,10 @@ export default function SpinnerOverlayDemo() {
         <Spinner size="lg" label="Loading, large" />
         <Spinner size={48} label="Loading, 48 pixels" style={{ color: 'var(--salmon-color-success)' }} />
         <Spinner indicator={dots} label="Loading with a custom indicator" />
+        <Spinner size="lg" percent={70} label="Uploading" />
+        <Spinner size="lg" percent="auto" label="Importing" />
       </div>
-      <Spinner loading={saving} label="Saving the customer" style={{ border: '1px solid var(--salmon-border-subtle)', borderRadius: 'var(--salmon-radius-lg)' }}>
+      <Spinner loading={saving} delay={200} label="Saving the customer" style={{ border: '1px solid var(--salmon-border-subtle)', borderRadius: 'var(--salmon-radius-lg)' }}>
         <form
           onSubmit={(e) => {
             e.preventDefault();

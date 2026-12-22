@@ -75,8 +75,75 @@
   background: none;
 }
 
+/* fullscreen: the overlay, fixed to the viewport. After the container rule
+   above, so it keeps its scrim when it wraps children. */
+.salmon-spinner[data-overlay][data-fullscreen] {
+  position: fixed;
+  z-index: 1000;
+  background: color-mix(in srgb, var(--salmon-surface-raised) 60%, transparent);
+}
+
+/* delay: appears, and hides the covered children, only after the delay. It
+   is not motion, so it also applies under reduced motion. */
+.salmon-spinner[data-delay] {
+  animation: salmon-spinner-show 0s linear var(--salmon-spinner-delay) both;
+}
+
+.salmon-spinner-container[data-loading][data-delay] > .salmon-spinner-content {
+  animation: salmon-spinner-hide 0s linear var(--salmon-spinner-delay) both;
+}
+
+@keyframes salmon-spinner-show {
+  from {
+    visibility: hidden;
+  }
+
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes salmon-spinner-hide {
+  from {
+    visibility: visible;
+  }
+
+  to {
+    visibility: hidden;
+  }
+}
+
+/* percent: a still ring filled clockwise up to the value. */
+@property --salmon-spinner-percent {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.salmon-spinner__ring[data-percent] {
+  border: 0;
+  background: conic-gradient(currentColor calc(var(--salmon-spinner-percent) * 1%), var(--salmon-border-subtle) 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - max(2px, var(--salmon-spinner-size) / 10)), currentColor 0);
+  animation: none;
+}
+
+.salmon-spinner__ring[data-percent='auto'] {
+  animation: salmon-spinner-auto 30s cubic-bezier(0.1, 0.6, 0.3, 1) forwards;
+}
+
+@keyframes salmon-spinner-auto {
+  to {
+    --salmon-spinner-percent: 95;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .salmon-spinner__ring {
+    animation: none;
+  }
+
+  .salmon-spinner__ring[data-percent='auto'] {
+    --salmon-spinner-percent: 25;
     animation: none;
   }
 }

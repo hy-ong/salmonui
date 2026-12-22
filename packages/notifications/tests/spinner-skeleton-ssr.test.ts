@@ -7,7 +7,8 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { Spinner, type SpinnerProps } from '@salmonui/notifications/spinner';
-import { Skeleton, type SkeletonProps } from '@salmonui/notifications/skeleton';
+import { Skeleton, SkeletonButton, type SkeletonProps } from '@salmonui/notifications/skeleton';
+import { ConfigContext } from '@salmonui/core/internal/config';
 
 const html = (element: ReactElement) => renderToString(element);
 const spinner = (props: SpinnerProps = {}) => html(h(Spinner, props));
@@ -63,6 +64,31 @@ describe('Spinner markup', () => {
     const out = html(h(Spinner, { loading: false }, h('p', null, 'Form')));
     assert.equal(out, '<div class="salmon-spinner-container"><div class="salmon-spinner-content"><p>Form</p></div></div>');
   });
+
+  it('delay is a data hook with the milliseconds as a custom property', () => {
+    const out = spinner({ delay: 200 });
+    assert.equal(attr(out, 'data-delay'), '');
+    assert.match(attr(out, 'style') ?? '', /--salmon-spinner-delay:200ms/);
+  });
+
+  it('fullscreen is an overlay with its own hook', () => {
+    assert.match(spinner({ fullscreen: true }), /data-overlay="" data-fullscreen=""/);
+  });
+
+  it('a numeric percent with a label is a clamped progressbar', () => {
+    const out = spinner({ percent: 140, label: 'Uploading' });
+    assert.equal(attr(out, 'role'), 'progressbar');
+    assert.equal(attr(out, 'aria-valuenow'), '100');
+    assert.equal(attr(out, 'aria-label'), 'Uploading');
+    assert.doesNotMatch(out, />Uploading</);
+    assert.match(out, /data-percent="100" style="--salmon-spinner-percent:100"/);
+  });
+
+  it('ConfigContext replaces the built-in ring', () => {
+    const out = html(h(ConfigContext, { value: { spinnerIndicator: h('i', { className: 'logo' }) } }, h(Spinner)));
+    assert.match(out, /<i class="logo"><\/i>/);
+    assert.doesNotMatch(out, /salmon-spinner__ring/);
+  });
 });
 
 describe('Skeleton markup', () => {
@@ -113,6 +139,32 @@ describe('Skeleton markup', () => {
     assert.match(out, /<span class="salmon-skeleton__content" inert="">\s*<p>Card<\/p><\/span>/);
     assert.equal(html(h(Skeleton, { loading: false }, h('p', null, 'Card'))), '<p>Card</p>');
     assert.equal(skeleton({ loading: false }), '');
+  });
+
+  it('avatar, title or paragraph render the composed layout with default rows and widths', () => {
+    const out = skeleton({ paragraph: true });
+    assert.equal(attr(out, 'data-composed'), '');
+    assert.equal(out.match(/salmon-skeleton__line/g)?.length, 4);
+    assert.match(out, /inline-size:38%/);
+    assert.match(out, /inline-size:61%/);
+    assert.doesNotMatch(out, /data-part="avatar"/);
+  });
+
+  it('a width array sizes each text line', () => {
+    const out = skeleton({ lines: 2, width: ['80%', 40] });
+    assert.match(out, /style="inline-size:80%".*style="inline-size:40px"/);
+  });
+
+  it('round is a data hook', () => {
+    assert.equal(attr(skeleton({ round: true }), 'data-round'), '');
+  });
+
+  it('single-block placeholders carry their part, size and shape', () => {
+    const out = html(h(SkeletonButton, { size: 'lg', shape: 'round' }));
+    assert.equal(attr(out, 'data-part'), 'button');
+    assert.equal(attr(out, 'data-size'), 'lg');
+    assert.equal(attr(out, 'data-shape'), 'round');
+    assert.equal(attr(out, 'aria-hidden'), 'true');
   });
 
   it('every skeleton is aria-hidden', () => {

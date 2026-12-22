@@ -201,7 +201,7 @@ for (const spec of CONVERTERS) {
 const SERVER_COMPONENT_ENTRIES = {
   '@salmonui/notifications/badge': 'server-safe',
   '@salmonui/notifications/progress': 'server-safe',
-  '@salmonui/notifications/spinner': 'server-safe',
+  '@salmonui/notifications/spinner': 'island',
   '@salmonui/notifications/skeleton': 'server-safe',
   '@salmonui/notifications/message': 'island',
   '@salmonui/layout/container': 'server-safe',
