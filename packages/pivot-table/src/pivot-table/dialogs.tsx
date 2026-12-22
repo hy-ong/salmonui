@@ -179,6 +179,7 @@ function VirtualCheckList({ items, labelOf, isChecked, onToggle, label }: { item
   );
 }
 
+const between = (op: string): boolean => op === 'between' || op === 'notBetween';
 const LABEL_OPERATORS: readonly PivotLabelOperator[] = ['equal', 'notEqual', 'contains', 'doesNotContain', 'startsWith', 'doesNotStartWith', 'endsWith', 'doesNotEndWith', 'greaterThan', 'greaterThanOrEqual', 'lessThan', 'lessThanOrEqual', 'between', 'notBetween'];
 const VALUE_OPERATORS: readonly PivotValueOperator[] = ['equal', 'notEqual', 'greaterThan', 'greaterThanOrEqual', 'lessThan', 'lessThanOrEqual', 'between', 'notBetween', 'top', 'bottom'];
 
@@ -199,7 +200,10 @@ function useAsyncMembers(pivot: PivotController<unknown>, field: string, text: D
   useEffect(() => {
     if (sync) return;
     let live = true;
-    void pivot.getMembersAsync(field).then((m) => live && setLoaded(m));
+    pivot.getMembersAsync(field).then(
+      (m) => live && setLoaded(m),
+      () => {}, // Reported through `onError`.
+    );
     return () => {
       live = false;
     };
@@ -265,15 +269,14 @@ export function MemberEditor({ pivot, field, text, onClose }: { pivot: PivotCont
       const keys = [...checks.set].map((k) => JSON.parse(k) as Json);
       filter = checks.all ? (keys.length ? { exclude: keys } : null) : { include: keys };
     } else if (kind === 'label') {
-      filter = labelValue === '' ? null : { label: { operator: labelOp, value: labelValue, ...(labelOp === 'between' || labelOp === 'notBetween' ? { value2: labelValue2 } : {}) } };
+      filter = labelValue === '' ? null : { label: { operator: labelOp, value: labelValue, ...(between(labelOp) && labelValue2 !== '' ? { value2: labelValue2 } : {}) } };
     } else {
       const a = Number(valueA);
-      filter = valueA === '' || Number.isNaN(a) ? null : { value: { measure: valueMeasure, operator: valueOp, value: a, ...(valueOp === 'between' || valueOp === 'notBetween' ? { value2: Number(valueB) } : {}) } };
+      filter = valueA.trim() === '' || Number.isNaN(a) ? null : { value: { measure: valueMeasure, operator: valueOp, value: a, ...(between(valueOp) && valueB.trim() !== '' && !Number.isNaN(Number(valueB)) ? { value2: Number(valueB) } : {}) } };
     }
     pivot.setFilter(field, filter, { source: 'pointer' });
     onClose();
   };
-  const between = (op: string): boolean => op === 'between' || op === 'notBetween';
   return (
     <PivotDialog closeLabel={text('close')} title={text('memberEditor', { field: caption })} onClose={onClose} footer={<Footer text={text} onOk={apply} onCancel={onClose} okDisabled={kind === 'member' && checkedCount === 0} />}>
       <div className="salmon-pivot-table-tabs" role="radiogroup" aria-label={text('filter')}>
@@ -373,17 +376,19 @@ export function CalculatedFieldEditor({ pivot, name, text, onClose }: { pivot: P
   const [formula, setFormula] = useState(existing?.formula ?? '');
   const errorId = useId();
   const measures = fields.filter((f) => f.type === 'number').map((f) => f.field);
+  // What the engine resolves: any source field (`Count(country)`), not another calculated field.
+  const known = fields.filter((f) => !model.calculatedFields.some((c) => c.name === f.field)).map((f) => f.field);
   const error = useMemo(() => {
     if (!formula.trim()) return null;
     try {
-      compileFormula(formula, [...measures, ...model.calculatedFields.filter((c) => c.name !== name).map((c) => c.name)]);
+      compileFormula(formula, known);
       return null;
     } catch (e) {
       if (e instanceof PivotFormulaError && e.code) return text(`formula${keySuffix(e.code)}`, { ...e.params, position: e.position, column: e.position + 1 });
       const err = e as { message?: string; position?: number };
       return `${err.message ?? String(e)}${typeof err.position === 'number' ? ` (${err.position + 1})` : ''}`;
     }
-  }, [formula, measures.join('\u0001'), model.calculatedFields, name, text]);
+  }, [formula, known.join('\u0001'), text]);
   const nameTaken = !existing && fieldName !== '' && (fields.some((f) => f.field === fieldName) || model.calculatedFields.some((c) => c.name === fieldName));
   const insert = (token: string): void => setFormula((f) => (f ? `${f} ${token}` : token));
   const ok = (): void => {
@@ -460,17 +465,27 @@ export function NumberFormatEditor({ pivot, measure, text, onClose }: { pivot: P
   const [decimals, setDecimals] = useState(String(existing?.maximumFractionDigits ?? 2));
   const [grouping, setGrouping] = useState(existing?.useGrouping !== false);
   const [currency, setCurrency] = useState(existing?.currency ?? 'USD');
+  const pick = (next: string): void => {
+    const format = model.formats[next]?.number;
+    setTarget(next);
+    setStyle((format?.style as 'decimal') ?? 'decimal');
+    setDecimals(String(format?.maximumFractionDigits ?? 2));
+    setGrouping(format?.useGrouping !== false);
+    setCurrency(format?.currency ?? 'USD');
+  };
+  // `Intl.NumberFormat` throws on anything but a three letter code.
+  const invalid = style === 'currency' && !/^[A-Z]{3}$/.test(currency);
   const ok = (): void => {
     const d = Math.max(0, Math.min(20, Number(decimals) || 0));
     pivot.setFormat(target, { number: { style, minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: grouping, ...(style === 'currency' ? { currency } : {}) } }, { source: 'pointer' });
     onClose();
   };
   return (
-    <PivotDialog closeLabel={text('close')} title={text('numberFormat')} onClose={onClose} footer={<Footer text={text} onOk={ok} onCancel={onClose} okDisabled={!target} />}>
+    <PivotDialog closeLabel={text('close')} title={text('numberFormat')} onClose={onClose} footer={<Footer text={text} onOk={ok} onCancel={onClose} okDisabled={!target || invalid} />}>
       <div className="salmon-pivot-table-form">
         <label>
           {text('measure')}
-          <select className="salmon-pivot-table-input" value={target} onChange={(event) => setTarget(event.target.value)}>
+          <select className="salmon-pivot-table-input" value={target} onChange={(event) => pick(event.target.value)}>
             {measures.map((m) => (
               <option key={m} value={m}>
                 {captionOf(model, m, fields)}
@@ -497,7 +512,7 @@ export function NumberFormatEditor({ pivot, measure, text, onClose }: { pivot: P
         {style === 'currency' ? (
           <label>
             {text('currency')}
-            <input className="salmon-pivot-table-input" value={currency} maxLength={3} onChange={(event) => setCurrency(event.target.value.toUpperCase())} />
+            <input className="salmon-pivot-table-input" value={currency} maxLength={3} aria-invalid={invalid || undefined} onChange={(event) => setCurrency(event.target.value.toUpperCase())} />
           </label>
         ) : null}
       </div>
@@ -511,9 +526,27 @@ export function NumberFormatEditor({ pivot, measure, text, onClose }: { pivot: P
 
 const TONES = ['accent', 'success', 'warning', 'danger', 'neutral'] as const;
 
+/** A number typed as text: `-` and `1.` on the way to `-1` and `1.5` stay as typed. */
+function NumberText({ value, onChange }: { value: number | undefined; onChange: (value: number | undefined) => void }) {
+  const [typed, setTyped] = useState(String(value ?? ''));
+  const parse = (s: string): number | undefined => (s.trim() === '' ? undefined : Number(s) || 0);
+  return (
+    <input
+      className="salmon-pivot-table-input"
+      inputMode="decimal"
+      value={(parse(typed) ?? 0) === (value ?? 0) ? typed : String(value ?? '')}
+      onChange={(event) => {
+        setTyped(event.target.value);
+        onChange(parse(event.target.value));
+      }}
+    />
+  );
+}
+
 export function ConditionalFormatEditor({ pivot, text, onClose }: { pivot: PivotController<unknown>; text: DialogText; onClose: () => void }) {
   const model = pivot.model;
   const fields = pivot.getSnapshot().fields;
+  const measures = model.values.map((_, k) => measureId(model.values, k));
   const [rules, setRules] = useState<PivotConditionalFormat[]>(() => [...model.conditionalFormats]);
   const update = (i: number, patch: Partial<PivotConditionalFormat>): void => setRules((list) => list.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const ok = (): void => {
@@ -533,9 +566,9 @@ export function ConditionalFormatEditor({ pivot, text, onClose }: { pivot: Pivot
                 return event.target.value ? { ...rest, measure: event.target.value } : rest;
               }))}>
                 <option value="">{text('allMeasures')}</option>
-                {model.values.map((v) => (
-                  <option key={v.field} value={v.field}>
-                    {captionOf(model, v.field, fields)}
+                {[...new Set(rule.measure ? [...measures, rule.measure] : measures)].map((m) => (
+                  <option key={m} value={m}>
+                    {captionOf(model, m, fields)}
                   </option>
                 ))}
               </select>
@@ -552,12 +585,16 @@ export function ConditionalFormatEditor({ pivot, text, onClose }: { pivot: Pivot
             </label>
             <label>
               {text('value')}
-              <input className="salmon-pivot-table-input" inputMode="decimal" value={String(rule.value)} onChange={(event) => update(i, { value: Number(event.target.value) || 0 })} />
+              <NumberText value={rule.value} onChange={(value) => update(i, { value: value ?? 0 })} />
             </label>
-            {rule.operator === 'between' || rule.operator === 'notBetween' ? (
+            {between(rule.operator) ? (
               <label>
                 {text('value2')}
-                <input className="salmon-pivot-table-input" inputMode="decimal" value={String(rule.value2 ?? '')} onChange={(event) => update(i, { value2: Number(event.target.value) || 0 })} />
+                <NumberText value={rule.value2} onChange={(value2) => setRules((list) => list.map((r, j) => {
+                  if (j !== i) return r;
+                  const { value2: _v, ...rest } = r;
+                  return value2 === undefined ? rest : { ...rest, value2 };
+                }))} />
               </label>
             ) : null}
             <label>
@@ -695,22 +732,31 @@ export function DrillThroughDialog({ pivot, rowIndex, columnIndex, text, editing
     return out;
   });
   // An asynchronous engine keeps raw rows in the Worker: they load once, read-only (no data indexes to write to).
-  const [remote, setRemote] = useState<DrillRow[] | null>(null);
+  const [remote, setRemote] = useState<{ readonly rows: DrillRow[]; readonly total: number } | null>(null);
   useEffect(() => {
     if (!pivot.windowed) return;
     let live = true;
-    void pivot.getCellRowsAsync(rowIndex, columnIndex).then((list) => {
-      if (live) setRemote((list as Record<string, unknown>[]).slice(0, maxRows ?? list.length).map((r, i) => ({ ...r, [ROW_INDEX]: i })));
-    });
+    pivot.getCellRowsAsync(rowIndex, columnIndex).then(
+      (list) => {
+        if (live) setRemote({ rows: (list as Record<string, unknown>[]).slice(0, maxRows ?? list.length).map((r, i) => ({ ...r, [ROW_INDEX]: i })), total: list.length });
+      },
+      () => {}, // Reported through `onError`.
+    );
     return () => {
       live = false;
     };
   }, [pivot, rowIndex, columnIndex, maxRows]);
-  const shown = remote ?? rows;
-  const total = useMemo(() => (pivot.windowed ? (remote?.length ?? 0) : pivot.getCellRowIndexes(rowIndex, columnIndex).length), [pivot, rowIndex, columnIndex, remote]);
+  const shown = remote?.rows ?? rows;
+  const total = useMemo(() => (pivot.windowed ? (remote?.total ?? 0) : pivot.getCellRowIndexes(rowIndex, columnIndex).length), [pivot, rowIndex, columnIndex, remote]);
   const columns = useMemo<DataGridColumn<DrillRow>[]>(() => fields.filter((f) => !f.hidden).map((f) => ({ field: f.field, header: f.caption, type: f.type === 'date' ? 'date' : f.type === 'number' ? 'number' : f.type === 'boolean' ? 'boolean' : 'string', ...(f.type === 'number' ? { align: 'end' as const } : {}) })), [fields]);
   const row = result && rowIndex < result.rowCount ? headerText(result.memberAt('rows', rowIndex), result.model, text) : '';
   const column = result && columnIndex < result.columnCount ? headerText(result.memberAt('columns', columnIndex), result.model, text) : '';
+  // Where each row of the grid is in the data now: a delete moves the rows after it, an added row gets its place on save.
+  const [places] = useState(() => new Map(rows.map((r) => [r[ROW_INDEX], r[ROW_INDEX]])));
+  const lastKey = useRef(-1);
+  const editable: DataGridEditing<DrillRow> | null = editing && !pivot.windowed ? (editing === true ? {} : (editing as DataGridEditing<DrillRow>)) : null;
+  // An added row has no place yet: a key of its own (negative) tells it from the others.
+  const newRow = (): Partial<DrillRow> => ({ ...editable?.newRow?.(), [ROW_INDEX]: --lastKey.current }) as Partial<DrillRow>;
   const onSave = (event: DataGridSaveEvent<DrillRow>): void => {
     if (event.status !== 'applied' && event.status !== 'partial') return;
     const changes = event.rows();
@@ -719,9 +765,14 @@ export function DrillThroughDialog({ pivot, rowIndex, columnIndex, text, editing
       return rest;
     };
     const list: { index: number; row: unknown }[] = [];
-    for (const r of changes.changedRecords) list.push({ index: r[ROW_INDEX], row: strip(r) });
+    for (const r of changes.changedRecords) list.push({ index: places.get(r[ROW_INDEX]) ?? -1, row: strip(r) });
     for (const r of changes.addedRecords) list.push({ index: -1, row: strip(r) });
-    for (const r of changes.deletedRecords) list.push({ index: r[ROW_INDEX], row: null });
+    for (const r of changes.deletedRecords) list.push({ index: places.get(r[ROW_INDEX]) ?? -1, row: null });
+    const length = pivot.getData().length;
+    const removed = changes.deletedRecords.map((r) => places.get(r[ROW_INDEX]) ?? -1);
+    changes.addedRecords.forEach((r, k) => places.set(r[ROW_INDEX], length + k));
+    for (const r of changes.deletedRecords) places.delete(r[ROW_INDEX]);
+    if (removed.length) for (const [key, at] of places) places.set(key, at - removed.filter((d) => d >= 0 && d < at).length);
     pivot.updateRows(list, changes.deletedRecords.length ? 'delete' : changes.addedRecords.length ? 'add' : 'update');
   };
   return (
@@ -736,8 +787,8 @@ export function DrillThroughDialog({ pivot, rowIndex, columnIndex, text, editing
         height={360}
         resizable
         columnChooser
-        toolbar={editing ? ['add', 'edit', 'delete', 'save', 'cancel', 'columnChooser'] : ['columnChooser']}
-        {...(editing && !pivot.windowed ? { editing: editing as boolean | DataGridEditing<DrillRow>, onSave } : {})}
+        toolbar={editable ? ['add', 'edit', 'delete', 'save', 'cancel', 'columnChooser'] : ['columnChooser']}
+        {...(editable ? { editing: { ...editable, newRow }, onSave } : {})}
         aria-label={text('drillThrough', { row, column })}
       />
     </PivotDialog>
