@@ -57,8 +57,49 @@ validation are `invalid` with an `error` code:
 | `type` | not matched by `accept` (extensions such as `.pdf`, `image/*`, exact MIME types) |
 | `tooSmall` / `tooLarge` | below `minSize` / above `maxSize` bytes |
 | `tooMany` | beyond `maxFiles` valid files |
+| `rejected` | `prepareFile` threw or rejected |
 | `upload` | the transport rejected (status `error`) |
 | `remove` | the `remove` hook rejected; the file stays |
+
+With `maxFiles={1}` a new file replaces the current one, also with `multiple`
+(the last file of the pick is kept and a running upload is aborted).
+
+## Preparing files
+
+`prepareFile(file, files)` runs after the `accept` check and before the size
+and count rules. It may return a value or a promise:
+
+| Result | Effect |
+| --- | --- |
+| `File` or `Blob` | replaces the picked file |
+| `false` | keeps the file in the list without uploading it automatically |
+| `null` | ignores the file |
+| `undefined` | keeps the file |
+| throw or rejection | `invalid` with error `rejected`; shows the `Error` message or string reason |
+
+Asynchronous files join the list when the whole pick is ready. Clear, a form
+reset and unmounting discard pending results.
+
+## List types, preview and download
+
+`listType` is `'text'` (default), `'picture'` (rows with a thumbnail),
+`'picture-card'` or `'picture-circle'` (tiles before the drop zone tile; file
+names and statuses stay available to screen readers, errors stay visible).
+Thumbnails come from `thumbnailUrl`, an image `url`, `createThumbnail(file)`
+or, for picked images, an object URL that is revoked on removal.
+
+With `onPreview(file)` file names become buttons and tiles get a preview
+button; without it an entry with a `url` links to it. `downloadable` adds a
+download button to entries with a `url` or a picked file, and `onDownload(file)`
+replaces the default download. Browsers ignore the download file name for a
+cross-origin `url`.
+
+## Pasting and the drop zone
+
+`pasteable` adds files pasted anywhere in the document, unless another handler
+already called `preventDefault()`. `openOnClick={false}` keeps the drop zone
+from opening the picker (`api.open()` still does), and `showTrigger={false}`
+hides it.
 
 ## Queue
 
@@ -107,10 +148,10 @@ restores `defaultFiles`.
 
 `localeText` keys are the drop zone text (`browse`), the
 toolbar buttons (`uploadAll`, `clearAll`), the per-file button names
-(`removeFile`, `cancelFile`, `retryFile`), the live-region count
+(`removeFile`, `cancelFile`, `retryFile`, `previewFile`, `downloadFile`), the live-region count
 (`filesAdded`), one per status (`queued`, `uploading`, `uploaded`,
 `error`, `canceled`) and one per error code (`type`, `tooSmall`,
-`tooLarge`, `tooMany`, `upload`, `remove`); `{0}` is the file name, the
+`tooLarge`, `tooMany`, `rejected`, `upload`, `remove`); `{0}` is the file name, the
 limit or the count. `filesAdded` and `tooMany` also take plural forms
 (`{ one: '{0} file added', other: '{0} files added' }`), chosen for `{0}`
 in the component's `locale`.
@@ -134,7 +175,7 @@ never the host locale, so server and client agree).
 | `onBeforeRemove({ file })` | yes | before a file is removed; then the optional `remove(file, { signal })` hook runs for uploaded files |
 | `onBeforeClear({ files })` | yes | before Clear or `api.clear()` |
 
-`onBeforeFilesAdd` reports `source` (`'picker'`, `'drop'` or `'api'`);
+`onBeforeFilesAdd` reports `source` (`'picker'`, `'drop'`, `'paste'` or `'api'`);
 remove entries from its `files` array to drop them from the batch, or call
 `preventDefault()` to drop the whole batch. A file whose `onBeforeUpload`
 was prevented stays `queued`. `api.getFiles()` returns the current entries
@@ -210,6 +251,12 @@ Every exported symbol and type is listed in the reference:
 | `multiple`, `directory` | `boolean` | `false` |
 | `minSize`, `maxSize` | `number` (bytes) | |
 | `maxFiles` | `number` | unlimited (`1` without `multiple`) |
+| `prepareFile` | `(file, files) => File \| Blob \| false \| null \| void`, or a promise | |
+| `listType` | `'text' \| 'picture' \| 'picture-card' \| 'picture-circle'` | `'text'` |
+| `createThumbnail` | `(file) => Promise<string>` | object URL for images |
+| `onPreview`, `onDownload` | `(file) => void` | |
+| `downloadable`, `pasteable` | `boolean` | `false` |
+| `openOnClick`, `showTrigger` | `boolean` | `true` |
 | `upload` | `(file, { signal, onProgress }) => Promise<unknown>` | none: files submit with the form |
 | `remove` | `(file, { signal }) => Promise<unknown>` | |
 | `autoUpload` | `boolean` | `true` |
@@ -221,7 +268,7 @@ Every exported symbol and type is listed in the reference:
 | `renderFile`, `renderTrigger` | see above | |
 | `label`, `description`, `errorMessage`, `invalid`, `validation`, `validateOn`, `size` | as in [Field](/docs/inputs/field) | |
 | `requiredMark` | `boolean`: the required asterisk without the native constraint ([Required marks](/docs/inputs/form#marking-without-validation)) | the `Form`'s |
-| `localeText` | `{ browse, uploadAll, clearAll, removeFile, cancelFile, retryFile, filesAdded, queued, uploading, uploaded, error, canceled, type, tooSmall, tooLarge, tooMany, upload, remove, validation* }` | English |
+| `localeText` | `{ browse, uploadAll, clearAll, removeFile, cancelFile, retryFile, previewFile, downloadFile, filesAdded, queued, uploading, uploaded, error, canceled, type, tooSmall, tooLarge, tooMany, rejected, upload, remove, validation* }` | English |
 | `onBeforeFilesAdd`, `onBeforeUpload`, `onBeforeRemove`, `onBeforeClear`, `onUploadProgress`, `onUploadSuccess`, `onUploadError`, `onUploadComplete` | see [Events](#events) | |
 | `locale` | `string` | `'en-US'` |
 | `classNames` | `{ trigger, list, item, label, description, error }` | |

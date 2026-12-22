@@ -16,6 +16,7 @@ export type {
   FileErrorCode,
   FilePreload,
   FilesChangeDetails,
+  PrepareFile,
   FileStatus,
   FileUploadCancelableEvent,
   RemoveTransport,
