@@ -72,6 +72,11 @@ describe('structure and ARIA', () => {
     assert.match(tag(html, /<button[^>]*data-value="d"[^>]*>/), / hidden=""/);
   });
 
+  it('a selected tab that is disabled is not a tab stop (the list adds the first enabled one)', () => {
+    const html = render(basic({ defaultValue: 'c' }));
+    assert.equal(attr(tag(html, /<button[^>]*data-value="c"[^>]*>/), 'tabindex'), '-1');
+  });
+
   it('tab values with spaces and symbols give valid, unique DOM ids', () => {
     const html = render(h(Tabs, { defaultValue: 'a b' }, h(TabList, null, h(Tab, { value: 'a b' }, 'One'), h(Tab, { value: 'a_b' }, 'Two')), h(TabPanel, { value: 'a b' }, 'x')));
     const ids = tags(html, /<button[^>]*role="tab"[^>]*>/).map((t) => attr(t, 'id')!);

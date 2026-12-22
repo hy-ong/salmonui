@@ -8,6 +8,9 @@ import type { TabsActivation, TabsLocaleText, TabsOverflow, TabsPanelMount, Tabs
 /** Writing direction read at event time. */
 export const rtlOf = (el: Element): boolean => el.ownerDocument.defaultView?.getComputedStyle(el).direction === 'rtl';
 
+/** Behavior of a scroll button's move: instant under `prefers-reduced-motion`. */
+export const scrollBehavior = (el: Element): ScrollBehavior => (el.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
+
 /** Source of a click: keyboard-synthesized clicks have `detail === 0`. */
 export const clickSource = (event: { readonly detail: number; readonly nativeEvent: Event }): TabsSource =>
   event.detail === 0 ? 'keyboard' : (event.nativeEvent as PointerEvent).pointerType === 'touch' ? 'touch' : 'pointer';

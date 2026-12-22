@@ -49,8 +49,10 @@ export function useTabsOverflow(
       live = false;
       watcher.current?.stop();
       watcher.current = null;
+      // A new watcher starts from "nothing hidden" and measures every tab along its axis.
+      setHidden(NONE);
     };
-  }, [enabled, wrap]);
+  }, [enabled, vertical, wrap]);
   if (!enabled) return null;
   return {
     hidden,
