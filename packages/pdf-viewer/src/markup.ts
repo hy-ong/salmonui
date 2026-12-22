@@ -167,12 +167,13 @@ const nums = (s: string) => s.trim().split(/\s+/).map(Number);
  * pdf.js writes every new markup annotation as `/Highlight`. The names
  * `/Highlight`, `/Underline` and `/StrikeOut` have the same byte length, so
  * the subtype of each annotation appended after `from` is patched in place
- * (xref offsets stay valid); the annotation is found by its `/Rect`.
+ * (xref offsets stay valid); the annotation is found by its `/Rect`, in order
+ * (a highlight and an underline of the same words share one).
  * Returns the number of patched annotations.
  */
 export function patchMarkupSubtypes(bytes: Uint8Array, from: number, annotations: readonly PdfTextMarkupAnnotation[]): number {
-  const wanted = annotations.filter((a) => a.kind !== 'highlight').map((a) => ({ a, rect: boundingRect(a.rects), done: false }));
-  if (!wanted.length) return 0;
+  if (annotations.every((a) => a.kind === 'highlight')) return 0;
+  const wanted = annotations.map((a) => ({ a, rect: boundingRect(a.rects), done: false }));
   const tail = latin1(bytes, from);
   const objRe = /\d+\s+\d+\s+obj\b([\s\S]*?)\bendobj\b/g;
   let patched = 0;
@@ -185,6 +186,7 @@ export function patchMarkupSubtypes(bytes: Uint8Array, from: number, annotations
     const hit = wanted.find((w) => !w.done && w.rect.every((v, i) => Math.abs(v - (r[i] ?? NaN)) < 0.6));
     if (!hit) continue;
     hit.done = true;
+    if (hit.a.kind === 'highlight') continue;
     const at = from + m.index + m[0].indexOf(body) + sub + '/Subtype '.length;
     const name = SUBTYPE[hit.a.kind];
     for (let i = 0; i < name.length; i++) bytes[at + i] = name.charCodeAt(i);
