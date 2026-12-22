@@ -65,7 +65,8 @@ export function collectControls(root: ParentNode): Map<string, Control[]> {
   const groups = new Map<string, Control[]>();
   for (const el of root.querySelectorAll<Control>('input, textarea, select')) {
     const name = el.name || el.id;
-    if (!name || el.disabled || (el as HTMLInputElement).readOnly || SKIPPED_TYPES.includes(kindOf(el))) continue;
+    // `:disabled` also covers a control in a disabled fieldset.
+    if (!name || el.matches(':disabled') || (el as HTMLInputElement).readOnly || SKIPPED_TYPES.includes(kindOf(el))) continue;
     // Opted out, or a hidden mirror of a custom field (aria-hidden, out of the tab order).
     if (el.closest('[data-salmon-paste="off"]') || (el.getAttribute('aria-hidden') === 'true' && el.tabIndex < 0)) continue;
     const list = groups.get(name);
@@ -152,8 +153,9 @@ export function fillControls(list: Control[], value: unknown): boolean {
       return true;
     }
     const wanted = listOf(value).map((v) => pick(list as HTMLInputElement[], v)).filter(Boolean);
+    if (wanted.length === 0) return false;
     for (const box of list as HTMLInputElement[]) check(box, wanted.includes(box));
-    return wanted.length > 0;
+    return true;
   }
   if (type === 'radio') {
     const radio = pick(list as HTMLInputElement[], value);
@@ -165,9 +167,10 @@ export function fillControls(list: Control[], value: unknown): boolean {
     const options = [...select.options];
     if (select.multiple) {
       const wanted = listOf(value).map((v) => pick(options, v)).filter(Boolean);
+      if (wanted.length === 0) return false;
       for (const o of options) o.selected = wanted.includes(o);
       fire(select);
-      return wanted.length > 0;
+      return true;
     }
     const option = pick(options, value);
     if (!option) return false;
@@ -175,7 +178,14 @@ export function fillControls(list: Control[], value: unknown): boolean {
     fire(select);
     return true;
   }
-  setNative(el, 'value', Array.isArray(value) ? value.join(', ') : String(value));
+  const next = Array.isArray(value) ? value.join(', ') : String(value);
+  const before = el.value;
+  setNative(el, 'value', next);
+  // The browser empties a value the input type cannot hold ("3 March" in a date field): put the old one back.
+  if (next !== '' && el.value === '') {
+    setNative(el, 'value', before);
+    return false;
+  }
   fire(el);
   return true;
 }
