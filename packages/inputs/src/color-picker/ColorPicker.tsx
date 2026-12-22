@@ -281,9 +281,9 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
     setValue(v, details(source, reason, next, v));
     return v;
   };
-  const commit = (v: string | null, source: ColorChangeSource, reason: ColorPickerChangeDetails['reason']): void => {
+  const commit = (v: string | null, source: ColorChangeSource, reason: ColorPickerChangeDetails['reason'], picked: Color | null = color): void => {
     const c = toColor(v);
-    props.onValueCommit?.(v, details(source, reason, c ?? (v === null ? null : color), v));
+    props.onValueCommit?.(v, details(source, reason, c ?? (v === null ? null : picked), v));
     // Recent colors are single colors.
     if (!tracked || v === null || !c) return;
     const key = c.toString('hexa');
@@ -293,21 +293,23 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
   const pick = (next: Color | null, source: ColorChangeSource, reason: ColorPickerChangeDetails['reason'], final: boolean): void => {
     if (next === null && !props.clearable) return;
     const v = change(next, source, reason);
-    if (final && !confirm) commit(v, source, reason);
+    if (final && !confirm) commit(v, source, reason, next);
   };
 
   // `onCommit` of the stops runs before the render of their last change.
-  const stopsValue = useRef<string | null>(null);
+  const lastStops = useRef<{ readonly value: string; readonly color: Color | null; readonly source: ColorChangeSource } | null>(null);
   const changeStops = (next: readonly GradientStop[], index: number, reason: GradientStopReason, source: ColorChangeSource): void => {
     // An added stop comes as hexa.
     const stops = reason === 'add' ? next.map((s, i) => (i === index ? { ...s, color: toColor(s.color)?.toString(colorFormat) ?? s.color } : s)) : next;
     const v = formatGradient({ angle: gradient?.angle ?? 90, stops });
-    stopsValue.current = v;
+    const c = toColor(next[index]?.color);
+    lastStops.current = { value: v, color: c, source };
     setActiveStop(index);
-    setValue(v, details(source, 'gradient', toColor(next[index]?.color), v));
+    setValue(v, details(source, 'gradient', c, v));
   };
   const commitStops = (): void => {
-    if (!confirm && stopsValue.current !== null) commit(stopsValue.current, 'pointer', 'gradient');
+    const last = lastStops.current;
+    if (!confirm && last) commit(last.value, last.source, 'gradient', last.color);
   };
   const switchKind = (toGradient: boolean, source: ColorChangeSource): void => {
     if (toGradient === (gradient !== null)) return;
