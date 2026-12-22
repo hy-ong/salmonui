@@ -44,8 +44,8 @@ export interface SparklinePointEvent {
   readonly nativeEvent: MouseEvent | KeyboardEvent | PointerEvent;
 }
 
-/** Draws the mark elements (`<path>`, `<rect>`, `<circle>`) on a canvas of `width` x `height` drawing px. */
-export type SparklineCanvasRenderer = (canvas: HTMLCanvasElement, marks: readonly ReactElement[], width: number, height: number) => void;
+/** Draws the mark elements (`<path>`, `<rect>`, `<circle>`) on a canvas of `width` x `height` drawing px; may return a cleanup, run before the next draw and on unmount. */
+export type SparklineCanvasRenderer = (canvas: HTMLCanvasElement, marks: readonly ReactElement[], width: number, height: number) => void | (() => void);
 
 /** Built-in text of a Sparkline (`text` prop; the `sparkline` entry of a `LocaleProvider` catalog). */
 export interface SparklineText {

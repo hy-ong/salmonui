@@ -10,6 +10,7 @@ import { arcPath, lineHeight, n2, numberFormatter, pct, tableModel, textWidth, t
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { formatMessage, type LocaleMessage } from '../internal/message.js';
+import { onThemeChange } from '../internal/theme-change.js';
 import { VizFigure } from '../internal/viz/figure.js';
 import { changeEvent, FocusAnnouncement, FrameTitles, pointerSource, surfaceStyle, toDrawing, toggleIn, useFrame, useVizInstance, type Frame, type VizChangeSource } from '../internal/viz/frame.js';
 import { isShortcut } from '../internal/viz/keyboard.js';
@@ -475,15 +476,11 @@ function HeatCanvas({ m, colors, layout, size, props }: PartProps & { readonly c
         if (!cancelled) mod.drawHeatCells(el, { columns: m.columns, rows: m.rows, colors: colors.colors, reversedX: rx, reversedY: ry, width: plot.width, height: plot.height });
       });
     draw();
-    const media = globalThis.matchMedia?.('(prefers-color-scheme: dark)');
-    media?.addEventListener?.('change', draw);
-    // A theme change on the root redraws: the canvas holds resolved token colors.
-    const observer = typeof MutationObserver === 'undefined' ? null : new MutationObserver(draw);
-    observer?.observe(el.ownerDocument.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-color-scheme'] });
+    // The canvas holds resolved token colors.
+    const stop = onThemeChange(el, draw);
     return () => {
       cancelled = true;
-      media?.removeEventListener?.('change', draw);
-      observer?.disconnect();
+      stop();
     };
   }, [m, colors, rx, ry, plot.width, plot.height]);
   return <canvas ref={ref} className="salmon-viz-canvas salmon-heat-map-canvas" aria-hidden="true" style={{ left: pct(plot.x, size.width), top: pct(plot.y, size.height), width: pct(plot.width, size.width), height: pct(plot.height, size.height) }} />;
