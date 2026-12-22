@@ -417,7 +417,7 @@ function isNoop(state: SelectionState, plan: RowPlan, ctx: ModuleContext<unknown
   const rows = state.rows;
   if (plan.kind === 'reset') {
     if (plan.scope !== rows.scope) return false;
-    if (plan.ids.length !== rows.ids.size) return false;
+    if (new Set(plan.ids).size !== rows.ids.size) return false;
     for (const id of plan.ids) if (!rows.ids.has(id)) return false;
     return plan.anchorId === rows.anchorId || plan.ids.length === 0;
   }
@@ -671,7 +671,7 @@ function reduceCells<Row>(state: SelectionState, command: SelectionCommand, ctx:
       if (last && sameRef(last.anchor, range.anchor) && sameRef(last.focus, range.focus)) return null;
       // The last range belongs to the anchor when it starts there, or (grown around spans) contains it.
       const own = last !== undefined && (sameRef(last.anchor, start) || (spans !== null && !flow && containsCell(last, ctx, start)));
-      ranges = own ? [...cells.ranges.slice(0, -1), range] : [...(o.type === 'multiple' ? cells.ranges.slice(0, -1) : []), range];
+      ranges = own ? [...cells.ranges.slice(0, -1), range] : [...(o.type === 'multiple' ? cells.ranges : []), range];
       anchor = start;
       break;
     }
