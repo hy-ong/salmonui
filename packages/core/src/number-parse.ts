@@ -29,7 +29,8 @@ function symbolsOf(locale: string, options: Intl.NumberFormatOptions | undefined
   const parts = nf.formatToParts(-12345.6);
   const value = (type: string, fallback: string): string => parts.find((p) => p.type === type)?.value ?? fallback;
   const group = value('group', ',');
-  const decimal = value('decimal', '.');
+  // Formats without fraction digits (integers, JPY) have no decimal part: read the locale's own symbol.
+  const decimal = value('decimal', '') || (new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === 'decimal')?.value ?? '.');
   const minus = value('minusSign', '-');
   // Currency, percent and literal text to drop before parsing.
   const extras = new Set<string>();

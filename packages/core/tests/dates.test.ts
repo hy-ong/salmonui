@@ -126,6 +126,11 @@ describe('IANA time zones with DST', () => {
     assert.deepEqual(wallAt(Date.UTC(2026, 10, 23, 23, 30), 'Asia/Tokyo'), { year: 2026, month: 11, day: 24, hour: 8, minute: 30, second: 0, millisecond: 0 });
   });
 
+  it('wall time round-trips through historical offsets with seconds', () => {
+    const wall = { year: 1970, month: 5, day: 1, hour: 0, minute: 0, second: 0, millisecond: 0 };
+    assert.deepEqual(wallAt(toEpoch(wall, 'Africa/Monrovia') as number, 'Africa/Monrovia'), wall);
+  });
+
   it("wall time to instant resolves gaps and overlaps like Temporal 'compatible'", () => {
     const w = (month: number, d: number, hour: number, minute = 30) => ({ year: 2026, month, day: d, hour, minute, second: 0, millisecond: 0 });
     // Spring forward 2026-03-08 02:00 -> 03:00 in New York: 02:30 does not exist and moves forward to 03:30 EDT.
