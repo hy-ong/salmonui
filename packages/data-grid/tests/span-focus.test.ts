@@ -4,7 +4,7 @@ import type { FocusState, SelectionState } from '@salmonui/data-grid/engine';
 import type { DataGridColumn, DataGridProps } from '@salmonui/data-grid';
 import { DataGridInstance } from '../dist/data-grid/instance.js';
 import { createSpanResolver } from '../dist/data-grid/span-resolver.js';
-import { people, type Person, newInstance } from './fixtures.ts';
+import { count, people, render, type Person, newInstance } from './fixtures.ts';
 
 // Span-aware focus, selection, and editing through the React span resolver:
 // the resolver answers for any row, rendered or not.
@@ -111,6 +111,21 @@ describe('span resolver', () => {
     assert.equal(at(), 'p0:x');
     move('down');
     assert.equal(at(), 'p3:x');
+  });
+
+  it('mergeCells both: a block never covers a different value', () => {
+    // p0: m m, p1: m z, p2: k z.
+    const x = ['m', 'm', 'k'];
+    const y = ['m', 'z', 'z'];
+    const at = (row: Person) => Number(row.id.slice(1));
+    const columns: DataGridColumn<Person>[] = [base[0] as DataGridColumn<Person>, { id: 'x', header: 'X', type: 'string', valueGetter: (row) => x[at(row)] }, { id: 'y', header: 'Y', type: 'string', valueGetter: (row) => y[at(row)] }];
+    const { instance } = make(columns, { mergeCells: true }, 3);
+    const resolver = createSpanResolver(instance);
+    assert.deepEqual(resolver(0, 2), { rowIndex: 0, columnIndex: 1, rowSpan: 1, colSpan: 2 });
+    assert.equal(resolver(1, 1), null);
+    assert.deepEqual(resolver(2, 2), { rowIndex: 1, columnIndex: 2, rowSpan: 2, colSpan: 1 });
+    const html = render({ data: people(3), columns, mergeCells: true, virtualization: { rows: false } });
+    assert.equal(count(html, /role="gridcell"/), 7, 'every value is drawn: 3 ids, m m, m, z, k');
   });
 
   it('box range selection covers whole spans', () => {

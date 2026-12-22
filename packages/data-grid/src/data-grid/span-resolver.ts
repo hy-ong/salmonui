@@ -9,7 +9,7 @@
 
 import type { CellSpanBlock, CellSpanResolver, ColumnId, CompiledColumn, DataGridEngine } from '@salmonui/data-grid/engine';
 import type { DataGridMergeCells } from './chrome-types.js';
-import { cellColSpan, computeRowSpans, rowSpanOf, sameValue, SPAN_LOOKBACK } from './span-plans.js';
+import { cellColSpan, columnRuns, computeRowSpans, rowSpanOf, sameValue, SPAN_LOOKBACK } from './span-plans.js';
 import { parseRowSpanKey, spanFlags } from './spans.js';
 
 /** Rows an equal-value merge (`rowSpan: true`) is followed up or down from the asked row. */
@@ -69,7 +69,8 @@ export function spanBlockOf<Row>(host: SpanResolverHost<Row>, r: number, c: numb
   let spans: ReadonlyMap<ColumnId, number> | null = null;
   let covered: ReadonlySet<ColumnId> | null = null;
   if (flags.row) {
-    const slice = zone.slice(from, lc + 1);
+    // Merges that also span columns compare whole column spans, which may reach past lc.
+    const slice = flags.col ? zone : zone.slice(from, lc + 1);
     const info = parseRowSpanKey(computeRowSpans(engine, [{ start: r, end: Math.min(s1, r + 2), scanFrom: Math.max(s0, r - 1), group: [s0, s1] }], [slice], merge)?.get(r));
     if (info) {
       spans = info.spans;
@@ -86,13 +87,13 @@ export function spanBlockOf<Row>(host: SpanResolverHost<Row>, r: number, c: numb
         const value = engine.getCellValue(rowId, column.columnId);
         const same = (i: number): boolean => {
           const id = engine.getRowIdAt(i);
-          return id !== undefined && engine.getRow(id) !== undefined && sameValue(value, engine.getCellValue(id, column.columnId));
+          return id !== undefined && engine.getRow(id) !== undefined && sameValue(value, engine.getCellValue(id, column.columnId)) && (!flags.col || columnRuns(engine, merge, id, i, zone, j)[j] === cs);
         };
         let a = anchor;
         while (a > s0 && a > r - MERGE_SCAN_LIMIT && same(a - 1)) a--;
         let end = r + 1;
         while (end < s1 && end < r + MERGE_SCAN_LIMIT && same(end)) end++;
-        return block(a, j, end - a, a === anchor ? cs : colSpanAt(a, j));
+        return block(a, j, end - a, cs);
       }
     }
   }
