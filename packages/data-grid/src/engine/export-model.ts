@@ -70,7 +70,7 @@ export type {
   ExportCapableEngine,
 } from '@salmonui/core/export-model';
 export { createExportModel, isExportCapableEngine };
-import { defineDataGridModule } from './engine.js';
+import { defineDataGridModule, formatEnvironmentOf } from './engine.js';
 import { baseView } from './view-helpers.js';
 import { aggregatesForModel, computeAggregates, getAggregateValues, type AggregateResult, type AggregatesState } from './aggregates.js';
 import { orderLeaves, type ColumnsState } from './columns.js';
@@ -351,7 +351,7 @@ function buildExportModel<Row>(ctx: ModuleContext<Row>, options: ExportModelOpti
   const locale = snapshot.locale;
   const withAggregates = options.aggregates !== false;
   const captions = options.groups !== 'flatten';
-  const env: FormatEnvironment = { getLocale: () => locale, timeZone: ctx.timeZone, currency: 'USD', cache: new Map(), warn: ctx.warn };
+  const env: FormatEnvironment = { ...formatEnvironmentOf(ctx), getLocale: () => locale, cache: new Map() };
   const aggregateFormatters = new Map<string, (v: unknown) => string>();
   const columnIndex = new Map<ColumnId, number>();
   columns.forEach((c, i) => columnIndex.set(c.columnId, i));
@@ -402,6 +402,8 @@ function buildExportModel<Row>(ctx: ModuleContext<Row>, options: ExportModelOpti
     out.set(rows, pinned.length);
     return out;
   };
+  // Without a view the final model already starts with the pinned rows.
+  const orderWithPinned = (model: RowModelSnapshot<Row>): Int32Array => (model === finalModel && !model.view ? dataOrder(model) : withPinned(dataOrder(model)));
 
   const treeView = options.rows ? null : treeViewOf(scope === 'page' ? finalModel : queryModel);
   if (options.rows) {
@@ -410,7 +412,7 @@ function buildExportModel<Row>(ctx: ModuleContext<Row>, options: ExportModelOpti
     order = identityOrder(options.rows.length);
   } else if (options.rowIds || scope === 'selected') {
     let ids: readonly RowId[] | null = options.rowIds ?? null;
-    const filtered = withPinned(dataOrder(queryModel));
+    const filtered = orderWithPinned(queryModel);
     if (ids) {
       const index = new Map<RowId, number>();
       for (let i = 0; i < sourceIds.length; i++) if (!index.has(sourceIds[i] as RowId)) index.set(sourceIds[i] as RowId, i);
@@ -458,8 +460,8 @@ function buildExportModel<Row>(ctx: ModuleContext<Row>, options: ExportModelOpti
       aggregateModel = model;
       pageWise = scope === 'page';
     } else if (pinned && pinned.length > 0) {
-      // The page model without views already starts with them; totals are computed over `order`.
-      order = model === finalModel && !model.view ? dataOrder(model) : withPinned(dataOrder(model));
+      // Totals are computed over `order`.
+      order = orderWithPinned(model);
     } else {
       order = dataOrder(model);
       if (!view) {

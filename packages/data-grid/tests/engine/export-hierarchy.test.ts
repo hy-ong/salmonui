@@ -3,7 +3,7 @@
 // descriptors, nested levels, and every-page parents.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createDataGridEngine, createPagingModule, type ChildGridConfig } from '@salmonui/data-grid/engine';
+import { createDataGridEngine, createLocalDataSource, createPagingModule, type ChildGridConfig, type DataSource } from '@salmonui/data-grid/engine';
 import { createDetailModule } from '@salmonui/data-grid/engine/expansion';
 import { createExportModel, createExportModule, exportCsv, hierarchyExportDetail, type ExportDetailRow, type ExportModel } from '@salmonui/data-grid/engine/export';
 import { createHierarchyModule } from '@salmonui/data-grid/engine/hierarchy';
@@ -110,5 +110,30 @@ describe('hierarchy export detail', () => {
     withChildren.dispatch({ type: 'detail.expand', rowId: '2' });
     const hook = hierarchyExportDetail(withChildren, 'expanded', ({ rowId }) => (rowId === '1' ? { text: ['custom'] } : undefined));
     assert.deepEqual(details(createExportModel(withChildren, { hierarchy: 'expanded', ...opt(hook) })).map((d) => d.parentId), ['2']);
+  });
+});
+
+describe('regressions: child export engines', () => {
+  it('leave no subscription on a shared child data source', () => {
+    const inner = createLocalDataSource<Order>(orders, { getRowId: (r) => String(r.OrderID) });
+    let subscriptions = 0;
+    const data: DataSource<Order> = {
+      mode: 'local',
+      read: (request) => inner.read(request),
+      subscribe: () => {
+        subscriptions++;
+        return () => void subscriptions--;
+      },
+    };
+    const engine = createDataGridEngine({
+      getRowId: (r: Employee) => String(r.EmployeeID),
+      columns: [{ field: 'EmployeeID', primaryKey: true }, { field: 'name' }],
+      dataSource: employees,
+      modules: [createDetailModule<Employee>(), createHierarchyModule<Employee>(), createExportModule<Employee>()],
+      hierarchy: { childGrid: { relationField: 'EmployeeID', data, columns: [{ field: 'OrderID', primaryKey: true }] } as ChildGridConfig },
+    });
+    const model = createExportModel(engine, { hierarchy: 'all', ...opt(hierarchyExportDetail(engine, 'all')) });
+    assert.equal(details(model).length, 4);
+    assert.equal(subscriptions, 0);
   });
 });

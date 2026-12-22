@@ -10,6 +10,7 @@ import { CLIPBOARD_COMMANDS, INITIAL_CLIPBOARD_STATE } from './edit-state.js';
 import type { EditState } from './edit.js';
 import { visibleColumnIndex } from './focus.js';
 import { GROUP_FOOTER_ID_PREFIX, GROUP_ID_PREFIX } from './group-tree.js';
+import { detailParentId } from './view-helpers.js';
 import type { CellKey, CellRange, SelectionState } from './selection.js';
 import type { FocusState } from './focus.js';
 import type { ColumnId, CommandResult, CompiledColumn, DataGridModule, DataGridOptions, Json, ModuleContext, RowId } from './types.js';
@@ -184,8 +185,15 @@ function isDataColumn<Row>(column: CompiledColumn<Row>): boolean {
   return column.field !== null || column.def.valueGetter !== undefined;
 }
 
+/** Group captions, group footers, and detail rows: rows without cells. */
 function isSynthetic(rowId: RowId): boolean {
-  return rowId.startsWith(GROUP_ID_PREFIX) || rowId.startsWith(GROUP_FOOTER_ID_PREFIX);
+  return rowId.startsWith(GROUP_ID_PREFIX) || rowId.startsWith(GROUP_FOOTER_ID_PREFIX) || detailParentId(rowId) !== null;
+}
+
+/** Lines of a copy. An empty last line gets its newline, or `parseTsv` would read it as the trailing one. */
+function joinLines(lines: readonly string[]): string {
+  const text = lines.join('\n');
+  return lines.length > 1 && lines[lines.length - 1] === '' ? `${text}\n` : text;
 }
 
 /**
@@ -251,7 +259,7 @@ export function createClipboardModule<Row>(): ClipboardModule<Row> {
             }
             lines.push(parts.join('\t'));
           }
-          return Object.freeze({ text: lines.join('\n'), cells: rows.length * cols.length, rows: Object.freeze(rows), columns: Object.freeze(cols.map((c) => c.columnId)), source: 'range' as const });
+          return Object.freeze({ text: joinLines(lines), cells: rows.length * cols.length, rows: Object.freeze(rows), columns: Object.freeze(cols.map((c) => c.columnId)), source: 'range' as const });
         }
       }
       const rowSel = selection?.rows;
@@ -278,7 +286,7 @@ export function createClipboardModule<Row>(): ClipboardModule<Row> {
         if (ids.length * cols.length > maxCells) return Object.freeze({ text: '', cells: 0, rows: [], columns: [], source: 'none' as const });
         header(cols);
         for (const id of ids) lines.push(cols.map((c) => cellText(textOf(ctx, id, c, getValue, formatted))).join('\t'));
-        return Object.freeze({ text: lines.join('\n'), cells: ids.length * cols.length, rows: Object.freeze(ids), columns: Object.freeze(cols.map((c) => c.columnId)), source: 'rows' as const });
+        return Object.freeze({ text: joinLines(lines), cells: ids.length * cols.length, rows: Object.freeze(ids), columns: Object.freeze(cols.map((c) => c.columnId)), source: 'rows' as const });
       }
       const target = focus?.target;
       if (target && target.kind === 'cell' && !isSynthetic(target.rowId)) {
@@ -286,7 +294,7 @@ export function createClipboardModule<Row>(): ClipboardModule<Row> {
         if (col?.leaf && isDataColumn(col)) {
           header([col]);
           lines.push(cellText(textOf(ctx, target.rowId, col, getValue, formatted)));
-          return Object.freeze({ text: lines.join('\n'), cells: 1, rows: Object.freeze([target.rowId]), columns: Object.freeze([col.columnId]), source: 'cell' as const });
+          return Object.freeze({ text: joinLines(lines), cells: 1, rows: Object.freeze([target.rowId]), columns: Object.freeze([col.columnId]), source: 'cell' as const });
         }
       }
       return Object.freeze({ text: '', cells: 0, rows: Object.freeze([]), columns: Object.freeze([]), source: 'none' as const });
@@ -402,21 +410,41 @@ export function createClipboardModule<Row>(): ClipboardModule<Row> {
         const h = rect.r1 - rect.r0 + 1;
         const w = rect.c1 - rect.c0 + 1;
         const cells: { rowId: RowId; columnId: ColumnId; from: { rowId: RowId; columnId: ColumnId } }[] = [];
-        const rowIds: (RowId | undefined)[] = [];
-        for (let r = union.r0; r <= union.r1; r++) rowIds.push(ctx.getRowIdAt(r));
+        // The source tiles over data rows and data columns only: a caption, detail row, or utility column has no value to repeat.
+        const rowIds: RowId[] = [];
+        const dataRows: RowId[] = [];
+        let firstRow = 0;
+        let sourceRows = 0;
         for (let r = union.r0; r <= union.r1; r++) {
-          const rowId = rowIds[r - union.r0];
-          if (rowId === undefined || isSynthetic(rowId)) continue;
-          for (let c = union.c0; c <= union.c1; c++) {
-            if (r >= rect.r0 && r <= rect.r1 && c >= rect.c0 && c <= rect.c1) continue;
-            const sr = rect.r0 + ((((r - rect.r0) % h) + h) % h);
-            const sc = rect.c0 + ((((c - rect.c0) % w) + w) % w);
-            const sourceRow = rowIds[sr - union.r0] ?? ctx.getRowIdAt(sr);
-            const sourceCol = columns[sc] as CompiledColumn<Row>;
-            const column = columns[c] as CompiledColumn<Row>;
-            if (sourceRow === undefined) continue;
-            // The edit module reads the source value, so a dirty (draft) source fills its draft.
-            cells.push({ rowId, columnId: column.columnId, from: { rowId: sourceRow, columnId: sourceCol.columnId } });
+          const rowId = ctx.getRowIdAt(r);
+          if (rowId === undefined) continue;
+          rowIds.push(rowId);
+          if (isSynthetic(rowId)) continue;
+          if (r < rect.r0) firstRow++;
+          else if (r <= rect.r1) sourceRows++;
+          dataRows.push(rowId);
+        }
+        const dataCols: ColumnId[] = [];
+        let firstCol = 0;
+        let sourceCols = 0;
+        for (let c = union.c0; c <= union.c1; c++) {
+          const column = columns[c] as CompiledColumn<Row>;
+          if (!isDataColumn(column)) continue;
+          if (c < rect.c0) firstCol++;
+          else if (c <= rect.c1) sourceCols++;
+          dataCols.push(column.columnId);
+        }
+        if (sourceRows > 0 && sourceCols > 0) {
+          // Offset of a position within the repeated source block.
+          const tile = (i: number, first: number, n: number): number => (((i - first) % n) + n) % n;
+          for (let i = 0; i < dataRows.length; i++) {
+            const sr = firstRow + tile(i, firstRow, sourceRows);
+            for (let j = 0; j < dataCols.length; j++) {
+              const sc = firstCol + tile(j, firstCol, sourceCols);
+              if (i === sr && j === sc) continue; // the source itself
+              // The edit module reads the source value, so a dirty (draft) source fills its draft.
+              cells.push({ rowId: dataRows[i] as RowId, columnId: dataCols[j] as ColumnId, from: { rowId: dataRows[sr] as RowId, columnId: dataCols[sc] as ColumnId } });
+            }
           }
         }
         let applied = 0;
@@ -424,8 +452,9 @@ export function createClipboardModule<Row>(): ClipboardModule<Row> {
           const result = ctx.dispatch({ type: 'edit.setValues', cells, commit: commitFlag(ctx) });
           applied = bulkApplied(result, ctx, cells.length);
         }
-        const anchor = { rowId: ctx.getRowIdAt(union.r0) as RowId, columnId: (columns[union.c0] as CompiledColumn<Row>).columnId };
-        const focusCell = { rowId: ctx.getRowIdAt(union.r1) as RowId, columnId: (columns[union.c1] as CompiledColumn<Row>).columnId };
+        // The rows of the range before the write: a committed write may re-sort or filter them.
+        const anchor = { rowId: rowIds[0] as RowId, columnId: (columns[union.c0] as CompiledColumn<Row>).columnId };
+        const focusCell = { rowId: rowIds[rowIds.length - 1] as RowId, columnId: (columns[union.c1] as CompiledColumn<Row>).columnId };
         if (selection) ctx.dispatch({ type: 'selection.setCellRange', anchor, focus: focusCell });
         return Object.freeze({
           version: state.version + 1,

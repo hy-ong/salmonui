@@ -5,8 +5,8 @@
 // recomputes only the leaf groups whose rows changed and their ancestor chain.
 // Custom aggregates run lazily, per group, when read.
 
-import { defineDataGridModule } from './engine.js';
-import { describeFormat, createValueFormatter, type FormatEnvironment } from '@salmonui/core/format';
+import { defineDataGridModule, formatEnvironmentOf } from './engine.js';
+import { describeFormat, createValueFormatter } from '@salmonui/core/format';
 import { freezeJsonCopy } from '@salmonui/core/data';
 import { aggregatedNumericColumns, Need, needOf } from './aggregate-need.js';
 import { acceptMappedDeltas } from './row-delta.js';
@@ -563,7 +563,6 @@ export function createAggregatesModule<Row>(): AggregatesModule<Row> {
   let resolveCustom: (id: string) => CustomAggregate | undefined = () => undefined;
   const fromQuery = new Map<string, CustomAggregate>();
   const descriptorCache = new WeakMap<object, readonly AggregateDescriptor[]>();
-  let env: FormatEnvironment | null = null;
   const formatters = new Map<string, (value: unknown) => string>();
   let footerFor: { model: unknown; data: unknown; values: AggregateValues } | null = null;
 
@@ -602,20 +601,23 @@ export function createAggregatesModule<Row>(): AggregatesModule<Row> {
     format(ctx, columnId, type, value) {
       if (value === null || value === undefined) return '';
       const state = ctx.getModuleState<AggregatesState>('aggregates') as AggregatesState;
-      const d = state.aggregates.find((a) => a.columnId === columnId && a.type === type && a.format) ?? state.aggregates.find((a) => a.columnId === columnId && a.format);
+      const counts = type === 'count' || type === 'trueCount' || type === 'falseCount';
+      // A count is not a column value: it never takes the format of another aggregate of its column.
+      const d = state.aggregates.find((a) => a.columnId === columnId && a.type === type && a.format) ?? (counts ? undefined : state.aggregates.find((a) => a.columnId === columnId && a.format));
       const column = ctx.getColumns().byId.get(columnId);
       if (d?.format) {
-        const key = `${column?.type ?? 'number'}|${d.format}`;
+        const env = formatEnvironmentOf(ctx);
+        const valueType = counts || type === 'sum' || type === 'average' ? 'number' : (column?.type ?? 'number');
+        // Formatters bind the currency and time zone when created; the locale is read per call.
+        const key = `${valueType}|${env.currency}|${env.timeZone ?? ''}|${d.format}`;
         let f = formatters.get(key);
         if (!f) {
-          env ??= { getLocale: () => ctx.getSnapshot().locale, timeZone: ctx.timeZone, currency: 'USD', cache: new Map(), warn: ctx.warn };
-          const valueType = type === 'count' || type === 'trueCount' || type === 'falseCount' || type === 'sum' || type === 'average' ? 'number' : (column?.type ?? 'number');
           f = createValueFormatter(describeFormat(d.format, valueType, ctx.warn, columnId), valueType, env);
           formatters.set(key, f);
         }
         return f(value);
       }
-      if (type === 'count' || type === 'trueCount' || type === 'falseCount') return String(value);
+      if (counts) return String(value);
       if (column && (type !== 'custom' || typeof value === 'number')) {
         const sample = column.type === 'boolean' && typeof value !== 'boolean' ? null : value;
         if (sample !== null) return column.formatter(value, undefined as unknown as Row);

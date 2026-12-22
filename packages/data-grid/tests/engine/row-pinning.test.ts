@@ -315,3 +315,16 @@ describe('row pinning', () => {
     }
   });
 });
+
+describe('regressions: pinned rows without the paging module', () => {
+  it('exports a selected pinned row once and lists it among the filtered rows', () => {
+    const modules = [createFilterModule<Item>(), createSelectionModule<Item>(), createRowPinningModule<Item>(), createExportModule<Item>()] as const;
+    const engine = createDataGridEngine<Item, typeof modules>({ getRowId: (r) => r.id, columns, dataSource: items(3), modules, selection: { type: 'multiple' } });
+    engine.dispatch({ type: 'rowPinning.pin', rowIds: ['r2'] });
+    engine.dispatch({ type: 'selection.selectRows', rowIds: ['r1', 'r2'] });
+    const exported = [...createExportModel(engine, { scope: 'selected' }).rows()].flatMap((r) => (r.kind === 'data' ? [r.id] : []));
+    assert.deepEqual(exported, ['r2', 'r1']);
+    const filtered = (engine as unknown as { filter: { getFilteredRows(): readonly Item[] } }).filter.getFilteredRows();
+    assert.deepEqual(filtered.map((r) => r.id), ['r0', 'r1', 'r2']);
+  });
+});

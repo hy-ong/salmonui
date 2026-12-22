@@ -592,3 +592,25 @@ describe('DataGridApi grouping and aggregates', () => {
     assert.equal(engine.getSnapshot().query.grouping.length, 0);
   });
 });
+
+describe('regressions: formats and row snapshots', () => {
+  it('aggregate formats follow the grid currency; a count does not take the format of a sum', () => {
+    const engine = engineFor(sales(10), { defaultQuery: { aggregates: [{ columnId: 'price', type: 'sum', format: 'C2', placement: ['footer'] }, { columnId: 'price', type: 'count', placement: ['footer'] }] } });
+    const aggregates = (engine as unknown as { aggregates: { format(c: string, t: string, v: unknown): string } }).aggregates;
+    assert.equal(aggregates.format('price', 'sum', 5), '$5.00');
+    assert.equal(aggregates.format('price', 'count', 5), '5');
+    engine.setLocale({ currency: 'EUR' });
+    assert.equal(aggregates.format('price', 'sum', 5), '€5.00');
+  });
+
+  it('a row that keeps its index when the grouping is cleared loses its group depth', () => {
+    const engine = engineFor(sales(6).map((r, i) => ({ ...r, team: i % 2 ? 'b' : 'a' })), { defaultQuery: { grouping: [{ columnId: 'team' }] } });
+    // Caption, row 0, row 2: row 2 is at index 2 with and without groups.
+    const id = engine.getRowIdAt(2) as string;
+    assert.equal(engine.getRowSnapshot(id)?.depth, 1);
+    engine.dispatch({ type: 'grouping.clear' });
+    assert.equal(engine.getRowIdAt(2), id);
+    assert.equal(engine.getRowSnapshot(id)?.depth, 0);
+    assert.equal(engine.getRowSnapshot(id)?.parentId, null);
+  });
+});

@@ -22,6 +22,7 @@ import {
 } from '@salmonui/data-grid/engine';
 import { createLookupModule } from '@salmonui/data-grid/engine/lookup';
 import { createEditApi, createEditModule, DEFAULT_EDIT_MESSAGES, EDIT_DELETED, EDIT_DIRTY, EDIT_EDITING, EDIT_INVALID, EDIT_NEW, EDIT_ROW_EDITING } from '@salmonui/data-grid/engine/edit';
+import { createDetailModule } from '@salmonui/data-grid/engine/expansion';
 import { compileValidationRules, DEFAULT_VALIDATION_MESSAGES } from '@salmonui/core/validation';
 import { createClipboardModule, parseTsv } from '@salmonui/data-grid/engine/clipboard';
 import { assertBudget } from '../../../../tooling/bench/budget.mjs';
@@ -1181,5 +1182,153 @@ describe('edit-state subpath (lazy editing stand-ins)', () => {
     }
     assert.deepEqual([...EDIT_COMMANDS].sort(), [...createEditModule().commands].sort());
     assert.deepEqual([...CLIPBOARD_COMMANDS].sort(), [...createClipboardModule().commands].sort());
+  });
+});
+
+describe('regressions: drafts across deletes, failed writes, and writes in flight', () => {
+  it('deleting a row with a dirty draft leaves no unsaved change behind', () => {
+    const { api, state } = make({ mode: 'cell' });
+    api.startEdit('r1', 'name');
+    api.setEditValue('r1', 'name', 'x');
+    assert.equal(api.deleteRows('r1').status, 'applied');
+    assert.equal(state().dirtyCellCount, 0);
+    assert.equal(api.hasUnsavedChanges(), false);
+  });
+
+  it('a server error on a cell the user did not change keeps its value', async () => {
+    const source = delayedSource(1, (req) => ({ version: req.version, status: 'partial', cellErrors: { 'r2:qty': ['Out of stock'] } }));
+    const { api, m } = make({ mode: 'batch' }, { dataSource: source });
+    api.setEditValue('r2', 'name', 'new');
+    api.save();
+    await api.whenEditSettled();
+    assert.deepEqual(m.getErrors('r2', 'qty'), ['Out of stock']);
+    assert.equal(m.getValue('r2', 'qty'), 2);
+  });
+
+  it('a rejected write keeps the drafts of every row, not only of the rows with errors', async () => {
+    const source = delayedSource(1, (req) => ({ version: req.version, status: 'rejected', rowErrors: { r1: ['No'] } }));
+    const { api, m } = make({ mode: 'batch' }, { dataSource: source });
+    api.setEditValue('r1', 'name', 'a1');
+    api.setEditValue('r2', 'name', 'a2');
+    api.save();
+    await api.whenEditSettled();
+    assert.deepEqual([m.getValue('r1', 'name'), m.getValue('r2', 'name')], ['a1', 'a2']);
+  });
+
+  it('typing the old value back while the first write is in flight is written too', async () => {
+    const { engine, api } = make({ mode: 'cell' }, { dataSource: delayedSource(2) });
+    for (const name of ['b', 'n1']) {
+      api.startEdit('r1', 'name');
+      api.setEditValue('r1', 'name', name);
+      assert.equal(api.saveCell().status, 'applied');
+    }
+    await api.whenEditSettled();
+    assert.equal(engine.getRow('r1')?.name, 'n1');
+    assert.equal(api.hasUnsavedChanges(), false);
+  });
+
+  it('Escape in an editor opened during a write does not bring the saved draft back', async () => {
+    const { api, m } = make({ mode: 'cell' }, { dataSource: delayedSource(2) });
+    api.startEdit('r1', 'name');
+    api.setEditValue('r1', 'name', 'b');
+    api.saveCell();
+    api.startEdit('r1', 'name');
+    await api.whenEditSettled();
+    api.cancelEdit();
+    assert.equal(m.getValue('r1', 'name'), 'b');
+    assert.equal(api.hasUnsavedChanges(), false);
+  });
+
+  it('a bulk write goes through after an earlier write of the row failed', async () => {
+    const source = delayedSource(1, (req) => ({ version: req.version, status: 'partial', rowErrors: { r1: ['Busy'] } }));
+    const { engine, api, m } = make({ mode: 'cell' }, { dataSource: source });
+    api.updateCell('r1', 'name', 'x');
+    await api.whenEditSettled();
+    assert.deepEqual(m.getRowErrors('r1'), ['Busy']);
+    engine.dispatch({ type: 'edit.setValues', cells: [{ rowId: 'r1', columnId: 'qty', value: 9 }], commit: true });
+    await api.whenEditSettled();
+    assert.equal(source.requests.length, 2);
+  });
+
+  it('Escape in a cell of an added row drops the typed value', () => {
+    const { api, m, state } = make({ mode: 'batch' });
+    api.addRow({ id: 'k1' });
+    const added = state().addedRowIds[0]!;
+    api.startEdit(added, 'name');
+    api.setEditValue(added, 'name', 'typo');
+    api.cancelEdit();
+    assert.notEqual(m.getValue(added, 'name'), 'typo');
+    assert.deepEqual(state().addedRowIds, [added]);
+  });
+
+  it('drafts follow a runtime locale change', () => {
+    const { engine, api, m } = make({ mode: 'batch' });
+    api.setEditValue('r1', 'qty', 1.5);
+    assert.equal(m.getDisplay('r1', 'qty')?.formattedValue, '1.5');
+    engine.setLocale({ locale: 'de-DE' });
+    assert.equal(m.getDisplay('r1', 'qty')?.formattedValue, '1,5');
+  });
+});
+
+describe('regressions: fill and copy', () => {
+  it('fill keeps its range on the filled rows when the write re-sorts them', () => {
+    const { engine } = make({ mode: 'cell' });
+    engine.dispatch({ type: 'sort.set', sorting: [{ columnId: 'qty', direction: 'asc' }] });
+    engine.dispatch({ type: 'selection.setCellRange', anchor: { rowId: 'r9', columnId: 'qty' }, focus: { rowId: 'r9', columnId: 'qty' } });
+    engine.dispatch({ type: 'clipboard.fill', target: { rowId: 'r0', columnId: 'qty' } });
+    const target = engine.getModuleState<ClipboardState>('clipboard')?.lastPaste?.target;
+    assert.deepEqual([target?.anchor.rowId, target?.focus.rowId], ['r0', 'r9']);
+    engine.dispatch({ type: 'edit.setValues', cells: [{ rowId: 'r0', columnId: 'qty', value: 50 }], commit: true });
+    engine.dispatch({ type: 'selection.setCellRange', anchor: { rowId: 'r1', columnId: 'qty' }, focus: { rowId: 'r1', columnId: 'qty' } });
+    engine.dispatch({ type: 'clipboard.fill', target: { rowId: 'r0', columnId: 'qty' } });
+    const second = engine.getModuleState<ClipboardState>('clipboard')?.lastPaste?.target;
+    assert.deepEqual([second?.anchor.rowId, second?.focus.rowId], ['r1', 'r0'], 'rows of the range before the write');
+  });
+
+  it('fill over a group caption repeats data rows only', () => {
+    const modules = [createGroupingModule<Item>(), createSelectionModule<Item>(), createFocusModule<Item>(), createEditModule<Item>(), createClipboardModule<Item>()] as const;
+    const engine = createDataGridEngine<Item, typeof modules>({
+      getRowId: (r) => r.id,
+      columns,
+      dataSource: items(6),
+      modules,
+      edit: { mode: 'batch' },
+      selection: { mode: 'both', type: 'multiple' },
+      defaultQuery: { grouping: [{ columnId: 'city' }] },
+    });
+    const m = (engine as any).edit;
+    // Taipei: r0 r2 r4, caption, Tokyo: r1 r3 r5.
+    engine.dispatch({ type: 'selection.setCellRange', anchor: { rowId: 'r4', columnId: 'qty' }, focus: { rowId: 'r1', columnId: 'qty' } });
+    engine.dispatch({ type: 'clipboard.fill', target: { rowId: 'r5', columnId: 'qty' } });
+    assert.deepEqual([m.getValue('r3', 'qty'), m.getValue('r5', 'qty')], [4, 1]);
+  });
+
+  it('copy skips detail rows and keeps an empty last cell', () => {
+    const modules = [createDetailModule<Item>(), createSelectionModule<Item>(), createFocusModule<Item>(), createEditModule<Item>(), createClipboardModule<Item>()] as const;
+    const engine = createDataGridEngine<Item, typeof modules>({
+      getRowId: (r) => r.id,
+      columns,
+      dataSource: items(3).map((r) => (r.id === 'r2' ? { ...r, name: '' } : r)),
+      modules,
+      edit: { mode: 'batch' },
+      selection: { mode: 'both', type: 'multiple' },
+    });
+    engine.dispatch({ type: 'detail.expand', rowId: 'r0' });
+    engine.dispatch({ type: 'selection.setCellRange', anchor: { rowId: 'r0', columnId: 'name' }, focus: { rowId: 'r2', columnId: 'name' } });
+    const copied = (engine as unknown as { clipboard: { copy(o?: object): ClipboardCopy } }).clipboard.copy();
+    assert.deepEqual(copied.rows, ['r0', 'r1', 'r2']);
+    assert.deepEqual(parseTsv(copied.text), [['n0'], ['n1'], ['']]);
+  });
+
+  it('number parser reads text formatted in other locales', () => {
+    const parse = (locale: string, currency: string, text: string): unknown => {
+      const engine = createDataGridEngine<Item>({ getRowId: (r) => r.id, columns, dataSource: items(1), locale, currency });
+      return engine.getSnapshot().columns.byId.get('qty')?.parser(text, items(1)[0]!);
+    };
+    for (const [locale, currency] of [['sv-SE', 'SEK'], ['da-DK', 'DKK'], ['en-US', 'TWD'], ['pl-PL', 'PLN'], ['he-IL', 'ILS']] as const) {
+      const text = new Intl.NumberFormat(locale, { style: 'currency', currency }).format(-1234.5);
+      assert.equal(parse(locale, currency, text), -1234.5, `${locale} ${text}`);
+    }
+    assert.equal(parse('tr-TR', 'TRY', '%50'), 0.5);
   });
 });

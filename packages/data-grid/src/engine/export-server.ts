@@ -31,6 +31,8 @@ import {
   type DataGridQueryInit,
   type RowId,
 } from './index.js';
+import { rowIdFromKey } from './api.js';
+import { createFieldAccessor } from './columns.js';
 import { createLookupModule } from './lookup.js';
 import {
   createExportModule,
@@ -132,7 +134,7 @@ export interface ExportStreamResult {
   readonly bytes: number;
 }
 
-/** The parts of a Node `Writable` the export uses. */
+/** The parts of a Node `Writable` the export uses (a `close` before the end, such as a client disconnect, fails the export). */
 export interface NodeWritableLike {
   write(chunk: Uint8Array): boolean;
   end(callback?: () => void): unknown;
@@ -168,6 +170,11 @@ function isGridInput<Row>(source: ServerExportSource<Row>): source is ExportData
 
 function hasLookup<Row>(columns: readonly ColumnDef<Row>[]): boolean {
   return columns.some((c) => c.lookup !== undefined || (c.columns !== undefined && hasLookup(c.columns)));
+}
+
+/** Fields of the `primaryKey` leaf columns, stacked header groups included. */
+function primaryKeyFields<Row>(columns: readonly ColumnDef<Row>[]): string[] {
+  return columns.flatMap((c) => (c.columns?.length ? primaryKeyFields(c.columns) : c.primaryKey && typeof c.field === 'string' ? [c.field] : []));
 }
 
 interface LookupStatusReader {
@@ -214,13 +221,12 @@ export function createExportDataGrid<Row>(options: ExportDataGridOptions<Row>): 
   const fns = tree ? withTreePersistence(DATA_GRID_PERSISTENCE_FNS) : DATA_GRID_PERSISTENCE_FNS;
   const state = typeof options.state === 'string' ? fns.deserializeDataGridState(options.state) : options.state;
   const rows = tree && !tree.parentIdField ? flattenTree(options.rows, tree.childrenField ?? 'children') : options.rows;
-  const key = options.columns.find((c) => c.primaryKey && typeof c.field === 'string')?.field;
+  const keys = primaryKeyFields(options.columns);
+  const readKeys = keys.map((k) => createFieldAccessor<Row>(k));
+  const idOf = rowIdFromKey<Row>(keys);
   const getRowId =
     options.getRowId ??
-    ((row: Row, index: number): RowId => {
-      const value = key ? (row as Record<string, unknown>)[key] : undefined;
-      return value === undefined || value === null ? String(index) : String(value);
-    });
+    ((row: Row, index: number): RowId => (keys.length === 0 || readKeys.some((read) => (read(row) ?? null) === null) ? String(index) : idOf(row)));
   const engine = createDataGridEngine<Row, readonly DataGridModule<Row, any, any, string>[]>({
     getRowId,
     columns: options.columns,
@@ -305,10 +311,17 @@ async function pipeNode(chunks: AsyncIterable<Uint8Array>, target: NodeWritableL
   let failure: unknown = null;
   let wake: (() => void) | null = null;
   const onError = (error?: unknown): void => {
-    failure = error ?? new Error('exportToStream: the target stream failed.');
+    failure ??= error ?? new Error('exportToStream: the target stream failed.');
     wake?.();
   };
+  // A destroyed target (the client disconnected) emits `close` only: `drain` and `finish` never come.
+  let ended = false;
+  const onClose = (): void => {
+    if (!ended) onError(new Error('exportToStream: the target stream closed before the export finished.'));
+  };
+  const events = target as { once(event: string, listener: () => void): unknown; removeListener(event: string, listener: () => void): unknown };
   target.once('error', onError);
+  events.once('close', onClose);
   let bytes = 0;
   try {
     for await (const chunk of chunks) {
@@ -324,12 +337,16 @@ async function pipeNode(chunks: AsyncIterable<Uint8Array>, target: NodeWritableL
     }
     await new Promise<void>((resolve) => {
       wake = resolve;
-      target.end(() => resolve());
+      target.end(() => {
+        ended = true;
+        resolve();
+      });
     });
     if (failure) throw failure;
     return bytes;
   } finally {
     target.removeListener('error', onError);
+    events.removeListener('close', onClose);
   }
 }
 
@@ -401,5 +418,8 @@ export async function exportToResponse<Row>(
       await iterator.return?.();
     },
   });
-  return new g.Response(body, { status: init.status ?? 200, headers: { ...stream.headers, ...init.headers } }) as PlatformResponse;
+  // Header names are case-insensitive: `Content-Disposition` replaces the default instead of joining it.
+  const headers: Record<string, string> = { ...stream.headers };
+  for (const [name, value] of Object.entries(init.headers ?? {})) headers[name.toLowerCase()] = value;
+  return new g.Response(body, { status: init.status ?? 200, headers }) as PlatformResponse;
 }

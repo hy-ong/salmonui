@@ -1,3 +1,4 @@
+import { createFieldAccessor } from './columns.js';
 import type { GroupRowSnapshot, GroupTarget } from './grouping.js';
 import type { ColumnFacet, FacetOptions } from './filter.js';
 import type { PageInfo } from './paging.js';
@@ -237,15 +238,16 @@ export function createDataGridApi<Row>(engine: DataGridEngine<Row>): DataGridApi
 }
 
 /**
- * Builds a `getRowId` from a primary key: a field name, several field names
+ * Builds a `getRowId` from a primary key: a field name or path (`order.id`), several fields
  * (joined with `\u001f`), or a function. The React `DataGrid` uses it for `primaryKey` columns.
  */
 export function rowIdFromKey<Row>(key: string | readonly string[] | ((row: Row) => RowId | number)): (row: Row) => RowId {
   if (typeof key === 'function') return (row) => String(key(row));
   const fields = typeof key === 'string' ? [key] : key;
-  if (fields.length === 1) {
-    const field = fields[0] as string;
-    return (row) => String((row as Record<string, unknown>)[field]);
+  const read = fields.map((f) => createFieldAccessor<Row>(f));
+  if (read.length === 1) {
+    const get = read[0] as (row: Row) => unknown;
+    return (row) => String(get(row));
   }
-  return (row) => fields.map((f) => String((row as Record<string, unknown>)[f])).join('\u001f');
+  return (row) => read.map((get) => String(get(row))).join('\u001f');
 }

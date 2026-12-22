@@ -88,5 +88,8 @@ export function createChildExportEngine<Child>(descriptor: ChildGridDescriptor<C
 function childModel<Child>(descriptor: ChildGridDescriptor<Child>, mode: ExportHierarchyMode, options: HierarchyDetailOptions): ExportModel<Child> {
   const engine = createChildExportEngine(descriptor);
   const nested = hierarchyExportDetail(engine, mode, undefined, options);
-  return createExportModel(engine, { scope: 'filtered', hierarchy: mode, ...(nested ? { detail: nested } : {}) });
+  const model = createExportModel(engine, { scope: 'filtered', hierarchy: mode, ...(nested ? { detail: nested } : {}) });
+  // The model holds its own rows; without this the engine stays subscribed to the child data source.
+  engine.dispose();
+  return model;
 }

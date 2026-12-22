@@ -176,7 +176,7 @@ export type FilterMethods<Row> = {
 };
 
 /** Stages after sorting: the first registered one's input is the searched, filtered, sorted model. */
-const AFTER_SORT: readonly PipelineStageName[] = ['group', 'aggregate', 'groupExpansion', 'treeExpansion', 'detailExpansion', 'page', 'frozenSplit'];
+const AFTER_SORT: readonly PipelineStageName[] = ['pin', 'group', 'aggregate', 'groupExpansion', 'treeExpansion', 'detailExpansion', 'page', 'frozenSplit'];
 
 export type FilterModule<Row> = DataGridModule<Row, FilterState, FilterCommand, 'filter', FilterMethods<Row>>;
 
@@ -718,7 +718,9 @@ function isRejection(value: unknown): value is CommandRejection {
 // ---------------------------------------------------------------------------
 
 interface FacetBase {
-  readonly filters: readonly FilterEntry[];
+  readonly state: FilterState;
+  readonly leaves: readonly unknown[];
+  readonly timeZone: string | undefined;
   readonly column: object;
   readonly counts: Int32Array;
   readonly own: Uint8Array | null;
@@ -763,7 +765,9 @@ function computeFacet<Row>(
   const own = partition(state.filters).byColumn.get(column.columnId);
   const ownTerm = own ? columnTerm(column.columnId, own, env) : null;
   return {
-    filters: state.filters,
+    state,
+    leaves: env.columns.leaves,
+    timeZone: env.timeZone,
     column,
     counts,
     own: ownTerm?.kind === 'codes' ? ownTerm.pass : null,
@@ -904,7 +908,7 @@ function buildFacet<Row>(
 export function createFilterModule<Row>(config: FilterModuleConfig<Row> = {}): FilterModule<Row> {
   const custom: Readonly<Record<string, CustomFilterOperator<Row>>> = Object.freeze({ ...(config.operators ?? {}) });
   // Previous result per stage input, for narrowing. Keyed by row model identity, so it is per engine.
-  const previous = new WeakMap<RowModelSnapshot<Row>, { filters: readonly FilterEntry[]; state: FilterState; order: Int32Array | null }>();
+  const previous = new WeakMap<RowModelSnapshot<Row>, { filters: readonly FilterEntry[]; state: FilterState; leaves: readonly unknown[]; timeZone: string | undefined; order: Int32Array | null }>();
   const facets = new WeakMap<RowModelSnapshot<Row>, Map<ColumnId, FacetBase>>();
 
   const filteredRows = new WeakMap<RowModelSnapshot<Row>, readonly Row[]>();
@@ -958,7 +962,7 @@ export function createFilterModule<Row>(config: FilterModuleConfig<Row> = {}): F
         facets.set(input, byColumn);
       }
       let base = byColumn.get(column.columnId);
-      if (!base || base.filters !== state.filters || base.column !== column) {
+      if (!base || base.state !== state || base.leaves !== ctx.getColumns().leaves || base.timeZone !== ctx.timeZone || base.column !== column) {
         const env: EvalEnv<Row> = { rows: input.source, columns: ctx.getColumns(), state, timeZone: ctx.timeZone, custom };
         base = computeFacet(input, column, state, env);
         byColumn.set(column.columnId, base);
@@ -1033,6 +1037,12 @@ export function createFilterModule<Row>(config: FilterModuleConfig<Row> = {}): F
             Array.isArray(command.value) && operator !== 'in' && operator !== 'notIn' && operator !== 'between'
               ? command.value
               : [command.value ?? null];
+          // No values: no conditions, so the column's filter is removed.
+          if (values.length === 0) {
+            const column = resolveLeaf(ctx.getColumns(), command.columnId);
+            if (!column) return ctx.reject('unknownColumn');
+            return withFilters(state, state.filters.filter((e) => isGroup(e) || e.columnId !== column.columnId), ctx);
+          }
           const conditions: FilterDescriptor[] = [];
           for (let i = 0; i < values.length; i++) {
             const cond = normalizeCondition(
@@ -1088,6 +1098,9 @@ export function createFilterModule<Row>(config: FilterModuleConfig<Row> = {}): F
           const prev = previous.get(input);
           const narrow =
             prev !== undefined &&
+            // Recompiled columns (another valueGetter, comparator, or time zone) may let rows back in.
+            prev.leaves === ctx.columns.leaves &&
+            prev.timeZone === ctx.timeZone &&
             prev.state.caseSensitive === state.caseSensitive &&
             prev.state.ignoreAccent === state.ignoreAccent &&
             filtersNarrow(prev.filters, filters, state, ctx.columns);
@@ -1099,7 +1112,7 @@ export function createFilterModule<Row>(config: FilterModuleConfig<Row> = {}): F
           } else {
             order = evaluate(terms, input.order, input.count) ?? input.order;
           }
-          previous.set(input, { filters, state, order });
+          previous.set(input, { filters, state, leaves: ctx.columns.leaves, timeZone: ctx.timeZone, order });
           if (order === input.order) return input;
           if (order === null) return input;
           if (isAscendingModel(input)) markAscending(order);
@@ -1115,12 +1128,12 @@ export function createFilterModule<Row>(config: FilterModuleConfig<Row> = {}): F
           // Pass tables are per distinct value: recompiling picks up new dictionary entries for a few microseconds.
           const terms = compileTerms(filters, env, null);
           if (terms.length === 0) {
-            previous.set(input, { filters, state, order: input.order });
+            previous.set(input, { filters, state, leaves: ctx.columns.leaves, timeZone: ctx.timeZone, order: input.order });
             return input;
           }
           const order = updateSubset(input, prior.output, delta, rowTest(terms));
           if (!order) return undefined;
-          previous.set(input, { filters, state, order });
+          previous.set(input, { filters, state, leaves: ctx.columns.leaves, timeZone: ctx.timeZone, order });
           return createRowModel(input, order);
         },
       }),
