@@ -1,0 +1,29 @@
+/* @salmonui/layout/affix: sticky by default; the fixed strategy writes the
+   place of the content inline (viewport coordinates, so physical). */
+
+.salmon-affix {
+  position: sticky;
+  z-index: 10;
+  inset-block: var(--salmon-affix-top, auto) var(--salmon-affix-bottom, auto);
+}
+
+/* The root keeps the place; the z-index is the content's. */
+.salmon-affix[data-strategy='fixed'],
+.salmon-affix[data-measure] {
+  position: static;
+}
+
+.salmon-affix-content {
+  box-sizing: border-box;
+  z-index: inherit;
+}
+
+@media print {
+  .salmon-affix {
+    position: static;
+  }
+
+  .salmon-affix > .salmon-affix-content {
+    position: static !important;
+  }
+}

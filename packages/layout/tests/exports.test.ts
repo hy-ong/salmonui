@@ -15,4 +15,5 @@ describeExportSurface('@salmonui/layout', {
   './timeline': ['Timeline', 'TimelineItem'],
   './list': ['List', 'ListItem'],
   './dashboard-layout': ['DashboardLayout', 'DashboardLayoutPanel'],
+  './affix': ['Affix'],
 });

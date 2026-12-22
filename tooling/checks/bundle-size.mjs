@@ -704,6 +704,9 @@ export const BUDGETS = [
   { name: '@salmonui/layout/dashboard-layout/styles.css', css: ['@salmonui/layout/dashboard-layout/styles.css'], budget: 1.5 * KB, external: [] },
   { name: '@salmonui/layout/list', exports: ['@salmonui/layout/list'], budget: 0.32 * KB, external: REACT },
   { name: '@salmonui/layout/list/styles.css', css: ['@salmonui/layout/list/styles.css'], budget: 0.75 * KB, external: [] },
+  // Affix: estimates (2026-12-22), not measured yet.
+  { name: '@salmonui/layout/affix', exports: ['@salmonui/layout/affix'], budget: 1.6 * KB, external: REACT },
+  { name: '@salmonui/layout/affix/styles.css', css: ['@salmonui/layout/affix/styles.css'], budget: 0.4 * KB, external: [] },
   { name: '@salmonui/export/xlsx (own code)', exports: ['@salmonui/export/xlsx'], budget: 15 * KB, external: 'third-party' },
   // 15.15 KB (2026-12-22): component review fixes, measured 15.10 KB.
   { name: '@salmonui/export/pdf (own code)', exports: ['@salmonui/export/pdf'], budget: 15.15 * KB, external: 'third-party' },
