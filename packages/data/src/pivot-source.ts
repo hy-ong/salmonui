@@ -631,8 +631,8 @@ function createRemotePivotEngine(source: JsonPivotSource, options: RemotePivotEn
   const expandablePaths = async (ax: 'rows' | 'columns'): Promise<(readonly Json[])[]> => {
     if (!canExpand(ax)) return [];
     const all: readonly [number, number] = [0, Number.MAX_SAFE_INTEGER];
-    const window: WirePivotWindow = ax === 'rows' ? { rows: all, columns: [0, 0] } : { rows: [0, 0], columns: all };
-    const response = await source.query({ model: { ...model, expanded: 'all' }, ...(where ? { where } : {}), window });
+    const range: WirePivotWindow = ax === 'rows' ? { rows: all, columns: [0, 0] } : { rows: [0, 0], columns: all };
+    const response = await source.query({ model: { ...model, expanded: 'all' }, ...(where ? { where } : {}), window: range });
     const paths = new Map<string, readonly Json[]>();
     for (const h of (ax === 'rows' ? response.rowHeaders : response.columnHeaders) ?? []) {
       if (h.kind === 'member' && h.expandable) paths.set(stableStringify(h.path), [ax, ...h.path]);

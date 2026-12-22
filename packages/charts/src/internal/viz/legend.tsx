@@ -109,7 +109,9 @@ export function LegendButtons(props: LegendButtonsProps): ReactNode {
     all[applyRovingMove(move, all.length, all.indexOf(event.target as HTMLButtonElement), () => true)]?.focus();
   };
   const onFocus = (event: FocusEvent<HTMLDivElement>) => {
-    const i = [...event.currentTarget.querySelectorAll('button')].indexOf(event.target as HTMLButtonElement);
+    // React types the target as the toolbar; focus events bubble from its buttons.
+    const target: EventTarget = event.target;
+    const i = [...event.currentTarget.querySelectorAll('button')].findIndex((button) => button === target);
     setActive(i < count ? i : count - 1 - i);
   };
   return (
