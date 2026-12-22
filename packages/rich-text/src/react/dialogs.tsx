@@ -539,9 +539,13 @@ function EmojiPicker(props: DialogsProps): ReactElement {
   const COLS = 8;
   const searchRef = useRef<HTMLInputElement | null>(null);
   // After the popover is placed (a hidden element cannot take focus).
-  useEffect(() => searchRef.current?.focus(), []);
-  // The grid scrolls: keep the option the arrows reach in view.
-  useEffect(() => document.getElementById(`${listId}-${clamped}`)?.scrollIntoView({ block: 'nearest' }), [listId, clamped]);
+  useEffect(() => {
+    searchRef.current?.focus();
+  }, []);
+  // The grid scrolls: keep the option the arrows reach in view. Browsers may return a promise from scrollIntoView, which is no cleanup.
+  useEffect(() => {
+    document.getElementById(`${listId}-${clamped}`)?.scrollIntoView({ block: 'nearest' });
+  }, [listId, clamped]);
   return (
     <Popover anchor={props.anchor} subscribe={props.store.subscribe} className="salmon-rich-text__popup salmon-rich-text__emoji" data-popup="emoji" role="dialog" aria-label={locale.emoji}>
       <input
