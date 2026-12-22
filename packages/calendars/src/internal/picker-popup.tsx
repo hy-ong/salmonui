@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEv
 import { useDismiss } from '@salmonui/core/internal/dismiss';
 import { useFocusScope } from '@salmonui/core/internal/focus-scope';
 import { closeFocusReturn, openFocusReturn, settleFocusReturn } from '@salmonui/core/internal/focus-return';
+import { keepModal } from '@salmonui/core/internal/keep-modal';
 import { useOverlayPosition, useTopLayer } from '@salmonui/core/internal/overlay';
 import type { FocusOpenFlags } from './picker.js';
 
@@ -71,10 +72,12 @@ export function PickerPopup(props: PickerPopupProps) {
       // The content's focus effect ran before showModal(), while the closed dialog could not take
       // focus: focus its marked element now (the selected day); without one, showModal()'s choice stays.
       dialog.querySelector<HTMLElement>('[data-salmon-focus]')?.focus({ preventScroll: true });
+      const release = keepModal(dialog, () => dialog.isConnected);
       // As the dialog host does: close, then return focus to the element focused before showModal()
       // (the field or its trigger). A picker's own refocus runs while the sheet is still modal (the
       // field is inert); on an unmount this runs after React removed the sheet, with focus on the body.
-      return () =>
+      return () => {
+        release();
         closeFocusReturn(session.current, dialog, key, previous, () => {
           focusOpen.current.returning = true;
           if (dialog.open) dialog.close();
@@ -82,6 +85,7 @@ export function PickerPopup(props: PickerPopupProps) {
           if (previous?.isConnected && (!active || active === doc.body || dialog.contains(active))) previous.focus({ preventScroll: true });
           focusOpen.current.returning = false;
         });
+      };
     }
     settleFocusReturn(session.current);
     // Content that renders after the first placement (today, the time list) changes the size: place again.
@@ -118,6 +122,8 @@ export function PickerPopup(props: PickerPopupProps) {
           ref.current = el;
         }}
         onCancel={(e) => {
+          // A file input in custom content fires a bubbling `cancel` when its picker is dismissed.
+          if (e.target !== e.currentTarget) return;
           e.preventDefault();
           dismiss.current('escape');
         }}

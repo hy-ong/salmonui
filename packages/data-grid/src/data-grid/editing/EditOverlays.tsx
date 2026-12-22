@@ -11,6 +11,7 @@
 import { use, useId, useMemo, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { closeFocusReturn, openFocusReturn } from '@salmonui/core/internal/focus-return';
+import { keepModal } from '@salmonui/core/internal/keep-modal';
 import type { ColumnId, EditTarget, RowId } from '@salmonui/data-grid/engine';
 import { columnInfo } from '../column-info.js';
 import { customIcon, useDataGridIcons } from '../icons.js';
@@ -248,10 +249,13 @@ function openModal(el: HTMLDialogElement | null): (() => void) | void {
     // showModal focuses the first focusable element: move focus to the intended one (first field, Cancel).
     el.querySelector<HTMLElement>('[data-salmon-focused], [data-autofocus]')?.focus({ preventScroll: true });
   }
-  return () =>
+  const release = keepModal(el, () => el.isConnected);
+  return () => {
+    release();
     closeFocusReturn(el, el, [el], null, () => {
       if (el.open) el.close();
     });
+  };
 }
 
 function cssWidth(value: number | string | undefined): string | undefined {
@@ -344,6 +348,8 @@ function DataGridEditDialog({ target }: { target: EditTarget }) {
       data-row-id={rowId}
       data-sheet={sheet ? 'dialog' : undefined}
       onCancel={(event) => {
+        // A file input in a field or template fires a bubbling `cancel` when its picker is dismissed.
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         editing.cancel('keyboard');
       }}

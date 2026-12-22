@@ -23,6 +23,7 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { addDismissLayer, dismissLayers } from './dismiss.js';
 import { closeFocusReturn, openFocusReturn, settleFocusReturn } from './focus-return.js';
+import { keepModal } from './keep-modal.js';
 
 export type DialogHostReason = 'escape' | 'outside' | 'submit';
 
@@ -99,8 +100,6 @@ export function useDialogHost(ref: RefObject<HTMLDialogElement | null>, options:
     if (!el) return;
     const doc = el.ownerDocument;
     let downOutside = false;
-    // Set while the browser closes the dialog on its own (see `onCancel`).
-    let forced: { readonly focused: Element | null } | null = null;
     // A popup (dismiss layer) open inside the dialog: the press or key is its own.
     // Data Grid popovers (`data-salmon-popover`) keep their own dismissal outside the stack.
     const layerInside = (): boolean => dismissLayers(doc).some((l) => l !== el && el.contains(l)) || !!el.querySelector('[data-salmon-popover]');
@@ -109,17 +108,7 @@ export function useDialogHost(ref: RefObject<HTMLDialogElement | null>, options:
       if (event.target !== el) return;
       // Escape on a modal dialog: never close natively.
       event.preventDefault();
-      // Chrome makes a second Escape without a user activation in between not cancelable and closes the dialog.
-      forced = event.cancelable ? null : { focused: doc.activeElement };
       if (latest.current.escape) latest.current.onRequestClose('escape', event);
-    };
-    const onClose = (): void => {
-      const by = forced;
-      forced = null;
-      // Closed by the browser although the owner keeps it open (Escape off, a veto, a pending confirm): show it again.
-      if (!by || el.open || !latest.current.open || !latest.current.modal) return;
-      el.showModal();
-      if (el.contains(by.focused)) (by.focused as HTMLElement).focus({ preventScroll: true });
     };
     const onKeyDown = (event: KeyboardEvent): void => {
       // Modeless dialogs get no `cancel` event. At the document (bubble), so content handlers
@@ -150,14 +139,15 @@ export function useDialogHost(ref: RefObject<HTMLDialogElement | null>, options:
     };
     const listeners = [
       [el, 'cancel', onCancel],
-      [el, 'close', onClose],
       [doc, 'keydown', onKeyDown],
       [doc, 'pointerdown', onPointerDown, true],
       [el, 'click', onClick],
       [el, 'submit', onSubmit],
     ] as [EventTarget, string, (event: never) => void, boolean?][];
     for (const [target, type, fn, capture] of listeners) target.addEventListener(type, fn as EventListener, capture);
+    const release = keepModal(el, () => latest.current.open && latest.current.modal);
     return () => {
+      release();
       for (const [target, type, fn, capture] of listeners) target.removeEventListener(type, fn as EventListener, capture);
     };
   }, [ref]);
