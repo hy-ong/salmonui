@@ -52,6 +52,10 @@ export function indicatorSeries(props: ChartProps, spec: ChartSpec): IndicatorRe
     const text = props.text;
     const name = ind.name ?? text?.[ind.kind] ?? LABEL[ind.kind];
     const named = (key: 'Period' | 'Band' | 'Histogram' | 'Signal' | 'K' | 'D', fallback: string, period = p): string => (text?.[`indicator${key}`] ?? `{name} ${fallback}`).replace('{name}', () => name).replace('{period}', `${period}`);
+    // Overbought / oversold zones: two axis lines and the band between them.
+    const z = ind.zones && (ind.kind === 'rsi' || ind.kind === 'stochastic') ? (typeof ind.zones === 'object' ? ind.zones : {}) : null;
+    const upper = z?.upper ?? (ind.kind === 'rsi' ? 70 : 80);
+    const lower = z?.lower ?? (ind.kind === 'rsi' ? 30 : 20);
     const line = (suffix: string, label: string, y: Float64Array, extra: Partial<CompiledSeries> = {}): CompiledSeries => ({
       ...src,
       id: suffix ? `${id}-${suffix}` : id,
@@ -63,6 +67,7 @@ export function indicatorSeries(props: ChartProps, spec: ChartSpec): IndicatorRe
       high: undefined,
       open: undefined,
       close: undefined,
+      thresholds: z ? [lower, upper] : undefined,
       color: ind.color ?? src.color,
       generated: true,
       options: { type: 'line', id, name: label, markers: false, labels: false, tooltip: true, xField: src.options.xField },
@@ -112,11 +117,7 @@ export function indicatorSeries(props: ChartProps, spec: ChartSpec): IndicatorRe
         break;
       }
     }
-    // Overbought / oversold zones: two axis lines and the band between them.
-    if (ind.zones && (ind.kind === 'rsi' || ind.kind === 'stochastic')) {
-      const z = typeof ind.zones === 'object' ? ind.zones : {};
-      const upper = z.upper ?? (ind.kind === 'rsi' ? 70 : 80);
-      const lower = z.lower ?? (ind.kind === 'rsi' ? 30 : 20);
+    if (z) {
       const a = axes.get(yAxis) ?? spec.axes.get(yAxis);
       if (a) {
         const o = a.options;

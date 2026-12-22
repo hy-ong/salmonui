@@ -163,6 +163,8 @@ export interface CompiledSeries {
   readonly boxes?: readonly number[][] | undefined;
   /** Bullet targets per point. */
   readonly targets?: readonly Float64Array[] | undefined;
+  /** Zone values of an indicator: its value axis reaches them, so their lines stay in view. */
+  readonly thresholds?: readonly number[] | undefined;
   readonly hidden: boolean;
   /** Generated series (Pareto line, trendlines) are not in the table. */
   readonly generated?: boolean | undefined;
@@ -618,7 +620,7 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
       continue;
     }
     growAll(xe, [s.x, p.errXLow, p.errXHigh]);
-    growAll(ye, [p.y1, p.y0, s.low, s.high, p.errLow, p.errHigh, ...(s.targets ?? [])]);
+    growAll(ye, [p.y1, p.y0, s.low, s.high, p.errLow, p.errHigh, ...(s.targets ?? []), s.thresholds]);
     if (p.boxes) growAll(ye, p.boxes.map((b) => [b.min, b.max, ...b.outliers]));
     // Bars and areas grow from zero; price bars (candle, OHLC, high-low) span their own range.
     if ((isBandType(s.type) && !isPrice(s.type)) || s.type === 'area') grow(ye, 0);

@@ -776,7 +776,7 @@ describe('Chart: Analysis', () => {
     assert.equal(yv(osc, 'rsi', 40), v.rsi(close, 14)[40]);
     const rsiAxis = osc.axes.find((a) => a.id === 'rsi-axis');
     assert.ok(rsiAxis, 'an oscillator gets its own axis');
-    assert.deepEqual(rsiAxis.lines.map((l) => l.label), ['75'], 'no line for 25: every RSI value lies above 34');
+    assert.deepEqual(rsiAxis.lines.map((l) => l.label), ['75', '25'], 'the axis reaches both zone lines');
     assert.equal(rsiAxis.bands.length, 1);
     // ATR and accumulation / distribution (volumeField).
     const vol = run([{ id: 'atr', kind: 'atr', seriesId: 'p' }, { id: 'ad', kind: 'accumulationDistribution', seriesId: 'p' }]);
