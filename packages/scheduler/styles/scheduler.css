@@ -80,9 +80,10 @@
 .salmon-scheduler__button { display: inline-flex; align-items: center; justify-content: center; gap: var(--salmon-space-3); white-space: nowrap; border-color: transparent; background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent); }
 
 /* View switcher: a segmented control. A gray track holds the segments; the
-   chosen one is a raised chip, the others are clear, no lines between. */
-.salmon-scheduler__views { flex-wrap: nowrap; gap: 2px; max-inline-size: 100%; overflow-x: auto; padding: 2px; border-radius: var(--salmon-radius-md); background: var(--salmon-surface-sunken); }
-.salmon-scheduler__views > .salmon-scheduler__button { min-block-size: calc(var(--salmon-control-height-md, 32px) - 4px); border-radius: calc(var(--salmon-radius-md) - 2px); background: transparent; }
+   chosen one is a raised chip, the others are clear, no lines between. The
+   segment corners are concentric with the track's. */
+.salmon-scheduler__views { --salmon-scheduler-views-inset: 2px; flex-wrap: nowrap; gap: 2px; max-inline-size: 100%; overflow-x: auto; padding: var(--salmon-scheduler-views-inset); border-radius: var(--salmon-radius-md); background: var(--salmon-surface-sunken); }
+.salmon-scheduler__views > .salmon-scheduler__button { min-block-size: calc(var(--salmon-control-height-md, 32px) - 2 * var(--salmon-scheduler-views-inset)); border-radius: calc(var(--salmon-radius-md) - var(--salmon-scheduler-views-inset)); background: transparent; }
 
 select.salmon-scheduler__select {
   appearance: none;

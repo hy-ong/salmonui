@@ -68,14 +68,14 @@
 .salmon-gantt-dialog__button[data-variant='primary'] { background: var(--salmon-color-primary); border-color: var(--salmon-color-primary); color: var(--salmon-color-primary-on); }
 .salmon-gantt__toolbar-item[data-align='end'] { margin-inline-start: auto; }
 
-/* Adaptive pane switcher: a segmented control. The gray fills join into one
-   track; the chosen pane is a raised chip inset by a 1px track-colored edge. */
-.salmon-gantt__toolbar[role='group'] { gap: 0; }
-.salmon-gantt__toolbar[role='group'] > .salmon-gantt__toolbar-item:not(:first-child) { border-start-start-radius: 0; border-end-start-radius: 0; }
-.salmon-gantt__toolbar[role='group'] > .salmon-gantt__toolbar-item:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
-.salmon-gantt__toolbar[role='group'] > .salmon-gantt__toolbar-item[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--salmon-text-primary) 8%, var(--salmon-surface-overlay));
-  border-radius: var(--salmon-radius-md);
+/* Adaptive pane switcher: a segmented control. A gray track holds the panes;
+   the chosen one is a raised chip, the others are clear, no lines between.
+   The segment corners are concentric with the track's. */
+.salmon-gantt__pane-switch { --salmon-gantt-pane-switch-inset: 2px; display: inline-flex; gap: 2px; padding: var(--salmon-gantt-pane-switch-inset); border-radius: var(--salmon-radius-md); background: var(--salmon-surface-sunken); }
+.salmon-gantt__pane-switch > .salmon-gantt__toolbar-item { min-block-size: calc(var(--salmon-control-height-md, 32px) - 2 * var(--salmon-gantt-pane-switch-inset)); border-radius: calc(var(--salmon-radius-md) - var(--salmon-gantt-pane-switch-inset)); background: transparent; }
+.salmon-gantt__pane-switch > .salmon-gantt__toolbar-item:hover:not([aria-pressed='true']) { background: color-mix(in srgb, var(--salmon-text-primary) 6%, transparent); }
+.salmon-gantt__pane-switch > .salmon-gantt__toolbar-item[aria-pressed='true'] {
+  border-color: transparent;
   background: var(--salmon-surface-overlay);
   box-shadow: var(--salmon-shadow-sm);
 }
@@ -420,7 +420,7 @@
 
 @media (prefers-contrast: more) {
   .salmon-gantt,
-  .salmon-gantt__toolbar[role='group'] > .salmon-gantt__toolbar-item[aria-pressed='true'] { border-color: var(--salmon-border-default); }
+  .salmon-gantt__pane-switch > .salmon-gantt__toolbar-item[aria-pressed='true'] { border-color: var(--salmon-border-default); }
 }
 
 @media (forced-colors: active) {
@@ -434,7 +434,7 @@
   .salmon-gantt__connector path { stroke: CanvasText; }
   .salmon-gantt__connector .salmon-gantt__connector-arrow { fill: CanvasText; }
   .salmon-gantt__baseline { background: GrayText; forced-color-adjust: none; }
-  .salmon-gantt__toolbar[role='group'] > .salmon-gantt__toolbar-item[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .salmon-gantt__pane-switch > .salmon-gantt__toolbar-item[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
 
 @media print {
