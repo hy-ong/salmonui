@@ -159,7 +159,10 @@ export interface HeatLayout {
   /** Plan of the drawn x labels: index `i / interval` for column `i`. */
   readonly xPlan: AxisLabelPlan;
   readonly xLabels: readonly string[];
+  /** Drawn y labels, cut to `maxLabelWidth`. */
   readonly yLabels: readonly string[];
+  /** Full y labels: tooltip, announcements, table and CSV. */
+  readonly yNames: readonly string[];
   readonly xSide: 'top' | 'bottom';
   readonly ySide: 'left' | 'right';
   /** Gradient legend bar, or null. */
@@ -174,7 +177,8 @@ export function heatLayout(m: HeatMatrix, props: HeatMapProps, size: { width: nu
   const fy = keyFormatter(props.yAxis, locale, props.timeZone);
   const xLabels = m.xKeys.map(fx);
   const yMax = props.yAxis?.maxLabelWidth ?? 120;
-  const yLabels = m.yKeys.map((k) => truncateText(fy(k), yMax));
+  const yNames = m.yKeys.map((k) => fy(k));
+  const yLabels = yNames.map((l) => truncateText(l, yMax));
   const yw = Math.ceil(Math.max(0, ...yLabels.map((l) => textWidth(l)))) + (props.yAxis?.labelGroups?.length ? GROUP_ROW + 4 : 0);
   const xSide = props.xAxis?.position === 'top' ? 'top' : 'bottom';
   const ySide = props.yAxis?.position === 'end' ? 'right' : 'left';
@@ -195,6 +199,24 @@ export function heatLayout(m: HeatMatrix, props: HeatMapProps, size: { width: nu
       ],
     });
   const lh = lineHeight('sm');
+  // The gradient legend takes its room out of the frame's plot; the x labels are planned on what is left.
+  const place = (f: FrameLayout): { plot: Rect; gradient: Rect | null } => {
+    const p = f.plot;
+    if (!gradientLegend) return { plot: p, gradient: null };
+    const bar = 10;
+    if (lp === 'start' || lp === 'end') {
+      // Bar plus value labels beside it.
+      const w = bar + 56;
+      const width = Math.max(1, p.width - w);
+      return lp === 'end'
+        ? { gradient: { x: size.width - 8 - 48 - bar, y: p.y, width: bar, height: p.height }, plot: { ...p, width } }
+        : { gradient: { x: 8, y: p.y, width: bar, height: p.height }, plot: { ...p, x: p.x + w, width } };
+    }
+    const h = bar + lh + 10;
+    // A top legend sits above the labels of a top x axis.
+    const top = (xSide === 'top' ? f.axes.get('x')?.y : undefined) ?? p.y;
+    return { gradient: { x: p.x, y: lp === 'top' ? top : size.height - 8 - h, width: p.width, height: bar }, plot: { ...p, height: Math.max(1, p.height - h), y: lp === 'top' ? p.y + h : p.y } };
+  };
   let frame = build(lh);
   // Only every `interval`-th label is drawn, so only those take part in the overlap plan.
   const every = Math.max(1, props.xAxis?.interval ?? 1);
@@ -205,34 +227,15 @@ export function heatLayout(m: HeatMatrix, props: HeatMapProps, size: { width: nu
     const mode = props.xAxis?.labelOverlap ?? 'auto';
     return planHorizontalLabels(shown, positions, mode, props.xAxis?.maxLabelWidth === undefined ? { spacing: step } : { spacing: step, maxWidth: props.xAxis.maxLabelWidth });
   };
-  let xPlan = plan(frame.plot);
+  let xPlan = plan(place(frame).plot);
   if (xPlan.thickness !== lh) {
     frame = build(xPlan.thickness);
-    xPlan = plan(frame.plot);
+    xPlan = plan(place(frame).plot);
   }
-  let plot = frame.plot;
-  let gradient: Rect | null = null;
-  if (gradientLegend) {
-    const bar = 10;
-    if (lp === 'start' || lp === 'end') {
-      // Bar plus value labels beside it.
-      const w = bar + 56;
-      if (lp === 'end') {
-        gradient = { x: size.width - 8 - 48 - bar, y: plot.y, width: bar, height: plot.height };
-        plot = { ...plot, width: Math.max(1, plot.width - w) };
-      } else {
-        gradient = { x: 8, y: plot.y, width: bar, height: plot.height };
-        plot = { ...plot, x: plot.x + w, width: Math.max(1, plot.width - w) };
-      }
-    } else {
-      const h = bar + lh + 10;
-      gradient = { x: plot.x, y: lp === 'top' ? plot.y : size.height - 8 - h, width: plot.width, height: bar };
-      plot = { ...plot, height: Math.max(1, plot.height - h), y: lp === 'top' ? plot.y + h : plot.y };
-    }
-  }
+  const { plot, gradient } = place(frame);
   const xs = bandScale({ domain: m.xKeys, range: [plot.x, plot.x + plot.width], paddingInner: 0, paddingOuter: 0, reversed: props.xAxis?.reversed });
   const ys = bandScale({ domain: m.yKeys, range: [plot.y, plot.y + plot.height], paddingInner: 0, paddingOuter: 0, reversed: props.yAxis?.reversed });
-  return { frame, plot, xs, ys, xPlan, xLabels, yLabels, xSide, ySide, gradient, groupRow: GROUP_ROW };
+  return { frame, plot, xs, ys, xPlan, xLabels, yLabels, yNames, xSide, ySide, gradient, groupRow: GROUP_ROW };
 }
 
 /** Cell at a drawing point by index arithmetic, or -1. */

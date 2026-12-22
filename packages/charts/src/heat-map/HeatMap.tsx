@@ -6,7 +6,7 @@
 // to a lazy canvas layer; axes, labels and the legend stay SVG.
 
 import { useEffect, useId, useMemo, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
-import { arcPath, lineHeight, n2, numberFormatter, pct, rotatedBox, tableModel, textWidth, type HeatMatrix } from '#viz';
+import { arcPath, lineHeight, n2, numberFormatter, pct, tableModel, textWidth, type HeatMatrix } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { formatMessage, type LocaleMessage } from '../internal/message.js';
@@ -37,10 +37,13 @@ export function HeatMap(props: HeatMapProps): ReactNode {
   // Matrix and colors are O(cells): recomputed only when their inputs change, never on hover or focus.
   const m = useMemo(() => buildMatrix({ data, xField, yField, valueField, sizeField, xAxis, yAxis }), [data, xField, yField, valueField, sizeField, xAxis, yAxis]);
   const colors = useMemo(() => {
-    const base = cellColors(m, { data, colorScale }, new Set(hiddenList));
+    const hiddenSteps = new Set(hiddenList);
+    const base = cellColors(m, { data, colorScale }, hiddenSteps);
     if (!getCellStyle) return base;
     const list = base.colors.slice();
     for (let i = 0; i < list.length; i++) {
+      // A cell of a hidden step stays empty whatever its own color is.
+      if (base.steps && hiddenSteps.has(base.steps[i] as number)) continue;
       const c = getCellStyle(cellOf(m, base, i))?.color;
       if (c) list[i] = c;
     }
@@ -66,14 +69,14 @@ export function HeatMap(props: HeatMapProps): ReactNode {
   const labelOf = (cell: HeatMapCell) => (props.formatCell ? props.formatCell(cell) : Number.isFinite(cell.value) ? cellFmt(cell.value) : '');
   const xTitle = props.xAxis?.title ?? text.column;
   const yTitle = props.yAxis?.title ?? text.row;
-  const describeCell = (cell: HeatMapCell) => `${layout.yLabels[cell.y]}, ${layout.xLabels[cell.x]}: ${Number.isFinite(cell.value) ? labelOf(cell) || valueFmt(cell.value) : text.noValue}`;
+  const describeCell = (cell: HeatMapCell) => `${layout.yNames[cell.y]}, ${layout.xLabels[cell.x]}: ${Number.isFinite(cell.value) ? labelOf(cell) || valueFmt(cell.value) : text.noValue}`;
   const [lo, hi] = colors.extent;
   const summary =
     props.description ??
     formatMessage(total === 0 ? text.summaryEmpty : text.summary, { chart: text.heatMap, rows: formatMessage(text.rows, { count: m.rows }, locale), columns: formatMessage(text.columns, { count: m.columns }, locale), from: valueFmt(lo), to: valueFmt(hi) });
   const table = tableModel(props.title ?? text.heatMap, [yTitle, xTitle, text.value], total, (r, c) => {
     const cell = cellOf(m, colors, r);
-    return c === 0 ? (layout.yLabels[cell.y] as string) : c === 1 ? (layout.xLabels[cell.x] as string) : Number.isFinite(cell.value) ? labelOf(cell) || valueFmt(cell.value) : text.noValue;
+    return c === 0 ? (layout.yNames[cell.y] as string) : c === 1 ? (layout.xLabels[cell.x] as string) : Number.isFinite(cell.value) ? labelOf(cell) || valueFmt(cell.value) : text.noValue;
   });
   useVizInstance(props.ref, frame, { name: 'heat-map', csv: () => ({ columns: table.columns, rows: table.rows }) });
   const selection = props.selection;
@@ -140,7 +143,9 @@ export function HeatMap(props: HeatMapProps): ReactNode {
     nx = Math.max(0, Math.min(m.columns - 1, nx));
     ny = Math.max(0, Math.min(m.rows - 1, ny));
     const i = ny * m.columns + nx;
-    store.set({ focus: i, hover: -1, tip: { x: layout.xs.map(nx), y: layout.ys.map(ny) } });
+    // The keyboard target replaces the pointer's.
+    hoverAt(-1, 0, 0);
+    store.set({ focus: i, tip: { x: layout.xs.map(nx), y: layout.ys.map(ny) } });
   };
 
   return (
@@ -244,7 +249,7 @@ function HeatCells({ m, colors, layout, props, labelOf }: PartProps & { readonly
         const R = Math.min(bw, bh) / 2 - 1;
         const sv = m.sizes ? (m.sizes[i] as number) : v;
         const sizeR = sMax > 0 && sv === sv ? R * Math.sqrt(Math.abs(sv) / sMax) : R;
-        const fill = bubble === 'size' ? 'var(--salmon-chart-1)' : color;
+        const fill = bubble === 'size' && !hiddenStep ? 'var(--salmon-chart-1)' : color;
         if (bubble === 'sector') {
           const t = hi > lo ? (v - lo) / (hi - lo) : 1;
           out.push(<path key={i} className="salmon-heat-map-cell" d={arcPath(cx, cy, 0, R, 0, Math.max(0.0001, t) * Math.PI * 2)} style={{ fill }} />);
@@ -286,7 +291,7 @@ function HeatAxes({ m, layout, props }: PartProps): ReactNode {
     if (xPlan.angle) {
       const ty = top ? plot.y - 6 : plot.y + plot.height + 6;
       xl.push(
-        <text key={i} x={n2(cx)} y={n2(ty)} textAnchor="end" dominantBaseline="central" transform={`rotate(${xPlan.angle} ${n2(cx)} ${n2(ty)})`}>
+        <text key={i} x={n2(cx)} y={n2(ty)} textAnchor={top ? 'start' : 'end'} dominantBaseline="central" transform={`rotate(${xPlan.angle} ${n2(cx)} ${n2(ty)})`}>
           {lines[0]}
         </text>,
       );
@@ -310,7 +315,7 @@ function HeatAxes({ m, layout, props }: PartProps): ReactNode {
       </text>,
     );
   }
-  const xThick = xPlan.angle ? rotatedBox(Math.max(0, ...layout.xLabels.map((l) => textWidth(l))), lh, xPlan.angle).height : xPlan.thickness;
+  const xThick = xPlan.thickness;
   const groupsX = (props.xAxis?.labelGroups ?? []).map((g, k) => {
     const a = Math.min(xs.start(g.from), xs.start(g.to));
     const b = Math.max(xs.start(g.from), xs.start(g.to)) + xs.bandwidth;
@@ -439,7 +444,7 @@ function HeatTooltip({ frame, m, colors, layout, props, describe, idBase, noValu
       ) : (
         <>
           <div className="salmon-viz-tooltip-header">
-            {layout.yLabels[cell.y]} · {layout.xLabels[cell.x]}
+            {layout.yNames[cell.y]} · {layout.xLabels[cell.x]}
           </div>
           <div className="salmon-viz-tooltip-row">
             <span className="salmon-viz-tooltip-swatch" style={{ background: cell.color }} />
@@ -468,9 +473,13 @@ function HeatCanvas({ m, colors, layout, size, props }: PartProps & { readonly c
     draw();
     const media = globalThis.matchMedia?.('(prefers-color-scheme: dark)');
     media?.addEventListener?.('change', draw);
+    // A theme change on the root redraws: the canvas holds resolved token colors.
+    const observer = typeof MutationObserver === 'undefined' ? null : new MutationObserver(draw);
+    observer?.observe(el.ownerDocument.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-color-scheme'] });
     return () => {
       cancelled = true;
       media?.removeEventListener?.('change', draw);
+      observer?.disconnect();
     };
   }, [m, colors, rx, ry, plot.width, plot.height]);
   return <canvas ref={ref} className="salmon-viz-canvas salmon-heat-map-canvas" aria-hidden="true" style={{ left: pct(plot.x, size.width), top: pct(plot.y, size.height), width: pct(plot.width, size.width), height: pct(plot.height, size.height) }} />;

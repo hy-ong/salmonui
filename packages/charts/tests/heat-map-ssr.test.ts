@@ -25,6 +25,8 @@ describe('HeatMap server render', () => {
     assert.match(html, /Heat map, 2 rows by 3 columns, values from 1 to 6\./);
     assert.match(html, /aria-roledescription="heat map"/);
     assert.match(html, /<th scope="row">PM<\/th><td>Tue<\/td><td>No value<\/td>/);
+    const long = 'A row label longer than its label width';
+    assert.match(render({ data: [[1]], yAxis: { labels: [long], maxLabelWidth: 60 } }), new RegExp(`<th scope="row">${long}</th>`), 'the table keeps the full label');
     const big = render({ data: Array.from({ length: 40 }, (_, y) => Array.from({ length: 40 }, (_, x) => x + y)), renderer: 'svg' });
     assert.match(big, /1100 more cells not shown/);
   });
@@ -57,6 +59,8 @@ describe('HeatMap server render', () => {
   it('rotates, positions and reverses axes', () => {
     const long = render({ data: [[1, 2, 3, 4, 5, 6, 7, 8]], xAxis: { labels: Array.from({ length: 8 }, (_, i) => `Category number ${i}`), labelOverlap: 'rotate45' } });
     assert.match(long, /transform="rotate\(-45 /);
+    const above = render({ data: [[1, 2, 3, 4, 5, 6, 7, 8]], xAxis: { position: 'top', labels: Array.from({ length: 8 }, (_, i) => `Category number ${i}`), labelOverlap: 'rotate45' } });
+    assert.match(above, /text-anchor="start" dominant-baseline="central" transform="rotate\(-45 /, 'labels of a top axis rise away from the cells');
     const top = render({ data: table, xAxis: { position: 'top', labels: ['a', 'b', 'c'] }, yAxis: { position: 'end', labels: ['r', 's'] } });
     assert.match(top, /<text x="[\d.]+" y="[\d.]+" text-anchor="start" dominant-baseline="central">r<\/text>/);
     const rev = cells(render({ data: [[1, 2]], xAxis: { reversed: true }, legend: false }));
@@ -103,6 +107,12 @@ describe('HeatMap server render', () => {
     assert.match(list, /role="toolbar" aria-label="Legend"/);
     assert.equal(count(list, /aria-pressed="false"/g), 1);
     assert.match(list, /data-hidden=""/, 'cells of a hidden step are drawn empty');
+    const styled = render({ data: [[0, 10]], colorScale: { kind: 'steps', stops: [{ value: 0, color: '#111111' }, { value: 5, color: '#555555' }] }, hiddenItems: [1], getCellStyle: () => ({ color: '#abcdef' }) });
+    assert.deepEqual(cells(styled), ['#abcdef', 'var(--salmon-surface-sunken)'], 'getCellStyle does not bring a hidden step back');
+    const topLegend = render({ data: [[0, 10]], xAxis: { position: 'top' }, legend: { position: 'top' } });
+    const valueY = Number(/data-kind="gradient">.*?<text x="[\d.]+" y="([\d.]+)"/.exec(topLegend)![1]);
+    const labelY = Number(/data-axis="x"><text x="[\d.]+" y="([\d.]+)"/.exec(topLegend)![1]);
+    assert.ok(valueY < labelY - 12, 'a top legend sits above the labels of a top axis');
   });
   it('draws empty cells with the neutral empty color', () => {
     assert.match(render({ data: table }), /style="fill:var\(--salmon-surface-sunken\)" data-empty=""/);
