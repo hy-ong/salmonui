@@ -4,7 +4,7 @@
 //   ?target                attach through `target` instead of wrapping
 //   ?target&late           Mention mounts only when window.__mountMention() runs (a lazily loaded Mention)
 //   ?dir=rtl  ?scheme=dark
-//   ?keepChar  ?suffix=<s>  ?multiWord  ?leading=0  ?min=<n>  ?max=<n>  ?highlight
+//   ?keepChar=0  ?suffix=<s>  ?multiWord  ?leading=0  ?min=<n>  ?max=<n>  ?highlight
 //   ?remote                people come from a remote source (300 ms latency, 50 ms debounce)
 //   ?veto                  onBeforeInsert cancels inserting "Bob"
 //   ?controlled            the textarea is a controlled React input
@@ -75,7 +75,7 @@ const remote: MentionDataSource<Person> = {
 };
 
 const triggers: MentionTrigger<Person>[] = [
-  { char: '@', data: params.has('remote') ? remote : PEOPLE, keepChar: params.has('keepChar'), suffix: params.get('suffix') ?? '' },
+  { char: '@', data: params.has('remote') ? remote : PEOPLE, ...(params.has('keepChar') ? { keepChar: params.get('keepChar') !== '0' } : {}), ...(params.has('suffix') ? { suffix: params.get('suffix') ?? '' } : {}) },
   { char: '#', data: TAGS, keepChar: true, suffix: ' ' },
 ];
 

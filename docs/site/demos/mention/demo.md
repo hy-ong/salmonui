@@ -6,5 +6,5 @@ category: dropdowns
 
 Type `@` to list people or `#` to list tags, then keep typing to filter:
 "jose" finds "José García". Arrow keys move through the list (Dara is
-disabled and skipped), Enter or Tab inserts, Escape closes. People are
-inserted without the `@`; tags keep their `#`. Ctrl+Z undoes an insertion.
+disabled and skipped), Enter or Tab inserts the trigger
+and the value (`@ana `), Escape closes. Ctrl+Z undoes an insertion.

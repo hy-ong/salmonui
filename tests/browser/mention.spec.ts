@@ -58,13 +58,13 @@ test.describe('Mention', () => {
     await page.keyboard.type('@bo');
     await expect(options(page)).toHaveText(['Bob Jones']);
     await page.keyboard.press('Enter');
-    await expect(field(page)).toHaveValue('Bob Jones');
+    await expect(field(page)).toHaveValue('@bob ');
 
     await open(page, 'target');
     await page.keyboard.type('@da');
     await expect(options(page)).toHaveText(['Dave Brown']);
     await page.keyboard.press('Tab');
-    await expect(field(page)).toHaveValue('Dave Brown');
+    await expect(field(page)).toHaveValue('@dave ');
   });
 
   test('a trigger typed before Mention mounts opens the list when it mounts, only in the focused field', async ({ page }) => {
@@ -74,7 +74,7 @@ test.describe('Mention', () => {
     await page.evaluate(() => (window as unknown as { __mountMention: () => void }).__mountMention());
     await expect(options(page)).toHaveText(['Alice Smith', 'Malik Ali']);
     await page.keyboard.press('Enter');
-    await expect(field(page)).toHaveValue('Hi Alice Smith');
+    await expect(field(page)).toHaveValue('Hi @alice ');
     // Not focused: existing text with a trigger before the caret stays closed on mount.
     await page.goto(url('target&late'));
     await field(page).fill('Hi @al');
@@ -88,22 +88,22 @@ test.describe('Mention', () => {
     await expect(options(page)).toHaveText(['Alice Smith']);
   });
 
-  test('inserted text drops the trigger by default; keepChar and suffix', async ({ page }) => {
+  test('inserts the trigger, the value and a space by default; keepChar and suffix', async ({ page }) => {
     await open(page);
     await page.keyboard.type('Hi @ali');
     await page.keyboard.press('Enter');
-    await expect(field(page)).toHaveValue('Hi Alice Smith');
+    await expect(field(page)).toHaveValue('Hi @alice ');
+    await expect(popup(page)).toHaveCount(0);
+    // The caret sits after the suffix.
+    expect(await field(page).evaluate((el: HTMLTextAreaElement) => el.selectionStart)).toBe('Hi @alice '.length);
+    await page.keyboard.type('x');
+    await expect(field(page)).toHaveValue('Hi @alice x');
     await expect(popup(page)).toHaveCount(0);
 
-    await open(page, 'keepChar&suffix=%20');
+    await open(page, 'keepChar=0&suffix=');
     await page.keyboard.type('Hi @ali');
     await page.keyboard.press('Enter');
-    await expect(field(page)).toHaveValue('Hi @Alice Smith ');
-    // The caret sits after the suffix.
-    expect(await field(page).evaluate((el: HTMLTextAreaElement) => el.selectionStart)).toBe('Hi @Alice Smith '.length);
-    await page.keyboard.type('x');
-    await expect(field(page)).toHaveValue('Hi @Alice Smith x');
-    await expect(popup(page)).toHaveCount(0);
+    await expect(field(page)).toHaveValue('Hi alice');
   });
 
   test('requireLeadingSpace ignores a trigger inside a word unless turned off', async ({ page }) => {
@@ -176,8 +176,8 @@ test.describe('Mention', () => {
     await open(page, 'controlled');
     await page.keyboard.type('Hi @bo');
     await page.keyboard.press('Enter');
-    await expect(field(page)).toHaveValue('Hi Bob Jones');
-    expect((await log(page)).value).toBe('Hi Bob Jones');
+    await expect(field(page)).toHaveValue('Hi @bob ');
+    expect((await log(page)).value).toBe('Hi @bob ');
     await page.keyboard.press('ControlOrMeta+z');
     await expect(field(page)).toHaveValue('Hi @bo');
   });
@@ -188,15 +188,15 @@ test.describe('Mention', () => {
       await open(page, `events&field=salmon${mode === 'controlled' ? '&controlled' : ''}&suffix=%20`);
       await page.keyboard.type('Hi @bo');
       await page.keyboard.press('Enter');
-      await expect(field(page)).toHaveValue('Hi Bob Jones ');
-      if (mode === 'controlled') expect((await log(page)).value).toBe('Hi Bob Jones ');
+      await expect(field(page)).toHaveValue('Hi @bob ');
+      if (mode === 'controlled') expect((await log(page)).value).toBe('Hi @bob ');
       await page.keyboard.type('and @al');
       await options(page).filter({ hasText: 'Alice Smith' }).click();
-      await expect(field(page)).toHaveValue('Hi Bob Jones and Alice Smith ');
+      await expect(field(page)).toHaveValue('Hi @bob and @alice ');
       await expect(field(page)).toBeFocused();
       await page.keyboard.type('!');
-      await expect(field(page)).toHaveValue('Hi Bob Jones and Alice Smith !');
-      if (mode === 'controlled') expect((await log(page)).value).toBe('Hi Bob Jones and Alice Smith !');
+      await expect(field(page)).toHaveValue('Hi @bob and @alice !');
+      if (mode === 'controlled') expect((await log(page)).value).toBe('Hi @bob and @alice !');
       expect(problems).toEqual([]);
     });
   }
@@ -211,10 +211,10 @@ test.describe('Mention', () => {
     await page.keyboard.press('Backspace');
     await page.keyboard.type('al');
     await options(page).nth(1).click();
-    await expect(field(page)).toHaveValue('Malik Ali');
+    await expect(field(page)).toHaveValue('@malik ');
     const l = await log(page);
     expect(l.before).toBe(2);
-    expect(l.inserts).toEqual([{ text: 'Malik Ali', trigger: '@', source: 'pointer' }]);
+    expect(l.inserts).toEqual([{ text: '@malik ', trigger: '@', source: 'pointer' }]);
     // Focus never left the field.
     expect(await page.evaluate(() => document.activeElement?.id)).toBe('field');
   });
@@ -244,7 +244,7 @@ test.describe('Mention', () => {
     await page.keyboard.type(' @');
     await expect(popup(page)).toBeVisible();
     await page.keyboard.press('Tab');
-    await expect(field(page)).toHaveValue('@x Alice Smith');
+    await expect(field(page)).toHaveValue('@x @alice ');
     expect(await page.evaluate(() => document.activeElement?.id)).toBe('field');
     expect((await log(page)).opens.map((o) => `${o.open}:${o.reason}`)).toEqual(['true:trigger', 'false:escape', 'true:trigger', 'false:insert']);
   });
@@ -305,7 +305,7 @@ test.describe('Mention', () => {
     await expect(options(page)).toHaveText(['Alice Smith']);
     expect((await log(page)).aborted).toBeGreaterThanOrEqual(1);
     await page.keyboard.press('Enter');
-    await expect(field(page)).toHaveValue('Alice Smith');
+    await expect(field(page)).toHaveValue('@alice ');
     await page.keyboard.type(' @fail');
     await expect(popup(page).getByRole('alert')).toHaveText('Could not load suggestions');
   });

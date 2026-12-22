@@ -455,6 +455,7 @@ export function ConversationComposer(props: ConversationComposerProps): ReactNod
             triggers={triggers}
             getItemLabel={(u) => u.name}
             getItemValue={(u) => u.id}
+            getInsertText={(u) => u.name}
             onBeforeInsert={(event) => {
               const p = propsRef.current;
               if (!p.onBeforeMentionSelect) return;

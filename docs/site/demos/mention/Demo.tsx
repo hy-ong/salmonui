@@ -27,10 +27,9 @@ const tags: readonly Person[] = [
   { value: 'question', label: 'question' },
 ];
 
-// `@` inserts the name and a space; `#` keeps the hash and adds a space.
 const triggers: readonly MentionTrigger<Person>[] = [
-  { char: '@', data: people, suffix: ' ' },
-  { char: '#', data: tags, keepChar: true, suffix: ' ' },
+  { char: '@', data: people },
+  { char: '#', data: tags },
 ];
 
 export default function MentionDemo() {

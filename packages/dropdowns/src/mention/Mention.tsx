@@ -19,6 +19,7 @@ import type { AnchorRect } from '@salmonui/core/internal/position';
 import { createCollection, defaultItemDisabled, defaultItemLabel, defaultItemValue, type Collection } from '../internal/collection/collection.js';
 import { createRemoteCollection, type RemoteCollection } from '../internal/collection/remote.js';
 import { createSearchIndex, matchRanges, type SearchIndex } from '../internal/collection/search.js';
+import { useListScroll } from '../dropdown/overlay.js';
 import { applyRovingMove, firstEnabled as firstEnabledIndex } from '@salmonui/core/internal/roving';
 import { replaceText } from '@salmonui/core/internal/text-edit';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
@@ -293,7 +294,7 @@ export function Mention<T = MentionItem>(props: MentionProps<T>): ReactNode {
       const props = p();
       const triggers = triggersOf();
       const match = findMention(at.value, at.caret, triggers, { requireLeadingSpace: props.requireLeadingSpace ?? true, multiWord: props.multiWord ?? false });
-      if (!match) {
+      if (!match || props.validateSearch?.(match.text, triggers[match.trigger]!.char) === false) {
         ctl.session = null;
         close('caret', 'keyboard');
         return;
@@ -331,7 +332,10 @@ export function Mention<T = MentionItem>(props: MentionProps<T>): ReactNode {
       if (!session || item === undefined || disabledOf(item)) return;
       const props = p();
       const trigger = triggersOf()[session.trigger]!;
-      const text = insertionText(trigger.char, trigger.keepChar ?? false, props.getInsertText ? props.getInsertText(item, trigger) : labelOf(item), trigger.suffix ?? '');
+      const value = mentionValue((props.getItemValue ?? defaultValue)(item));
+      // A field holds plain text: `@value` and a space. An editor inserts an atom that carries the value and shows the label.
+      const suffix = trigger.suffix ?? (field && !/^\s/.test(field.value.slice(field.selectionStart ?? 0)) ? ' ' : '');
+      const text = insertionText(trigger.char, trigger.keepChar ?? field !== null, props.getInsertText ? props.getInsertText(item, trigger) : field ? String(value) : labelOf(item), suffix);
       let prevented = false;
       if (props.onBeforeInsert) {
         const event: MentionBeforeInsertEvent<T> = {
@@ -356,7 +360,7 @@ export function Mention<T = MentionItem>(props: MentionProps<T>): ReactNode {
         const end = read()?.caret ?? start;
         close('insert', source);
         if (doc.activeElement !== el && !el.contains(doc.activeElement)) el.focus();
-        editor!.insertMention(Object.freeze({ start, end: Math.max(start, end), text, suffix: trigger.suffix ?? '', trigger: trigger.char, value: mentionValue((props.getItemValue ?? defaultValue)(item)), label: labelOf(item), item }));
+        editor!.insertMention(Object.freeze({ start, end: Math.max(start, end), text, suffix, trigger: trigger.char, value, label: labelOf(item), item }));
         props.onInsert?.(Object.freeze({ item, text, trigger: trigger.char, source }));
         return;
       }
@@ -511,7 +515,7 @@ function MentionPopup<T>({ store, ctl, props, baseId, popupId }: PopupProps<T>):
   // list counts as inside for any layer below (a dialog that holds the field).
   const anchor = (): AnchorRect | null => ctl.anchor();
   useTopLayer(ref);
-  const place = useOverlayPosition(ref, anchor, { placement: 'bottom-start', offset: 2, rtl: dir === 'rtl' });
+  const place = useOverlayPosition(ref, anchor, { placement: props.placement ?? 'bottom-start', offset: 2, rtl: dir === 'rtl' });
   useLayoutEffect(() => {
     place();
   }, [place, items, status]);
@@ -521,6 +525,8 @@ function MentionPopup<T>({ store, ctl, props, baseId, popupId }: PopupProps<T>):
   });
   // Escape is handled on the field (it calls preventDefault, so no layer below closes).
   useDismiss(ref, { onDismiss: () => ctl.close('outside', 'pointer'), insideRefs: [fieldRef], escape: false });
+
+  const onScroll = useListScroll(items.length, props, undefined);
 
   const { classNames, styles } = props;
   let body: ReactNode;
@@ -546,8 +552,11 @@ function MentionPopup<T>({ store, ctl, props, baseId, popupId }: PopupProps<T>):
       data-salmon-mention-popup=""
       data-salmon-overlay=""
       aria-busy={status === 'loading' || undefined}
+      onScroll={onScroll}
+      // The field keeps focus.
+      onPointerDown={(event) => event.preventDefault()}
     >
-      {body}
+      {props.renderPopup ? props.renderPopup({ content: body, text, trigger: triggerChar }) : body}
     </div>
   );
 }
