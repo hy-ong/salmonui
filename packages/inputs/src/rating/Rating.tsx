@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, type ChangeEvent, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type ChangeEvent, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { cx, FieldHelp, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
@@ -165,6 +165,13 @@ export function Rating(props: RatingProps): ReactNode {
   const localeText = useLocaleText('rating', props.localeText);
   const field = useField({ ...props, localeText, value: value > min ? value : '', inputRef: inputRef as never, revealOnChange: true });
   useFormReset(rootRef, () => props.value === undefined && setValue(initial.current, details(props.onValueChange, { source: 'api', reason: 'reset' })));
+  // As in ToggleInput: a native reset must not move a controlled selection back to the mounted one.
+  useLayoutEffect(() => {
+    if (props.value === undefined) return;
+    rootRef.current?.querySelectorAll<HTMLInputElement>('.salmon-rating-radio').forEach((el) => {
+      el.defaultChecked = Number(el.value) === value;
+    });
+  });
   const locale = useLocale(undefined);
   const template = localeText?.item ?? '{0} of {1} stars';
   const ref = (el: HTMLElement | null): void => {
@@ -272,6 +279,7 @@ export function Rating(props: RatingProps): ReactNode {
       readOnly={props.readOnly}
       size={props.size}
       id={props.id}
+      form={props.form}
       dir={props.dir}
       className={cx(interactive && 'salmon-rating-interactive', props.className)}
       style={props.style}

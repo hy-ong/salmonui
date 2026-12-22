@@ -55,6 +55,7 @@ export interface RadioProps extends NativeRadio {
 
 interface GroupContext {
   readonly value: string | null;
+  readonly controlled: boolean;
   readonly select: (value: string, source: RadioChangeDetails['source']) => void;
   readonly name: string;
   readonly form: string | undefined;
@@ -96,6 +97,7 @@ export function Radio(props: RadioProps): ReactNode {
       type="radio"
       kind="radio"
       ref={props.ref}
+      controlled={group ? group.controlled : props.checked !== undefined}
       value={props.value}
       labelPlacement={props.labelPlacement ?? group?.labelPlacement}
       parts={{ root: props.className, input: props.classNames?.input, label: props.classNames?.label, style: props.style }}
@@ -125,6 +127,7 @@ export function RadioGroup(props: RadioGroupProps): ReactNode {
   useFormReset(rootRef, () => props.value === undefined && setValue(initial.current, details(props.onValueChange, { source: 'api', reason: 'reset' })));
   const context: GroupContext = {
     value,
+    controlled: props.value !== undefined,
     name: props.name ?? generated,
     // Without a name the radios leave the form (`form=""` matches no form): nothing is submitted under the generated name.
     form: props.form ?? (props.name === undefined ? '' : undefined),
@@ -151,6 +154,7 @@ export function RadioGroup(props: RadioGroupProps): ReactNode {
         readOnly={props.readOnly}
         size={props.size}
         id={props.id}
+        form={props.form}
         dir={props.dir}
         className={props.className}
         style={props.style}

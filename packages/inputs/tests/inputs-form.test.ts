@@ -79,6 +79,12 @@ describe('TextField markup', () => {
     assert.match(attr(bad, 'input', 'aria-describedby') ?? '', new RegExp(errId!));
   });
 
+  it("a caller's aria-describedby stays after the field's own ids", () => {
+    assert.equal(attr(html(h(TextField, { label: 'A', 'aria-describedby': 'hint' })), 'input', 'aria-describedby'), 'hint');
+    const out = html(h(TextField, { label: 'A', description: 'Help', 'aria-describedby': 'hint' }));
+    assert.equal(attr(out, 'input', 'aria-describedby'), `${attr(out, 'div', 'id')} hint`);
+  });
+
   it('fullWidth marks the field root (TextField, TextArea, NumberField, MaskedField) with data-full-width and never reaches the control', () => {
     for (const el of [h(TextField, { 'aria-label': 'x', fullWidth: true }), h(TextArea, { 'aria-label': 'x', fullWidth: true }), h(NumberField, { 'aria-label': 'x', fullWidth: true }), h(MaskedField, { 'aria-label': 'x', mask: '000', fullWidth: true })]) {
       const out = html(el);

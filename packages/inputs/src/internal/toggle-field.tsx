@@ -73,6 +73,7 @@ export function ToggleField({ kind, indeterminate, extra, ...props }: ToggleFiel
             assignRef(props.ref as never, el);
           }}
           checked={checked}
+          controlled={props.checked !== undefined}
           indeterminate={indeterminate}
           labelPlacement={props.labelPlacement}
           parts={{ input: props.classNames?.input, label: props.classNames?.label }}
