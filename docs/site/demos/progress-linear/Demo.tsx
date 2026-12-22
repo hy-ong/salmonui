@@ -62,6 +62,20 @@ export default function ProgressLinearDemo() {
         <Progress aria-labelledby="progress-linear-german" locale="de-DE" value={indeterminate ? null : value} label size="sm" />
       </div>
       <div style={{ display: 'grid', gap: 6 }}>
+        <span>Status, gradient, segment colors, success part, inside label</span>
+        <Progress aria-label="Active" status="active" value={indeterminate ? null : value} />
+        <Progress aria-label="Failed" status="exception" value={indeterminate ? null : value} />
+        <Progress aria-label="Gradient" color={{ from: 'var(--salmon-color-info)', to: 'var(--salmon-color-success)' }} lineCap="butt" value={indeterminate ? null : value} />
+        <Progress
+          aria-label="Segment colors"
+          segments={4}
+          color={['var(--salmon-color-success)', 'var(--salmon-color-info)', 'var(--salmon-color-warning)', 'var(--salmon-color-danger)']}
+          value={indeterminate ? null : value}
+        />
+        <Progress aria-label="Tests passed" success={value / 2} value={indeterminate ? null : value} />
+        <Progress aria-label="Inside label" labelPlacement="inside" labelAlign="center" value={indeterminate ? null : value} />
+      </div>
+      <div style={{ display: 'grid', gap: 6 }}>
         <span>Every tone</span>
         {TONES.map((tone) => (
           <Progress key={tone} aria-label={`${tone} tone`} tone={tone} value={indeterminate ? null : value} size="sm" />

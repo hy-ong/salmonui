@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Meter, Progress } from '@salmonui/notifications/progress';
 import { Slider } from '@salmonui/inputs/slider';
 
-// Circular and semicircle progress: component sizes, a pixel diameter with a
+// Circular, semicircle and dashboard progress: component sizes, a pixel diameter with a
 // custom thickness, centered labels and nodes, a buffer, segments, and a Meter.
 export default function ProgressCircularDemo() {
   const [value, setValue] = useState(62);
@@ -23,6 +23,16 @@ export default function ProgressCircularDemo() {
         <Progress aria-label="Large with buffer" shape="circular" size="lg" value={value} buffer={Math.min(100, value + 15)} label />
         <Progress aria-label="Syncing" shape="circular" value={null} />
         <Progress aria-label="Segmented" shape="circular" size="lg" segments={8} value={value} tone="info" />
+        <Progress aria-label="Dashboard" shape="dashboard" size="lg" value={value} />
+        <Progress
+          aria-label="Gradient"
+          shape="dashboard"
+          size="lg"
+          gapPlacement="top"
+          gapAngle={120}
+          color={{ from: 'var(--salmon-color-info)', to: 'var(--salmon-color-success)' }}
+          value={value}
+        />
       </div>
       <div style={row}>
         <Progress

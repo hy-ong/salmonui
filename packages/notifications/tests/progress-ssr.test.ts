@@ -96,7 +96,31 @@ describe('Progress markup', () => {
     assert.match(progress({ label: true }), /<span class="salmon-progress-label">42%<\/span>/);
     assert.match(progress({ shape: 'circular', label: h('b', null, '3 of 7') }), /<span class="salmon-progress-label"><b>3 of 7<\/b><\/span>/);
     assert.match(progress({ label: ({ value, percent }) => `${value} (${percent}%)` }), /<span class="salmon-progress-label">42 \(42%\)<\/span>/);
-    assert.doesNotMatch(progress(), /salmon-progress-label/);
+    assert.match(progress(), /<span class="salmon-progress-label">42%<\/span>/);
+    assert.doesNotMatch(progress({ label: false }), /salmon-progress-label/);
+    assert.doesNotMatch(meter(), /salmon-progress-label/);
+    assert.equal(attr(progress({ shape: 'circular', size: 'sm' }), 'data-compact'), '', 'no room for text: a tooltip');
+  });
+
+  it('reaching max turns success unless status, tone or color say otherwise', () => {
+    const done = progress({ value: 100 });
+    assert.equal(attr(done, 'data-tone'), 'success');
+    assert.match(done, /class="salmon-progress-icon"/);
+    for (const props of [{ status: 'normal' }, { tone: 'info' }, { color: 'red' }] as const) assert.equal(attr(progress({ value: 100, ...props }), 'data-status'), null);
+    assert.equal(attr(progress({ status: 'exception' }), 'data-tone'), 'danger');
+  });
+
+  it('color is a string, a gradient or one color per segment', () => {
+    assert.match(progress({ color: 'red', trackColor: 'black' }), /--salmon-progress-c:red;--salmon-progress-rail:black/);
+    assert.match(progress({ color: { from: 'red', to: 'blue' } }), /linear-gradient\(90deg, red 0%, blue 100%\)/);
+    assert.match(progress({ segments: 2, color: ['red', 'blue'] }), /red 0% 50%, blue 50% 100%/);
+  });
+
+  it('a dashboard ring has a gap; a success part is a second layer', () => {
+    const dashboard = progress({ shape: 'dashboard', gapAngle: 90, gapPlacement: 'top' });
+    assert.equal(attr(dashboard, 'data-gap'), 'top');
+    assert.match(dashboard, /pathLength="133/);
+    assert.match(progress({ success: 20 }), /class="salmon-progress-success"/);
   });
 
   it('valueLabel sets aria-valuetext; the default percent uses the locale digits', () => {
