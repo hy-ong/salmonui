@@ -8,7 +8,7 @@ import type { CommandResult, CompiledColumn, RowId } from '@salmonui/data-grid/e
 import type { ReactNode } from 'react';
 import type { DataGridEvent } from '@salmonui/core/internal/events';
 import type { DataGridColumnChooserContext, DataGridColumnInfo } from './feature-types.js';
-import type { DataGridApi, DataGridPart } from './types.js';
+import type { DataGridApi, DataGridColumn, DataGridPart } from './types.js';
 
 // ---------------------------------------------------------------------------
 // Pinned columns, sticky rows
@@ -75,6 +75,13 @@ export interface DataGridSpanColumn<Row> {
 export interface DataGridChromeColumn<Row> extends DataGridSpanColumn<Row> {
   /** Column menu button on this header. Default true when the grid `columnMenu` is on. */
   readonly menu?: boolean;
+  /**
+   * Hide the column while the viewport is narrower than this breakpoint
+   * (640 / 768 / 1024 / 1280 / 1536 px). Applied after mount: the server
+   * renders every column. On a group it applies to all its columns. Needs
+   * an `id` or `field`.
+   */
+  readonly visibleFrom?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 }
 
 // ---------------------------------------------------------------------------
@@ -328,6 +335,12 @@ export type DataGridCommandHandler = (payload: Readonly<Record<string, unknown>>
 // ---------------------------------------------------------------------------
 
 export interface DataGridChromeProps<Row> {
+  /**
+   * Defaults for every data column; a column's own fields win. Not applied to
+   * the selection, row number, command, row drag, and detail toggle columns.
+   * Reactive (compared shallowly).
+   */
+  defaultColumn?: Partial<Omit<DataGridColumn<Row>, 'id' | 'field' | 'columns' | 'header'>>;
   /** The first / last N visible columns are pinned. Reactive. */
   pinnedColumns?: DataGridPinnedColumns;
   /** The first N rows of the visible row model stick below the header. */

@@ -82,6 +82,39 @@ describe('column visibility events and api', () => {
   });
 });
 
+describe('defaultColumn and visibleFrom', () => {
+  it('visibleFrom hides after mount without events, follows the media query, and defaultColumn fills missing fields', () => {
+    const original = globalThis.matchMedia;
+    let matches = false;
+    let change = (): void => {};
+    globalThis.matchMedia = (() => ({
+      get matches() {
+        return matches;
+      },
+      addEventListener: (_: string, listener: () => void) => (change = listener),
+      removeEventListener: () => {},
+    })) as unknown as typeof matchMedia;
+    try {
+      let calls = 0;
+      const m = make({
+        columns: columns.map((c) => (c.field === 'age' ? { field: 'age', header: 'Age', visibleFrom: 'md' as const } : c)),
+        defaultColumn: { width: 70 },
+        onColumnVisibilityChange: () => calls++,
+      });
+      assert.deepEqual(m.visible(), ['id', 'name', 'active']);
+      matches = true;
+      change();
+      assert.deepEqual(m.visible(), ['id', 'name', 'age', 'active']);
+      const width = (id: string) => m.instance.engine.getSnapshot().columns.byId.get(id)?.def.width;
+      assert.deepEqual([width('name'), width('age')], [160, 70]);
+      assert.equal(calls, 0);
+      m.unmount();
+    } finally {
+      globalThis.matchMedia = original;
+    }
+  });
+});
+
 describe('column reorder events', () => {
   it('onBeforeColumnReorder preventDefault keeps the order for pointer and api moves; onColumnReorder is not called', () => {
     const before: DataGridColumnReorderEvent[] = [];

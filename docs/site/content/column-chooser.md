@@ -63,6 +63,24 @@ instead of rebuilding it.
 
 <!-- demo: column-chooser-templates -->
 
+## Default column settings
+
+`defaultColumn` fills the fields a column definition leaves out, such as
+`width`, `minWidth` or `hideable`; the column's own fields win. It does not
+apply to the selection, row number, command, row drag and detail toggle
+columns.
+
+```tsx
+<DataGrid defaultColumn={{ width: 140, minWidth: 80 }} columns={columns} data={rows} />
+```
+
+## Hiding columns on small screens
+
+`visibleFrom: 'sm' | 'md' | 'lg' | 'xl' | '2xl'` hides a column while the
+viewport is narrower than 640, 768, 1024, 1280 or 1536 px. The server renders
+every column; the breakpoint applies after mount, without visibility events. A
+column with `hidden: true` stays hidden.
+
 ## API reference
 
 [`DataGridColumnChooser`](/docs/reference/data-grid/DataGridColumnChooser)

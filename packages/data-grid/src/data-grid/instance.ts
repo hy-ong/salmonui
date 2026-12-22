@@ -41,6 +41,7 @@ import { createReactDataGridApi } from './api.js';
 import type { DataGridColumnDragEvent, DataGridColumnReorderEvent, DataGridColumnResizeEvent, DataGridColumnVisibilityChangeEvent } from './chrome-types.js';
 import { ColumnResolver } from './children.js';
 import { normalizeProps } from './normalize-props.js';
+import { BreakpointWatcher, inheritVisibleFrom } from './breakpoints.js';
 import { FEATURE_TRIGGERS } from './features/detect.js';
 import { readFeatures } from '#data-grid-features';
 import { featureSet, INERT_EDITING, INERT_ROW_DRAG, NO_FEATURES, type DataGridFeatureSet } from './features/inert.js';
@@ -100,6 +101,13 @@ function definedEntries<T extends object>(value: T): T {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value)) if (v !== undefined) out[k] = v;
   return out as T;
+}
+
+function shallowEqual(a: object | undefined, b: object | undefined): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => k in b && Object.is((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
 }
 
 function leafColumns<Row>(columns: readonly DataGridColumn<Row>[]): DataGridColumn<Row>[] {
@@ -433,8 +441,40 @@ export class DataGridInstance<Row> {
     return { left: frozenCountValue(props.pinnedColumns?.start), right: frozenCountValue(props.pinnedColumns?.end) };
   }
 
-  /** Selection column defaults (header text, width, no sort/filter/group/edit/resize/reorder, locked, not hideable). */
+  /** `column.visibleFrom` media queries; null until mount (server and hydration show every column). */
+  private breakpoints: BreakpointWatcher | null = null;
+  /** A prepared column has `visibleFrom`. */
+  private usesBreakpoints = false;
+
+  /** `defaultColumn`, `visibleFrom`, and the built-in column defaults. */
   private prepareColumn = (column: DataGridColumn<Row>): DataGridColumn<Row> => {
+    if (column.columns?.length) {
+      const from = column.visibleFrom;
+      return from ? { ...column, columns: column.columns.map((c) => inheritVisibleFrom(c, from)) } : column;
+    }
+    const prepared = this.prepareBuiltIn(this.withDefaultColumn(column));
+    if (!prepared.visibleFrom) return prepared;
+    this.usesBreakpoints = true;
+    return !prepared.hidden && this.breakpoints?.isBelow(prepared.visibleFrom) ? { ...prepared, hidden: true } : prepared;
+  };
+
+  private withDefaultColumn(column: DataGridColumn<Row>): DataGridColumn<Row> {
+    const defaults = this.props.defaultColumn;
+    if (!defaults || (column.meta as { utility?: boolean } | undefined)?.utility || column.type === 'rowNumber' || column.commands?.length || isSelectionColumnDef(column)) return column;
+    return { ...definedEntries(defaults), ...definedEntries(column) } as DataGridColumn<Row>;
+  }
+
+  /** Re-prepares the columns for the current breakpoints: commands without events. */
+  private readonly applyBreakpoints = (): void => {
+    this.columnResolver.invalidate();
+    const resolved = this.resolveColumns(this.props);
+    this.engine.setColumns(resolved.columns);
+    if (resolved.renderChanged.length) this.bumpColumnRender(resolved.renderChanged);
+    for (const command of resolved.commands) this.syncDispatch(command);
+  };
+
+  /** Selection column defaults (header text, width, no sort/filter/group/edit/resize/reorder, locked, not hideable). */
+  private prepareBuiltIn(column: DataGridColumn<Row>): DataGridColumn<Row> {
     if (column.type === 'rowNumber' && !column.columns?.length) return rowNumberColumnDef(column, this.columnText('rowNumberColumnHeader'));
     if (!column.columns?.length && column.commands?.length) return commandColumnDefaults(column);
     if (column.columns?.length || !isSelectionColumnDef(column)) return column;
@@ -455,7 +495,7 @@ export class DataGridInstance<Row> {
       hideable: false,
       ...column,
     };
-  };
+  }
 
   /** Stable engine definitions for `props.columns`, plus the runtime commands of reactive column fields. */
   private resolveColumns(props: AnyProps<Row>): { columns: readonly DataGridColumn<Row>[]; commands: readonly DataGridCommand[]; renderChanged: readonly ColumnId[] } {
@@ -675,11 +715,19 @@ export class DataGridInstance<Row> {
     const offUrl = (): void => {
       for (const off of offFeatures) off();
     };
+    // After the features: a restored state does not show a column below its breakpoint.
+    this.breakpoints = new BreakpointWatcher(this.applyBreakpoints);
+    if (this.usesBreakpoints) this.applyBreakpoints();
+    const offBreakpoints = (): void => {
+      this.breakpoints?.dispose();
+      this.breakpoints = null;
+    };
     const offDataUi = this.dataUi.mount(this.body);
     // With `editing`, after the editing chunk loaded (edit-host.ts), so the editing methods work in onReady.
     offReady = this.editing.whenReady(() => this.props.onReady?.(this.api));
     if (!viewport) {
       return () => {
+        offBreakpoints();
         offDataUi();
         offUrl();
         offDataErrors();
@@ -698,6 +746,7 @@ export class DataGridInstance<Row> {
     this.fitAutoColumns();
     this.updateWheelListener();
     return () => {
+      offBreakpoints();
       offDataUi();
       offUrl();
       offDataErrors();
@@ -748,6 +797,7 @@ export class DataGridInstance<Row> {
       this.columnText = this.text;
       this.columnResolver.invalidate();
     }
+    if (!shallowEqual(prev.defaultColumn, props.defaultColumn)) this.columnResolver.invalidate();
     this.layout.setResizeMode(props.resizeMode);
     this.interaction.syncKeyBindings(prev.keyBindings, props.keyBindings);
     const hadSelectionColumn = this.hasSelectionColumn;
