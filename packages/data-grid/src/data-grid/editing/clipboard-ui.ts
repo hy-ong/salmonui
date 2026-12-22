@@ -62,6 +62,23 @@ function writableData<T extends object>(fields: T, initial: string): T & { data:
   return fields as T & { data: string };
 }
 
+/** Lines of copied text; a quoted cell may hold newlines. */
+function copiedLines(text: string): string[] {
+  const lines: string[] = [];
+  let start = 0;
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') quoted = !quoted;
+    else if (ch === '\n' && !quoted) {
+      lines.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  lines.push(text.slice(start));
+  return lines;
+}
+
 export class DataGridClipboardController<Row> {
   private readonly instance: DataGridInstance<Row>;
   /** Hidden textarea (execCommand copy, keyboard paste capture); created on first use. */
@@ -101,19 +118,22 @@ export class DataGridClipboardController<Row> {
   /** A row copy over `rowIds` (tree pre-order): the copied lines, plus lines for the added rows. */
   private widenRows(copied: ClipboardCopy, rowIds: readonly RowId[], includeHeaders: boolean, formatted: boolean, getValue: ((rowId: RowId, columnId: ColumnId) => unknown) | null): ClipboardCopy {
     if (rowIds.length === copied.rows.length) return copied;
-    const lines = copied.text.split('\n');
+    const lines = copiedLines(copied.text);
     const head = includeHeaders ? lines.shift() : undefined;
     const byId = new Map(copied.rows.map((id, i) => [id, lines[i] as string]));
     const quote = (text: string): string => (/[\t\n\r"]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text);
     const engine = this.engine;
-    const line = (rowId: RowId): string =>
-      copied.columns
-        .map((c) => {
-          if (formatted && !getValue) return quote(engine.getCellSnapshot(rowId, c)?.formattedValue ?? '');
-          const value = getValue ? getValue(rowId, c) : engine.getCellValue(rowId, c);
-          return quote(value == null ? '' : String(value));
-        })
-        .join('\t');
+    const byColumn = engine.getSnapshot().columns.byId;
+    // Added rows serialize like the engine's copied rows (engine/clipboard.ts).
+    const cell = (rowId: RowId, columnId: ColumnId): string => {
+      const value = getValue ? getValue(rowId, columnId) : engine.getCellValue(rowId, columnId);
+      if (value == null) return '';
+      const column = byColumn.get(columnId);
+      const row = engine.getRow(rowId);
+      if (column && row !== undefined && (formatted || column.def.clipboardFormatter)) return column.clipboardFormatter(value, row);
+      return value instanceof Date ? value.toISOString() : String(value);
+    };
+    const line = (rowId: RowId): string => copied.columns.map((c) => quote(cell(rowId, c))).join('\t');
     const out = rowIds.map((id) => byId.get(id) ?? line(id));
     return Object.freeze({ ...copied, text: (head !== undefined ? [head, ...out] : out).join('\n'), rows: Object.freeze([...rowIds]), cells: rowIds.length * copied.columns.length });
   }

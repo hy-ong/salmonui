@@ -52,6 +52,29 @@ function setup(mode: 'cell' | 'batch', props: Partial<DataGridProps<Row>> = {}) 
   return { engine, controller, sources, value };
 }
 
+describe('tree copyMode', () => {
+  it('keeps multi-line cells in their row and formats added rows like the copied ones', async () => {
+    const { treeCopyHooks } = await import('../dist/data-grid/tree-hooks.js');
+    const data: Row[] = [
+      { id: 'r0', name: 'a\nb', qty: 0 },
+      { id: 'r1', name: 'c', qty: 1 },
+      { id: 'r2', name: 'd', qty: 2 },
+    ];
+    const engine = createDataGridEngine<Row, readonly DataGridModule<Row, any, any, string>[]>({
+      getRowId: (r) => r.id,
+      columns: [{ field: 'id', primaryKey: true }, { field: 'name' }, { field: 'qty', type: 'number', clipboardFormatter: (v) => `#${String(v)}` }],
+      dataSource: data,
+      dev: false,
+      modules: [createSelectionModule<Row>(), createClipboardModule<Row>()],
+      selection: { mode: 'row', type: 'multiple' },
+    });
+    treeCopyHooks.set(engine, () => ['r0', 'r2', 'r1']);
+    const controller = new ui.DataGridClipboardController<Row>({ engine, props: {}, root: null, gridId: 'g' } as never);
+    engine.dispatch({ type: 'selection.selectRows', rowIds: ['r0', 'r1'] });
+    assert.equal(controller.copyText(false, 'keyboard'), 'r0\t"a\nb"\t#0\nr2\td\t#2\nr1\tc\t#1');
+  });
+});
+
 describe('onBeforeCopy', () => {
   it('carries the TSV text and the copied cells; assigning data replaces the text', () => {
     const events: DataGridBeforeCopyEvent[] = [];
