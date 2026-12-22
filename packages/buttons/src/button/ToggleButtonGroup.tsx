@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type HTMLAttributes, type Key
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { applyRovingMove, rovingMove } from '@salmonui/core/internal/roving';
 import { ButtonGroupContext, compose, type ButtonSize, type ButtonTone, type ButtonVariant, type ChangeSource } from './context.js';
-import { assignRef, useFormReset } from './form.js';
+import { useFormReset } from './form.js';
 import { ToggleGroupContext, type ToggleGroupState } from './toggle-context.js';
 import type { ToggleChangeEvent } from './ToggleButton.js';
 
@@ -52,6 +52,11 @@ type Value = string | null | readonly string[];
 const NONE: readonly string[] = Object.freeze([]);
 const ITEM = '[data-salmon-toggle-item]';
 
+/** Takes part in the roving focus: a loading item keeps focus, a disabled one (`aria-disabled` when `render` swaps the element) is skipped. */
+function focusable(item: HTMLElement): boolean {
+  return !(item as HTMLButtonElement).disabled && (item.getAttribute('aria-disabled') !== 'true' || item.hasAttribute('data-loading'));
+}
+
 function itemsOf(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>(ITEM)].filter((el) => el.closest('.salmon-toggle-button-group') === root);
 }
@@ -78,6 +83,7 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
     name,
     className,
     onKeyDown,
+    onBlur,
     ref,
     ...rest
   } = props;
@@ -91,11 +97,14 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
   const set = (next: Value, source: ChangeSource, reason: ToggleChangeEvent['reason']) => propose(next, Object.freeze({ source, reason }));
   const selected: readonly string[] = multiple ? ((current as readonly string[] | null) ?? NONE) : current == null ? NONE : [current as string];
   const [focusValue, setFocusValue] = useState<string | null>(null);
+  // The first enabled item, for as long as `selected` is the selection that gave no tab stop.
+  const [fallback, setFallback] = useState<{ readonly value: string; readonly selected: string | undefined } | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
   const setRef = useCallback(
     (el: HTMLDivElement | null) => {
       root.current = el;
-      assignRef<HTMLDivElement>(ref as never, el);
+      if (typeof ref === 'function') return ref(el);
+      if (ref) ref.current = el;
     },
     [ref],
   );
@@ -107,9 +116,13 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
     const el = root.current;
     if (!el) return;
     const items = itemsOf(el);
-    if (items.some((item) => item.tabIndex === 0 && !(item as HTMLButtonElement).disabled)) return;
-    const first = items.find((item) => !(item as HTMLButtonElement).disabled)?.dataset['value'];
-    if (first !== undefined && first !== focusValue) setFocusValue(first);
+    // The selected item can take the tab stop (again): it loaded later, or was enabled.
+    if (fallback && items.some((item) => item.dataset['value'] === selected[0] && focusable(item))) return setFallback(null);
+    if (items.some((item) => item.tabIndex === 0 && focusable(item))) return;
+    // The focused item is gone or disabled: the selection decides again.
+    if (focusValue !== null) return setFocusValue(null);
+    const first = items.find(focusable)?.dataset['value'];
+    if (first !== undefined && (fallback?.value !== first || fallback.selected !== selected[0])) setFallback({ value: first, selected: selected[0] });
   });
 
   const toggle = (item: string, source: ChangeSource) => {
@@ -123,7 +136,7 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
   const state: ToggleGroupState = {
     mode: multiple ? 'multiple' : 'single',
     disabled,
-    tabStop: focusValue ?? selected[0] ?? null,
+    tabStop: focusValue ?? (fallback && fallback.selected === selected[0] ? fallback.value : (selected[0] ?? null)),
     isSelected: (item) => selected.includes(item),
     toggle,
     focused: setFocusValue,
@@ -135,14 +148,14 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
     const move = rovingMove(event.key, { orientation: 'both', rtl: getComputedStyle(target).direction === 'rtl' });
     if (!move) return;
     const items = itemsOf(el);
-    const enabled = (i: number) => !(items[i] as HTMLButtonElement).disabled;
+    const enabled = (i: number) => focusable(items[i] as HTMLElement);
     const next = items[applyRovingMove(move, items.length, items.indexOf(target), enabled)];
     if (!next || next === target) return;
     event.preventDefault();
     next.focus();
     const item = next.dataset['value'];
-    // Radio group: moving selects (APG Radio Group).
-    if (!multiple && item !== undefined && !selected.includes(item)) toggle(item, 'keyboard');
+    // Radio group: moving selects (APG Radio Group). A loading item ignores activation.
+    if (!multiple && next.getAttribute('aria-disabled') !== 'true' && item !== undefined && !selected.includes(item)) toggle(item, 'keyboard');
   };
 
   return (
@@ -156,6 +169,11 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
       data-orientation={orientation}
       data-attached={attached ? '' : undefined}
       onKeyDown={compose(onKeyDown, handleKeyDown)}
+      onBlur={(event) => {
+        onBlur?.(event);
+        // Radio group: Tab comes back to the checked radio (APG), not to the last focused one.
+        if (!multiple && !event.currentTarget.contains(event.relatedTarget)) setFocusValue(null);
+      }}
     >
       <ButtonGroupContext value={{ variant, tone, size, disabled: disabled || undefined }}>
         <ToggleGroupContext value={state}>{children}</ToggleGroupContext>

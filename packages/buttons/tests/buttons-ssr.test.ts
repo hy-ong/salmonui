@@ -163,6 +163,12 @@ describe('Progress Button (folded into Button)', () => {
     assert.match(button({ progress: 30, progressLabel: (v) => `${v} percent uploaded`, children: 'x' }), /> 30 percent uploaded</);
   });
 
+  it('a NaN progress (0 / 0, the total is not known yet) shows no progress', () => {
+    const out = button({ progress: NaN, children: 'Upload' });
+    assert.equal(attr(out, 'data-progress'), null);
+    assert.doesNotMatch(out, /NaN/);
+  });
+
   it('inherited Button members apply; new props are an ordinary re-render', () => {
     const a = button({ progress: 10, tone: 'success', variant: 'outline', children: 'Uploading' });
     const b = button({ progress: 90, tone: 'success', variant: 'outline', children: 'Almost done' });
@@ -215,6 +221,15 @@ describe('ToggleButton markup', () => {
     assert.match(html(h(ToggleButton, { name: 'bold', value: 'yes', pressed: true, children: 'Bold' })), /value="yes"/);
     assert.doesNotMatch(html(h(ToggleButton, { name: 'bold', children: 'Bold' })), /<input/);
     assert.doesNotMatch(html(h(ToggleButton, { name: 'bold', defaultPressed: true, disabled: true, children: 'Bold' })), /<input/);
+  });
+});
+
+describe('ToggleButton form field', () => {
+  it('the hidden input follows the disabled state of a ButtonGroup and the form attribute', () => {
+    const toggle = (props: Record<string, unknown> = {}) => h(ToggleButton, { name: 'bold', defaultPressed: true, ...props }, 'Bold');
+    assert.doesNotMatch(html(h(ButtonGroup, { 'aria-label': 'g', disabled: true }, toggle())), /<input/);
+    assert.match(html(h(ButtonGroup, { 'aria-label': 'g', disabled: true }, toggle({ disabled: false }))), /<input/);
+    assert.match(html(toggle({ form: 'f1' })), /<input[^>]*form="f1"/);
   });
 });
 
@@ -301,6 +316,12 @@ describe('ToggleButtonGroup markup', () => {
     for (const b of buttons(out)) assert.match(b, /data-variant="chip" data-tone="primary"/);
     const css = readFileSync(new URL('../dist/button.css', import.meta.url), 'utf8');
     assert.match(css, /\[data-variant='chip'\]\[data-pressed\]::after/, 'filter chips draw a check when pressed');
+  });
+
+  it('the chip stylesheet repeats the disabled colors: its cascade layer sits above the disabled rule of button-core', () => {
+    const css = readFileSync(new URL('../styles/button.css', import.meta.url), 'utf8');
+    const at = css.search(/\[data-variant='chip'\]:disabled,[^{]*\{[^}]*--salmon-button-fg: var\(--salmon-text-disabled\)/);
+    assert.ok(at > css.indexOf("[data-variant='chip'][data-tone='neutral']"), 'after the tone rule of the same specificity');
   });
 
   it('items are ToggleButtons with value, children, icons, className and attributes', () => {

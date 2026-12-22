@@ -4,8 +4,9 @@
    families of other packages that render plain buttons only carry
    button-core.css (`@salmonui/buttons:button-core` in the manifest).
    Chip hover and pressed apply
-   to enabled chips only, so the disabled state of button-core.css, which
-   comes first, keeps winning. */
+   to enabled chips only. This file is a cascade layer above button-core.css,
+   so the chip colors beat its disabled state whatever the specificity: the
+   disabled colors repeat here. */
 
 .salmon-button[data-variant='chip'] {
   --salmon-button-h: calc(var(--salmon-control-height-md, 32px) - 4px);
@@ -22,6 +23,12 @@
   --salmon-button-h: calc(var(--salmon-control-height-lg, 40px) - 6px);
 }
 .salmon-button[data-variant='chip'][data-tone='neutral'] {
+  --salmon-button-bd: var(--salmon-border-subtle);
+}
+.salmon-button[data-variant='chip']:disabled,
+.salmon-button[data-variant='chip'][aria-disabled='true']:not([data-loading]) {
+  --salmon-button-bg: var(--salmon-surface-disabled);
+  --salmon-button-fg: var(--salmon-text-disabled);
   --salmon-button-bd: var(--salmon-border-subtle);
 }
 .salmon-button[data-variant='chip']:hover:where(:enabled) {

@@ -134,7 +134,8 @@ export function Button(props: ButtonProps): ReactElement {
     if (DEV && iconOnly && !named) warnOnce('button-icon-only-name', 'Button: an iconOnly button needs aria-label or aria-labelledby.');
   }, [iconOnly, named]);
   const position = floating === true ? 'bottomEnd' : floating || undefined;
-  const value = progress === undefined ? undefined : Math.min(100, Math.max(0, progress));
+  // NaN is a ratio whose total is not known yet (0 / 0): no progress to show.
+  const value = progress === undefined || Number.isNaN(progress) ? undefined : Math.min(100, Math.max(0, progress));
   const inert = loading || (render !== undefined && isDisabled);
   const own: ButtonRenderProps & ButtonHTMLAttributes<HTMLButtonElement> = {
     ...rest,
