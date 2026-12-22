@@ -257,6 +257,15 @@
   border-block-end: 1px solid var(--salmon-border-default);
 }
 
+/* The heading band is inset with the rows: its top corners round like theirs, its bottom line stays straight. */
+.salmon-combobox-grid-header:first-child {
+  border-start-start-radius: var(--salmon-radius-sm);
+}
+
+.salmon-combobox-grid-header:last-child {
+  border-start-end-radius: var(--salmon-radius-sm);
+}
+
 .salmon-combobox-grid-head {
   position: sticky;
   inset-block-start: 0;
@@ -378,10 +387,18 @@
   background: var(--salmon-surface-striped);
 }
 
-.salmon-combobox-grid[data-grid-lines="both"] .salmon-combobox-grid-body .salmon-combobox-grid-row,
-.salmon-combobox-grid[data-grid-lines="horizontal"] .salmon-combobox-grid-body .salmon-combobox-grid-row,
-.salmon-combobox-grid[data-grid-lines="default"] .salmon-combobox-grid-body .salmon-combobox-grid-row {
+/* Row lines are drawn over the row, not as its border: a border would bend up at the row's round corners. */
+.salmon-combobox-grid:is([data-grid-lines="both"], [data-grid-lines="horizontal"], [data-grid-lines="default"]) .salmon-combobox-grid-body .salmon-combobox-grid-row {
+  position: relative;
+}
+
+.salmon-combobox-grid:is([data-grid-lines="both"], [data-grid-lines="horizontal"], [data-grid-lines="default"]) .salmon-combobox-grid-body .salmon-combobox-grid-row::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
   border-block-end: 1px solid var(--salmon-border-subtle);
+  pointer-events: none;
 }
 
 .salmon-combobox-grid[data-grid-lines="both"] .salmon-combobox-grid-cell + .salmon-combobox-grid-cell,

@@ -34,6 +34,7 @@ import type { DataGridEditorContext, DataGridEditorProps } from './editing/edit-
 import { customIcon, useDataGridIcons } from './icons.js';
 import type { DataGridColumn } from './types.js';
 import type { OverlayState } from './chrome.js';
+import { blockInset } from '@salmonui/core/internal/collection/virtual';
 import type { DataGridEventSource } from '@salmonui/core/internal/events';
 import { columnInfo } from './column-info.js';
 import { useEngineSelector, useDataGridInstance, useDataGridText } from './context.js';
@@ -1133,7 +1134,7 @@ function FacetList(props: {
   const onScroll = (): void => {
     const el = listRef.current;
     if (!el) return;
-    const next = Math.floor(el.scrollTop / ITEM_HEIGHT);
+    const next = Math.floor(Math.max(0, el.scrollTop - blockInset(el)) / ITEM_HEIGHT);
     nearEnd(next);
     // Re-render only when the mounted window moves by a few rows.
     if (Math.abs(next - start) >= 2 || next === 0) setStart(next);
@@ -1141,10 +1142,12 @@ function FacetList(props: {
   const reveal = (index: number): void => {
     const el = listRef.current;
     if (!el) return;
+    // Offsets count from the first row; the list inset stays around the revealed row.
     const top = index * ITEM_HEIGHT;
+    const viewport = el.clientHeight - 2 * blockInset(el);
     if (top < el.scrollTop) el.scrollTop = top;
     // The list is shorter than LIST_HEIGHT in a dialog limited to the room below its header.
-    else if (top + ITEM_HEIGHT > el.scrollTop + el.clientHeight) el.scrollTop = top + ITEM_HEIGHT - el.clientHeight;
+    else if (top + ITEM_HEIGHT > el.scrollTop + viewport) el.scrollTop = top + ITEM_HEIGHT - viewport;
     setStart(Math.floor(el.scrollTop / ITEM_HEIGHT));
   };
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
@@ -1196,7 +1199,8 @@ function FacetList(props: {
       aria-label={props.label}
       aria-activedescendant={count ? `${id}-o${activeIndex}` : undefined}
       tabIndex={0}
-      style={{ height: LIST_HEIGHT }}
+      // The rows' viewport and the list's 4px inset above and below it (data-grid.css).
+      style={{ height: `calc(${LIST_HEIGHT}px + 2 * var(--salmon-space-2, 4px))` }}
       onScroll={onScroll}
       onKeyDown={onKeyDown}
       data-count={count}

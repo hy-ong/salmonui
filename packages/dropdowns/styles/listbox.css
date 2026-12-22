@@ -53,7 +53,8 @@
   align-items: center;
   gap: var(--salmon-space-2);
   min-block-size: var(--salmon-control-height-md, 32px);
-  padding-inline: var(--salmon-space-3);
+  /* The options' line: the 4px list inset and their 8px padding. */
+  padding-inline: var(--salmon-space-4);
   border-block-end: 1px solid var(--salmon-border-subtle);
   cursor: pointer;
 }
@@ -63,13 +64,23 @@
   accent-color: var(--salmon-color-primary);
 }
 
+/* The list inset: options 4px from the frame, as a menu's items; it scrolls with them. */
 .salmon-listbox-list {
   position: relative;
+  box-sizing: border-box;
   flex: 1 1 auto;
   min-block-size: 0;
+  padding: var(--salmon-space-2);
+  /* The frame's inner corners, so the focus ring follows them. */
+  border-radius: calc(var(--salmon-radius-lg) - 1px);
   overflow-y: auto;
   overscroll-behavior: contain;
   outline: none;
+}
+
+/* No options: only the message below the list. */
+.salmon-listbox-list[data-count='0'] {
+  padding-block: 0;
 }
 
 .salmon-listbox-list:focus-visible,
@@ -108,6 +119,7 @@
 }
 
 .salmon-listbox-option {
+  border-radius: var(--salmon-radius-sm);
   cursor: default;
   user-select: none;
 }
@@ -220,9 +232,10 @@
   font-weight: var(--salmon-font-weight-semibold);
 }
 
+/* Sticky offsets count from inside the list's padding: -4px holds the header at the list's edge. */
 .salmon-listbox-sticky {
   position: sticky;
-  inset-block-start: 0;
+  inset-block-start: calc(-1 * var(--salmon-space-2));
   z-index: 1;
   background: var(--salmon-surface-raised);
 }
@@ -230,7 +243,7 @@
 .salmon-listbox-empty,
 .salmon-listbox-loading,
 .salmon-listbox-error {
-  padding: var(--salmon-space-3);
+  padding: var(--salmon-space-3) var(--salmon-space-4);
   color: var(--salmon-text-secondary);
 }
 

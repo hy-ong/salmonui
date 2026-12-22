@@ -1,10 +1,13 @@
 /* @salmonui/react/tree-view: TreeView (APG tree).
    Self-contained; colors come from the theme variables only, logical
-   properties mirror in RTL. Rows have one fixed height unless data-wrap. */
+   properties mirror in RTL. Rows have one fixed height unless data-wrap.
+   The 4px padding is the list inset: rows stay clear of the edge (and of the
+   frame an application gives the tree), as a menu's items; it scrolls with them. */
 
 .salmon-tree-view {
   position: relative;
   box-sizing: border-box;
+  padding: var(--salmon-space-2);
   overflow: auto;
   overscroll-behavior: contain;
   color: var(--salmon-text-primary);
@@ -30,6 +33,7 @@
   gap: var(--salmon-space-2);
   block-size: var(--salmon-control-height-md, 32px);
   padding-inline: calc(var(--salmon-tree-view-level, 0) * 20px + var(--salmon-space-2)) var(--salmon-space-3);
+  border-radius: var(--salmon-radius-sm);
   white-space: nowrap;
   cursor: default;
   user-select: none;
@@ -88,6 +92,11 @@
 
 .salmon-tree-view-item[data-drop='into'] {
   box-shadow: inset 0 0 0 2px var(--salmon-state-drag-indicator);
+}
+
+/* The insertion line is straight: no round corners to bend its ends. */
+.salmon-tree-view-item:is([data-drop='before'], [data-drop='after']) {
+  border-radius: 0;
 }
 
 .salmon-tree-view-item[data-drop='before'] {

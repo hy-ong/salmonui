@@ -39,7 +39,7 @@ type GridModule = typeof import('./grid.js');
 import { selectAllValues } from '../internal/collection/selection.js';
 import { createCollectionStore, type CollectionStore } from '@salmonui/core/internal/collection/store';
 import { isTypeaheadKey, useTypeahead } from '@salmonui/core/internal/roving';
-import { nextWindow, OVERSCAN, revealOffset, windowRange } from '@salmonui/core/internal/collection/virtual';
+import { blockInset, nextWindow, OVERSCAN, revealOffset, windowRange } from '@salmonui/core/internal/collection/virtual';
 import { localView, remoteView, type ListView } from '../internal/collection/view.js';
 import type { RemoteCollection, RemoteSnapshot } from '../internal/collection/remote.js';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
@@ -451,7 +451,8 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
       }
     }
     if (searchChanged && search && el) el.scrollTop = 0;
-    const range = windowRange(Math.ceil(v.count / columns), el ? Math.floor(el.scrollTop / store.getState().itemHeight) : 0, Math.max(maxVisibleItems, Math.ceil((el?.clientHeight ?? 0) / store.getState().itemHeight)));
+    // Whole rows: the client height includes the list inset, and the overscan covers a partial row.
+    const range = windowRange(Math.ceil(v.count / columns), el ? Math.floor(el.scrollTop / store.getState().itemHeight) : 0, Math.max(maxVisibleItems, Math.floor((el?.clientHeight ?? 0) / store.getState().itemHeight)));
     store.set({ active: nextActive, first: range.first, last: range.last, sticky: v.count > 0 && collection.grouped ? (groupAtEntry(entries, range.first) ?? null) : null });
   });
 
@@ -667,7 +668,7 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
     // The sticky group header lies over the first row.
     const cover = virtual && sticky !== null ? itemHeight : 0;
     const offset = Math.floor(entry / columns) * itemHeight;
-    const top = offset < el.scrollTop + cover ? Math.max(0, offset - cover) : revealOffset(Math.floor(entry / columns), itemHeight, el.scrollTop, el.clientHeight || maxVisibleItems * itemHeight);
+    const top = offset < el.scrollTop + cover ? Math.max(0, offset - cover) : revealOffset(Math.floor(entry / columns), itemHeight, el.scrollTop, el.clientHeight ? el.clientHeight - 2 * blockInset(el) : maxVisibleItems * itemHeight);
     if (top !== null) {
       el.scrollTop = top;
       onScroll();
@@ -702,8 +703,8 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
     const l = latest.current;
     if (!el || !l.virtual) return;
     const h = store.getState().itemHeight;
-    const start = Math.floor(el.scrollTop / h);
-    const visible = Math.max(1, Math.ceil((el.clientHeight || maxVisibleItems * h) / h));
+    const start = Math.floor(Math.max(0, el.scrollTop - blockInset(el)) / h);
+    const visible = Math.max(1, Math.floor((el.clientHeight || maxVisibleItems * h) / h));
     const s = store.getState();
     const next = nextWindow({ first: s.first, last: s.last }, l.rows, start, visible);
     const stickyGroup = l.collection.grouped && !l.view.remote ? (l.view.group(Math.min(start, l.count - 1)) ?? null) : null;
@@ -1047,7 +1048,8 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
         : renderOption(activeEntry, activeEntry * itemHeight)
       : null;
 
-  const listHeight = Math.max(1, Math.min(rows, maxVisibleItems)) * itemHeight;
+  // The rows and the list's 4px inset above and below them (listbox.css).
+  const listHeight = `calc(${Math.max(1, Math.min(rows, maxVisibleItems)) * itemHeight}px + 2 * var(--salmon-space-2, 4px))`;
   const emptyReason = count === 0 && !busy && remoteError === null ? (search || (snapshot?.held ?? false) ? 'noMatch' : 'noData') : null;
   const activeId = activeEntry >= 0 && view.code(activeEntry) >= 0 ? optionId(view.code(activeEntry)) : undefined;
   const userSized = style?.height !== undefined || style?.blockSize !== undefined;
