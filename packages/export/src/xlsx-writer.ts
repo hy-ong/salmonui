@@ -678,7 +678,9 @@ class SheetWriter<Row> {
     const n = columns.length;
     const off = at.colOffset;
     const serial = createSerial(model.timeZone);
-    const numFmts = columns.map((c) => excelNumberFormat(c.format, c.type));
+    // A format without its own currency uses the grid's, like the formatted text.
+    const inCurrency = (f: FormatDescriptor | null): FormatDescriptor | null => (model.currency && f?.kind === 'number' && !f.options.currency ? { ...f, options: { ...f.options, currency: model.currency } } : f);
+    const numFmts = columns.map((c) => excelNumberFormat(inCurrency(c.format), c.type));
     const align = (c: ExportColumn<Row>): ExportCellStyle => (c.textAlign === 'start' ? {} : { textAlign: c.textAlign });
     const recordStyles = columns.map((c, i) => book.styleId({ style: mergeStyle(theme.row, align(c)), numFmt: numFmts[i] ?? null, indent: 0 }));
     const dateStyles = columns.map((c, i) => book.styleId({ style: mergeStyle(theme.row, align(c)), numFmt: typeof numFmts[i] === 'string' || typeof numFmts[i] === 'number' ? (numFmts[i] as string | number) : 14, indent: 0 }));
