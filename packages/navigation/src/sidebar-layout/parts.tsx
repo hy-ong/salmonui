@@ -140,7 +140,8 @@ export function SidebarPanel(props: SidebarPanelProps): ReactElement {
           data-side={ctx.side}
           icon={zeroWidthTrigger === true ? chevron(ctx.side === 'start') : zeroWidthTrigger}
           onClick={(event) => {
-            refocus.current = true;
+            // The drawer moves focus itself, and the button stays behind it.
+            refocus.current = !overlay;
             // Opening a closed panel whose rail is 0 also expands it.
             if (!ctx.open && railGone) ctx.requestCollapsed(false, sourceOf(event));
           }}
