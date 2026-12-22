@@ -73,8 +73,9 @@ export type PersistedFilter = PersistedFilterCondition | PersistedFilterGroup;
 
 /**
  * Versioned, JSON-serializable grid state. Columns are referenced by `field`
- * (falling back to the column id when a column has no field). Every part is
- * optional on input: a partial state restores what it has.
+ * (or by the column id when a column has no field, or shares it with another
+ * column). Every part is optional on input: a partial state restores what it
+ * has.
  */
 export type DataGridState = {
   readonly version: 1;
@@ -148,8 +149,10 @@ function deepFreeze<T>(value: T): T {
   return value;
 }
 
+/** The persisted reference of a column: its field, or its id when the field resolves to another column (`leafFor`). */
 function fieldOf<Row>(columns: ColumnSnapshot<Row>, columnId: ColumnId): string {
-  return columns.byId.get(columnId)?.field ?? columnId;
+  const field = columns.byId.get(columnId)?.field;
+  return field != null && leafFor(columns, field)?.columnId === columnId ? field : columnId;
 }
 
 function toPersisted<Row>(entries: readonly FilterEntry[], columns: ColumnSnapshot<Row>): PersistedFilter[] {
@@ -456,7 +459,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 const str = (value: unknown): string | undefined => (typeof value === 'string' ? value : undefined);
 const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []);
 const finite = (value: unknown): number | undefined => (typeof value === 'number' && Number.isFinite(value) ? value : undefined);
-const SEARCH_OPERATORS = new Set(['contains', 'startsWith', 'endsWith', 'equal', 'notEqual']);
+const SEARCH_OPERATORS = new Set(['contains', 'startsWith', 'endsWith', 'equal', 'notEqual', 'wildcard', 'like']);
 
 function normalizeFilters(value: unknown): PersistedFilter[] {
   if (!Array.isArray(value)) return [];

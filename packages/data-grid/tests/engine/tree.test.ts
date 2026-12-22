@@ -565,6 +565,19 @@ describe('tree state', () => {
     assert.equal(createDataGridStateApi(engine).getState().tree, undefined);
   });
 
+  it('restores a page that exists only with the restored expansion', () => {
+    const paged = () => {
+      const { engine } = makeEngine(flattenTree(nested(), 'children'), { defaultExpanded: false }, { paging: { enabled: true, pageSize: 3 } });
+      return { engine, state: withTreeState(createDataGridStateApi(engine), engine) };
+    };
+    const a = paged();
+    a.engine.dispatch({ type: 'tree.expand', rowIds: ['a', 'b'] });
+    a.engine.dispatch({ type: 'paging.goToPage', page: 2 });
+    const b = paged();
+    assert.equal(b.state.restoreState(a.state.getState()).status, 'applied');
+    assert.deepEqual(visibleIds(b.engine), ['b', 'b1', 'c']);
+  });
+
   it('withTreePersistence: a storage binding saves and loads the tree part', async () => {
     const { engine } = makeEngine(flattenTree(nested(), 'children'), true);
     let stored: unknown = null;

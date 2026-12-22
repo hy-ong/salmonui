@@ -130,6 +130,31 @@ describe('state persistence', () => {
     assert.deepEqual(normalizeDataGridState({ version: 1, filters: [group] }).filters, [group]);
   });
 
+  it('keeps wildcard and like searches', () => {
+    for (const operator of ['wildcard', 'like'] as const) {
+      const source = make();
+      source.dispatch({ type: 'search.set', text: 'Person 1*', operator });
+      const target = make();
+      restoreDataGridState(target, serializeDataGridState(getDataGridState(source)));
+      assert.equal(target.getSnapshot().query.search?.operator, operator);
+    }
+  });
+
+  it('tells columns that share a field apart', () => {
+    const shared = () =>
+      createDataGridEngine({
+        getRowId: (r: Person) => r.id,
+        columns: [{ field: 'id', primaryKey: true }, { field: 'name' }, { id: 'initial', field: 'name' }],
+        dataSource: people(3),
+        modules: [createSortModule<Person>()],
+      });
+    const source = shared();
+    source.dispatch({ type: 'sort.set', sorting: [{ columnId: 'initial', direction: 'desc' }] });
+    const target = shared();
+    restoreDataGridState(target, getDataGridState(source));
+    assert.deepEqual(target.getSnapshot().query.sorting, [{ columnId: 'initial', direction: 'desc' }]);
+  });
+
   it('exclude limits reads and restores; the state API resets', () => {
     const engine = make();
     const api = createDataGridStateApi(engine);

@@ -68,11 +68,16 @@ function withTree(state: DataGridState, tree: TreeStatePart | null): DataGridSta
   return tree ? Object.freeze({ ...state, tree: Object.freeze({ expandedRows: Object.freeze({ ...tree.expandedRows }), defaultExpanded: tree.defaultExpanded }) }) : state;
 }
 
-function merge(result: RestoreResult, engine: DataGridEngine<unknown>, raw: unknown, options: DataGridStateOptions | undefined): RestoreResult {
+/** Restores the other parts (`restore`), then the tree part. */
+function merge(restore: () => RestoreResult, engine: DataGridEngine<unknown>, raw: unknown, options: DataGridStateOptions | undefined): RestoreResult {
+  let result = restore();
   const part = excluded(options) ? null : treePartOf(raw);
   if (!part) return result;
   if (!engine.getModuleState('tree')) return Object.freeze({ ...result, status: 'partial' as const, skipped: Object.freeze([...result.skipped, 'tree' as const]) });
   const rejected = restoreTreeState(engine, part);
+  // Paging counts the visible tree rows: a page that exists only with the restored expansion is restored
+  // now (the other parts already match and are skipped).
+  if (!rejected && result.rejected.some((r) => r.type === 'paging.goToPage')) result = restore();
   return rejected ? Object.freeze({ ...result, status: 'partial' as const, rejected: Object.freeze([...result.rejected, rejected]) }) : result;
 }
 
@@ -81,7 +86,7 @@ export function withTreeState<Row>(api: DataGridStateApi, engine: DataGridEngine
   const e = engine as DataGridEngine<unknown>;
   const getState = (options?: DataGridStateOptions): DataGridState => (excluded(options) ? api.getState(options) : withTree(api.getState(options), getTreeState(e)));
   const initialState = getState();
-  const restoreState: DataGridStateApi['restoreState'] = (state, options) => merge(api.restoreState(state, options), e, rawOf(state), options);
+  const restoreState: DataGridStateApi['restoreState'] = (state, options) => merge(() => api.restoreState(state, options), e, rawOf(state), options);
   return Object.freeze({ initialState, getState, restoreState, resetState: () => restoreState(initialState) });
 }
 
@@ -93,6 +98,6 @@ export function withTreePersistence(fns: DataGridPersistenceFns): DataGridPersis
       excluded(options) ? fns.getDataGridState(engine, options) : withTree(fns.getDataGridState(engine, options), getTreeState(engine))) as DataGridPersistenceFns['getDataGridState'],
     normalizeDataGridState: ((raw, options) => withTree(fns.normalizeDataGridState(raw, options), treePartOf(raw))) as DataGridPersistenceFns['normalizeDataGridState'],
     deserializeDataGridState: ((text, options) => withTree(fns.deserializeDataGridState(text, options), treePartOf(rawOf(text)))) as DataGridPersistenceFns['deserializeDataGridState'],
-    restoreDataGridState: ((engine, input, options) => merge(fns.restoreDataGridState(engine, input, options), engine as DataGridEngine<unknown>, rawOf(input), options)) as DataGridPersistenceFns['restoreDataGridState'],
+    restoreDataGridState: ((engine, input, options) => merge(() => fns.restoreDataGridState(engine, input, options), engine as DataGridEngine<unknown>, rawOf(input), options)) as DataGridPersistenceFns['restoreDataGridState'],
   });
 }
