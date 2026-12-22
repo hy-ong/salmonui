@@ -224,4 +224,26 @@ describe('lookup columns (remote lookup)', () => {
     assert.equal(r.calls.length, 2, 'reload requests again');
     engine.dispose();
   });
+
+  it('a reload while a load is in flight ends ready', async () => {
+    let release: (() => void) | null = null;
+    const engine = make({
+      load: (request) =>
+        new Promise((resolve, reject) => {
+          request.signal.addEventListener?.('abort', () => reject(new Error('aborted')));
+          release = () => resolve(customers);
+        }),
+    });
+    engine.sort.set({ sorting: [{ columnId: 'customerId', direction: 'asc' }] });
+    ids(engine);
+    await tick();
+    assert.equal(engine.lookup.getStatus('customerId')?.status, 'loading');
+    engine.lookup.reload({});
+    ids(engine);
+    await tick();
+    (release as (() => void) | null)?.();
+    await tick();
+    assert.equal(engine.lookup.getStatus('customerId')?.status, 'ready');
+    assert.equal(engine.getCellSnapshot('o1', 'customerId')?.formattedValue, 'Thomas');
+  });
 });
