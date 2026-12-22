@@ -20,11 +20,15 @@ export type {
 } from './tree-select/types.js';
 export type {
   DropdownEventSource as TreeSelectEventSource,
+  DropdownIcons as TreeSelectIcons,
   DropdownOpenChangeEvent as TreeSelectOpenChangeEvent,
   DropdownOpenChangeReason as TreeSelectOpenChangeReason,
   DropdownPartProps as TreeSelectPartProps,
+  DropdownPlacement as TreeSelectPlacement,
+  DropdownStatus as TreeSelectStatus,
   DropdownValueChangeEvent as TreeSelectValueChangeEvent,
   DropdownValueChangeReason as TreeSelectValueChangeReason,
+  DropdownVariant as TreeSelectVariant,
 } from './dropdown/types.js';
 
 // Development: warns once when this family renders without its stylesheet. A textual
