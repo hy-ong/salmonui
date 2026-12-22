@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type SubmitEvent } from 'react';
+import { use, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type SubmitEvent } from 'react';
 import { Button } from '@salmonui/buttons/button';
 import { Checkbox } from '../checkbox/Checkbox.js';
 import { Field } from '../form/Field.js';
 import { Form, type FormProps, type FormValidationResult } from '../form/Form.js';
+import { FormContext } from '@salmonui/core/internal/field/context';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
@@ -72,8 +73,10 @@ function SelectField({ plan, size, localeText }: FieldPlanProps): ReactNode {
   const initial = property.default === undefined || typeof property.default === 'boolean' ? null : property.default;
   const [value, setValue] = useState<string | number | null>(initial);
   const options = useMemo(() => optionsOf(plan), [plan]);
+  // A form that holds its values gives both the Field and the Select theirs.
+  const held = use(FormContext)?.values !== undefined;
   return (
-    <Field name={name} label={ui?.label ?? property.title ?? name} description={ui?.description ?? property.description} validation={rules} value={value ?? ''} disabled={ui?.disabled} size={size} localeText={localeText}>
+    <Field name={name} label={ui?.label ?? property.title ?? name} description={ui?.description ?? property.description} validation={rules} value={held ? undefined : (value ?? '')} disabled={ui?.disabled} size={size} localeText={localeText}>
       {({ inputProps }) => (
         <Select
           // The trigger takes focus when it is the first invalid field.

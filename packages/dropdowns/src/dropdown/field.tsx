@@ -6,9 +6,10 @@
 // themselves carry none of this code.
 
 import { use, useId, useState, type ComponentType, type FocusEvent, type MouseEvent, type ReactNode } from 'react';
-import { useConfigDefaults } from '@salmonui/core/internal/config';
 import { FieldStateContext } from '@salmonui/core/internal/field/context';
-import { requiredBy, useFormField } from '@salmonui/core/internal/field/form-field';
+import { CHOICE_CONTROL, fieldExtrasOf, useFormControl, type ControlSpec } from '@salmonui/core/internal/field/form-control';
+import { requiredBy, useFormField, viewAttrs } from '@salmonui/core/internal/field/form-field';
+import { LabelTooltip } from '@salmonui/core/internal/field/label-tooltip';
 import type { DropdownFieldProps } from './types.js';
 
 /** ARIA the control receives; explicit `aria-*` props spread after it win. */
@@ -19,7 +20,7 @@ export interface FieldAria {
 }
 
 // Pressing the label focuses the control, as a native <label for> does; the popup listbox lives in a portal.
-const focusControl = (event: MouseEvent<HTMLElement>): void => event.currentTarget.parentElement?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
+const focusControl = (event: MouseEvent<HTMLElement>): void => event.currentTarget.closest('.salmon-dropdown-field')?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
 
 /** The control props `FieldParts` reads for `validation` and `name` inside a `Form`. */
 interface ControlProps {
@@ -32,6 +33,7 @@ interface ControlProps {
   readonly disabled?: boolean | undefined;
   readonly onBlur?: ((event: FocusEvent<HTMLElement>) => void) | undefined;
   readonly fullWidth?: boolean | undefined;
+  readonly size?: string | undefined;
 }
 
 /**
@@ -42,8 +44,10 @@ interface ControlProps {
  * with or without it: the control gets an id, its value is tracked and its
  * blur reported.
  */
-export function FieldParts<P extends object>(props: DropdownFieldProps & P & { readonly control: ComponentType<P> }): ReactNode {
-  const { label, description, errorMessage, invalid, validation, control: Control, ...rest } = useConfigDefaults(props);
+export function FieldParts<P extends object>({ spec = CHOICE_CONTROL, ...ownProps }: DropdownFieldProps & P & { readonly control: ComponentType<P>; readonly spec?: ControlSpec }): ReactNode {
+  const props = useFormControl(ownProps as unknown as DropdownFieldProps & P & { readonly control: ComponentType<P> }, spec);
+  const extras = fieldExtrasOf(props);
+  const { label, description, errorMessage, invalid, validation, control: Control, ...rest } = props;
   const own = rest as ControlProps;
   const base = useId();
   const id = own.id ?? `${base}c`;
@@ -52,14 +56,15 @@ export function FieldParts<P extends object>(props: DropdownFieldProps & P & { r
   // do; inside a `Field` (its `inputProps` carry the `name`) the Field shows them instead.
   const inField = use(FieldStateContext) != null;
   const tracked = validation != null || (own.name != null && !inField);
-  const [errors, blur] = useFormField({ name: tracked ? own.name : undefined, value: own.value !== undefined ? own.value : inner, validation, disabled: own.disabled, element: () => document.getElementById(id) });
+  const [errors, blur, view] = useFormField({ name: tracked ? own.name : undefined, value: own.value !== undefined ? own.value : inner, validation, disabled: own.disabled, element: () => document.getElementById(id) });
   const bad = invalid || errors.length > 0;
-  const message = bad ? (errorMessage ?? errors[0]) : null;
+  const message = bad ? (errorMessage ?? (errors.length < 2 ? errors[0] : errors.map((text, i) => <div key={i}>{text}</div>))) : null;
   const error = message != null;
+  const warned = view.warnings.length > 0;
   const control = (
     <Control
       aria-labelledby={label != null ? `${base}l` : undefined}
-      aria-describedby={[description != null && `${base}d`, error && `${base}e`].filter(Boolean).join(' ') || undefined}
+      aria-describedby={[description != null && `${base}d`, error && `${base}e`, warned && `${base}w`].filter(Boolean).join(' ') || undefined}
       aria-invalid={bad || undefined}
       {...(rest as unknown as P)}
       {...(tracked
@@ -79,13 +84,22 @@ export function FieldParts<P extends object>(props: DropdownFieldProps & P & { r
         : null)}
     />
   );
-  if (label == null && description == null && !error) return control;
+  if (label == null && description == null && !error && !warned && !extras.hasFeedback) return control;
+  const caption = label != null && (
+    <label className="salmon-dropdown-field-label" id={`${base}l`} onClick={focusControl}>
+      {label}
+    </label>
+  );
   return (
-    <div className="salmon-dropdown-field" data-full-width={own.fullWidth ? '' : undefined}>
-      {label != null && (
-        <label className="salmon-dropdown-field-label" id={`${base}l`} onClick={focusControl}>
-          {label}
-        </label>
+    <div className="salmon-dropdown-field" data-full-width={own.fullWidth ? '' : undefined} data-size={own.size ?? 'md'} data-disabled={own.disabled ? '' : undefined} data-invalid={bad ? '' : undefined} {...viewAttrs(view, extras)}>
+      {label != null && extras.tooltip != null ? (
+        // Outside the <label>: the hint is not part of the control's name.
+        <span className="salmon-field-label-row">
+          {caption}
+          <LabelTooltip>{extras.tooltip}</LabelTooltip>
+        </span>
+      ) : (
+        caption
       )}
       {control}
       {description != null && (
@@ -96,6 +110,11 @@ export function FieldParts<P extends object>(props: DropdownFieldProps & P & { r
       {error && (
         <div className="salmon-dropdown-field-error" id={`${base}e`}>
           {message}
+        </div>
+      )}
+      {warned && (
+        <div className="salmon-dropdown-field-warning" id={`${base}w`}>
+          {view.warnings.length < 2 ? view.warnings[0] : view.warnings.map((text, i) => <div key={i}>{text}</div>)}
         </div>
       )}
     </div>

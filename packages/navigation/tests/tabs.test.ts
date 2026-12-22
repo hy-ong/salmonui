@@ -193,7 +193,7 @@ describe('disabled', () => {
 describe('locale', () => {
   it('TABS_DEFAULT_LOCALE_TEXT is frozen and localeText overrides part of it', () => {
     assert.ok(Object.isFrozen(TABS_DEFAULT_LOCALE_TEXT));
-    assert.deepEqual(Object.keys(TABS_DEFAULT_LOCALE_TEXT).sort(), ['close', 'moreTabs', 'scrollBackward', 'scrollForward']);
+    assert.deepEqual(Object.keys(TABS_DEFAULT_LOCALE_TEXT).sort(), ['addTab', 'close', 'moreTabs', 'scrollBackward', 'scrollForward']);
     const html = render(basic({ localeText: { scrollForward: 'Weiter', moreTabs: 'Mehr' } }));
     assert.match(html, /title="Weiter"/);
     assert.match(html, /title="Scroll tabs backward"/);

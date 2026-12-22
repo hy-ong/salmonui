@@ -238,9 +238,9 @@ are off. The action and close buttons are native `<button>`
 elements styled by the toast stylesheet, not `Button`, which keeps the
 subpath small.
 
-## Coming from Ant Design
+## Coming from `message` and `notification` calls
 
-| Ant Design | Salmon UI |
+| Call or option | Salmon UI |
 | --- | --- |
 | `message.success('Saved')` | `toast.success('Saved', { variant: 'message' })` |
 | `notification.open({ message, description })` | `toast.open({ title, description })` |

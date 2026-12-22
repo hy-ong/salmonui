@@ -8,6 +8,7 @@ import type { ComponentType, ReactNode, Ref } from 'react';
 import { DEV } from '@salmonui/core/internal/dev';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { Combobox, type AutoCompleteInputProps, type ComboboxSingleProps, type FreeText } from '../combobox/Combobox.js';
+import { TEXT_CONTROL } from '@salmonui/core/internal/field/form-control';
 import { FieldParts } from '../dropdown/field.js';
 import type { DropdownCommonProps, DropdownDomProps, DropdownEventSource, DropdownFieldProps } from '../dropdown/types.js';
 import { defaultItemValue } from '../internal/collection/collection.js';
@@ -79,5 +80,5 @@ function AutoCompleteControl<Item>(props: AutoCompleteProps<Item>): ReactNode {
 
 /** A text field with suggestions: any text is a value, and picking a suggestion fills in its value. */
 export function AutoComplete<Item = unknown>(props: AutoCompleteProps<Item>): ReactNode {
-  return <FieldParts {...props} control={AutoCompleteControl as ComponentType<AutoCompleteProps<Item>>} />;
+  return <FieldParts {...props} spec={TEXT_CONTROL} control={AutoCompleteControl as ComponentType<AutoCompleteProps<Item>>} />;
 }

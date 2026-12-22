@@ -90,7 +90,11 @@ export interface TransferProps<T> extends TransferDomProps {
   readonly renderSelectAllLabel?: (state: { readonly side: TransferDirection; readonly selectedCount: number; readonly totalCount: number }) => ReactNode;
   readonly onListScroll?: (side: TransferDirection, event: UIEvent<HTMLDivElement>) => void;
   readonly disabled?: boolean;
-  readonly status?: 'error' | 'warning';
+  readonly invalid?: boolean;
+  /** Marks the frames with the warning color; `invalid` wins. */
+  readonly warning?: boolean;
+  /** Name of the value in a `Form` that holds its values. */
+  readonly name?: string;
   readonly localeText?: Partial<TransferLocaleText>;
   readonly fullWidth?: boolean;
   readonly className?: string;

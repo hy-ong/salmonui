@@ -29,19 +29,26 @@
 //   (`schemaChanged`).
 // - Server errors from `Form validationErrors` are shown until the value
 //   changes.
+// - `validation.warn` rules run with the others; their messages show as
+//   warnings and never make the field invalid.
+// - `useFormControl` (called by the component before this hook) connects the
+//   value to a `Form` that holds its values; this hook only reads the value.
 // - `extraError` is a component's own constraint (incomplete mask, number
 //   out of range) evaluated after the rules.
 
-import { FieldStateContext, type FieldState } from '@salmonui/core/internal/field/context';
+import { FieldStateContext, type FieldState, type FieldStatus } from '@salmonui/core/internal/field/context';
+import { fieldExtrasOf, type FormControlProps } from '@salmonui/core/internal/field/form-control';
+import { LabelTooltip } from '@salmonui/core/internal/field/label-tooltip';
 export { FieldStateContext, type FieldState };
 import { createContext, use, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import {
   compileValidationRules,
   DEFAULT_VALIDATION_MESSAGES,
-  firstMessage,
   formatValidationMessage as fill,
   NO_ERRORS,
+  runFieldRules,
   type CompiledValidator,
+  type FieldRulesResult,
   type FieldValidation,
   type FieldValidatorContext,
   type ValidationMessageText,
@@ -126,6 +133,8 @@ export function nativeMessage(el: Control, m: ValidationMessageText, locale?: st
   return el.validationMessage || m.validate;
 }
 
+const sameList = (a: unknown, b: unknown): boolean => Object.is(a, b) || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => sameList(v, b[i])));
+
 function shallowEqual(a: object | undefined, b: object | undefined): boolean {
   if (!a || !b) return a === b;
   const ka = Object.keys(a);
@@ -133,15 +142,14 @@ function shallowEqual(a: object | undefined, b: object | undefined): boolean {
   for (const k of ka) {
     const x = (a as Record<string, unknown>)[k];
     const y = (b as Record<string, unknown>)[k];
-    if (Object.is(x, y)) continue;
-    // `[argument, message]` pairs and `range` tuples compare by element.
-    if (!Array.isArray(x) || !Array.isArray(y) || x.length !== y.length || x.some((v, i) => !Object.is(v, y[i]))) return false;
+    if (Object.is(x, y) || (k === 'warn' && x && y && shallowEqual(x, y))) continue;
+    // `[argument, message]` pairs, `range` tuples and lists compare by element.
+    if (!sameList(x, y)) return false;
   }
   return true;
 }
 
-// Shown errors hold at most one message (the first failing rule).
-const same = (a: readonly string[], b: readonly string[]): boolean => a[0] === b[0];
+const isPromise = <T,>(x: T | Promise<T>): x is Promise<T> => typeof (x as Promise<unknown> | null)?.then === 'function';
 
 /** Runs `callback` once at the next user action: until then a value change belongs to the form reset that came before. */
 export function onUserAction(callback: () => void): void {
@@ -169,15 +177,24 @@ export function useField(options: FieldOptions): FieldState {
   if (options.validation !== rules && !shallowEqual(options.validation, rules)) setRules(options.validation);
   // Compiled once per rules (and messages) identity.
   const compiled = useMemo<CompiledValidator | null>(() => (rules ? compileValidationRules(rules, messages, undefined, locale) : null), [rules, messages, locale]);
+  const warnRules = rules?.warn;
+  const warning = useMemo<CompiledValidator | null>(() => (warnRules ? compileValidationRules(warnRules, messages, undefined, locale) : null), [warnRules, messages, locale]);
   const validateOn = options.validateOn ?? form?.validateOn ?? 'blur';
   const [revealed, setRevealed] = useState(false);
   const [shown, setShown] = useState<readonly string[]>(NO_ERRORS);
+  const [warned, setWarned] = useState<readonly string[]>(NO_ERRORS);
   const [validating, setValidating] = useState(false);
   const [dismissed, setDismissed] = useState<object | null>(null);
 
-  const latest = useRef({ options, compiled, messages, locale, form });
+  const server = options.name && form?.validationErrors && dismissed !== form.validationErrors ? form.validationErrors[options.name] : undefined;
+  const serverErrors: readonly string[] = server ? [server].flat() : NO_ERRORS;
+  const visible = options.disabled ? NO_ERRORS : revealed && shown.length ? shown : serverErrors;
+  const warnings = options.disabled || !revealed ? NO_ERRORS : warned;
+  const status: FieldStatus = { errors: visible, warnings, validating };
+
+  const latest = useRef({ options, compiled, warning, messages, locale, form, revealed, status });
   useLayoutEffect(() => {
-    latest.current = { options, compiled, messages, locale, form };
+    latest.current = { options, compiled, warning, messages, locale, form, revealed, status };
   });
   // The element holding the custom validity (a group's first enabled input may change).
   const carrier = useRef<Control | null>(null);
@@ -185,6 +202,9 @@ export function useField(options: FieldOptions): FieldState {
   const token = useRef(0);
   // The own rules passed in the last settled `runAll`, so the shown error is the `Form` schema's.
   const ownPassed = useRef(false);
+
+  /** The messages came from `mark`: they stay on blur. */
+  const marked = useRef(false);
 
   /** Built-in rules, native constraints and the component's own error; syncs `setCustomValidity`. */
   const runSync = (): readonly string[] => {
@@ -206,76 +226,80 @@ export function useField(options: FieldOptions): FieldState {
     return errors;
   };
 
-  const show = (errors: readonly string[]): void => setShown((prev) => (same(prev, errors) ? prev : errors));
+  const show = (errors: readonly string[]): void => setShown((prev) => (sameList(prev, errors) ? prev : errors));
 
-  /** Sync rules, then the schema, custom rules and the form schema; reveals the outcome. */
-  const runAll = (): readonly string[] | Promise<readonly string[]> => {
-    const errors = runSync();
-    const { options: o, compiled: c, form: f } = latest.current;
-    const id = ++token.current;
-    let reached = false;
-    ownPassed.current = false;
+  const context = (): FieldValidatorContext => {
+    const { options: o, form: f } = latest.current;
+    const owner = formOf(o.inputRef.current);
+    return { name: o.name ?? '', formData: owner ? new FormData(owner) : null, isNew: false, getFieldValue: (name) => f?.values?.get(name) };
+  };
+
+  /** Sync rules, then the schema, custom rules and the form schema; reveals the outcome unless `quiet`. */
+  const runAll = (quiet = false): readonly string[] | Promise<readonly string[]> => {
+    const sync = runSync();
+    const { options: o, compiled: c, warning: w, form: f } = latest.current;
+    if (!quiet) marked.current = false;
+    const id = quiet ? -1 : ++token.current;
     const el = o.inputRef.current;
-    const schema = c?.schema;
-    const custom = c?.custom;
     const name = o.name;
-    const out = errors.length
-      ? null
-      : firstMessage([
-          schema && (() => schema(o.value)),
-          custom && o.value != null && o.value !== '' && (() => {
-            const owner = formOf(el);
-            const ctx: FieldValidatorContext = { name: name ?? '', formData: owner ? new FormData(owner) : null, isNew: false };
-            return custom(o.value, ctx, ctx) as string | null | PromiseLike<string | null>;
-          }),
-          f && name && (() => {
-            reached = true;
-            return f.schemaIssue(name);
-          }),
-        ]);
-    // A failing own rule keeps its error; the form schema still runs for the other fields.
-    const share = (): void => void (f && name && f.schemaIssue(name));
-    if (out === null) {
-      ownPassed.current = reached;
-      if (errors.length) share();
-      setValidating(false);
-      show(errors);
-      return errors;
-    }
-    const settle = (message: string | null): readonly string[] => {
-      const result = message ? [message] : NO_ERRORS;
+    if (!quiet) ownPassed.current = false;
+    if (w && !quiet) {
+      const warn = (r: { readonly errors: readonly string[] }): void => {
+        if (id === token.current) setWarned((prev) => (sameList(prev, r.errors) ? prev : r.errors));
+      };
+      const found = runFieldRules(w, o.value, w.validate(o.value, null), context, null);
+      if (isPromise(found)) void found.then(warn, () => undefined);
+      else warn(found);
+    } else if (!quiet) setWarned(NO_ERRORS);
+    const settle = (r: FieldRulesResult): readonly string[] => {
       if (id === token.current) {
-        ownPassed.current = reached;
-        if (message && !reached) share();
+        ownPassed.current = r.ownPassed;
         setValidating(false);
-        el?.setCustomValidity?.(result[0] ?? '');
-        syncErrors.current = result;
-        show(result);
+        // The first message only: the native validity holds one.
+        el?.setCustomValidity?.(r.errors[0] ?? '');
+        syncErrors.current = r.errors;
+        show(r.errors);
       }
-      return result;
+      return r.errors;
     };
-    if (typeof out !== 'string') {
-      setValidating(true);
-      return out.then(settle, () => settle(latest.current.messages.validate));
-    }
-    return settle(out);
+    const out = runFieldRules(c, o.value, sync, context, f && name ? () => f.schemaIssue(name) : null);
+    if (!isPromise(out)) return settle(out);
+    if (!quiet) setValidating(true);
+    return out.then(settle, () => settle({ errors: [latest.current.messages.validate], ownPassed: false }));
   };
 
   // Value changes: keep validity in sync; update shown errors once revealed.
   const previous = useRef<{ value: unknown } | null>(null);
   const resetting = useRef(false);
+  /** The next value change comes from the form (a reset, `setFieldsValue`): it reveals nothing. */
+  const expectReset = (): void => {
+    if (resetting.current) return;
+    resetting.current = true;
+    onUserAction(() => (resetting.current = false));
+  };
   useEffect(() => {
     const first = previous.current === null;
     const changed = !first && !Object.is(previous.current!.value, options.value);
     previous.current = { value: options.value };
     // A value restored by a form reset (React 19 resets a form after its action) keeps server errors.
-    if (changed && form?.validationErrors && !resetting.current) setDismissed(form.validationErrors);
+    const byForm = resetting.current;
+    if (changed && form?.validationErrors && !byForm) setDismissed(form.validationErrors);
     if (changed) resetting.current = false;
-    const reveal = revealed || (changed && (validateOn === 'change' || options.revealOnChange));
-    if (reveal) {
-      if (!revealed) setRevealed(true);
+    if (changed && options.name) form?.valueChanged(options.name);
+    const reveal = revealed || (changed && !byForm && (validateOn === 'change' || options.revealOnChange));
+    if (!reveal || (marked.current && !changed)) {
+      runSync();
+      return;
+    }
+    if (!revealed) setRevealed(true);
+    const wait = changed ? options.validation?.debounce : undefined;
+    if (!wait) {
       void runAll();
-    } else runSync();
+      return;
+    }
+    runSync();
+    const timer = setTimeout(() => void runAll(), wait);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [options.value, compiled, options.extraError, messages, locale]);
 
@@ -298,7 +322,18 @@ export function useField(options: FieldOptions): FieldState {
     if (o.commit) latest.current = { ...latest.current, options: { ...o, value: o.commit() } };
   };
 
+  const hide = (): void => {
+    token.current++;
+    ownPassed.current = false;
+    marked.current = false;
+    setRevealed(false);
+    setShown(NO_ERRORS);
+    setWarned(NO_ERRORS);
+    setValidating(false);
+  };
+
   // Form registration.
+  const registered = useRef<FieldEntry | null>(null);
   useEffect(() => {
     if (!form) return;
     const entry: FieldEntry = {
@@ -306,15 +341,29 @@ export function useField(options: FieldOptions): FieldState {
       element: () => (latest.current.options.focusRef ?? latest.current.options.inputRef).current,
       value: () => latest.current.options.formValue ?? latest.current.options.value,
       commit,
-      validate: () => {
+      validate: (quiet) => {
         if (latest.current.options.disabled) return NO_ERRORS;
-        setRevealed(true);
-        return runAll();
+        if (!quiet) setRevealed(true);
+        return runAll(quiet);
       },
-      conceal: () => {
+      conceal: (edited) => {
+        hide();
+        expectReset();
+        if (edited) setDismissed(latest.current.form?.validationErrors ?? null);
+      },
+      dependencies: () => latest.current.options.validation?.dependencies,
+      revalidate: () => {
+        if (latest.current.revealed && !latest.current.options.disabled) void runAll();
+      },
+      status: () => latest.current.status,
+      mark: (errors, warnings) => {
+        token.current++;
         ownPassed.current = false;
-        setRevealed(false);
-        setShown(NO_ERRORS);
+        marked.current = true;
+        setRevealed(true);
+        setValidating(false);
+        if (errors) show(errors);
+        if (warnings) setWarned(warnings);
       },
       schemaChanged: (issue) => {
         if (!ownPassed.current) return;
@@ -324,36 +373,38 @@ export function useField(options: FieldOptions): FieldState {
         show(result);
       },
     };
+    registered.current = entry;
     return form.register(entry);
   }, [form]);
+  // Reported after the commit, so `status()` returns what is on the screen.
+  const reported = useRef(false);
+  useEffect(() => {
+    if (reported.current && registered.current) form?.statusChanged(registered.current);
+    reported.current = true;
+    // The texts: server errors are a new array on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible.join('\n'), warnings.join('\n'), validating]);
 
   useFormReset(options.inputRef, () => {
-    token.current++;
-    ownPassed.current = false;
-    resetting.current = true;
-    onUserAction(() => (resetting.current = false));
-    setRevealed(false);
-    setShown(NO_ERRORS);
-    setValidating(false);
+    hide();
+    expectReset();
     // Native controls restore their defaults after the event.
     void Promise.resolve().then(runSync);
   });
 
   const onBlur = (): void => {
     commit();
-    if (validateOn === 'submit' && !revealed) return;
+    if (marked.current || (validateOn === 'submit' && !revealed)) return;
     afterPress(() => {
       setRevealed(true);
       void runAll();
     });
   };
 
-  const server = options.name && form?.validationErrors && dismissed !== form.validationErrors ? form.validationErrors[options.name] : undefined;
-  const serverErrors: readonly string[] = server ? [server].flat() : NO_ERRORS;
-  const visible = options.disabled ? NO_ERRORS : revealed && shown.length ? shown : serverErrors;
   const invalid = options.invalid === true || visible.length > 0;
   const hasDescription = options.description != null && options.description !== false;
-  const describedBy = cx(hasDescription && descriptionId, invalid && errorId, options['aria-describedby']) || undefined;
+  const extras = fieldExtrasOf(options);
+  const describedBy = cx(hasDescription && descriptionId, invalid && errorId, warnings.length > 0 && `${base}warning`, options['aria-describedby']) || undefined;
   return {
     inputId,
     labelId,
@@ -362,7 +413,10 @@ export function useField(options: FieldOptions): FieldState {
     errors: visible,
     invalid,
     validating,
+    warnings,
+    warningId: `${base}warning`,
     hasDescription,
+    tooltip: extras.tooltip,
     inputProps: {
       id: inputId,
       'aria-describedby': describedBy,
@@ -374,15 +428,18 @@ export function useField(options: FieldOptions): FieldState {
       'data-invalid': invalid ? '' : undefined,
       'data-disabled': options.disabled ? '' : undefined,
       'data-validating': validating ? '' : undefined,
+      'data-warning': warnings.length ? '' : undefined,
+      'data-valid': revealed && !invalid && !validating && !warnings.length && !options.disabled ? '' : undefined,
+      'data-feedback': extras.hasFeedback ? '' : undefined,
     },
     onBlur,
-    validate: runAll,
+    validate: () => runAll(),
     errorMessage: options.errorMessage,
   };
 }
 
 /** Props every Salmon field shares. */
-export interface FieldCommonProps {
+export interface FieldCommonProps extends FormControlProps {
   readonly label?: ReactNode;
   readonly description?: ReactNode;
   /** Error text (or a function of the errors) shown while the field is invalid. */
@@ -406,25 +463,56 @@ export interface FieldWidthProps {
 /** `data-full-width` of a field root. */
 export const fullWidthAttr = (fullWidth: boolean | undefined): '' | undefined => (fullWidth ? '' : undefined);
 
-/** Text of the error part: `errorMessage` (node or function) or the first error. */
+/** One message as text; several (`validateFirst: false`, `setFields`) one per line. */
+export const messageList = (messages: readonly string[]): ReactNode => (messages.length < 2 ? (messages[0] ?? null) : messages.map((message, i) => <div key={i}>{message}</div>));
+
+/** Text of the error part: `errorMessage` (node or function) or the errors. */
 export function errorContent(field: FieldState): ReactNode {
   const custom = field.errorMessage;
   if (typeof custom === 'function') return custom({ errors: field.errors });
   if (custom != null && custom !== false) return custom;
-  return field.errors[0] ?? null;
+  return messageList(field.errors);
 }
 
 /** `<label>` of a field; nothing without a label. */
-export function FieldLabel({ field, children, className }: { readonly field: FieldState; readonly children: ReactNode; readonly className?: string | undefined }): ReactNode {
+export function FieldLabel({ field, children, className, as }: { readonly field: FieldState; readonly children: ReactNode; readonly className?: string | undefined; readonly as?: 'span' | 'div' | 'legend' | undefined }): ReactNode {
   if (children == null || children === false) return null;
-  return (
+  if (as) {
+    // A caption of a control that is no native input: `aria-labelledby` points at it.
+    const Tag = as;
+    if (field.tooltip == null) {
+      return (
+        <Tag className={cx('salmon-field-label', className)} id={field.labelId}>
+          {children}
+        </Tag>
+      );
+    }
+    return (
+      <Tag className="salmon-field-label-row">
+        <span className={cx('salmon-field-label', className)} id={field.labelId}>
+          {children}
+        </span>
+        <LabelTooltip>{field.tooltip}</LabelTooltip>
+      </Tag>
+    );
+  }
+  const label = (
     <label className={cx('salmon-field-label', className)} id={field.labelId} htmlFor={field.inputId}>
       {children}
     </label>
   );
+  // Outside the <label>: the hint is not part of the control's name.
+  return field.tooltip == null ? (
+    label
+  ) : (
+    <span className="salmon-field-label-row">
+      {label}
+      <LabelTooltip>{field.tooltip}</LabelTooltip>
+    </span>
+  );
 }
 
-/** Description and error parts. The error renders only while shown. */
+/** Description, error and warning parts. The error and the warning render only while shown. */
 export function FieldHelp({ field, description, classNames, error: showError = true }: { readonly field: FieldState; readonly description?: ReactNode; readonly error?: boolean; readonly classNames?: { readonly description?: string; readonly error?: string } | undefined }): ReactNode {
   const error = field.invalid ? errorContent(field) : null;
   return (
@@ -437,6 +525,11 @@ export function FieldHelp({ field, description, classNames, error: showError = t
       {field.invalid && showError ? (
         <div className={cx('salmon-field-error', classNames?.error)} id={field.errorId}>
           {error}
+        </div>
+      ) : null}
+      {field.warnings.length > 0 ? (
+        <div className="salmon-field-warning" id={field.warningId}>
+          {messageList(field.warnings)}
         </div>
       ) : null}
     </>

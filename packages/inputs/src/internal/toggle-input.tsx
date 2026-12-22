@@ -11,7 +11,7 @@
 //   order.
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
-import { cx, FieldHelp, FieldStateContext, type FieldState } from './field/field.js';
+import { cx, FieldHelp, FieldLabel, FieldStateContext, type FieldState } from './field/field.js';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type { PressSource } from '@salmonui/core/internal/press';
 
@@ -182,9 +182,9 @@ export function ChoiceGroupFrame(props: ChoiceGroupFrameProps): ReactNode {
         }
       >
         {hasLabel ? (
-          <legend className={cx('salmon-field-label', props.classNames?.label)} id={field.labelId}>
+          <FieldLabel as="legend" field={field} className={props.classNames?.label}>
             {props.label}
-          </legend>
+          </FieldLabel>
         ) : null}
         <div className={cx('salmon-choice-group-items', props.classNames?.items)} {...props.itemsProps}>
           {props.children}

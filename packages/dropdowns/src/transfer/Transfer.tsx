@@ -5,6 +5,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode, type UIEvent } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
+import { LIST_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { defaultItemDisabled, defaultItemLabel, defaultItemValue } from '../internal/collection/collection.js';
 import { foldText } from '../internal/collection/fold.js';
@@ -276,7 +277,9 @@ function Panel<T>({ props, side, id, items, selected, onSelectedChange, onRemove
 }
 
 /** Moves items between a source list and a target list. `value` holds the keys of the target list. */
-export function Transfer<T>(props: TransferProps<T>): ReactNode {
+export function Transfer<T>(ownProps: TransferProps<T>): ReactNode {
+  // The form and `ConfigProvider` fill in a `size`, which the lists do not have.
+  const props: TransferProps<T> & { readonly size?: unknown } = useFormControl(ownProps, LIST_CONTROL);
   const {
     data,
     getItemValue,
@@ -306,7 +309,10 @@ export function Transfer<T>(props: TransferProps<T>): ReactNode {
     renderSelectAllLabel: _renderSelectAllLabel,
     onListScroll: _onListScroll,
     disabled = false,
-    status,
+    invalid = false,
+    warning = false,
+    name: _name,
+    size: _size,
     localeText: ownText,
     fullWidth,
     className,
@@ -407,7 +413,8 @@ export function Transfer<T>(props: TransferProps<T>): ReactNode {
       className={cx('salmon-transfer', className, classNames?.root)}
       style={{ '--salmon-transfer-rows': maxVisibleItems, ...styles?.root, ...style } as CSSProperties}
       data-disabled={disabled ? '' : undefined}
-      data-status={status}
+      data-invalid={invalid ? '' : undefined}
+      data-warning={warning ? '' : undefined}
       data-full-width={fullWidth ? '' : undefined}
       data-one-way={oneWay ? '' : undefined}
     >

@@ -25,7 +25,6 @@ export type {
   DropdownOpenChangeReason as TreeSelectOpenChangeReason,
   DropdownPartProps as TreeSelectPartProps,
   DropdownPlacement as TreeSelectPlacement,
-  DropdownStatus as TreeSelectStatus,
   DropdownValueChangeEvent as TreeSelectValueChangeEvent,
   DropdownValueChangeReason as TreeSelectValueChangeReason,
   DropdownVariant as TreeSelectVariant,

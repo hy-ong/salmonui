@@ -15,6 +15,7 @@ import type { FieldChangeDetails } from '../date-field/types.js';
 
 export { isoOf, valueOf };
 import { useControllableState } from '@salmonui/core/internal/controllable';
+import { NULL_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import {
   adornment,
   appearance,
@@ -23,6 +24,8 @@ import {
   focusFirst,
   formatText,
   FormValue,
+  PickerLabel,
+  PickerWarning,
   defined,
   fieldReason,
   panelProps,
@@ -173,7 +176,8 @@ export function DatePicker(props: DatePickerProps | DatePickerMultipleProps): Re
   return props.selectionMode === 'multiple' ? <DatePickerMultiple {...props} /> : <DatePickerSingle {...(props as DatePickerProps)} />;
 }
 
-function DatePickerSingle(props: DatePickerProps) {
+function DatePickerSingle(ownProps: DatePickerProps) {
+  const props = useFormControl(ownProps, NULL_CONTROL);
   const locale = useLocale(props.locale) ?? 'en-US';
   const granularity = props.granularity ?? 'day';
   const withTime = TIME_GRANULARITIES.has(granularity);
@@ -197,6 +201,7 @@ function DatePickerSingle(props: DatePickerProps) {
   const labelId = `${baseId}label`;
   const descriptionId = `${baseId}description`;
   const errorId = `${baseId}error`;
+  const warningId = `${baseId}warning`;
   const dialogId = `${baseId}dialog`;
   const listId = `${baseId}times`;
 
@@ -333,7 +338,7 @@ function DatePickerSingle(props: DatePickerProps) {
     else show('pointer', 'field');
   };
   const empty = value === null;
-  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null) || undefined;
+  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null, field.warnings != null ? warningId : null) || undefined;
   return (
     <div
       ref={rootRef}
@@ -348,6 +353,7 @@ function DatePickerSingle(props: DatePickerProps) {
       data-readonly={props.readOnly ? '' : undefined}
       data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
+      {...field.attrs}
       data-granularity={granularity}
       onPointerDownCapture={() => {
         focusOpen.current.opened = false;
@@ -355,11 +361,9 @@ function DatePickerSingle(props: DatePickerProps) {
       onFocus={onRootFocus}
       onBlur={onRootBlur}
     >
-      {props.label ? (
-        <span id={labelId} className="salmon-picker__label" onClick={() => focusFirst(fieldRef.current)}>
-          {props.label}
-        </span>
-      ) : null}
+      <PickerLabel id={labelId} tooltip={field.tooltip} onClick={() => focusFirst(fieldRef.current)}>
+        {props.label}
+      </PickerLabel>
       <div {...domRest(props, PICKER_CALLBACKS)} ref={controlRef} className="salmon-picker__control" onKeyDownCapture={onControlKeyDown}>
         {adornment(props.startAdornment, 'start')}
         <DateField
@@ -445,6 +449,7 @@ function DatePickerSingle(props: DatePickerProps) {
           {field.message}
         </div>
       ) : null}
+      <PickerWarning id={warningId}>{field.warnings}</PickerWarning>
       {props.name !== undefined || props.required ? (
         <FormValue
           name={props.name}
@@ -458,9 +463,9 @@ function DatePickerSingle(props: DatePickerProps) {
             if (first) focusFirst(fieldRef.current);
           }}
           onReset={() => {
+            setResets((n) => n + 1);
             if (controlled) return;
             commit(initial, 'api', 'reset');
-            setResets((n) => n + 1);
           }}
         />
       ) : null}

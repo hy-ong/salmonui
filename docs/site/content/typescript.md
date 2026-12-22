@@ -1,6 +1,6 @@
 ---
 title: TypeScript
-description: Get the props, a single prop type and the ref type of a Salmon UI component with React's ComponentProps and ComponentRef and indexed access types, in place of antd's GetProps, GetProp and GetRef.
+description: Get the props, a single prop type and the ref type of a Salmon UI component with React's ComponentProps and ComponentRef and indexed access types; covers GetProps, GetProp and GetRef helpers.
 category: TypeScript
 order: 180
 ---
@@ -9,9 +9,9 @@ Salmon UI has no type helpers of its own for reading a component's types.
 `ComponentProps` and `ComponentRef` from React 19's types, plus TypeScript's
 indexed access types, cover them.
 
-## Coming from antd
+## Coming from `GetProps` helpers
 
-| antd | Salmon UI |
+| Helper | Salmon UI |
 | --- | --- |
 | `GetProps<typeof X>` | `ComponentProps<typeof X>`, or the `XProps` type the component exports |
 | `GetProp<typeof X, 'p'>` | `NonNullable<ComponentProps<typeof X>['p']>`; add `[number]` for the element of an array prop |

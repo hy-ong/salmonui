@@ -225,9 +225,9 @@ describe('groups in the data', () => {
 });
 
 describe('control look, adornments and tokens', () => {
-  it('variant, status, adornments and icons reach the frame without leaking into the DOM', () => {
-    const html = select({ data: FRUITS, defaultValue: 'kiwi', clearable: true, variant: 'filled', status: 'error', startAdornment: 'A', endAdornment: 'Z', icons: { trigger: null, clear: createElement('i') }, placement: 'top-end', matchTriggerWidth: true });
-    assert.match(html, /<button[^>]*aria-invalid="true"[^>]*data-variant="filled"[^>]*data-status="error"[^>]*class="salmon-select-trigger salmon-dropdown-control"/);
+  it('variant, warning, adornments and icons reach the frame without leaking into the DOM', () => {
+    const html = select({ data: FRUITS, defaultValue: 'kiwi', clearable: true, variant: 'filled', warning: true, invalid: true, startAdornment: 'A', endAdornment: 'Z', icons: { trigger: null, clear: createElement('i') }, placement: 'top-end', matchTriggerWidth: true });
+    assert.match(html, /<button[^>]*aria-invalid="true"[^>]*data-variant="filled"[^>]*data-warning=""[^>]*class="salmon-select-trigger salmon-dropdown-control"/);
     assert.match(html, /data-position="start">A<.*salmon-select-value.*data-position="end">Z</);
     assert.match(html, /salmon-select-clear"[^>]*><i><\/i>/);
     assert.doesNotMatch(html, /salmon-select-chevron|placement|matchtriggerwidth/i);

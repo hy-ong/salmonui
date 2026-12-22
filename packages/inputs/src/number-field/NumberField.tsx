@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { formatValue, parseNumber } from '@salmonui/core/format';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
+import { NULL_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
@@ -98,7 +99,8 @@ const precisionOf = (n: number): number => {
  * format preset) when blurred and shown raw while focused. A hidden input
  * with `name` submits the number. `ref` is the visible input.
  */
-export function NumberField(props: NumberFieldProps): ReactNode {
+export function NumberField(ownProps: NumberFieldProps): ReactNode {
+  const props = useFormControl(ownProps, NULL_CONTROL);
   const { min, max, step = 1, decimals, clampBehavior = 'blur' } = props;
   const locale = useLocale(props.locale) ?? 'en-US';
   // Own keys, then the `numberField` family, then the shared `validation` one (range and number messages).

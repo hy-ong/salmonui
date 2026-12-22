@@ -4,9 +4,9 @@
 // error, form reset and the `checked` triad around a `ToggleInput`.
 
 import { useLayoutEffect, useRef, type ChangeEvent, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react';
-import { useConfigDefaults } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from './field/field.js';
+import { controlSpec, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { details, ToggleInput, useChangeSource, type ChoiceChangeDetails, type LabelPlacement } from './toggle-input.js';
@@ -17,7 +17,7 @@ export type CheckedChangeDetails = ChoiceChangeDetails<'toggle' | 'reset'>;
 type NativeToggle = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'checked' | 'defaultChecked' | 'size' | 'children' | 'className' | 'style' | 'value'>;
 
 /** Props of a standalone two-state field (Checkbox, Switch). */
-export interface ToggleFieldProps extends Omit<FieldCommonProps, 'label'>, NativeToggle {
+export interface ToggleFieldProps extends Omit<FieldCommonProps, 'label' | 'tooltip' | 'hasFeedback'>, NativeToggle {
   readonly checked?: boolean | undefined;
   readonly defaultChecked?: boolean | undefined;
   readonly onCheckedChange?: ((checked: boolean, details: CheckedChangeDetails) => void) | undefined;
@@ -52,9 +52,11 @@ export function useIndeterminate(ref: RefObject<HTMLInputElement | null>, indete
   });
 }
 
+const CHECKED_CONTROL = controlSpec(() => false, 'checked', 'defaultChecked', 'onCheckedChange');
+
 /** A standalone checkbox-backed field. Checkbox and Switch render it. */
-export function ToggleField({ kind, indeterminate, extra, ...own }: ToggleFieldProps & { readonly kind: 'checkbox' | 'switch'; readonly indeterminate?: boolean | undefined; readonly extra?: ReactNode }): ReactNode {
-  const props = useConfigDefaults(own);
+export function ToggleField({ kind, indeterminate, extra, ...ownProps }: ToggleFieldProps & { readonly kind: 'checkbox' | 'switch'; readonly indeterminate?: boolean | undefined; readonly extra?: ReactNode }): ReactNode {
+  const props = useFormControl(ownProps, CHECKED_CONTROL);
   const initial = useRef(props.defaultChecked ?? false);
   const [checked, setChecked] = useControllableState<boolean, [CheckedChangeDetails]>(props.checked, initial.current, props.onCheckedChange, `${kind} checked`);
   const inputRef = useRef<HTMLInputElement | null>(null);

@@ -85,7 +85,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
     startAdornment,
     endAdornment,
     icons,
-    status,
+    warning: _warning,
     variant: _variant,
     placement: _placement,
     matchTriggerWidth: _matchTriggerWidth,
@@ -479,7 +479,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
         aria-readonly={readOnly || undefined}
         aria-required={required || undefined}
         aria-busy={ctl.loading || undefined}
-        aria-invalid={dom['aria-invalid'] ?? (status === 'error' ? true : undefined)}
+        aria-invalid={dom['aria-invalid']}
         disabled={disabled}
         autoFocus={props.autoFocus}
         {...controlData(props)}

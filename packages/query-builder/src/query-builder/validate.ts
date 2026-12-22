@@ -77,7 +77,7 @@ export function checkQuery(
     if (!rules || NO_VALUE_OPERATORS.has(node.operator)) return;
     let v = compiled.get(rules);
     if (!v) compiled.set(rules, (v = compileValidationRules(rules, messages, false, locale)));
-    const out = check(v, valuesOf(node), { name: node.field, formData, isNew: false });
+    const out = check(v, valuesOf(node), { name: node.field, formData, isNew: false, getFieldValue: () => undefined });
     if (out instanceof Promise) pending.set(id, { node, errors: out });
     else if (out.length) errors.set(id, out);
   };

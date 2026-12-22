@@ -71,6 +71,6 @@ mode it has no remove buttons.
 
 <!-- demo: transfer-custom -->
 
-`status` (`'error'` or `'warning'`) colors the frames, `disabled` disables
+`invalid` and `warning` color the frames, `disabled` disables
 the whole control and `fullWidth` stretches it over its container. Texts
 come from `localeText` or the locale provider.

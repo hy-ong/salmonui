@@ -54,6 +54,8 @@ describe('dropdown colors', () => {
         const rest = value.replace(/var\([^)]*\)+/g, ' ').replace(/\d+(\.\d+)?(px|em|rem|%)?/g, ' ').replace(/inset|solid|dashed/g, ' ')
           // A color-mix() of theme variables (the neutral button fill) is a theme color too.
           .replace(/color-mix\(in [a-z]+/gi, ' ')
+          // The guide lines of a tree: a gradient of theme variables.
+          .replace(/repeating-linear-gradient\(to (?:left|right),/gi, ' ')
           .replace(/\)/g, ' ');
         for (const word of rest.split(/[\s,/]+/).filter(Boolean)) assert.ok(KEYWORDS.has(word.toLowerCase()), `${file}.css ${prop}: literal "${word}"`);
       }

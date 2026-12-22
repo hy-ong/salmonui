@@ -15,6 +15,7 @@ import { Adornment, changeEvent, controlClass, controlData, HiddenSelect, Icon, 
 import type { DropdownEventSource, DropdownOpenChangeEvent, DropdownOpenChangeReason, DropdownValueChangeEvent, DropdownValueChangeReason } from '../dropdown/types.js';
 import { checkedByStrategy } from '../internal/checked-strategy.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
+import { CHOICE_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { createCollectionStore, type CollectionStore } from '@salmonui/core/internal/collection/store';
 import { createTreeStore, DISABLED, HAS_CHILDREN, UNKNOWN, type TreeKey, type TreeStore } from '@salmonui/core/internal/tree-store';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
@@ -114,7 +115,8 @@ export const SELECT_ALL_NODE = -2;
  * A dropdown whose popup is a tree. `ref`
  * receives the trigger `<button role="combobox">`.
  */
-export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactNode {
+export function TreeSelect<Item = unknown>(ownProps: TreeSelectProps<Item>): ReactNode {
+  const props = useFormControl(ownProps, CHOICE_CONTROL);
   const {
     data,
     getItemValue,
@@ -163,7 +165,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
     endAdornment,
     icons,
     variant: _variant,
-    status,
+    warning: _warning,
     valueSeparator,
     showTrigger = true,
     clearable = false,
@@ -760,7 +762,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
         aria-controls={open && popupContext ? listId : undefined}
         aria-readonly={readOnly ? true : undefined}
         aria-required={required ? true : undefined}
-        aria-invalid={dom['aria-invalid'] ?? (status === 'error' ? true : undefined)}
+        aria-invalid={dom['aria-invalid']}
         {...controlData(props)}
         disabled={disabled}
         autoFocus={autoFocus}

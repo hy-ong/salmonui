@@ -102,7 +102,7 @@ export function Cascader<Item = unknown>(props: CascaderProps<Item>): ReactNode 
     endAdornment,
     icons,
     variant: _variant,
-    status,
+    warning: _warning,
     locale: ownLocale,
     localeText: _localeText,
     className,
@@ -337,7 +337,7 @@ export function Cascader<Item = unknown>(props: CascaderProps<Item>): ReactNode 
         aria-controls={open && popupContext ? listId : undefined}
         aria-readonly={readOnly ? true : undefined}
         aria-required={required ? true : undefined}
-        aria-invalid={dom['aria-invalid'] ?? (status === 'error' ? true : undefined)}
+        aria-invalid={dom['aria-invalid']}
         disabled={disabled}
         autoFocus={autoFocus}
         {...controlData(props)}

@@ -96,7 +96,7 @@ export function Skeleton({ shape = 'text', lines = 1, width, height, animation =
   );
 }
 
-// The composed layout, with antd's default row count and widths.
+// The composed layout: its default row count and widths.
 function layout(avatar: NonNullable<SkeletonProps['avatar']>, title: NonNullable<SkeletonProps['title']>, paragraph: NonNullable<SkeletonProps['paragraph']>, animation: SkeletonAnimation) {
   const options: Exclude<typeof paragraph, boolean> = typeof paragraph === 'object' ? paragraph : {};
   const rows = paragraph ? (options.rows ?? (!avatar && title ? 3 : 2)) : 0;

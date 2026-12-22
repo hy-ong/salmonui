@@ -13,6 +13,13 @@ export type ValidationBehavior = 'native' | 'aria';
 /** Server errors keyed by field `name`. */
 export type ValidationErrors = Readonly<Record<string, string | readonly string[] | undefined>>;
 
+/** What a field shows. */
+export interface FieldStatus {
+  readonly errors: readonly string[];
+  readonly warnings: readonly string[];
+  readonly validating: boolean;
+}
+
 /** One registered field. */
 export interface FieldEntry {
   readonly name: () => string;
@@ -22,10 +29,17 @@ export interface FieldEntry {
   readonly value: () => unknown;
   /** Applies the field's normalization (TextField `trim`) before a submit validates. */
   readonly commit?: (() => void) | undefined;
-  /** Runs every rule now: the errors, or a promise while async rules are pending. */
-  readonly validate: () => readonly string[] | Promise<readonly string[]>;
-  /** Hides errors again (form reset). */
-  readonly conceal: () => void;
+  /** Runs every rule now: the errors, or a promise while async rules are pending. `quiet` only reports: the field shows nothing. */
+  readonly validate: (quiet?: boolean) => readonly string[] | Promise<readonly string[]>;
+  /** Hides errors again (form reset); with `edited`, server errors too (a value set through the form instance). */
+  readonly conceal: (edited?: boolean) => void;
+  /** Names of the fields whose changes check this one again. */
+  readonly dependencies: () => readonly string[] | undefined;
+  /** Runs the rules again if the field was already checked. */
+  readonly revalidate: () => void;
+  readonly status: () => FieldStatus;
+  /** Shows messages from outside the rules (`setFields`) until the value changes or a submit validates. */
+  readonly mark: (errors: readonly string[] | undefined, warnings: readonly string[] | undefined) => void;
   /**
    * Takes this field's `Form` `schema` issue (null when none) from a run
    * another field started, so a cross-field issue appears or clears at once.
@@ -35,7 +49,44 @@ export interface FieldEntry {
   readonly schemaChanged?: ((issue: string | null) => void) | undefined;
 }
 
+/** The size of every field in a form that sets it (the fields' own size union). */
+export type FormFieldSize = 'sm' | 'md' | 'lg';
+
+/** What a field that takes its value from the form registers with the form's values. */
+export interface FieldBinding {
+  /** The user changed the value. */
+  touched: boolean;
+  /** The field's own `defaultValue`: its initial value unless the form has one. */
+  initial: unknown;
+  /** The value an untouched field without an initial value reports (`''`, `false`, `null`). */
+  empty: unknown;
+  /** Proposes a value to the parent of a field whose `value` prop is set. */
+  propose: ((value: unknown) => void) | undefined;
+}
+
+/** The values of a `Form` that holds them (`form`, `initialValues`, `onFinish`, ...). Names are paths: `user.address.city`. */
+export interface FormValueStore {
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly get: (name: string) => unknown;
+  readonly has: (name: string) => boolean;
+  /** Every value, also of fields that are not mounted. */
+  readonly all: () => object;
+  readonly bind: (name: string, binding: FieldBinding) => () => void;
+  /** The user changed the field. */
+  readonly change: (name: string, value: unknown) => void;
+  /** Takes over the value of a field whose `value` prop is set. */
+  readonly mirror: (name: string, value: unknown) => void;
+}
+
 export interface FormContextValue {
+  /** Set when the form holds the values of its fields; otherwise each field holds its own. */
+  readonly values: FormValueStore | undefined;
+  readonly size: FormFieldSize | undefined;
+  readonly disabled: boolean | undefined;
+  /** A field's value changed: fields that depend on it check their rules again. */
+  readonly valueChanged: (name: string) => void;
+  /** The errors, warnings or validating state a field shows changed. */
+  readonly statusChanged: (entry: FieldEntry) => void;
   readonly validationBehavior: ValidationBehavior;
   readonly validateOn: ValidateOn | undefined;
   readonly validationErrors: ValidationErrors | undefined;
@@ -47,6 +98,11 @@ export interface FormContextValue {
   readonly schemaIssue: (name: string) => string | null | Promise<string | null>;
   /** Validates `field` with the form (`useFormField`); returns the detach function. */
   readonly attach: (field: FormField) => () => void;
+}
+
+/** What a field validated by its `Form` displays; `valid` once checked without a message. */
+export interface FormFieldView extends FieldStatus {
+  readonly valid: boolean;
 }
 
 /**
@@ -62,7 +118,7 @@ export interface FormField {
   disabled?: boolean | undefined;
   /** The element focused when the field is the first invalid one. */
   element?: (() => HTMLElement | null) | undefined;
-  readonly show: (errors: readonly string[]) => void;
+  readonly show: (view: FormFieldView) => void;
   changed?: () => void;
   blur?: () => void;
 }
@@ -93,7 +149,12 @@ export interface FieldState {
   /** True while an error is shown or `invalid` is set. */
   readonly invalid: boolean;
   readonly validating: boolean;
+  /** Messages of the `validation.warn` rules; they do not make the field invalid. */
+  readonly warnings: readonly string[];
+  readonly warningId: string;
   readonly hasDescription: boolean;
+  /** Content of the hint button after the label. */
+  readonly tooltip: ReactNode;
   /** ARIA wiring for the element that owns the value. */
   readonly inputProps: {
     readonly id: string;
@@ -108,6 +169,9 @@ export interface FieldState {
     readonly 'data-invalid': '' | undefined;
     readonly 'data-disabled': '' | undefined;
     readonly 'data-validating': '' | undefined;
+    readonly 'data-warning': '' | undefined;
+    readonly 'data-valid': '' | undefined;
+    readonly 'data-feedback': '' | undefined;
   };
   /** Call from the control's blur handler. */
   readonly onBlur: () => void;

@@ -182,7 +182,7 @@ const TYPE = { code: 'ownText?.[t] ?? t', english: (key) => key };
  * stands for (omitted for functions, which the code spells out).
  */
 export const INLINE_CODE = {
-  'tagGroup.remove': { code: '((label) => `Remove ${label}`)' },
+  'tagGroup.remove': { code: '((label: string) => `Remove ${label}`)' },
   'chart.seriesSummary': {
     code: "`{series}: {count} point${s.count === 1 ? '' : 's'}, minimum {min}, maximum {max}, {trend}.`",
     english: () => ({ one: '{series}: {count} point, minimum {min}, maximum {max}, {trend}.', other: '{series}: {count} points, minimum {min}, maximum {max}, {trend}.' }),

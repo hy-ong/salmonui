@@ -11,6 +11,7 @@ import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { DateField, type DateFieldProps } from '../date-field/DateField.js';
 import type { FieldChangeDetails } from '../date-field/types.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
+import { NULL_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { isoOf, TIME_GRANULARITIES, valueOf, type PickerCalendarProps, type PickerGranularity } from '../internal/picker-values.js';
 import { isPeriod, parsePeriod, periodText, weekSettings } from '../internal/period.js';
 import type { TimeColumnsOptions } from '../internal/time-columns.js';
@@ -25,6 +26,8 @@ import {
   focusFirst,
   formatText,
   FormValue,
+  PickerLabel,
+  PickerWarning,
   PICKER_CALLBACKS,
   useLazyModule,
   sourceOf,
@@ -213,7 +216,8 @@ export function splitRangeText(text: string, separator?: string): [string, strin
 export function DateRangePicker<const E extends DateRangeAllowEmpty>(props: DateRangePickerProps<E> & { readonly allowEmpty: E }): ReactElement;
 export function DateRangePicker(props: DateRangePickerProps): ReactElement;
 // The widest value type inside: an end allowed empty may be `null`.
-export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>): ReactElement {
+export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmpty>): ReactElement {
+  const props = useFormControl(ownProps, NULL_CONTROL);
   const allowEmpty = props.allowEmpty ?? NO_EMPTY;
   const locale = useLocale(props.locale) ?? 'en-US';
   const granularity = props.granularity ?? 'day';
@@ -247,6 +251,7 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
   const labelId = `${baseId}label`;
   const descriptionId = `${baseId}description`;
   const errorId = `${baseId}error`;
+  const warningId = `${baseId}warning`;
   const dialogId = `${baseId}dialog`;
 
   // `defaultValue` is read once; an instant resolves when the zone does (after hydration without `timeZone`).
@@ -438,7 +443,7 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
 
   const empty = shownStart === null && shownEnd === null;
   const clearable = !empty && (!offStart && shownStart !== null || !offEnd && shownEnd !== null);
-  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null) || undefined;
+  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null, field.warnings != null ? warningId : null) || undefined;
   const fieldProps = (which: 'start' | 'end') =>
     defined({
       ref: which === 'start' ? startRef : endRef,
@@ -472,9 +477,9 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
     if (first) focusFirst(end);
   };
   const onReset = (): void => {
+    setResets((n) => n + 1);
     if (controlled) return;
     commit(initial, 'api', 'reset');
-    setResets((n) => n + 1);
   };
   const formProps = { form: props.form, required: props.required, disabled: allOff, validity, onInvalid: (first: boolean) => onInvalid(first, startRef.current), onReset } as const;
   const endField = (which: 'start' | 'end'): ReactNode => {
@@ -508,17 +513,16 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
       data-readonly={props.readOnly ? '' : undefined}
       data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
+      {...field.attrs}
       onPointerDownCapture={() => {
         focusOpen.current.opened = false;
       }}
       onFocus={onRootFocus}
       onBlur={onRootBlur}
     >
-      {props.label ? (
-        <span id={labelId} className="salmon-picker__label" onClick={() => focusFirst((offStart ? endRef : startRef).current)}>
-          {props.label}
-        </span>
-      ) : null}
+      <PickerLabel id={labelId} tooltip={field.tooltip} onClick={() => focusFirst((offStart ? endRef : startRef).current)}>
+        {props.label}
+      </PickerLabel>
       <div
         {...domRest(props, PICKER_CALLBACKS)}
         ref={controlRef}
@@ -585,6 +589,7 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
           {field.message}
         </div>
       ) : null}
+      <PickerWarning id={warningId}>{field.warnings}</PickerWarning>
       {props.startName !== undefined || props.endName !== undefined ? (
         <>
           {/* `required` asks for an end allowed empty only while the whole range is empty. */}

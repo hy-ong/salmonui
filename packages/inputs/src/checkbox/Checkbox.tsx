@@ -4,6 +4,7 @@ import { createContext, use, useRef, type ChangeEvent, type CSSProperties, type 
 import { DEFAULT_VALIDATION_MESSAGES } from '@salmonui/core/validation';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { LIST_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
@@ -108,7 +109,8 @@ const EMPTY: readonly string[] = Object.freeze([]);
  * Several checkboxes as one `string[]` value: a `<fieldset>` named
  * by `label`, with description, error and `required` (at least one).
  */
-export function CheckboxGroup(props: CheckboxGroupProps): ReactNode {
+export function CheckboxGroup(ownProps: CheckboxGroupProps): ReactNode {
+  const props = useFormControl(ownProps, LIST_CONTROL);
   const initial = useRef(props.defaultValue ?? EMPTY);
   const [value, setValue] = useControllableState<readonly string[], [CheckboxGroupChangeDetails]>(props.value, initial.current, props.onValueChange, 'CheckboxGroup value');
   const rootRef = useRef<HTMLFieldSetElement | null>(null);

@@ -7,6 +7,7 @@
 import { useId, useImperativeHandle, useRef, useState, type FocusEvent, type KeyboardEvent, type Ref } from 'react';
 import { compare, fieldFormat, segmentText, toPlainDate, type DateFormat, type DateInput, type PlainDate } from '@salmonui/core/internal/dates/index';
 import { useControllableState } from '@salmonui/core/internal/controllable';
+import { LIST_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import {
   adornment,
@@ -16,6 +17,8 @@ import {
   formatText,
   FormValue,
   panelProps,
+  PickerLabel,
+  PickerWarning,
   PICKER_CALLBACKS,
   sourceOf,
   useLazyModule,
@@ -53,7 +56,8 @@ export interface DatePickerMultipleProps extends Omit<PickerFieldProps, 'editabl
 type PopupModule = typeof import('./multiple-popup.js');
 const loadPopup = (): Promise<PopupModule> => import('./multiple-popup.js');
 
-export function DatePickerMultiple(props: DatePickerMultipleProps) {
+export function DatePickerMultiple(ownProps: DatePickerMultipleProps) {
+  const props = useFormControl(ownProps, LIST_CONTROL);
   const locale = useLocale(props.locale) ?? 'en-US';
   const granularity = props.granularity ?? 'day';
   const confirm = props.confirm ?? false;
@@ -68,6 +72,7 @@ export function DatePickerMultiple(props: DatePickerMultipleProps) {
   const labelId = `${baseId}label`;
   const descriptionId = `${baseId}description`;
   const errorId = `${baseId}error`;
+  const warningId = `${baseId}warning`;
   const dialogId = `${baseId}dialog`;
   const triggerId = props.id ?? `${baseId}trigger`;
 
@@ -171,7 +176,7 @@ export function DatePickerMultiple(props: DatePickerMultipleProps) {
 
   const empty = value.length === 0;
   const editable = !props.disabled && !props.readOnly;
-  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null) || undefined;
+  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null, field.warnings != null ? warningId : null) || undefined;
   const dialogName = formatText(text.chooseDate, {}, locale);
   return (
     <div
@@ -188,17 +193,16 @@ export function DatePickerMultiple(props: DatePickerMultipleProps) {
       data-invalid={field.bad ? '' : undefined}
       data-granularity={granularity}
       data-multiple=""
+      {...field.attrs}
       onPointerDownCapture={() => {
         focusOpen.current.opened = false;
       }}
       onFocus={onRootFocus}
       onBlur={onRootBlur}
     >
-      {props.label ? (
-        <span id={labelId} className="salmon-picker__label" onClick={() => triggerRef.current?.focus()}>
-          {props.label}
-        </span>
-      ) : null}
+      <PickerLabel id={labelId} tooltip={field.tooltip} onClick={() => triggerRef.current?.focus()}>
+        {props.label}
+      </PickerLabel>
       <div
         {...domRest(props, PICKER_CALLBACKS)}
         ref={controlRef}
@@ -275,6 +279,7 @@ export function DatePickerMultiple(props: DatePickerMultipleProps) {
           {field.message}
         </div>
       ) : null}
+      <PickerWarning id={warningId}>{field.warnings}</PickerWarning>
       {props.name !== undefined || props.required ? (
         <FormValue
           name={props.name}

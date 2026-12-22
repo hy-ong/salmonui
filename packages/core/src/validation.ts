@@ -103,6 +103,8 @@ export interface FieldValidatorContext {
   /** The owning form's data at validation time; `null` outside a form. */
   readonly formData: FormDataLike | null;
   readonly isNew: false;
+  /** The value of another field of a `Form` that holds its values (`form`, `initialValues`, `onFinish`); `undefined` elsewhere. */
+  readonly getFieldValue: (name: string) => unknown;
 }
 
 /** The read side of `FormData` (core has no DOM types). */
@@ -131,6 +133,12 @@ export interface ColumnValidation<Row = unknown, Ctx = ValidatorContext<Row>> {
   readonly minLength?: RuleValue<number>;
   readonly maxLength?: RuleValue<number>;
   readonly rangeLength?: RuleValue<readonly [number, number]>;
+  /** The exact length of a text or an array; a shorter value shows the `minLength` message, a longer one the `maxLength` message. */
+  readonly length?: RuleValue<number>;
+  /** The allowed values; every entry of an array value must be one of them. Shows the `validate` message. */
+  readonly enum?: readonly (string | number | boolean | null)[] | readonly [readonly (string | number | boolean | null)[], string];
+  /** Refuses a text of only spaces, which otherwise counts as empty, in an optional field too. Shows the `required` message. */
+  readonly whitespace?: RuleValue<boolean>;
   readonly number?: RuleValue<boolean>;
   readonly digits?: RuleValue<boolean>;
   readonly email?: RuleValue<boolean>;
@@ -156,12 +164,23 @@ export interface ColumnValidation<Row = unknown, Ctx = ValidatorContext<Row>> {
    * values). May be async.
    */
   readonly schema?: StandardSchemaV1 | undefined;
+  /** Turns the value into the one every rule checks; the stored value stays as it is. */
+  readonly transform?: ((value: unknown) => unknown) | undefined;
   /** Message overrides of this column, keyed by rule name; they win over `edit.messages`. */
   readonly messages?: Partial<ValidationMessageText>;
 }
 
 /** Rules of a form field: the column vocabulary with the field context. */
-export type FieldValidation = ColumnValidation<FieldValidatorContext, FieldValidatorContext>;
+export interface FieldValidation extends ColumnValidation<FieldValidatorContext, FieldValidatorContext> {
+  /** Rules whose messages show as warnings: they never make the field invalid or block a submit. */
+  readonly warn?: ColumnValidation<FieldValidatorContext, FieldValidatorContext> | undefined;
+  /** `false` checks every rule and shows all messages; default `true`, the first failing one only. */
+  readonly validateFirst?: boolean | undefined;
+  /** Waits this many ms after a change before the rules run; blur and submit run them at once. */
+  readonly debounce?: number | undefined;
+  /** Names of other fields: when one of them changes, a field that was already checked checks its rules again. */
+  readonly dependencies?: readonly string[] | undefined;
+}
 
 /** Message templates; `{0}` and `{1}` are the rule arguments. */
 export interface ValidationMessages {
@@ -233,6 +252,8 @@ export interface CompiledValidator {
    * Null when the rules have no schema.
    */
   readonly schema: ((value: unknown) => CheckResult) | null;
+  /** With `validateFirst: false`, every custom validator on its own; else null. */
+  readonly every: readonly AsyncCheck[] | null;
 }
 
 /** A message, null (valid), or a promise of either. */
@@ -253,6 +274,51 @@ export function firstMessage(steps: readonly ((() => CheckResult) | null | undef
     if (out) return out;
   }
   return null;
+}
+
+/** @internal The outcome of `runFieldRules`. */
+export interface FieldRulesResult {
+  readonly errors: readonly string[];
+  /** The field's own rules passed, so an error comes from the form schema. */
+  readonly ownPassed: boolean;
+}
+
+/**
+ * @internal The rules of a form field after the synchronous ones (`sync` are
+ * their errors): the schema, the custom validators (skipped for an empty
+ * value), then `issue`, the form schema's message for the field. `issue` also
+ * runs when an own rule fails, for the other fields it updates.
+ */
+export function runFieldRules(compiled: CompiledValidator | null, value: unknown, sync: readonly string[], context: () => FieldValidatorContext, issue: (() => CheckResult) | null): FieldRulesResult | Promise<FieldRulesResult> {
+  const schema = compiled?.schema;
+  const filled = value !== null && value !== undefined && value !== '';
+  const call = (check: AsyncCheck) => (): CheckResult => {
+    const ctx = context();
+    return check(value, ctx, ctx);
+  };
+  const failed = (errors: readonly string[]): FieldRulesResult => {
+    void issue?.();
+    return { errors, ownPassed: false };
+  };
+  const last = (message: string | null): FieldRulesResult => ({ errors: message ? [message] : NO_ERRORS, ownPassed: true });
+  const form = (): FieldRulesResult | Promise<FieldRulesResult> => {
+    const out = issue?.() ?? null;
+    return isThenable(out) ? Promise.resolve(out).then(last) : last(out);
+  };
+  const every = compiled?.every;
+  if (every) {
+    const outs = [schema && (() => schema(value)), ...(filled ? every.map(call) : [])].map((step) => (step ? step() : null));
+    const all = (messages: readonly (string | null)[]): FieldRulesResult | Promise<FieldRulesResult> => {
+      const errors = [...sync, ...messages.filter((m): m is string => Boolean(m))];
+      return errors.length ? failed(errors) : form();
+    };
+    return outs.some(isThenable) ? Promise.all(outs).then(all) : all(outs as (string | null)[]);
+  }
+  if (sync.length) return failed(sync);
+  const custom = compiled?.custom;
+  const out = firstMessage([schema && (() => schema(value)), filled && custom && call(custom)]);
+  const next = (message: string | null): FieldRulesResult | Promise<FieldRulesResult> => (message ? failed([message]) : form());
+  return isThenable(out) ? Promise.resolve(out).then(next) : next(out);
 }
 
 /** The first issue's message of a Standard Schema result (`fallback` when it has none), or null on success. */
@@ -311,7 +377,7 @@ const isDateBound = (bound: unknown): boolean => typeof bound === 'string' && DA
 const valueOf = (value: unknown, bound: unknown): number => (isDateBound(bound) && typeof value !== 'number' ? new Date(value instanceof Date ? value : String(value)).getTime() : asNumber(value));
 
 function lengthOf(value: unknown): number {
-  return typeof value === 'string' ? value.length : String(value).length;
+  return typeof value === 'string' || Array.isArray(value) ? value.length : String(value).length;
 }
 
 function luhn(value: string): boolean {
@@ -385,6 +451,13 @@ export function compileValidationRules<Row = unknown, Ctx = ValidatorContext<Row
       const n = lengthOf(v);
       return n >= lo && n <= hi ? null : formatValidationMessage(message ?? messages.rangeLength, lo, hi, locale);
     });
+    add(rules.length, false, (n: number, message) => (v) => {
+      const own = lengthOf(v);
+      return own === n ? null : formatValidationMessage(message ?? (own < n ? messages.minLength : messages.maxLength), n, undefined, locale);
+    });
+    add<readonly unknown[]>(rules.enum as RuleValue<readonly unknown[]> | undefined, true, (allowed, message) => (v) =>
+      (Array.isArray(v) ? v.every((item) => allowed.includes(item)) : allowed.includes(v)) ? null : (message ?? messages.validate),
+    );
     add(rules.pattern, false, (pattern: string | RegExp, message) => {
       const re = toPattern(pattern);
       return (v) => (re.test(v instanceof Date ? v.toISOString() : String(v)) ? null : (message ?? messages.pattern));
@@ -403,20 +476,29 @@ export function compileValidationRules<Row = unknown, Ctx = ValidatorContext<Row
   const needed = required;
   const reqMessage = requiredMessage;
   const required1: readonly string[] = Object.freeze([reqMessage]);
-  const validate = (value: unknown, row: unknown): readonly string[] => {
-    if (isEmpty(value)) return needed ? required1 : NO_ERRORS;
+  const transform = rules?.transform;
+  const every = (rules as { readonly validateFirst?: boolean | undefined } | undefined)?.validateFirst === false;
+  const spaces = rules?.whitespace === undefined ? null : argOf(rules.whitespace, false);
+  const spacesError = spaces?.arg ? Object.freeze([spaces.message ?? messages.required]) : null;
+  const validate = (input: unknown, row: unknown): readonly string[] => {
+    const value = transform ? transform(input) : input;
+    if (isEmpty(value)) return needed ? required1 : spacesError && typeof value === 'string' && value !== '' ? spacesError : NO_ERRORS;
+    let found: string[] | null = null;
     for (let i = 0; i < sync.length; i++) {
       const message = (sync[i] as Check)(value, row);
-      if (message !== null) return Object.freeze([message]);
+      if (message === null) continue;
+      if (!every) return Object.freeze([message]);
+      (found ??= []).push(message);
     }
-    return NO_ERRORS;
+    return found ? Object.freeze(found) : NO_ERRORS;
   };
 
   const resolveCustom = (out: string | boolean | null | undefined, message: string): string | null =>
     out === null || out === undefined || out === true || out === '' ? null : out === false ? message : out;
 
   const customCheck: AsyncCheck | null = customs.length
-    ? (value, row, ctx) => {
+    ? (input, row, ctx) => {
+        const value = transform ? transform(input) : input;
         for (let i = 0; i < customs.length; i++) {
           const { fn, message } = customs[i] as { fn: CustomValidator<Row, Ctx>; message: string };
           const out = fn(value, row as Row, ctx as Ctx);
@@ -443,7 +525,8 @@ export function compileValidationRules<Row = unknown, Ctx = ValidatorContext<Row
   const schema = rules?.schema;
   const fallback = messages.validate;
   const schemaCheck = schema
-    ? (value: unknown): CheckResult => {
+    ? (input: unknown): CheckResult => {
+        const value = transform ? transform(input) : input;
         let out: StandardSchemaV1.Result<unknown> | Promise<StandardSchemaV1.Result<unknown>>;
         try {
           out = schema['~standard'].validate(value);
@@ -454,5 +537,12 @@ export function compileValidationRules<Row = unknown, Ctx = ValidatorContext<Row
       }
     : null;
 
-  return Object.freeze({ required: needed, validate, custom: customCheck, schema: schemaCheck });
+  const everyCheck = every
+    ? customs.map(({ fn, message }): AsyncCheck => (input, row, ctx) => {
+        const out = fn(transform ? transform(input) : input, row as Row, ctx as Ctx);
+        return isThenable(out) ? Promise.resolve(out as PromiseLike<string | boolean | null | undefined>).then((r) => resolveCustom(r, message)) : resolveCustom(out as string | boolean | null | undefined, message);
+      })
+    : null;
+
+  return Object.freeze({ required: needed, validate, custom: customCheck, schema: schemaCheck, every: everyCheck });
 }

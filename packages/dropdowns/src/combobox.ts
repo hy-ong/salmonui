@@ -22,7 +22,6 @@ export type {
   DropdownPartProps as ComboboxPartProps,
   DropdownPlacement as ComboboxPlacement,
   DropdownQuery as ComboboxQuery,
-  DropdownStatus as ComboboxStatus,
   DropdownValue as ComboboxValue,
   DropdownValueChangeEvent as ComboboxValueChangeEvent,
   DropdownValueChangeReason as ComboboxValueChangeReason,

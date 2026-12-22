@@ -12,7 +12,8 @@
 //   container and an empty canvas; drawing starts after mount.
 
 import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from 'react';
-import { cx, FieldHelp, FieldStateContext, useField, useRequiredDescription, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, useRequiredDescription, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { NULL_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { usePointerDrag } from '@salmonui/core/internal/pointer-drag';
@@ -139,7 +140,8 @@ function loadImage(src: string): Promise<HTMLImageElement> {
  * PNG / JPEG / SVG output and form participation through a hidden input.
  * `ref` is a `SignaturePadApi`.
  */
-export function SignaturePad(props: SignaturePadProps): ReactNode {
+export function SignaturePad(ownProps: SignaturePadProps): ReactNode {
+  const props = useFormControl(ownProps, NULL_CONTROL);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const surfaceRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -499,9 +501,9 @@ export function SignaturePad(props: SignaturePadProps): ReactNode {
     <FieldStateContext value={field}>
       <div ref={rootRef} id={props.id} dir={props.dir} className={cx('salmon-field salmon-signature-pad', props.className)} style={props.style} data-size={props.size ?? 'md'} data-empty={empty ? '' : undefined} data-typing={typing ? '' : undefined} data-required={field.inputProps['aria-required'] ? '' : undefined} {...field.rootProps}>
         {label ? (
-          <span className={cx('salmon-field-label', props.classNames?.label)} id={field.labelId}>
+          <FieldLabel as="span" field={field} className={props.classNames?.label}>
             {props.label}
-          </span>
+          </FieldLabel>
         ) : null}
         <div ref={surfaceRef} className={cx('salmon-signature-pad-surface', props.classNames?.surface)} style={{ blockSize: typeof height === 'number' ? `${height}px` : height }}>
           <canvas

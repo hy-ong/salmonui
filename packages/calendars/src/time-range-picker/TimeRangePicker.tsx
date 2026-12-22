@@ -8,6 +8,7 @@ import { useId, useImperativeHandle, useMemo, useRef, useState, type FocusEvent,
 import { isInstant, plainTime, toPlainTime, type DateFormat, type PlainTime, type TimeInput } from '@salmonui/core/internal/dates/index';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { useControllableState } from '@salmonui/core/internal/controllable';
+import { NULL_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { TimeField, type TimeFieldProps } from '../date-field/TimeField.js';
 import type { FieldChangeDetails } from '../date-field/types.js';
 import {
@@ -21,6 +22,8 @@ import {
   formatText,
   FormValue,
   panelProps,
+  PickerLabel,
+  PickerWarning,
   PICKER_CALLBACKS,
   sourceOf,
   useLazyModule,
@@ -136,7 +139,8 @@ function rangeOf(input: TimeRangeValue<TimeInput> | null | undefined, zone: stri
 
 const reversed = (r: Ends): boolean => r.start !== null && r.end !== null && compareTimes(r.start, r.end) > 0;
 
-export function TimeRangePicker(props: TimeRangePickerProps) {
+export function TimeRangePicker(ownProps: TimeRangePickerProps) {
+  const props = useFormControl(ownProps, NULL_CONTROL);
   const locale = useLocale(props.locale) ?? 'en-US';
   const granularity = props.granularity ?? 'minute';
   const zone = useTimeZone(props.timeZone);
@@ -163,6 +167,7 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
   const labelId = `${baseId}label`;
   const descriptionId = `${baseId}description`;
   const errorId = `${baseId}error`;
+  const warningId = `${baseId}warning`;
   const dialogId = `${baseId}dialog`;
   const firstRef = startOff ? endRef : startRef;
 
@@ -340,7 +345,7 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
   };
 
   const empty = current.start === null && current.end === null;
-  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null) || undefined;
+  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null, field.warnings != null ? warningId : null) || undefined;
   const placeholders = typeof props.placeholder === 'object' ? props.placeholder : null;
   const timeField = (side: Side) => {
     const disabled = side === 'start' ? startOff : endOff;
@@ -409,17 +414,16 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
       data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
       {...appearance(shared)}
+      {...field.attrs}
       onPointerDownCapture={() => {
         focusOpen.current.opened = false;
       }}
       onFocus={onRootFocus}
       onBlur={onRootBlur}
     >
-      {props.label ? (
-        <span id={labelId} className="salmon-picker__label" onClick={() => focusFirst(firstRef.current)}>
-          {props.label}
-        </span>
-      ) : null}
+      <PickerLabel id={labelId} tooltip={field.tooltip} onClick={() => focusFirst(firstRef.current)}>
+        {props.label}
+      </PickerLabel>
       <div
         {...domRest(props, PICKER_CALLBACKS)}
         ref={controlRef}
@@ -485,6 +489,7 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
           {field.message}
         </div>
       ) : null}
+      <PickerWarning id={warningId}>{field.warnings}</PickerWarning>
       {props.startName !== undefined || props.endName !== undefined ? (
         <>
           <FormValue {...formProps} disabled={startOff} name={props.startName} value={value ? isoOfTime(value.start) : ''} />

@@ -278,10 +278,12 @@
 
 .salmon-picker__description { color: var(--salmon-text-secondary); font-size: var(--salmon-font-size-sm); }
 .salmon-picker__error { color: var(--salmon-color-danger-text); font-size: var(--salmon-font-size-sm); }
+.salmon-picker__warning { color: var(--salmon-color-warning-text); font-size: var(--salmon-font-size-sm); }
 
-/* Help and error text wrap at the control's width instead of widening it. */
+/* Help, error and warning text wrap at the control's width instead of widening it. */
 .salmon-picker__description,
-.salmon-picker__error {
+.salmon-picker__error,
+.salmon-picker__warning {
   inline-size: 0;
   min-inline-size: 100%;
 }
@@ -504,7 +506,8 @@
 /* Required mark (`requiredMark` on Form and Field of @salmonui/inputs): the
    asterisk before the label of a required picker, whose segments carry
    `aria-required`. Same rule as for the fields of @salmonui/inputs. */
-[data-required-mark='true'] .salmon-picker:not([data-required-mark='false']):has([aria-required='true']) > .salmon-picker__label::before {
+[data-required-mark='true'] .salmon-picker:not([data-required-mark='false']):has([aria-required='true']) > .salmon-picker__label::before,
+[data-required-mark='true'] .salmon-picker:not([data-required-mark='false']):has([aria-required='true']) > .salmon-field-label-row > .salmon-picker__label::before {
   content: '*';
   content: '*' / '';
   margin-inline-end: 4px;

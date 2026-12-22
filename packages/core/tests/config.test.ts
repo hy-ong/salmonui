@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { ConfigProvider, useConfig } from '@salmonui/core/config';
-import { useConfigDefaults } from '../dist/internal/config.js';
+import { TEXT_CONTROL, useFormControl } from '../dist/internal/field/form-control.js';
 
 /** Renders `read` inside the given tree and returns what it captured. */
 function capture<T>(wrap: (child: ReactNode) => ReactNode, read: () => T): T {
@@ -27,10 +27,10 @@ describe('ConfigProvider', () => {
   it('fills size and disabled of a field; own props win and nothing to fill keeps the object', () => {
     const wrap = (c: ReactNode) => h(ConfigProvider, { size: 'lg', disabled: true }, c);
     const props = { name: 'a' };
-    assert.deepEqual(capture(wrap, () => useConfigDefaults(props)), { name: 'a', size: 'lg', disabled: true });
+    assert.deepEqual(capture(wrap, () => useFormControl(props, TEXT_CONTROL)), { name: 'a', size: 'lg', disabled: true });
     const own = { size: 'sm', disabled: false };
-    assert.equal(capture(wrap, () => useConfigDefaults(own)), own);
-    assert.equal(capture((c) => c, () => useConfigDefaults(props)), props);
+    assert.equal(capture(wrap, () => useFormControl(own, TEXT_CONTROL)), own);
+    assert.equal(capture((c) => c, () => useFormControl(props, TEXT_CONTROL)), props);
   });
 
   it('renders an element only with direction', () => {

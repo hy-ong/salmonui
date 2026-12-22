@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { compileValidationRules, NO_ERRORS, type FieldValidation, type FieldValidatorContext } from '@salmonui/core/validation';
-import { Field, FieldDescription, FieldError, Form, FormSection, type FieldRenderProps } from '@salmonui/inputs/form';
+import { Field, FieldDescription, FieldError, Form, FormList, FormSection, type FieldRenderProps } from '@salmonui/inputs/form';
 import { TextArea, TextField } from '@salmonui/inputs/text-field';
 import { NumberField } from '@salmonui/inputs/number-field';
 import { MaskedField } from '@salmonui/inputs/masked-field';
@@ -159,8 +159,26 @@ describe('Form and Field', () => {
   });
 });
 
+describe('Form that holds its values', () => {
+  it('renders initialValues by name path on the server, FormList rows included', () => {
+    const out = html(
+      h(
+        Form,
+        { initialValues: { address: { city: 'Taipei' }, users: [{ first: 'Ada' }, { first: 'Bob' }] }, onFinish: () => {} },
+        h(TextField, { name: 'address.city', label: 'City', defaultValue: 'Tainan' }),
+        h(FormList, { name: 'users', children: (rows) => rows.map((row) => h(TextField, { key: row.key, name: `${row.name}.first`, label: 'First' })) }),
+      ),
+    );
+    assert.deepEqual([...out.matchAll(/<input[^>]*>/g)].map(([input]) => [attr(input, 'input', 'name'), attr(input, 'input', 'value')]), [
+      ['address.city', 'Taipei'],
+      ['users.0.first', 'Ada'],
+      ['users.1.first', 'Bob'],
+    ]);
+  });
+});
+
 describe('Shared rule engine', () => {
-  const ctx: FieldValidatorContext = { name: 'x', formData: null, isNew: false };
+  const ctx: FieldValidatorContext = { name: 'x', formData: null, isNew: false, getFieldValue: () => undefined };
 
   it('built-in rules use the Data Grid vocabulary and messages', () => {
     const rules: FieldValidation = { required: true, email: true, minLength: 5 };
@@ -173,10 +191,20 @@ describe('Shared rule engine', () => {
     assert.deepEqual(compileValidationRules({ rangeLength: [2, 3] }).validate('abcd', null), ['Please enter a value between 2 and 3 characters long.']);
   });
 
+  it('length, enum, whitespace, transform and validateFirst', () => {
+    assert.deepEqual(compileValidationRules({ length: 3 }).validate('abc', null), []);
+    assert.equal(compileValidationRules({ length: 3 }).validate('ab', null).length, 1);
+    assert.deepEqual(compileValidationRules({ enum: [['a', 'b'], 'Pick one'] }).validate(['a', 'c'], null), ['Pick one']);
+    assert.deepEqual(compileValidationRules({ whitespace: [true, 'Blank'] }).validate('  ', null), ['Blank']);
+    assert.deepEqual(compileValidationRules({ max: 5, transform: Number }).validate('4', null), []);
+    const every: FieldValidation = { validateFirst: false, email: [true, 'Email'], minLength: [9, 'Short'] };
+    assert.deepEqual(compileValidationRules(every).validate('nope', null), ['Email', 'Short']);
+  });
+
   it('custom validate reads other fields through the field context (equalTo)', async () => {
     const formData = { get: (n: string) => (n === 'password' ? 'secret' : null), getAll: () => [], has: () => true };
     const v = compileValidationRules<FieldValidatorContext, FieldValidatorContext>({ validate: [(value, c) => value === c.formData?.get('password'), 'Passwords differ'] });
-    const field: FieldValidatorContext = { name: 'confirm', formData, isNew: false };
+    const field: FieldValidatorContext = { name: 'confirm', formData, isNew: false, getFieldValue: () => undefined };
     assert.equal(v.custom?.('secret', field, field), null);
     assert.equal(v.custom?.('other', field, field), 'Passwords differ');
     const asyncV = compileValidationRules<FieldValidatorContext, FieldValidatorContext>({ validate: async (value) => (value === 'taken' ? 'Taken' : null) });

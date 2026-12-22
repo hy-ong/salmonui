@@ -343,57 +343,6 @@
   color: var(--salmon-text-secondary);
 }
 
-/* `variant` and `status` of a control (the element with the frame). filled: a fill instead of the border until
-   focus. borderless: neither. underlined: only the bottom edge, square corners. The doubled class outranks the
-   family's own frame rules. */
-.salmon-dropdown-control.salmon-dropdown-control[data-variant='filled']:not(:disabled) {
-  border-color: transparent;
-  background: var(--salmon-surface-sunken);
-}
-
-.salmon-dropdown-control.salmon-dropdown-control[data-variant='filled']:not(:disabled):hover {
-  background: var(--salmon-surface-hover);
-}
-
-.salmon-dropdown-control.salmon-dropdown-control[data-variant='borderless']:is(*, :disabled) {
-  border-color: transparent;
-  background: transparent;
-}
-
-.salmon-dropdown-control.salmon-dropdown-control[data-variant='underlined']:is(*, :disabled) {
-  border-width: 0 0 1px;
-  border-radius: 0;
-  background: transparent;
-}
-
-.salmon-dropdown-control.salmon-dropdown-control[data-variant='filled']:not(:disabled):is(:focus-visible, :focus-within) {
-  border-color: var(--salmon-border-selected);
-  background: var(--salmon-surface-raised);
-}
-
-/* The bottom edge doubles instead of an outline around no box. */
-.salmon-dropdown-control.salmon-dropdown-control[data-variant='underlined']:is(:focus-visible, :focus-within) {
-  outline: none;
-  box-shadow: 0 1px 0 0 var(--salmon-border-selected);
-}
-
-.salmon-dropdown-control.salmon-dropdown-control[data-status='warning']:not(:disabled, [data-variant='borderless']) {
-  border-color: var(--salmon-color-warning-border);
-}
-
-.salmon-dropdown-control.salmon-dropdown-control[data-status='error']:not(:disabled, [data-variant='borderless']) {
-  border-color: var(--salmon-state-invalid);
-}
-
-/* Without a border the text carries the state. */
-.salmon-dropdown-control[data-variant='borderless'][data-status='warning'] {
-  color: var(--salmon-color-warning-text);
-}
-
-.salmon-dropdown-control[data-variant='borderless'][data-status='error'] {
-  color: var(--salmon-color-danger-text);
-}
-
 mark.salmon-dropdown__match {
   background: transparent;
   color: inherit;

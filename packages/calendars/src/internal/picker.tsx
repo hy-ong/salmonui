@@ -8,7 +8,9 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FocusEvent as ReactFocusEvent, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
-import { requiredBy, useFormField } from '@salmonui/core/internal/field/form-field';
+import { requiredBy, useFormField, viewAttrs } from '@salmonui/core/internal/field/form-field';
+import { fieldExtrasOf, type FormControlProps } from '@salmonui/core/internal/field/form-control';
+import { LabelTooltip } from '@salmonui/core/internal/field/label-tooltip';
 import type { FieldValidation } from '@salmonui/core/validation';
 import { pressSource } from '@salmonui/core/internal/press';
 
@@ -221,7 +223,7 @@ export interface PickerPanelProps {
 }
 
 /** Common field props of the pickers. */
-export interface PickerFieldProps extends PickerOpenProps, PickerPanelProps, PickerDomProps {
+export interface PickerFieldProps extends PickerOpenProps, PickerPanelProps, PickerDomProps, FormControlProps {
   /** Opens the popup when focus enters the field. */
   readonly openOnFocus?: boolean | undefined;
   /** `false` makes the segments read-only; a click on the field opens the popup. */
@@ -316,12 +318,57 @@ export { formatText, type PickerMessage } from './text.js';
  * `failed` while a rule fails, the error `message` to show and the blur
  * handler. The first segment takes focus as the first invalid field.
  */
-export function usePickerField(props: PickerFieldProps, value: string, invalid: boolean, rootRef: RefObject<HTMLElement | null>, target = '[role="spinbutton"]'): { readonly blur: () => void; readonly bad: boolean; readonly failed: boolean; readonly required: boolean; readonly message: ReactNode } {
-  const [errors, blur] = useFormField({ name: props.name, value, validation: props.validation, disabled: props.disabled, element: () => rootRef.current?.querySelector<HTMLElement>(target) ?? null });
+export function usePickerField(
+  props: PickerFieldProps,
+  value: string,
+  invalid: boolean,
+  rootRef: RefObject<HTMLElement | null>,
+  target = '[role="spinbutton"]',
+): { readonly blur: () => void; readonly bad: boolean; readonly failed: boolean; readonly required: boolean; readonly message: ReactNode; readonly warnings: ReactNode; readonly tooltip: ReactNode; readonly attrs: ReturnType<typeof viewAttrs> } {
+  const [errors, blur, view] = useFormField({ name: props.name, value, validation: props.validation, disabled: props.disabled, element: () => rootRef.current?.querySelector<HTMLElement>(target) ?? null });
   const failed = errors.length > 0;
   const bad = invalid || failed;
   // `required` (or a `required` rule) marks the segments `aria-required`, which also shows the `requiredMark` asterisk.
-  return { blur, bad, failed, required: props.required || requiredBy(props.validation), message: bad ? props.errorMessage || errors[0] : null };
+  const extras = fieldExtrasOf(props);
+  return {
+    blur,
+    bad,
+    failed,
+    required: props.required || requiredBy(props.validation),
+    message: bad ? props.errorMessage || messageList(errors) : null,
+    warnings: view.warnings.length ? messageList(view.warnings) : null,
+    tooltip: extras.tooltip,
+    attrs: viewAttrs(view, extras),
+  };
+}
+
+/** One message as text; several one per line. */
+const messageList = (messages: readonly string[]): ReactNode => (messages.length < 2 ? messages[0] : messages.map((message, i) => <div key={i}>{message}</div>));
+
+/** The label of a picker, with its hint button; nothing without a label. */
+export function PickerLabel({ id, tooltip, onClick, children }: { readonly id: string; readonly tooltip: ReactNode; readonly onClick: () => void; readonly children: ReactNode }): ReactNode {
+  if (!children) return null;
+  const label = (
+    <span id={id} className="salmon-picker__label" onClick={onClick}>
+      {children}
+    </span>
+  );
+  if (tooltip == null) return label;
+  return (
+    <span className="salmon-field-label-row">
+      {label}
+      <LabelTooltip>{tooltip}</LabelTooltip>
+    </span>
+  );
+}
+
+/** The warning text of a picker; nothing without warnings. */
+export function PickerWarning({ id, children }: { readonly id: string; readonly children: ReactNode }): ReactNode {
+  return children == null ? null : (
+    <div id={id} className="salmon-picker__warning">
+      {children}
+    </div>
+  );
 }
 
 /**

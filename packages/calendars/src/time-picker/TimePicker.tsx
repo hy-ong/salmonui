@@ -12,6 +12,7 @@ import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { TimeField, type TimeFieldProps } from '../date-field/TimeField.js';
 import type { FieldChangeDetails } from '../date-field/types.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
+import { NULL_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import {
   adornment,
   appearance,
@@ -23,6 +24,8 @@ import {
   formatText,
   FormValue,
   panelProps,
+  PickerLabel,
+  PickerWarning,
   PICKER_CALLBACKS,
   sourceOf,
   useLazyModule,
@@ -127,7 +130,8 @@ function timeOf(input: unknown, zone: string | null, granularity?: 'hour' | 'min
 }
 
 
-export function TimePicker(props: TimePickerProps) {
+export function TimePicker(ownProps: TimePickerProps) {
+  const props = useFormControl(ownProps, NULL_CONTROL);
   const locale = useLocale(props.locale) ?? 'en-US';
   const granularity = props.granularity ?? 'minute';
   const zone = useTimeZone(props.timeZone);
@@ -144,6 +148,7 @@ export function TimePicker(props: TimePickerProps) {
   const labelId = `${baseId}label`;
   const descriptionId = `${baseId}description`;
   const errorId = `${baseId}error`;
+  const warningId = `${baseId}warning`;
   const listId = `${baseId}list`;
 
   // `defaultValue` is read once; an instant resolves when the zone does (after hydration without `timeZone`).
@@ -345,7 +350,7 @@ export function TimePicker(props: TimePickerProps) {
     'aria-label': formatText(columns ? text.openTimeList : text.timeList, {}, locale),
     onDismiss: (reason: 'escape' | 'outside' | 'tab'): void => hide(reason === 'outside' ? 'pointer' : 'keyboard', reason, reason === 'escape'),
   };
-  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null) || undefined;
+  const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null, field.warnings != null ? warningId : null) || undefined;
   return (
     <div
       ref={rootRef}
@@ -360,17 +365,16 @@ export function TimePicker(props: TimePickerProps) {
       data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
       {...appearance(props)}
+      {...field.attrs}
       onPointerDownCapture={() => {
         focusOpen.current.opened = false;
       }}
       onFocus={onRootFocus}
       onBlur={onRootBlur}
     >
-      {props.label ? (
-        <span id={labelId} className="salmon-picker__label" onClick={() => focusFirst(fieldRef.current)}>
-          {props.label}
-        </span>
-      ) : null}
+      <PickerLabel id={labelId} tooltip={field.tooltip} onClick={() => focusFirst(fieldRef.current)}>
+        {props.label}
+      </PickerLabel>
       <div {...domRest(props, PICKER_CALLBACKS)} ref={controlRef} className="salmon-picker__control" onKeyDownCapture={onControlKeyDown}>
         {adornment(props.startAdornment, 'start')}
         <TimeField
@@ -454,6 +458,7 @@ export function TimePicker(props: TimePickerProps) {
           {field.message}
         </div>
       ) : null}
+      <PickerWarning id={warningId}>{field.warnings}</PickerWarning>
       {props.name !== undefined || props.required ? (
         <FormValue
           name={props.name}
@@ -467,9 +472,9 @@ export function TimePicker(props: TimePickerProps) {
             if (first) focusFirst(fieldRef.current);
           }}
           onReset={() => {
+            setResets((n) => n + 1);
             if (controlled) return;
             commit(initial, 'api', 'reset');
-            setResets((n) => n + 1);
           }}
         />
       ) : null}

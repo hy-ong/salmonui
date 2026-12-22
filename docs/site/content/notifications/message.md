@@ -7,7 +7,7 @@ demos: [message-basic]
 ---
 
 `Alert` is an alias of `Message`: the same component, imported from the same
-entry. It is inline page content, not antd's imperative `message` API; for
+entry. It is inline page content, not an imperative `message` API; for
 that, see [Toast](/docs/notifications/toast).
 
 ```tsx

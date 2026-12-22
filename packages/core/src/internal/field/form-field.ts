@@ -8,9 +8,12 @@
 
 import { use, useEffect, useLayoutEffect, useState } from 'react';
 import type { FieldValidation } from '../../validation.js';
-import { FormContext, type FormField } from './context.js';
+import { FormContext, type FormField, type FormFieldView } from './context.js';
+import type { FieldExtras } from './form-control.js';
 
 const NONE: readonly string[] = Object.freeze([]);
+/** Nothing to show. */
+export const NO_VIEW: FormFieldView = Object.freeze({ errors: NONE, warnings: NONE, validating: false, valid: false });
 
 export interface FormFieldProps {
   readonly name?: string | undefined;
@@ -22,10 +25,10 @@ export interface FormFieldProps {
   readonly element: () => HTMLElement | null;
 }
 
-/** The errors to show and the blur handler of a field validated by its `Form`. */
-export function useFormField(props: FormFieldProps): readonly [errors: readonly string[], blur: () => void] {
+/** The errors to show, the blur handler and the whole view of a field validated by its `Form`. */
+export function useFormField(props: FormFieldProps): readonly [errors: readonly string[], blur: () => void, view: FormFieldView] {
   const form = use(FormContext);
-  const [errors, show] = useState(NONE);
+  const [view, show] = useState(NO_VIEW);
   const [field] = useState<FormField>(() => ({ show }));
   useLayoutEffect(() => {
     const changed = 'value' in field && field.value !== props.value;
@@ -33,11 +36,21 @@ export function useFormField(props: FormFieldProps): readonly [errors: readonly 
     if (changed) field.changed?.();
   });
   useEffect(() => form?.attach(field), [form, field]);
-  return [errors, () => field.blur?.()];
+  return [view.errors, () => field.blur?.(), view];
 }
 
 /** Whether `validation` has a `required` rule, so the field marks itself required. */
 export function requiredBy(validation: FieldValidation | undefined): boolean {
   const rule = validation?.required;
   return Array.isArray(rule) ? Boolean(rule[0]) : Boolean(rule);
+}
+
+/** `data-*` state hooks of a field root for the messages and icons of `Form`. */
+export function viewAttrs(view: FormFieldView, extras: FieldExtras): { readonly 'data-warning': '' | undefined; readonly 'data-valid': '' | undefined; readonly 'data-validating': '' | undefined; readonly 'data-feedback': '' | undefined } {
+  return {
+    'data-warning': view.warnings.length ? '' : undefined,
+    'data-valid': view.valid ? '' : undefined,
+    'data-validating': view.validating ? '' : undefined,
+    'data-feedback': extras.hasFeedback ? '' : undefined,
+  };
 }

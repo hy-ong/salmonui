@@ -26,12 +26,12 @@
   background: var(--salmon-surface-raised);
 }
 
-.salmon-transfer[data-status='error'] .salmon-transfer-panel {
-  border-color: var(--salmon-state-invalid);
+.salmon-transfer[data-warning] .salmon-transfer-panel {
+  border-color: var(--salmon-color-warning-border);
 }
 
-.salmon-transfer[data-status='warning'] .salmon-transfer-panel {
-  border-color: var(--salmon-color-warning-border);
+.salmon-transfer[data-invalid] .salmon-transfer-panel {
+  border-color: var(--salmon-state-invalid);
 }
 
 .salmon-transfer[data-disabled] .salmon-transfer-panel {
@@ -40,7 +40,7 @@
 }
 
 @media (prefers-contrast: more) {
-  .salmon-transfer:not([data-status]) .salmon-transfer-panel {
+  .salmon-transfer:not([data-invalid], [data-warning]) .salmon-transfer-panel {
     border-color: var(--salmon-border-default);
   }
 }

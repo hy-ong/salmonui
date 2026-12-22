@@ -3,7 +3,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, type ChangeEvent, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
-import { cx, FieldHelp, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { controlSpec, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { formatValidationMessage as fill } from '@salmonui/core/validation';
@@ -145,6 +146,8 @@ function ValueLabel({ props, value, count }: { readonly props: RatingProps; read
   return <span className={cx('salmon-rating-value', props.classNames?.value)}>{props.renderLabel ? props.renderLabel({ value, count }) : String(value)}</span>;
 }
 
+const RATING_CONTROL = controlSpec((props) => props['min'] ?? 0);
+
 /**
  * Rating: one native radio per step (two per item with
  * `precision="half"`) named by `localeText.item`, inside a
@@ -153,7 +156,8 @@ function ValueLabel({ props, value, count }: { readonly props: RatingProps; read
  * `'quarter'` / `'exact'` precision renders one `role="img"` with a clipped
  * fill. `ref` is the root element.
  */
-export function Rating(props: RatingProps): ReactNode {
+export function Rating(ownProps: RatingProps): ReactNode {
+  const props = useFormControl(ownProps, RATING_CONTROL);
   const count = props.count ?? 5;
   const min = props.min ?? 0;
   const initial = useRef(props.defaultValue ?? min);
@@ -187,9 +191,9 @@ export function Rating(props: RatingProps): ReactNode {
       <FieldStateContext value={field}>
         <div ref={ref} id={props.id} dir={props.dir} className={cx('salmon-field salmon-rating', props.className)} style={props.style} data-size={props.size ?? 'md'} data-readonly="" data-label-placement={props.labelPlacement ?? 'end'} {...field.rootProps}>
           {props.label !== undefined && props.label !== null && props.label !== false ? (
-            <span className={cx('salmon-field-label', props.classNames?.label)} id={field.labelId}>
+            <FieldLabel as="span" field={field} className={props.classNames?.label}>
               {props.label}
-            </span>
+            </FieldLabel>
           ) : null}
           <div className="salmon-choice-group-items salmon-rating-row">
             <span className={cx('salmon-rating-items', props.classNames?.items)} role="img" aria-label={fill(template, shown, count, locale)} aria-describedby={field.inputProps['aria-describedby']}>

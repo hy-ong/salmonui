@@ -86,13 +86,13 @@ export function partStyle(props: DropdownCommonProps<unknown>, part: DropdownPar
   return props.styles?.[part];
 }
 
-/** Class of the element that carries the frame; `variant` and `status` rules are in dropdown.css. */
+/** Class of the element that carries the frame; the `variant` and `warning` rules are in control.css. */
 export function controlClass(base: string, props: DropdownControlProps): string {
-  return props.variant || props.status ? `${base} salmon-dropdown-control` : base;
+  return props.variant || props.warning ? `${base} salmon-dropdown-control` : base;
 }
 
-export function controlData(props: DropdownControlProps): { 'data-variant': string | undefined; 'data-status': string | undefined } {
-  return { 'data-variant': props.variant, 'data-status': props.status };
+export function controlData(props: DropdownControlProps): { 'data-variant': string | undefined; 'data-warning': '' | undefined } {
+  return { 'data-variant': props.variant, 'data-warning': props.warning ? '' : undefined };
 }
 
 /** `startAdornment` / `endAdornment` (`end`). */

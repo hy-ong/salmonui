@@ -9,23 +9,62 @@ demos: [field-custom, field-states, field-forms, inputs-keyboard]
 Every Inputs component renders the same parts: a real `<label for>`, the
 control, a description and an error. `label`, `description`,
 `errorMessage`, `invalid`, `validation`, `validateOn` and `size` are props of
-every field; `Field` is public for custom controls.
+every field, as are `tooltip`, `hasFeedback` and `normalize`
+([Form](/docs/inputs/form#field-hints-and-feedback); `Checkbox` and `Switch`
+have no `tooltip` or `hasFeedback`). `Field` is public for custom controls.
+
+`children` is an element or a function. An element receives `controlProps`:
+the value, the change handler, `id`, `disabled`, ARIA wiring and `onBlur`.
+A native element also gets `name`, `required` and `ref`.
 
 ```tsx
 import { Field } from '@salmonui/inputs/form';
 import '@salmonui/inputs/form/styles.css';
 
-<Field name="plan" label="Plan" description="You can change it later" validation={{ required: true }} value={plan}>
-  {(field) => <MyControl {...field.inputProps} value={plan} onChange={setPlan} />}
+<Field name="plan" label="Plan" description="You can change it later" validation={{ required: true }} defaultValue="free">
+  <MyControl />
+</Field>
+```
+
+For other prop names set `valueProp` and `changeProp`. The new value is
+`event.target[valueProp]`, or the first argument when it is not an event;
+`getValueFromEvent` reads it from the arguments yourself.
+
+```tsx
+<Field name="agree" label="Terms" valueProp="checked">
+  <input type="checkbox" />
+</Field>
+```
+
+A function receives `controlProps`, `inputProps`, `value`, `onValueChange`,
+`errors`, `warnings`, `invalid` and `validating`.
+
+```tsx
+<Field name="plan" label="Plan" value={plan} onValueChange={setPlan}>
+  {({ inputProps, value, onValueChange }) => <MyControl {...inputProps} value={value} onChange={onValueChange} />}
 </Field>
 ```
 
 <!-- demo: field-custom -->
 
-`Field` is controlled by its child: pass the control's current `value` so
-the rules can check it. Every built-in field is controlled with `value` /
-`onValueChange` (or `checked` / `onCheckedChange`) and uncontrolled with
-`defaultValue` (or `defaultChecked`).
+`Field` takes `value`, or keeps its own starting at `defaultValue`;
+`onValueChange` reports changes. In a `Form` that
+[holds its values](/docs/inputs/form#reading-and-setting-values-from-code),
+a named `Field` gets its value from the form. Built-in fields use `value` /
+`onValueChange` (or `checked` / `onCheckedChange`) and `defaultValue` (or
+`defaultChecked`).
+
+An element in a `Field` without `name`, `value`, `defaultValue`, `validation`
+and `onValueChange` is only laid out. Use it to line a row of buttons up with
+the controls:
+
+```tsx
+<Field>
+  <div>
+    <button type="submit">Save</button>
+  </div>
+</Field>
+```
 
 ## Shared behavior
 
@@ -35,6 +74,9 @@ the rules can check it. Every built-in field is controlled with `value` /
   `validation.required` rule sets `aria-required`.
 - **Error state.** `invalid` forces it; validation results set it.
   The root carries `data-invalid` for styling.
+- **Warnings and success.** `validation.warn` messages set `data-warning`; a
+  checked field that passes sets `data-valid`. `hasFeedback` shows both as
+  icons.
 - **Placeholder.** Native `placeholder`.
 - **Disabled and read-only.** Native `disabled` and
   `readOnly` (so `<fieldset disabled>` works); the root carries
@@ -85,23 +127,26 @@ the rules can check it. Every built-in field is controlled with `value` /
 | No lifecycle events or imperative teardown and refresh methods. | React owns mounting and unmounting. | Effects in your component; `key` to remount. |
 | `onChange` fires per edit, like the native `input` event, not on blur. | It matches React and the DOM. | `onBlur` or `onValueCommit` where a component has one. |
 | No method that inserts icons into the input. | Imperative DOM insertion breaks React rendering and server markup. | `startAdornment` / `endAdornment`. |
-| No warning or success states. | Status colors outside the five seeds; a green border tells a screen reader nothing. | `description` for guidance, error state for problems. |
 | No animation option. | The theme has no animation API. | One fixed transition, off under `prefers-reduced-motion`. |
 
 ## API
 
 | `Field` prop | Type |
 | --- | --- |
-| `children` | `(field) => ReactNode`; `field.inputProps` carries `id`, `name`, `required`, `disabled`, ARIA wiring, `ref` and `onBlur` |
-| `value` | the control's value, for `validation` |
-| `name`, `id`, `required`, `disabled` | forwarded through `inputProps` |
+| `children` | `ReactElement \| (field) => ReactNode` |
+| `value`, `defaultValue` | the control's value |
+| `onValueChange` | `(value) => void` |
+| `valueProp`, `changeProp` | `string`; default `'value'`, `'onChange'` |
+| `getValueFromEvent` | `(...args) => value` |
+| `normalize`, `tooltip`, `hasFeedback` | [Form](/docs/inputs/form#field-hints-and-feedback) |
+| `name`, `id`, `required`, `disabled` | passed to the control |
 | `label`, `description`, `errorMessage`, `invalid`, `validation`, `validateOn`, `size`, `localeText` | shared field props |
 | `errorPlacement` | `'auto' \| 'manual'` (`'manual'` when the children render `FieldError`) |
 | `fullWidth` | `boolean`: the field fills the inline size of its container (`data-full-width`), as on `TextField`; default `false`, as wide as its content |
 | `requiredMark` | `boolean`: `true` marks the label whether or not the control is required, without validation, and sets `inputProps['aria-required']`; `false` opts out under a `Form requiredMark`; unset, a marking `Form` marks the label while the control is required ([Required marks](/docs/inputs/form#marking-without-validation)) |
 
 `useFieldContext()` returns the enclosing field's state (`errors`,
-`invalid`, `validating`, ids); `FieldError` and `FieldDescription` are the
+`warnings`, `invalid`, `validating`, ids); `FieldError` and `FieldDescription` are the
 error and description parts for custom layouts. Outside a field,
 `FieldError` is a standalone error in the same look (`role="alert"`) for
 errors that belong to no single field ([Section errors](/docs/inputs/form#section-errors)).

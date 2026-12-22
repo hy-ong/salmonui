@@ -21,7 +21,6 @@ export type {
   DropdownPlacement as SelectPlacement,
   DropdownQuery as SelectQuery,
   DropdownSearchChangeEvent as SelectSearchChangeEvent,
-  DropdownStatus as SelectStatus,
   DropdownValue as SelectValue,
   DropdownValueChangeEvent as SelectValueChangeEvent,
   DropdownValueChangeReason as SelectValueChangeReason,

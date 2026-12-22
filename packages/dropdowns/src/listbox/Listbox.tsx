@@ -36,6 +36,7 @@ import type { MatchRange } from '../internal/collection/search.js';
 type SearchModule = typeof import('../internal/collection/search.js');
 type GridModule = typeof import('./grid.js');
 import { selectAllValues } from '../internal/collection/selection.js';
+import { CHOICE_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { createCollectionStore, type CollectionStore } from '@salmonui/core/internal/collection/store';
 import { isTypeaheadKey, useTypeahead } from '@salmonui/core/internal/roving';
 import { blockInset, nextWindow, OVERSCAN, revealOffset, windowRange } from '@salmonui/core/internal/collection/virtual';
@@ -196,7 +197,8 @@ function useStoreField<K extends 'active' | 'first' | 'last' | 'itemHeight' | 's
  * A persistent list of options (WAI-ARIA APG listbox) with single or
  * multiple selection. `ref` receives the `role="listbox"` element.
  */
-export function Listbox<T>(props: ListboxProps<T>): ReactNode {
+export function Listbox<T>(ownProps: ListboxProps<T>): ReactNode {
+  const props = useFormControl(ownProps, CHOICE_CONTROL);
   const {
     data,
     getItemValue,

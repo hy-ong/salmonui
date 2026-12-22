@@ -71,7 +71,7 @@ included; it brings its own frame, adornments and clear button:
 | Escape | Close; a second Escape clears the text with `clearable` |
 | Tab | Move on, keeping the text |
 
-The field parts, `name`, `size`, `variant`, `status` and styling are those of
+The field parts, `name`, `size`, `variant`, `warning` and styling are those of
 [Forms and appearance](/docs/dropdowns/dropdown-forms), and the texts are the
 `combobox` family's. Every prop is in the
 [API reference](/docs/reference/dropdowns/auto-complete).

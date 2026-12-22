@@ -1,12 +1,12 @@
 // Component configuration scope: the context a `ConfigProvider`
 // (`@salmonui/core/config`) fills. It carries the defaults that are neither
 // theme nor text: control size, disabled, field variant, empty state, popup
-// container, direction and the loading indicator. Components read it through
-// the hooks below; without a provider they keep their own props, so an
+// container, direction and the loading indicator. Fields read `size` and
+// `disabled` in `useFormControl`; without a provider they keep their own props, so an
 // application that never renders a provider pays only this module. The merging of nested providers
 // lives in the provider module.
 
-import { createContext, use, type ReactNode } from 'react';
+import { createContext, type ReactNode } from 'react';
 
 /** Control size shared by every field and button. */
 export type ConfigSize = 'sm' | 'md' | 'lg';
@@ -33,15 +33,3 @@ export interface ConfigValue {
 
 /** @internal */
 export const ConfigContext = createContext<ConfigValue | null>(null);
-
-/**
- * @internal The props of a field with the provider's `size` and `disabled`
- * where its own are undefined; the same object when nothing changes.
- */
-export function useConfigDefaults<P extends object>(props: P): P {
-  const config = use(ConfigContext);
-  const own = props as { readonly size?: unknown; readonly disabled?: unknown };
-  const size = own.size === undefined && config?.size;
-  const disabled = own.disabled === undefined && config?.disabled;
-  return size || disabled ? { ...props, ...(size ? { size } : null), ...(disabled ? { disabled } : null) } : props;
-}

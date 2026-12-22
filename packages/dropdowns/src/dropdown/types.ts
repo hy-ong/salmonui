@@ -3,6 +3,7 @@
 
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref, UIEvent } from 'react';
 import type { FieldValidation } from '@salmonui/core/validation';
+import type { FormControlProps } from '@salmonui/core/internal/field/form-control';
 import type { CollectionKey } from '../internal/collection/collection.js';
 import type { RemoteQuery, RemoteSource as SharedRemoteSource } from '../internal/collection/remote.js';
 
@@ -110,8 +111,6 @@ export type DropdownPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 't
 
 export type DropdownVariant = 'outlined' | 'filled' | 'borderless' | 'underlined';
 
-export type DropdownStatus = 'error' | 'warning';
-
 /** Replacements of the built-in icons (decorative: each keeps its button's label). */
 export interface DropdownIcons {
   /** The chevron of the trigger; `null` removes it. */
@@ -143,8 +142,8 @@ export interface DropdownControlProps {
   readonly icons?: DropdownIcons | undefined;
   /** Default `'outlined'`. */
   readonly variant?: DropdownVariant | undefined;
-  /** Validation color; `'error'` also sets `aria-invalid`. */
-  readonly status?: DropdownStatus | undefined;
+  /** Marks the control with the warning color; `invalid` wins. */
+  readonly warning?: boolean | undefined;
 }
 
 /** Props shared by `Select` and `Combobox`. */
@@ -244,7 +243,7 @@ export interface DropdownCommonProps<Item> extends DropdownControlProps {
  * `aria-labelledby` / `aria-describedby` / `aria-errormessage`. Without any
  * of them the markup is the bare control.
  */
-export interface DropdownFieldProps {
+export interface DropdownFieldProps extends FormControlProps {
   /** Visible label above the control; names it through `aria-labelledby` (an explicit `aria-labelledby` prop wins). */
   readonly label?: ReactNode;
   /** Help text below the control, referenced by `aria-describedby`. */
