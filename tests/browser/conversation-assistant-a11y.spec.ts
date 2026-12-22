@@ -26,7 +26,11 @@ test.describe('Conversation assistant accessibility', () => {
     const busy = page.locator('article[aria-busy="true"]');
     await expect(busy).toHaveCount(1);
     await expect(composer(page)).toBeFocused();
-    // Shift+Tab from the composer reaches the toolbar before it; Tab reaches Stop.
+    // Tab from the composer reaches Dictate (it loads after mount), then Stop.
+    const dictate = page.getByRole('button', { name: 'Dictate' });
+    await expect(dictate).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(dictate).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Stop' })).toBeFocused();
     await page.keyboard.press('Enter');

@@ -883,7 +883,8 @@ test.describe('axe-core: Pivot Table', () => {
     await closeDialog(page);
     await pivotPage(page, 'case=drill');
     await page.locator('.salmon-pivot-table .salmon-data-grid-rows .salmon-data-grid-cell[data-column-id^="c"]').first().dblclick();
-    await expect(dialog(page).locator('.salmon-data-grid')).toBeVisible();
+    // The grid itself, not the stand-in shown while its editing chunk loads.
+    await expect(dialog(page).locator('.salmon-data-grid:not([data-salmon-pending])')).toBeVisible();
     await expectClean(page, 'drill through with editing', symbolClose);
     await closeDialog(page);
     expect(problems).toEqual([]);

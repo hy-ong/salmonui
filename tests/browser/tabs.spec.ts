@@ -342,8 +342,11 @@ test.describe('reorder', () => {
     await page.mouse.move(red.x + red.width / 2, red.y + red.height / 2);
     await page.mouse.down();
     await page.mouse.move(red.x + red.width / 2 + 10, red.y + red.height / 2, { steps: 2 });
-    await page.mouse.move(blue.x + blue.width / 2 + 4, red.y + red.height / 2, { steps: 5 });
-    await expect(tab(page, 'reorder', 'red')).toHaveAttribute('data-dragging', '');
+    // The press loads the drag chunk; the first move after it has loaded starts the drag.
+    await expect(async () => {
+      await page.mouse.move(blue.x + blue.width / 2 + 4, red.y + red.height / 2, { steps: 5 });
+      await expect(tab(page, 'reorder', 'red')).toHaveAttribute('data-dragging', '', { timeout: 100 });
+    }).toPass({ timeout: 5000 });
     expect(await tab(page, 'reorder', 'red').evaluate((el) => el.style.transform)).toMatch(/^translateX\(/);
     await page.mouse.up();
     await expect(page.locator('#reorder [role="tab"]')).toHaveText(['green', 'blue', 'red', 'pinned']);
