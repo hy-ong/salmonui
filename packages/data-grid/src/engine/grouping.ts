@@ -278,7 +278,8 @@ function keyClass(v: unknown): number {
 
 /**
  * Custom group key level (`column.groupKey`): rows with an equal key
- * (dates by time) form one group; groups order by key. The caption is the
+ * (dates by time; null, undefined, NaN and invalid dates are one blank key)
+ * form one group; groups order by key. The caption is the
  * key, formatted when a format applies (descriptor `format`, or the column
  * formatter with `groupByFormat`).
  */
@@ -299,7 +300,8 @@ function keyLevel<Row>(
   const firstRow: number[] = [];
   for (let r = 0; r < n; r++) {
     const row = source[r] as Row;
-    const k = row == null ? undefined : groupKey(row);
+    let k: unknown = row == null ? null : groupKey(row);
+    if (k === undefined || (typeof k === 'number' && Number.isNaN(k)) || (k instanceof Date && Number.isNaN(k.getTime()))) k = null;
     const map: Map<unknown, number> = k instanceof Date ? (byTime as Map<unknown, number>) : byValue;
     const id = k instanceof Date ? k.getTime() : k;
     let code = map.get(id);
@@ -362,6 +364,7 @@ export function createGroupingModule<Row>(): GroupingModule<Row> {
   let lazyStore: LazyGroupStore | null = null;
   let lazyChunk = 100;
   let env: FormatEnvironment | null = null;
+  let currency = 'USD';
   const groupFormatters = new Map<string, (value: unknown, row: unknown) => string>();
   const snapshots = new Map<RowId, GroupRowSnapshot>();
   let snapshotsFor: unknown = null;
@@ -369,10 +372,15 @@ export function createGroupingModule<Row>(): GroupingModule<Row> {
 
   function formatterFor(ctx: { locale: string; timeZone: string | undefined }, column: CompiledColumn<Row>, format: string | undefined, byFormat: boolean): ((value: unknown, row: unknown) => string) | null {
     if (format) {
+      if (env && (env.getLocale() !== ctx.locale || env.timeZone !== ctx.timeZone)) {
+        // `engine.setLocale`: the formatters are compiled for the previous locale and time zone.
+        env = null;
+        groupFormatters.clear();
+      }
       const key = `${column.type}|${format}`;
       let f = groupFormatters.get(key);
       if (!f) {
-        env ??= { getLocale: () => ctx.locale, timeZone: ctx.timeZone, currency: 'USD', cache: new Map(), warn: () => {} };
+        env ??= { getLocale: () => ctx.locale, timeZone: ctx.timeZone, currency, cache: new Map(), warn: () => {} };
         const fn = createValueFormatter(describeFormat(format, column.type, () => {}, column.columnId), column.type, env);
         f = (value) => fn(value);
         groupFormatters.set(key, f);
@@ -632,6 +640,7 @@ export function createGroupingModule<Row>(): GroupingModule<Row> {
     initialState(options: DataGridOptions<Row>): GroupingState {
       const o = (options['grouping'] ?? {}) as GroupingOptions;
       getRowId = options.getRowId;
+      currency = options.currency ?? 'USD';
       lazyChunk = o.lazyChunk && o.lazyChunk > 0 ? Math.floor(o.lazyChunk) : 100;
       const grouping = options.defaultQuery?.grouping ?? EMPTY;
       const lazy = o.lazy === true;
@@ -799,19 +808,23 @@ export function createGroupingModule<Row>(): GroupingModule<Row> {
         lazyStore = null;
         return false;
       }
-      lazyStore ??= new LazyGroupStore({
-        source: source as DataSource<unknown>,
-        getRowId: getRowId as (row: unknown, index: number) => RowId,
-        chunk: lazyChunk,
-        onChange: () => {
-          const s = ctx.getModuleState<GroupingState>('grouping') as GroupingState;
-          const store = lazyStore;
-          if (!store) return;
-          // Newly loaded groups may already be expanded (state survives reloads).
-          store.sync((node) => isExpandedKey(s, node.pathKey));
-          if (store.version !== s.lazyVersion) queueLoaded(ctx, store);
-        },
-      });
+      if (!lazyStore) {
+        lazyStore = new LazyGroupStore({
+          source: source as DataSource<unknown>,
+          getRowId: getRowId as (row: unknown, index: number) => RowId,
+          chunk: lazyChunk,
+          onChange: () => {
+            const s = ctx.getModuleState<GroupingState>('grouping') as GroupingState;
+            const store = lazyStore;
+            if (!store) return;
+            // Newly loaded groups may already be expanded (state survives reloads).
+            store.sync((node) => isExpandedKey(s, node.pathKey));
+            if (store.version !== s.lazyVersion) queueLoaded(ctx, store);
+          },
+        });
+        // Versions go on from the previous store's: one that repeats the state's version would be dropped as already applied.
+        lazyStore.version = state.lazyVersion;
+      }
       lazyStore.reset(query, serializeDataGridQuery(Object.freeze({ ...query, expansion: EMPTY_EXPANSION })));
       return true;
     },

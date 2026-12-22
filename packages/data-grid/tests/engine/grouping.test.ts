@@ -359,6 +359,32 @@ describe('group order, format and visibility', () => {
     assert.deepEqual(lines(e3).filter((l) => l.kind === 'group').map((c) => (group(e3, c.id) as GroupRowSnapshot).formattedKey), ['0', '25', '50', '75']);
   });
 
+  it('puts null, undefined, NaN and invalid date group keys in one blank group', () => {
+    const blanks = [null, undefined, Number.NaN, new Date(Number.NaN)];
+    const rows = sales(12);
+    const keyed = columns.map((c) => (c.field === 'team' ? { ...c, groupKey: (r: Sale) => (Number(r.id.slice(1)) < 8 ? blanks[Number(r.id.slice(1)) % 4] : 20 - Number(r.id.slice(1))) } : c));
+    const engine = engineFor(rows, { defaultQuery: { grouping: [{ columnId: 'team' }] }, columns: keyed });
+    const captions = lines(engine).filter((l) => l.kind === 'group');
+    assert.deepEqual(captions.map((c) => [c.key, c.count]), [[null, 8], [9, 1], [10, 1], [11, 1], [12, 1]]);
+  });
+
+  it('a descriptor format follows the locale (setLocale) and the grid currency', () => {
+    const rows = sales(1).map((r) => ({ ...r, price: 1234.5 }));
+    const engine = createDataGridEngine<Sale, Modules>({
+      getRowId: (r) => r.id,
+      columns,
+      dataSource: rows,
+      currency: 'EUR',
+      modules: [createSortModule<Sale>(), createGroupingModule<Sale>()],
+      defaultQuery: { grouping: [{ columnId: 'price', format: 'C2' }] },
+    });
+    const caption = () => group(engine, engine.getRowIdAt(0) as string)?.formattedKey;
+    const money = (locale: string) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(1234.5);
+    assert.equal(caption(), money('en-US'));
+    engine.setLocale({ locale: 'de-DE' });
+    assert.equal(caption(), money('de-DE'));
+  });
+
   it('hides grouped columns when showGroupedColumns is false', () => {
     const engine = engineFor(sales(10), { grouping: { showGroupedColumns: false } });
     const before = engine.getSnapshot().columns;
@@ -574,6 +600,30 @@ describe('lazy load grouping', () => {
     assert.equal(group(engine, a.id)?.expanded, true);
     // Expanding never triggers a plain re-read.
     assert.ok(remote.requests.every((r) => r.groupPath !== undefined));
+  });
+});
+
+describe('lazy load grouping over a cached source', () => {
+  it('shows the groups again after ungrouping and grouping by the same column', async () => {
+    const source: DataSource<Sale> = {
+      mode: 'remote',
+      capabilities: { lazyGroups: true },
+      // Answers at once, like a client cache hit.
+      async read(request: DataSourceRequest): Promise<DataSourceResult<Sale>> {
+        if (!request.groupPath) return { version: request.version, rows: [], totalRowCount: 0 };
+        const rows = TEAMS.map((key) => ({ kind: 'group', key, columnId: 'team', groupPath: [{ columnId: 'team', key }], count: 1 }));
+        return { version: request.version, rows: rows as unknown as Sale[], totalRowCount: rows.length };
+      },
+    };
+    const engine = engineFor(source, { grouping: { lazy: true } });
+    const settle = () => new Promise((r) => setTimeout(r, 0));
+    for (let round = 0; round < 2; round++) {
+      engine.dispatch({ type: 'grouping.groupBy', columnId: 'team' });
+      await settle();
+      assert.deepEqual(lines(engine).map((l) => l.key), TEAMS, `round ${round + 1}`);
+      engine.dispatch({ type: 'grouping.clear' });
+      await settle();
+    }
   });
 });
 
