@@ -12,7 +12,7 @@
   box-sizing: border-box;
   background: var(--salmon-surface-raised);
   border: 1px solid var(--salmon-border-default);
-  border-radius: var(--salmon-radius-md);
+  border-radius: var(--salmon-control-radius, var(--salmon-radius-md));
   transition: border-color var(--salmon-motion-duration-fast) var(--salmon-motion-easing);
 }
 
@@ -89,6 +89,9 @@
   flex: none;
   color: var(--salmon-text-secondary);
 }
+
+/* A control in an adornment keeps its own corners when the field is joined (Compact). */
+.salmon-input-group-adornment { --salmon-control-radius: initial; }
 
 .salmon-input-group-clear,
 .salmon-input-group-reveal {
