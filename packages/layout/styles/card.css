@@ -13,7 +13,7 @@
   background: var(--salmon-surface-raised);
   /* A container: the raised surface with a subtle edge, no shadow. */
   border: 1px solid var(--salmon-border-subtle);
-  border-radius: var(--salmon-radius-lg);
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
   text-decoration: none;
   /* Padding of the header, body and actions. The padding prop picks a step; the
      public variables set the default for a subtree (12px on both axes, the
@@ -32,10 +32,15 @@
 .salmon-card[data-padding='md'] { --salmon-card-own-padding-block: 1rem; --salmon-card-own-padding-inline: 1rem; }
 .salmon-card[data-padding='lg'] { --salmon-card-own-padding-block: 1.5rem; --salmon-card-own-padding-inline: 1.5rem; }
 
-/* A card inside a card sits on the raised surface already: an inset fill,
-   one radius level lower. */
+/* A framed container inside a card (a Data Grid, an Accordion, another Card)
+   is one radius level lower. Set on the parts: the card's own radius is its
+   parent's to choose. */
+.salmon-card > * {
+  --salmon-container-radius: var(--salmon-radius-md);
+}
+
+/* A card inside a card sits on the raised surface already: an inset fill. */
 .salmon-card .salmon-card {
-  border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-sunken);
 }
 

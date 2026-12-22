@@ -47,7 +47,7 @@
   grid-row: var(--salmon-dashboard-y) / span var(--salmon-dashboard-h);
   min-inline-size: 0;
   min-block-size: 0;
-  border-radius: var(--salmon-radius-lg);
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
 }
 
 .salmon-dashboard-panel {

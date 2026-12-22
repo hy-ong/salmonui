@@ -270,7 +270,7 @@
   /* A column is a recessed well on the board with a subtle edge; its cards
      are raised on it. */
   border: 1px solid var(--salmon-border-subtle);
-  border-radius: var(--salmon-radius-lg);
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
   background: var(--salmon-surface-sunken);
 }
 

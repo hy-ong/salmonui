@@ -19,7 +19,7 @@
   box-sizing: border-box;
   padding: var(--salmon-space-4);
   border: 1px solid var(--salmon-message-bd);
-  border-radius: var(--salmon-radius-lg);
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
   background: var(--salmon-message-bg);
   color: var(--salmon-message-fg);
   font-family: var(--salmon-font-sans);

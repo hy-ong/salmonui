@@ -176,7 +176,7 @@
   padding: var(--salmon-space-4);
   background: var(--salmon-surface-raised);
   border: 1px solid var(--salmon-border-subtle);
-  border-radius: var(--salmon-radius-lg);
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
 }
 
 @media (prefers-contrast: more) {

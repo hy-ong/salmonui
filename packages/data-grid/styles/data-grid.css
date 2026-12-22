@@ -25,7 +25,7 @@
   background: var(--salmon-surface-raised);
   /* A container: the raised surface with a subtle edge, no shadow. */
   border: 1px solid var(--salmon-border-subtle);
-  border-radius: var(--salmon-radius-lg);
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
   --salmon-data-grid-cell-padding-inline: var(--salmon-control-padding-md, 12px);
   --salmon-data-grid-row-line: var(--salmon-border-subtle);
 }
@@ -983,8 +983,8 @@
   background: var(--salmon-surface-raised);
   border: 1px solid var(--salmon-border-subtle);
   border-block-end: 0;
-  border-start-start-radius: var(--salmon-radius-lg);
-  border-start-end-radius: var(--salmon-radius-lg);
+  border-start-start-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+  border-start-end-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
 }
 
 .salmon-data-grid-group-panel *,
@@ -1720,8 +1720,8 @@ select.salmon-data-grid-input {
   background: var(--salmon-surface-raised);
   border: 1px solid var(--salmon-border-subtle);
   border-block-end: 0;
-  border-start-start-radius: var(--salmon-radius-lg);
-  border-start-end-radius: var(--salmon-radius-lg);
+  border-start-start-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+  border-start-end-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
 }
 
 .salmon-data-grid-toolbar *,

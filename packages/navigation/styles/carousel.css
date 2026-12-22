@@ -33,7 +33,7 @@
   scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--salmon-carousel-peek-size);
   scrollbar-width: none;
-  border-radius: var(--salmon-radius-lg);
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
   outline: none;
 }
 

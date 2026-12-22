@@ -32,6 +32,7 @@
 
 .salmon-inline-assist[data-mode='inline'] {
   inline-size: auto;
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
   box-shadow: none;
 }
 

@@ -22,6 +22,8 @@
      takes both off, so no placement runs past the bottom edge. */
   --salmon-dialog-gap: 16px;
   --salmon-dialog-start: var(--salmon-dialog-gap);
+  /* A framed container inside is one radius level lower (Drawer too). */
+  --salmon-container-radius: var(--salmon-radius-md);
   box-sizing: border-box;
   display: none;
   flex-direction: column;

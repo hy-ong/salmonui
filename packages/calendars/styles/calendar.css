@@ -13,7 +13,7 @@
   background: var(--salmon-surface-raised);
   /* A container: the raised surface with a subtle edge, no shadow. */
   border: 1px solid var(--salmon-border-subtle);
-  border-radius: var(--salmon-radius-lg);
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-tight);

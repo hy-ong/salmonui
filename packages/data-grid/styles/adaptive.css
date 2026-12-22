@@ -78,8 +78,8 @@
   background: var(--salmon-surface-raised);
   border: 1px solid var(--salmon-border-subtle);
   border-block-end: 0;
-  border-start-start-radius: var(--salmon-radius-lg);
-  border-start-end-radius: var(--salmon-radius-lg);
+  border-start-start-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+  border-start-end-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
 }
 
 .salmon-data-grid-toolbar + .salmon-data-grid-adaptive-bar {

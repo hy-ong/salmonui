@@ -118,8 +118,8 @@
   box-sizing: border-box;
   border: 1px solid var(--salmon-border-subtle);
   border-block-start: 0;
-  border-end-start-radius: var(--salmon-radius-lg);
-  border-end-end-radius: var(--salmon-radius-lg);
+  border-end-start-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+  border-end-end-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   display: flex;
