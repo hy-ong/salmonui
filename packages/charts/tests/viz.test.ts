@@ -11,6 +11,9 @@ import {
   categoricalPalette,
   colorScale,
   dataColorContrastOk,
+  fitTrendline,
+  sma,
+  stepPrecision,
   midHue,
   PALETTE_LIGHTNESS,
   paletteHues,
@@ -360,5 +363,27 @@ describe('viz:layout paged legend rows', () => {
     assert.ok(l.pages > 1);
     // The pager is drawn after the legend box: both fit the drawing.
     assert.ok(l.x + l.width + 4 + LEGEND_PAGER_WIDTH - 4 <= 360, `${l.x + l.width} + pager fits 360`);
+  });
+});
+
+describe('viz: regressions', () => {
+  it('stepPrecision keeps the decimals of a step above one', () => {
+    assert.deepEqual([2.5, 1.25, 5, 0.25].map(stepPrecision), [1, 2, 0, 2]);
+  });
+  it('logTicks fall back to linear ticks between two powers', () => {
+    assert.ok(logTicks(22, 48).length > 2);
+  });
+  it('timeTicks give one tick for the hour a clock change skips', () => {
+    const t = timeTicks(Date.UTC(2024, 2, 10, 5), Date.UTC(2024, 2, 10, 10), { interval: { unit: 'hour', step: 1 }, timeZone: 'America/New_York' }).values;
+    assert.equal(new Set(t).size, t.length);
+  });
+  it('a missing value leaves a gap in a moving average, not the rest of the line', () => {
+    assert.deepEqual(Array.from(sma([1, 3, Number.NaN, 5, 7], 2)), [Number.NaN, 2, Number.NaN, Number.NaN, 6]);
+  });
+  it('a polynomial trendline fits epoch milliseconds', () => {
+    const t0 = Date.UTC(2024, 0, 1);
+    const xs = Array.from({ length: 10 }, (_, i) => t0 + i * 86_400_000);
+    const fit = fitTrendline(xs, xs.map((_, i) => i * i), { kind: 'polynomial', order: 2 });
+    assert.ok(Math.abs(fit.predict(xs[5] as number) - 25) < 1e-3);
   });
 });

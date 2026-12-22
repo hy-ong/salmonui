@@ -80,9 +80,11 @@ function AxisView({ a }: { a: AxisModel }): ReactNode {
         if (horizontal) {
           const y = dir > 0 !== inside ? L + labelOffset + lh * 0.75 + t.row * lh : L - labelOffset - (t.text.length - 1) * lh - t.row * lh;
           if (a.angle) {
-            const ay = dir > 0 ? L + labelOffset : L - labelOffset;
+            // The text runs away from the axis: from its start below the line at a positive angle, else up to its end.
+            const below = dir > 0 !== inside;
+            const ay = below ? L + labelOffset : L - labelOffset;
             return (
-              <text key={t.key} data-tick={k} x={n2(t.pos)} y={n2(ay)} textAnchor="end" dominantBaseline="central" transform={tx(t.pos, ay, a.angle)}>
+              <text key={t.key} data-tick={k} x={n2(t.pos)} y={n2(ay)} textAnchor={a.angle > 0 === below ? 'start' : 'end'} dominantBaseline="central" transform={tx(t.pos, ay, a.angle)}>
                 {content(t, k, t.text[0])}
               </text>
             );

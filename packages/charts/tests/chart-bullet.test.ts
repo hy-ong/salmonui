@@ -59,4 +59,9 @@ describe('@salmonui/charts/chart/bullet', () => {
     assert.match(out, /270, Target 250, Band 3/);
     assert.match(out, /22, Target 25, Poor/);
   });
+
+  it('a missing value or target is left out, not read as 0', () => {
+    const out = renderToString(h(BulletChart, { data: [{ k: 'A', v: 5, t: null }, { k: 'B', v: null, t: 3 }], valueField: 'v', targetField: 't', categoryField: 'k' }));
+    assert.doesNotMatch(out, /Target 0|<td>0/);
+  });
 });

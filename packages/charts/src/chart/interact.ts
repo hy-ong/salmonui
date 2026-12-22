@@ -84,11 +84,16 @@ export function createInteractions() {
     const s = c.model.series[target.series];
     if (s) c.props.onPointChange?.({ seriesId: s.id, index: target.index, value }, { source, reason: source === 'pointer' ? 'drag' : 'keyboard' });
   };
+  // `mode` and `selection.axis` name data axes; a horizontal chart draws x along the screen's y.
+  const onScreen = (m: ChartModel, mode: Mode): Mode => (!m.horizontal || mode === 'xy' ? mode : mode === 'x' ? 'y' : 'x');
+  const settle = (c: InteractContext) => {
+    for (const g of groups(c)) g.removeAttribute('transform');
+  };
   const pointsIn = (m: ChartModel, inside: (x: number, y: number) => boolean): ChartPointRef[] => {
     const out: ChartPointRef[] = [];
     for (const s of m.series) {
       if (s.hidden) continue;
-      for (let i = 0; i < s.count; i++) if (inside(s.px[i] as number, s.py[i] as number)) out.push({ seriesId: s.id, index: i });
+      for (let i = 0; i < s.count; i++) if (Number.isFinite(s.px[i]) && Number.isFinite(s.py[i]) && inside(s.px[i] as number, s.py[i] as number)) out.push({ seriesId: s.id, index: i });
     }
     return out;
   };
@@ -112,7 +117,8 @@ export function createInteractions() {
       if (touches.size === 2 && c.zoom && c.zoom.pinch !== false) {
         // Pinch: the frame scales around the midpoint of the two touches.
         const [a, b] = [...touches.values()] as [Point, Point];
-        c.store.set({ selecting: null, lasso: null });
+        c.store.set({ selecting: null, lasso: null, dragPoint: null });
+        settle(c);
         c.host?.setAttribute('data-dragging', '');
         drag = { ...base, kind: 'pinch', x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d0: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), m0: m };
         capture();
@@ -156,11 +162,12 @@ export function createInteractions() {
       else if (d.kind === 'lasso' && d.points) {
         d.points.push(p.x, p.y);
         store.set({ lasso: `M${d.points.map((v) => Math.round(v * 10) / 10).join(' ')}Z` });
-      } else if (d.kind === 'select' || d.kind === 'range') store.set({ selecting: { x0: d.x, y0: d.y, x1: p.x, y1: p.y, mode: d.kind === 'range' ? (selOf(c).axis ?? 'xy') : mode } });
+      } else if (d.kind === 'select' || d.kind === 'range') store.set({ selecting: { x0: d.x, y0: d.y, x1: p.x, y1: p.y, mode: onScreen(c.model, d.kind === 'range' ? (selOf(c).axis ?? 'xy') : mode) } });
       else if (c.zoom?.deferred) {
         // Deferred pan: only the drawn series move until release.
-        d.dx = mode === 'y' ? 0 : p.x - d.x;
-        d.dy = mode === 'x' ? 0 : p.y - d.y;
+        const free = onScreen(c.model, mode);
+        d.dx = free === 'y' ? 0 : p.x - d.x;
+        d.dy = free === 'x' ? 0 : p.y - d.y;
         for (const g of groups(c)) g.setAttribute('transform', `translate(${d.dx} ${d.dy})`);
       } else store.set({ frame: panRange(c.model, d.start, p.x - d.x, p.y - d.y, mode) });
       return true;
@@ -172,6 +179,12 @@ export function createInteractions() {
       if (!d) return;
       drag = null;
       c.host?.removeAttribute('data-dragging');
+      if (event.type === 'pointercancel') {
+        // The browser took the pointer (scroll, system gesture): nothing is committed.
+        settle(c);
+        c.store.set({ selecting: null, lasso: null, dragPoint: null, frame: null });
+        return;
+      }
       const p = c.toDrawing(event.clientX, event.clientY);
       const store = c.store;
       const state = store.get();
@@ -187,17 +200,20 @@ export function createInteractions() {
         store.set({ selecting: null, lasso: null });
         if (!p) return;
         const axis = selOf(c).axis ?? 'xy';
+        const free = onScreen(m, axis);
         const [x0, x1] = [Math.min(d.x, p.x), Math.max(d.x, p.x)];
         const [y0, y1] = [Math.min(d.y, p.y), Math.max(d.y, p.y)];
         const poly = d.points ?? [];
-        const points = d.kind === 'lasso' ? (poly.length >= 6 ? pointsIn(m, (x, y) => pointInPolygon(x, y, poly)) : []) : pointsIn(m, (x, y) => (axis === 'y' || (x >= x0 && x <= x1)) && (axis === 'x' || (y >= y0 && y <= y1)));
+        const points = d.kind === 'lasso' ? (poly.length >= 6 ? pointsIn(m, (x, y) => pointInPolygon(x, y, poly)) : []) : pointsIn(m, (x, y) => (free === 'y' || (x >= x0 && x <= x1)) && (free === 'x' || (y >= y0 && y <= y1)));
         c.select(points, d.kind);
         c.props.onRangeSelect?.({ ranges: d.kind === 'range' ? selectionRange(m, d.x, d.y, p.x, p.y, axis) : {}, points }, { source: 'pointer', reason: d.kind });
       } else if (d.kind === 'select') {
         store.set({ selecting: null });
-        if (p && Math.abs(p.x - d.x) > 4) c.commitZoom(selectionRange(m, d.x, d.y, p.x, p.y, mode), 'selection', 'pointer');
+        const free = onScreen(m, mode);
+        // A band thinner than 5 px along a zoomed direction is a click.
+        if (p && (free === 'y' || Math.abs(p.x - d.x) > 4) && (free === 'x' || Math.abs(p.y - d.y) > 4)) c.commitZoom(selectionRange(m, d.x, d.y, p.x, p.y, mode), 'selection', 'pointer');
       } else if (d.kind === 'pan' && c.zoom?.deferred) {
-        for (const g of groups(c)) g.removeAttribute('transform');
+        settle(c);
         if (d.dx || d.dy) c.commitZoom(panRange(m, d.start, d.dx ?? 0, d.dy ?? 0, mode), 'pan', 'pointer');
       } else {
         store.set({ frame: null });
@@ -207,7 +223,8 @@ export function createInteractions() {
 
     wheel(c: InteractContext, event: WheelEvent): void {
       const p = c.toDrawing(event.clientX, event.clientY);
-      if (!p) return;
+      // A sideways wheel has no zoom direction: the page scrolls.
+      if (!p || !event.deltaY) return;
       event.preventDefault();
       c.commitZoom(scaleRange(c.model, event.deltaY < 0 ? 0.8 : 1.25, p.x, p.y, modeOf(c)), 'wheel', 'pointer');
     },
@@ -246,9 +263,12 @@ export function scaleRange(model: ChartModel, factor: number, x: number, y: numb
   const out: Record<string, readonly [number, number]> = { ...currentZoom(model) };
   for (const a of zoomAxes(model, mode)) {
     const s = a.scale as ContinuousScale;
-    const center = s.invert(along(a.side, x, y));
-    const [d0, d1] = s.domain;
-    out[a.id] = [center - (center - d0) * factor, center + (d1 - center) * factor];
+    // A logarithmic axis scales its exponents: the point under the pointer stays, the domain stays above zero.
+    const to = (v: number) => (s.kind === 'log' ? Math.log(Math.max(v, Number.MIN_VALUE)) : v);
+    const from = (v: number) => (s.kind === 'log' ? Math.exp(v) : v);
+    const center = to(s.invert(along(a.side, x, y)));
+    const [d0, d1] = [to(s.domain[0]), to(s.domain[1])];
+    out[a.id] = [from(center - (center - d0) * factor), from(center + (d1 - center) * factor)];
   }
   return out;
 }
@@ -268,8 +288,8 @@ export function panRange(model: ChartModel, start: ChartZoomRange, dx: number, d
     const s = a.scale as ContinuousScale;
     const r = start[a.id];
     if (!r) continue;
-    const delta = s.invert(0) - s.invert(along(a.side, dx, dy));
-    out[a.id] = [r[0] + delta, r[1] + delta];
+    const [v0, v1] = [s.invert(0), s.invert(along(a.side, dx, dy))];
+    out[a.id] = s.kind === 'log' ? [(r[0] * v0) / v1, (r[1] * v0) / v1] : [r[0] + (v0 - v1), r[1] + (v0 - v1)];
   }
   return out;
 }

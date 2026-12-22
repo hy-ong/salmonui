@@ -41,6 +41,8 @@ describe('table export through the core writers', () => {
     assert.equal(cellValue('1,200.00'), 1200);
     assert.equal(cellValue('-3'), -3);
     assert.equal(cellValue('12%'), '12%');
+    // The table texts follow the chart locale.
+    assert.equal(cellValue('1.234,5', 'de-DE'), 1234.5);
     const model = tableExportModel(table);
     assert.deepEqual(model.columns.map((c) => c.type), ['string', 'number', 'string']);
     assert.equal(model.cell(model.getRow(0) as never, model.columns[1] as never).value, 1200);

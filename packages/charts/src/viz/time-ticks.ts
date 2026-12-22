@@ -249,7 +249,8 @@ export function timeTicks(start: number, end: number, options: { count?: number;
   let t = floorTime(lo, interval, zone);
   let w = floorWall(wallTime(lo, zone), interval);
   for (let i = 0; i < 10_000 && t <= hi; i++) {
-    if (t >= lo) values.push(t);
+    // The skipped hour of a clock change maps to the same instant as the next one.
+    if (t >= lo && t !== values[values.length - 1]) values.push(t);
     w = addWall(w, interval, 1);
     t = fromWallTime(w, zone);
   }

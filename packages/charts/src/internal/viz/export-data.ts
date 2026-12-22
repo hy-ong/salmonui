@@ -18,17 +18,28 @@ export interface VizTable {
 
 type Row = readonly string[];
 
-const NUMBER = /^[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?$/i;
+const NUMBER = /^[-+]?(?:\d{1,3}(?:,\d{2,3})*,\d{3}|\d+)(?:\.\d+)?(?:e[-+]?\d+)?$/i;
 
-/** A typed value of a table cell: a number when the text is a plain number, else the text. */
-export function cellValue(text: string): string | number {
-  const t = text.trim();
-  return NUMBER.test(t) ? Number(t.replace(/,/g, '')) : text;
+/** Reads the typed value of a cell: a number when the text is a plain number of `locale` (`1.234,5` in German), else the text. */
+function cellReader(locale: string): (text: string) => string | number {
+  const sign: Record<string, string> = {};
+  for (const p of new Intl.NumberFormat(locale).formatToParts(-1234567.8)) {
+    const plain = ({ decimal: '.', group: ',', minusSign: '-' } as Partial<Record<Intl.NumberFormatPartTypes, string>>)[p.type];
+    if (plain) sign[p.value] = plain;
+  }
+  return (text) => {
+    const t = Array.from(text.trim(), (c) => sign[c] ?? (c === ',' || c === '.' ? ' ' : c)).join('');
+    return NUMBER.test(t) ? Number(t.replace(/,/g, '')) : text;
+  };
 }
+
+/** A typed value of a table cell. */
+export const cellValue = (text: string, locale = 'en-US'): string | number => cellReader(locale)(text);
 
 /** The table as an export model (one header row, one data row per table row). */
 export function tableExportModel(table: VizTable, locale = 'en-US'): ExportModel<Row> {
-  const numeric = table.columns.map((_, c) => table.rows.length > 0 && table.rows.every((r) => (r[c] ?? '') === '' || typeof cellValue(r[c] as string) === 'number'));
+  const read = cellReader(locale);
+  const numeric = table.columns.map((_, c) => table.rows.length > 0 && table.rows.every((r) => (r[c] ?? '') === '' || typeof read(r[c] as string) === 'number'));
   const columns: ExportColumn<Row>[] = table.columns.map((headerText, index) => ({
     index,
     columnId: `c${index}`,
@@ -42,7 +53,7 @@ export function tableExportModel(table: VizTable, locale = 'en-US'): ExportModel
     visible: true,
     // The writers read no compiled column of a model built outside a grid.
     column: null as unknown as ExportColumn<Row>['column'],
-    value: (row) => (numeric[index] && row[index] ? cellValue(row[index] as string) : (row[index] ?? '')),
+    value: (row) => (numeric[index] && row[index] ? read(row[index] as string) : (row[index] ?? '')),
     text: (row) => row[index] ?? '',
   }));
   const header: ExportHeaderCell[] = columns.map((c) => ({ text: c.headerText, columnId: c.columnId, colIndex: c.index, colSpan: 1, rowSpan: 1, leaf: true, textAlign: c.textAlign }));
@@ -68,18 +79,19 @@ export function tableExportModel(table: VizTable, locale = 'en-US'): ExportModel
 }
 
 /** CSV text of the table through the core writer (formula prefixes neutralized by default; plain numbers stay). */
-export function tableCsv(table: VizTable, escapeFormulas = true): string {
-  const model = tableExportModel(table);
-  return writeCsv({ ...model, columns: model.columns.map((c) => ({ ...c, value: (r: Row) => cellValue(r[c.index] ?? '') })) }, { escapeFormulas });
+export function tableCsv(table: VizTable, escapeFormulas = true, locale = 'en-US'): string {
+  const model = tableExportModel(table, locale);
+  const read = cellReader(locale);
+  return writeCsv({ ...model, columns: model.columns.map((c) => ({ ...c, value: (r: Row) => read(r[c.index] ?? '') })) }, { escapeFormulas });
 }
 
 /** The table file: CSV, or XLSX through `writers.xlsx`. */
-export async function tableBlob(table: VizTable, format: 'csv' | 'xlsx', writers: VizExportWriters | undefined, sheetName = 'Sheet1', escapeFormulas = true): Promise<Blob> {
-  if (format === 'csv') return new Blob([tableCsv(table, escapeFormulas)], { type: 'text/csv;charset=utf-8' });
+export async function tableBlob(table: VizTable, format: 'csv' | 'xlsx', writers: VizExportWriters | undefined, sheetName = 'Sheet1', escapeFormulas = true, locale = 'en-US'): Promise<Blob> {
+  if (format === 'csv') return new Blob([tableCsv(table, escapeFormulas, locale)], { type: 'text/csv;charset=utf-8' });
   const load = writers?.xlsx;
   if (!load) throw new Error('Salmon UI: xlsx needs exportWriters.xlsx');
   const { writeXlsx } = await load();
-  const data = await (writeXlsx as (model: ExportModel<Row>, o: { sheetName: string }) => Promise<Uint8Array>)(tableExportModel(table), { sheetName: sheetName.slice(0, 31) });
+  const data = await (writeXlsx as (model: ExportModel<Row>, o: { sheetName: string }) => Promise<Uint8Array>)(tableExportModel(table, locale), { sheetName: sheetName.slice(0, 31) });
   return new Blob([data as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 
@@ -93,10 +105,10 @@ export interface DocumentExportOptions {
 }
 
 /** Downloads the drawing as an image or a vector PDF, or its table as CSV or XLSX. */
-export async function exportDocument(root: Element | null, table: VizTable | null, writers: VizExportWriters | undefined, options: DocumentExportOptions, title: string, name: string): Promise<void> {
+export async function exportDocument(root: Element | null, table: VizTable | null, writers: VizExportWriters | undefined, options: DocumentExportOptions, title: string, name: string, locale = new Intl.NumberFormat().resolvedOptions().locale): Promise<void> {
   const format = options.format ?? 'png';
   let blob: Blob;
-  if (format === 'csv' || format === 'xlsx') blob = await tableBlob(table ?? { columns: [], rows: [] }, format, writers, title, options.escapeFormulas !== false);
+  if (format === 'csv' || format === 'xlsx') blob = await tableBlob(table ?? { columns: [], rows: [] }, format, writers, title, options.escapeFormulas !== false, locale);
   else {
     const svg = root?.querySelector<SVGSVGElement>('.salmon-viz-surface svg');
     if (!svg) throw new Error('Salmon UI: the visualization is not mounted');
