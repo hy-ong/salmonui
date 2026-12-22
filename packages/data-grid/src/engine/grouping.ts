@@ -11,7 +11,7 @@
 import { aggregatedNumericColumns } from './aggregate-need.js';
 // Type only: group aggregates are read through `model.aggregates.read`, so grouping never loads the aggregates code.
 import type { AggregateResult } from './aggregates.js';
-import { defineDataGridModule } from './engine.js';
+import { defineDataGridModule, formatEnvironmentOf } from './engine.js';
 import { acceptMappedDeltas } from './row-delta.js';
 import { createValueFormatter, describeFormat, type FormatEnvironment } from '@salmonui/core/format';
 import {
@@ -363,24 +363,17 @@ export function createGroupingModule<Row>(): GroupingModule<Row> {
   let getRowId: (row: Row, index: number) => RowId = () => '';
   let lazyStore: LazyGroupStore | null = null;
   let lazyChunk = 100;
-  let env: FormatEnvironment | null = null;
-  let currency = 'USD';
   const groupFormatters = new Map<string, (value: unknown, row: unknown) => string>();
   const snapshots = new Map<RowId, GroupRowSnapshot>();
   let snapshotsFor: unknown = null;
   const siblingIndex = new WeakMap<object, Map<number, Map<number, number>>>();
 
-  function formatterFor(ctx: { locale: string; timeZone: string | undefined }, column: CompiledColumn<Row>, format: string | undefined, byFormat: boolean): ((value: unknown, row: unknown) => string) | null {
+  function formatterFor(env: FormatEnvironment, column: CompiledColumn<Row>, format: string | undefined, byFormat: boolean): ((value: unknown, row: unknown) => string) | null {
     if (format) {
-      if (env && (env.getLocale() !== ctx.locale || env.timeZone !== ctx.timeZone)) {
-        // `engine.setLocale`: the formatters are compiled for the previous locale and time zone.
-        env = null;
-        groupFormatters.clear();
-      }
-      const key = `${column.type}|${format}`;
+      // Formatters bind the currency and time zone when created; the locale is read per call.
+      const key = `${column.type}|${env.currency}|${env.timeZone ?? ''}|${format}`;
       let f = groupFormatters.get(key);
       if (!f) {
-        env ??= { getLocale: () => ctx.locale, timeZone: ctx.timeZone, currency, cache: new Map(), warn: () => {} };
         const fn = createValueFormatter(describeFormat(format, column.type, () => {}, column.columnId), column.type, env);
         f = (value) => fn(value);
         groupFormatters.set(key, f);
@@ -390,7 +383,7 @@ export function createGroupingModule<Row>(): GroupingModule<Row> {
     return byFormat ? (value, row) => column.formatter(value, row as Row) : null;
   }
 
-  function levelsFor(source: readonly Row[], query: DataQuery, columns: ColumnSnapshot<Row>, state: GroupingState, locale: string, timeZone: string | undefined): GroupLevel[] {
+  function levelsFor(source: readonly Row[], query: DataQuery, columns: ColumnSnapshot<Row>, state: GroupingState, locale: string, env: FormatEnvironment): GroupLevel[] {
     const direction = new Map<ColumnId, 'asc' | 'desc'>();
     for (const s of query.sorting) direction.set(s.columnId, s.direction);
     const list: { column: CompiledColumn<Row>; g: GroupDescriptor }[] = [];
@@ -409,7 +402,7 @@ export function createGroupingModule<Row>(): GroupingModule<Row> {
     return list.map(({ column, g }) => {
       const keys = getColumnKeys(source, column);
       const desc = (direction.get(column.columnId) ?? g.direction ?? 'asc') === 'desc';
-      const format = formatterFor({ locale, timeZone }, column, g.format, column.def.groupByFormat === true);
+      const format = formatterFor(env, column, g.format, column.def.groupByFormat === true);
       const groupKey = column.def.groupKey;
       if (groupKey) return keyLevel(column.columnId, keys, desc, locale, source, groupKey, format);
       return format ? labelLevel(column.columnId, keys, desc, locale, format) : rawLevel(column.columnId, keys, desc, locale);
@@ -640,7 +633,6 @@ export function createGroupingModule<Row>(): GroupingModule<Row> {
     initialState(options: DataGridOptions<Row>): GroupingState {
       const o = (options['grouping'] ?? {}) as GroupingOptions;
       getRowId = options.getRowId;
-      currency = options.currency ?? 'USD';
       lazyChunk = o.lazyChunk && o.lazyChunk > 0 ? Math.floor(o.lazyChunk) : 100;
       const grouping = options.defaultQuery?.grouping ?? EMPTY;
       const lazy = o.lazy === true;
@@ -839,7 +831,7 @@ export function createGroupingModule<Row>(): GroupingModule<Row> {
         key: (query) => [query.grouping, query.sorting],
         run(input: RowModelSnapshot<Row>, ctx) {
           if (ctx.query.grouping.length === 0) return input;
-          const levels = levelsFor(input.source, ctx.query, ctx.columns, ctx.state, ctx.locale, ctx.timeZone);
+          const levels = levelsFor(input.source, ctx.query, ctx.columns, ctx.state, ctx.locale, formatEnvironmentOf(ctx));
           if (levels.length === 0) return input;
           let order = input.order;
           if (!order) {
@@ -855,7 +847,7 @@ export function createGroupingModule<Row>(): GroupingModule<Row> {
           const prevTree = (previous.output.groups ?? null) as GroupTree | null;
           const order = input.order;
           if (!prevTree || !order) return undefined;
-          const levels = levelsFor(input.source, ctx.query, ctx.columns, ctx.state, ctx.locale, ctx.timeZone);
+          const levels = levelsFor(input.source, ctx.query, ctx.columns, ctx.state, ctx.locale, formatEnvironmentOf(ctx));
           const compare = rowComparator(input.source, effectiveSortKeys(ctx.query, ctx.columns), ctx.locale);
           const isMember = (r: number): boolean => {
             let lo = 0;

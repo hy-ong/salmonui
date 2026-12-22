@@ -239,11 +239,11 @@ export function orderModules<M extends { readonly name: string; readonly depende
 
 type AnyModule<Row> = DataGridModule<Row, unknown, never>;
 
-/** Format environment (locale, currency, time zone) per module context. */
+/** Format environment (locale, currency, time zone) per module context and per stage context. */
 const formatEnvironments = new WeakMap<object, FormatEnvironment>();
 
 /** @internal The engine's live format environment, for modules that format with their own patterns. */
-export function formatEnvironmentOf<Row>(ctx: ModuleContext<Row>): FormatEnvironment {
+export function formatEnvironmentOf(ctx: object): FormatEnvironment {
   return formatEnvironments.get(ctx) as FormatEnvironment;
 }
 
@@ -525,6 +525,7 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
       }
       if (counters) counters.stageRuns[name] = (counters.stageRuns[name] ?? 0) + 1;
       const stageCtx = { query, columns, state, locale, timeZone: formatEnv.timeZone, sourceIndexOf, sourceChange };
+      formatEnvironments.set(stageCtx, formatEnv);
       let output: RowModelSnapshot<Row> | undefined;
       if (
         delta !== null &&

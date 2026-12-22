@@ -379,10 +379,12 @@ describe('group order, format and visibility', () => {
       defaultQuery: { grouping: [{ columnId: 'price', format: 'C2' }] },
     });
     const caption = () => group(engine, engine.getRowIdAt(0) as string)?.formattedKey;
-    const money = (locale: string) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(1234.5);
+    const money = (locale: string, currency = 'EUR') => new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(1234.5);
     assert.equal(caption(), money('en-US'));
     engine.setLocale({ locale: 'de-DE' });
     assert.equal(caption(), money('de-DE'));
+    engine.setLocale({ currency: 'GBP' });
+    assert.equal(caption(), money('de-DE', 'GBP'));
   });
 
   it('hides grouped columns when showGroupedColumns is false', () => {
