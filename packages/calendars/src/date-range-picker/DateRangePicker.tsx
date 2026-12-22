@@ -6,7 +6,7 @@
 // Cancel (`confirm`, default true).
 
 import { useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type FocusEvent, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
-import { compare, getRangeDays, intlSpaces, resolveCalendar, type DateInput, type DateRange, type PlainDate } from '@salmonui/core/internal/dates/index';
+import { compare, fieldFormat, getRangeDays, intlSpaces, parseFieldText, resolveCalendar, type DateInput, type DateRange, type PlainDate } from '@salmonui/core/internal/dates/index';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { DateField, type DateFieldProps } from '../date-field/DateField.js';
 import type { FieldChangeDetails } from '../date-field/types.js';
@@ -27,6 +27,7 @@ import {
   usePickerOpen,
   useTimeZone,
   type ChangeSource,
+  type FocusOpenFlags,
   type PickerFieldProps,
   type PickerHandle,
   type PickerMessage,
@@ -165,18 +166,18 @@ const sameEnd = (a: PlainDate | null, b: PlainDate | null): boolean => (a && b ?
 export const sameRange = (a: OpenRange | null, b: OpenRange | null): boolean => a === b || (a !== null && b !== null && sameEnd(a.start, b.start) && sameEnd(a.end, b.end));
 /** The range when both ends are set. */
 export const fullRange = (r: OpenRange | null): DateRange | null => (r?.start && r.end ? (r as DateRange) : null);
-const SPLIT = /\s+(?:–|—|-|to|bis|à|a)\s+|\s*[–—/]\s*|\s*~\s*/i;
+// Dates contain '-' and '/': a separator surrounded by space first, then a dash or '~', then '/'.
+const SPLITS: readonly RegExp[] = [/\s+(?:–|—|-|~|\/|to|bis|à|a)\s+/i, /\s*[–—~]\s*/, /\s*\/\s*/];
 
-/** Splits pasted range text on the separator. */
+/** Splits pasted range text on the first separator that leaves exactly two parts. */
 export function splitRangeText(text: string, separator?: string): [string, string] | null {
   const t = text.trim();
-  if (separator && separator.trim() && t.includes(separator.trim())) {
-    const i = t.indexOf(separator.trim());
-    return [t.slice(0, i).trim(), t.slice(i + separator.trim().length).trim()];
+  const own = separator?.trim();
+  for (const by of own ? [separator as string, own, ...SPLITS] : SPLITS) {
+    const parts = t.split(by);
+    if (parts.length === 2) return [(parts[0] as string).trim(), (parts[1] as string).trim()];
   }
-  // ISO dates contain '-': split on a separator surrounded by space, or an en dash, or '/'.
-  const parts = t.split(SPLIT);
-  return parts.length === 2 ? [parts[0] as string, parts[1] as string] : null;
+  return null;
 }
 
 /**
@@ -198,8 +199,13 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
   const endRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  const focusOpen = useRef<FocusOpenFlags>({ returning: false, opened: false });
+  // Form resets remount the field: a partly typed entry has no value the reset could change.
+  const [resets, setResets] = useState(0);
   // `allowEmpty` with `confirm={false}`: an open-ended range one click chose, committed on close.
   const pending = useRef<OpenRange | null>(null);
+  // The range that incomplete or reversed typing replaced, for `strict`.
+  const dropped = useRef<OpenRange | null>(null);
   const [openedFrom, setOpenedFrom] = useState<'start' | 'end'>('start');
   const baseId = useId();
   const labelId = `${baseId}label`;
@@ -245,26 +251,40 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
     return '';
   };
   const validity = validityOf(value);
+  const span = granularity === 'day' ? getRangeDays(fullRange(value)) : 0;
+  const spanInvalid = validity !== '' && (value === null || (span > 0 && ((props.minDays !== undefined && span < props.minDays) || (props.maxDays !== undefined && span > props.maxDays))));
   const invalid = Boolean(props.invalid) || validity !== '';
 
   const { open, mode, setOpen } = usePickerOpen(props, rootRef);
   const lazy = useLazyModule(loadPopup, open);
   const isoOfEnd = (d: PlainDate | null): string => (d ? isoOf(d, granularity) : '');
   const isoOfRange = (r: OpenRange | null): string => (r ? `${isoOfEnd(r.start)}/${isoOfEnd(r.end)}` : '');
-  const field = usePickerField(props, isoOfRange(value), invalid, rootRef);
+  const valueIso = isoOfRange(value);
+  // A new range from outside replaces the typed ends.
+  const [seenIso, setSeenIso] = useState(valueIso);
+  if (seenIso !== valueIso) {
+    setSeenIso(valueIso);
+    if (value && partial) setPartial(null);
+  }
+  const field = usePickerField(props, valueIso, invalid, rootRef);
   const commit = (next: OpenRange | null, source: ChangeSource, reason: DateRangePickerValueChangeDetails['reason']): void => {
+    dropped.current = null;
     setPartial(null);
     if (sameRange(next, value)) return;
     setStored(next, { source, reason, iso: isoOfRange(next) });
+  };
+  /** Shows ends that make no range; the value is empty meanwhile. */
+  const showPartial = (start: PlainDate | null, end: PlainDate | null): void => {
+    setPartial({ start, end });
+    if (!value) return;
+    dropped.current = value;
+    setStored(null, { source: 'keyboard', reason: 'input', iso: '' });
   };
   const onEnd = (which: 'start' | 'end', d: PlainDate | null, details?: FieldChangeDetails): void => {
     const start = which === 'start' ? d : shownStart;
     const end = which === 'end' ? d : shownEnd;
     if (isRange(start, end, allowEmpty)) commit({ start, end }, details?.source ?? 'keyboard', details ? fieldReason(details) : 'input');
-    else {
-      setPartial({ start, end });
-      if (value) setStored(null, { source: 'keyboard', reason: 'input', iso: '' });
-    }
+    else showPartial(start, end);
   };
 
   const show = (source: ChangeSource, reason: 'trigger' | 'keyboard' | 'focus' | 'field' | 'api'): void => {
@@ -275,6 +295,7 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
     setOpen(true, { source, reason });
   };
   const hide = (source: ChangeSource, reason: 'escape' | 'outside' | 'tab' | 'select' | 'apply' | 'cancel' | 'api' | 'trigger', refocus: boolean): void => {
+    focusOpen.current.opened = false;
     setOpen(false, { source, reason });
     const half = pending.current;
     pending.current = null;
@@ -300,6 +321,12 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
   useImperativeHandle(props.ref, () => handle);
 
   const editable = props.editable !== false;
+  // `editable={false}`: a click on the field toggles the popup, unless the focus of the same press just opened it.
+  const onFieldClick = (): void => {
+    if (focusOpen.current.opened) focusOpen.current.opened = false;
+    else if (open) hide('pointer', 'trigger', false);
+    else show('pointer', 'field');
+  };
   const onControlKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
     if (e.altKey && e.key === 'ArrowDown') {
       e.preventDefault();
@@ -315,12 +342,16 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
     if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
     props.onFocus?.(e);
     // Not on the trigger: its click follows the focus and would close the popup again.
-    if (props.openOnFocus && !open && !(e.target as Element).classList.contains('salmon-picker__trigger')) show('keyboard', 'focus');
+    if (props.openOnFocus && !open && !focusOpen.current.returning && !(e.target as Element).classList.contains('salmon-picker__trigger')) {
+      show('keyboard', 'focus');
+      focusOpen.current.opened = true;
+    }
   };
   const onRootBlur = (e: FocusEvent<HTMLDivElement>): void => {
     if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
     // each field clamps itself with `strict`; an incomplete or reversed range reverts.
-    if (props.strict && partial) commit(value, 'keyboard', 'strict');
+    // Typing it emptied the value, so the range before it comes back; two emptied fields stay empty.
+    if (props.strict && partial) commit(partial.start || partial.end ? (value ?? dropped.current) : value, 'keyboard', 'strict');
     props.onBlur?.(e);
     field.blur();
   };
@@ -330,12 +361,17 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
     const sep = typeof props.separator === 'string' ? props.separator : undefined;
     const parts = splitRangeText(e.clipboardData.getData('text'), sep);
     if (!parts) return;
-    const [a, b] = parts.map((p) => dateOf(p, granularity, zone));
+    const spec = fieldFormat(locale, granularity, { format: props.format });
+    const [a, b] = parts.map((p) => {
+      const iso = dateOf(p, granularity, zone);
+      const v = iso ? null : parseFieldText(p, { locale, field: spec });
+      return v ? dateOf({ year: v.year as number, month: v.month ?? 1, day: v.day ?? 1 }, granularity, zone) : iso;
+    });
     if (!a || !b) return;
     e.preventDefault();
     e.stopPropagation();
     if (compare(a, b) <= 0) commit({ start: a, end: b }, 'keyboard', 'input');
-    else setPartial({ start: a, end: b });
+    else showPartial(a, b);
   };
 
   const empty = shownStart === null && shownEnd === null;
@@ -355,15 +391,26 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
       max: max ?? undefined,
       isDateDisabled: props.isDateDisabled,
       strict: props.strict,
+      autoFocus: which === 'start' && props.autoFocus && resets === 0,
       disabled: props.disabled,
       readOnly: props.readOnly || !editable,
-      invalid: props.invalid || field.failed,
+      // Each field checks its own date; the order and the length of the range concern both.
+      invalid: props.invalid || field.failed || spanInvalid,
       // An end allowed empty is not required, unless both are (then one of them is).
       required: field.required && (!allowEmpty[which === 'start' ? 0 : 1] || allowEmpty[which === 'start' ? 1 : 0]),
       'aria-describedby': describedBy,
-      onClick: !editable && !props.disabled && !props.readOnly ? () => (open ? hide('pointer', 'trigger', false) : show('pointer', 'field')) : undefined,
+      onClick: !editable && !props.disabled && !props.readOnly ? onFieldClick : undefined,
     }) as unknown as DateFieldProps;
-  const formProps = { form: props.form, required: props.required, disabled: props.disabled, validity, onInvalid: () => (props.onInvalid?.(), focusFirst(startRef.current)), onReset: () => controlled || commit(initial, 'api', 'reset') } as const;
+  const onInvalid = (first: boolean, end: HTMLElement | null): void => {
+    props.onInvalid?.();
+    if (first) focusFirst(end);
+  };
+  const onReset = (): void => {
+    if (controlled) return;
+    commit(initial, 'api', 'reset');
+    setResets((n) => n + 1);
+  };
+  const formProps = { form: props.form, required: props.required, disabled: props.disabled, validity, onInvalid: (first: boolean) => onInvalid(first, startRef.current), onReset } as const;
   return (
     <div
       ref={rootRef}
@@ -377,6 +424,9 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
       data-readonly={props.readOnly ? '' : undefined}
       data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
+      onPointerDownCapture={() => {
+        focusOpen.current.opened = false;
+      }}
       onFocus={onRootFocus}
       onBlur={onRootBlur}
     >
@@ -396,11 +446,11 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
         onKeyDownCapture={onControlKeyDown}
         onPasteCapture={onPasteCapture}
       >
-        <DateField {...fieldProps('start')} />
+        <DateField key={`start${resets}`} {...fieldProps('start')} />
         <span className="salmon-date-range-picker__separator" aria-hidden="true">
           {props.separator ?? '–'}
         </span>
-        <DateField {...fieldProps('end')} />
+        <DateField key={`end${resets}`} {...fieldProps('end')} />
         {props.placeholder && empty ? (
           <span className="salmon-picker__placeholder" aria-hidden="true">
             {props.placeholder}
@@ -451,14 +501,14 @@ export function DateRangePicker(props: DateRangePickerProps<DateRangeAllowEmpty>
         <>
           {/* `required` asks for an end allowed empty only while the whole range is empty. */}
           <FormValue {...formProps} required={props.required && (!allowEmpty[0] || value === null)} name={props.startName} value={isoOfEnd(value?.start ?? null)} />
-          <FormValue {...formProps} required={props.required && (!allowEmpty[1] || value === null)} name={props.endName} value={isoOfEnd(value?.end ?? null)} validity="" onReset={undefined} />
+          <FormValue {...formProps} required={props.required && (!allowEmpty[1] || value === null)} name={props.endName} value={isoOfEnd(value?.end ?? null)} validity="" onInvalid={(first) => onInvalid(first, endRef.current)} onReset={undefined} />
         </>
       ) : props.name !== undefined || props.required ? (
         <FormValue {...formProps} name={props.name} value={isoOfRange(value)} />
       ) : null}
       {open && mode && lazy ? (
         <lazy.DateRangePickerPopup
-          shell={{ id: dialogId, mode, role: 'dialog', anchorRef: controlRef, insideRef: rootRef, className: 'salmon-picker__popup salmon-date-range-picker__popup', 'aria-label': formatText(text.chooseRange, {}, locale), onDismiss: (reason) => hide(reason === 'outside' ? 'pointer' : 'keyboard', reason, reason === 'escape') }}
+          shell={{ id: dialogId, mode, role: 'dialog', anchorRef: controlRef, insideRef: rootRef, focusOpen, className: 'salmon-picker__popup salmon-date-range-picker__popup', 'aria-label': formatText(text.chooseRange, {}, locale), onDismiss: (reason) => hide(reason === 'outside' ? 'pointer' : 'keyboard', reason, reason === 'escape') }}
           {...props}
           locale={locale}
           mode={mode}

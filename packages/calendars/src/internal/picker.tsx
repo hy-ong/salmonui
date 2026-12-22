@@ -118,12 +118,19 @@ export interface FormValueProps {
   readonly disabled?: boolean | undefined;
   /** Custom validity message ('' when valid). */
   readonly validity: string;
-  readonly onInvalid?: (() => void) | undefined;
+  /** `first`: no earlier control of the form is invalid, so this one takes the focus. */
+  readonly onInvalid?: ((first: boolean) => void) | undefined;
   /** The owning form was reset. */
   readonly onReset?: (() => void) | undefined;
 }
 
 const noop = (): void => {};
+
+/** Whether `input` is the first invalid control of its form (every invalid one gets an `invalid` event). */
+const isFirstInvalid = (input: HTMLInputElement): boolean => {
+  const controls = input.form ? (Array.from(input.form.elements) as HTMLInputElement[]) : [input];
+  return controls.find((el) => el.willValidate && !el.validity.valid) === input;
+};
 
 /**
  * The form value input: visually hidden,
@@ -161,7 +168,7 @@ export function FormValue(props: FormValueProps) {
       onChange={noop}
       onInvalid={(e) => {
         e.preventDefault();
-        onInvalid?.();
+        onInvalid?.(isFirstInvalid(e.currentTarget));
       }}
     />
   );
@@ -255,6 +262,14 @@ export interface PickerFieldProps extends PickerOpenProps, PickerDomProps {
   readonly 'aria-label'?: string | undefined;
   readonly 'aria-labelledby'?: string | undefined;
   readonly 'aria-describedby'?: string | undefined;
+}
+
+/** `openOnFocus` state of a picker, in a ref. */
+export interface FocusOpenFlags {
+  /** The closing sheet is returning focus to the field: that focus does not open it again. */
+  returning: boolean;
+  /** Focus opened the popup: the click of the same press does not close it. */
+  opened: boolean;
 }
 
 export { formatText, type PickerMessage } from './text.js';

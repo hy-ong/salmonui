@@ -150,6 +150,12 @@ describe('Calendar state attributes', () => {
     assert.match(html, /aria-label="Next month" disabled=""/);
   });
 
+  it('granularity="month": a month whose first day is disabled is a disabled cell', () => {
+    const html = renderToString(h(Calendar, { granularity: 'month', defaultValue: '2026-03-01', isDateDisabled: (d) => d.month === 4 }));
+    assert.equal(html.match(/data-disabled="true"/g)?.length, 1);
+    assert.match(html, /aria-disabled="true"[^>]*>Apr</);
+  });
+
   it('RangeCalendar marks the range ends and the days between', () => {
     const html = render(h(RangeCalendar, { defaultValue: { start: '2026-11-03', end: '2026-11-09' }, visibleMonths: 2 }));
     assert.equal(count(html, /role="grid"/g), 2);

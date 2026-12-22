@@ -9,7 +9,7 @@
 // and the day period by prefix, and paste parses a whole value. While any
 // segment is empty the value is null. The typed digit buffer lives in a ref.
 
-import { useId, useRef, useState, type ClipboardEvent, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ClipboardEvent, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
 import {
   compare,
   dayPeriods,
@@ -204,7 +204,8 @@ export function SegmentedField(props: SegmentedFieldProps) {
   const rejected = (v: Value): boolean => outOfRange(v) || ((isDisabled as ((v: Value) => boolean) | undefined)?.(v) ?? false);
   const invalid = invalidProp || (current !== null && rejected(current));
 
-  const pending = useRef({ type: '' as SegmentType | '', text: '' });
+  // `day`: the day before the entry began; each key clamps from it, so passing year 2 on the way to 2024 keeps February 29.
+  const pending = useRef<{ type: SegmentType | ''; text: string; day?: number | undefined }>({ type: '', text: '' });
   const groupRef = useRef<HTMLDivElement | null>(null);
 
   const details = (source: FieldChangeDetails['source'], reason: FieldChangeDetails['reason'], v: Value | null): FieldChangeDetails => {
@@ -234,6 +235,11 @@ export function SegmentedField(props: SegmentedFieldProps) {
     const el = groupRef.current?.querySelectorAll<HTMLElement>('[role="spinbutton"]')[index];
     el?.focus();
   };
+  // React focuses `autoFocus` form controls only, not the segment spans.
+  useLayoutEffect(() => {
+    if (autoFocus && !disabled) focusSegment(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /** Seed of an empty segment: `placeholderValue`, else now (in an event handler, never in render). */
   const seed = (t: SegmentType): number => {
@@ -247,16 +253,16 @@ export function SegmentedField(props: SegmentedFieldProps) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const t = spec.type;
     const [lo, hi] = segmentLimits(t, segs, field.h12);
-    const set = (v: number | undefined, reason: FieldChangeDetails['reason'] = 'input'): void => {
+    const set = (v: number | undefined, reason: FieldChangeDetails['reason'] = 'input', day = segs.day): void => {
       const next = { ...segs, [t]: v };
       // Keep the day valid when the month or year changes.
-      if ((t === 'month' || t === 'year') && next.day !== undefined && next.month !== undefined) next.day = Math.min(next.day, segmentLimits('day', next, field.h12)[1]);
+      if ((t === 'month' || t === 'year') && day !== undefined && next.month !== undefined) next.day = Math.min(day, segmentLimits('day', next, field.h12)[1]);
       commit(next, 'keyboard', reason);
     };
     const rtl = groupRef.current ? getComputedStyle(groupRef.current).direction === 'rtl' : false;
     const step = (d: number): void => {
       const cur = segs[t];
-      if (cur === undefined) return set(seed(t));
+      if (cur === undefined) return set(Math.min(seed(t), hi));
       const span = hi - lo + 1;
       set(((((cur - lo + d) % span) + span) % span) + lo);
     };
@@ -274,9 +280,10 @@ export function SegmentedField(props: SegmentedFieldProps) {
     else if (key === 'End') set(hi);
     else if (key === 'Backspace' || key === 'Delete') {
       const p = pending.current;
-      if (p.type === t && p.text.length > 1) {
+      if (p.type === t && /^\d{2,}$/.test(p.text)) {
         p.text = p.text.slice(0, -1);
-        set(Number(p.text), 'clear');
+        const n = Number(p.text);
+        set(n < lo ? undefined : n, 'clear', p.day);
       } else {
         pending.current = { type: '', text: '' };
         set(undefined, 'clear');
@@ -284,12 +291,16 @@ export function SegmentedField(props: SegmentedFieldProps) {
     } else {
       const digit = localeDigits(locale).get(key);
       if (digit !== undefined && t !== 'dayPeriod') {
-        const p = pending.current.type === t ? pending.current.text : '';
+        // Letters of a month name do not continue as digits.
+        const going = pending.current.type === t && /^\d+$/.test(pending.current.text);
+        const p = going ? pending.current.text : '';
+        const day = going ? pending.current.day : segs.day;
         const width = t === 'year' ? 4 : 2;
         const r = typeDigit(p, digit, hi, width);
-        pending.current = { type: t, text: r.text };
+        pending.current = { type: t, text: r.text, day };
         if (r.done) pending.current = { type: '', text: '' };
-        set(r.value === 0 && lo > 0 && !r.done ? undefined : r.value);
+        // `00` is no month, day or year; on a 12-hour clock it is hour 12.
+        set(r.value < lo && !(r.done && t === 'hour') ? undefined : r.value, 'input', day);
         if (r.done && r.value >= lo && index + 1 < editable.length) focusSegment(index + 1);
       } else if (key.length === 1 && /\p{L}/u.test(key) && (t === 'dayPeriod' || t === 'month')) {
         const k = key.toLocaleLowerCase(locale);
@@ -298,12 +309,14 @@ export function SegmentedField(props: SegmentedFieldProps) {
           if (k === 'a' || am?.startsWith(k)) set(0);
           else if (k === 'p' || pm?.startsWith(k)) set(1);
         } else {
-          const p = (pending.current.type === t ? pending.current.text : '') + k;
+          const going = pending.current.type === t && pending.current.text !== '';
+          const day = going ? pending.current.day : segs.day;
+          const p = (going ? pending.current.text : '') + k;
           const names = monthNames(locale, 'long').map((x) => x.toLocaleLowerCase(locale));
           let i = names.findIndex((n) => n.startsWith(p));
-          pending.current = { type: t, text: i >= 0 ? p : k };
+          pending.current = { type: t, text: i >= 0 ? p : k, day };
           if (i < 0) i = names.findIndex((n) => n.startsWith(k));
-          if (i >= 0) set(i + 1);
+          if (i >= 0) set(i + 1, 'input', day);
         }
       } else if (key.length === 1 && index + 1 < editable.length) {
         // The separator after this segment (or any common one) moves on.
@@ -343,7 +356,8 @@ export function SegmentedField(props: SegmentedFieldProps) {
     const complete = editable.every((s) => segs[s.type] !== undefined);
     const bad = (complete && !current) || (current && rejected(current)) || (!complete && editable.some((s) => segs[s.type] !== undefined));
     if (bad) {
-      const back = normalize(valid || null);
+      // A year value is `YYYY`, which is no ISO date.
+      const back = normalize(valid && granularity === 'year' ? `${valid}-01-01` : valid || null);
       commit(segsOf(back, field.h12), 'api', 'blur');
     }
   };
@@ -386,7 +400,6 @@ export function SegmentedField(props: SegmentedFieldProps) {
         aria-readonly={readOnly || undefined}
         aria-invalid={invalid || undefined}
         aria-required={required || undefined}
-        autoFocus={(autoFocus && index === 0) || undefined}
         onKeyDown={(e) => onSegmentKey(e, spec, index)}
         onFocus={() => {
           if (pending.current.type !== t) pending.current = { type: '', text: '' };

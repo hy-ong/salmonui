@@ -59,6 +59,12 @@ describe('picker helpers', () => {
     assert.equal(splitRangeText('2026-11-03'), null);
   });
 
+  it('pasted range text keeps the slashes and dashes inside the dates', () => {
+    assert.deepEqual(splitRangeText('11/03/2026 – 11/09/2026'), ['11/03/2026', '11/09/2026']);
+    assert.deepEqual(splitRangeText('2026-11-03 - 2026-11-09', ' - '), ['2026-11-03', '2026-11-09']);
+    assert.deepEqual(splitRangeText('2026-11-03/2026-11-09', '-'), ['2026-11-03', '2026-11-09']);
+  });
+
   it('options at step between min and max; 1,440 per day at step 1', () => {
     const opts = timeOptions(30, { hour: 8, minute: 0 }, { hour: 18, minute: 0 });
     assert.equal(opts.length, 21);
@@ -147,6 +153,18 @@ describe('picker server rendering', () => {
     assert.deepEqual(segmentsOf(html), ['07', '30']);
     assert.match(html, /aria-haspopup="listbox"/);
     assert.match(html, /name="alarm"[^>]*value="07:30"/);
+  });
+
+  it('a TimePicker value is compared down to its granularity', () => {
+    const html = render(createElement(TimePicker, { 'aria-label': 'Until', defaultValue: '10:30:15', max: '10:30' }));
+    assert.doesNotMatch(html, /data-invalid|aria-invalid/);
+  });
+
+  it('errors only the picker checks mark the segments aria-invalid', () => {
+    const time = render(createElement(DatePicker, { 'aria-label': 'At', granularity: 'minute', defaultValue: '2026-11-23T08:00', minTime: '09:00' }));
+    assert.match(time, /role="spinbutton"[^>]*aria-invalid="true"/);
+    const short = render(createElement(DateRangePicker, { 'aria-label': 'Stay', defaultValue: { start: '2026-11-02', end: '2026-11-03' }, minDays: 5 }));
+    assert.equal(short.match(/role="spinbutton"[^>]*aria-invalid="true"/g)?.length, 6);
   });
 
   it('required renders the form value input with required and no type', () => {

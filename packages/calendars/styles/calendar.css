@@ -143,8 +143,9 @@
 
 .salmon-calendar__day[data-empty] { cursor: default; }
 
-.salmon-calendar__day:not([data-empty], [aria-disabled='true']):hover,
-.salmon-calendar__cell:not([aria-disabled='true']):hover,
+/* :where() keeps the day hover below the selected and range colors that follow. */
+.salmon-calendar__day:where(:not([data-empty], [aria-disabled='true']):hover),
+.salmon-calendar__cell:where(:not([aria-disabled='true']):hover),
 .salmon-calendar__nav:not(:disabled):hover,
 .salmon-calendar__heading:not([aria-disabled='true']):hover,
 .salmon-calendar__today:not(:disabled):hover {

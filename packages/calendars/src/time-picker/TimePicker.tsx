@@ -6,7 +6,7 @@
 // field carries `aria-activedescendant` while the list is open.
 
 import { useId, useImperativeHandle, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
-import { isInstant, toPlainTime, type DateFormat, type PlainTime, type TimeInput } from '@salmonui/core/internal/dates/index';
+import { isInstant, plainTime, toPlainTime, type DateFormat, type PlainTime, type TimeInput } from '@salmonui/core/internal/dates/index';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { TimeField, type TimeFieldProps } from '../date-field/TimeField.js';
 import type { FieldChangeDetails } from '../date-field/types.js';
@@ -26,6 +26,7 @@ import {
   usePickerOpen,
   useTimeZone,
   type ChangeSource,
+  type FocusOpenFlags,
   type PickerFieldProps,
   type PickerHandle,
   type PickerMessage,
@@ -101,10 +102,11 @@ export function isoTime(t: PlainTime | null, granularity: 'hour' | 'minute' | 's
   return granularity === 'second' ? `${p(t.hour)}:${p(t.minute)}:${p(t.second)}` : `${p(t.hour)}:${p(t.minute)}`;
 }
 
-/** A time input in `zone`; an instant waits for the zone (server render: `null`). */
-function timeOf(input: unknown, zone: string | null): PlainTime | null {
+/** A time input in `zone`, down to `granularity` when given; an instant waits for the zone (server render: `null`). */
+function timeOf(input: unknown, zone: string | null, granularity?: 'hour' | 'minute' | 'second'): PlainTime | null {
   if (input === null || input === undefined || (isInstant(input) && !zone)) return null;
-  return toPlainTime(input, zone ?? undefined);
+  const t = toPlainTime(input, zone ?? undefined);
+  return t && granularity ? plainTime(t.hour, granularity === 'hour' ? 0 : t.minute, granularity === 'second' ? t.second : 0) : t;
 }
 
 
@@ -117,6 +119,9 @@ export function TimePicker(props: TimePickerProps) {
   const controlRef = useRef<HTMLDivElement | null>(null);
   const fieldRef = useRef<HTMLDivElement | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  const focusOpen = useRef<FocusOpenFlags>({ returning: false, opened: false });
+  // Form resets remount the field: a partly typed entry has no value the reset could change.
+  const [resets, setResets] = useState(0);
   const baseId = useId();
   const id = props.id ?? `${baseId}field`;
   const labelId = `${baseId}label`;
@@ -126,16 +131,16 @@ export function TimePicker(props: TimePickerProps) {
 
   // `defaultValue` is read once; an instant resolves when the zone does (after hydration without `timeZone`).
   const [defaultInput] = useState(() => props.defaultValue);
-  const initial = timeOf(defaultInput, zone);
+  const initial = timeOf(defaultInput, zone, granularity);
   const controlled = props.value !== undefined;
   // Uncontrolled and untouched (`undefined`): the resolved default.
-  const [touched, setStored] = useControllableState<PlainTime | null | undefined, [TimePickerValueChangeDetails]>(controlled ? timeOf(props.value, zone) : undefined, undefined, (next, details) => props.onValueChange?.(next ?? null, details), 'value');
+  const [touched, setStored] = useControllableState<PlainTime | null | undefined, [TimePickerValueChangeDetails]>(controlled ? timeOf(props.value, zone, granularity) : undefined, undefined, (next, details) => props.onValueChange?.(next ?? null, details), 'value');
   const stored = touched === undefined ? initial : touched;
   const value = stored;
   const min = timeOf(props.min, zone);
   const max = timeOf(props.max, zone);
   const placeholderValue = timeOf(props.placeholderValue, zone);
-  const step = props.step ?? 30;
+  const step = granularity === 'hour' ? Math.max(60, props.step ?? 60) : (props.step ?? 30);
   const minKey = min ? min.toString() : '';
   const maxKey = max ? max.toString() : '';
   const options = useMemo(() => timeOptions(step, minKey ? timeOf(minKey, null) : null, maxKey ? timeOf(maxKey, null) : null), [step, minKey, maxKey]);
@@ -155,6 +160,13 @@ export function TimePicker(props: TimePickerProps) {
   const { open, mode, setOpen } = usePickerOpen(props, rootRef);
   const [active, setActive] = useState(-1);
   const optionDisabled = (i: number): boolean => Boolean(isDisabled?.(options[i] as PlainTime));
+  // Every way of opening (`open` and `defaultOpen` too) starts at the value.
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    const start = nearestOption(options, value ?? placeholderValue);
+    if (open) setActive(start >= 0 && optionDisabled(start) ? stepOption(options.length, start, 1, optionDisabled) : start);
+  }
   const lazy = useLazyModule(loadPopup, open);
 
   const iso = (t: PlainTime | null): string => isoTime(t, granularity);
@@ -166,13 +178,10 @@ export function TimePicker(props: TimePickerProps) {
   const show = (source: ChangeSource, reason: 'trigger' | 'keyboard' | 'focus' | 'field' | 'api'): void => {
     const el = rootRef.current?.ownerDocument.activeElement as HTMLElement | null;
     returnFocus.current = el && controlRef.current?.contains(el) && el.tagName !== 'BUTTON' ? el : null;
-    const from = value ?? placeholderValue;
-    let start = nearestOption(options, from);
-    if (start >= 0 && optionDisabled(start)) start = stepOption(options.length, start, 1, optionDisabled);
-    setActive(start);
     setOpen(true, { source, reason });
   };
   const hide = (source: ChangeSource, reason: 'escape' | 'outside' | 'tab' | 'select' | 'api' | 'trigger', refocus: boolean): void => {
+    focusOpen.current.opened = false;
     setOpen(false, { source, reason });
     // Focus returns to the field when it was inside the picker (popup included) or lost; an Escape
     // pressed on another control (one that opened the list through `open` or `ref.open()`) leaves it there.
@@ -241,7 +250,10 @@ export function TimePicker(props: TimePickerProps) {
     if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
     props.onFocus?.(e);
     // Not on the trigger: its click follows the focus and would close the popup again.
-    if (props.openOnFocus && !open && !(e.target as Element).classList.contains('salmon-picker__trigger')) show('keyboard', 'focus');
+    if (props.openOnFocus && !open && !focusOpen.current.returning && !(e.target as Element).classList.contains('salmon-picker__trigger')) {
+      show('keyboard', 'focus');
+      focusOpen.current.opened = true;
+    }
   };
   const onRootBlur = (e: FocusEvent<HTMLDivElement>): void => {
     if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
@@ -250,6 +262,12 @@ export function TimePicker(props: TimePickerProps) {
   };
 
   const editable = props.editable !== false;
+  // `editable={false}`: a click on the field toggles the popup, unless the focus of the same press just opened it.
+  const onFieldClick = (): void => {
+    if (focusOpen.current.opened) focusOpen.current.opened = false;
+    else if (open) hide('pointer', 'trigger', false);
+    else show('pointer', 'field');
+  };
   const empty = value === null;
   const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null) || undefined;
   return (
@@ -265,6 +283,9 @@ export function TimePicker(props: TimePickerProps) {
       data-readonly={props.readOnly ? '' : undefined}
       data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
+      onPointerDownCapture={() => {
+        focusOpen.current.opened = false;
+      }}
       onFocus={onRootFocus}
       onBlur={onRootBlur}
     >
@@ -275,6 +296,7 @@ export function TimePicker(props: TimePickerProps) {
       ) : null}
       <div {...domRest(props, PICKER_CALLBACKS)} ref={controlRef} className="salmon-picker__control" onKeyDownCapture={onControlKeyDown}>
         <TimeField
+          key={resets}
           {...(defined({
             id: id,
             ref: fieldRef,
@@ -289,6 +311,7 @@ export function TimePicker(props: TimePickerProps) {
             max: max ?? undefined,
             isTimeDisabled: isDisabled,
             strict: props.strict,
+            autoFocus: props.autoFocus && resets === 0,
             disabled: props.disabled,
             readOnly: props.readOnly || !editable,
             invalid: props.invalid || field.failed,
@@ -297,7 +320,7 @@ export function TimePicker(props: TimePickerProps) {
             'aria-label': props['aria-label'],
             'aria-labelledby': props['aria-labelledby'] ?? (props.label ? labelId : undefined),
             'aria-describedby': describedBy,
-            onClick: !editable && !props.disabled && !props.readOnly ? () => (open ? hide('pointer', 'trigger', false) : show('pointer', 'field')) : undefined,
+            onClick: !editable && !props.disabled && !props.readOnly ? onFieldClick : undefined,
           }) as unknown as TimeFieldProps)}
         />
         {props.placeholder && empty ? (
@@ -357,16 +380,20 @@ export function TimePicker(props: TimePickerProps) {
           required={props.required}
           disabled={props.disabled}
           validity={validity}
-          onInvalid={() => {
+          onInvalid={(first) => {
             props.onInvalid?.();
-            focusFirst(fieldRef.current);
+            if (first) focusFirst(fieldRef.current);
           }}
-          onReset={() => controlled || commit(initial, 'api', 'reset')}
+          onReset={() => {
+            if (controlled) return;
+            commit(initial, 'api', 'reset');
+            setResets((n) => n + 1);
+          }}
         />
       ) : null}
       {open && mode && lazy ? (
         <lazy.TimePickerPopup
-          shell={{ mode, anchorRef: controlRef, insideRef: rootRef, className: 'salmon-picker__popup salmon-time-picker__popup', 'aria-label': formatText(text.timeList, {}, locale), onDismiss: (reason) => hide(reason === 'outside' ? 'pointer' : 'keyboard', reason, reason === 'escape') }}
+          shell={{ mode, anchorRef: controlRef, insideRef: rootRef, focusOpen, className: 'salmon-picker__popup salmon-time-picker__popup', 'aria-label': formatText(text.timeList, {}, locale), onDismiss: (reason) => hide(reason === 'outside' ? 'pointer' : 'keyboard', reason, reason === 'escape') }}
           controlRef={controlRef}
           id={listId}
           options={options}

@@ -29,6 +29,7 @@ import {
   usePickerOpen,
   useTimeZone,
   type ChangeSource,
+  type FocusOpenFlags,
   type PickerFieldProps,
   type PickerHandle,
   type PickerMessage,
@@ -131,6 +132,9 @@ export function DatePicker(props: DatePickerProps) {
   const timeRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  const focusOpen = useRef<FocusOpenFlags>({ returning: false, opened: false });
+  // Form resets remount the field: a partly typed entry has no value the reset could change.
+  const [resets, setResets] = useState(0);
   const baseId = useId();
   const id = props.id ?? `${baseId}field`;
   const labelId = `${baseId}label`;
@@ -192,6 +196,7 @@ export function DatePicker(props: DatePickerProps) {
     setOpen(true, { source, reason });
   };
   const hide = (source: ChangeSource, reason: 'escape' | 'outside' | 'tab' | 'select' | 'api' | 'trigger', refocus: boolean): void => {
+    focusOpen.current.opened = false;
     setOpen(false, { source, reason });
     if (refocus) {
       const target = returnFocus.current;
@@ -229,7 +234,10 @@ export function DatePicker(props: DatePickerProps) {
     if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
     props.onFocus?.(e);
     // Not on the trigger: its click follows the focus and would close the popup again.
-    if (props.openOnFocus && !open && (e.target as Element) !== triggerRef.current) show('keyboard', 'focus');
+    if (props.openOnFocus && !open && !focusOpen.current.returning && (e.target as Element) !== triggerRef.current) {
+      show('keyboard', 'focus');
+      focusOpen.current.opened = true;
+    }
   };
   const onRootBlur = (e: FocusEvent<HTMLDivElement>): void => {
     if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
@@ -237,7 +245,14 @@ export function DatePicker(props: DatePickerProps) {
     field.blur();
   };
 
+  const { isDateDisabled } = props;
   const editable = props.editable !== false;
+  // `editable={false}`: a click on the field toggles the popup, unless the focus of the same press just opened it.
+  const onFieldClick = (): void => {
+    if (focusOpen.current.opened) focusOpen.current.opened = false;
+    else if (open) hide('pointer', 'trigger', false);
+    else show('pointer', 'field');
+  };
   const empty = value === null;
   const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null) || undefined;
   const calendarGranularity = granularity === 'year' || granularity === 'month' ? granularity : 'day';
@@ -255,6 +270,9 @@ export function DatePicker(props: DatePickerProps) {
       data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
       data-granularity={granularity}
+      onPointerDownCapture={() => {
+        focusOpen.current.opened = false;
+      }}
       onFocus={onRootFocus}
       onBlur={onRootBlur}
     >
@@ -265,6 +283,7 @@ export function DatePicker(props: DatePickerProps) {
       ) : null}
       <div {...domRest(props, PICKER_CALLBACKS)} ref={controlRef} className="salmon-picker__control" onKeyDownCapture={onControlKeyDown}>
         <DateField
+          key={resets}
           {...(defined({
             id,
             ref: fieldRef,
@@ -279,17 +298,20 @@ export function DatePicker(props: DatePickerProps) {
             hourCycle: props.hourCycle,
             min: min ?? undefined,
             max: max ?? undefined,
-            isDateDisabled: props.isDateDisabled,
+            // The field of a time granularity passes date-times; the prop takes dates.
+            isDateDisabled: isDateDisabled && ((d: PlainDate) => isDateDisabled(toPlainDate(d) as PlainDate)),
             strict: props.strict,
+            autoFocus: props.autoFocus && resets === 0,
             disabled: props.disabled,
             readOnly: props.readOnly || !editable,
-            invalid: props.invalid || field.failed,
+            // `minTime` / `maxTime` are checked here only.
+            invalid: field.bad,
             required: field.required,
             placeholderValue: placeholderValue ?? undefined,
             'aria-label': props['aria-label'],
             'aria-labelledby': props['aria-labelledby'] ?? (props.label ? labelId : undefined),
             'aria-describedby': describedBy,
-            onClick: !editable && !props.disabled && !props.readOnly ? () => (open ? hide('pointer', 'trigger', false) : show('pointer', 'field')) : undefined,
+            onClick: !editable && !props.disabled && !props.readOnly ? onFieldClick : undefined,
           }) as unknown as DateFieldProps)}
         />
         {props.placeholder && empty ? (
@@ -346,16 +368,20 @@ export function DatePicker(props: DatePickerProps) {
           required={props.required}
           disabled={props.disabled}
           validity={validity}
-          onInvalid={() => {
+          onInvalid={(first) => {
             props.onInvalid?.();
-            focusFirst(fieldRef.current);
+            if (first) focusFirst(fieldRef.current);
           }}
-          onReset={() => controlled || commit(initial, 'api', 'reset')}
+          onReset={() => {
+            if (controlled) return;
+            commit(initial, 'api', 'reset');
+            setResets((n) => n + 1);
+          }}
         />
       ) : null}
       {open && mode && lazy ? (
         <lazy.DatePickerPopup
-          shell={{ id: dialogId, mode, role: 'dialog', anchorRef: controlRef, insideRef: rootRef, className: 'salmon-picker__popup salmon-date-picker__popup', 'aria-label': formatText(withTime ? text.chooseDateTime : text.chooseDate, {}, locale), onDismiss: (reason) => hide(reason === 'outside' ? 'pointer' : 'keyboard', reason, reason === 'escape') }}
+          shell={{ id: dialogId, mode, role: 'dialog', anchorRef: controlRef, insideRef: rootRef, focusOpen, className: 'salmon-picker__popup salmon-date-picker__popup', 'aria-label': formatText(withTime ? text.chooseDateTime : text.chooseDate, {}, locale), onDismiss: (reason) => hide(reason === 'outside' ? 'pointer' : 'keyboard', reason, reason === 'escape') }}
           {...props}
           mode={mode}
           value={value}
@@ -386,7 +412,9 @@ export function DatePicker(props: DatePickerProps) {
           onTime={(t, source, close) => {
             const base = (value as PlainDateTime | null) ?? (placeholderValue as PlainDateTime | null);
             const date = base ? toPlainDate(base) : null;
-            if (date) commit(valueOf(plainDateTime(date, t), granularity, null), source, 'time');
+            // No day to put the time on yet: the popup stays open for one.
+            if (!date) return;
+            commit(valueOf(plainDateTime(date, t), granularity, null), source, 'time');
             if (close) hide(source, 'select', true);
           }}
           onClose={(source) => hide(source, 'escape', true)}

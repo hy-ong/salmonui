@@ -115,7 +115,7 @@ export function TimeList(props: TimeListProps) {
         e.preventDefault();
         if (next !== 'select') return next >= 0 ? props.onActiveChange(next) : undefined;
         const t = options[active];
-        if (t) props.onSelect(t, e);
+        if (t && !props.isDisabled?.(t)) props.onSelect(t, e);
       }}
       className={props.className ? `salmon-time-list ${props.className}` : 'salmon-time-list'}
       data-virtual={virtual ? '' : undefined}

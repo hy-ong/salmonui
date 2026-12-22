@@ -224,6 +224,7 @@ function CalendarRoot(props: RootProps) {
   // Focus moves to the focused cell after a keyboard or button action that asked for it.
   const rootRef = useRef<HTMLDivElement | null>(null);
   const wantFocus = useRef(false);
+  const [, setGrabs] = useState(0);
   useLayoutEffect(() => {
     if (!wantFocus.current) return;
     wantFocus.current = false;
@@ -235,10 +236,12 @@ function CalendarRoot(props: RootProps) {
     if (DEV && kind === 'single' && rawValue !== null && rawValue !== undefined && rawValue !== '' && toPlainDate(rawValue, timeZone) === null) warnOnce('calendar-invalid-value', `Calendar: value ${JSON.stringify(rawValue)} is not a valid date; it is treated as empty.`);
   });
 
-  const moveFocus = (n: number, grab: boolean): void => {
+  const moveFocus = (n: number, grab: boolean, start: number | null = first): void => {
     const next = clamp(n);
     wantFocus.current = grab;
-    if (months > 1) setWindowStart(windowFor(next, first));
+    // A controlled `focusedValue` that stays put renders nothing: render once so the grab is used now, not by a later update.
+    if (grab && next === focus) setGrabs((g) => g + 1);
+    if (months > 1) setWindowStart(windowFor(next, start));
     setFocusState(fromDays(next));
     if (next !== focus) onFocusedValueChange?.(fromDays(next));
   };
@@ -279,7 +282,8 @@ function CalendarRoot(props: RootProps) {
       setAnnouncement(text('selectedRange', { start: labels.full(lo), end: labels.full(hi), count: hi - lo + 1 }));
       emit(Object.freeze({ start, end }), source, reason, `${start}/${end}`);
     }
-    moveFocus(n, false);
+    // A click asked for the focus already: the clicked cell may remount in another month or decade.
+    moveFocus(n, wantFocus.current);
   };
 
   const units = (v: CalendarView): number[] => (v === 'year' ? yearGrid(sys, focus as number) : decadeGrid(sys, focus as number));
@@ -289,11 +293,13 @@ function CalendarRoot(props: RootProps) {
     const fy = sys.fields(focus);
     return v === 'year' ? start + Math.min(fy.day, monthLength(sys, start)) - 1 : addCalendarMonths(sys, focus, (sys.fields(start).year - fy.year) * 12);
   };
+  /** The day a year / decade cell selects in the deepest view. */
+  const unitDay = (start: number): number => Math.max(start, min ?? start);
   /** Activates a year / decade cell: select in the deepest view, else drill down. */
   const activate = (n: number, source: Source): void => {
     if (view === minView && view !== 'month') {
       const start = unitStart(n, view);
-      if (!readOnly && !disabled && !unitDisabled(start, view)) select(Math.max(start, min ?? start), source);
+      if (!readOnly && !disabled && !unitDisabled(start, view)) select(unitDay(start), source);
       return;
     }
     if (view === 'month') select(n, source);
@@ -381,12 +387,18 @@ function CalendarRoot(props: RootProps) {
     return delta < 0 ? min !== null && lowEnd < min : max !== null && highStart > max;
   };
   const nav = (delta: number): void => {
-    if (focus !== null) moveFocus(stepOf(view, focus, delta), false);
+    if (focus === null || first === null) return;
+    // Month view: the whole window moves, also when the new focus is still inside the old one.
+    moveFocus(stepOf(view, focus, delta), false, view === 'month' ? addCalendarMonths(sys, first, delta) : first);
   };
+  // Today, or the first day of its month / year in coarser granularities (the day `activate` selects).
+  const todayDay = today === null || minView === 'month' ? today : unitDay(unitStart(today, minView));
 
   const headingId = `${id}h`;
-  const rangeLow = range ? range.start : anchor !== null && preview !== null ? Math.min(anchor, preview) : null;
-  const rangeHigh = range && anchor === null ? range.end : anchor !== null && preview !== null ? Math.max(anchor, preview) : null;
+  // The old range is hidden while a new one is picked.
+  const shownRange = anchor === null ? range : null;
+  const rangeLow = shownRange ? shownRange.start : anchor !== null && preview !== null ? Math.min(anchor, preview) : null;
+  const rangeHigh = shownRange ? shownRange.end : anchor !== null && preview !== null ? Math.max(anchor, preview) : null;
 
   const navUnit = view === 'month' ? 'Month' : view === 'year' ? 'Year' : 'Decade';
   const upView = VIEWS[VIEWS.indexOf(view) + 1];
@@ -439,7 +451,7 @@ function CalendarRoot(props: RootProps) {
                   const outside = sys.fields(n).month !== month;
                   if (outside && !showOutsideDays) return <td key={n} className="salmon-calendar__day" data-outside="" data-empty="" />;
                   const isFocused = n === focus && !(outside && months > 1);
-                  const isSelected = kind === 'range' ? range !== null && n >= range.start && n <= range.end : selected.includes(n);
+                  const isSelected = kind === 'range' ? shownRange !== null && n >= shownRange.start && n <= shownRange.end : selected.includes(n);
                   const off = cellDisabled(n);
                   const inRange = rangeLow !== null && rangeHigh !== null && n >= rangeLow && n <= rangeHigh;
                   const ctx: CalendarDayContext = {
@@ -505,10 +517,10 @@ function CalendarRoot(props: RootProps) {
               {row.map((start, i) => {
                 const f = sys.fields(start);
                 const isFocused = fy !== null && (v === 'year' ? f.month === fy.month : f.year === fy.year);
-                const off = unitDisabled(start, v);
+                const off = unitDisabled(start, v) || (view === minView && cellDisabled(unitDay(start)));
                 const end = v === 'year' ? start + monthLength(sys, start) - 1 : sys.start(f.year + 1, 1) - 1;
                 const has = (n: number): boolean => n >= start && n <= end;
-                const isSelected = view === minView && (kind === 'range' ? range !== null && (has(range.start) || has(range.end)) : selected.some(has));
+                const isSelected = view === minView && (kind === 'range' ? rangeLow !== null && rangeHigh !== null && (has(rangeLow) || has(rangeHigh)) : selected.some(has));
                 const edge = v === 'decade' && (i === 0 && row === rows[0] ? true : i === 3 && row === rows[2]);
                 const target = unitTarget(start, v);
                 return (
@@ -598,12 +610,12 @@ function CalendarRoot(props: RootProps) {
           <button
             type="button"
             className="salmon-calendar__today"
-            disabled={today === null || readOnly || cellDisabled(today)}
+            disabled={todayDay === null || readOnly || cellDisabled(todayDay)}
             onClick={() => {
-              if (today === null) return;
+              if (todayDay === null) return;
               changeView(minView, false);
-              select(today, 'pointer', 'today');
-              moveFocus(today, true);
+              select(todayDay, 'pointer', 'today');
+              moveFocus(todayDay, true);
             }}
           >
             {text('today')}
