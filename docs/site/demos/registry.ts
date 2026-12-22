@@ -434,6 +434,7 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'stack': () => import('./stack/Demo'),
   'grid': () => import('./grid/Demo'),
   'affix': () => import('./affix/Demo'),
+  'border-beam': () => import('./border-beam/Demo'),
   'layout-empty-state': () => import('./layout-empty-state/Demo'),
   'layout-section': () => import('./layout-section/Demo'),
   'layout-table': () => import('./layout-table/Demo'),

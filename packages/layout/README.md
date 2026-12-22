@@ -1,6 +1,6 @@
 # @salmonui/layout
 
-Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, DashboardLayout and Affix for Salmon UI.
+Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, DashboardLayout, Affix and BorderBeam for Salmon UI.
 
 ```sh
 npm install @salmonui/layout @salmonui/core react react-dom
@@ -50,6 +50,7 @@ Public entry points:
 - `@salmonui/layout/list`
 - `@salmonui/layout/dashboard-layout`
 - `@salmonui/layout/affix`
+- `@salmonui/layout/border-beam`
 
 ## Documentation
 

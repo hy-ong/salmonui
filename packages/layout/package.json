@@ -1,7 +1,7 @@
 {
   "name": "@salmonui/layout",
   "version": "0.7.0",
-  "description": "Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, DashboardLayout and Affix for Salmon UI.",
+  "description": "Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, DashboardLayout, Affix and BorderBeam for Salmon UI.",
   "keywords": [
     "react",
     "react19",
@@ -21,7 +21,8 @@
     "timeline",
     "list",
     "dashboard",
-    "affix"
+    "affix",
+    "border-beam"
   ],
   "license": "MIT",
   "repository": {
@@ -90,6 +91,10 @@
       "types": "./dist/affix.d.ts",
       "import": "./dist/affix.js"
     },
+    "./border-beam": {
+      "types": "./dist/border-beam.d.ts",
+      "import": "./dist/border-beam.js"
+    },
     "./container/styles.css": "./dist/container.css",
     "./stack/styles.css": "./dist/stack.css",
     "./grid/styles.css": "./dist/grid.css",
@@ -103,6 +108,7 @@
     "./list/styles.css": "./dist/list.css",
     "./dashboard-layout/styles.css": "./dist/dashboard-layout.css",
     "./affix/styles.css": "./dist/affix.css",
+    "./border-beam/styles.css": "./dist/border-beam.css",
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },

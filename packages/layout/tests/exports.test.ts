@@ -16,4 +16,5 @@ describeExportSurface('@salmonui/layout', {
   './list': ['List', 'ListItem'],
   './dashboard-layout': ['DashboardLayout', 'DashboardLayoutPanel'],
   './affix': ['Affix'],
+  './border-beam': ['BorderBeam'],
 });
