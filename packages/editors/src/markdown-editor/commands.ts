@@ -69,12 +69,15 @@ export type MarkdownTextCommand =
 
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** Start of the line that holds `pos` (`lastIndexOf` clamps a negative position to 0, so offset 0 needs its own case). */
+const lineStart = (text: string, pos: number): number => (pos > 0 ? text.lastIndexOf('\n', pos - 1) + 1 : 0);
+
 /** Offsets of the lines the selection touches: `[from, to)` without the final line break. */
 export function lineRange(state: TextState): { readonly from: number; readonly to: number } {
   const { text, start } = state;
   // A selection that ends right after a line break does not touch the next line.
   const end = state.end > start && text.charCodeAt(state.end - 1) === 10 ? state.end - 1 : state.end;
-  const from = text.lastIndexOf('\n', start - 1) + 1;
+  const from = lineStart(text, start);
   const next = text.indexOf('\n', end);
   return { from, to: next === -1 ? text.length : next };
 }
@@ -142,7 +145,12 @@ function toggleLinePrefix(state: TextState, has: RegExp, prefix: (index: number)
     const content = lines.filter((l) => l.trim() !== '');
     if (content.length && content.every((l) => has.test(l))) return lines.map((l) => l.replace(has, ''));
     let n = 0;
-    return lines.map((l) => (l.trim() === '' && lines.length > 1 ? l : prefix(n++) + (strip ? l.replace(strip, '$1') : l)));
+    return lines.map((l) => {
+      if (l.trim() === '' && lines.length > 1) return l;
+      // A switched list marker keeps its place after the indentation (nested items stay nested).
+      const indent = strip?.exec(l)?.[1] ?? '';
+      return indent + prefix(n++) + (strip ? l.replace(strip, '') : l);
+    });
   });
 }
 
@@ -151,8 +159,10 @@ export function setHeading(state: TextState, level: number, marker = '#'): TextS
   const re = new RegExp(`^${escapeRe(marker)}{1,6}\\s+`);
   const prefix = level > 0 ? `${marker.repeat(level)} ` : '';
   return mapLines(state, (lines) => {
-    const same = level > 0 && lines.every((l) => l.startsWith(prefix) && !l.startsWith(prefix.slice(0, -1) + marker));
-    return lines.map((l) => (same ? '' : prefix) + l.replace(re, ''));
+    // Blank lines between selected paragraphs do not become empty headings.
+    const blank = (l: string): boolean => l.trim() === '' && lines.length > 1;
+    const same = level > 0 && lines.every((l) => blank(l) || (l.startsWith(prefix) && !l.startsWith(prefix.slice(0, -1) + marker)));
+    return lines.map((l) => (blank(l) ? l : (same ? '' : prefix) + l.replace(re, '')));
   });
 }
 
@@ -160,7 +170,7 @@ export function setHeading(state: TextState, level: number, marker = '#'): TextS
 export function toggleCodeBlock(state: TextState, fence = '```'): TextState {
   const { text } = state;
   const { from, to } = lineRange(state);
-  const prevStart = text.lastIndexOf('\n', from - 2) + 1;
+  const prevStart = lineStart(text, from - 1);
   const prevLine = from > 0 ? text.slice(prevStart, from - 1) : null;
   const nextEnd = text.indexOf('\n', to + 1);
   const nextLine = to < text.length ? text.slice(to + 1, nextEnd === -1 ? text.length : nextEnd) : null;
@@ -221,7 +231,7 @@ export function applyCommand(id: MarkdownTextCommand, state: TextState, syntax: 
 export function continueList(state: TextState): TextState | null {
   const { text, start, end } = state;
   if (start !== end) return null;
-  const from = text.lastIndexOf('\n', start - 1) + 1;
+  const from = lineStart(text, start);
   const lineEnd = text.indexOf('\n', start);
   const line = text.slice(from, lineEnd === -1 ? text.length : lineEnd);
   const m = /^(\s*)([-*+]|(\d+)([.)]))(\s+)(\[[ xX]\]\s+)?/.exec(line);
@@ -239,11 +249,33 @@ export function indentLines(state: TextState, outdent: boolean, unit = '\t'): Te
   return mapLines(state, (lines) => lines.map((l) => (outdent ? l.replace(/^(\t| {1,4})/, '') : unit + l)));
 }
 
+/** True when every `open` in `s` has its `close` (backslash escapes do not count). */
+function balanced(s: string, open: string, close: string): boolean {
+  let depth = 0;
+  for (let i = 0; i < s.length && depth >= 0; i++) {
+    if (s[i] === '\\') i++;
+    else if (s[i] === open) depth++;
+    else if (s[i] === close) depth--;
+  }
+  return depth === 0;
+}
+
+/** Link text or image alt: unbalanced brackets would end it early, so they are escaped. */
+const linkLabel = (s: string): string => (balanced(s, '[', ']') ? s : s.replace(/\\?[[\]]/g, (m) => (m.length > 1 ? m : `\\${m}`)));
+
+/** Link destination: spaces, angle brackets and unbalanced parentheses would break it, so they are percent-encoded. */
+function destination(url: string): string {
+  // Already in the angle bracket form.
+  if (/^<[^<>\n]*>$/.test(url)) return url;
+  const s = url.replace(/[\s<>]/g, encodeURIComponent);
+  return balanced(s, '(', ')') ? s : s.replace(/\(/g, '%28').replace(/\)/g, '%29');
+}
+
 /** `[text](url)`; an empty text uses the URL. */
-export const linkMarkdown = (text: string, url: string): string => `[${text || url}](${url})`;
+export const linkMarkdown = (text: string, url: string): string => `[${linkLabel(text || url)}](${destination(url)})`;
 
 /** `![alt](src)`. */
-export const imageMarkdown = (alt: string, src: string): string => `![${alt}](${src})`;
+export const imageMarkdown = (alt: string, src: string): string => `![${linkLabel(alt)}](${destination(src)})`;
 
 /** A GFM table of `rows` body rows and `cols` columns, with header cells `header(i)`. */
 export function tableMarkdown(rows: number, cols: number, header: (index: number) => string = (i) => `Header ${i + 1}`): string {
@@ -255,11 +287,11 @@ export function tableMarkdown(rows: number, cols: number, header: (index: number
   return out.join('\n');
 }
 
-/** Inserts a block (table, image on its own line) at the selection, on lines of its own. */
+/** Inserts a block (a table) at the selection, on lines of its own; a blank line ends it, or the next line would become a table row. */
 export function insertBlock(state: TextState, block: string): TextState {
   const { text, start, end } = state;
   const lead = start > 0 && text[start - 1] !== '\n' ? '\n' : '';
-  const trail = end < text.length && text[end] !== '\n' ? '\n' : '';
+  const trail = end >= text.length || /^\n(\n|$)/.test(text.slice(end, end + 2)) ? '' : text[end] === '\n' ? '\n' : '\n\n';
   const snippet = lead + block + trail;
   return insertSnippet(state, snippet, lead.length + block.length);
 }

@@ -78,6 +78,9 @@ describe('MarkdownEditor block commands', () => {
     assert.equal(run('heading1', '## Ti|tle'), '# Ti|tle');
     assert.equal(run('heading2', '## Ti|tle'), 'Ti|tle');
     assert.equal(run('paragraph', '### [Title]'), '[Title]');
+    // Blank lines stay blank, and the same level still toggles off.
+    assert.equal(run('heading1', '[a\n\nb]'), '[# a\n\n# b]');
+    assert.equal(run('heading1', '[# a\n\n# b]'), '[a\n\nb]');
     assert.equal(run('heading3', '[a\nb]'), '[### a\n### b]');
   });
 
@@ -91,6 +94,11 @@ describe('MarkdownEditor block commands', () => {
     assert.equal(run('unorderedList', '[1. a\n2. b]'), '[- a\n- b]');
     assert.equal(run('unorderedList', '[- a\n- b]'), '[a\nb]');
     assert.equal(run('orderedList', 'it|em'), '1. it|em');
+    assert.equal(run('unorderedList', '[1. a\n  1. b]'), '[- a\n  - b]', 'nested items keep their indentation');
+  });
+
+  it('a caret on an empty first line touches that line only', () => {
+    assert.equal(run('unorderedList', '|\nfoo'), '- |\nfoo');
   });
 
   it('a code block fences the lines and unfences them again', () => {
@@ -120,11 +128,16 @@ describe('MarkdownEditor snippets', () => {
     assert.equal(linkMarkdown('Salmon', 'https://example.com'), '[Salmon](https://example.com)');
     assert.equal(linkMarkdown('', 'https://example.com'), '[https://example.com](https://example.com)');
     assert.equal(imageMarkdown('logo', '/logo.png'), '![logo](/logo.png)');
+    // Characters that would end the label or the destination early.
+    assert.equal(imageMarkdown('a].png', '/up loads/a (1.png'), '![a\\].png](/up%20loads/a%20%281.png)');
+    assert.equal(linkMarkdown('a [b]', 'https://example.com/x_(y)'), '[a [b]](https://example.com/x_(y))');
     assert.equal(tableMarkdown(1, 2), '| Header 1 | Header 2 |\n| --- | --- |\n|     |     |');
   });
 
   it('inserts a block on lines of its own, and a snippet in place', () => {
-    assert.equal(show(insertBlock(st('ab|cd'), 'T')), 'ab\nT|\ncd');
+    // A blank line after the block: the next line would otherwise be a row of an inserted table.
+    assert.equal(show(insertBlock(st('ab|cd'), 'T')), 'ab\nT|\n\ncd');
+    assert.equal(show(insertBlock(st('ab|\ncd'), 'T')), 'ab\nT|\n\ncd');
     assert.equal(show(insertBlock(st('|'), 'T')), 'T|');
     assert.equal(show(insertSnippet(st('a[b]c'), 'XY')), 'aXY|c');
     assert.equal(show(toggleInline(st('a[b]c'), '<<', '>>')), 'a<<[b]>>c');
