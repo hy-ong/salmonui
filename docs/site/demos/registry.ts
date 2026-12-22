@@ -438,6 +438,7 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'card-padding': () => import('./card-padding/Demo'),
   'admin-page': () => import('./admin-page/Demo'),
   'sign-in-page': () => import('./sign-in-page/Demo'),
+  'divider': () => import('./divider/Demo'),
   'dashboard-layout': () => import('./dashboard-layout/Demo'),
   // Data Visualization category: Kanban.
   'kanban-basics': () => import('./kanban-basics/Demo'),
