@@ -234,22 +234,6 @@ function Main(): ReactNode {
         { inlineSize: 200 },
       )}
       {box(
-        'ts-strategy',
-        'Strategy',
-        <TreeSelect<Node>
-          aria-labelledby="ts-strategy-label"
-          multiple
-          indicator="checkbox"
-          checkedStrategy="parent"
-          maxSelected={2}
-          defaultExpandAll
-          showLines
-          data={FILES.slice(1, 4)}
-          {...nodeAccessors}
-          onValueChange={(v, e) => log('value', 'strategy', [...v], e.reason, e.source)}
-        />,
-      )}
-      {box(
         'ts-search',
         'Search',
         <TreeSelect<Node>
@@ -322,6 +306,23 @@ function Main(): ReactNode {
       <button type="button" id="outside">
         Outside
       </button>
+      {/* After the button: before it, the button would lie under the open popup of the first field. */}
+      {box(
+        'ts-strategy',
+        'Strategy',
+        <TreeSelect<Node>
+          aria-labelledby="ts-strategy-label"
+          multiple
+          indicator="checkbox"
+          checkedStrategy="parent"
+          maxSelected={2}
+          defaultExpandAll
+          showLines
+          data={FILES.slice(1, 4)}
+          {...nodeAccessors}
+          onValueChange={(v, e) => log('value', 'strategy', [...v], e.reason, e.source)}
+        />,
+      )}
     </div>
   );
 }
