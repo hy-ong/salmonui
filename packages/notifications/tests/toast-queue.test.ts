@@ -275,4 +275,41 @@ describe('toast queue', () => {
     clock.advance(EXIT_MS);
     assert.deepEqual(ids(q), []);
   });
+
+  it('shorthands set the tone and take a title or an options object', () => {
+    const q = createToastQueue(fakeClock().options);
+    q.success('Saved', { description: 'Stored' });
+    q.error({ title: 'Failed' });
+    assert.deepEqual(
+      q.getSnapshot().toasts.map((t) => [t.title, t.tone, t.description]),
+      [['Saved', 'success', 'Stored'], ['Failed', 'danger', undefined]],
+    );
+    q.dismiss();
+  });
+
+  it('a loading toast stays; adding its id replaces it and starts the timer', () => {
+    const clock = fakeClock();
+    const q = createToastQueue(clock.options);
+    q.loading('Uploading', { id: 'up' });
+    clock.advance(60_000);
+    assert.deepEqual(visible(q), ['up']);
+    q.success('Uploaded', { id: 'up', duration: 1000 });
+    assert.deepEqual(ids(q), ['up']);
+    clock.advance(600);
+    q.success('Uploaded again', { id: 'up', duration: 1000 });
+    clock.advance(999);
+    assert.deepEqual(visible(q), ['up'], 'the replacement restarted the timer');
+    clock.advance(1);
+    assert.deepEqual(visible(q), []);
+  });
+
+  it('dropOldest closes the oldest toast and closed resolves with the reason', async () => {
+    const q = createToastQueue({ ...fakeClock().options, max: 1, overflow: 'dropOldest' });
+    const first = q.open({ title: 'A' });
+    const second = q.open({ title: 'B' });
+    assert.deepEqual(visible(q), [second.id]);
+    assert.deepEqual(await first.closed, { id: first.id, reason: 'overflow' });
+    second.dismiss();
+    assert.deepEqual(await second.closed, { id: second.id, reason: 'programmatic' });
+  });
 });

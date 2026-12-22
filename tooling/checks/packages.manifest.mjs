@@ -77,7 +77,7 @@ export const PACKAGES = [
   {
     name: '@salmonui/core',
     dir: 'packages/core',
-    description: 'Shared foundation of Salmon UI: theme and locale providers, server theme styles, data and query types, virtual-scroll math, validation, formatting, the export model with CSV, and the theme stylesheet.',
+    description: 'Shared foundation of Salmon UI: theme, locale and config providers, server theme styles, data and query types, virtual-scroll math, validation, formatting, the export model with CSV, and the theme stylesheet.',
     deps: [],
     optionalPeers: [],
     react: 'optional',
@@ -92,6 +92,7 @@ export const PACKAGES = [
       './dates': 'dates.ts',
       './export-model': 'export-model.ts',
       './locale': 'locale.ts',
+      './config': 'config.ts',
     },
     // Subpaths that must not import react or the DOM.
     neutral: ['./format', './validation', './data', './virtual', './dates', './export-model'],
@@ -159,7 +160,7 @@ export const PACKAGES = [
     react: 'required',
     families: [
       family('message', [A11Y, 'message']),
-      family('toast', [A11Y, 'toast']),
+      family('toast', [A11Y, 'motion-spin', 'toast']),
       family('badge', [A11Y, 'badge']),
       family('progress', ['motion-spin', 'motion-pulse', 'motion-indeterminate', 'progress']),
       family('spinner', [A11Y, 'motion-spin', 'spinner']),

@@ -1,6 +1,6 @@
 # @salmonui/core
 
-Shared foundation of Salmon UI: theme and locale providers, server theme styles, data and query types, virtual-scroll math, validation, formatting, the export model with CSV, and the theme stylesheet.
+Shared foundation of Salmon UI: theme, locale and config providers, server theme styles, data and query types, virtual-scroll math, validation, formatting, the export model with CSV, and the theme stylesheet.
 
 ```sh
 npm install @salmonui/core
@@ -43,6 +43,7 @@ Public entry points:
 - `@salmonui/core/dates`
 - `@salmonui/core/export-model`
 - `@salmonui/core/locale`
+- `@salmonui/core/config`
 - `@salmonui/core/styles.css`
 
 The `internal` subpaths are private to the Salmon UI packages: not part of the

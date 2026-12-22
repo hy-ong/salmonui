@@ -1,6 +1,7 @@
 'use client';
 
 import { use, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useConfigDefaults } from '@salmonui/core/internal/config';
 import { cx, errorContent, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldState, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
 
 /** What a custom control receives from `Field`. */
@@ -51,7 +52,8 @@ export interface FieldProps extends FieldCommonProps, FieldWidthProps {
  * Label, description, error and validation around a custom control.
  * Every Salmon field renders the same parts itself.
  */
-export function Field(props: FieldProps): ReactNode {
+export function Field(own: FieldProps): ReactNode {
+  const props = useConfigDefaults(own);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null>(null);
   const field = useField({ ...props, value: props.value, inputRef });
   const render: FieldRenderProps = {

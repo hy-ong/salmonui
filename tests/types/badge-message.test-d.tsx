@@ -1,7 +1,7 @@
 // Type contract of `@salmonui/notifications/badge` and `@salmonui/notifications/message`
 // Compiles against dist/*.d.ts.
-import { Badge, type BadgeProps } from '@salmonui/notifications/badge';
-import { Message, type MessageProps } from '@salmonui/notifications/message';
+import { Badge, BadgeRibbon, type BadgeProps } from '@salmonui/notifications/badge';
+import { Message, MessageErrorBoundary, type MessageProps } from '@salmonui/notifications/message';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const expectType = <T extends true>(_: T): void => undefined;
@@ -26,14 +26,20 @@ export const badPlacement = <Badge content={1} placement="topRight">x</Badge>;
 // @ts-expect-error render is inline-only
 export const overlayRender = <Badge content={1} render={(props) => <a {...props} />}>x</Badge>;
 
-// a dot requires a label (the types-first replacement of a dev warning).
+// the label of a dot is optional.
 export const dot = <Badge dot label="Online"><span>Ada</span></Badge>;
-// @ts-expect-error dot without label
 export const dotNoLabel = <Badge dot><span>Ada</span></Badge>;
 // @ts-expect-error dot and content are exclusive
 export const dotContent = <Badge dot label="x" content={1}><span>Ada</span></Badge>;
 
 export const badgeProps: BadgeProps = { children: 'x' };
+
+export const extras = <Badge content={0} showZero color="teal" size="sm" offset={[4, -2]} />;
+// @ts-expect-error offset is overlay-only
+export const inlineOffset = <Badge offset={[1, 1]}>x</Badge>;
+export const ribbon = <BadgeRibbon text="New" tone="danger" color="teal" placement="start" ref={null}><div /></BadgeRibbon>;
+// @ts-expect-error ribbon placement is logical (no left / right)
+export const badRibbon = <BadgeRibbon placement="left" />;
 
 // Message props.
 export const message = (
@@ -45,4 +51,5 @@ export const message = (
 export const badVariant = <Message variant="filled">x</Message>;
 // @ts-expect-error live is polite, assertive or false
 export const badLive = <Message live="off">x</Message>;
+export const selfHiding = <MessageErrorBoundary title={(error) => String(error)} onError={(error) => error}><Message banner dismissible dismissIcon="x" onAfterClose={() => {}}>x</Message></MessageErrorBoundary>;
 export const messageProps: MessageProps = { children: 'x', ref: null };

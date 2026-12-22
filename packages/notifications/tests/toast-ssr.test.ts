@@ -19,7 +19,7 @@ describe('Toaster server markup', () => {
     assert.match(out, /^<section class="salmon-toaster" aria-label="Notifications" data-placement="bottomEnd" popover="manual">/);
     assert.match(out, /<div class="salmon-visually-hidden" role="status" aria-live="polite" aria-atomic="true"><\/div>/);
     assert.match(out, /<div class="salmon-visually-hidden" role="alert" aria-live="assertive" aria-atomic="true"><\/div>/);
-    assert.match(out, /<ol class="salmon-toaster-list"><\/ol><\/section>$/);
+    assert.match(out, /<ol class="salmon-toaster-list" data-placement="bottomEnd"><\/ol><\/section>$/);
   });
 
   it('a queue with toasts added before the server render still renders empty (add is a no-op on the server)', () => {
@@ -33,7 +33,7 @@ describe('Toaster server markup', () => {
       console.warn = warn;
     }
     assert.match(String(warnings[0]), /called on the server/);
-    assert.match(render({ queue }), /<ol class="salmon-toaster-list"><\/ol>/);
+    assert.match(render({ queue }), /<ol class="salmon-toaster-list" data-placement="bottomEnd"><\/ol>/);
   });
 
   it('placement is a data-placement hook (default bottomEnd)', () => {

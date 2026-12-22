@@ -6,7 +6,7 @@ import { Badge } from '@salmonui/notifications/badge';
 import { Button } from '@salmonui/buttons/button';
 import { Checkbox } from '@salmonui/inputs/checkbox';
 import { Select } from '@salmonui/dropdowns/select';
-import { Skeleton, type SkeletonAnimation } from '@salmonui/notifications/skeleton';
+import { Skeleton, SkeletonButton, SkeletonImage, SkeletonInput, type SkeletonAnimation } from '@salmonui/notifications/skeleton';
 
 const ANIMATIONS = [
   { value: 'wave', label: 'wave' },
@@ -66,6 +66,16 @@ export default function SkeletonCardDemo() {
           )}
         </div>
       </section>
+      {loading ? (
+        <>
+          <Skeleton avatar round animation={animation} />
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+            <SkeletonImage animation={animation} />
+            <SkeletonInput animation={animation} />
+            <SkeletonButton animation={animation} />
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

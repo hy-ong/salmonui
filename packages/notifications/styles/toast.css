@@ -3,15 +3,16 @@
    One enter / exit transition, none under reduced motion. */
 
 .salmon-toaster {
+  /* The whole viewport (or container), so each position is a list at its own edge. */
   position: fixed;
-  inset: auto;
+  inset: 0;
   z-index: 1000;
-  box-sizing: border-box;
   inline-size: auto;
   block-size: auto;
-  max-inline-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
   margin: 0;
-  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  padding: 0;
   overflow: visible;
   border: 0;
   background: transparent;
@@ -19,22 +20,24 @@
   pointer-events: none;
 }
 .salmon-toaster[data-scoped] { position: absolute; }
-.salmon-toaster[data-placement^='top'] { inset-block-start: 0; }
-.salmon-toaster[data-placement^='bottom'] { inset-block-end: 0; }
-.salmon-toaster[data-placement$='Start'] { inset-inline-start: 0; }
-.salmon-toaster[data-placement$='End'] { inset-inline-end: 0; }
-.salmon-toaster:is([data-placement='top'], [data-placement='bottom']) { inset-inline: 0; margin-inline: auto; inline-size: fit-content; }
 .salmon-toaster-list {
+  position: absolute;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  box-sizing: border-box;
+  max-inline-size: 100%;
   margin: 0;
-  padding: 0;
+  /* --salmon-toaster-top / -bottom: the `offset` prop. */
+  padding: max(var(--salmon-toaster-top, 16px), env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(var(--salmon-toaster-bottom, 16px), env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   list-style: none;
 }
+.salmon-toaster-list[data-placement^='top'] { inset-block-start: 0; }
+.salmon-toaster-list[data-placement^='bottom'] { inset-block-end: 0; }
+.salmon-toaster-list[data-placement$='Start'] { inset-inline-start: 0; }
 /* A toast narrower than the stack (a per-toast width) hugs the placement edge. */
-.salmon-toaster[data-placement$='End'] .salmon-toaster-list { align-items: flex-end; }
-.salmon-toaster:is([data-placement='top'], [data-placement='bottom']) .salmon-toaster-list { align-items: center; }
+.salmon-toaster-list[data-placement$='End'] { inset-inline-end: 0; align-items: flex-end; justify-items: end; }
+.salmon-toaster-list:is([data-placement='top'], [data-placement='bottom']) { inset-inline: 0; margin-inline: auto; inline-size: fit-content; align-items: center; justify-items: center; }
 
 .salmon-toast {
   position: relative;
@@ -88,6 +91,15 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.salmon-toast-spinner {
+  box-sizing: border-box;
+  inline-size: 16px;
+  block-size: 16px;
+  border: 2px solid var(--salmon-border-subtle);
+  border-block-start-color: var(--salmon-color-primary);
+  border-radius: var(--salmon-radius-full);
+  animation: salmon-spin 0.8s linear infinite;
+}
 .salmon-toast-main {
   display: grid;
   flex: 1 1 auto;
@@ -118,6 +130,29 @@
 /* Actions are neutral buttons: a gray fill, no outline (button-core.css). */
 .salmon-toast .salmon-toast-action { border-color: transparent; background: color-mix(in srgb, currentColor 8%, transparent); }
 .salmon-toast .salmon-toast-action:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+/* The compact layout: one line, as wide as its text. */
+.salmon-toast[data-variant='message'] { inline-size: fit-content; }
+.salmon-toast[data-variant='message'] .salmon-toast-body { align-items: center; padding-block: var(--salmon-space-3); }
+.salmon-toast[data-variant='message'] .salmon-toast-title { font-weight: inherit; }
+
+/* The pile (`stack`): the newest toast in front, two edges behind it. While
+   spread out the list takes the pointer, so crossing a gap does not collapse it. */
+.salmon-toaster-list[data-stacked]:is(:hover, :focus-within) { pointer-events: auto; }
+.salmon-toaster-list[data-stacked]:not(:hover, :focus-within) { display: grid; align-items: stretch; }
+.salmon-toaster-list[data-stacked]:not(:hover, :focus-within) > .salmon-toast { grid-area: 1 / 1; z-index: calc(100 - var(--salmon-toast-index)); }
+.salmon-toaster-list[data-stacked]:not(:hover, :focus-within) > .salmon-toast[data-behind] {
+  block-size: 0;
+  min-block-size: 100%;
+  opacity: calc(3 - var(--salmon-toast-index));
+  transform: translateY(calc(var(--salmon-toast-index) * -8px)) scale(calc(1 - var(--salmon-toast-index) * 0.05));
+  transform-origin: top;
+}
+.salmon-toaster-list[data-stacked][data-placement^='top']:not(:hover, :focus-within) > .salmon-toast[data-behind] {
+  transform: translateY(calc(var(--salmon-toast-index) * 8px)) scale(calc(1 - var(--salmon-toast-index) * 0.05));
+  transform-origin: bottom;
+}
+.salmon-toaster-list[data-stacked]:not(:hover, :focus-within) > .salmon-toast[data-behind] > * { visibility: hidden; }
+
 /* Direction sign: -1 under the nearest dir="rtl", 1 under dir="ltr". */
 :where([dir='rtl']) { --salmon-dir: -1; }
 :where([dir='ltr']) { --salmon-dir: 1; }
@@ -134,13 +169,13 @@
 @keyframes salmon-toast-countdown { to { transform: scaleX(0); } }
 
 @media (max-width: 480px) {
-  .salmon-toaster { inset-inline: 0; }
+  .salmon-toaster .salmon-toaster-list { inset-inline: 0; inline-size: auto; align-items: stretch; justify-items: stretch; }
   .salmon-toast { inline-size: auto; }
-  .salmon-toaster[data-placement] .salmon-toaster-list { align-items: stretch; }
+  .salmon-toast[data-variant='message'] { align-self: center; justify-self: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   .salmon-toast { transition: none; }
-  .salmon-toast-progress { animation: none; }
+  .salmon-toast-progress, .salmon-toast-spinner { animation: none; }
   .salmon-toast[data-closing] { display: none; }
 }
 @media (forced-colors: active) {

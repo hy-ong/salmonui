@@ -43,6 +43,105 @@
   inline-size: 60%;
 }
 
+/* Composed layout: avatar beside a title and paragraph. */
+.salmon-skeleton[data-composed] {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--salmon-space-4);
+  background: none;
+}
+
+.salmon-skeleton[data-composed] > .salmon-skeleton {
+  flex: none;
+}
+
+.salmon-skeleton__body,
+.salmon-skeleton__paragraph {
+  display: grid;
+  gap: var(--salmon-space-4);
+}
+
+.salmon-skeleton__body {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.salmon-skeleton__paragraph {
+  gap: 0.5em;
+}
+
+/* Composed bar widths are set per element. */
+.salmon-skeleton[data-composed] .salmon-skeleton__line {
+  inline-size: auto;
+}
+
+.salmon-skeleton[data-round][data-shape='text']:not([data-lines]),
+.salmon-skeleton[data-round] .salmon-skeleton__line {
+  border-radius: var(--salmon-radius-full);
+}
+
+/* Single-block placeholders. */
+.salmon-skeleton[data-size='sm'] {
+  --salmon-skeleton-size: var(--salmon-control-height-sm, 24px);
+}
+
+.salmon-skeleton[data-size='md'] {
+  --salmon-skeleton-size: var(--salmon-control-height-md, 32px);
+}
+
+.salmon-skeleton[data-size='lg'] {
+  --salmon-skeleton-size: var(--salmon-control-height-lg, 40px);
+}
+
+.salmon-skeleton[data-part='avatar'] {
+  inline-size: var(--salmon-skeleton-size);
+  block-size: var(--salmon-skeleton-size);
+}
+
+.salmon-skeleton[data-part='avatar'][data-shape='square'],
+.salmon-skeleton[data-part='button'],
+.salmon-skeleton[data-part='input'],
+.salmon-skeleton[data-part='image'] {
+  border-radius: var(--salmon-radius-md);
+}
+
+.salmon-skeleton[data-part='button'] {
+  inline-size: calc(var(--salmon-skeleton-size) * 2);
+  block-size: var(--salmon-skeleton-size);
+}
+
+.salmon-skeleton[data-part='button'][data-shape='circle'] {
+  inline-size: var(--salmon-skeleton-size);
+  border-radius: 50%;
+}
+
+.salmon-skeleton[data-part='button'][data-shape='round'] {
+  border-radius: var(--salmon-radius-full);
+}
+
+.salmon-skeleton[data-part='input'] {
+  inline-size: calc(var(--salmon-skeleton-size) * 5);
+  block-size: var(--salmon-skeleton-size);
+}
+
+.salmon-skeleton[data-part][data-full-width] {
+  inline-size: auto;
+}
+
+.salmon-skeleton[data-part='image'],
+.salmon-skeleton[data-part='node'] {
+  display: grid;
+  place-items: center;
+  inline-size: 96px;
+  block-size: 96px;
+  color: var(--salmon-text-secondary);
+}
+
+.salmon-skeleton[data-part='image'] > svg {
+  inline-size: 40%;
+  block-size: 40%;
+}
+
 /* `loading` with children: sized by the hidden, inert children. */
 .salmon-skeleton[data-content] {
   display: inline-block;
@@ -59,8 +158,9 @@
 :where([dir='ltr']) { --salmon-dir: 1; }
 
 /* The wave runs toward the inline end: the pseudo-element mirrors in RTL. */
-.salmon-skeleton[data-animation='wave']:not([data-lines])::after,
-.salmon-skeleton[data-animation='wave'] > .salmon-skeleton__line::after {
+.salmon-skeleton[data-animation='wave']:not([data-lines], [data-composed])::after,
+.salmon-skeleton[data-animation='wave'] > .salmon-skeleton__line::after,
+.salmon-skeleton[data-animation='wave'][data-composed] .salmon-skeleton__line::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -87,7 +187,7 @@
 }
 
 @media (forced-colors: active) {
-  .salmon-skeleton:not([data-lines]),
+  .salmon-skeleton:not([data-lines], [data-composed]),
   .salmon-skeleton__line {
     border: 1px solid GrayText;
   }

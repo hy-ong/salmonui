@@ -12,4 +12,6 @@ The Follow placeholder wraps the real button: it takes the button's size
 while `loading` and renders the button alone when loading finishes;
 `style` rounds it. "Animation" switches between `'wave'`, `'pulse'` and
 `false`; under reduced motion every animation stops. "Right to left" runs
-the wave toward the inline end.
+the wave toward the inline end. Below the card, while loading, are the
+composed `avatar` layout with `round` bars and the image, input and button
+blocks.

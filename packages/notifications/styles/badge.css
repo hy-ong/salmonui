@@ -1,8 +1,8 @@
 /* @salmonui/react/badge/styles.css. Colors from
    --salmon-* theme variables only; tone x variant are data hooks, written
    only when set: absent means neutral, soft and rounded inline, solid and
-   pill on a host. Logical properties only; the overlay corner mirrors under
-   dir="rtl". */
+   pill on a host. Logical properties only; the overlay corner, offset and
+   ribbon fold mirror under dir="rtl". */
 
 .salmon-badge {
   --salmon-badge-c: var(--salmon-text-secondary);
@@ -29,11 +29,27 @@
 /* Neutral soft badge: the overlay fill (white in light, a step above the rows in dark) inside the
    sunken edge, so it stays apart from plain, striped, hovered and selected rows. */
 .salmon-badge:is(:not([data-tone]), [data-tone='neutral']) { background: var(--salmon-surface-overlay); }
-.salmon-badge[data-tone='primary'] { --salmon-badge-c: var(--salmon-color-primary); --salmon-badge-c-on: var(--salmon-color-primary-on); --salmon-badge-c-subtle: var(--salmon-color-primary-subtle); --salmon-badge-c-text: var(--salmon-color-primary-text); }
-.salmon-badge[data-tone='info'] { --salmon-badge-c: var(--salmon-color-info); --salmon-badge-c-on: var(--salmon-color-info-on); --salmon-badge-c-subtle: var(--salmon-color-info-subtle); --salmon-badge-c-text: var(--salmon-color-info-text); }
-.salmon-badge[data-tone='success'] { --salmon-badge-c: var(--salmon-color-success); --salmon-badge-c-on: var(--salmon-color-success-on); --salmon-badge-c-subtle: var(--salmon-color-success-subtle); --salmon-badge-c-text: var(--salmon-color-success-text); }
-.salmon-badge[data-tone='warning'] { --salmon-badge-c: var(--salmon-color-warning); --salmon-badge-c-on: var(--salmon-color-warning-on); --salmon-badge-c-subtle: var(--salmon-color-warning-subtle); --salmon-badge-c-text: var(--salmon-color-warning-text); }
-.salmon-badge[data-tone='danger'] { --salmon-badge-c: var(--salmon-color-danger); --salmon-badge-c-on: var(--salmon-color-danger-on); --salmon-badge-c-subtle: var(--salmon-color-danger-subtle); --salmon-badge-c-text: var(--salmon-color-danger-text); }
+.salmon-badge[data-tone='primary'], .salmon-badge-ribbon[data-tone='primary'] { --salmon-badge-c: var(--salmon-color-primary); --salmon-badge-c-on: var(--salmon-color-primary-on); --salmon-badge-c-subtle: var(--salmon-color-primary-subtle); --salmon-badge-c-text: var(--salmon-color-primary-text); }
+.salmon-badge[data-tone='info'], .salmon-badge-ribbon[data-tone='info'] { --salmon-badge-c: var(--salmon-color-info); --salmon-badge-c-on: var(--salmon-color-info-on); --salmon-badge-c-subtle: var(--salmon-color-info-subtle); --salmon-badge-c-text: var(--salmon-color-info-text); }
+.salmon-badge[data-tone='success'], .salmon-badge-ribbon[data-tone='success'] { --salmon-badge-c: var(--salmon-color-success); --salmon-badge-c-on: var(--salmon-color-success-on); --salmon-badge-c-subtle: var(--salmon-color-success-subtle); --salmon-badge-c-text: var(--salmon-color-success-text); }
+.salmon-badge[data-tone='warning'], .salmon-badge-ribbon[data-tone='warning'] { --salmon-badge-c: var(--salmon-color-warning); --salmon-badge-c-on: var(--salmon-color-warning-on); --salmon-badge-c-subtle: var(--salmon-color-warning-subtle); --salmon-badge-c-text: var(--salmon-color-warning-text); }
+.salmon-badge[data-tone='danger'], .salmon-badge-ribbon[data-tone='danger'] { --salmon-badge-c: var(--salmon-color-danger); --salmon-badge-c-on: var(--salmon-color-danger-on); --salmon-badge-c-subtle: var(--salmon-color-danger-subtle); --salmon-badge-c-text: var(--salmon-color-danger-text); }
+/* `color`: the inline --salmon-badge-c beats the tone's; text on a solid fill
+   is black or white by the lightness of that color. */
+.salmon-badge[data-color],
+.salmon-badge-ribbon[data-color] { --salmon-badge-c-on: oklch(from var(--salmon-badge-c) clamp(0, (0.62 - l) * 1000, 1) 0 0); }
+.salmon-badge[data-color] {
+  --salmon-badge-c-subtle: color-mix(in srgb, var(--salmon-badge-c) 14%, var(--salmon-surface-raised));
+  --salmon-badge-c-text: var(--salmon-text-primary);
+  background: var(--salmon-badge-c-subtle);
+}
+/* Before the status dot, circle and overlay dot rules, which win over it. */
+.salmon-badge[data-size='sm'] {
+  min-inline-size: 16px;
+  block-size: 16px;
+  padding-inline: 4px;
+  font-size: 10px;
+}
 .salmon-badge[data-variant='solid'],
 .salmon-badge-host > .salmon-badge:not([data-variant]) {
   border-color: var(--salmon-badge-c);
@@ -68,6 +84,7 @@
 .salmon-badge[data-shape='pill'],
 .salmon-badge-host > .salmon-badge:not([data-shape]) { border-radius: var(--salmon-radius-full); }
 .salmon-badge[data-shape='circle'] { inline-size: 20px; padding: 0; border-radius: 50%; }
+.salmon-badge[data-size='sm'][data-shape='circle'] { inline-size: 16px; }
 
 /* Overlay mode: the host adds no layout. translate has no
    logical form, so the end corner moves outward by +50% in LTR and -50% in
@@ -83,23 +100,107 @@
 
 .salmon-badge-host > .salmon-badge {
   --salmon-badge-x: calc(50% * var(--salmon-dir, 1));
+  --salmon-badge-y: -50%;
   --salmon-badge-o: 0px;
   position: absolute;
   z-index: 1;
   inset-block-start: var(--salmon-badge-o);
   inset-inline-end: var(--salmon-badge-o);
-  translate: var(--salmon-badge-x) -50%;
+  /* --salmon-badge-dx / -dy: the `offset` prop. */
+  translate: calc(var(--salmon-badge-x) + var(--salmon-badge-dx, 0px) * var(--salmon-dir, 1)) calc(var(--salmon-badge-y) + var(--salmon-badge-dy, 0px));
   box-shadow: 0 0 0 2px var(--salmon-surface-raised);
   pointer-events: none;
 }
 .salmon-badge-host[data-placement$='Start'] > .salmon-badge { --salmon-badge-x: calc(-50% * var(--salmon-dir, 1)); }
 .salmon-badge-host[data-placement$='Start'] > .salmon-badge { inset-inline: var(--salmon-badge-o) auto; }
-.salmon-badge-host[data-placement^='bottom'] > .salmon-badge { inset-block: auto var(--salmon-badge-o); translate: var(--salmon-badge-x) 50%; }
+.salmon-badge-host[data-placement^='bottom'] > .salmon-badge { --salmon-badge-y: 50%; inset-block: auto var(--salmon-badge-o); }
 .salmon-badge-host[data-overlap='circular'] > .salmon-badge { --salmon-badge-o: 14%; }
 .salmon-badge[data-dot] { min-inline-size: 0; inline-size: 10px; block-size: 10px; padding: 0; border-radius: 50%; }
+.salmon-badge[data-size='sm'][data-dot] { inline-size: 6px; block-size: 6px; }
+/* No host element: the badge stays in flow. Relative, not static, so the
+   processing ring is placed on it. */
+.salmon-badge-host[data-standalone] > .salmon-badge {
+  position: relative;
+  inset: auto;
+  translate: none;
+  box-shadow: none;
+}
 .salmon-badge[hidden] { display: none; }
+
+/* `processing`: a ring that grows out of the dot and fades. */
+.salmon-badge[data-variant='dot'][data-processing] { position: relative; }
+.salmon-badge[data-variant='dot'][data-processing]::after,
+.salmon-badge[data-dot][data-processing]::after {
+  content: '';
+  position: absolute;
+  box-sizing: border-box;
+  inset: 0;
+  border: 1px solid var(--salmon-badge-c);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: salmon-badge-processing 1.2s ease-out infinite;
+}
+.salmon-badge[data-variant='dot'][data-processing]::after {
+  inset-block: calc(50% - 3px) auto;
+  inset-inline: 0 auto;
+  inline-size: 6px;
+  block-size: 6px;
+}
+@keyframes salmon-badge-processing {
+  from { scale: 1; opacity: 0.6; }
+  to { scale: 2.4; opacity: 0; }
+}
+
+/* Ribbon: 8px below the host's top edge and 8px out of its side, with a fold
+   back to the host edge. */
+.salmon-badge-ribbon-host { position: relative; }
+.salmon-badge-ribbon {
+  --salmon-badge-c: var(--salmon-color-primary);
+  --salmon-badge-c-on: var(--salmon-color-primary-on);
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 8px;
+  inset-inline-end: -8px;
+  box-sizing: border-box;
+  block-size: 24px;
+  padding-inline: 8px;
+  border-radius: var(--salmon-radius-sm);
+  border-end-end-radius: 0;
+  background: var(--salmon-badge-c);
+  color: var(--salmon-badge-c-on);
+  font: var(--salmon-badge-font-weight, var(--salmon-font-weight-semibold)) 12px/24px var(--salmon-font-sans);
+  white-space: nowrap;
+}
+.salmon-badge-ribbon[data-tone='neutral'] { --salmon-badge-c: var(--salmon-text-secondary); --salmon-badge-c-on: var(--salmon-text-inverse); }
+.salmon-badge-ribbon::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  inline-size: 8px;
+  block-size: 8px;
+  background: var(--salmon-badge-c);
+  filter: brightness(0.7);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  scale: var(--salmon-dir, 1) 1;
+}
+.salmon-badge-ribbon[data-placement='start'] {
+  inset-inline: -8px auto;
+  border-end-start-radius: 0;
+  border-end-end-radius: var(--salmon-radius-sm);
+}
+.salmon-badge-ribbon[data-placement='start']::after {
+  inset-inline: 0 auto;
+  scale: calc(-1 * var(--salmon-dir, 1)) 1;
+}
 
 @media (forced-colors: active) {
   .salmon-badge { border-color: CanvasText; }
   .salmon-badge[data-variant='dot']::before { background: CanvasText; }
+  .salmon-badge-ribbon { border: 1px solid CanvasText; }
+  .salmon-badge-ribbon::after { background: CanvasText; }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .salmon-badge[data-variant='dot'][data-processing]::after,
+  .salmon-badge[data-dot][data-processing]::after { content: none; }
 }

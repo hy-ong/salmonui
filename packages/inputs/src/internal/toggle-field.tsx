@@ -4,6 +4,7 @@
 // error, form reset and the `checked` triad around a `ToggleInput`.
 
 import { useLayoutEffect, useRef, type ChangeEvent, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react';
+import { useConfigDefaults } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from './field/field.js';
 import { useFormReset } from '@salmonui/core/internal/form';
@@ -52,7 +53,8 @@ export function useIndeterminate(ref: RefObject<HTMLInputElement | null>, indete
 }
 
 /** A standalone checkbox-backed field. Checkbox and Switch render it. */
-export function ToggleField({ kind, indeterminate, extra, ...props }: ToggleFieldProps & { readonly kind: 'checkbox' | 'switch'; readonly indeterminate?: boolean | undefined; readonly extra?: ReactNode }): ReactNode {
+export function ToggleField({ kind, indeterminate, extra, ...own }: ToggleFieldProps & { readonly kind: 'checkbox' | 'switch'; readonly indeterminate?: boolean | undefined; readonly extra?: ReactNode }): ReactNode {
+  const props = useConfigDefaults(own);
   const initial = useRef(props.defaultChecked ?? false);
   const [checked, setChecked] = useControllableState<boolean, [CheckedChangeDetails]>(props.checked, initial.current, props.onCheckedChange, `${kind} checked`);
   const inputRef = useRef<HTMLInputElement | null>(null);

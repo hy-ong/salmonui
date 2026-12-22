@@ -2,13 +2,15 @@
    inline custom properties: --salmon-progress-value and -buffer (0..1),
    -segments (count), -size and -thickness (lengths). Linear bars scale
    from the inline start; circular and semicircle shapes are one SVG whose
-   circles use pathLength 100 (semicircle: 200, half of it visible) and
-   stroke-dasharray. Indeterminate motion uses the shared keyframes
+   circles use a pathLength that makes the visible arc 100 units long
+   (semicircle: 200, half of it visible) and stroke-dasharray. Indeterminate motion uses the shared keyframes
    (styles/motion-*.css, prepended at build) and stops under reduced motion. */
 
 .salmon-progress {
   --salmon-progress-c: var(--salmon-color-primary);
+  --salmon-progress-on: var(--salmon-color-primary-on);
   --salmon-progress-h: 8px;
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--salmon-space-2);
@@ -20,22 +22,32 @@
 
 .salmon-progress[data-tone='neutral'] {
   --salmon-progress-c: var(--salmon-text-secondary);
+  --salmon-progress-on: var(--salmon-text-inverse);
 }
 
 .salmon-progress[data-tone='info'] {
   --salmon-progress-c: var(--salmon-color-info);
+  --salmon-progress-on: var(--salmon-color-info-on);
 }
 
 .salmon-progress[data-tone='success'] {
   --salmon-progress-c: var(--salmon-color-success);
+  --salmon-progress-on: var(--salmon-color-success-on);
 }
 
 .salmon-progress[data-tone='warning'] {
   --salmon-progress-c: var(--salmon-color-warning);
+  --salmon-progress-on: var(--salmon-color-warning-on);
 }
 
 .salmon-progress[data-tone='danger'] {
   --salmon-progress-c: var(--salmon-color-danger);
+  --salmon-progress-on: var(--salmon-color-danger-on);
+}
+
+/* `color`: the inline --salmon-progress-c wins; an inside label is black or white by its lightness. */
+.salmon-progress[data-color] {
+  --salmon-progress-on: oklch(from var(--salmon-progress-c) clamp(0, (0.62 - l) * 1000, 1) 0 0);
 }
 
 .salmon-progress[data-size='sm'] {
@@ -57,12 +69,13 @@
   block-size: var(--salmon-progress-thickness, var(--salmon-progress-h));
   overflow: hidden;
   border-radius: var(--salmon-radius-full);
-  background: var(--salmon-border-subtle);
+  background: var(--salmon-progress-rail, var(--salmon-border-subtle));
   scale: var(--salmon-dir, 1) 1;
 }
 
 .salmon-progress-bar,
-.salmon-progress-buffer {
+.salmon-progress-buffer,
+.salmon-progress-success {
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -77,9 +90,51 @@
   transform: scaleX(var(--salmon-progress-buffer));
 }
 
+.salmon-progress-success {
+  --salmon-progress-c: var(--salmon-progress-success-c, var(--salmon-color-success));
+  transform: scaleX(var(--salmon-progress-success));
+}
+
+.salmon-progress:is([data-cap='butt'], [data-cap='square']) .salmon-progress-track {
+  border-radius: 0;
+}
+
+/* `color` as a gradient or per segment, set inline by the component. */
+.salmon-progress-bar {
+  background-image: var(--salmon-progress-image, none);
+}
+
+/* One color per segment: the bar covers the track and is cut at the value, so each color stays on its segment. */
+.salmon-progress[data-segment-colors] .salmon-progress-bar {
+  transform: none;
+  clip-path: inset(0 calc((1 - var(--salmon-progress-value, 0)) * 100%) 0 0);
+  transition: clip-path var(--salmon-motion-duration-fast) var(--salmon-motion-easing);
+}
+
+/* `status="active"`: a sheen runs along the bar. */
+.salmon-progress[data-status='active'][data-shape='linear']:not([data-indeterminate]) .salmon-progress-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--salmon-surface-raised);
+  transform-origin: left;
+  animation: salmon-progress-active 2.4s var(--salmon-motion-easing) infinite;
+}
+
+@keyframes salmon-progress-active {
+  from {
+    opacity: 0.5;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
 .salmon-progress[data-striped] .salmon-progress-bar {
-  background-image: linear-gradient(45deg, rgb(255 255 255 / 0.25) 25%, transparent 25% 50%, rgb(255 255 255 / 0.25) 50% 75%, transparent 75%);
-  background-size: 16px 16px;
+  background-image: linear-gradient(45deg, rgb(255 255 255 / 0.25) 25%, transparent 25% 50%, rgb(255 255 255 / 0.25) 50% 75%, transparent 75%), var(--salmon-progress-image, none);
+  background-size: 16px 16px, auto;
 }
 
 .salmon-progress[data-segments][data-shape='linear'] .salmon-progress-track {
@@ -96,7 +151,6 @@
 /* Circular and semicircle. */
 .salmon-progress:not([data-shape='linear']) {
   --salmon-progress-size: 48px;
-  position: relative;
   display: inline-grid;
   place-items: center;
   inline-size: var(--salmon-progress-size);
@@ -126,14 +180,63 @@
   stroke-dasharray: calc(var(--salmon-progress-value, 0) * 100) 200;
 }
 
+.salmon-progress[data-cap='butt'] circle {
+  stroke-linecap: butt;
+}
+
+.salmon-progress[data-cap='square'] circle {
+  stroke-linecap: square;
+}
+
 .salmon-progress-svg .salmon-progress-track {
-  stroke: var(--salmon-border-subtle);
+  stroke: var(--salmon-progress-rail, var(--salmon-border-subtle));
   stroke-dasharray: none;
 }
 
 .salmon-progress-svg .salmon-progress-buffer {
   opacity: 0.35;
   stroke-dasharray: calc(var(--salmon-progress-buffer) * 100) 200;
+}
+
+.salmon-progress-svg .salmon-progress-success {
+  stroke-dasharray: calc(var(--salmon-progress-success) * 100) 200;
+}
+
+/* Dashboard: the ring starts after the gap. SVG angles run clockwise from 3
+   o'clock, conic gradients from 12. `start` and `end` swap in RTL. The dash
+   gap outlasts the longest path (554 units at a 295deg gap). */
+.salmon-progress[data-shape='dashboard'] {
+  --salmon-progress-side: 90deg;
+  --salmon-progress-start: calc(var(--salmon-progress-side) + var(--salmon-progress-gap) / 2);
+}
+
+.salmon-progress[data-gap='top'] {
+  --salmon-progress-side: 270deg;
+}
+
+.salmon-progress[data-gap='start'] {
+  --salmon-progress-side: calc(90deg + 90deg * var(--salmon-dir, 1));
+}
+
+.salmon-progress[data-gap='end'] {
+  --salmon-progress-side: calc(90deg - 90deg * var(--salmon-dir, 1));
+}
+
+.salmon-progress[data-shape='dashboard'] circle {
+  transform: rotate(var(--salmon-progress-start));
+  stroke-dasharray: calc(var(--salmon-progress-value, 0) * 100) 999;
+}
+
+.salmon-progress[data-shape='dashboard'] .salmon-progress-track {
+  stroke-dasharray: 100 999;
+}
+
+.salmon-progress[data-shape='dashboard'] .salmon-progress-buffer {
+  stroke-dasharray: calc(var(--salmon-progress-buffer) * 100) 999;
+}
+
+.salmon-progress[data-shape='dashboard'] .salmon-progress-success {
+  stroke-dasharray: calc(var(--salmon-progress-success) * 100) 999;
 }
 
 .salmon-progress[data-shape='semicircle'] circle {
@@ -152,11 +255,15 @@
   mask: repeating-conic-gradient(from -90deg at 50% 100%, #000 0 calc(180deg / var(--salmon-progress-segments) - 3deg), transparent 0 calc(180deg / var(--salmon-progress-segments)));
 }
 
-.salmon-progress[data-indeterminate]:not([data-shape='linear']) .salmon-progress-bar {
-  stroke-dasharray: 25 200;
+.salmon-progress[data-segments][data-shape='dashboard'] .salmon-progress-svg {
+  mask: repeating-conic-gradient(from calc(var(--salmon-progress-start) + 90deg), #000 0 calc((360deg - var(--salmon-progress-gap)) / var(--salmon-progress-segments) - 4deg), transparent 0 calc((360deg - var(--salmon-progress-gap)) / var(--salmon-progress-segments)));
 }
 
-.salmon-progress[data-indeterminate][data-shape='circular'] .salmon-progress-svg {
+.salmon-progress[data-indeterminate]:not([data-shape='linear']) .salmon-progress-bar {
+  stroke-dasharray: 25 999;
+}
+
+.salmon-progress[data-indeterminate]:is([data-shape='circular'], [data-shape='dashboard']) .salmon-progress-svg {
   animation: salmon-spin 1s linear infinite;
 }
 
@@ -173,8 +280,108 @@
   align-self: end;
 }
 
+.salmon-progress-icon {
+  display: block;
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: var(--salmon-progress-c);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.salmon-progress:not([data-shape='linear']) .salmon-progress-icon {
+  inline-size: calc(var(--salmon-progress-size) * 0.4);
+  block-size: calc(var(--salmon-progress-size) * 0.4);
+}
+
+/* Label of a linear bar. */
+.salmon-progress[data-shape='linear'][data-label-align='start']:not([data-label-placement]) {
+  flex-direction: row-reverse;
+}
+
+.salmon-progress[data-shape='linear'][data-label-align='center']:not([data-label-placement]) {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+}
+
+.salmon-progress[data-shape='linear'][data-label-align='center']:not([data-label-placement]) .salmon-progress-track {
+  flex: none;
+}
+
+.salmon-progress[data-shape='linear'][data-label-align='center']:not([data-label-placement]) .salmon-progress-icon {
+  margin-inline: auto;
+}
+
+/* Inside: laid over the filled part; the bar is as tall as a line of text. */
+.salmon-progress[data-label-placement] {
+  --salmon-progress-h: 20px;
+}
+
+.salmon-progress[data-label-placement] .salmon-progress-label {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  inline-size: calc(var(--salmon-progress-value, 0) * 100%);
+  min-inline-size: fit-content;
+  padding-inline: var(--salmon-space-3);
+  color: var(--salmon-progress-on);
+  white-space: nowrap;
+}
+
+.salmon-progress[data-label-placement][data-label-align='start'] .salmon-progress-label {
+  justify-content: flex-start;
+}
+
+.salmon-progress[data-label-placement][data-label-align='center'] .salmon-progress-label {
+  justify-content: center;
+}
+
+.salmon-progress[data-label-placement] .salmon-progress-icon {
+  stroke: currentColor;
+}
+
+.salmon-progress[data-label-overflow] .salmon-progress-label {
+  inset-inline-start: calc(var(--salmon-progress-value, 0) * 100%);
+  inline-size: auto;
+  color: var(--salmon-text-primary);
+}
+
+/* Round and too small for text: the label is a tooltip above the ring. */
+.salmon-progress[data-compact] .salmon-progress-label {
+  position: absolute;
+  inset-block-end: calc(100% + 4px);
+  z-index: 1100;
+  align-self: auto;
+  padding: var(--salmon-space-2) var(--salmon-space-3);
+  border-radius: var(--salmon-radius-md);
+  background: var(--salmon-text-primary);
+  color: var(--salmon-text-inverse);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--salmon-motion-duration-fast) var(--salmon-motion-easing);
+}
+
+.salmon-progress[data-compact]:hover .salmon-progress-label {
+  opacity: 1;
+}
+
+.salmon-progress[data-compact] .salmon-progress-icon {
+  inline-size: 16px;
+  block-size: 16px;
+  stroke: currentColor;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .salmon-progress * {
+  .salmon-progress *,
+  .salmon-progress *::after {
     animation: none !important;
     transition: none !important;
   }
@@ -188,5 +395,10 @@
   .salmon-progress-bar {
     background: Highlight;
     stroke: Highlight;
+  }
+
+  .salmon-progress-success {
+    background: CanvasText;
+    stroke: CanvasText;
   }
 }
