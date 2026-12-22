@@ -26,7 +26,8 @@ export function announce(region: HTMLElement | null | undefined, text: string): 
   if (region.textContent === text) {
     region.textContent = '';
     region.ownerDocument.defaultView?.setTimeout(() => {
-      region.textContent = text;
+      // A newer text written meanwhile stays.
+      if (region.textContent === '') region.textContent = text;
     }, 50);
     return;
   }

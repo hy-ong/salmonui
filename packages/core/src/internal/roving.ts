@@ -70,7 +70,8 @@ export function applyRovingMove(move: RovingMove, count: number, active: number,
     case 'next':
       return stepIndex(count, active, 1, isEnabled, loop);
     case 'prev':
-      return stepIndex(count, active < 0 ? count : active, -1, isEnabled, loop);
+      // Without an active item it starts from the end; no enabled item keeps -1.
+      return active < 0 ? lastEnabled(count, isEnabled) : stepIndex(count, active, -1, isEnabled, loop);
     case 'first':
       return firstEnabled(count, isEnabled);
     case 'last':
