@@ -7,6 +7,7 @@
 import { NodeSelection, Plugin, PluginKey, TextSelection, type EditorState, type Transaction } from 'prosemirror-state';
 import type { Node as PMNode } from 'prosemirror-model';
 import { createEngine, serializeDoc, toolbarState, DEFAULT_KEY_BINDINGS, type RichTextEngine } from '../../engine/load.js';
+import { extensionAllow } from '../../engine/html-out.js';
 import type { RichTextExtension, RichTextKeyBindings, RichTextToolbarState } from '../../engine/types.js';
 import type { MentionEditorInsertion, MentionEditorTarget } from '@salmonui/dropdowns/mention';
 import { blocksToHtml } from '../../blocks/to-html.js';
@@ -658,7 +659,10 @@ export class BlockController {
   updateImage(id: string, attrs: { alt?: string; width?: number | null }): void {
     const found = this.#find(id);
     if (!found || found.node.type.name !== 'figure') return;
-    this.engine.dispatch(this.engine.state.tr.setNodeMarkup(found.pos, undefined, { ...found.node.attrs, ...attrs }));
+    const { width, height } = found.node.attrs as { width: number | null; height: number | null };
+    // Another width scales the height with it (or leaves it to the image).
+    const size = attrs.width === undefined || attrs.width === width ? {} : { height: attrs.width && width && height ? Math.round((height * attrs.width) / width) : null };
+    this.engine.dispatch(this.engine.state.tr.setNodeMarkup(found.pos, undefined, { ...found.node.attrs, ...attrs, ...size }));
   }
 
   getHtml(): string {
@@ -668,6 +672,8 @@ export class BlockController {
   // ---- paste --------------------------------------------------------
 
   #onPaste(event: ClipboardEvent): void {
+    // The root also holds the link field and the dialogs: their pastes are not the document's.
+    if (!this.engine.view?.dom.contains(event.target as Node)) return;
     const data = event.clipboardData;
     const html = data?.getData('text/html') ?? '';
     const text = data?.getData('text/plain') ?? '';
@@ -767,7 +773,12 @@ export async function createBlockController(element: HTMLElement, blocks: readon
     },
     uploadLabel: () => hooks.text().uploading,
     pasteMode: () => cleanup()?.mode ?? 'clean',
-    cleanPaste: (html, mode) => cleanPastedHtml(html, { ...cleanup(), mode }),
+    cleanPaste: (html, mode) => {
+      // With the editor's own policy, else allowed embeds and extension elements are lost here.
+      const { embedHosts, sanitize, extensions } = hooks.props();
+      const allow = extensionAllow(extensions);
+      return cleanPastedHtml(html, { ...cleanup(), mode, ...(embedHosts ? { embedHosts } : {}), ...(sanitize ? { sanitize } : {}), ...(allow.length ? { allow } : {}) });
+    },
     pastePrompt: () => hooks.pastePrompt(),
     editable: () => !hooks.props().readOnly,
     attributes: () => {

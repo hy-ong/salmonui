@@ -6,12 +6,13 @@
 // Toolbar, Dialog and Popover are the private primitives of the rich text
 // family (../overlay.tsx), replaced by the shared ones when Navigation and
 // Layout ship them.
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from 'react';
 import { Button, ToggleButton } from '@salmonui/buttons/button';
 import { Menu, MenuButton, type MenuActionEvent, type MenuItemData } from '@salmonui/buttons/menu';
 import { Mention, type MentionTrigger } from '@salmonui/dropdowns/mention';
 import { Dialog, Popover, ToolbarShell, focusToolbar } from '../overlay.js';
 import { Icon } from '../icons.js';
+import { linkAt } from '../link-at.js';
 import type { Block, BlockPosition } from '../../blocks/types.js';
 import type { BlockController, BlockSnapshot } from './controller.js';
 import type { BlockEditorLocaleText } from './locale.js';
@@ -107,6 +108,8 @@ export function BlockEditorUi(p: BlockEditorUiProps): ReactElement {
   useEffect(() => {
     const h = hooks.current;
     h.action = (id) => {
+      // Read only has no menus, dialogs or uploads.
+      if (readOnly && id !== 'print') return false;
       switch (id) {
         case 'blockMenu':
           if (toolbarRef.current && focusToolbar(toolbarRef.current)) return true;
@@ -140,10 +143,10 @@ export function BlockEditorUi(p: BlockEditorUiProps): ReactElement {
     if (refocus) controller.focus();
   };
 
-  // Context menu on right click.
+  // Context menu on right click (read only keeps the browser menu).
   useEffect(() => {
     const content = contentRef.current;
-    if (!content || props.contextMenu === false) return;
+    if (!content || readOnly || props.contextMenu === false) return;
     const onContext = (event: MouseEvent) => {
       if (event.shiftKey) return; // Shift + right click keeps the browser menu.
       event.preventDefault();
@@ -152,7 +155,7 @@ export function BlockEditorUi(p: BlockEditorUiProps): ReactElement {
     };
     content.addEventListener('contextmenu', onContext);
     return () => content.removeEventListener('contextmenu', onContext);
-  }, [contentRef, controller, props.contextMenu]);
+  }, [contentRef, controller, readOnly, props.contextMenu]);
 
   const mentionTarget = controller.mentionTarget();
   const triggers: MentionTrigger[] = [];
@@ -163,7 +166,7 @@ export function BlockEditorUi(p: BlockEditorUiProps): ReactElement {
     <>
       {!readOnly && props.draggable !== false ? <DragHandle controller={controller} rootRef={rootRef} contentRef={contentRef} locale={locale} onOpen={openBlockMenu} /> : null}
       {!readOnly ? <SlashMenu controller={controller} locale={locale} items={props.slashMenu} hooks={hooks} actions={actions} openFile={() => fileRef.current?.click()} /> : null}
-      {toolbarVisible || linkEditing ? (
+      {toolbarVisible || (linkEditing && !readOnly) ? (
         <InlineToolbar
           controller={controller}
           locale={locale}
@@ -175,8 +178,8 @@ export function BlockEditorUi(p: BlockEditorUiProps): ReactElement {
           setLinkEditing={setLinkEditing}
         />
       ) : null}
-      {menu ? <BlockMenu menu={menu} controller={controller} locale={locale} props={props} actions={actions} close={closeMenu} openImage={(blockId) => setDialog({ kind: 'image', blockId })} /> : null}
-      {dialog?.kind === 'image' ? <ImageDialog controller={controller} blockId={dialog.blockId} locale={locale} close={() => (setDialog(null), controller.focus())} /> : null}
+      {menu && !readOnly ? <BlockMenu menu={menu} controller={controller} locale={locale} props={props} actions={actions} close={closeMenu} openImage={(blockId) => setDialog({ kind: 'image', blockId })} /> : null}
+      {dialog?.kind === 'image' && !readOnly ? <ImageDialog controller={controller} blockId={dialog.blockId} locale={locale} close={() => (setDialog(null), controller.focus())} /> : null}
       {dialog?.kind === 'paste' ? (
         <PasteDialog
           locale={locale}
@@ -540,7 +543,9 @@ function SlashMenu(props: {
   readonly openFile: () => void;
 }): ReactElement | null {
   const { controller, locale, hooks, actions, openFile } = props;
-  const suggest = useSnapshot(controller, (s) => s.suggest);
+  // Closed while the focus is elsewhere.
+  const suggest = useSnapshot(controller, (s) => (s.focused ? s.suggest : null));
+  const listId = useId();
   const query = suggest?.query ?? null;
   const [active, setActive] = useState(0);
   const [lastQuery, setLastQuery] = useState<string | null>(null);
@@ -604,8 +609,24 @@ function SlashMenu(props: {
     };
   });
 
+  // The editor (combobox-like) points at the active option, which stays in view.
+  const activeId = query !== null && index >= 0 ? `${listId}-${shown[index]!.id}` : null;
+  const open = query !== null;
+  useEffect(() => {
+    const el = controller.engine.view?.dom;
+    if (!el || !open) return;
+    el.setAttribute('aria-controls', listId);
+    if (activeId) el.setAttribute('aria-activedescendant', activeId);
+    return () => {
+      el.removeAttribute('aria-controls');
+      el.removeAttribute('aria-activedescendant');
+    };
+  }, [controller, open, listId, activeId]);
+  useEffect(() => {
+    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
+  }, [activeId]);
+
   if (query === null) return null;
-  const listId = 'salmon-block-editor-slash';
   let group = '';
   return (
     <Popover anchor={() => controller.caretRect('suggest')} subscribe={controller.subscribe} className="salmon-block-editor__slash">
@@ -674,7 +695,11 @@ function InlineToolbar(props: {
             setLinkEditing(false);
             controller.focus();
             if (href === null) return;
-            if (href) controller.engine.commands.setLink({ href });
+            if (href) {
+              // The form edits the address only: an edited link keeps its title and target.
+              const current = linkAt(controller.engine.state);
+              controller.engine.commands.setLink({ href, title: current?.title ?? undefined, target: current?.target === '_blank' ? '_blank' : null });
+            }
             else controller.engine.commands.unsetLink();
           }}
         />
@@ -724,7 +749,8 @@ function InlineToolbar(props: {
               pressed={marks[mark]}
               iconStart={<Icon name={MARK_ITEMS[mark]} />}
               onPressedChange={() => {
-                controller.runAction(mark);
+                // The mark itself: `code` as a block action turns the whole block into a code block.
+                controller.engine.run(mark);
               }}
             />
           );
@@ -737,7 +763,8 @@ function InlineToolbar(props: {
 function LinkForm(props: { readonly locale: BlockEditorLocaleText; readonly initial: string; readonly done: (href: string | null) => void }): ReactElement {
   const { locale, initial, done } = props;
   const ref = useRef<HTMLInputElement | null>(null);
-  useLayoutEffect(() => {
+  // After the popover is placed (a hidden element cannot take focus).
+  useEffect(() => {
     ref.current?.focus();
   }, []);
   return (
