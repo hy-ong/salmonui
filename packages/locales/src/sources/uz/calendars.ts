@@ -21,7 +21,9 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
 export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
   // yil, oy, kun.
   yearPlaceholder: 'yyyy',
+  quarterPlaceholder: '–',
   monthPlaceholder: 'oo',
+  weekPlaceholder: '––',
   dayPlaceholder: 'kk',
   hourPlaceholder: '––',
   minutePlaceholder: '––',
@@ -29,7 +31,9 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   // tushdan oldin / tushdan keyin.
   dayPeriodPlaceholder: 'TO',
   yearLabel: 'yil',
+  quarterLabel: 'chorak',
   monthLabel: 'oy',
+  weekLabel: 'hafta',
   dayLabel: 'kun',
   hourLabel: 'soat',
   minuteLabel: 'daqiqa',
@@ -48,12 +52,19 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   rangeUnderflow: 'Eng erta sana: {min}.',
   rangeOverflow: 'Eng kech sana: {max}.',
   unavailable: 'Bu sana mavjud emas.',
+  now: 'Hozir',
+  apply: 'Qoʻllash',
+  cancel: 'Bekor qilish',
+  presets: 'Tayyor oraliqlar',
+  removeDate: 'Olib tashlash: {date}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
   chooseRange: 'Sanalar oraligʻini tanlang',
   startDate: 'Boshlanish sanasi',
   endDate: 'Tugash sanasi',
+  startTime: 'Boshlanish vaqti',
+  endTime: 'Tugash vaqti',
   presets: 'Tayyor oraliqlar',
   apply: 'Qoʻllash',
   cancel: 'Bekor qilish',
@@ -72,6 +83,21 @@ export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freez
   openTimeList: 'Vaqtni tanlang',
   clear: 'Tozalash',
   timeList: 'Vaqtlar',
+  rangeUnderflow: 'Eng erta vaqt: {min}.',
+  rangeOverflow: 'Eng kech vaqt: {max}.',
+  unavailable: 'Bu vaqt mavjud emas.',
+  now: 'Hozir',
+  apply: 'Qoʻllash',
+  cancel: 'Bekor qilish',
+});
+
+export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'Vaqtni tanlang',
+  startTime: 'Boshlanish vaqti',
+  endTime: 'Tugash vaqti',
+  apply: 'Qoʻllash',
+  cancel: 'Bekor qilish',
+  clear: 'Tozalash',
   rangeUnderflow: 'Eng erta vaqt: {min}.',
   rangeOverflow: 'Eng kech vaqt: {max}.',
   unavailable: 'Bu vaqt mavjud emas.',

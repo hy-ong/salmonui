@@ -20,7 +20,9 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
 
 export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
   yearPlaceholder: 'سسسس',
+  quarterPlaceholder: '–',
   monthPlaceholder: 'مم',
+  weekPlaceholder: '––',
   dayPlaceholder: 'ڏڏ',
   hourPlaceholder: '––',
   minutePlaceholder: '––',
@@ -28,7 +30,9 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   // The day periods as Intl writes them.
   dayPeriodPlaceholder: 'صبح',
   yearLabel: 'سال',
+  quarterLabel: 'ٽي ماهي',
   monthLabel: 'مهينو',
+  weekLabel: 'هفتو',
   dayLabel: 'ڏينهن',
   hourLabel: 'ڪلاڪ',
   minuteLabel: 'منٽ',
@@ -47,12 +51,19 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   rangeUnderflow: '{min} يا ان کان پوءِ جو انتخاب ڪريو.',
   rangeOverflow: '{max} يا ان کان اڳ جو انتخاب ڪريو.',
   unavailable: 'هيءَ تاريخ چونڊي نٿي سگهجي.',
+  now: 'هاڻي',
+  apply: 'لاڳو ڪريو',
+  cancel: 'رد ڪريو',
+  presets: 'تيار ٿيل عرصا',
+  removeDate: 'هٽايو: {date}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
   chooseRange: 'تاريخن جو عرصو چونڊيو',
   startDate: 'شروعات جي تاريخ',
   endDate: 'پڄاڻي جي تاريخ',
+  startTime: 'شروعات جو وقت',
+  endTime: 'پڄاڻي جو وقت',
   presets: 'تيار ٿيل عرصا',
   apply: 'لاڳو ڪريو',
   cancel: 'رد ڪريو',
@@ -71,6 +82,21 @@ export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freez
   openTimeList: 'وقت چونڊيو',
   clear: 'صاف ڪريو',
   timeList: 'وقتن جي فهرست',
+  rangeUnderflow: '{min} يا ان کان پوءِ جو وقت چونڊيو.',
+  rangeOverflow: '{max} يا ان کان اڳ جو وقت چونڊيو.',
+  unavailable: 'هي وقت چونڊي نٿو سگهجي.',
+  now: 'هاڻي',
+  apply: 'لاڳو ڪريو',
+  cancel: 'رد ڪريو',
+});
+
+export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'وقت چونڊيو',
+  startTime: 'شروعات جو وقت',
+  endTime: 'پڄاڻي جو وقت',
+  apply: 'لاڳو ڪريو',
+  cancel: 'رد ڪريو',
+  clear: 'صاف ڪريو',
   rangeUnderflow: '{min} يا ان کان پوءِ جو وقت چونڊيو.',
   rangeOverflow: '{max} يا ان کان اڳ جو وقت چونڊيو.',
   unavailable: 'هي وقت چونڊي نٿو سگهجي.',

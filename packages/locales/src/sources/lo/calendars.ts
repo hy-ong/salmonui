@@ -20,7 +20,9 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
 
 export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
   yearPlaceholder: 'ປປປປ',
+  quarterPlaceholder: '–',
   monthPlaceholder: 'ດດ',
+  weekPlaceholder: '––',
   dayPlaceholder: 'ວວ',
   hourPlaceholder: '––',
   minutePlaceholder: '––',
@@ -28,7 +30,9 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   // The day periods of `Intl`: ກ່ອນທ່ຽງ and ຫຼັງທ່ຽງ.
   dayPeriodPlaceholder: 'ກ່ອນທ່ຽງ',
   yearLabel: 'ປີ',
+  quarterLabel: 'ໄຕຣມາດ',
   monthLabel: 'ເດືອນ',
+  weekLabel: 'ອາທິດ',
   dayLabel: 'ວັນທີ',
   hourLabel: 'ຊົ່ວໂມງ',
   minuteLabel: 'ນາທີ',
@@ -47,12 +51,19 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   rangeUnderflow: 'ເລືອກ {min} ຫຼື ຫຼັງຈາກນັ້ນ',
   rangeOverflow: 'ເລືອກ {max} ຫຼື ກ່ອນໜ້ານັ້ນ',
   unavailable: 'ບໍ່ສາມາດເລືອກວັນທີນີ້ໄດ້',
+  now: 'ດຽວນີ້',
+  apply: 'ນຳໃຊ້',
+  cancel: 'ຍົກເລີກ',
+  presets: 'ຊ່ວງທີ່ກຳນົດໄວ້',
+  removeDate: 'ເອົາ {date} ອອກ',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
   chooseRange: 'ເລືອກຊ່ວງວັນທີ',
   startDate: 'ວັນທີເລີ່ມຕົ້ນ',
   endDate: 'ວັນທີສິ້ນສຸດ',
+  startTime: 'ເວລາເລີ່ມຕົ້ນ',
+  endTime: 'ເວລາສິ້ນສຸດ',
   presets: 'ຊ່ວງທີ່ກຳນົດໄວ້',
   apply: 'ນຳໃຊ້',
   cancel: 'ຍົກເລີກ',
@@ -71,6 +82,21 @@ export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freez
   openTimeList: 'ເລືອກເວລາ',
   clear: 'ລ້າງ',
   timeList: 'ລາຍການເວລາ',
+  rangeUnderflow: 'ເລືອກ {min} ຫຼື ຫຼັງຈາກນັ້ນ',
+  rangeOverflow: 'ເລືອກ {max} ຫຼື ກ່ອນໜ້ານັ້ນ',
+  unavailable: 'ບໍ່ສາມາດເລືອກເວລານີ້ໄດ້',
+  now: 'ດຽວນີ້',
+  apply: 'ນຳໃຊ້',
+  cancel: 'ຍົກເລີກ',
+});
+
+export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'ເລືອກເວລາ',
+  startTime: 'ເວລາເລີ່ມຕົ້ນ',
+  endTime: 'ເວລາສິ້ນສຸດ',
+  apply: 'ນຳໃຊ້',
+  cancel: 'ຍົກເລີກ',
+  clear: 'ລ້າງ',
   rangeUnderflow: 'ເລືອກ {min} ຫຼື ຫຼັງຈາກນັ້ນ',
   rangeOverflow: 'ເລືອກ {max} ຫຼື ກ່ອນໜ້ານັ້ນ',
   unavailable: 'ບໍ່ສາມາດເລືອກເວລານີ້ໄດ້',

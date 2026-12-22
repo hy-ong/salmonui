@@ -25,7 +25,9 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
 
 export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
   yearPlaceholder: 'гггг',
+  quarterPlaceholder: '–',
   monthPlaceholder: 'мм',
+  weekPlaceholder: '––',
   dayPlaceholder: 'дд',
   hourPlaceholder: '––',
   minutePlaceholder: '––',
@@ -33,7 +35,9 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   // The day periods `Intl` writes in Belarusian.
   dayPeriodPlaceholder: 'AM',
   yearLabel: 'год',
+  quarterLabel: 'квартал',
   monthLabel: 'месяц',
+  weekLabel: 'тыдзень',
   dayLabel: 'дзень',
   hourLabel: 'гадзіна',
   minuteLabel: 'хвіліна',
@@ -52,12 +56,19 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   rangeUnderflow: 'Абярыце: {min} ці пазьней.',
   rangeOverflow: 'Абярыце: {max} ці раней.',
   unavailable: 'Гэтая дата недаступная.',
+  now: 'Цяпер',
+  apply: 'Ужыць',
+  cancel: 'Скасаваць',
+  presets: 'Гатовыя дыяпазоны',
+  removeDate: 'Выдаліць: {date}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
   chooseRange: 'Абраць дыяпазон датаў',
   startDate: 'Дата пачатку',
   endDate: 'Дата заканчэньня',
+  startTime: 'Час пачатку',
+  endTime: 'Час заканчэньня',
   presets: 'Гатовыя дыяпазоны',
   apply: 'Ужыць',
   cancel: 'Скасаваць',
@@ -86,6 +97,21 @@ export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freez
   openTimeList: 'Абраць час',
   clear: 'Ачысьціць',
   timeList: 'Сьпіс часу',
+  rangeUnderflow: 'Абярыце: {min} ці пазьней.',
+  rangeOverflow: 'Абярыце: {max} ці раней.',
+  unavailable: 'Гэты час недаступны.',
+  now: 'Цяпер',
+  apply: 'Ужыць',
+  cancel: 'Скасаваць',
+});
+
+export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'Абраць час',
+  startTime: 'Час пачатку',
+  endTime: 'Час заканчэньня',
+  apply: 'Ужыць',
+  cancel: 'Скасаваць',
+  clear: 'Ачысьціць',
   rangeUnderflow: 'Абярыце: {min} ці пазьней.',
   rangeOverflow: 'Абярыце: {max} ці раней.',
   unavailable: 'Гэты час недаступны.',

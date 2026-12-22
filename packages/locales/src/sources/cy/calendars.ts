@@ -28,7 +28,9 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
 
 export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
   yearPlaceholder: 'bbbb',
+  quarterPlaceholder: '–',
   monthPlaceholder: 'mm',
+  weekPlaceholder: '––',
   dayPlaceholder: 'dd',
   hourPlaceholder: '––',
   minutePlaceholder: '––',
@@ -36,7 +38,9 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   // CLDR formats Welsh times with AM and PM.
   dayPeriodPlaceholder: 'AM',
   yearLabel: 'blwyddyn',
+  quarterLabel: 'chwarter',
   monthLabel: 'mis',
+  weekLabel: 'wythnos',
   dayLabel: 'diwrnod',
   hourLabel: 'awr',
   minuteLabel: 'munud',
@@ -55,12 +59,19 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   rangeUnderflow: 'Y cynharaf a ganiateir: {min}.',
   rangeOverflow: 'Y diweddaraf a ganiateir: {max}.',
   unavailable: 'Nid yw’r dyddiad hwn ar gael.',
+  now: 'Nawr',
+  apply: 'Rhoi ar waith',
+  cancel: 'Canslo',
+  presets: 'Ystodau parod',
+  removeDate: 'Tynnu {date}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
   chooseRange: 'Dewis ystod dyddiadau',
   startDate: 'Dyddiad dechrau',
   endDate: 'Dyddiad gorffen',
+  startTime: 'Amser dechrau',
+  endTime: 'Amser gorffen',
   presets: 'Ystodau parod',
   apply: 'Rhoi ar waith',
   cancel: 'Canslo',
@@ -93,6 +104,21 @@ export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freez
   openTimeList: 'Dewis amser',
   clear: 'Clirio',
   timeList: 'Amseroedd',
+  rangeUnderflow: 'Yr amser cynharaf a ganiateir: {min}.',
+  rangeOverflow: 'Yr amser diweddaraf a ganiateir: {max}.',
+  unavailable: 'Nid yw’r amser hwn ar gael.',
+  now: 'Nawr',
+  apply: 'Rhoi ar waith',
+  cancel: 'Canslo',
+});
+
+export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'Dewis amser',
+  startTime: 'Amser dechrau',
+  endTime: 'Amser gorffen',
+  apply: 'Rhoi ar waith',
+  cancel: 'Canslo',
+  clear: 'Clirio',
   rangeUnderflow: 'Yr amser cynharaf a ganiateir: {min}.',
   rangeOverflow: 'Yr amser diweddaraf a ganiateir: {max}.',
   unavailable: 'Nid yw’r amser hwn ar gael.',
