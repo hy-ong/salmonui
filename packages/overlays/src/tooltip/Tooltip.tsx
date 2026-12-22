@@ -179,7 +179,14 @@ export function Tooltip(props: TooltipProps): ReactElement {
   const openDelay = (): number => (performance.now() - shared.at < skipDelay ? 0 : delay);
   // Stable per instance: lets a sibling tooltip of the provider close this one.
   const close = useState(() => () => schedule(false, 0, 'leave', 'pointer'))[0];
-  useEffect(() => clear, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(
+    () => () => {
+      clear();
+      // Removed while open: the provider's next tooltip must not close this one.
+      if (shared.close === close) shared.close = null;
+    },
+    [], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   // After-open / after-close notifications (not on mount).
   const was = useRef(open);
   useEffect(() => {
@@ -227,7 +234,11 @@ export function Tooltip(props: TooltipProps): ReactElement {
     },
     onFocus: (event) => {
       // Keyboard focus only (APG): a pointer focus is covered by hover.
-      if (!disabled && (event.target as HTMLElement).matches?.(':focus-visible')) schedule(true, 0, 'focus', 'keyboard');
+      if (!disabled && (event.target as HTMLElement).matches?.(':focus-visible')) {
+        // Placed at the trigger, not where the pointer was last (followCursor).
+        live.point = null;
+        schedule(true, 0, 'focus', 'keyboard');
+      }
     },
     onBlur: () => schedule(false, 0, 'blur', 'keyboard'),
   };
