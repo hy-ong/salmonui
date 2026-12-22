@@ -54,7 +54,7 @@ export interface AsyncConfirm {
 }
 
 /** The state of an `onConfirm` that may return a promise. */
-export function useAsyncConfirm(errorText: string | undefined): AsyncConfirm {
+export function useAsyncConfirm(error: string | undefined): AsyncConfirm {
   // `true` while pending, the error text after a rejection.
   const [state, setState] = useState<true | string | null>(null);
   // The current run; a promise of an older one settles into nothing.
@@ -74,7 +74,7 @@ export function useAsyncConfirm(errorText: string | undefined): AsyncConfirm {
           setState(null);
           done();
         },
-        (reason: unknown) => id === current.current && setState((reason instanceof Error && reason.message) || errorText || 'Something went wrong. Try again.'),
+        (reason: unknown) => id === current.current && setState((reason instanceof Error && reason.message) || error || 'Something went wrong. Try again.'),
       );
     },
     reset: () => {
