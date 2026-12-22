@@ -74,6 +74,8 @@ function sourceOf(event: { pointerType?: string } | null): ListboxEventSource {
 
 const noopSubscribe = (): (() => void) => () => {};
 const nullSnapshot = (): null => null;
+// The grid has no headers: without this, a `group` field of the data would be read by default.
+const noGroup = (): undefined => undefined;
 
 /** Option element. Memoized: moving the active option re-renders two options. */
 const ListboxOption = memo(function ListboxOption(props: {
@@ -283,7 +285,7 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
   // --- data ------------------------------------------------------------------
   const remoteSource = Array.isArray(data) ? null : (data as ListboxDataSource<T>);
   const items = remoteSource ? (EMPTY_ITEMS as readonly T[]) : (data as readonly T[]);
-  const collection = useMemo(() => createCollection(items, { getItemValue, getItemLabel, getItemGroup: grid ? undefined : getItemGroup }), [items, getItemValue, getItemLabel, getItemGroup, grid]);
+  const collection = useMemo(() => createCollection(items, { getItemValue, getItemLabel, getItemGroup: grid ? noGroup : getItemGroup }), [items, getItemValue, getItemLabel, getItemGroup, grid]);
   // The search index is a lazy chunk, loaded and built after the first paint.
   const [searchModule, setSearchModule] = useState<SearchModule | null>(null);
   const searchIndex = useMemo(
