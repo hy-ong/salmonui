@@ -6,7 +6,7 @@
 // to a lazy canvas layer; axes, labels and the legend stay SVG.
 
 import { useEffect, useId, useMemo, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
-import { arcPath, lineHeight, n2, numberFormatter, pct, tableModel, textWidth, type HeatMatrix } from '#viz';
+import { arcPath, lineHeight, n2, numberFormatter, pct, planVerticalLabels, tableModel, textWidth, type HeatMatrix } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { formatMessage, type LocaleMessage } from '../internal/message.js';
@@ -17,7 +17,7 @@ import { isShortcut } from '../internal/viz/keyboard.js';
 import { LegendButtons, LegendSvg, useLegendPager, type VizLegendItem } from '../internal/viz/legend.js';
 import { useVizSelector } from '../internal/viz/store.js';
 import { VizTooltip } from '../internal/viz/tooltip.js';
-import { buildMatrix, cellAt, cellColors, cellOf, EMPTY_COLOR, heatLayout, type HeatColors, type HeatLayout } from './model.js';
+import { buildMatrix, cellAt, cellColors, cellOf, EMPTY_COLOR, heatBubbles, heatLayout, type HeatColors, type HeatLayout } from './model.js';
 import type { HeatMapCell, HeatMapCellRef, HeatMapProps } from './types.js';
 
 const EMPTY_REFS: readonly HeatMapCellRef[] = [];
@@ -221,20 +221,10 @@ interface PartProps {
 
 function HeatCells({ m, colors, layout, props, labelOf }: PartProps & { readonly colors: HeatColors; readonly labelOf: (c: HeatMapCell) => string }): ReactNode {
   const cellsOpt = props.cells ?? {};
-  const shape = cellsOpt.shape ?? 'rect';
-  const bubble = cellsOpt.bubble ?? 'size';
   const bw = layout.xs.bandwidth;
   const bh = layout.ys.bandwidth;
   const lh = lineHeight('sm');
-  let sMax = 0;
-  if (shape === 'bubble') {
-    const src = m.sizes ?? m.values;
-    for (let i = 0; i < src.length; i++) {
-      const v = Math.abs(src[i] as number);
-      if (v === v && v > sMax) sMax = v;
-    }
-  }
-  const [lo, hi] = colors.extent;
+  const bubbleAt = cellsOpt.shape === 'bubble' ? heatBubbles(m, colors, cellsOpt.bubble ?? 'size', Math.min(bw, bh)) : null;
   const out: ReactNode[] = [];
   const labels: ReactNode[] = [];
   for (let y = 0; y < m.rows; y++) {
@@ -246,19 +236,14 @@ function HeatCells({ m, colors, layout, props, labelOf }: PartProps & { readonly
       const y0 = layout.ys.start(y);
       const empty = v !== v;
       const hiddenStep = colors.steps && !empty && color === EMPTY_COLOR;
-      if (shape === 'rect' || empty) {
+      const b = bubbleAt?.(i);
+      if (!b) {
         out.push(<rect key={i} className="salmon-heat-map-cell" x={n2(x0)} y={n2(y0)} width={n2(bw)} height={n2(bh)} style={{ fill: color }} data-empty={empty ? '' : undefined} data-hidden={hiddenStep ? '' : undefined} />);
       } else {
         const cx = x0 + bw / 2;
         const cy = y0 + bh / 2;
-        const R = Math.min(bw, bh) / 2 - 1;
-        const sv = m.sizes ? (m.sizes[i] as number) : v;
-        const sizeR = sMax > 0 && sv === sv ? R * Math.sqrt(Math.abs(sv) / sMax) : R;
-        const fill = bubble === 'size' && !hiddenStep ? 'var(--salmon-chart-1)' : color;
-        if (bubble === 'sector') {
-          const t = hi > lo ? (v - lo) / (hi - lo) : 1;
-          out.push(<path key={i} className="salmon-heat-map-cell" d={arcPath(cx, cy, 0, R, 0, Math.max(0.0001, t) * Math.PI * 2)} style={{ fill }} />);
-        } else out.push(<circle key={i} className="salmon-heat-map-cell" cx={n2(cx)} cy={n2(cy)} r={n2(Math.max(0.5, bubble === 'color' ? R : sizeR))} style={{ fill }} />);
+        if (cellsOpt.bubble === 'sector') out.push(<path key={i} className="salmon-heat-map-cell" d={arcPath(cx, cy, 0, b.r, 0, b.sweep)} style={{ fill: b.color }} />);
+        else out.push(<circle key={i} className="salmon-heat-map-cell" cx={n2(cx)} cy={n2(cy)} r={n2(b.r)} style={{ fill: b.color }} />);
       }
       if (cellsOpt.labels && !empty && !hiddenStep) {
         const text = labelOf({ x, y, xKey: m.xKeys[x] as string, yKey: m.yKeys[y] as string, value: v, size: m.sizes ? (m.sizes[i] as number) : null, color });
@@ -312,8 +297,10 @@ function HeatAxes({ m, layout, props }: PartProps): ReactNode {
       );
   }
   const yl: ReactNode[] = [];
+  // Rows closer than a text line: every k-th label stays, as on a Chart's vertical axis.
+  const yHidden = props.yAxis?.labelOverlap === 'none' ? [] : planVerticalLabels(Array.from({ length: Math.ceil(m.rows / yInterval) }, (_, k) => ys.map(k * yInterval)));
   for (let j = 0; j < m.rows; j++) {
-    if (j % yInterval) continue;
+    if (j % yInterval || yHidden[j / yInterval]) continue;
     yl.push(
       <text key={j} x={n2(end ? plot.x + plot.width + 6 : plot.x - 6)} y={n2(ys.map(j))} textAnchor={end ? 'start' : 'end'} dominantBaseline="central">
         {layout.yLabels[j]}
@@ -467,13 +454,14 @@ function HeatCanvas({ m, colors, layout, size, props }: PartProps & { readonly c
   const { plot } = layout;
   const rx = Boolean(props.xAxis?.reversed);
   const ry = Boolean(props.yAxis?.reversed);
+  const bubble = props.cells?.shape === 'bubble' ? (props.cells.bubble ?? 'size') : null;
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     let cancelled = false;
     const draw = () =>
       void import('./canvas.js').then((mod) => {
-        if (!cancelled) mod.drawHeatCells(el, { columns: m.columns, rows: m.rows, colors: colors.colors, reversedX: rx, reversedY: ry, width: plot.width, height: plot.height });
+        if (!cancelled) mod.drawHeatCells(el, { columns: m.columns, rows: m.rows, colors: colors.colors, reversedX: rx, reversedY: ry, width: plot.width, height: plot.height, bubble: bubble && heatBubbles(m, colors, bubble, Math.min(plot.width / m.columns, plot.height / m.rows)) });
       });
     draw();
     // The canvas holds resolved token colors.
@@ -482,6 +470,6 @@ function HeatCanvas({ m, colors, layout, size, props }: PartProps & { readonly c
       cancelled = true;
       stop();
     };
-  }, [m, colors, rx, ry, plot.width, plot.height]);
+  }, [m, colors, rx, ry, bubble, plot.width, plot.height]);
   return <canvas ref={ref} className="salmon-viz-canvas salmon-heat-map-canvas" aria-hidden="true" style={{ left: pct(plot.x, size.width), top: pct(plot.y, size.height), width: pct(plot.width, size.width), height: pct(plot.height, size.height) }} />;
 }

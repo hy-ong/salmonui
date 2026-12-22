@@ -24,7 +24,7 @@ import {
   type HeatMatrix,
   type Rect,
 } from '#viz';
-import type { HeatMapAxis, HeatMapCell, HeatMapProps, HeatMapStop } from './types.js';
+import type { HeatMapAxis, HeatMapCell, HeatMapCellsOptions, HeatMapProps, HeatMapStop } from './types.js';
 
 export const EMPTY_COLOR = 'var(--salmon-surface-sunken)';
 const timeFormats = new Map<string, Intl.DateTimeFormat>();
@@ -236,6 +236,34 @@ export function heatLayout(m: HeatMatrix, props: HeatMapProps, size: { width: nu
   const xs = bandScale({ domain: m.xKeys, range: [plot.x, plot.x + plot.width], paddingInner: 0, paddingOuter: 0, reversed: props.xAxis?.reversed });
   const ys = bandScale({ domain: m.yKeys, range: [plot.y, plot.y + plot.height], paddingInner: 0, paddingOuter: 0, reversed: props.yAxis?.reversed });
   return { frame, plot, xs, ys, xPlan, xLabels, yLabels, yNames, xSide, ySide, gradient, groupRow: GROUP_ROW };
+}
+
+export interface HeatBubble {
+  readonly r: number;
+  /** Radians clockwise from 12 o'clock; a full turn unless `bubble: 'sector'`. */
+  readonly sweep: number;
+  readonly color: string;
+}
+
+/** Bubble of cell `i` in square cells of `room` px (null for an empty cell): the one geometry of the SVG and the canvas cells. */
+export function heatBubbles(m: HeatMatrix, colors: HeatColors, bubble: NonNullable<HeatMapCellsOptions['bubble']>, room: number): (i: number) => HeatBubble | null {
+  const src = m.sizes ?? m.values;
+  let max = 0;
+  for (const v of src) if (Math.abs(v) > max) max = Math.abs(v);
+  const R = Math.max(0.5, room / 2 - 1);
+  const [lo, hi] = colors.extent;
+  return (i) => {
+    const v = m.values[i] as number;
+    if (v !== v) return null;
+    const size = Math.abs(src[i] as number);
+    const color = colors.colors[i] as string;
+    const hidden = colors.steps && color === EMPTY_COLOR;
+    return {
+      r: bubble !== 'color' && bubble !== 'sector' && max > 0 && size === size ? Math.max(0.5, R * Math.sqrt(size / max)) : R,
+      sweep: (bubble === 'sector' ? Math.max(0.0001, hi > lo ? (v - lo) / (hi - lo) : 1) : 1) * Math.PI * 2,
+      color: bubble === 'size' && !hidden ? 'var(--salmon-chart-1)' : color,
+    };
+  };
 }
 
 /** Cell at a drawing point by index arithmetic, or -1. */
