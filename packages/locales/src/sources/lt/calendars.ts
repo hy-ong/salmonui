@@ -9,6 +9,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   previousDecade: 'Ankstesnis dešimtmetis',
   nextDecade: 'Kitas dešimtmetis',
   today: 'Šiandien',
+  quarterLabel: '{quarter} ketv.',
   weekNumber: 'Sav.',
   weekNumberHeader: 'Savaitė',
   weekNumberLabel: '{week} savaitė',
@@ -19,7 +20,9 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
 
 export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
   yearPlaceholder: 'mmmm',
+  quarterPlaceholder: '–',
   monthPlaceholder: 'mm',
+  weekPlaceholder: '––',
   dayPlaceholder: 'dd',
   hourPlaceholder: '––',
   minutePlaceholder: '––',
@@ -27,7 +30,9 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   // The day periods of `Intl`: priešpiet and popiet.
   dayPeriodPlaceholder: 'priešpiet',
   yearLabel: 'metai',
+  quarterLabel: 'ketvirtis',
   monthLabel: 'mėnuo',
+  weekLabel: 'savaitė',
   dayLabel: 'diena',
   hourLabel: 'valanda',
   minuteLabel: 'minutė',
@@ -46,12 +51,19 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   rangeUnderflow: 'Anksčiausia galima reikšmė: {min}.',
   rangeOverflow: 'Vėliausia galima reikšmė: {max}.',
   unavailable: 'Šios datos pasirinkti negalima.',
+  now: 'Dabar',
+  apply: 'Taikyti',
+  cancel: 'Atšaukti',
+  presets: 'Parengti intervalai',
+  removeDate: 'Pašalinti: {date}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
   chooseRange: 'Pasirinkti datų intervalą',
   startDate: 'Pradžios data',
   endDate: 'Pabaigos data',
+  startTime: 'Pradžios laikas',
+  endTime: 'Pabaigos laikas',
   presets: 'Parengti intervalai',
   apply: 'Taikyti',
   cancel: 'Atšaukti',
@@ -74,6 +86,21 @@ export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freez
   openTimeList: 'Pasirinkti laiką',
   clear: 'Išvalyti',
   timeList: 'Laikų sąrašas',
+  rangeUnderflow: 'Anksčiausia galima reikšmė: {min}.',
+  rangeOverflow: 'Vėliausia galima reikšmė: {max}.',
+  unavailable: 'Šio laiko pasirinkti negalima.',
+  now: 'Dabar',
+  apply: 'Taikyti',
+  cancel: 'Atšaukti',
+});
+
+export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'Pasirinkti laiką',
+  startTime: 'Pradžios laikas',
+  endTime: 'Pabaigos laikas',
+  apply: 'Taikyti',
+  cancel: 'Atšaukti',
+  clear: 'Išvalyti',
   rangeUnderflow: 'Anksčiausia galima reikšmė: {min}.',
   rangeOverflow: 'Vėliausia galima reikšmė: {max}.',
   unavailable: 'Šio laiko pasirinkti negalima.',

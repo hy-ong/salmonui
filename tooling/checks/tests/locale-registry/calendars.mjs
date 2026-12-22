@@ -8,4 +8,5 @@ export default {
   datePicker: { defaults: [{ module: 'packages/calendars/dist/date-picker/DatePicker.js', export: 'DATE_PICKER_DEFAULT_LOCALE_TEXT' }] },
   dateRangePicker: { defaults: [{ module: 'packages/calendars/dist/date-range-picker/DateRangePicker.js', export: 'DATE_RANGE_PICKER_DEFAULT_LOCALE_TEXT' }] },
   timePicker: { defaults: [{ module: 'packages/calendars/dist/time-picker/TimePicker.js', export: 'TIME_PICKER_DEFAULT_LOCALE_TEXT' }] },
+  timeRangePicker: { defaults: [{ module: 'packages/calendars/dist/time-range-picker/TimeRangePicker.js', export: 'TIME_RANGE_PICKER_DEFAULT_LOCALE_TEXT' }] },
 };

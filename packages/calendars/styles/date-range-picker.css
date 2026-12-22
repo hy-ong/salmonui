@@ -6,10 +6,31 @@
 
 /* A control wider than its text keeps the separator next to the start date:
    only the end field takes the free space. */
-.salmon-date-range-picker .salmon-picker__field:first-child { flex: none; }
+.salmon-date-range-picker .salmon-picker__control > :has(+ .salmon-date-range-picker__separator) { flex: none; }
+
+/* A field and its watermark share one grid cell. */
+.salmon-date-range-picker .salmon-picker__cell {
+  display: grid;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.salmon-date-range-picker .salmon-picker__cell > * {
+  grid-area: 1 / 1;
+}
+
+.salmon-date-range-picker .salmon-picker__cell > .salmon-picker__placeholder {
+  position: static;
+  align-self: center;
+  transform: none;
+}
+
+.salmon-date-range-picker .salmon-picker__control:not(:focus-within) .salmon-picker__cell[data-empty]:has(> .salmon-picker__placeholder) > .salmon-picker__field {
+  opacity: 0;
+}
 
 /* Hidden with the fields under the empty watermark (picker.css). */
-.salmon-picker[data-empty] .salmon-picker__control:not(:focus-within):has(.salmon-picker__placeholder) .salmon-date-range-picker__separator {
+.salmon-picker[data-empty] .salmon-picker__control:not(:focus-within):has(.salmon-picker__placeholder) .salmon-date-range-picker__separator:not([data-split]) {
   opacity: 0;
 }
 
@@ -19,36 +40,18 @@
   gap: var(--salmon-space-3);
 }
 
-.salmon-date-range-picker__presets {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-inline-size: 9rem;
-  padding-inline-end: var(--salmon-space-3);
-  border-inline-end: 1px solid var(--salmon-border-subtle);
-  outline: none;
-}
-
-.salmon-date-range-picker__presets:focus-visible .salmon-date-range-picker__preset[data-active] {
-  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
-  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
-}
-
-.salmon-date-range-picker__preset {
-  padding: var(--salmon-space-1) var(--salmon-space-2);
-  border-radius: var(--salmon-radius-sm);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.salmon-date-range-picker__preset:hover,
-.salmon-date-range-picker__preset[data-active] { background: var(--salmon-surface-hover); }
-.salmon-date-range-picker__preset[data-selected] { color: var(--salmon-color-primary-text); font-weight: var(--salmon-font-weight-semibold); }
-
 .salmon-date-range-picker__main { display: flex; flex-direction: column; min-inline-size: 0; }
 /* Two 252px months and their 16px gap fit at 520px; px, not rem, so the
    container query below agrees with the minimum at any root font size. */
-.salmon-date-range-picker__calendars { container-type: inline-size; min-inline-size: min(536px, 100vw - 32px); }
+.salmon-date-range-picker__calendars { flex: 1 1 auto; container-type: inline-size; min-inline-size: min(536px, 100vw - 32px); }
+
+.salmon-date-range-picker__calendars[data-months='1'] { container-type: normal; min-inline-size: 0; }
+.salmon-date-range-picker__calendars[data-months='1'] .salmon-calendar { margin-inline: auto; }
+
+.salmon-date-range-picker__panel { display: flex; flex-wrap: wrap; gap: var(--salmon-space-3); }
+.salmon-date-range-picker__times { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--salmon-space-3); }
+.salmon-date-range-picker__time { display: flex; flex-direction: column; gap: var(--salmon-space-2); }
+.salmon-date-range-picker__time-title { color: var(--salmon-text-secondary); font-size: var(--salmon-font-size-sm); text-align: center; }
 
 .salmon-date-range-picker__footer {
   display: flex;

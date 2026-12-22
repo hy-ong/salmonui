@@ -10,6 +10,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   previousDecade: 'העשור הקודם',
   nextDecade: 'העשור הבא',
   today: 'היום',
+  quarterLabel: 'רבעון {quarter}',
   weekNumber: 'שב׳',
   weekNumberHeader: 'שבוע',
   weekNumberLabel: 'שבוע {week}',
@@ -24,7 +25,9 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
 
 export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
   yearPlaceholder: 'שנה',
+  quarterPlaceholder: '–',
   monthPlaceholder: 'חודש',
+  weekPlaceholder: '––',
   dayPlaceholder: 'יום',
   hourPlaceholder: '––',
   minutePlaceholder: '––',
@@ -32,7 +35,9 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   // `Intl.DateTimeFormat` writes the Hebrew day period as AM / PM.
   dayPeriodPlaceholder: 'AM',
   yearLabel: 'שנה',
+  quarterLabel: 'רבעון',
   monthLabel: 'חודש',
+  weekLabel: 'שבוע',
   dayLabel: 'יום',
   hourLabel: 'שעה',
   minuteLabel: 'דקה',
@@ -51,12 +56,19 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   rangeUnderflow: 'יש לבחור {min} או מועד מאוחר יותר.',
   rangeOverflow: 'יש לבחור {max} או מועד מוקדם יותר.',
   unavailable: 'התאריך הזה אינו זמין.',
+  now: 'עכשיו',
+  apply: 'החלה',
+  cancel: 'ביטול',
+  presets: 'טווחים מוגדרים מראש',
+  removeDate: 'הסרה: {date}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
   chooseRange: 'בחירת טווח תאריכים',
   startDate: 'תאריך התחלה',
   endDate: 'תאריך סיום',
+  startTime: 'שעת התחלה',
+  endTime: 'שעת סיום',
   presets: 'טווחים מוגדרים מראש',
   apply: 'החלה',
   cancel: 'ביטול',
@@ -75,6 +87,21 @@ export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freez
   openTimeList: 'בחירת שעה',
   clear: 'ניקוי',
   timeList: 'שעות',
+  rangeUnderflow: 'יש לבחור {min} או שעה מאוחרת יותר.',
+  rangeOverflow: 'יש לבחור {max} או שעה מוקדמת יותר.',
+  unavailable: 'השעה הזו אינה זמינה.',
+  now: 'עכשיו',
+  apply: 'החלה',
+  cancel: 'ביטול',
+});
+
+export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'בחירת שעה',
+  startTime: 'שעת התחלה',
+  endTime: 'שעת סיום',
+  apply: 'החלה',
+  cancel: 'ביטול',
+  clear: 'ניקוי',
   rangeUnderflow: 'יש לבחור {min} או שעה מאוחרת יותר.',
   rangeOverflow: 'יש לבחור {max} או שעה מוקדמת יותר.',
   unavailable: 'השעה הזו אינה זמינה.',

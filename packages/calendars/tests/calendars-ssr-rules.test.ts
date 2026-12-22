@@ -150,7 +150,7 @@ describe('React Compiler compatible renders', () => {
   });
 
   it('component modules have no module-level mutable state and no forwardRef, cloneElement or Children', () => {
-    const dirs = ['calendar', 'date-field', 'date-picker', 'date-range-picker', 'time-picker'];
+    const dirs = ['calendar', 'date-field', 'date-picker', 'date-range-picker', 'time-picker', 'time-range-picker'];
     const files = [
       ...dirs.flatMap((d) => readdirSync(new URL(`${d}/`, src)).filter((f) => /\.tsx?$/.test(f)).map((f) => `${d}/${f}`)),
       'internal/picker.tsx',
@@ -191,7 +191,7 @@ describe('built-in icons', () => {
     assert.match(shell, /\.salmon-picker__trigger\[data-icon=['"]?time['"]?\]::before/);
     assert.match(shell, /\.salmon-picker__clear::before/);
     assert.match(shell, /@media \(forced-colors: active\)[\s\S]*\.salmon-picker__clear::before/);
-    for (const css of ['date-picker.css', 'date-range-picker.css', 'time-picker.css']) {
+    for (const css of ['date-picker.css', 'date-range-picker.css', 'time-picker.css', 'time-range-picker.css']) {
       assert.ok(readFileSync(new URL(css, dist), 'utf8').includes(shell), css);
     }
     assert.doesNotMatch(readFileSync(new URL('calendar.css', dist), 'utf8'), /\.salmon-picker/);

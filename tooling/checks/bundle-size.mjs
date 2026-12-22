@@ -463,15 +463,19 @@ export const BUDGETS = [
   { name: '@salmonui/calendars/time-picker', exports: ['@salmonui/calendars/time-picker'], scope: 'initial', budget: 13.2 * KB, external: REACT },
   // 18.05 KB (2026-12-22): component review fixes, measured 18.04 KB.
   { name: '@salmonui/calendars/time-picker, all chunks', exports: ['@salmonui/calendars/time-picker'], budget: 18.05 * KB, external: REACT },
+  // Not measured yet: the time-picker budgets times 1.15.
+  { name: '@salmonui/calendars/time-range-picker', exports: ['@salmonui/calendars/time-range-picker'], scope: 'initial', budget: 15.2 * KB, external: REACT },
+  { name: '@salmonui/calendars/time-range-picker, all chunks', exports: ['@salmonui/calendars/time-range-picker'], budget: 20.8 * KB, external: REACT },
   // 33.12 KB (2026-12-10): the StrictMode-safe focus return (core focus-return.ts), measured 33.09 KB.
   // 34.3 KB (2026-12-22): component review fixes, measured 34.26 KB.
   { name: 'Calendars together (calendar, date-picker, date-range-picker, time-picker)', exports: ['@salmonui/calendars/calendar', '@salmonui/calendars/date-picker', '@salmonui/calendars/date-range-picker', '@salmonui/calendars/time-picker'], budget: 34.3 * KB, external: REACT },
   // `shareOf`: the gzip bytes the private imports add to the entry (the entry measured with and without them external).
-  ...['calendar', 'date-picker', 'date-range-picker', 'time-picker'].map((e) => ({ name: `#dates share of ${familyEntry(e)}`, exports: [familyEntry(e)], shareOf: ['@salmonui/core/dates', '@salmonui/core/internal/dates'], budget: e === 'calendar' ? 4 * KB : e === 'time-picker' ? 4.35 * KB : 5.65 * KB, external: REACT })),
+  ...['calendar', 'date-picker', 'date-range-picker', 'time-picker', 'time-range-picker'].map((e) => ({ name: `#dates share of ${familyEntry(e)}`, exports: [familyEntry(e)], shareOf: ['@salmonui/core/dates', '@salmonui/core/internal/dates'], budget: e === 'calendar' ? 4 * KB : e === 'time-picker' ? 4.35 * KB : e === 'time-range-picker' ? 5 * KB : 5.65 * KB, external: REACT })),
   { name: '@salmonui/calendars/calendar/styles.css', css: ['@salmonui/calendars/calendar/styles.css'], budget: 5 * KB, external: [] },
   { name: '@salmonui/calendars/date-picker/styles.css', css: ['@salmonui/calendars/date-picker/styles.css'], budget: 5 * KB, external: [] },
   { name: '@salmonui/calendars/date-range-picker/styles.css', css: ['@salmonui/calendars/date-range-picker/styles.css'], budget: 5 * KB, external: [] },
   { name: '@salmonui/calendars/time-picker/styles.css', css: ['@salmonui/calendars/time-picker/styles.css'], budget: 5 * KB, external: [] },
+  { name: '@salmonui/calendars/time-range-picker/styles.css', css: ['@salmonui/calendars/time-range-picker/styles.css'], budget: 5 * KB, external: [] },
   // Scheduler: measured plus about 5 %; the
   // whole entry at the 60 KB budget. The editor dialog and the header calendar are lazy chunks.
   // 60.35 KB (2026-12-02): the pickers mark required segments (measured 61748 B).

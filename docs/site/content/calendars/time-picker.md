@@ -1,6 +1,6 @@
 ---
 title: TimePicker
-description: A segmented time field with a popup listbox of times every `step` minutes between `min` and `max`, custom options, disabled times and a windowed list for long steps.
+description: A segmented time field with popup time columns or a list of times every `step` minutes between `min` and `max`, custom options and disabled times.
 category: TimePicker
 order: 40
 demos: [calendar-time-picker]
@@ -22,6 +22,31 @@ frozen `PlainTime` and `details.iso` (`HH:mm`, or `HH:mm:ss` with
 `granularity="second"`). The value is a `PlainTime`, not a `Date`: a time of
 day has no date and no zone.
 
+## Columns and list
+
+`timePanel` is `'columns'` (hour, minute, second and AM/PM columns, in the
+locale's order) or `'list'`. It defaults to `'columns'`, or to `'list'` when
+`step` or `renderOption` is given.
+
+```tsx
+<TimePicker label="Alarm" minuteStep={5} showNowButton />
+```
+
+- `hourStep`, `minuteStep`, `secondStep` (default 1) set the column
+  intervals.
+- `hideDisabledOptions` (default `false`) leaves disabled options out.
+- `changeOnScroll` (default `false`) chooses the option a column stops on.
+- `confirm` defaults to `true` with columns: choices change a draft until
+  Apply, and Cancel, Escape or an outside press discard it. It defaults to
+  `false` with the list.
+- `showNowButton` (default `false`) adds a Now button that commits and
+  closes; it is disabled when the current time is disabled.
+- `renderFooter`, `renderPanel`, `placement`, `variant`, `warning`, `startAdornment`,
+  `endAdornment` and `triggerIcon` work as in `DatePicker`.
+
+In the columns, Up / Down choose within a column, Left / Right move between
+columns, Enter applies and Escape cancels.
+
 ## The list
 
 - One option every `step` minutes (default 30) from `min` (or midnight) to
@@ -42,11 +67,11 @@ day has no date and no zone.
   and scrolling never re-renders React state until the mounted range changes.
 Holding ArrowDown through the 1,440-option list drops no frames.
 
-## Keyboard
+## List keyboard
 
 Focus stays in the field while the list is open; the focused segment carries
 `aria-activedescendant` pointing at the active option, and the trigger has
-`aria-haspopup="listbox"`. Alt+Down opens, Up / Down / PageUp /
+`aria-haspopup="listbox"` (`"dialog"` with columns). Alt+Down opens, Up / Down / PageUp /
 PageDown / Home / End move the active option, Enter commits it and closes
 (the selected option is scrolled into view on open), Escape and
 Alt+Up close.

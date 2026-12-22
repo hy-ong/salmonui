@@ -9,4 +9,5 @@ describeExportSurface('@salmonui/calendars', {
   './date-picker/data-grid': ['DATE_PICKER_EDITOR_PROPS'],
   './date-range-picker': ['DateRangePicker', 'DATE_RANGE_PICKER_DEFAULT_LOCALE_TEXT'],
   './time-picker': ['TimePicker', 'TIME_PICKER_DEFAULT_LOCALE_TEXT'],
+  './time-range-picker': ['TimeRangePicker', 'TIME_RANGE_PICKER_DEFAULT_LOCALE_TEXT'],
 });

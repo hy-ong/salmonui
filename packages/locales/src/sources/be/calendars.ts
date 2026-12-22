@@ -9,6 +9,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   previousDecade: 'Папярэдняе дзесяцігоддзе',
   nextDecade: 'Наступнае дзесяцігоддзе',
   today: 'Сёння',
+  quarterLabel: '{quarter} кв.',
   weekNumber: 'Тыд.',
   weekNumberHeader: 'Тыдзень',
   weekNumberLabel: 'Тыдзень {week}',
@@ -24,7 +25,9 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
 
 export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
   yearPlaceholder: 'гггг',
+  quarterPlaceholder: '–',
   monthPlaceholder: 'мм',
+  weekPlaceholder: '––',
   dayPlaceholder: 'дд',
   hourPlaceholder: '––',
   minutePlaceholder: '––',
@@ -32,7 +35,9 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   // The day periods `Intl` writes in Belarusian.
   dayPeriodPlaceholder: 'AM',
   yearLabel: 'год',
+  quarterLabel: 'квартал',
   monthLabel: 'месяц',
+  weekLabel: 'тыдзень',
   dayLabel: 'дзень',
   hourLabel: 'гадзіна',
   minuteLabel: 'хвіліна',
@@ -51,12 +56,19 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   rangeUnderflow: 'Выберыце: {min} або пазней.',
   rangeOverflow: 'Выберыце: {max} або раней.',
   unavailable: 'Гэта дата недаступная.',
+  now: 'Цяпер',
+  apply: 'Ужыць',
+  cancel: 'Скасаваць',
+  presets: 'Гатовыя дыяпазоны',
+  removeDate: 'Выдаліць: {date}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
   chooseRange: 'Выбраць дыяпазон дат',
   startDate: 'Дата пачатку',
   endDate: 'Дата заканчэння',
+  startTime: 'Час пачатку',
+  endTime: 'Час заканчэння',
   presets: 'Гатовыя дыяпазоны',
   apply: 'Ужыць',
   cancel: 'Скасаваць',
@@ -85,6 +97,21 @@ export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freez
   openTimeList: 'Выбраць час',
   clear: 'Ачысціць',
   timeList: 'Спіс часу',
+  rangeUnderflow: 'Выберыце: {min} або пазней.',
+  rangeOverflow: 'Выберыце: {max} або раней.',
+  unavailable: 'Гэты час недаступны.',
+  now: 'Цяпер',
+  apply: 'Ужыць',
+  cancel: 'Скасаваць',
+});
+
+export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'Выбраць час',
+  startTime: 'Час пачатку',
+  endTime: 'Час заканчэння',
+  apply: 'Ужыць',
+  cancel: 'Скасаваць',
+  clear: 'Ачысціць',
   rangeUnderflow: 'Выберыце: {min} або пазней.',
   rangeOverflow: 'Выберыце: {max} або раней.',
   unavailable: 'Гэты час недаступны.',

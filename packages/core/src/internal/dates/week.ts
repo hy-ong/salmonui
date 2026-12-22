@@ -6,6 +6,8 @@
 // (`data-grid/editing/calendar.ts`); the editor keeps its copy for now
 // instead of building on the public DatePicker, so its lazy chunk does not change.
 
+import { utc } from './plain.js';
+
 /** 0 Sunday ... 6 Saturday of a day number (days since 1970-01-01). */
 export const weekday = (n: number): number => (((n + 4) % 7) + 7) % 7;
 
@@ -81,23 +83,24 @@ export const localeWeekRule = (locale: string): WeekRule => {
   return d >= 7 ? 'firstFullWeek' : d >= 4 ? 'firstFourDayWeek' : 'firstDay';
 };
 
-/** Day number of the first day of week 1 of `year`. */
-function week1(year: number, firstDay: number, minDays: number): number {
-  const jan1 = Math.floor(Date.UTC(year, 0, 1) / 86_400_000);
+/** Day number of the first day of week 1 of `year` (the week-numbering year). */
+export function weekOneStart(year: number, firstDay: number, rule: WeekRule): number {
+  const jan1 = Math.floor(utc(year, 1, 1) / 86_400_000);
   const start = weekStart(jan1, firstDay);
-  return 7 - (jan1 - start) >= minDays ? start : start + 7;
+  return 7 - (jan1 - start) >= ruleDays(rule) ? start : start + 7;
 }
 
 /**
- * Week number of day number `n` (1-53) for a first day of week and a week
- * rule. Days before week 1 belong to the last week of the previous year.
+ * Week-numbering year and week (1-53) of day number `n` for a first day of
+ * week and a week rule. Days before week 1 belong to the last week of the
+ * previous year.
  */
-export function weekNumber(n: number, firstDay: number, rule: WeekRule): number {
-  const min = ruleDays(rule);
-  const year = new Date(n * 86_400_000).getUTCFullYear();
-  let start = week1(year + 1, firstDay, min);
-  if (n >= start) return 1;
-  start = week1(year, firstDay, min);
-  if (n < start) start = week1(year - 1, firstDay, min);
-  return Math.floor((weekStart(n, firstDay) - start) / 7) + 1;
+export function weekOfYear(n: number, firstDay: number, rule: WeekRule): { readonly year: number; readonly week: number } {
+  let year = new Date(n * 86_400_000).getUTCFullYear();
+  if (n >= weekOneStart(year + 1, firstDay, rule)) year++;
+  else if (n < weekOneStart(year, firstDay, rule)) year--;
+  return { year, week: Math.floor((weekStart(n, firstDay) - weekOneStart(year, firstDay, rule)) / 7) + 1 };
 }
+
+/** Week number of day number `n` (1-53). */
+export const weekNumber = (n: number, firstDay: number, rule: WeekRule): number => weekOfYear(n, firstDay, rule).week;

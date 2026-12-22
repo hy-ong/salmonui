@@ -17,6 +17,7 @@ export default function CalendarDateRangePickerDemo() {
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
       <DateRangePicker
         label="Stay"
+        confirm
         defaultValue={STAY}
         minDays={2}
         maxDays={14}
@@ -27,7 +28,7 @@ export default function CalendarDateRangePickerDemo() {
         ]}
         onValueChange={setRange}
       />
-      <DateRangePicker label="Quick range" confirm={false} separator=" to " onValueChange={setRange} />
+      <DateRangePicker label="Quick range" separator=" to " onValueChange={setRange} />
       <output style={{ flexBasis: '100%' }}>{range ? `${String(range.start)} / ${String(range.end)}: ${getRangeDays(range)} days` : 'No range yet'}</output>
     </div>
   );

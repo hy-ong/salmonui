@@ -8,10 +8,12 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 export { Calendar, RangeCalendar } from './calendar/Calendar.js';
 export type {
   CalendarBaseProps,
+  CalendarCellContext,
   CalendarChangeDetails,
   CalendarDayContext,
   CalendarDayProps,
   CalendarGranularity,
+  CalendarHeaderContext,
   CalendarLocaleText,
   CalendarMultipleProps,
   CalendarProps,

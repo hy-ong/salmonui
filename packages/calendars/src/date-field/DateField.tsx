@@ -3,7 +3,7 @@
 // DateField: a segmented date or
 // date-time input with no popup, the field the DatePicker composes.
 
-import type { DateInput, DateTimeInput, PlainDate, PlainDateTime } from '@salmonui/core/internal/dates/index';
+import type { DateInput, DateTimeInput, PlainDate, PlainDateTime, WeekRule } from '@salmonui/core/internal/dates/index';
 import { SegmentedField } from './SegmentedField.js';
 import type { FieldBaseProps, FieldChangeDetails } from './types.js';
 
@@ -16,9 +16,17 @@ interface DateFieldShared extends FieldBaseProps {
   readonly placeholderValue?: DateInput;
 }
 
-/** A date field: `granularity` `'year' | 'month' | 'day'` (default `'day'`); values are `PlainDate`. */
+/**
+ * A date field: `granularity` `'year' | 'quarter' | 'month' | 'week' | 'day'`
+ * (default `'day'`); values are `PlainDate`, the first day of the period.
+ * Week fields show `2026-W12` and quarter fields `2026-Q1`.
+ */
 export interface DateFieldDateProps extends DateFieldShared {
-  readonly granularity?: 'year' | 'month' | 'day';
+  readonly granularity?: 'year' | 'quarter' | 'month' | 'week' | 'day';
+  /** Week fields: 0 Sunday ... 6 Saturday. Default: the locale's week info. */
+  readonly firstDayOfWeek?: number;
+  /** Week fields: which week of January is week 1. Default: the locale's minimal days. */
+  readonly weekRule?: WeekRule;
   readonly value?: DateInput | null;
   readonly defaultValue?: DateInput | null;
   readonly onValueChange?: (value: PlainDate | null, details: FieldChangeDetails) => void;

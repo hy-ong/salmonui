@@ -205,8 +205,23 @@ export function domRest(props: object, own: ReadonlySet<string>): Record<string,
 /** Callbacks of the pickers that are not DOM handlers. */
 export const PICKER_CALLBACKS: ReadonlySet<string> = new Set(['onValueChange', 'onOpenChange', 'onClear', 'onFocus', 'onBlur', 'onInvalid', 'onRangeSelect', 'onViewChange', 'onFocusedValueChange']);
 
+/** Look of the control. */
+export type PickerVariant = 'outlined' | 'filled' | 'borderless' | 'underlined';
+/** Side and alignment of the popup; it flips when there is no room. */
+export type PickerPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
+
+/** Popup props that every picker hands to its popup shell. */
+export interface PickerPanelProps {
+  /** Default `'bottom-start'`. */
+  readonly placement?: PickerPlacement | undefined;
+  /** Content under the panel, above the action buttons. */
+  readonly renderFooter?: (() => ReactNode) | undefined;
+  /** Wraps or replaces the panel: gets the built-in one, returns what the popup shows. */
+  readonly renderPanel?: ((panel: ReactNode) => ReactNode) | undefined;
+}
+
 /** Common field props of the pickers. */
-export interface PickerFieldProps extends PickerOpenProps, PickerDomProps {
+export interface PickerFieldProps extends PickerOpenProps, PickerPanelProps, PickerDomProps {
   /** Opens the popup when focus enters the field. */
   readonly openOnFocus?: boolean | undefined;
   /** `false` makes the segments read-only; a click on the field opens the popup. */
@@ -218,6 +233,16 @@ export interface PickerFieldProps extends PickerOpenProps, PickerDomProps {
   readonly strict?: boolean | undefined;
   readonly required?: boolean | undefined;
   readonly invalid?: boolean | undefined;
+  /** Marks the control with the warning color; an error wins. */
+  readonly warning?: boolean | undefined;
+  /** Default `'outlined'`. */
+  readonly variant?: PickerVariant | undefined;
+  /** Content before the value. */
+  readonly startAdornment?: ReactNode;
+  /** Content after the value, before the clear button and the trigger. */
+  readonly endAdornment?: ReactNode;
+  /** Replaces the calendar or clock icon of the trigger. */
+  readonly triggerIcon?: ReactNode;
   /**
    * Rules in the `TextField` vocabulary (`required`, `validate`, ...), run by
    * the enclosing `Form` on the form value (the ISO text, `''` when empty):
@@ -258,6 +283,23 @@ export interface PickerFieldProps extends PickerOpenProps, PickerDomProps {
   readonly 'aria-describedby'?: string | undefined;
 }
 
+/** Root attributes of `variant` and `warning`. */
+export const appearance = (props: PickerFieldProps) => ({
+  'data-variant': props.variant === 'outlined' ? undefined : props.variant,
+  'data-warning': props.warning ? '' : undefined,
+});
+
+/** The popup shell props a picker passes on. */
+export const panelProps = (props: PickerPanelProps): PickerPanelProps => ({ placement: props.placement, renderFooter: props.renderFooter, renderPanel: props.renderPanel });
+
+/** A `startAdornment` or `endAdornment`. */
+export const adornment = (content: ReactNode, side: 'start' | 'end'): ReactNode =>
+  content === undefined || content === null || content === false ? null : (
+    <span className="salmon-picker__adornment" data-side={side}>
+      {content}
+    </span>
+  );
+
 /** `openOnFocus` state of a picker, in a ref. */
 export interface FocusOpenFlags {
   /** The closing sheet is returning focus to the field: that focus does not open it again. */
@@ -274,8 +316,8 @@ export { formatText, type PickerMessage } from './text.js';
  * `failed` while a rule fails, the error `message` to show and the blur
  * handler. The first segment takes focus as the first invalid field.
  */
-export function usePickerField(props: PickerFieldProps, value: string, invalid: boolean, rootRef: RefObject<HTMLElement | null>): { readonly blur: () => void; readonly bad: boolean; readonly failed: boolean; readonly required: boolean; readonly message: ReactNode } {
-  const [errors, blur] = useFormField({ name: props.name, value, validation: props.validation, disabled: props.disabled, element: () => rootRef.current?.querySelector<HTMLElement>('[role="spinbutton"]') ?? null });
+export function usePickerField(props: PickerFieldProps, value: string, invalid: boolean, rootRef: RefObject<HTMLElement | null>, target = '[role="spinbutton"]'): { readonly blur: () => void; readonly bad: boolean; readonly failed: boolean; readonly required: boolean; readonly message: ReactNode } {
+  const [errors, blur] = useFormField({ name: props.name, value, validation: props.validation, disabled: props.disabled, element: () => rootRef.current?.querySelector<HTMLElement>(target) ?? null });
   const failed = errors.length > 0;
   const bad = invalid || failed;
   // `required` (or a `required` rule) marks the segments `aria-required`, which also shows the `requiredMark` asterisk.
@@ -322,4 +364,4 @@ export function defined<T extends object>(props: T): T {
 /** The picker reason for a segmented field change (`'blur'` is the field's `strict` correction). */
 export const fieldReason = (d: { readonly reason: string }): 'input' | 'strict' => (d.reason === 'blur' ? 'strict' : 'input');
 
-export const cx =(...names: (string | false | null | undefined)[]): string => names.filter(Boolean).join(' ');
+export const cx = (...names: (string | false | null | undefined)[]): string => names.filter(Boolean).join(' ');

@@ -26,6 +26,7 @@ export default function DateRangePickerOptionsDemo() {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
         <DateRangePicker
           label="Sprint"
+          confirm
           description="Paste 2026-12-01 → 2026-12-11 into either field."
           separator=" → "
           defaultValue={{ start: '2026-11-23', end: '2026-12-04' }}

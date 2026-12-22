@@ -33,8 +33,14 @@ deepest segment:
 | --- | --- | --- |
 | `'year'` | year | `PlainDate` on January 1 |
 | `'month'` | month, year | `PlainDate` on day 1 |
+| `'quarter'` | quarter, year (`yyyy`, `Q`) | `PlainDate` on day 1 of the quarter |
+| `'week'` | week, week year (`yyyy`, `ww`) | `PlainDate` on the first day of the week |
 | `'day'` (default) | month, day, year | `PlainDate` |
 | `'hour'`, `'minute'`, `'second'` | the date plus the time segments | `PlainDateTime` |
+
+Weeks follow `firstDayOfWeek` and `weekRule` (else the locale). A `format`
+pattern can place `yyyy`, `ww` and `Q`; the defaults show `2026-W12` and
+`2026-Q1`. The form value of both is the `YYYY-MM-DD` of the first day.
 
 `hourCycle` (`'h12'` or `'h23'`) overrides the locale's clock; a 12-hour
 clock adds the day period segment.

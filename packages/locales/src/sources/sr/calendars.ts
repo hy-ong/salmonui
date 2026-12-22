@@ -9,6 +9,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   previousDecade: 'Претходна деценија',
   nextDecade: 'Следећа деценија',
   today: 'Данас',
+  quarterLabel: 'К{quarter}',
   weekNumber: 'Нед.',
   weekNumberHeader: 'Недеља',
   // "недеља" is both "week" and "Sunday"; the ordinal makes it the week.
@@ -24,14 +25,18 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
 
 export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
   yearPlaceholder: 'гггг',
+  quarterPlaceholder: '–',
   monthPlaceholder: 'мм',
+  weekPlaceholder: '––',
   dayPlaceholder: 'дд',
   hourPlaceholder: '––',
   minutePlaceholder: '––',
   secondPlaceholder: '––',
   dayPeriodPlaceholder: 'AM',
   yearLabel: 'година',
+  quarterLabel: 'квартал',
   monthLabel: 'месец',
+  weekLabel: 'недеља',
   dayLabel: 'дан',
   hourLabel: 'сат',
   minuteLabel: 'минут',
@@ -50,12 +55,19 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   rangeUnderflow: 'Изаберите {min} или касније.',
   rangeOverflow: 'Изаберите {max} или раније.',
   unavailable: 'Овај датум није доступан.',
+  now: 'Сада',
+  apply: 'Примени',
+  cancel: 'Откажи',
+  presets: 'Понуђени периоди',
+  removeDate: 'Уклони: {date}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
   chooseRange: 'Изабери период',
   startDate: 'Почетни датум',
   endDate: 'Крајњи датум',
+  startTime: 'Почетно време',
+  endTime: 'Крајње време',
   presets: 'Понуђени периоди',
   apply: 'Примени',
   cancel: 'Откажи',
@@ -82,6 +94,21 @@ export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freez
   openTimeList: 'Изабери време',
   clear: 'Обриши',
   timeList: 'Списак времена',
+  rangeUnderflow: 'Изаберите {min} или касније.',
+  rangeOverflow: 'Изаберите {max} или раније.',
+  unavailable: 'Ово време није доступно.',
+  now: 'Сада',
+  apply: 'Примени',
+  cancel: 'Откажи',
+});
+
+export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'Изабери време',
+  startTime: 'Почетно време',
+  endTime: 'Крајње време',
+  apply: 'Примени',
+  cancel: 'Откажи',
+  clear: 'Обриши',
   rangeUnderflow: 'Изаберите {min} или касније.',
   rangeOverflow: 'Изаберите {max} или раније.',
   unavailable: 'Ово време није доступно.',

@@ -6,8 +6,8 @@ order: 50
 demos: [calendar-picker-forms, calendar-picker-behavior, calendar-picker-validation]
 ---
 
-These props and behaviors are the same on `DatePicker`, `DateRangePicker`
-and `TimePicker`.
+These props and behaviors are the same on `DatePicker`, `DateRangePicker`,
+`TimePicker` and `TimeRangePicker`.
 
 ## Open state and popup
 
@@ -54,6 +54,21 @@ and `TimePicker`.
   aligns to the inline end and arrow keys mirror in RTL.
 
 <!-- demo: calendar-picker-behavior -->
+
+## Confirm, Now and slots
+
+- `confirm`: choices change a draft until Apply (`reason: 'apply'`); Cancel,
+  Escape and an outside press discard it. The default is `true` for time
+  columns, date-time ranges and `TimeRangePicker`, and `false` for lists and
+  dates.
+- `showNowButton` (`DatePicker`, `TimePicker`): commits the current value and
+  closes (`reason: 'now'`).
+- `renderFooter()`, `renderPanel(panel)`: content under the panel, or a
+  wrapper around it.
+- `placement`: `'bottom-start'`, `'bottom-end'`, `'top-start'`, `'top-end'`.
+- `variant` (`'outlined'`, `'filled'`, `'borderless'`, `'underlined'`),
+  `warning`, `startAdornment`, `endAdornment` and `triggerIcon` change the
+  field.
 
 ## Values and events
 
@@ -103,5 +118,6 @@ a fixed minute offset could not follow DST).
 The API reference for
 [`@salmonui/calendars/date-picker`](/docs/reference/calendars/date-picker),
 [`@salmonui/calendars/date-range-picker`](/docs/reference/calendars/date-range-picker)
-and [`@salmonui/calendars/time-picker`](/docs/reference/calendars/time-picker) lists
+, [`@salmonui/calendars/time-picker`](/docs/reference/calendars/time-picker)
+and [`@salmonui/calendars/time-range-picker`](/docs/reference/calendars/time-range-picker) lists
 every prop, method and type.

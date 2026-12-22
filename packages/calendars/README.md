@@ -1,6 +1,6 @@
 # @salmonui/calendars
 
-Calendar, DateField, TimeField, DatePicker, DateRangePicker and TimePicker for Salmon UI.
+Calendar, DateField, TimeField, DatePicker, DateRangePicker, TimePicker and TimeRangePicker for Salmon UI.
 
 ```sh
 npm install @salmonui/calendars @salmonui/core react react-dom
@@ -37,6 +37,7 @@ Public entry points:
 - `@salmonui/calendars/date-picker/data-grid`
 - `@salmonui/calendars/date-range-picker`
 - `@salmonui/calendars/time-picker`
+- `@salmonui/calendars/time-range-picker`
 
 ## License
 

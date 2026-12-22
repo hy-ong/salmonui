@@ -38,7 +38,7 @@ const sidebar = (page: Page) => page.getByRole('navigation', { name: 'Documentat
 test('the calendars section has docs pages and demos', () => {
   expect(docs.length).toBeGreaterThan(0);
   expect(demos.length).toBeGreaterThan(0);
-  expect(demos.length).toBe(44);
+  expect(demos.length).toBe(46);
 });
 
 for (const demo of demos) {

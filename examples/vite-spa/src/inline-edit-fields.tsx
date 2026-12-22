@@ -79,16 +79,17 @@ function App(): ReactNode {
         </Row>
         <Row<string | null> field="datetime" defaultValue="2026-03-15T09:30:00">
           {({ value, setValue, inputProps }) => (
-            <DatePicker aria-label={inputProps['aria-label']} granularity="minute" value={value} onValueChange={(next) => setValue(next ? next.toString() : null)} />
+            <DatePicker aria-label={inputProps['aria-label']} granularity="minute" timePanel="list" value={value} onValueChange={(next) => setValue(next ? next.toString() : null)} />
           )}
         </Row>
         <Row<string | null> field="time" defaultValue="09:30:00">
-          {({ value, setValue, inputProps }) => <TimePicker aria-label={inputProps['aria-label']} value={value} onValueChange={(next) => setValue(next ? next.toString() : null)} />}
+          {({ value, setValue, inputProps }) => <TimePicker aria-label={inputProps['aria-label']} timePanel="list" value={value} onValueChange={(next) => setValue(next ? next.toString() : null)} />}
         </Row>
         <Row<{ start: string; end: string } | null> field="range" defaultValue={{ start: '2026-03-10', end: '2026-03-12' }}>
           {({ value, setValue, inputProps }) => (
             <DateRangePicker
               aria-label={inputProps['aria-label']}
+              confirm
               value={value}
               onValueChange={(next) => setValue(next ? { start: next.start.toString(), end: next.end.toString() } : null)}
             />

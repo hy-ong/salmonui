@@ -4,10 +4,11 @@
 
 import { isInstant, plainDate, plainDateTime, plainTime, toPlainDate, toPlainDateTime, type DateInput, type PlainDate, type PlainDateTime, type PlainTime, type WeekRule, type WeekdayFormat } from '@salmonui/core/internal/dates/index';
 import type { CalendarBaseProps, CalendarView } from '../calendar.js';
+import { isPeriod, periodStart } from './period.js';
 
-export type PickerGranularity = 'year' | 'month' | 'day' | 'hour' | 'minute' | 'second';
+export type PickerGranularity = 'year' | 'quarter' | 'month' | 'week' | 'day' | 'hour' | 'minute' | 'second';
 
-const TIME_GRANULARITIES = new Set<PickerGranularity>(['hour', 'minute', 'second']);
+export const TIME_GRANULARITIES: ReadonlySet<PickerGranularity> = new Set<PickerGranularity>(['hour', 'minute', 'second']);
 
 /** The `Calendar` props a picker forwards to its popup. */
 export interface PickerCalendarProps {
@@ -21,6 +22,8 @@ export interface PickerCalendarProps {
   readonly showOutsideDays?: boolean | undefined;
   readonly isDateDisabled?: ((date: PlainDate) => boolean) | undefined;
   readonly renderDay?: CalendarBaseProps['renderDay'] | undefined;
+  readonly renderCell?: CalendarBaseProps['renderCell'] | undefined;
+  readonly renderHeader?: CalendarBaseProps['renderHeader'] | undefined;
   readonly getDayProps?: CalendarBaseProps['getDayProps'] | undefined;
   readonly view?: CalendarView | undefined;
   readonly defaultView?: CalendarView | undefined;
@@ -49,8 +52,8 @@ export function isoOf(value: (PlainDate & Partial<PlainTime>) | null, granularit
   return `${date}T${time}${offsetMinutes === 0 ? 'Z' : `${sign}${p2(Math.floor(abs / 60))}:${p2(abs % 60)}`}`;
 }
 
-/** Normalizes an input to the value shape of `granularity`. */
-export function valueOf(input: unknown, granularity: PickerGranularity, zone: string | null): PlainDate | PlainDateTime | null {
+/** Normalizes an input to the value shape of `granularity` (the first day of a period; weeks start on `firstDay`). */
+export function valueOf(input: unknown, granularity: PickerGranularity, zone: string | null, firstDay = 1): PlainDate | PlainDateTime | null {
   // An instant waits for the zone (server render without `timeZone`: empty).
   if (input === null || input === undefined || (isInstant(input) && !zone)) return null;
   const w = toPlainDateTime(input, zone ?? undefined);
@@ -58,6 +61,7 @@ export function valueOf(input: unknown, granularity: PickerGranularity, zone: st
   if (granularity === 'year') return plainDate(w.year, 1, 1);
   if (granularity === 'month') return plainDate(w.year, w.month, 1);
   if (granularity === 'day') return toPlainDate(w);
+  if (isPeriod(granularity)) return periodStart(w, granularity, firstDay);
   const t = granularity === 'hour' ? plainTime(w.hour, 0) : granularity === 'minute' ? plainTime(w.hour, w.minute) : plainTime(w.hour, w.minute, w.second);
   return plainDateTime(w, t);
 }

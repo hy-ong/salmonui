@@ -9,6 +9,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   previousDecade: 'پچھلی دہائی',
   nextDecade: 'اگلی دہائی',
   today: 'آج',
+  quarterLabel: 'سہ ماہی {quarter}',
   weekNumber: 'ہفتہ',
   weekNumberHeader: 'ہفتہ نمبر',
   weekNumberLabel: 'ہفتہ نمبر {week}',
@@ -19,7 +20,9 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
 
 export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
   yearPlaceholder: 'سال',
+  quarterPlaceholder: '–',
   monthPlaceholder: 'ماہ',
+  weekPlaceholder: '––',
   dayPlaceholder: 'دن',
   hourPlaceholder: '––',
   minutePlaceholder: '––',
@@ -27,7 +30,9 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   // CLDR writes AM and PM in Latin letters in Urdu.
   dayPeriodPlaceholder: 'AM',
   yearLabel: 'سال',
+  quarterLabel: 'سہ ماہی',
   monthLabel: 'مہینہ',
+  weekLabel: 'ہفتہ',
   dayLabel: 'دن',
   hourLabel: 'گھنٹہ',
   minuteLabel: 'منٹ',
@@ -46,12 +51,19 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   rangeUnderflow: '{min} یا اس کے بعد کی تاریخ منتخب کریں۔',
   rangeOverflow: '{max} یا اس سے پہلے کی تاریخ منتخب کریں۔',
   unavailable: 'یہ تاریخ دستیاب نہیں ہے۔',
+  now: 'ابھی',
+  apply: 'لاگو کریں',
+  cancel: 'منسوخ کریں',
+  presets: 'پہلے سے طے شدہ انتخاب',
+  removeDate: 'ہٹائیں: {date}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
   chooseRange: 'تاریخوں کی حد منتخب کریں',
   startDate: 'تاریخِ آغاز',
   endDate: 'تاریخِ اختتام',
+  startTime: 'وقتِ آغاز',
+  endTime: 'وقتِ اختتام',
   presets: 'پہلے سے طے شدہ انتخاب',
   apply: 'لاگو کریں',
   cancel: 'منسوخ کریں',
@@ -70,6 +82,21 @@ export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freez
   openTimeList: 'وقت منتخب کریں',
   clear: 'صاف کریں',
   timeList: 'اوقات',
+  rangeUnderflow: '{min} یا اس کے بعد کا وقت منتخب کریں۔',
+  rangeOverflow: '{max} یا اس سے پہلے کا وقت منتخب کریں۔',
+  unavailable: 'یہ وقت دستیاب نہیں ہے۔',
+  now: 'ابھی',
+  apply: 'لاگو کریں',
+  cancel: 'منسوخ کریں',
+});
+
+export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'وقت منتخب کریں',
+  startTime: 'وقتِ آغاز',
+  endTime: 'وقتِ اختتام',
+  apply: 'لاگو کریں',
+  cancel: 'منسوخ کریں',
+  clear: 'صاف کریں',
   rangeUnderflow: '{min} یا اس کے بعد کا وقت منتخب کریں۔',
   rangeOverflow: '{max} یا اس سے پہلے کا وقت منتخب کریں۔',
   unavailable: 'یہ وقت دستیاب نہیں ہے۔',

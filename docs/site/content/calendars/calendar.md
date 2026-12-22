@@ -3,7 +3,7 @@ title: Calendar
 description: An inline month, year and decade calendar with single or multiple selection, bounds, disabled days, custom day cells, week numbers, calendar systems and the APG date grid keyboard model.
 category: Calendars
 order: 10
-demos: [calendar-basic, calendar-multiple, calendar-disabled-days]
+demos: [calendar-basic, calendar-multiple, calendar-disabled-days, calendar-full]
 ---
 
 `Calendar` is an inline calendar: a header with previous and next buttons
@@ -69,8 +69,8 @@ cannot be selected.
 
 `renderDay(ctx)` replaces the content of a day cell and `getDayProps(ctx)`
 adds a `className`, `style`, `title` or `data-*` attributes. Both are called
-only for the cells that are rendered. `ctx` carries `date`, `selected`,
-`disabled`, `outside`, `today`, `focused`, `inRange`, `rangeStart` and
+only for the cells that are rendered. `ctx` carries `date`, `text` (the day
+number, the default content), `selected`, `disabled`, `outside`, `today`, `focused`, `inRange`, `rangeStart` and
 `rangeEnd`.
 
 ```tsx
@@ -80,11 +80,29 @@ only for the cells that are rendered. `ctx` carries `date`, `selected`,
 />
 ```
 
+`renderCell(ctx)` does the same for the month, quarter and year cells of the
+year and decade views; its `ctx` carries `view`, `date` (the first day of the
+period), `text`, `selected`, `disabled`, `outside`, `today` and `focused`.
+
 `showOutsideDays` shows the days of the previous and next month in the six
-week grid (hidden by default); they carry `data-outside`
-and are selectable.
+week grid (hidden by default in the compact day calendar); they carry
+`data-outside` and are selectable.
 
 <!-- demo: calendar-disabled-days -->
+
+## Full-size calendar
+
+`layout="full"` fills the inline size of the container with large cells: the
+number sits at the top and `renderDay` / `renderCell` content under it.
+Outside days show by default. The default `layout="compact"` is the size the
+pickers use.
+
+`renderHeader(ctx)` replaces the previous button, heading and next button.
+`ctx` carries `view`, `date` (the focused date), `text` (the default
+heading), `previous()`, `next()`, `previousDisabled`, `nextDisabled`,
+`setDate(date)` and `setView(view)`. The grid keeps its accessible name.
+
+<!-- demo: calendar-full -->
 
 ## Views
 
@@ -95,7 +113,7 @@ on each side). Activating a cell in a higher view moves back down.
 | Prop | Meaning |
 | --- | --- |
 | `view` / `defaultView` / `onViewChange` | The navigation view: `'month'`, `'year'` or `'decade'`. |
-| `granularity` | What is selected: `'day'` (default), `'month'` (a month picker, value on day 1) or `'year'` (value on January 1); it also sets the deepest view. |
+| `granularity` | What is selected: `'day'` (default), `'week'`, `'month'`, `'quarter'` or `'year'`; it also sets the deepest view. See [Weeks, months, quarters and years](#weeks-months-quarters-and-years). |
 | `minView` / `maxView` | The deepest view (default from `granularity`) and the highest view the heading can reach (default `'decade'`). |
 | `focusedValue` / `defaultFocusedValue` / `onFocusedValueChange` | The date the calendar shows and focuses; changes by buttons and keys fire `onFocusedValueChange`. |
 
@@ -103,7 +121,24 @@ The previous and next buttons are labelled through `localeText`
 (`previousMonth`, `nextMonth`, `previousYear`, `nextYear`,
 `previousDecade`, `nextDecade`).
 
-## Weeks
+## Weeks, months, quarters and years
+
+A period is selected as its first day, a `PlainDate`:
+
+| `granularity` | Value | Selected in |
+| --- | --- | --- |
+| `'week'` | The first day of the week (`firstDayOfWeek`, else the locale's) | Month view; a day selects its whole week |
+| `'month'` | Day 1 of the month | Year view |
+| `'quarter'` | Day 1 of January, April, July or October | Year view, four quarter cells |
+| `'year'` | January 1 | Decade view |
+
+With `min` inside the month, quarter or year, the value is `min`. A week,
+month, quarter or year is disabled when all its days are out of range, and
+`isDateDisabled` gets its first day. `'week'` shows week numbers and outside
+days by default. Quarter cells read `localeText.quarterLabel`
+(`'Q{quarter}'`).
+
+## Week settings
 
 - `firstDayOfWeek` (0 Sunday ... 6 Saturday) defaults to the locale's week
   info (`Intl.Locale#getWeekInfo()`, with a CLDR region fallback and the
@@ -169,7 +204,8 @@ Every part has a `.salmon-calendar__*` class: `__header`, `__nav`,
 `__cell` (year and decade views) and `__today`. State is exposed as data
 attributes on `.salmon-calendar__day`: `data-selected`, `data-today`,
 `data-outside`, `data-disabled`, `data-in-range`, `data-range-start` and
-`data-range-end`. Colors come from the theme's `--salmon-*` variables, so the
+`data-range-end`. The root carries `data-view`, `data-granularity` and, with
+`layout="full"`, `data-layout`. Colors come from the theme's `--salmon-*` variables, so the
 calendar follows the theme's `colorScheme` (light, dark or auto) with no
 calendar-specific theme input; under `forced-colors` the selection, focus,
 today and disabled states use system colors, and under `pointer: coarse`

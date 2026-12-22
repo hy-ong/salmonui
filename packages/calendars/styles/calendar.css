@@ -164,6 +164,16 @@
   border-radius: 0;
 }
 
+.salmon-calendar__cell[data-in-range] {
+  color: var(--salmon-color-primary-text);
+  background: var(--salmon-color-primary-subtle);
+}
+
+/* Week selection: the pointer marks the whole week. */
+.salmon-calendar[data-granularity='week'] tr:has(> .salmon-calendar__day:not([aria-disabled='true']):hover) > .salmon-calendar__day:where(:not([data-empty], [data-in-range])) {
+  background: var(--salmon-surface-hover);
+}
+
 .salmon-calendar__day[data-range-start] {
   border-start-start-radius: var(--salmon-radius-sm);
   border-end-start-radius: var(--salmon-radius-sm);
@@ -190,6 +200,39 @@
 }
 
 .salmon-calendar[data-disabled] { opacity: 0.6; }
+
+/* layout="full": the calendar fills its container and every cell has room
+   for content under its number. */
+.salmon-calendar[data-layout='full'] {
+  display: flex;
+  inline-size: 100%;
+}
+
+.salmon-calendar[data-layout='full'] .salmon-calendar__month { flex: 1 1 0; min-inline-size: 0; }
+.salmon-calendar[data-layout='full'] .salmon-calendar__grid {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-spacing: var(--salmon-space-1);
+  text-align: start;
+}
+
+.salmon-calendar[data-layout='full'] .salmon-calendar__weekday { padding-inline: var(--salmon-space-2); text-align: start; }
+.salmon-calendar[data-layout='full'] .salmon-calendar__week-header { inline-size: 3em; }
+.salmon-calendar[data-layout='full'] :is(.salmon-calendar__day, .salmon-calendar__cell) {
+  inline-size: auto;
+  block-size: 96px;
+  padding: var(--salmon-space-2);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  border-block-start: 1px solid var(--salmon-border-subtle);
+}
+
+/* A large cell is tinted, not filled: its content keeps its own colors. */
+.salmon-calendar[data-layout='full'] :is(.salmon-calendar__day, .salmon-calendar__cell)[data-selected] {
+  color: var(--salmon-color-primary-text);
+  background: var(--salmon-color-primary-subtle);
+  border-block-start-color: var(--salmon-color-primary);
+}
 
 .salmon-calendar__day:focus-visible,
 .salmon-calendar__cell:focus-visible,
@@ -219,7 +262,8 @@
   .salmon-calendar__day[data-selected]:not([data-in-range]),
   .salmon-calendar__day[data-range-start],
   .salmon-calendar__day[data-range-end],
-  .salmon-calendar__cell[data-selected] {
+  .salmon-calendar__cell[data-selected],
+  .salmon-calendar[data-layout='full'] :is(.salmon-calendar__day, .salmon-calendar__cell)[data-selected] {
     forced-color-adjust: none;
     color: HighlightText;
     background: Highlight;

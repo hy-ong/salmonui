@@ -9,6 +9,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   previousDecade: 'Նախորդ տասնամյակ',
   nextDecade: 'Հաջորդ տասնամյակ',
   today: 'Այսօր',
+  quarterLabel: 'Եռամսյակ {quarter}',
   weekNumber: 'Շբթ.',
   weekNumberHeader: 'Շաբաթ',
   weekNumberLabel: 'Շաբաթ {week}',
@@ -19,7 +20,9 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
 
 export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze({
   yearPlaceholder: 'տտտտ',
+  quarterPlaceholder: '–',
   monthPlaceholder: 'աա',
+  weekPlaceholder: '––',
   dayPlaceholder: 'օօ',
   hourPlaceholder: '––',
   minutePlaceholder: '––',
@@ -27,7 +30,9 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   // Intl also formats the Armenian day periods as AM and PM.
   dayPeriodPlaceholder: 'AM',
   yearLabel: 'տարի',
+  quarterLabel: 'եռամսյակ',
   monthLabel: 'ամիս',
+  weekLabel: 'շաբաթ',
   dayLabel: 'օր',
   hourLabel: 'ժամ',
   minuteLabel: 'րոպե',
@@ -46,12 +51,19 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   rangeUnderflow: 'Ամենավաղ հասանելի արժեքը՝ {min}',
   rangeOverflow: 'Ամենաուշ հասանելի արժեքը՝ {max}',
   unavailable: 'Այս ամսաթիվը հասանելի չէ։',
+  now: 'Հիմա',
+  apply: 'Կիրառել',
+  cancel: 'Չեղարկել',
+  presets: 'Պատրաստի միջակայքեր',
+  removeDate: 'Հեռացնել «{date}»',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
   chooseRange: 'Ընտրել ամսաթվերի միջակայք',
   startDate: 'Սկզբի ամսաթիվ',
   endDate: 'Ավարտի ամսաթիվ',
+  startTime: 'Սկզբի ժամ',
+  endTime: 'Ավարտի ժամ',
   presets: 'Պատրաստի միջակայքեր',
   apply: 'Կիրառել',
   cancel: 'Չեղարկել',
@@ -70,6 +82,21 @@ export const timePicker: LocalePack['timePicker'] = /* @__PURE__ */ Object.freez
   openTimeList: 'Ընտրել ժամը',
   clear: 'Մաքրել',
   timeList: 'Ժամեր',
+  rangeUnderflow: 'Ամենավաղ հասանելի ժամը՝ {min}',
+  rangeOverflow: 'Ամենաուշ հասանելի ժամը՝ {max}',
+  unavailable: 'Այս ժամը հասանելի չէ։',
+  now: 'Հիմա',
+  apply: 'Կիրառել',
+  cancel: 'Չեղարկել',
+});
+
+export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Object.freeze({
+  chooseRange: 'Ընտրել ժամը',
+  startTime: 'Սկզբի ժամ',
+  endTime: 'Ավարտի ժամ',
+  apply: 'Կիրառել',
+  cancel: 'Չեղարկել',
+  clear: 'Մաքրել',
   rangeUnderflow: 'Ամենավաղ հասանելի ժամը՝ {min}',
   rangeOverflow: 'Ամենաուշ հասանելի ժամը՝ {max}',
   unavailable: 'Այս ժամը հասանելի չէ։',

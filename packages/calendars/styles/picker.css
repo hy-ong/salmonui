@@ -83,11 +83,63 @@
 
 .salmon-picker__control:hover { border-color: var(--salmon-border-strong); }
 .salmon-picker__control:focus-within { border-color: var(--salmon-border-selected); }
-.salmon-picker[data-invalid] .salmon-picker__control { border-color: var(--salmon-state-invalid); }
-.salmon-picker[data-disabled] .salmon-picker__control {
-  color: var(--salmon-text-disabled);
+/* Looks of the control (`variant`); `outlined` is the rule above. */
+.salmon-picker[data-variant='filled'] .salmon-picker__control:not(:focus-within) {
+  background: var(--salmon-surface-sunken);
+  border-color: transparent;
+}
+
+.salmon-picker[data-variant='filled'] .salmon-picker__control:hover:not(:focus-within) { background: var(--salmon-surface-hover); }
+.salmon-picker[data-variant='borderless'] .salmon-picker__control {
+  background: transparent;
+  border-color: transparent;
+}
+
+.salmon-picker[data-variant='borderless'] .salmon-picker__control:focus-within { outline: none; }
+.salmon-picker[data-variant='underlined'] .salmon-picker__control {
+  background: transparent;
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+/* The bottom edge doubles instead of an outline around no box. */
+.salmon-picker[data-variant='underlined'] .salmon-picker__control:focus-within {
+  outline: none;
+  box-shadow: 0 1px 0 0 var(--salmon-border-selected);
+}
+
+.salmon-picker[data-warning] .salmon-picker__control.salmon-picker__control {
+  border-color: var(--salmon-color-warning-border);
+  outline-color: var(--salmon-color-warning-border);
+}
+
+.salmon-picker[data-invalid] .salmon-picker__control.salmon-picker__control {
+  border-color: var(--salmon-state-invalid);
+  outline-color: var(--salmon-state-focus-ring);
+}
+
+/* Without a border the text carries the state. */
+.salmon-picker[data-variant='borderless'][data-warning] .salmon-picker__control.salmon-picker__control {
+  color: var(--salmon-color-warning-text);
+  border-color: transparent;
+}
+
+.salmon-picker[data-variant='borderless'][data-invalid] .salmon-picker__control.salmon-picker__control {
+  color: var(--salmon-color-danger-text);
+  border-color: transparent;
+}
+
+.salmon-picker[data-disabled] .salmon-picker__control.salmon-picker__control { color: var(--salmon-text-disabled); }
+.salmon-picker[data-disabled]:not([data-variant='borderless']) .salmon-picker__control.salmon-picker__control {
   background: var(--salmon-surface-disabled);
   border-color: var(--salmon-border-subtle);
+}
+
+.salmon-picker__adornment {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  color: var(--salmon-text-secondary);
 }
 
 .salmon-picker__field {
@@ -130,6 +182,31 @@
   transform: none;
 }
 
+/* The same after a start adornment, in the second cell. */
+.salmon-picker__control:has(> .salmon-picker__adornment:first-child + .salmon-picker__field + .salmon-picker__placeholder) {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: auto 1fr;
+}
+
+.salmon-picker__adornment:first-child + .salmon-picker__field,
+.salmon-picker__adornment:first-child + .salmon-picker__field + .salmon-picker__placeholder {
+  grid-area: 1 / 2;
+  position: static;
+  transform: none;
+}
+
+.salmon-picker__adornment:first-child { order: -2; }
+
+/* One watermark over two fields: a zero-width item between the adornment and the start field. */
+.salmon-picker__adornment:first-child ~ [class*='__separator'] ~ .salmon-picker__placeholder {
+  position: static;
+  order: -1;
+  inline-size: 0;
+  margin-inline-end: calc(-1 * var(--salmon-space-2));
+  transform: none;
+}
+
 .salmon-picker__trigger,
 .salmon-picker__clear {
   flex: none;
@@ -160,6 +237,9 @@
 .salmon-picker__trigger::before,
 .salmon-picker__clear::before,
 .salmon-picker__clear::after { scale: var(--salmon-control-scale, 1); }
+
+/* `triggerIcon` replaces the drawn icon. */
+.salmon-picker__trigger:not(:empty)::before { display: none; }
 
 .salmon-picker__trigger[data-icon='calendar']::before {
   content: '';
@@ -264,6 +344,14 @@
   padding-block-start: var(--salmon-space-4);
 }
 
+.salmon-picker__button[data-now] { margin-inline-end: auto; }
+
+.salmon-picker__footer {
+  margin-block-start: var(--salmon-space-4);
+  padding-block-start: var(--salmon-space-4);
+  border-block-start: 1px solid var(--salmon-border-subtle);
+}
+
 /* Neutral buttons follow Button's neutral solid (Apple's bordered button): the
    text color over whatever is behind it, no outline; hover one step further. */
 .salmon-picker__button {
@@ -311,17 +399,103 @@
 .salmon-time-list__option[data-selected] { color: var(--salmon-color-primary-on); background: var(--salmon-color-primary); }
 .salmon-time-list__option[data-disabled] { color: var(--salmon-text-disabled); cursor: default; }
 
+/* Time columns: one list per unit, the chosen option at the top. */
+.salmon-time-columns {
+  --salmon-time-option: var(--salmon-control-height-md, 32px);
+  display: flex;
+  gap: var(--salmon-space-1);
+}
+
+.salmon-time-columns__column {
+  position: relative;
+  flex: 1 1 0;
+  min-inline-size: 3.5rem;
+  block-size: calc(var(--salmon-time-option) * 7);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: var(--salmon-radius-sm);
+  outline: none;
+}
+
+/* Room for the last option to reach the top. */
+.salmon-time-columns__column::after {
+  content: '';
+  display: block;
+  block-size: calc(var(--salmon-time-option) * 6);
+}
+
+.salmon-time-columns__column:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
+}
+
+.salmon-time-columns__option {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  block-size: var(--salmon-time-option);
+  padding-inline: var(--salmon-space-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  border-radius: var(--salmon-radius-sm);
+  cursor: pointer;
+}
+
+.salmon-time-columns__option:hover { background: var(--salmon-surface-hover); }
+.salmon-time-columns__option[data-selected] { color: var(--salmon-color-primary-on); background: var(--salmon-color-primary); }
+.salmon-time-columns__option[data-disabled] { color: var(--salmon-text-disabled); background: none; cursor: default; }
+
+/* Preset lists of DatePicker and DateRangePicker. */
+.salmon-picker__presets {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 9rem;
+  padding-inline-end: var(--salmon-space-3);
+  border-inline-end: 1px solid var(--salmon-border-subtle);
+  outline: none;
+}
+
+.salmon-picker__presets:focus-visible .salmon-picker__preset[data-active] {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
+}
+
+.salmon-picker__preset {
+  padding: var(--salmon-space-1) var(--salmon-space-2);
+  border-radius: var(--salmon-radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.salmon-picker__preset:hover,
+.salmon-picker__preset[data-active] { background: var(--salmon-surface-hover); }
+.salmon-picker__preset[data-selected] { color: var(--salmon-color-primary-text); font-weight: var(--salmon-font-weight-semibold); }
+.salmon-picker__preset[aria-disabled='true'] { color: var(--salmon-text-disabled); cursor: default; }
+
+.salmon-picker__popup[data-mode='modal'] .salmon-picker__presets {
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding-inline-end: 0;
+  border-inline-end: 0;
+}
+
 /* Coarse pointers get 44 px targets. */
 @media (pointer: coarse) {
   .salmon-picker__trigger,
   .salmon-picker__clear { inline-size: 44px; block-size: 44px; }
   .salmon-picker__control { min-block-size: 44px; }
   .salmon-time-list__option { block-size: 44px; }
+  .salmon-time-columns { --salmon-time-option: 44px; }
+  .salmon-time-columns__column { block-size: calc(var(--salmon-time-option) * 5); }
+  .salmon-time-columns__column::after { block-size: calc(var(--salmon-time-option) * 4); }
   .salmon-picker__button { min-block-size: 44px; }
 }
 
 @media (forced-colors: active) {
   .salmon-time-list__option[data-active] { outline: 1px solid Highlight; }
+  .salmon-time-columns__option[data-selected],
   .salmon-time-list__option[data-selected] { forced-color-adjust: none; color: HighlightText; background: Highlight; }
   .salmon-picker__clear::before,
   .salmon-picker__clear::after { background: ButtonText; }
