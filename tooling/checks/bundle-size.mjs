@@ -499,6 +499,9 @@ export const BUDGETS = [
   { name: '@salmonui/buttons/tag-group, all chunks', exports: ['@salmonui/buttons/tag-group'], budget: 5.4 * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
   // Cascade layers (2026-11-26): measured with layers + 5 %.
   { name: '@salmonui/buttons/tag-group/styles.css', css: ['@salmonui/buttons/tag-group/styles.css'], budget: 1347, external: [] },
+  // Icon: a server-safe wrapper. First gates, estimated: set them to measured + 5 %.
+  { name: '@salmonui/buttons/icon', exports: ['@salmonui/buttons/icon'], budget: 0.6 * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
+  { name: '@salmonui/buttons/icon/styles.css', css: ['@salmonui/buttons/icon/styles.css'], budget: 450, external: [] },
   // Pivot engine: the whole engine entry (the formula
   // parser included, since compute is synchronous) and the formula parser alone (`./pivot/formula`, what a
   // calculated field editor loads to validate formulas).

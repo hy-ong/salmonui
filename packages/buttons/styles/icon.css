@@ -1,0 +1,39 @@
+/* @salmonui/buttons/icon/styles.css. The color is inherited and the size
+   follows the font size. Logical properties only. */
+
+.salmon-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1em;
+  block-size: 1em;
+  color: inherit;
+  line-height: 1;
+  vertical-align: -0.125em;
+}
+
+/* The class's display would override the native hidden attribute. */
+.salmon-icon[hidden] {
+  display: none;
+}
+
+.salmon-icon > svg {
+  inline-size: 1em;
+  block-size: 1em;
+}
+
+.salmon-icon[data-spin] > * {
+  animation: salmon-icon-spin 1s linear infinite;
+}
+@keyframes salmon-icon-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salmon-icon[data-spin] > * {
+    animation-duration: 2.4s;
+  }
+}
