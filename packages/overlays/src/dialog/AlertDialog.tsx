@@ -153,7 +153,7 @@ export interface ConfirmOptions extends Pick<AlertDialogProps, 'title' | 'descri
 interface Entry {
   readonly id: number;
   readonly kind: 'confirm' | 'alert';
-  readonly options: ConfirmOptions;
+  readonly options: Omit<ConfirmOptions, 'signal'>;
   readonly resolve: (value: boolean) => void;
 }
 
@@ -174,13 +174,16 @@ export function DialogProvider(props: { readonly children?: ReactNode }): ReactE
     push(kind, options) {
       return new Promise<boolean>((resolve) => {
         const id = ++seq.n;
+        const { signal, ...rest } = options;
+        const abort = (): void => done(false);
         const done = (value: boolean): void => {
+          signal?.removeEventListener('abort', abort);
           setEntries((list) => list.filter((e) => e.id !== id));
           resolve(value);
         };
-        if (options.signal?.aborted) return resolve(false);
-        options.signal?.addEventListener('abort', () => done(false), { once: true });
-        setEntries((list) => [...list, { id, kind, options, resolve: done }]);
+        if (signal?.aborted) return resolve(false);
+        signal?.addEventListener('abort', abort);
+        setEntries((list) => [...list, { id, kind, options: rest, resolve: done }]);
       });
     },
   }));
@@ -199,7 +202,11 @@ export function DialogProvider(props: { readonly children?: ReactNode }): ReactE
             if (!result?.then) return current.resolve(true);
             return result.then(() => current.resolve(true));
           }}
-          onCancel={() => current.resolve(false)}
+          // `onCancel` adds the Cancel button; an alert has one action and settles when it closes.
+          onCancel={current.kind === 'confirm' ? () => current.resolve(false) : undefined}
+          onOpenChange={(open) => {
+            if (!open) current.resolve(false);
+          }}
         />
       ) : null}
     </QueueContext>

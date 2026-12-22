@@ -185,17 +185,27 @@ export function Splitter(props: SplitterProps): ReactElement {
     const b0 = outer(eb);
     const lo = Math.max(toPx(a.minSize, total, 0), a0 + b0 - toPx(b.maxSize, total, Infinity));
     const hi = Math.min(toPx(a.maxSize, total, Infinity), a0 + b0 - toPx(b.minSize, total, 0));
-    // A pane without an explicit size keeps filling (only the other one gets a basis).
+    // A pane without an explicit size keeps filling (only the other one gets a basis), unless a third
+    // pane fills too: that one would take part of the change, so both get a basis.
     const sa = ss[a.id] ?? a.defaultSize;
     const sb = ss[b.id] ?? b.defaultSize;
-    const setA = sa !== undefined || sb === undefined;
-    const setB = sb !== undefined;
+    const shared = ps.some((p) => p !== a && p !== b && !isCollapsed(p) && (ss[p.id] ?? p.defaultSize) === undefined);
+    const setA = shared || sa !== undefined || sb === undefined;
+    const setB = shared || sb !== undefined;
+    // The inline flex React rendered. It is put back before React takes over again: React skips a style
+    // whose value did not change, so a leftover drag size would stay.
+    const fa = ea.style.flex;
+    const fb = eb.style.flex;
+    const restore = (): void => {
+      ea.style.flex = fa;
+      eb.style.flex = fb;
+    };
     let last = { [a.id]: a0, [b.id]: b0 };
     const apply = (delta: number): Record<string, number> => {
       const na = Math.min(Math.max(a0 + delta, lo), Math.max(lo, hi));
       const nb = a0 + b0 - na;
-      if (setA) ea.style.flexBasis = `${na}px`;
-      if (setB) eb.style.flexBasis = `${nb}px`;
+      if (setA) ea.style.flex = `0 0 ${na}px`;
+      if (setB) eb.style.flex = `0 0 ${nb}px`;
       last = { [a.id]: na, [b.id]: nb };
       return last;
     };
@@ -206,9 +216,10 @@ export function Splitter(props: SplitterProps): ReactElement {
       if (setB) next[b.id] = inUnit(last[b.id] as number, sb, total);
       if (l.sizesProp === undefined) setInnerSizes(next);
       l.onSizesChange?.(next);
-      syncAria();
+      // After the callback, so it can still measure the resized panes; React renders the new sizes next.
+      restore();
     };
-    return { apply, commit, a0, lo, hi, cancel: () => apply(0), ids: [a.id, b.id] as const };
+    return { apply, commit, a0, lo, hi, cancel: restore, ids: [a.id, b.id] as const };
   };
   const logical = (dx: number, dy: number): number => {
     if (!horizontal) return dy;
@@ -218,14 +229,19 @@ export function Splitter(props: SplitterProps): ReactElement {
 
   // Both handlers are attached to active separators only (never while `disabled`).
   const onPointerDown = (i: number) => (e: ReactPointerEvent<HTMLDivElement>) => {
+    // A collapsed pane has a fixed size until it is expanded.
+    if (isCollapsed(panes[i] as Pane) || isCollapsed(panes[i + 1] as Pane)) return;
     const sep = e.currentTarget;
     const r = begin(i);
     const started = startPointerDrag(e.nativeEvent, sep, {
-      onMove: (d) => latest.current.onResize?.(r.apply(logical(d.dx, d.dy))),
+      onMove: (d) => {
+        const next = r.apply(logical(d.dx, d.dy));
+        latest.current.onResize?.(next);
+      },
       onEnd: (d, cancelled) => {
         sep.removeAttribute('data-dragging');
-        if (cancelled) r.cancel();
-        else if (d.dx || d.dy) r.commit();
+        if (!cancelled && (d.dx || d.dy)) r.commit();
+        else r.cancel();
       },
     });
     if (started) {
@@ -243,6 +259,7 @@ export function Splitter(props: SplitterProps): ReactElement {
       toggle(a.collapsible ? a : b, 'keyboard');
       return;
     }
+    if (isCollapsed(a) || isCollapsed(b)) return;
     const step = e.shiftKey ? 50 : 10;
     const fwd = horizontal ? 'ArrowRight' : 'ArrowDown';
     const back = horizontal ? 'ArrowLeft' : 'ArrowUp';

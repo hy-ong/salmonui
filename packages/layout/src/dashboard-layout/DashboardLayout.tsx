@@ -340,9 +340,18 @@ export function DashboardLayout(props: DashboardLayoutProps): ReactElement {
                 data-static={item.static ? '' : undefined}
                 data-grabbed={grab?.id === id ? '' : undefined}
                 style={{ '--salmon-dashboard-x': item.x + 1, '--salmon-dashboard-y': item.y + 1, '--salmon-dashboard-w': item.w, '--salmon-dashboard-h': item.h, '--salmon-dashboard-order': order.indexOf(id), ...panelStyle } as CSSProperties}
-                onPointerDown={draggable && !item.static ? (e) => beginPointer(e, id, null) : undefined}
-                onKeyDown={movable ? onKeyDown(id) : undefined}
-                onBlur={movable ? onBlur(id) : undefined}
+                onPointerDown={(e) => {
+                  p.onPointerDown?.(e);
+                  if (draggable && !item.static) beginPointer(e, id, null);
+                }}
+                onKeyDown={(e) => {
+                  p.onKeyDown?.(e);
+                  if (movable) onKeyDown(id)(e);
+                }}
+                onBlur={(e) => {
+                  p.onBlur?.(e);
+                  if (movable) onBlur(id)(e);
+                }}
                 data-draggable={draggable && !item.static && !dragHandle ? '' : undefined}
               >
                 {header !== undefined ? (

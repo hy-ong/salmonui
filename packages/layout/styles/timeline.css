@@ -74,7 +74,9 @@
 .salmon-timeline-item[data-tone='warning'] > .salmon-timeline-marker { color: var(--salmon-color-warning); }
 .salmon-timeline-item[data-tone='danger'] > .salmon-timeline-marker { color: var(--salmon-color-danger); }
 
-.salmon-timeline-item[aria-disabled='true'] {
+.salmon-timeline-item[aria-disabled='true'],
+.salmon-timeline-item[aria-disabled='true'] > .salmon-timeline-opposite,
+.salmon-timeline-item[aria-disabled='true'] > .salmon-timeline-marker {
   color: var(--salmon-text-disabled);
 }
 
