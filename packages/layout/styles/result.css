@@ -1,0 +1,120 @@
+/* @salmonui/layout/result: Result. Self-contained; logical properties only. */
+
+.salmon-result {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--salmon-space-4);
+  padding: var(--salmon-result-padding, var(--salmon-space-8) var(--salmon-space-5));
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-md);
+  line-height: var(--salmon-line-height-normal);
+  text-align: center;
+  color: var(--salmon-text-primary);
+}
+
+.salmon-result-icon {
+  display: flex;
+  justify-content: center;
+  max-inline-size: 100%;
+  font-size: 64px;
+  line-height: 1;
+  color: var(--salmon-color-primary);
+}
+
+.salmon-result[data-status="success"] > .salmon-result-icon {
+  color: var(--salmon-color-success);
+  --salmon-result-on: var(--salmon-color-success-on);
+}
+
+.salmon-result[data-status="error"] > .salmon-result-icon {
+  color: var(--salmon-color-danger);
+  --salmon-result-on: var(--salmon-color-danger-on);
+}
+
+.salmon-result[data-status="info"] > .salmon-result-icon {
+  color: var(--salmon-color-info);
+  --salmon-result-on: var(--salmon-color-info-on);
+}
+
+.salmon-result[data-status="warning"] > .salmon-result-icon {
+  color: var(--salmon-color-warning);
+  --salmon-result-on: var(--salmon-color-warning-on);
+}
+
+.salmon-result-symbol {
+  inline-size: 64px;
+  block-size: 64px;
+}
+
+.salmon-result-glyph {
+  fill: none;
+  stroke: var(--salmon-result-on);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.salmon-result-art {
+  inline-size: 200px;
+  max-inline-size: 100%;
+  block-size: auto;
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.salmon-result-art-shape {
+  fill: var(--salmon-surface-sunken);
+  stroke: var(--salmon-text-secondary);
+}
+
+.salmon-result-art-line {
+  stroke: var(--salmon-text-secondary);
+}
+
+.salmon-result-art-accent {
+  stroke: var(--salmon-color-primary);
+}
+
+.salmon-result-title {
+  font-size: calc(var(--salmon-font-size-lg) * 1.5);
+  font-weight: 600;
+  line-height: var(--salmon-line-height-tight);
+}
+
+.salmon-result-description {
+  max-inline-size: 40rem;
+  color: var(--salmon-text-secondary);
+}
+
+.salmon-result-action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--salmon-space-3);
+  margin-block-start: var(--salmon-space-3);
+}
+
+.salmon-result-content {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  margin-block-start: var(--salmon-space-3);
+  padding: var(--salmon-space-4);
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+  background: var(--salmon-surface-sunken);
+  text-align: start;
+  --salmon-group-gap: var(--salmon-space-4);
+}
+
+@media (forced-colors: active) {
+  .salmon-result > .salmon-result-icon { color: CanvasText; }
+  .salmon-result-glyph { stroke: Canvas; }
+  .salmon-result-art-shape { fill: Canvas; stroke: CanvasText; }
+  .salmon-result-art-line { stroke: CanvasText; }
+  .salmon-result-art-accent { stroke: Highlight; }
+  .salmon-result-content { border: 1px solid CanvasText; }
+}
