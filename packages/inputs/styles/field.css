@@ -47,6 +47,20 @@
   color: var(--salmon-color-danger-text);
 }
 
+.salmon-field-warning {
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-sm);
+  line-height: var(--salmon-line-height-normal);
+  color: var(--salmon-color-warning-text);
+}
+
+/* A label followed by its hint button (`tooltip`). */
+.salmon-field-label-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--salmon-space-2);
+  padding: 0;
+}
 
 /* Visually hidden native carriers. */
 .salmon-visually-hidden {

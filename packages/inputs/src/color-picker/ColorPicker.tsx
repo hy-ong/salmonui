@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, useRequiredDescription, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { NULL_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
@@ -157,7 +158,8 @@ const loadPopover = (): Promise<PopoverModule> => import('./popover.js');
  * `role="dialog"` that takes focus on open and returns it to the trigger
  * on close. A hidden input with `name` submits the value.
  */
-export function ColorPicker(props: ColorPickerProps): ReactNode {
+export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
+  const props = useFormControl(ownProps, NULL_CONTROL);
   const t = useLocaleText('colorPicker', props.localeText);
   const format = props.valueFormat ?? 'hexa';
   const confirm = props.commitBehavior !== 'immediate';
@@ -342,9 +344,9 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
       <div ref={rootRef} className={cx('salmon-field salmon-color-picker', props.className)} style={props.style} data-size={props.size ?? 'md'} data-inline={inline ? '' : undefined} data-required={field.inputProps['aria-required'] ? '' : undefined} {...field.rootProps}>
         {inline ? (
           labelled ? (
-            <div className="salmon-field-label" id={field.labelId}>
+            <FieldLabel as="div" field={field}>
               {props.label}
-            </div>
+            </FieldLabel>
           ) : null
         ) : (
           <FieldLabel field={field}>{props.label}</FieldLabel>

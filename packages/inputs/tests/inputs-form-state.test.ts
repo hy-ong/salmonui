@@ -38,9 +38,10 @@ describe('useFormState on the server', () => {
 });
 
 describe('requiredMark', () => {
-  it('Form and Field write data-required-mark only when set', () => {
+  it('Form marks required fields unless told otherwise; Field writes data-required-mark only when set', () => {
     assert.match(html(h(Form, { requiredMark: true })), /^<form[^>]*data-required-mark="true"/);
-    assert.doesNotMatch(html(h(Form, null)), /data-required-mark/);
+    assert.match(html(h(Form, null)), /^<form[^>]*data-required-mark="true"/);
+    assert.match(html(h(Form, { requiredMark: false })), /^<form[^>]*data-required-mark="false"/);
     const field = (requiredMark?: boolean) => html(h(Field, { label: 'Code', required: true, requiredMark, children: ({ inputProps }) => h('input', inputProps) }));
     assert.match(field(true), /class="salmon-field"[^>]*data-required-mark="true"/);
     assert.match(field(false), /data-required-mark="false"/);

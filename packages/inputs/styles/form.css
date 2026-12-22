@@ -15,6 +15,8 @@
      field) marks its label whether or not the control is required, and on
      a Form.Section marks its title: the mark without native validation. */
 
+[data-required-mark='true'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not([data-required-mark='false']):is(:has(:required, [aria-required='true']), [aria-required='true'], [data-required]) > .salmon-field-label-row > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label)::before,
+.salmon-field[data-required-mark='true'] > .salmon-field-label-row > .salmon-field-label::before,
 [data-required-mark='true'] :is(.salmon-field, .salmon-dropdown-field):not([data-required-mark='false']):is(:has(:required, [aria-required='true']), [aria-required='true'], [data-required]) > :is(.salmon-field-label, .salmon-dropdown-field-label)::before,
 .salmon-field[data-required-mark='true'] > .salmon-field-label::before,
 .salmon-form-section[data-required-mark='true'] > .salmon-form-section-title::before {
@@ -62,4 +64,304 @@
 
 .salmon-form-section-error {
   margin-block-end: var(--salmon-space-4);
+}
+
+/* "Optional" text (`data-required-mark="optional"`) after the label of a field
+   that is not required; it keeps the colon (`data-colon`) behind it. */
+[data-required-mark='optional'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not([data-required-mark='false'], [data-required-mark='true'], [data-required-mark='true'] *, :has(:required, [aria-required='true']), [aria-required='true'], [data-required]) > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label),
+[data-required-mark='optional'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not([data-required-mark='false'], [data-required-mark='true'], [data-required-mark='true'] *, :has(:required, [aria-required='true']), [aria-required='true'], [data-required]) > .salmon-field-label-row > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label) {
+  --_salmon-label-optional: ' ' var(--salmon-form-optional);
+}
+
+[data-required-mark='optional'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not([data-required-mark='false'], [data-required-mark='true'], [data-required-mark='true'] *, :has(:required, [aria-required='true']), [aria-required='true'], [data-required]) > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label)::after,
+[data-required-mark='optional'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not([data-required-mark='false'], [data-required-mark='true'], [data-required-mark='true'] *, :has(:required, [aria-required='true']), [aria-required='true'], [data-required]) > .salmon-field-label-row > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label)::after {
+  content: var(--_salmon-label-optional, '') var(--_salmon-label-colon, '');
+  font-weight: var(--salmon-font-weight-regular);
+  color: var(--salmon-text-secondary);
+}
+
+/* Form layouts (`layout`). Horizontal looks like vertical on narrow screens. */
+.salmon-form:is([data-layout='vertical'], [data-layout='horizontal']) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salmon-space-5);
+}
+
+.salmon-form:is([data-layout='vertical'], [data-layout='horizontal']) :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *) {
+  display: flex;
+  inline-size: 100%;
+}
+
+.salmon-form[data-layout='inline'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--salmon-space-4) var(--salmon-space-5);
+}
+
+.salmon-form[data-layout='inline'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *):has(> :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label, .salmon-field-label-row)) {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: start;
+  column-gap: var(--salmon-space-3);
+}
+
+.salmon-form[data-layout='inline'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *):has(> :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label, .salmon-field-label-row)) > * {
+  grid-column: 2;
+}
+
+.salmon-form[data-layout='inline'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *):has(> :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label, .salmon-field-label-row)) > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label, .salmon-field-label-row) {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+/* A legend becomes a grid item only when floated. */
+.salmon-form[data-layout='inline'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *):has(> :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label, .salmon-field-label-row)) > legend {
+  float: inline-start;
+}
+
+/* Center the first line on the control box. */
+.salmon-form[data-layout='inline'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *):has(> :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label, .salmon-field-label-row)) > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label) {
+  padding-block: max(0px, (var(--_salmon-form-control-h) - 1lh) / 2);
+}
+
+.salmon-form[data-layout='inline'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *):has(> :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label, .salmon-field-label-row)) > .salmon-field-label-row {
+  min-block-size: var(--_salmon-form-control-h);
+}
+
+.salmon-form[data-layout='inline'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *):has(> :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label, .salmon-field-label-row)) {
+  --_salmon-form-control-h: var(--salmon-control-height-md, 32px);
+}
+
+.salmon-form[data-layout='inline'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *):has(> :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label, .salmon-field-label-row)):is([data-size='sm'], :has(> :is(.salmon-input-group, .salmon-select-trigger, .salmon-combobox-field, .salmon-tree-select-trigger, .salmon-picker__control)[data-size='sm'])) {
+  --_salmon-form-control-h: var(--salmon-control-height-sm, 24px);
+}
+
+.salmon-form[data-layout='inline'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *):has(> :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label, .salmon-field-label-row)):is([data-size='lg'], :has(> :is(.salmon-input-group, .salmon-select-trigger, .salmon-combobox-field, .salmon-tree-select-trigger, .salmon-picker__control)[data-size='lg'])) {
+  --_salmon-form-control-h: var(--salmon-control-height-lg, 40px);
+}
+
+/* No control box to match: the text line is enough. */
+.salmon-form[data-layout='inline'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *):has(> :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label, .salmon-field-label-row)):is(:is(.salmon-choice-group, .salmon-rating, .salmon-slider, .salmon-checkbox, .salmon-switch), :is(.salmon-choice-group, .salmon-rating, .salmon-slider, .salmon-checkbox, .salmon-switch)[data-size]) {
+  --_salmon-form-control-h: 0px;
+}
+
+@media (min-width: 40rem) {
+  .salmon-form[data-layout='horizontal']:not([data-label-width]) {
+    display: grid;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    align-content: start;
+    column-gap: var(--salmon-space-4);
+  }
+
+  .salmon-form[data-layout='horizontal']:not([data-label-width]) > * {
+    grid-column: 1 / -1;
+  }
+
+  .salmon-form[data-layout='horizontal'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *) {
+    display: grid;
+    grid-template-columns: var(--salmon-form-label-width, 8rem) minmax(0, 1fr);
+    column-gap: var(--salmon-space-4);
+  }
+
+  .salmon-form[data-layout='horizontal']:not([data-label-width]) > :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *) {
+    grid-template-columns: subgrid;
+  }
+
+  .salmon-form[data-layout='horizontal'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *) > * {
+    grid-column: 2;
+  }
+
+  .salmon-form[data-layout='horizontal'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *) > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label, .salmon-field-label-row) {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  /* A legend becomes a grid item only when floated. */
+  .salmon-form[data-layout='horizontal'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *) > legend {
+    float: inline-start;
+  }
+
+  /* Center the first line on the control box. */
+  .salmon-form[data-layout='horizontal'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *) > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label) {
+    padding-block: max(0px, (var(--_salmon-form-control-h) - 1lh) / 2);
+  }
+
+  .salmon-form[data-layout='horizontal'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *) > .salmon-field-label-row {
+    min-block-size: var(--_salmon-form-control-h);
+  }
+
+  .salmon-form[data-layout='horizontal'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *) {
+    --_salmon-form-control-h: var(--salmon-control-height-md, 32px);
+  }
+
+  .salmon-form[data-layout='horizontal'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *):is([data-size='sm'], :has(> :is(.salmon-input-group, .salmon-select-trigger, .salmon-combobox-field, .salmon-tree-select-trigger, .salmon-picker__control)[data-size='sm'])) {
+    --_salmon-form-control-h: var(--salmon-control-height-sm, 24px);
+  }
+
+  .salmon-form[data-layout='horizontal'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *):is([data-size='lg'], :has(> :is(.salmon-input-group, .salmon-select-trigger, .salmon-combobox-field, .salmon-tree-select-trigger, .salmon-picker__control)[data-size='lg'])) {
+    --_salmon-form-control-h: var(--salmon-control-height-lg, 40px);
+  }
+
+  /* No control box to match: the text line is enough. */
+  .salmon-form[data-layout='horizontal'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *):is(:is(.salmon-choice-group, .salmon-rating, .salmon-slider, .salmon-checkbox, .salmon-switch), :is(.salmon-choice-group, .salmon-rating, .salmon-slider, .salmon-checkbox, .salmon-switch)[data-size]) {
+    --_salmon-form-control-h: 0px;
+  }
+
+  .salmon-form[data-layout='horizontal'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *) > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label, .salmon-field-label-row) {
+    justify-content: flex-end;
+    text-align: end;
+  }
+
+  .salmon-form[data-layout='horizontal'][data-label-align='start'] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *) > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label, .salmon-field-label-row) {
+    justify-content: flex-start;
+    text-align: start;
+  }
+
+  .salmon-form[data-layout='horizontal'][data-colon] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *) > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label),
+  .salmon-form[data-layout='horizontal'][data-colon] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *) > .salmon-field-label-row > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label) {
+    --_salmon-label-colon: ':';
+  }
+
+  .salmon-form[data-layout='horizontal'][data-colon] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *) > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label)::after,
+  .salmon-form[data-layout='horizontal'][data-colon] :is(.salmon-field, .salmon-dropdown-field, .salmon-picker):not(:is(.salmon-field, .salmon-dropdown-field, .salmon-picker) *) > .salmon-field-label-row > :is(.salmon-field-label, .salmon-dropdown-field-label, .salmon-picker__label)::after {
+    content: var(--_salmon-label-optional, '') var(--_salmon-label-colon, '');
+  }
+}
+
+/* Validation feedback icon (`hasFeedback`) at the end of the control box.
+   Later states win: valid, warning, invalid, validating. */
+:is(.salmon-field, .salmon-dropdown-field, .salmon-picker)[data-feedback]:is([data-valid], [data-warning], [data-invalid], [data-validating]) :is(.salmon-input-group, .salmon-select-trigger, .salmon-combobox-field, .salmon-tree-select-trigger, .salmon-picker__control)::after {
+  content: '';
+  flex: none;
+  align-self: center;
+  inline-size: 16px;
+  block-size: 16px;
+  mask: var(--_salmon-feedback-icon) center / contain no-repeat;
+  background: var(--_salmon-feedback-color);
+}
+
+:is(.salmon-field, .salmon-dropdown-field, .salmon-picker)[data-feedback][data-valid] {
+  --_salmon-feedback-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.3'/%3E%3Cpath d='M5 8.2l2.1 2.1L11 6.2'/%3E%3C/svg%3E");
+  --_salmon-feedback-color: var(--salmon-color-success-text);
+}
+
+:is(.salmon-field, .salmon-dropdown-field, .salmon-picker)[data-feedback][data-warning] {
+  --_salmon-feedback-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2 14.8 13.8H1.2zM8 6.5v3.2M8 11.8v.1'/%3E%3C/svg%3E");
+  --_salmon-feedback-color: var(--salmon-color-warning-text);
+}
+
+:is(.salmon-field, .salmon-dropdown-field, .salmon-picker)[data-feedback][data-invalid] {
+  --_salmon-feedback-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.3'/%3E%3Cpath d='M8 4.8v3.7M8 11.2v.1'/%3E%3C/svg%3E");
+  --_salmon-feedback-color: var(--salmon-color-danger-text);
+}
+
+:is(.salmon-field, .salmon-dropdown-field, .salmon-picker)[data-feedback][data-validating] {
+  --_salmon-feedback-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 8a6 6 0 1 1-6-6'/%3E%3C/svg%3E");
+  --_salmon-feedback-color: var(--salmon-text-secondary);
+}
+
+:is(.salmon-field, .salmon-dropdown-field, .salmon-picker)[data-feedback][data-validating] :is(.salmon-input-group, .salmon-select-trigger, .salmon-combobox-field, .salmon-tree-select-trigger, .salmon-picker__control)::after {
+  animation: salmon-form-spin 1s linear infinite;
+}
+
+@keyframes salmon-form-spin {
+  to { rotate: 1turn; }
+}
+
+/* LabelTooltip: the hint button after a label and its popup. */
+button.salmon-label-tooltip {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 16px;
+  block-size: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--salmon-radius-sm);
+  background: transparent;
+  color: var(--salmon-text-secondary);
+  cursor: help;
+}
+
+button.salmon-label-tooltip::before {
+  content: '';
+  inline-size: 16px;
+  block-size: 16px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.3'/%3E%3Cpath d='M6.2 6.2a1.8 1.8 0 1 1 2.6 1.6c-.6.3-.8.7-.8 1.3M8 11.4v.1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+button.salmon-label-tooltip:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+}
+
+.salmon-label-tooltip-name {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* As .salmon-tooltip, with the popover defaults reset. */
+.salmon-label-tooltip-popup {
+  box-sizing: border-box;
+  inset: 0 auto auto 0;
+  z-index: 1100;
+  inline-size: max-content;
+  max-inline-size: min(280px, calc(100vw - 16px));
+  margin: 0;
+  padding-block: var(--salmon-space-2);
+  padding-inline: var(--salmon-space-3);
+  overflow: visible;
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-sm);
+  line-height: var(--salmon-line-height-tight);
+  color: var(--salmon-text-inverse);
+  background: var(--salmon-text-primary);
+  border: 0;
+  border-radius: var(--salmon-radius-md);
+  overflow-wrap: break-word;
+}
+
+.salmon-label-tooltip-popup:not([data-placed]) {
+  visibility: hidden;
+}
+
+/* A 24px target without moving the label. */
+@media (pointer: coarse) {
+  button.salmon-label-tooltip {
+    inline-size: 24px;
+    block-size: 24px;
+    margin: -4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.salmon-field, .salmon-dropdown-field, .salmon-picker)[data-feedback][data-validating] :is(.salmon-input-group, .salmon-select-trigger, .salmon-combobox-field, .salmon-tree-select-trigger, .salmon-picker__control)::after {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(.salmon-field, .salmon-dropdown-field, .salmon-picker)[data-feedback] :is(.salmon-input-group, .salmon-select-trigger, .salmon-combobox-field, .salmon-tree-select-trigger, .salmon-picker__control)::after,
+  button.salmon-label-tooltip::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .salmon-label-tooltip-popup {
+    border: 1px solid CanvasText;
+  }
 }

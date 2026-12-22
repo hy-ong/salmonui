@@ -16,7 +16,8 @@
 
 import { useLayoutEffect, useMemo, useRef, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
-import { cx, FieldHelp, FieldStateContext, useField, useRequiredDescription, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, useRequiredDescription, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { controlSpec, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
@@ -173,12 +174,15 @@ function numberFormat(locale: string, options: Intl.NumberFormatOptions | undefi
 const percent = (p: number, lo: number, hi: number): number => (hi > lo ? ((p - lo) / (hi - lo)) * 100 : 0);
 const pct = (n: number): string => `${Math.round(n * 1000) / 1000}%`;
 
+const SLIDER_CONTROL = controlSpec((props) => (props['values'] as readonly SliderScalar[] | undefined)?.[0] ?? props['min'] ?? 0);
+
 /**
  * Slider: single or two-thumb range on native range inputs,
  * ticks, value labels, limits, vertical orientation and RTL mirroring.
  * `ref` is the root element.
  */
-export function Slider<T extends SliderValue = number>(props: SliderProps<T>): ReactNode {
+export function Slider<T extends SliderValue = number>(ownProps: SliderProps<T>): ReactNode {
+  const props = useFormControl(ownProps, SLIDER_CONTROL);
   const values = props.values;
   const discrete = values !== undefined && values.length > 0;
   const lo = discrete ? 0 : (props.min ?? 0);
@@ -501,9 +505,9 @@ export function Slider<T extends SliderValue = number>(props: SliderProps<T>): R
       >
         {hasLabel ? (
           // A `<span>`: each native input is named by aria-labelledby (two thumbs share it).
-          <span className={cx('salmon-field-label', props.classNames?.label)} id={labelId}>
+          <FieldLabel as="span" field={field} className={props.classNames?.label}>
             {props.label}
-          </span>
+          </FieldLabel>
         ) : null}
         <div className={cx('salmon-slider-control', props.classNames?.control)} data-ticks={placement} onPointerDown={onPointerDown}>
           {placement === 'before' || placement === 'both' ? renderTicks('before', false) : null}

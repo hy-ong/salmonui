@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
+import { TEXT_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
@@ -65,7 +66,8 @@ const OWN = new Set(['fullWidth', 'mask', 'tokens', 'placeholderChar', 'placehol
  * visible input carries the masked text; a hidden input with `name` submits
  * the raw or masked value. `ref` is the visible input.
  */
-export function MaskedField(props: MaskedFieldProps): ReactNode {
+export function MaskedField(ownProps: MaskedFieldProps): ReactNode {
+  const props = useFormControl(ownProps, TEXT_CONTROL);
   const { mask: maskText, tokens, placeholderChar = '_', submitValue = 'raw' } = props;
   const localeText = useLocaleText('maskedField', props.localeText);
   const validationText = useLocaleText('validation', localeText);

@@ -3,6 +3,7 @@
 import { useRef, useState, type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
+import { NULL_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
@@ -59,7 +60,8 @@ const OWN = new Set(['fullWidth', 'value', 'defaultValue', 'onValueChange', 'val
  * preview and the shared field parts. A hidden input with `name` submits the
  * value.
  */
-export function ColorField(props: ColorFieldProps): ReactNode {
+export function ColorField(ownProps: ColorFieldProps): ReactNode {
+  const props = useFormControl(ownProps, NULL_CONTROL);
   const format = props.valueFormat ?? 'hexa';
   const asString = (v: ColorInput | null | undefined): string | null | undefined => (v === undefined ? undefined : v === null ? null : (toColor(v)?.toString(format) ?? null));
   const [initial] = useState(() => asString(props.defaultValue) ?? null);

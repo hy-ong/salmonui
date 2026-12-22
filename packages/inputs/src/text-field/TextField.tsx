@@ -6,6 +6,7 @@ import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
+import { TEXT_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { clearOnEscape, InputGroup } from '../internal/input-group/input-group.js';
 
 /** Second argument of `onValueChange`. */
@@ -173,7 +174,8 @@ function Frame(props: TextBaseProps & { readonly state: ReturnType<typeof useTex
  * passwords, a show / hide button. `ref` is the input; unknown props go to
  * the input, `className` / `style` to the root.
  */
-export function TextField(props: TextFieldProps): ReactNode {
+export function TextField(ownProps: TextFieldProps): ReactNode {
+  const props = useFormControl(ownProps, TEXT_CONTROL);
   const state = useTextField<HTMLInputElement>(props);
   const [visible, setVisible] = useState(false);
   // Hidden when disabled, like the clear button; read-only fields keep it (viewing changes nothing).
@@ -189,7 +191,8 @@ export function TextField(props: TextFieldProps): ReactNode {
  * Multi-line text input (TextBox `multiline`): a native
  * `<textarea>`. `ref` is the textarea.
  */
-export function TextArea(props: TextAreaProps): ReactNode {
+export function TextArea(ownProps: TextAreaProps): ReactNode {
+  const props = useFormControl(ownProps, TEXT_CONTROL);
   const state = useTextField<HTMLTextAreaElement>(props);
   const { inputRef, value } = state;
   const autoResize = props.autoResize === true;

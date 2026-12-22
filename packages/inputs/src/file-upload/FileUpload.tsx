@@ -12,6 +12,7 @@ import { useFormReset } from '@salmonui/core/internal/form';
 import { formatValidationMessage as fill } from '@salmonui/core/validation';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, useRequiredDescription, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { controlSpec, LIST_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { droppedFiles } from './drop.js';
 import { formatFileSize } from './format.js';
 import { counted, createFileStore, toEntry, type BeforeClearEvent, type BeforeFileEvent, type BeforeFilesAddEvent, type FileEntry, type FileErrorCode, type FilePreload, type FilesChangeDetails, type FileStatus, type FileStore, type RemoveTransport, type UploadTransport } from './store.js';
@@ -217,12 +218,15 @@ const DRAG = ['dragenter', 'dragover', 'dragleave', 'drop'] as const;
 /** Props the component owns; the rest go to the native input. */
 const OWN = 'label description errorMessage invalid validation validateOn size files defaultFiles onFilesChange accept multiple directory minSize maxSize maxFiles upload remove autoUpload concurrency dropTarget dropEffect showFileList showToolbar renderFile renderTrigger localeText requiredMark locale onBeforeFilesAdd onBeforeUpload onUploadProgress onUploadSuccess onUploadError onUploadComplete onBeforeRemove onBeforeClear className style classNames ref onChange disabled'.split(' ');
 
+const FILES_CONTROL = controlSpec(LIST_CONTROL.empty, 'files', 'defaultFiles', 'onFilesChange');
+
 /**
  * File picker with a drop zone, validation, a file list and an optional
  * upload queue. `ref` is a `FileUploadApi`; unknown props go
  * to the native file input, `className` / `style` to the root.
  */
-export function FileUpload(props: FileUploadProps): ReactNode {
+export function FileUpload(ownProps: FileUploadProps): ReactNode {
+  const props = useFormControl(ownProps, FILES_CONTROL);
   const { files: controlledFiles, defaultFiles, upload, autoUpload, directory, dropTarget, renderTrigger, classNames, disabled = false } = props;
   const localeText = useLocaleText('fileUpload', props.localeText);
   const locale = useLocale(props.locale) ?? 'en-US';

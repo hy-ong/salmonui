@@ -3,6 +3,7 @@
 import { useRef, useState, type ChangeEvent, type ClipboardEvent, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type MouseEvent, type ReactNode, type Ref, type SyntheticEvent } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { TEXT_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type { LocaleMessage } from '@salmonui/core/format';
@@ -79,7 +80,8 @@ const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'v
  * single field. `ref` is the input; unknown props go to the input,
  * `className` / `style` to the root.
  */
-export function OtpField(props: OtpFieldProps): ReactNode {
+export function OtpField(ownProps: OtpFieldProps): ReactNode {
+  const props = useFormControl(ownProps, TEXT_CONTROL);
   const length = props.length ?? 4;
   const type = props.type ?? 'numeric';
   const transform = props.transform ?? 'none';

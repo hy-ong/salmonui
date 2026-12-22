@@ -3,6 +3,7 @@
 import { createContext, use, useId, useRef, type ChangeEvent, type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { NULL_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { ChoiceGroupFrame, details, ToggleInput, useChangeSource, useFirstInput, type ChangeSource, type ChoiceChangeDetails, type LabelPlacement } from '../internal/toggle-input.js';
@@ -117,7 +118,8 @@ export function Radio(props: RadioProps): ReactNode {
  * `label` around native radios that share one `name`, so the browser
  * provides the single Tab stop and arrow-key selection.
  */
-export function RadioGroup(props: RadioGroupProps): ReactNode {
+export function RadioGroup(ownProps: RadioGroupProps): ReactNode {
+  const props = useFormControl(ownProps, NULL_CONTROL);
   const initial = useRef(props.defaultValue ?? null);
   const [value, setValue] = useControllableState<string | null, [RadioChangeDetails]>(props.value, initial.current, props.onValueChange as never, 'RadioGroup value');
   const rootRef = useRef<HTMLFieldSetElement | null>(null);

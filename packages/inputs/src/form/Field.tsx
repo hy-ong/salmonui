@@ -1,6 +1,8 @@
 'use client';
 
-import { use, useRef, type CSSProperties, type ReactNode } from 'react';
+import { cloneElement, use, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { FormContext } from '@salmonui/core/internal/field/context';
+import { controlSpec, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { cx, errorContent, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldState, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
 
 /** What a custom control receives from `Field`. */
@@ -18,20 +20,39 @@ export interface FieldRenderProps {
     readonly ref: (el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null) => void;
     readonly onBlur: () => void;
   };
+  /**
+   * Spread on a component with `value` / `onChange` props (named by
+   * `valueProp` and `changeProp`): both of them, `id`, `disabled`, ARIA
+   * wiring and `onBlur`.
+   */
+  readonly controlProps: Readonly<Record<string, unknown>>;
+  readonly value: unknown;
+  readonly onValueChange: (value: unknown) => void;
   readonly errors: readonly string[];
+  readonly warnings: readonly string[];
   readonly invalid: boolean;
   readonly validating: boolean;
 }
 
 export interface FieldProps extends FieldCommonProps, FieldWidthProps {
-  readonly children: (field: FieldRenderProps) => ReactNode;
+  /** The control: an element that receives `controlProps`, or a function. */
+  readonly children: ReactElement | ((field: FieldRenderProps) => ReactNode);
   readonly name?: string | undefined;
   /** `'manual'` when the children render `FieldError` themselves. Default `'auto'`. */
   readonly errorPlacement?: 'auto' | 'manual' | undefined;
   /** Id of the control (default from `useId`); the label points at it. */
   readonly id?: string | undefined;
-  /** The control's current value, for `validation` rules. */
+  /** The control's current value, for `validation` rules and `controlProps`. */
   readonly value?: unknown;
+  readonly defaultValue?: unknown;
+  readonly onValueChange?: ((value: unknown) => void) | undefined;
+  /** Name of the control's value prop. Default `'value'`. */
+  readonly valueProp?: string | undefined;
+  /** Name of the control's change handler prop. Default `'onChange'`. */
+  readonly changeProp?: string | undefined;
+  /** The value of a change, from the arguments of `changeProp`. Default: `event.target[valueProp]`, or the first argument when it is no event. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the control's own event arguments
+  readonly getValueFromEvent?: ((...args: any[]) => unknown) | undefined;
   readonly required?: boolean | undefined;
   /**
    * `true` marks the label with the required asterisk whether or not
@@ -47,34 +68,95 @@ export interface FieldProps extends FieldCommonProps, FieldWidthProps {
   readonly style?: CSSProperties | undefined;
 }
 
+const FIELD_CONTROL = controlSpec(() => undefined);
+
+const valueOf = (arg: unknown, prop: string): unknown => {
+  const target = (arg as { readonly target?: unknown } | null | undefined)?.target;
+  return typeof target === 'object' && target !== null && prop in target ? (target as Record<string, unknown>)[prop] : arg;
+};
+
 /**
  * Label, description, error and validation around a custom control.
  * Every Salmon field renders the same parts itself.
  */
-export function Field(props: FieldProps): ReactNode {
+export function Field(ownProps: FieldProps): ReactNode {
+  const props = useFormControl(ownProps, FIELD_CONTROL);
+  const { children, name, valueProp = 'value', changeProp = 'onChange' } = props;
+  const managed = Boolean(use(FormContext)?.values && name);
+  const [inner, setInner] = useState(ownProps.defaultValue);
+  const value = managed || props.value !== undefined ? props.value : inner;
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null>(null);
-  const field = useField({ ...props, value: props.value, inputRef });
-  const render: FieldRenderProps = {
-    inputProps: {
-      ...field.inputProps,
-      'aria-required': field.inputProps['aria-required'] || props.requiredMark || undefined,
-      name: props.name,
-      required: props.required,
-      disabled: props.disabled,
-      ref: (el) => {
-        inputRef.current = el;
-      },
-      onBlur: field.onBlur,
+  const controlId = useRef('');
+  // A control without `inputProps.ref` is found by its id.
+  const [focusRef] = useState(() => ({
+    get current(): HTMLElement | null {
+      return inputRef.current ?? document.getElementById(controlId.current);
     },
+  }));
+  const field = useField({ ...props, value, inputRef, focusRef });
+  useLayoutEffect(() => {
+    controlId.current = field.inputId;
+  });
+  const element = typeof children === 'function' ? null : children;
+  const own = (element?.props ?? {}) as Readonly<Record<string, unknown>>;
+  const native = element?.type === 'input' || element?.type === 'select' || element?.type === 'textarea';
+
+  const onValueChange = (next: unknown): void => {
+    if (!managed) setInner(next);
+    props.onValueChange?.(next);
+  };
+  const setRef = (el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null): void => {
+    inputRef.current = el;
+  };
+  const inputProps: FieldRenderProps['inputProps'] = {
+    ...field.inputProps,
+    'aria-required': field.inputProps['aria-required'] || props.requiredMark || undefined,
+    name,
+    required: props.required,
+    disabled: props.disabled,
+    ref: setRef,
+    onBlur: field.onBlur,
+  };
+  const { name: _name, required: _required, ref: _ref, ...aria } = inputProps;
+  const controlProps: Record<string, unknown> = {
+    ...aria,
+    // A native input stays controlled while it is empty.
+    [valueProp]: native ? (value ?? (valueProp === 'checked' ? false : '')) : value,
+    [changeProp]: (...args: unknown[]) => onValueChange(props.getValueFromEvent ? props.getValueFromEvent(...args) : valueOf(args[0], valueProp)),
+  };
+  const render: FieldRenderProps = {
+    inputProps,
+    controlProps,
+    value,
+    onValueChange,
     errors: field.errors,
+    warnings: field.warnings,
     invalid: field.invalid,
     validating: field.validating,
   };
+  let control: ReactNode;
+  if (typeof children === 'function') control = children(render);
+  // Nothing to connect: the element is laid out only (a row of buttons).
+  else if (!name && props.label == null && value === undefined && !props.validation && props.onValueChange === undefined) control = children;
+  else {
+    const chained = (key: string) => (...args: unknown[]) => {
+      (own[key] as ((...args: unknown[]) => void) | undefined)?.(...args);
+      (controlProps[key] as (...args: unknown[]) => void)(...args);
+    };
+    control = cloneElement(children as ReactElement<Record<string, unknown>>, {
+      ...controlProps,
+      ...(native ? { name, required: props.required, ref: setRef } : null),
+      disabled: own['disabled'] ?? props.disabled,
+      'aria-describedby': cx(own['aria-describedby'] as string | undefined, aria['aria-describedby']) || undefined,
+      onBlur: chained('onBlur'),
+      [changeProp]: chained(changeProp),
+    });
+  }
   return (
     <FieldStateContext value={field}>
       <div className={cx('salmon-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} data-required-mark={props.requiredMark} {...field.rootProps}>
         <FieldLabel field={field}>{props.label}</FieldLabel>
-        {props.children(render)}
+        {control}
         <FieldHelp field={field} description={props.description} error={props.errorPlacement !== 'manual'} />
       </div>
     </FieldStateContext>
