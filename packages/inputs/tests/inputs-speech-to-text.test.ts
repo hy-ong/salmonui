@@ -89,6 +89,18 @@ describe('useSpeechRecognition controller', () => {
     assert.deepEqual(readTranscript({ results: { length: 0 } }), { transcript: '', final: true });
   });
 
+  it('an interim transcript that becomes final unchanged is reported once with final', () => {
+    const { c, log, fake } = setup();
+    c.start();
+    fake().emit(result('hello', false));
+    fake().emit(result('hello', true));
+    fake().emit(result('hello', true));
+    assert.deepEqual(log.filter((e) => e[0] === 'transcript'), [
+      ['transcript', 'hello', false],
+      ['transcript', 'hello', true],
+    ]);
+  });
+
   it('lang is the option, else the document language read at start time', () => {
     const { c, fake } = setup({ lang: 'fr-FR' });
     c.start();
