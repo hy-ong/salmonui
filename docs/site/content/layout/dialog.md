@@ -3,7 +3,7 @@ title: Dialog
 description: Modal and modeless dialogs on the native dialog element, with trigger and close parts, cancellable dismissal, placement and position, sizes, full-screen sheets and opt-in drag and resize loaded on demand.
 category: Overlays
 order: 10
-demos: [dialog, dialog-options, dialog-draggable, drawer, drawer-tabs-fill]
+demos: [dialog, dialog-actions, dialog-confirm, dialog-options, dialog-draggable, drawer, drawer-options, drawer-tabs-fill]
 ---
 
 `Dialog` is the native `<dialog>` element opened with `showModal()` (or
@@ -102,6 +102,14 @@ state, Cancel is disabled and the dialog ignores Escape, backdrop presses,
 the close button and `Dialog.Close` until it settles. Fulfilled, the
 dialog closes; rejected, it stays open with the `Error` message (else
 `localeText.error`) above the actions.
+
+<!-- demo: dialog-actions -->
+
+To ask from code without rendering a dialog, use
+[`dialog.confirm()`](/docs/layout/alert-dialog#usedialogs-handles-and-dialog)
+under a `DialogProvider`.
+
+<!-- demo: dialog-confirm -->
 
 ## Loading
 
@@ -288,6 +296,8 @@ The panel slides in from its edge (off under `prefers-reduced-motion`);
 the hooks are `.salmon-drawer[data-side]`. A drawer pads the edges that touch the screen
 by the safe-area insets, as a full-screen dialog does (in RTL the inline
 start and end follow `dir`).
+
+<!-- demo: drawer-options -->
 
 ## A table filling a tab
 
