@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { Pager, PAGER_DEFAULT_LOCALE_TEXT, type PagerPageSizeContext, type PagerTemplateContext } from '@salmonui/navigation/pager';
+import { Pager, PAGER_DEFAULT_LOCALE_TEXT, type PagerItemContext, type PagerPageSizeContext, type PagerTemplateContext } from '@salmonui/navigation/pager';
 import { pageSet as gridPageSet } from '../../data-grid/dist/data-grid/Pager.js';
 import { pageSet } from '../dist/internal/page-set.js';
 import { formatPagerText } from '../dist/pager/locale.js';
@@ -270,6 +270,43 @@ describe('Pager server markup', () => {
     const html = pager({ icons: { next: h('svg', { id: 'n' }) } });
     assert.match(html, /data-part="next"[^>]*><span class="salmon-pager-icon" aria-hidden="true"><svg id="n"><\/svg><\/span>/);
     assert.match(html, /data-part="last"[^>]*><span class="salmon-pager-icon" aria-hidden="true"><\/span>/);
+  });
+
+  it('size="lg", align and disabled mark the <nav> and disable every control', () => {
+    const html = pager({ size: 'lg', align: 'center', disabled: true, pageSizeOptions: true, pageJump: { goButton: true } });
+    assert.match(html, /^<nav[^>]*--salmon-control-height-md:var\(--salmon-control-height-lg, 40px\)[^>]*data-size="lg" data-align="center" data-disabled="">/);
+    for (const b of buttons(html)) assert.match(b, /aria-disabled="true"/);
+    assert.match(html, /<select class="salmon-pager-size-select" disabled="">/);
+    assert.match(html, /<input class="salmon-pager-jump-input"[^>]*disabled=""/);
+    assert.match(part(html, 'go')!, /aria-label="Go to page"/);
+  });
+
+  it('hideOnSinglePage, pageSizeThreshold, buttonTitles and the context range', () => {
+    assert.equal(pager({ totalCount: 10, hideOnSinglePage: true }), '');
+    assert.notEqual(pager({ totalCount: null, hideOnSinglePage: true }), '');
+    assert.doesNotMatch(pager({ totalCount: 50, pageSizeOptions: true, pageSizeThreshold: 50 }), /<select/);
+    assert.match(pager({ totalCount: 51, pageSizeOptions: true, pageSizeThreshold: 50 }), /<select/);
+    assert.doesNotMatch(pager({ buttonTitles: false }), /title=/);
+    const range = (props: Record<string, unknown>): string => text(pager({ pageSize: 10, ...props, renderInfo: (ctx: PagerTemplateContext) => JSON.stringify(ctx.range) }));
+    assert.match(range({ totalCount: 25, page: 3 }), /\[21,25\]/);
+    assert.match(range({ totalCount: 0 }), /\[0,0\]/);
+    assert.match(range({ totalCount: null }), /null/);
+  });
+
+  it('simple shows previous, the page over the page count and next', () => {
+    const html = pager({ simple: true, page: 3, pageSize: 10 });
+    assert.deepEqual(buttons(html).map((b) => /data-part="([^"]+)"/.exec(b)![1]), ['previous', 'next']);
+    assert.match(html, /<input class="salmon-pager-jump-input"[^>]*aria-label="Go to page"[^>]*value="3"/);
+    assert.match(html, /<span>\/ 100<\/span>/);
+    assert.doesNotMatch(html, /salmon-pager-info/);
+    assert.match(pager({ simple: { readOnly: true }, pageSize: 10 }), /<span class="salmon-pager-simple"><span>1<\/span><span>\/ 100<\/span><\/span>/);
+    assert.doesNotMatch(pager({ simple: true, totalCount: null }), /\/ \d/);
+  });
+
+  it('renderItem replaces each button and can spread the built-in props on a link', () => {
+    const html = pager({ totalCount: 20, renderItem: (item: PagerItemContext) => (item.type === 'page' ? h('a', { ...item.props, href: `?p=${item.page}` }) : item.defaultItem) });
+    assert.match(html, /<a class="salmon-pager-button" data-part="number" data-page="2" aria-label="Page 2" href="\?p=2">2<\/a>/);
+    assert.match(part(html, 'next')!, /aria-label="Next page"/);
   });
 
   it('is deterministic (no ids, no browser reads during render)', () => {

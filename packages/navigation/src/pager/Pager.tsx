@@ -1,15 +1,15 @@
 'use client';
 
 // Standalone Pager: first / previous / `…` / numeric / `…` / next /
-// last buttons, an optional page size control, an optional page field
-// (`pageJump`) and the "1 of 10 pages (100 items)" info inside a `<nav>`
-// landmark. The Data Grid pager's
-// behaviour (page sets, keys, container-query layout,
+// last buttons (or previous / page field / next with `simple`), an optional
+// page size control, an optional page field (`pageJump`) and the
+// "1 of 10 pages (100 items)" info inside a `<nav>` landmark. The Data Grid
+// pager's behaviour (page sets, keys, container-query layout,
 // clamp) without `@salmonui/data-grid/engine`: the page count is
 // `ceil(totalCount / pageSize)`. State is two scalars in React state when
 // uncontrolled.
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { pageSet } from '../internal/page-set.js';
 import { pressSource, type PressSource } from '@salmonui/core/internal/press';
@@ -57,6 +57,8 @@ export interface PagerRenderContext {
   /** `null` while the total is unknown (`totalCount={null}`). */
   readonly pageCount: number | null;
   readonly totalCount: number | null;
+  /** First and last item of the current page, 1-based; `[0, 0]` for an empty list, `null` while the total is unknown. */
+  readonly range: readonly [number, number] | null;
   readonly hasNextPage: boolean;
   /** Goes to a page (clamped) through the same before / after events, `source: 'api'`. */
   goToPage(page: number): void;
@@ -81,7 +83,35 @@ export interface PagerPageSizeContext {
   readonly options: readonly PagerPageSizeOption[];
   /** `localeText.pageSize`, for the control's accessible name. */
   readonly label: string;
+  /** The pager is `disabled`; `setPageSize` then does nothing. */
+  readonly disabled: boolean;
   setPageSize(pageSize: number | 'all'): void;
+}
+
+/** Props of a built-in item without `type`: spread them on a link to replace the button. */
+export interface PagerItemProps {
+  readonly className: string;
+  readonly 'data-part': 'first' | 'previous' | 'previous-set' | 'number' | 'next-set' | 'next' | 'last';
+  readonly 'data-page': number;
+  readonly 'aria-label': string;
+  readonly title?: string | undefined;
+  readonly 'aria-current'?: 'page' | undefined;
+  readonly 'aria-disabled'?: true | undefined;
+  readonly style?: CSSProperties | undefined;
+  readonly children: ReactNode;
+}
+
+/** `renderItem` context. */
+export interface PagerItemContext {
+  readonly type: 'page' | 'first' | 'previous' | 'next' | 'last' | 'previousSet' | 'nextSet';
+  /** The page the item goes to. */
+  readonly page: number;
+  readonly current: boolean;
+  readonly disabled: boolean;
+  /** Accessible name. */
+  readonly label: string;
+  readonly props: PagerItemProps;
+  readonly defaultItem: ReactElement;
 }
 
 /** Icons for the first / previous / next / last buttons; a missing entry keeps the built-in (mirrored in RTL) icon. */
@@ -93,8 +123,23 @@ export interface PagerIcons {
 }
 
 export interface PagerProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'defaultValue'> {
-  /** Button metrics: `'md'` (default) follows the control height, `'sm'` is a 24px button. */
-  readonly size?: 'sm' | 'md' | undefined;
+  /** Button metrics: `'md'` (default) follows the control height, `'sm'` is a 24px button, `'lg'` the large control height (40px). */
+  readonly size?: 'sm' | 'md' | 'lg' | undefined;
+  /** Aligns the whole row; omitted keeps the info text at the inline end. */
+  readonly align?: 'start' | 'center' | 'end' | undefined;
+  /** Blocks every user change; the render context's `goToPage` / `setPageSize` still work. */
+  readonly disabled?: boolean | undefined;
+  /** Renders nothing while the known total fits one page. */
+  readonly hideOnSinglePage?: boolean | undefined;
+  /**
+   * Previous, a "page / page count" field and next only; `readOnly` shows the
+   * page as text. The info shows only with `renderInfo`; `pageJump` is ignored.
+   */
+  readonly simple?: boolean | { readonly readOnly?: boolean | undefined } | undefined;
+  /** Replaces one button at a time, for example with a router link. */
+  readonly renderItem?: ((context: PagerItemContext) => ReactNode) | undefined;
+  /** `title` on the buttons that show an icon or `…`. Default true. */
+  readonly buttonTitles?: boolean | undefined;
   /** Current page button: `'solid'` (default) primary fill, `'outline'` a primary border on a tinted fill. */
   readonly variant?: 'solid' | 'outline' | undefined;
   /** Current page, 1-based (controlled). */
@@ -112,12 +157,15 @@ export interface PagerProps extends Omit<HTMLAttributes<HTMLElement>, 'children'
   readonly onPageSizeChange?: (event: PagerPageSizeChangeEvent) => void;
   /** Page size options; `true` = `['all', 5, 10, 12, 20]`. Default none (no control). */
   readonly pageSizeOptions?: boolean | readonly (number | 'all')[];
+  /** Shows the page size control only when the total is greater than this (always while unknown). */
+  readonly pageSizeThreshold?: number | undefined;
   /**
    * Adds a "Go to page" number field (`localeText.goToPage`): Enter or blur
    * goes to the typed page, clamped like the buttons; Escape or a value that
-   * is not a number restores the current page. Default false.
+   * is not a number restores the current page. `goButton` adds a button after
+   * the field (`true` = an arrow icon, or its content). Default false.
    */
-  readonly pageJump?: boolean;
+  readonly pageJump?: boolean | { readonly goButton?: boolean | ReactNode };
   /** Numeric buttons shown at a time. Default 8. */
   readonly buttonCount?: number;
   /** Total items; `null` when unknown (then `hasNextPage` enables Next). */
@@ -160,12 +208,26 @@ function vetoed<T extends object>(handler: ((event: T & { readonly defaultPreven
 
 type ButtonPart = 'first' | 'previous' | 'next' | 'last';
 
+// size="sm" / "lg": the buttons, the page field and the size select read the control metrics (inline, so the stylesheet stays small).
+const SIZE_SM = { '--salmon-control-height-md': '24px', '--salmon-control-padding-md': '6px' };
+const SIZE_LG = { '--salmon-control-height-md': 'var(--salmon-control-height-lg, 40px)', '--salmon-control-padding-md': 'var(--salmon-control-padding-lg, 16px)' };
+
 /**
- * `pageJump`: shows the current page; the typed text is a draft until Enter
- * or blur commits it (as the PDF viewer's page field). A value that is not a
- * number restores the current page; `onCommit` clamps.
+ * `pageJump` and `simple`: shows the current page; the typed text is a draft
+ * until Enter or blur commits it (as the PDF viewer's page field). A value
+ * that is not a number restores the current page; `onCommit` clamps. `bare`
+ * is the input alone, named by `label`.
  */
-function PageJump({ page, label, onCommit }: { readonly page: number; readonly label: string; onCommit(page: number): void }): ReactElement {
+function PageJump(props: {
+  readonly page: number;
+  readonly label: string;
+  readonly disabled: boolean;
+  readonly bare?: boolean;
+  readonly goButton?: ReactNode;
+  readonly buttonTitle?: string | undefined;
+  onCommit(page: number): void;
+}): ReactElement {
+  const { page, label, disabled, bare, goButton, buttonTitle, onCommit } = props;
   const [draft, setDraft] = useState<string | null>(null);
   const commit = (): void => {
     if (draft === null) return;
@@ -173,26 +235,42 @@ function PageJump({ page, label, onCommit }: { readonly page: number; readonly l
     const n = Number.parseInt(draft, 10);
     if (Number.isFinite(n)) onCommit(n);
   };
-  return (
+  const input = (
+    <input
+      className="salmon-pager-jump-input"
+      type="text"
+      inputMode="numeric"
+      aria-label={bare ? label : undefined}
+      disabled={disabled}
+      value={draft ?? String(page)}
+      onChange={(e) => setDraft(e.target.value)}
+      onFocus={(e) => e.currentTarget.select()}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+          // Inside a <form> Enter goes to the page; it does not submit the form.
+          e.preventDefault();
+          commit();
+        } else if (e.key === 'Escape') setDraft(null);
+      }}
+    />
+  );
+  if (bare) return input;
+  const field = (
     <label className="salmon-pager-jump">
       <span className="salmon-pager-jump-label">{label}</span>
-      <input
-        className="salmon-pager-jump-input"
-        type="text"
-        inputMode="numeric"
-        value={draft ?? String(page)}
-        onChange={(e) => setDraft(e.target.value)}
-        onFocus={(e) => e.currentTarget.select()}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-            // Inside a <form> Enter goes to the page; it does not submit the form.
-            e.preventDefault();
-            commit();
-          } else if (e.key === 'Escape') setDraft(null);
-        }}
-      />
+      {input}
     </label>
+  );
+  if (goButton == null || goButton === false) return field;
+  // Pressing the button blurs the field first, which commits; `commit` then finds no draft.
+  return (
+    <span className="salmon-pager-jump-group">
+      {field}
+      <button type="button" className="salmon-pager-button" data-part="go" aria-label={label} title={buttonTitle} aria-disabled={disabled || undefined} onClick={commit}>
+        {goButton === true ? <span className="salmon-pager-icon" aria-hidden="true" /> : goButton}
+      </button>
+    </span>
   );
 }
 
@@ -211,6 +289,7 @@ export function Pager(props: PagerProps): ReactNode {
     onBeforePageSizeChange,
     onPageSizeChange,
     pageSizeOptions,
+    pageSizeThreshold,
     pageJump,
     buttonCount = DEFAULT_BUTTON_COUNT,
     totalCount,
@@ -224,6 +303,12 @@ export function Pager(props: PagerProps): ReactNode {
     icons,
     size,
     variant,
+    align,
+    disabled = false,
+    hideOnSinglePage,
+    simple,
+    renderItem,
+    buttonTitles = true,
     children,
     className,
     style,
@@ -255,17 +340,21 @@ export function Pager(props: PagerProps): ReactNode {
   const text = (key: keyof PagerLocaleText, params?: Record<string, string | number>): string => formatPagerText(localeText?.[key] ?? PAGER_DEFAULT_LOCALE_TEXT[key], params, locale);
 
   // `focus`: a keyboard change moves focus to the new current page button (not from the page field).
-  const goToPage = (target: number, source: PagerSource, focus = source === 'keyboard'): void => {
+  // False when the change was refused (disabled or cancelled), so a link does not navigate.
+  const goToPage = (target: number, source: PagerSource, focus = source === 'keyboard'): boolean => {
+    if (disabled && source !== 'api') return false;
     const next = clampPage(target, reachable);
     focusPage.current = 0;
-    if (next === page) return;
+    if (next === page) return true;
     const fields = { page: next, previousPage: page, source, reason: 'navigate' as const };
-    if (vetoed(onBeforePageChange, fields)) return;
+    if (vetoed(onBeforePageChange, fields)) return false;
     if (focus) focusPage.current = next;
     setPage(next, onPageChange && Object.freeze(fields));
+    return true;
   };
 
   const setPageSize = (value: number | 'all', source: PagerSource): void => {
+    if (disabled && source !== 'api') return;
     const next = value === 'all' ? Math.max(1, total ?? pageSize) : value;
     if (!isCount(next) || next === pageSize) return;
     const nextPage = resizedPage(page, pageSize, next, total);
@@ -280,20 +369,31 @@ export function Pager(props: PagerProps): ReactNode {
     pageSize,
     pageCount,
     totalCount: total,
+    range: total === null ? null : total === 0 ? [0, 0] : [(page - 1) * pageSize + 1, Math.min(total, page * pageSize)],
     hasNextPage: pageCount === null ? hasNextPage : page < pageCount,
     goToPage: (p) => goToPage(p, 'api'),
     setPageSize: (n) => setPageSize(n, 'api'),
   };
 
+  // Capture phase: a router link's own click handler then sees `defaultPrevented`.
   const onButtonsClick = (event: MouseEvent<HTMLDivElement>): void => {
-    const button = (event.target as Element).closest<HTMLElement>('[data-page]');
-    if (!button || button.getAttribute('aria-disabled') === 'true') return;
-    goToPage(Number(button.dataset['page']), pressSource(event));
+    const target = event.target as Element;
+    const item = target.closest<HTMLElement>('[data-page]');
+    if (!item) return;
+    const link = target.closest('a');
+    if (item.getAttribute('aria-disabled') === 'true') {
+      if (link) event.preventDefault();
+      return;
+    }
+    // A modified or non-primary click on a link is the browser's (new tab, download).
+    if (link && (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+    if (!goToPage(Number(item.dataset['page']), pressSource(event)) && link) event.preventDefault();
   };
 
   const onNavKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
     onKeyDown?.(event);
-    if (event.defaultPrevented || !buttonsRef.current?.contains(event.target as Node)) return;
+    // The `simple` page field sits between the buttons and keeps its own keys.
+    if (event.defaultPrevented || disabled || !buttonsRef.current?.contains(event.target as Node) || (event.target as Element).tagName === 'INPUT') return;
     const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
     const command = pagerKeyCommand(event.key, event, rtl);
     if (!command) return;
@@ -303,39 +403,99 @@ export function Pager(props: PagerProps): ReactNode {
     goToPage(target, 'keyboard');
   };
 
+  // Every page button: the built-in <button>, or what `renderItem` returns for its props.
+  const item = (type: PagerItemContext['type'], part: PagerItemProps['data-part'], target: number, label: string, off: boolean, children: ReactNode, title?: string, current = false, itemStyle?: CSSProperties): ReactNode => {
+    const itemProps: PagerItemProps = {
+      className: 'salmon-pager-button',
+      'data-part': part,
+      'data-page': target,
+      'aria-label': label,
+      title,
+      'aria-current': current ? 'page' : undefined,
+      'aria-disabled': off || undefined,
+      style: itemStyle,
+      children,
+    };
+    const key = type === 'page' ? target : part;
+    const defaultItem = <button key={key} type="button" {...itemProps} />;
+    return renderItem ? <Fragment key={key}>{renderItem({ type, page: target, current, disabled: off, label, props: itemProps, defaultItem })}</Fragment> : defaultItem;
+  };
   // One shape for the edge buttons (an icon slot) and the `…` set buttons (`mark`).
-  const edge = (part: ButtonPart | 'previous-set' | 'next-set', target: number, label: string, disabled?: boolean, mark?: string): ReactElement => (
-    <button key={part} type="button" className="salmon-pager-button" data-part={part} data-page={target} aria-label={label} title={label} aria-disabled={disabled || undefined}>
+  const edge = (type: ButtonPart | 'previousSet' | 'nextSet', part: ButtonPart | 'previous-set' | 'next-set', target: number, label: string, off = false, mark?: string): ReactNode =>
+    item(
+      type,
+      part,
+      target,
+      label,
+      disabled || off,
       <span className={mark ? undefined : 'salmon-pager-icon'} aria-hidden="true">
         {mark ?? icons?.[part as ButtonPart]}
-      </span>
-    </button>
-  );
+      </span>,
+      buttonTitles ? label : undefined,
+    );
 
-  const { start, end } = pageSet(page, reachable, buttonCount);
-  const pageLabel = text('pageLabel');
-  const numbers: ReactElement[] = [];
-  for (let n = start; n <= end; n++) {
-    numbers.push(
-      <button key={n} type="button" className="salmon-pager-button" data-part="number" data-page={n} aria-label={text('pageButton', { page: n })} aria-current={n === page ? 'page' : undefined} style={n === page && variant === 'outline' ? OUTLINE : undefined}>
-        {pageLabel ? <span className="salmon-pager-page-label">{`${pageLabel} `}</span> : null}
-        {n}
-      </button>,
+  const previous = edge('previous', 'previous', Math.max(1, page - 1), text('previousPage'), page <= 1);
+  const next = edge('next', 'next', Math.min(reachable, page + 1), text('nextPage'), page >= reachable);
+  let buttons: ReactNode;
+  if (simple) {
+    const readOnly = typeof simple === 'object' && simple.readOnly === true;
+    buttons = (
+      <>
+        {previous}
+        <span className="salmon-pager-simple">
+          {readOnly ? <span>{formatPagerText('{page}', { page }, locale)}</span> : <PageJump bare page={page} label={text('goToPage')} disabled={disabled} onCommit={(n) => goToPage(n, 'keyboard', false)} />}
+          {pageCount === null ? null : <span>{formatPagerText('/ {pageCount}', { pageCount }, locale)}</span>}
+        </span>
+        {next}
+      </>
+    );
+  } else {
+    const { start, end } = pageSet(page, reachable, buttonCount);
+    const pageLabel = text('pageLabel');
+    const numbers: ReactNode[] = [];
+    for (let n = start; n <= end; n++) {
+      numbers.push(
+        item(
+          'page',
+          'number',
+          n,
+          text('pageButton', { page: n }),
+          disabled,
+          <>
+            {pageLabel ? <span className="salmon-pager-page-label">{`${pageLabel} `}</span> : null}
+            {n}
+          </>,
+          undefined,
+          n === page,
+          n === page && variant === 'outline' && !disabled ? OUTLINE : undefined,
+        ),
+      );
+    }
+    buttons = (
+      <>
+        {edge('first', 'first', 1, text('firstPage'), page <= 1)}
+        {previous}
+        {start > 1 ? edge('previousSet', 'previous-set', start - 1, text('previousPages'), false, '…') : null}
+        {numbers}
+        {end < reachable ? edge('nextSet', 'next-set', end + 1, text('nextPages'), false, '…') : null}
+        {next}
+        {pageCount !== null ? edge('last', 'last', pageCount, text('lastPage'), page >= pageCount) : null}
+      </>
     );
   }
 
   const sizes = pageSizeOptionsOf(pageSizeOptions, total !== null);
   let sizeControl: ReactNode = null;
-  if (sizes.length) {
+  if (sizes.length && (pageSizeThreshold === undefined || total === null || total > pageSizeThreshold)) {
     const value: number | 'all' = sizes.includes(pageSize) ? pageSize : sizes.includes('all') && total !== null && pageSize >= total ? 'all' : pageSize;
     const options: PagerPageSizeOption[] = sizes.map((v) => ({ value: v, label: v === 'all' ? text('allItems') : String(v) }));
     if (!sizes.includes(value)) options.push({ value, label: String(value) });
     const label = text('pageSize');
     sizeControl = renderPageSize ? (
-      <div className="salmon-pager-size">{renderPageSize({ value, options, label, setPageSize: (n) => setPageSize(n, 'pointer') })}</div>
+      <div className="salmon-pager-size">{renderPageSize({ value, options, label, disabled, setPageSize: (n) => setPageSize(n, 'pointer') })}</div>
     ) : (
       <label className="salmon-pager-size">
-        <select className="salmon-pager-size-select" value={String(value)} onChange={(e) => setPageSize(e.target.value === 'all' ? 'all' : Number(e.target.value), 'pointer')}>
+        <select className="salmon-pager-size-select" disabled={disabled} value={String(value)} onChange={(e) => setPageSize(e.target.value === 'all' ? 'all' : Number(e.target.value), 'pointer')}>
           {options.map((o) => (
             <option key={String(o.value)} value={String(o.value)}>
               {o.label}
@@ -348,7 +508,7 @@ export function Pager(props: PagerProps): ReactNode {
     );
   }
 
-  const info = showInfo ? (
+  const info = showInfo && (!simple || renderInfo) ? (
     <div className="salmon-pager-info">
       {renderInfo ? (
         renderInfo(context)
@@ -364,21 +524,29 @@ export function Pager(props: PagerProps): ReactNode {
 
   const content = (
     <>
-      <div className="salmon-pager-buttons" ref={buttonsRef} onClick={onButtonsClick}>
-        {edge('first', 1, text('firstPage'), page <= 1)}
-        {edge('previous', Math.max(1, page - 1), text('previousPage'), page <= 1)}
-        {start > 1 ? edge('previous-set', start - 1, text('previousPages'), false, '…') : null}
-        {numbers}
-        {end < reachable ? edge('next-set', end + 1, text('nextPages'), false, '…') : null}
-        {edge('next', Math.min(reachable, page + 1), text('nextPage'), page >= reachable)}
-        {pageCount !== null ? edge('last', pageCount, text('lastPage'), page >= pageCount) : null}
+      <div className="salmon-pager-buttons" ref={buttonsRef} onClickCapture={onButtonsClick}>
+        {buttons}
       </div>
       {sizeControl}
-      {pageJump ? <PageJump page={page} label={text('goToPage')} onCommit={(n) => goToPage(n, 'keyboard', false)} /> : null}
+      {pageJump && !simple ? (
+        <PageJump
+          page={page}
+          label={text('goToPage')}
+          disabled={disabled}
+          goButton={typeof pageJump === 'object' ? pageJump.goButton : undefined}
+          buttonTitle={buttonTitles ? text('goToPage') : undefined}
+          onCommit={(n) => goToPage(n, 'keyboard', false)}
+        />
+      ) : null}
       {info}
       {children != null ? <div className="salmon-pager-message">{children}</div> : null}
     </>
   );
+
+  // After every hook.
+  if (hideOnSinglePage && pageCount !== null && pageCount <= 1) return null;
+
+  const metrics = size === 'sm' ? SIZE_SM : size === 'lg' ? SIZE_LG : undefined;
 
   return (
     <nav
@@ -386,13 +554,14 @@ export function Pager(props: PagerProps): ReactNode {
       {...rest}
       ref={ref}
       className={className ? `salmon-pager ${className}` : 'salmon-pager'}
-      // size="sm": the buttons and the size select read the control metrics (inline, so the stylesheet stays small).
-      style={size === 'sm' ? ({ '--salmon-control-height-md': '24px', '--salmon-control-padding-md': '6px', ...style } as CSSProperties) : style}
+      style={metrics ? ({ ...metrics, ...style } as CSSProperties) : style}
       data-page={page}
       data-page-count={pageCount ?? undefined}
       data-template={renderPager ? '' : undefined}
-      data-size={size === 'sm' ? size : undefined}
+      data-size={metrics ? size : undefined}
       data-variant={variant === 'outline' ? variant : undefined}
+      data-align={align}
+      data-disabled={disabled ? '' : undefined}
       onKeyDown={onNavKeyDown}
     >
       {renderPager ? renderPager({ ...context, defaultPager: content }) : content}

@@ -14,6 +14,8 @@ export type {
   PagerTemplateContext,
   PagerPageSizeContext,
   PagerPageSizeOption,
+  PagerItemContext,
+  PagerItemProps,
   PagerIcons,
 } from './pager/Pager.js';
 export { PAGER_DEFAULT_LOCALE_TEXT } from './pager/locale.js';
