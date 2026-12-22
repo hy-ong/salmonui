@@ -35,6 +35,16 @@ describe('Stepper markup', () => {
     assert.ok(buttons(html).every((b) => attr(b, 'type') === 'button'));
   });
 
+  it('children that render nothing take no step number', () => {
+    const html = render(h(Stepper, { defaultValue: 1 }, h(Step, { label: 'A' }), false, null, h(Step, { label: 'B' })));
+    assert.match(html, /<span class="salmon-stepper-indicator" aria-hidden="true">2<\/span>/);
+    assert.deepEqual(lis(html).map((li) => attr(li, 'aria-current')), [null, 'step']);
+  });
+
+  it('a value past the last step (all completed) keeps one tab stop', () => {
+    assert.deepEqual(buttons(stepper({ value: 3 })).map((b) => attr(b, 'tabindex')), ['-1', '-1', '0']);
+  });
+
   it('disabled and invalid steps: aria-disabled, data-invalid and an announced error', () => {
     const html = stepper({}, [{ label: 'A' }, { label: 'B', disabled: true }, { label: 'C', invalid: true }]);
     assert.equal(attr(buttons(html)[1]!, 'aria-disabled'), 'true');

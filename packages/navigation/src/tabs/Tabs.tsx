@@ -24,10 +24,11 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV } from '@salmonui/core/internal/dev';
-import { clickSource, navigable, rtlOf, panelId, tabId, TabListContext, tabsOf, TabsContext, type TabsActions, type TabsContextValue } from './context.js';
+import { clickSource, navigable, rtlOf, panelId, scrollBehavior, tabId, TabListContext, tabsOf, TabsContext, type TabsActions, type TabsContextValue } from './context.js';
 import { useTabsOverflow } from './overflow.js';
 import type {
   TabCloseEvent,
@@ -201,7 +202,12 @@ export function Tabs(props: TabsProps): ReactElement {
         const n = p.neighbor;
         if (!n?.isConnected) return;
         if (p.focused) n.focus();
-        if (p.selected && latest.current.value === value) select(n.dataset['value']!, 'api');
+        // Decided after this commit: `latest` is still the previous render here, and an application that
+        // chose the next tab itself together with the removal keeps its choice.
+        if (p.selected)
+          queueMicrotask(() => {
+            if (latest.current.value === value && n.isConnected) flushSync(() => select(n.dataset['value']!, 'api'));
+          });
       },
       reorder(value, fromIndex, toIndex, source) {
         const p = latest.current.props;
@@ -337,7 +343,8 @@ export function TabList(props: TabListProps): ReactElement {
     const list = strip.current;
     if (!list) return;
     const d = dir * ctx.scrollStep;
-    list.scrollBy(vertical ? { top: d, behavior: 'smooth' } : { left: rtlOf(list) ? -d : d, behavior: 'smooth' });
+    const behavior = scrollBehavior(list);
+    list.scrollBy(vertical ? { top: d, behavior } : { left: rtlOf(list) ? -d : d, behavior });
   };
   const scrollButton = (dir: 1 | -1): ReactNode =>
     scroll ? (
@@ -517,7 +524,8 @@ export function Tab(props: TabProps): ReactElement {
     'aria-controls': panelId(base, value),
     'aria-disabled': off || undefined,
     'aria-keyshortcuts': onClose ? 'Delete' : undefined,
-    tabIndex: selected ? 0 : -1,
+    // A selected tab that is itself disabled leaves the tab stop to the first enabled tab (TabList).
+    tabIndex: selected && (ctx.disabled || !disabled) ? 0 : -1,
     hidden: hidden || overflowed,
     className: cx('salmon-tab', className),
     style,
@@ -529,7 +537,9 @@ export function Tab(props: TabProps): ReactElement {
     'data-icon-placement': icon == null ? undefined : iconPlacement,
     onClick: (event: MouseEvent<HTMLElement>) => {
       onClick?.(event);
-      if (!event.defaultPrevented && !off) actions.select(value, clickSource(event));
+      // `render` may be a link: a disabled tab does not follow it.
+      if (off) event.preventDefault();
+      else if (!event.defaultPrevented) actions.select(value, clickSource(event));
     },
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
       onKeyDown?.(event);
@@ -546,9 +556,14 @@ export function Tab(props: TabProps): ReactElement {
       const native = event.nativeEvent;
       // The drag chunk loads on the first press; a release before it arrives cancels the gesture.
       const gesture = { ended: false };
-      const end = (): void => void (gesture.ended = true);
-      tab.ownerDocument.addEventListener('pointerup', end, { once: true, capture: true });
-      tab.ownerDocument.addEventListener('pointercancel', end, { once: true, capture: true });
+      const doc = tab.ownerDocument;
+      const end = (): void => {
+        gesture.ended = true;
+        doc.removeEventListener('pointerup', end, true);
+        doc.removeEventListener('pointercancel', end, true);
+      };
+      doc.addEventListener('pointerup', end, true);
+      doc.addEventListener('pointercancel', end, true);
       void import('./reorder.js').then((m) => m.startDrag(actions, tab, native, gesture));
     },
     children: (
@@ -566,6 +581,8 @@ export function Tab(props: TabProps): ReactElement {
             title={ctx.text.close}
             onClick={(event) => {
               event.stopPropagation();
+              // Inside a link tab (`render`): closing does not follow the link.
+              event.preventDefault();
               close(clickSource(event));
             }}
           />

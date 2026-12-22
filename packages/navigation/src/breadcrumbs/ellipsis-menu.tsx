@@ -29,6 +29,11 @@ export default function BreadcrumbsMenu(props: BreadcrumbsMenuProps): ReactEleme
   const { label, icon, disabled, entries, onPick } = props;
   const [open, setOpen] = useState(true);
   const trigger = useRef<HTMLButtonElement | null>(null);
+  // A prevented activation does not navigate; the menu closes and focus returns anyway.
+  const dismiss = (): void => {
+    setOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  };
   return (
     <MenuButton
       ref={trigger}
@@ -45,10 +50,8 @@ export default function BreadcrumbsMenu(props: BreadcrumbsMenuProps): ReactEleme
       onAction={(event) => {
         const entry = entries.find((e) => String(e.index) === event.id);
         if (!entry || !onPick(entry.index, entry.props, event.source as PressSource)) return;
-        // Prevented: no navigation; close the menu and return focus anyway.
         event.preventDefault();
-        setOpen(false);
-        trigger.current?.focus({ preventScroll: true });
+        dismiss();
       }}
       // Built only while open: a closed menu creates no entries.
       menu={open ? entries.map(({ index, props: item }) => {
@@ -59,9 +62,16 @@ export default function BreadcrumbsMenu(props: BreadcrumbsMenuProps): ReactEleme
             id={String(index)}
             href={item.href}
             target={item.target}
+            rel={item.rel}
             disabled={item.disabled}
             icon={item.icon}
             title={item.title}
+            onClick={(event) => {
+              // As in the list: the item's own handler runs first, for links only.
+              if (item.disabled || item.href === undefined) return;
+              item.onClick?.(event);
+              if (event.defaultPrevented) dismiss();
+            }}
             {...(render && item.href !== undefined ? { render: (p: MenuItemRenderProps) => render(p as unknown as BreadcrumbItemRenderProps) } : {})}
           >
             {item.children}

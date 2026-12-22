@@ -291,6 +291,9 @@ export function SidebarMenu(props: SidebarMenuProps): ReactElement {
     onItemClick?.(node.item, event);
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     setSelected(node.item.id, { item: node.item, source: pressSource(event) });
+    // Focus inside the closing flyout returns to its trigger instead of falling to <body>.
+    const flyout = el.closest('.salmon-sidebar-menu-flyout');
+    if (flyout?.contains(event.currentTarget.ownerDocument.activeElement)) flyout.parentElement?.querySelector<HTMLElement>(`:scope > .${LINK}`)?.focus();
     ctx.setFlyout(null);
     setTip(null);
   };

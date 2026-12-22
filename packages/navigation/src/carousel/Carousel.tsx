@@ -354,7 +354,7 @@ export function Carousel(props: CarouselProps): ReactElement {
       // before React rendered the accepted slide and scroll the track back to the old one.
       flushSync(() => live.current.go(s, 'scroll'));
       // Vetoed or a controlled `index` that did not follow: return to the committed slide.
-      if (live.current.index !== s) scrollToSlide(track, live.current.index, 'smooth');
+      if (live.current.index !== s) scrollToSlide(track, live.current.index, effect === 'none' || reducedMotion(track) ? 'instant' : 'smooth');
     };
     const type = 'onscrollend' in track ? 'scrollend' : 'scroll';
     const settle = (): void => {
@@ -366,7 +366,7 @@ export function Carousel(props: CarouselProps): ReactElement {
       clearTimeout(settleTimer.current);
       track.removeEventListener(type, settle);
     };
-  }, [scrolling]);
+  }, [scrolling, effect]);
 
   // Auto-play: one timer; hover (mouse only) and focus within pause it without re-rendering.
   // The pause state is tracked from mount and survives slide changes; only the timer re-arms.
@@ -400,7 +400,12 @@ export function Carousel(props: CarouselProps): ReactElement {
     let timer: ReturnType<typeof setTimeout> | undefined;
     p.arm = () => {
       clearTimeout(timer);
-      if (!(pauseOnHover && p.hover) && !p.focus) timer = setTimeout(() => live.current.advance(), interval);
+      if (!(pauseOnHover && p.hover) && !p.focus)
+        timer = setTimeout(() => {
+          live.current.advance();
+          // A vetoed change (or a controlled `index` that did not follow) re-runs no effect: try again after the next interval.
+          p.arm();
+        }, interval);
     };
     p.arm();
     return () => {

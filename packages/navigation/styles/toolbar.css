@@ -208,13 +208,16 @@
   visibility: hidden;
 }
 
-.salmon-toolbar-scroll-button[data-scroll="forward"] svg,
-[dir="rtl"] .salmon-toolbar-scroll-button[data-scroll="back"] svg {
-  transform: scaleX(-1);
+/* Direction sign: -1 under the nearest dir="rtl", 1 under dir="ltr". */
+:where([dir='rtl']) { --salmon-dir: -1; }
+:where([dir='ltr']) { --salmon-dir: 1; }
+
+.salmon-toolbar-scroll-button[data-scroll="back"] svg {
+  transform: scaleX(var(--salmon-dir, 1));
 }
 
-[dir="rtl"] .salmon-toolbar-scroll-button[data-scroll="forward"] svg {
-  transform: none;
+.salmon-toolbar-scroll-button[data-scroll="forward"] svg {
+  transform: scaleX(calc(-1 * var(--salmon-dir, 1)));
 }
 
 .salmon-toolbar[data-orientation="vertical"] > [data-scroll="back"] svg {

@@ -196,7 +196,7 @@ function inputKeepsKey(target: HTMLElement, key: string): boolean {
  * `data-overflow` and `data-disabled`.
  */
 export function Toolbar(props: ToolbarProps): ReactElement {
-  const { children, orientation = 'horizontal', overflow = 'menu', scrollStep = 120, disabled = false, moreIcon, localeText, className, onKeyDown, onFocus, onPointerDown, ref, ...rest } = props;
+  const { children, orientation = 'horizontal', overflow = 'menu', scrollStep = 120, disabled = false, moreIcon, localeText, className, onKeyDown, onFocus, onPointerDown, onClick, ref, ...rest } = props;
   const text = { ...TOOLBAR_DEFAULT_LOCALE_TEXT, ...useLocaleText('toolbar', localeText) };
   const root = useRef<HTMLDivElement | null>(null);
   useImperativeHandle(ref, () => root.current as HTMLDivElement, []);
@@ -234,7 +234,8 @@ export function Toolbar(props: ToolbarProps): ReactElement {
       watcher.current = null;
       setFit(FIT);
     };
-  }, [overflow]);
+    // `vertical`: item sizes are cached along one axis.
+  }, [overflow, vertical]);
 
   const stops = (): HTMLElement[] => {
     const el = root.current;
@@ -317,6 +318,11 @@ export function Toolbar(props: ToolbarProps): ReactElement {
       onPointerDown={(event) => {
         pointer.current = true;
         onPointerDown?.(event);
+      }}
+      onClick={(event) => {
+        // The press is over: one that moved no focus (a spacer, the focused button) must not count for a later Tab into the bar.
+        pointer.current = false;
+        onClick?.(event);
       }}
     >
       {scrollButton('back', text.scrollBack)}

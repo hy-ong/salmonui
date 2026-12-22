@@ -111,10 +111,13 @@ export function textOf(entry: { readonly label: ReactNode; readonly textValue?: 
   return typeof entry.label === 'string' || typeof entry.label === 'number' ? String(entry.label) : '';
 }
 
-/** The rail's fallback icon for an item without one: its first character (a whole grapheme for surrogate pairs). */
+/**
+ * The rail's fallback icon for an item without one: its first character (a whole grapheme for surrogate pairs).
+ * Upper case without a locale: the server's and the browser's may differ (Turkish i), which breaks hydration.
+ */
 export function initialOf(text: string): string {
   const first = Array.from(text.trim())[0];
-  return first ? first.toLocaleUpperCase() : '';
+  return first ? first.toUpperCase() : '';
 }
 
 /** Index of the next focus target for a navigation key over `count` items, or -1 (no move). */

@@ -9,7 +9,8 @@
 //
 // Multi-size items (`ToolbarItem sizes` with more than one entry) switch the
 // toolbar to the stepping watcher of `./sizing.js`, a further lazy chunk
-// loaded only then.
+// loaded only then. So does a labelled group: only that watcher counts the
+// group's own padding and border.
 
 import { computeOverflow, observeResize, watchOverflow, type OverflowMode } from '../internal/overflow.js';
 import type { ToolbarItemSize, watchSized } from './sizing.js';
@@ -45,13 +46,13 @@ export function watchToolbar(bar: HTMLElement, menu: boolean, config: () => read
     let live = true;
     const start = (): void => {
       if (sized) return;
-      if (!content.querySelector('[data-overflow-sizes]')) {
+      if (!content.querySelector('[data-overflow-sizes], [data-labelled]')) {
         watcher ??= watchOverflow(content, options, onHidden);
         return;
       }
       sized = true;
       if (watcher) {
-        // Multi-size items appeared after mount: drop the plain fit until the stepping chunk measures.
+        // Multi-size items or a labelled group appeared after mount: drop the plain fit until the stepping chunk measures.
         watcher.stop();
         watcher = null;
         onHidden(new Set());
@@ -91,14 +92,8 @@ export function watchToolbar(bar: HTMLElement, menu: boolean, config: () => read
     if (!side) return;
     const [v, step] = config();
     const delta = (side === 'forward' ? 1 : -1) * step;
-    content.scrollBy(
-      v
-        ? { top: delta, behavior: 'smooth' }
-        : {
-            left: getComputedStyle(content).direction === 'rtl' ? -delta : delta,
-            behavior: 'smooth',
-          },
-    );
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    content.scrollBy(v ? { top: delta, behavior } : { left: getComputedStyle(content).direction === 'rtl' ? -delta : delta, behavior });
   };
   measure();
   content.addEventListener('scroll', measure, { passive: true });

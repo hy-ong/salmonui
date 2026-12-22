@@ -185,8 +185,11 @@ function PageJump({ page, label, onCommit }: { readonly page: number; readonly l
         onFocus={(e) => e.currentTarget.select()}
         onBlur={commit}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.nativeEvent.isComposing) commit();
-          else if (e.key === 'Escape') setDraft(null);
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+            // Inside a <form> Enter goes to the page; it does not submit the form.
+            e.preventDefault();
+            commit();
+          } else if (e.key === 'Escape') setDraft(null);
         }}
       />
     </label>
