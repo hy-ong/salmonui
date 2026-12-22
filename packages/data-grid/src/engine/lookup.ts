@@ -147,7 +147,10 @@ function errorMessage(error: unknown): string {
  */
 export function createLookupModule<Row>(): LookupModule<Row> {
   // Tables per lookup source and field pair; shared by columns using the same lookup.
-  const tables = new Map<readonly unknown[] | LookupSource, Map<string, Table>>();
+  // Weak: a column list with new lookup rows (refetched options) leaves the tables of the old rows behind.
+  const tables = new WeakMap<readonly unknown[] | LookupSource, Map<string, Table>>();
+  /** Loads in flight, aborted on dispose. */
+  const loads = new Set<AbortControllerLike>();
   const byColumn = new Map<ColumnId, Table>();
   const extendedCache = new WeakMap<CompiledColumn<Row>, { readonly version: number; readonly table: Table; readonly column: CompiledColumn<Row> }>();
   let host: ModuleContext<Row> | null = null;
@@ -229,9 +232,11 @@ export function createLookupModule<Row>(): LookupModule<Row> {
   }
 
   function settle(table: Table, controller: AbortControllerLike, keys: readonly unknown[], rows: readonly unknown[] | null, error: unknown): void {
+    loads.delete(controller);
+    // `lookup.reload` aborted this load and already reset the table's counters.
+    if (disposed || controller.signal.aborted) return;
     table.controllers.delete(controller);
     table.inFlight--;
-    if (disposed || controller.signal.aborted) return;
     if (rows) {
       addRows(table, rows);
       // Keys the lookup did not return stay blank without being requested again.
@@ -259,6 +264,7 @@ export function createLookupModule<Row>(): LookupModule<Row> {
     table.pending = [];
     const controller = createAbortController();
     table.controllers.add(controller);
+    loads.add(controller);
     table.inFlight++;
     table.status = 'loading';
     table.error = null;
@@ -358,6 +364,7 @@ export function createLookupModule<Row>(): LookupModule<Row> {
     },
     extendColumns(columns, ctx) {
       host = ctx;
+      byColumn.clear(); // columns that are gone or lost their lookup
       let out: CompiledColumn<Row>[] | null = null;
       for (let i = 0; i < columns.length; i++) {
         const column = columns[i] as CompiledColumn<Row>;
@@ -410,12 +417,8 @@ export function createLookupModule<Row>(): LookupModule<Row> {
     methods,
     dispose() {
       disposed = true;
-      for (const byFields of tables.values()) {
-        for (const table of byFields.values()) {
-          for (const controller of table.controllers) controller.abort();
-          table.controllers.clear();
-        }
-      }
+      for (const controller of loads) controller.abort();
+      loads.clear();
     },
   });
 }

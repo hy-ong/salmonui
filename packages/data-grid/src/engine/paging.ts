@@ -184,8 +184,10 @@ export function createPagingModule<Row>(): PagingModule<Row> {
           return command.enabled === state.enabled ? state : Object.freeze({ ...state, enabled: command.enabled, page: 1 });
         case 'paging.setPageSize': {
           if (!validInt(command.pageSize, 1)) return ctx.reject('invalidPageSize');
-          const firstRow = (state.page - 1) * state.pageSize;
-          const { total, known } = totalRows(ctx);
+          const { total, known, remotePaged } = totalRows(ctx);
+          // The page shown is clamped when the page stage runs locally (rows were removed since the page was requested).
+          const shown = known && !remotePaged ? Math.min(state.page, pageCountOf(total, state.pageSize)) : state.page;
+          const firstRow = (shown - 1) * state.pageSize;
           const page = Math.floor(firstRow / command.pageSize) + 1;
           return withPage(state, known ? Math.min(page, pageCountOf(total, command.pageSize)) : page, command.pageSize);
         }

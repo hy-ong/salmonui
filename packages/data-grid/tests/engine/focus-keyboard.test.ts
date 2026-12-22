@@ -131,6 +131,7 @@ describe('keymap registry', () => {
     assert.equal(normalizeKeyCombo('Mod+A', 'other'), 'Ctrl+A');
     assert.equal(keyComboFromEvent(key(' ', { shiftKey: true })), 'Shift+Space');
     assert.equal(keyComboFromEvent(key('∆', { altKey: true, code: 'KeyJ' })), 'Alt+J', 'macOS Option letters resolve by code');
+    assert.equal(keyComboFromEvent(key('ф', { ctrlKey: true, code: 'KeyA' })), 'Ctrl+A', 'Ctrl combos of non-Latin layouts resolve by code');
   });
 
   it('resolves per context and platform (Windows and macOS variants)', () => {

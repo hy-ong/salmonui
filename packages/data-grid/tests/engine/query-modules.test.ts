@@ -534,6 +534,15 @@ describe('paging module', () => {
     assert.equal(engine.paging.getInfo().page, 1);
   });
 
+  it('page-size change keeps the first row of the page shown after rows were removed', () => {
+    const data = createLocalDataSource<Item>(items, { getRowId: (r) => r.id });
+    const { engine } = make({ data, paging: { pageSize: 2, page: 4 } });
+    data.setRows(items.slice(0, 4));
+    assert.equal(engine.paging.getInfo().start, 2, 'the last page left: rows c and d');
+    engine.paging.setPageSize({ pageSize: 1 });
+    assert.equal(engine.paging.getInfo().page, 3, 'row c stays first');
+  });
+
   it('sort, filter and search return to page 1', () => {
     const { engine } = make({ paging: { pageSize: 2, page: 2 } });
     engine.sort.toggle({ columnId: 'qty' });

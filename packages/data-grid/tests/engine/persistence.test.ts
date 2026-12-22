@@ -202,6 +202,25 @@ describe('state persistence', () => {
     persistence.dispose();
   });
 
+  it('saves an unchanged state again after a failed save', async () => {
+    const engine = make();
+    const errors: unknown[] = [];
+    let down = true;
+    let stored = 0;
+    const save = async (): Promise<void> => {
+      if (down) throw new Error('offline');
+      stored++;
+    };
+    const persistence = createDataGridPersistence(engine, { storage: { load: () => null, save }, onError: (e) => errors.push(e) });
+    engine.dispatch({ type: 'sort.set', sorting: [{ columnId: 'age', direction: 'desc' }] });
+    await new Promise((r) => setTimeout(r, 0));
+    assert.equal(errors.length, 1);
+    down = false;
+    await persistence.save();
+    assert.equal(stored, 1);
+    persistence.dispose();
+  });
+
   it('persists runtime pinning: counts and per-column pins', () => {
     const source = make();
     source.batch(() => {
