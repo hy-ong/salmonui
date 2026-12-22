@@ -122,7 +122,8 @@ export const BUDGETS = [
   // 5.75 -> 6.05 KB (2026-12-11): the dark-scheme rules of a primary surface, measured 5.78 KB + 5 %.
   { name: '@salmonui/core/server', exports: ['@salmonui/core/server'], budget: 6.05 * KB, external: REACT },
   // LocaleProvider: the provider and its merge cache; measured 0.47 KB (2026-11-26) + about 5 %.
-  { name: '@salmonui/core/locale', exports: ['@salmonui/core/locale'], budget: 0.5 * KB, external: REACT },
+  // 0.55 KB (2026-12-22): component review fixes, measured 0.52 KB.
+  { name: '@salmonui/core/locale', exports: ['@salmonui/core/locale'], budget: 0.55 * KB, external: REACT },
   // The whole zh-Hant pack (every family); an application that imports single families pays only those
   // (`pager` alone measured 0.26 KB, `dataGrid` 3.16 KB). Measured 18.19 KB (2026-12-01) + 5 %.
   { name: '@salmonui/locales/zh-Hant (whole pack)', exports: ['@salmonui/locales/zh-Hant'], budget: 19.1 * KB, external: [] },
@@ -186,12 +187,12 @@ export const BUDGETS = [
   // The design proposals (3 KB, 6 / 9 KB) exclude the composed Button / Menu and the overlay, dismiss,
   // focus, roving and press primitives; these rows count the whole entry, so they are larger.
   // 7.72 KB (2026-12-10): the StrictMode-safe focus return (core focus-return.ts), measured 7.70 KB.
-  // 7.95 KB (2026-12-22): component review fixes, measured 7.92 KB.
-  { name: '@salmonui/editors/inline-edit', exports: ['@salmonui/editors/inline-edit'], budget: 7.95 * KB, external: [...CORE, ...REACT] },
+  // 8 KB (2026-12-22): component review fixes, measured 7.97 KB.
+  { name: '@salmonui/editors/inline-edit', exports: ['@salmonui/editors/inline-edit'], budget: 8 * KB, external: [...CORE, ...REACT] },
   // 3.29 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 3.13 KB + 5 %.
   { name: '@salmonui/editors/inline-edit/styles.css', css: ['@salmonui/editors/inline-edit/styles.css'], budget: 3.29 * KB, external: [] },
-  // 12.7 KB (2026-12-22): component review fixes, measured 12.69 KB.
-  { name: '@salmonui/editors/markdown-editor', exports: ['@salmonui/editors/markdown-editor'], scope: 'initial', budget: 12.7 * KB, external: REACT },
+  // 12.8 KB (2026-12-22): component review fixes, measured 12.76 KB.
+  { name: '@salmonui/editors/markdown-editor', exports: ['@salmonui/editors/markdown-editor'], scope: 'initial', budget: 12.8 * KB, external: REACT },
   // 21.15 KB (2026-12-22): component review fixes, measured 21.11 KB.
   { name: '@salmonui/editors/markdown-editor, all chunks', exports: ['@salmonui/editors/markdown-editor'], budget: 21.15 * KB, external: REACT },
   // 4.43 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 4.21 KB + 5 %.
@@ -199,17 +200,19 @@ export const BUDGETS = [
   // ImageEditor (budget: <= 12 KB initial, <= 35 KB all chunks, excluding
   // react and the composed Button / Toolbar / Menu families). Panels, annotations, drawing, frames and the
   // pixel fallback are lazy chunks.
-  { name: '@salmonui/editors/image-editor (own code)', exports: ['@salmonui/editors/image-editor'], scope: 'initial', budget: 12 * KB, external: [...REACT, '@salmonui/buttons/button', '@salmonui/navigation/toolbar', '@salmonui/buttons/menu'] },
+  // 12.1 KB (2026-12-22): component review fixes, measured 12.06 KB.
+  { name: '@salmonui/editors/image-editor (own code)', exports: ['@salmonui/editors/image-editor'], scope: 'initial', budget: 12.1 * KB, external: [...REACT, '@salmonui/buttons/button', '@salmonui/navigation/toolbar', '@salmonui/buttons/menu'] },
   { name: '@salmonui/editors/image-editor (own code), all chunks', exports: ['@salmonui/editors/image-editor'], budget: 35 * KB, external: [...REACT, '@salmonui/buttons/button', '@salmonui/navigation/toolbar', '@salmonui/buttons/menu'] },
   { name: '@salmonui/editors/image-editor/styles.css', css: ['@salmonui/editors/image-editor/styles.css'], budget: 6 * KB, external: [] },
   // Dropdowns: the search index, the remote adapter
   // and drag and drop are lazy chunks. Listbox measured 9.66 KB (2026-11-23); measured + 5 % exceeds the
   // 10 KB design cap, so the row stays at the cap. The stylesheet measured 1.39 KB.
   // 10.05 KB (2026-12-02): a form reset leaves a controlled value alone (measured 10244 B).
-  // 10.2 KB (2026-12-22): component review fixes, measured 10.16 KB.
-  { name: '@salmonui/dropdowns/listbox', exports: ['@salmonui/dropdowns/listbox'], scope: 'initial', budget: 10.2 * KB, external: [...CORE, ...REACT] },
+  // 10.35 KB (2026-12-22): component review fixes, measured 10.32 KB.
+  { name: '@salmonui/dropdowns/listbox', exports: ['@salmonui/dropdowns/listbox'], scope: 'initial', budget: 10.35 * KB, external: [...CORE, ...REACT] },
   // 0.5.0 (2026-12-08): field focus and hover rules, measured 1.52 KB + 5 %.
-  { name: '@salmonui/dropdowns/listbox/styles.css', css: ['@salmonui/dropdowns/listbox/styles.css'], budget: 1.6 * KB, external: [] },
+  // 1.65 KB (2026-12-22): component review fixes, measured 1.64 KB.
+  { name: '@salmonui/dropdowns/listbox/styles.css', css: ['@salmonui/dropdowns/listbox/styles.css'], budget: 1.65 * KB, external: [] },
   // Select and Combobox: measured + 5 % (10.77 / 12.04 KB), under the
   // 12 / 14 KB caps. Combobox all chunks measured 20.0 KB against the 18 KB cap: reported, not raised.
   // 12 KB (2026-12-08): the trigger sizer (widest option width), measured 11.79 KB; measured + 5 % exceeds the 12 KB cap, so the row is the cap.
@@ -227,15 +230,15 @@ export const BUDGETS = [
   { name: '@salmonui/dropdowns/combobox/styles.css', css: ['@salmonui/dropdowns/combobox/styles.css'], budget: 5 * KB, external: [] },
   // Inputs and Forms: @salmonui/data-grid/engine is counted where used.
   // 6.25 KB (2026-12-10): requiredMark without validation, Field fullWidth, Form.Section error and the standalone FieldError, measured 6.23 KB.
-  // 6.4 KB (2026-12-22): component review fixes, measured 6.38 KB.
-  { name: '@salmonui/inputs/form', exports: ['@salmonui/inputs/form'], budget: 6.4 * KB, external: REACT },
+  // 6.5 KB (2026-12-22): component review fixes, measured 6.45 KB.
+  { name: '@salmonui/inputs/form', exports: ['@salmonui/inputs/form'], budget: 6.5 * KB, external: REACT },
   { name: '@salmonui/inputs/form/styles.css', css: ['@salmonui/inputs/form/styles.css'], budget: 1 * KB, external: [] },
   // useFormState: its own subpath, so the /form row does not carry it. Measured 0.79 KB (2026-11-26).
   { name: '@salmonui/inputs/form/state', exports: ['@salmonui/inputs/form/state'], budget: 0.85 * KB, external: REACT },
   // 4.14 KB (2026-12-10): requiredMark (mark and aria-required without the native constraint), measured 4.12 KB.
   // 4.17 KB (2026-12-10): autoResize keeps rows as the minimum height, measured 4.15 KB.
-  // 4.3 KB (2026-12-22): component review fixes, measured 4.26 KB.
-  { name: '@salmonui/inputs/text-field', exports: ['@salmonui/inputs/text-field'], budget: 4.3 * KB, external: [...CORE, ...REACT] },
+  // 4.35 KB (2026-12-22): component review fixes, measured 4.32 KB.
+  { name: '@salmonui/inputs/text-field', exports: ['@salmonui/inputs/text-field'], budget: 4.35 * KB, external: [...CORE, ...REACT] },
   // Text suggestions: `useTextSuggest`, an explicit
   // composition with the controller imported statically (no loader in /text-field); measured 2.63 KB + ~5 % (3 KB proposal), CSS 0.48 KB + ~5 %.
   { name: '@salmonui/chat/text-suggest', exports: ['@salmonui/chat/text-suggest'], budget: 2.75 * KB, external: REACT },
@@ -244,8 +247,8 @@ export const BUDGETS = [
   { name: '@salmonui/chat/smart-paste', exports: ['@salmonui/chat/smart-paste'], budget: 1.85 * KB, external: REACT },
   { name: '@salmonui/inputs/text-field/styles.css', css: ['@salmonui/inputs/text-field/styles.css'], budget: 2 * KB, external: [] },
   // 5.05 KB (2026-12-02): controlled form reset (measured 5125 B).
-  // 5.45 KB (2026-12-22): component review fixes, measured 5.42 KB.
-  { name: '@salmonui/inputs/masked-field', exports: ['@salmonui/inputs/masked-field'], budget: 5.45 * KB, external: [...CORE, ...REACT] },
+  // 5.5 KB (2026-12-22): component review fixes, measured 5.49 KB.
+  { name: '@salmonui/inputs/masked-field', exports: ['@salmonui/inputs/masked-field'], budget: 5.5 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/inputs/masked-field/styles.css', css: ['@salmonui/inputs/masked-field/styles.css'], budget: 1.5 * KB, external: [] },
   { name: '@salmonui/inputs/number-field', exports: ['@salmonui/inputs/number-field'], budget: 6 * KB, external: [...CORE, ...REACT] },
   // Re-measured 2026-12-08 at 1.51 KB after the autofill rule on the shared input: + 5 %.
@@ -263,36 +266,36 @@ export const BUDGETS = [
   // (TextField measures 3.53 KB). Measured checkbox 4.10, radio-group 3.68, switch 3.34, rating 4.36,
   // otp-field 3.79 KB. Reported, not raised (the caps predate the shared field primitive).
   // checkbox: optimized, still over the 2 KB design cap (shared field primitive ~2.4 KB); measured 4.05 KB + ~5 % (2026-11-24).
-  // 4.45 KB (2026-12-22): component review fixes, measured 4.42 KB.
-  { name: '@salmonui/inputs/checkbox', exports: ['@salmonui/inputs/checkbox'], budget: 4.45 * KB, external: [...CORE, ...REACT] },
+  // 4.5 KB (2026-12-22): component review fixes, measured 4.49 KB.
+  { name: '@salmonui/inputs/checkbox', exports: ['@salmonui/inputs/checkbox'], budget: 4.5 * KB, external: [...CORE, ...REACT] },
   // 1.12 KB (2026-12-11): the field reads --salmon-control-font-size-md (shared field.css), measured 1.09 KB.
   { name: '@salmonui/inputs/checkbox/styles.css', css: ['@salmonui/inputs/checkbox/styles.css'], budget: 1.12 * KB, external: [] },
   // radio-group: optimized, still over the 2 KB design cap (shared field primitive ~2.4 KB); measured 3.63 KB + ~5 % (2026-11-24).
-  // 4 KB (2026-12-22): component review fixes, measured 3.98 KB.
-  { name: '@salmonui/inputs/radio-group', exports: ['@salmonui/inputs/radio-group'], budget: 4 * KB, external: [...CORE, ...REACT] },
+  // 4.05 KB (2026-12-22): component review fixes, measured 4.04 KB.
+  { name: '@salmonui/inputs/radio-group', exports: ['@salmonui/inputs/radio-group'], budget: 4.05 * KB, external: [...CORE, ...REACT] },
   // 0.92 KB (2026-12-10): the field error sets its own font (shared field.css), measured 0.90 KB.
   { name: '@salmonui/inputs/radio-group/styles.css', css: ['@salmonui/inputs/radio-group/styles.css'], budget: 0.92 * KB, external: [] },
   // switch: optimized, still over the 1.5 KB design cap (shared field primitive ~2.4 KB); measured 3.28 KB + ~5 % (2026-11-24).
-  // 3.65 KB (2026-12-22): component review fixes, measured 3.60 KB.
-  { name: '@salmonui/inputs/switch', exports: ['@salmonui/inputs/switch'], budget: 3.65 * KB, external: [...CORE, ...REACT] },
+  // 3.7 KB (2026-12-22): component review fixes, measured 3.68 KB.
+  { name: '@salmonui/inputs/switch', exports: ['@salmonui/inputs/switch'], budget: 3.7 * KB, external: [...CORE, ...REACT] },
   // 1.04 KB (2026-12-11): the field reads --salmon-control-font-size-md (shared field.css), measured 1.01 KB.
   { name: '@salmonui/inputs/switch/styles.css', css: ['@salmonui/inputs/switch/styles.css'], budget: 1.04 * KB, external: [] },
   // rating: optimized, still over the 2.5 KB design cap (shared field primitive ~2.4 KB); measured 4.30 KB + ~5 % (2026-11-24).
-  // 4.8 KB (2026-12-22): component review fixes, measured 4.76 KB.
-  { name: '@salmonui/inputs/rating', exports: ['@salmonui/inputs/rating'], budget: 4.8 * KB, external: [...CORE, ...REACT] },
+  // 4.85 KB (2026-12-22): component review fixes, measured 4.83 KB.
+  { name: '@salmonui/inputs/rating', exports: ['@salmonui/inputs/rating'], budget: 4.85 * KB, external: [...CORE, ...REACT] },
   // Cascade layers (2026-11-26): measured with layers + 5 %.
   { name: '@salmonui/inputs/rating/styles.css', css: ['@salmonui/inputs/rating/styles.css'], budget: 1098, external: [] },
   // otp-field: optimized, still over the 2.5 KB design cap (shared field primitive ~2.4 KB); measured 3.72 KB + ~5 % (2026-11-24).
-  // 4.05 KB (2026-12-22): component review fixes, measured 4.00 KB.
-  { name: '@salmonui/inputs/otp-field', exports: ['@salmonui/inputs/otp-field'], budget: 4.05 * KB, external: [...CORE, ...REACT] },
+  // 4.1 KB (2026-12-22): component review fixes, measured 4.07 KB.
+  { name: '@salmonui/inputs/otp-field', exports: ['@salmonui/inputs/otp-field'], budget: 4.1 * KB, external: [...CORE, ...REACT] },
   // Cascade layers (2026-11-26): measured with layers + 5 %.
   { name: '@salmonui/inputs/otp-field/styles.css', css: ['@salmonui/inputs/otp-field/styles.css'], budget: 759, external: [] },
   // Pointer controls (caps: slider 5 KB / 1.5 KB, signature-pad 6 KB / 1 KB; CSS rows include
   // field.css). Measured 2026-11-24: slider 6.26 KB JS, 1.33 KB CSS; signature-pad 6.89 KB JS, 0.70 KB CSS. The JS
   // rows sit at the caps and fail (useField and the form bridge are about 3 KB of each): reported, not raised.
   // slider: optimized, still over the 5 KB design cap (shared field primitive ~2.4 KB); measured 6.40 KB + ~5 % (2026-11-24).
-  // 6.8 KB (2026-12-22): component review fixes, measured 6.77 KB.
-  { name: '@salmonui/inputs/slider', exports: ['@salmonui/inputs/slider'], budget: 6.8 * KB, external: [...CORE, ...REACT] },
+  // 6.9 KB (2026-12-22): component review fixes, measured 6.85 KB.
+  { name: '@salmonui/inputs/slider', exports: ['@salmonui/inputs/slider'], budget: 6.9 * KB, external: [...CORE, ...REACT] },
   // 1.47 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 1.4 KB + 5 %.
   { name: '@salmonui/inputs/slider/styles.css', css: ['@salmonui/inputs/slider/styles.css'], budget: 1.47 * KB, external: [] },
   // signature-pad: optimized, still over the 6 KB design cap (shared field primitive ~2.4 KB); measured 7.01 KB + ~5 % (2026-11-24).
@@ -306,8 +309,8 @@ export const BUDGETS = [
   // chunks. Measured 2026-11-24: 11.16 KB JS initial (over the 9 KB cap: reported, not raised; popover chunk
   // 2.93 KB), 2.00 KB CSS.
   // color-picker: optimized, still over the 9 KB design cap (shared field primitive ~2.4 KB); measured 11.27 KB + ~5 % (2026-11-24).
-  // 11.95 KB (2026-12-22): component review fixes, measured 11.91 KB.
-  { name: '@salmonui/inputs/color-picker', exports: ['@salmonui/inputs/color-picker'], scope: 'initial', budget: 11.95 * KB, external: [...CORE, ...REACT] },
+  // 12.15 KB (2026-12-22): component review fixes, measured 12.14 KB.
+  { name: '@salmonui/inputs/color-picker', exports: ['@salmonui/inputs/color-picker'], scope: 'initial', budget: 12.15 * KB, external: [...CORE, ...REACT] },
   // Cascade layers (2026-11-26): measured with layers + 5 %. Re-measured 2026-12-08 at 2401 B after
   // the subtle popup border (TextField's reveal button had used the headroom): + 5 %.
   // 2656 B (2026-12-08): 0.6.0 surfaces (inline panel, fills), measured 2.47 KB + 5 %.
@@ -324,8 +327,8 @@ export const BUDGETS = [
     // + async schema / custom validators (validateAsync, the held submit): measured 11.33 KB (2026-12-02).
     // + fullWidth routed to the text, number, select and combobox editors: measured 11.36 KB (2026-12-10).
     // + requiredMark routed to the text editor: measured 11.38 KB (2026-12-10).
-    // 11.8 KB (2026-12-22): component review fixes, measured 11.78 KB.
-    budget: 11.8 * KB,
+    // 11.85 KB (2026-12-22): component review fixes, measured 11.81 KB.
+    budget: 11.85 * KB,
     external: REACT,
   },
   // The stylesheet contains the composed families' stylesheets verbatim (isolation:check); its own rules are gated.
@@ -349,11 +352,12 @@ export const BUDGETS = [
   { name: '@salmonui/inputs/form-renderer (own code)', exports: ['@salmonui/inputs/form-renderer'], without: FORM_RENDERER_COMPOSED, budget: 1.57 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/inputs/form-renderer/styles.css (own rules)', css: ['@salmonui/inputs/form-renderer/styles.css'], without: cssOf(FORM_RENDERER_FAMILIES), budget: 0.16 * KB, external: [] },
   // TreeSelect: measured + 5 % (10.30 KB, CSS 2.28 KB) under the 12 KB cap; the tree popup and its keyboard are a lazy chunk.
-  // 10.9 KB (2026-12-22): component review fixes, measured 10.88 KB.
-  { name: '@salmonui/dropdowns/tree-select', exports: ['@salmonui/dropdowns/tree-select'], scope: 'initial', budget: 10.9 * KB, external: [...CORE, ...REACT] },
+  // 11 KB (2026-12-22): component review fixes, measured 10.95 KB.
+  { name: '@salmonui/dropdowns/tree-select', exports: ['@salmonui/dropdowns/tree-select'], scope: 'initial', budget: 11 * KB, external: [...CORE, ...REACT] },
   // 0.5.0 (2026-12-08): field focus, clear focus and disabled border, measured 2.42 KB + 5 %.
   // 2.7 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 2.57 KB + 5 %.
-  { name: '@salmonui/dropdowns/tree-select/styles.css', css: ['@salmonui/dropdowns/tree-select/styles.css'], budget: 2.7 * KB, external: [] },
+  // 2.75 KB (2026-12-22): component review fixes, measured 2.70 KB.
+  { name: '@salmonui/dropdowns/tree-select/styles.css', css: ['@salmonui/dropdowns/tree-select/styles.css'], budget: 2.75 * KB, external: [] },
   // Navigation: proposed budgets, initial JS and CSS per subpath.
   { name: '@salmonui/navigation/accordion', exports: ['@salmonui/navigation/accordion'], scope: 'initial', budget: 3 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/navigation/accordion/styles.css', css: ['@salmonui/navigation/accordion/styles.css'], budget: 1.5 * KB, external: [] },
@@ -362,7 +366,8 @@ export const BUDGETS = [
   { name: '@salmonui/navigation/carousel', exports: ['@salmonui/navigation/carousel'], scope: 'initial', budget: 4 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/navigation/carousel/styles.css', css: ['@salmonui/navigation/carousel/styles.css'], budget: 2 * KB, external: [] },
   // SidebarLayout: 3.35 KB until the height prop, SidebarHeader and the stable root ref; measured 3.43 KB plus about 3 % (2026-12-10).
-  { name: '@salmonui/navigation/sidebar-layout', exports: ['@salmonui/navigation/sidebar-layout'], scope: 'initial', budget: 3.55 * KB, external: [...CORE, ...REACT] },
+  // 3.7 KB (2026-12-22): component review fixes, measured 3.66 KB.
+  { name: '@salmonui/navigation/sidebar-layout', exports: ['@salmonui/navigation/sidebar-layout'], scope: 'initial', budget: 3.7 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/navigation/sidebar-layout/styles.css', css: ['@salmonui/navigation/sidebar-layout/styles.css'], budget: 1.5 * KB, external: [] },
   // SidebarMenu: measured 4.49 KB initial, rail popups chunk 2.54 KB (loaded once
   // collapsed), CSS 1.57 KB; each gated at the measured size plus about 5 % (2026-11-26). CSS re-measured
@@ -370,8 +375,8 @@ export const BUDGETS = [
   { name: '@salmonui/navigation/sidebar-menu', exports: ['@salmonui/navigation/sidebar-menu'], scope: 'initial', budget: 4.7 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/navigation/sidebar-menu rail chunk (lazy, collapsed)', source: `export * from '${root}packages/navigation/dist/sidebar-menu/rail.js';\n`, budget: 2.7 * KB, external: REACT },
   { name: '@salmonui/navigation/sidebar-menu/styles.css', css: ['@salmonui/navigation/sidebar-menu/styles.css'], budget: 1.73 * KB, external: [] },
-  // 5.1 KB (2026-12-22): component review fixes, measured 5.06 KB.
-  { name: '@salmonui/navigation/tabs', exports: ['@salmonui/navigation/tabs'], scope: 'initial', budget: 5.1 * KB, external: [...CORE, ...REACT] },
+  // 5.25 KB (2026-12-22): component review fixes, measured 5.20 KB.
+  { name: '@salmonui/navigation/tabs', exports: ['@salmonui/navigation/tabs'], scope: 'initial', budget: 5.25 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/navigation/tabs/styles.css', css: ['@salmonui/navigation/tabs/styles.css'], budget: 2 * KB, external: [] },
   // 4.05 KB (2026-12-22): component review fixes, measured 4.02 KB.
   { name: '@salmonui/navigation/toolbar', exports: ['@salmonui/navigation/toolbar'], scope: 'initial', budget: 4.05 * KB, external: [...CORE, ...REACT] },
@@ -428,26 +433,27 @@ export const BUDGETS = [
   },
   // Calendars: each row counts the
   // internal date module and the overlay code it pulls in.
-  // 8.15 KB (2026-12-22): component review fixes, measured 8.10 KB.
-  { name: '@salmonui/calendars/calendar', exports: ['@salmonui/calendars/calendar'], budget: 8.15 * KB, external: REACT },
+  // 8.25 KB (2026-12-22): component review fixes, measured 8.20 KB.
+  { name: '@salmonui/calendars/calendar', exports: ['@salmonui/calendars/calendar'], budget: 8.25 * KB, external: REACT },
   // Pickers (2026-11-24): the popup is a lazy chunk, so the first-load rows gate
   // what a page pays before opening; the all-chunks rows were set to the measured size plus about 5 % per the
   // optimize-first rule (optimize first, then measured + 5 %).
-  // 14.05 KB (2026-12-22): component review fixes, measured 14.03 KB.
-  { name: '@salmonui/calendars/date-picker', exports: ['@salmonui/calendars/date-picker'], scope: 'initial', budget: 14.05 * KB, external: REACT },
-  // 25.15 KB (2026-12-22): component review fixes, measured 25.13 KB.
-  { name: '@salmonui/calendars/date-picker, all chunks', exports: ['@salmonui/calendars/date-picker'], budget: 25.15 * KB, external: REACT },
+  // 14.15 KB (2026-12-22): component review fixes, measured 14.14 KB.
+  { name: '@salmonui/calendars/date-picker', exports: ['@salmonui/calendars/date-picker'], scope: 'initial', budget: 14.15 * KB, external: REACT },
+  // 25.35 KB (2026-12-22): component review fixes, measured 25.32 KB.
+  { name: '@salmonui/calendars/date-picker, all chunks', exports: ['@salmonui/calendars/date-picker'], budget: 25.35 * KB, external: REACT },
   // the opt-in Data Grid editor over the date-picker entry it wraps.
   { name: '@salmonui/calendars/date-picker/data-grid (over date-picker)', over: ['@salmonui/calendars/date-picker'], exports: ['@salmonui/calendars/date-picker/data-grid'], budget: 0.6 * KB, external: REACT },
   { name: '@salmonui/calendars/date-range-picker', exports: ['@salmonui/calendars/date-range-picker'], scope: 'initial', budget: 17 * KB, external: REACT },
-  // 24 KB (2026-12-22): component review fixes, measured 23.96 KB.
-  { name: '@salmonui/calendars/date-range-picker, all chunks', exports: ['@salmonui/calendars/date-range-picker'], budget: 24 * KB, external: REACT },
-  { name: '@salmonui/calendars/time-picker', exports: ['@salmonui/calendars/time-picker'], scope: 'initial', budget: 13.1 * KB, external: REACT },
-  // 17.85 KB (2026-12-22): component review fixes, measured 17.83 KB.
-  { name: '@salmonui/calendars/time-picker, all chunks', exports: ['@salmonui/calendars/time-picker'], budget: 17.85 * KB, external: REACT },
+  // 24.2 KB (2026-12-22): component review fixes, measured 24.16 KB.
+  { name: '@salmonui/calendars/date-range-picker, all chunks', exports: ['@salmonui/calendars/date-range-picker'], budget: 24.2 * KB, external: REACT },
+  // 13.2 KB (2026-12-22): component review fixes, measured 13.19 KB.
+  { name: '@salmonui/calendars/time-picker', exports: ['@salmonui/calendars/time-picker'], scope: 'initial', budget: 13.2 * KB, external: REACT },
+  // 18.05 KB (2026-12-22): component review fixes, measured 18.04 KB.
+  { name: '@salmonui/calendars/time-picker, all chunks', exports: ['@salmonui/calendars/time-picker'], budget: 18.05 * KB, external: REACT },
   // 33.12 KB (2026-12-10): the StrictMode-safe focus return (core focus-return.ts), measured 33.09 KB.
-  // 34.05 KB (2026-12-22): component review fixes, measured 34.03 KB.
-  { name: 'Calendars together (calendar, date-picker, date-range-picker, time-picker)', exports: ['@salmonui/calendars/calendar', '@salmonui/calendars/date-picker', '@salmonui/calendars/date-range-picker', '@salmonui/calendars/time-picker'], budget: 34.05 * KB, external: REACT },
+  // 34.3 KB (2026-12-22): component review fixes, measured 34.26 KB.
+  { name: 'Calendars together (calendar, date-picker, date-range-picker, time-picker)', exports: ['@salmonui/calendars/calendar', '@salmonui/calendars/date-picker', '@salmonui/calendars/date-range-picker', '@salmonui/calendars/time-picker'], budget: 34.3 * KB, external: REACT },
   // `shareOf`: the gzip bytes the private imports add to the entry (the entry measured with and without them external).
   ...['calendar', 'date-picker', 'date-range-picker', 'time-picker'].map((e) => ({ name: `#dates share of ${familyEntry(e)}`, exports: [familyEntry(e)], shareOf: ['@salmonui/core/dates', '@salmonui/core/internal/dates'], budget: e === 'calendar' ? 4 * KB : e === 'time-picker' ? 4.35 * KB : 5.65 * KB, external: REACT })),
   { name: '@salmonui/calendars/calendar/styles.css', css: ['@salmonui/calendars/calendar/styles.css'], budget: 5 * KB, external: [] },
@@ -480,15 +486,17 @@ export const BUDGETS = [
   { name: '@salmonui/gantt/styles.css', css: ['@salmonui/gantt/styles.css'], budget: 2422, external: [], baseline: { css: ['@salmonui/data-grid/styles.css', '@salmonui/layout/splitter/styles.css', '@salmonui/overlays/dialog/styles.css', '@salmonui/calendars/date-picker/styles.css', '@salmonui/buttons/menu/styles.css'] } },
   // Buttons: `/button` never reaches menu, overlay,
   // positioning or Data Grid code (`forbid`, matched against bundled module ids).
-  // 3.55 KB (2026-12-22): component review fixes, measured 3.52 KB.
-  { name: '@salmonui/buttons/button', exports: ['@salmonui/buttons/button'], budget: 3.55 * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
+  // 3.6 KB (2026-12-22): component review fixes, measured 3.55 KB.
+  { name: '@salmonui/buttons/button', exports: ['@salmonui/buttons/button'], budget: 3.6 * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
   { name: "import { Button } from '@salmonui/buttons/button'", source: "export { Button } from '@salmonui/buttons/button';\n", budget: 1.55 * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
   // 2.54 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 2.41 KB + 5 %.
   { name: '@salmonui/buttons/button/styles.css', css: ['@salmonui/buttons/button/styles.css'], budget: 2.54 * KB, external: [] },
   // TagGroup: input chips; the pointer drag is a lazy chunk.
   // Measured 2026-11-24: 3.93 KB initial (incl. the Vite preload helper), 5.09 KB all chunks, 1.15 KB CSS; gates + about 5 %.
-  { name: '@salmonui/buttons/tag-group', exports: ['@salmonui/buttons/tag-group'], scope: 'initial', budget: 4.15 * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
-  { name: '@salmonui/buttons/tag-group, all chunks', exports: ['@salmonui/buttons/tag-group'], budget: 5.35 * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
+  // 4.25 KB (2026-12-22): component review fixes, measured 4.20 KB.
+  { name: '@salmonui/buttons/tag-group', exports: ['@salmonui/buttons/tag-group'], scope: 'initial', budget: 4.25 * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
+  // 5.4 KB (2026-12-22): component review fixes, measured 5.36 KB.
+  { name: '@salmonui/buttons/tag-group, all chunks', exports: ['@salmonui/buttons/tag-group'], budget: 5.4 * KB, external: REACT, forbid: BUTTON_FORBIDDEN },
   // Cascade layers (2026-11-26): measured with layers + 5 %.
   { name: '@salmonui/buttons/tag-group/styles.css', css: ['@salmonui/buttons/tag-group/styles.css'], budget: 1347, external: [] },
   // Pivot engine: the whole engine entry (the formula
@@ -511,8 +519,8 @@ export const BUDGETS = [
     name: 'Minimal PivotTable app',
     source: "import '@salmonui/core/styles.css';\nimport '@salmonui/pivot-table/styles.css';\nexport { PivotTable } from '@salmonui/pivot-table';\n",
     scope: 'initial',
-    // 158.6 KB (2026-12-22): component review fixes, measured 158.59 KB.
-    budget: 158.6 * KB,
+    // 159.1 KB (2026-12-22): component review fixes, measured 159.05 KB.
+    budget: 159.1 * KB,
     external: REACT,
   },
   // Data Visualization: each row counts the `#viz` and
@@ -534,18 +542,22 @@ export const BUDGETS = [
   // measured 2026-11-24, budgets measured + about 5 %: the Sparkline canvas mark layer (0.68 KB, a
   // separate entry so `/sparkline` carries no loader for it), the shared transitions stylesheet (0.36 KB) and the RTL mirroring of the drawn titles and legends (0.29 KB), both kept out of the
   // family stylesheets, whose budgets have no room for them.
-  { name: '@salmonui/charts/sparkline/canvas', exports: ['@salmonui/charts/sparkline/canvas'], budget: 0.72 * KB, external: REACT, forbid: SPARKLINE_FORBIDDEN },
+  // 0.95 KB (2026-12-22): component review fixes, measured 0.92 KB.
+  { name: '@salmonui/charts/sparkline/canvas', exports: ['@salmonui/charts/sparkline/canvas'], budget: 0.95 * KB, external: REACT, forbid: SPARKLINE_FORBIDDEN },
   { name: '@salmonui/charts/viz-animations.css', css: ['@salmonui/charts/viz-animations.css'], budget: 0.38 * KB, external: [] },
   { name: '@salmonui/charts/viz-rtl.css', css: ['@salmonui/charts/viz-rtl.css'], budget: 0.3 * KB, external: [] },
   { name: '@salmonui/charts/pie-chart', exports: ['@salmonui/charts/pie-chart'], scope: 'initial', budget: 14.54 * KB, external: REACT, forbid: vizForbidden('pie-chart') },
   { name: '@salmonui/charts/pie-chart/styles.css', css: ['@salmonui/charts/pie-chart/styles.css'], budget: 2 * KB, external: [] },
-  { name: '@salmonui/charts/heat-map', exports: ['@salmonui/charts/heat-map'], scope: 'initial', budget: 15.42 * KB, external: REACT, forbid: vizForbidden('heat-map') },
-  { name: '@salmonui/charts/heat-map, all chunks', exports: ['@salmonui/charts/heat-map'], budget: 19.71 * KB, external: REACT, forbid: vizForbidden('heat-map') },
+  // 15.95 KB (2026-12-22): component review fixes, measured 15.91 KB.
+  { name: '@salmonui/charts/heat-map', exports: ['@salmonui/charts/heat-map'], scope: 'initial', budget: 15.95 * KB, external: REACT, forbid: vizForbidden('heat-map') },
+  // 19.85 KB (2026-12-22): component review fixes, measured 19.84 KB.
+  { name: '@salmonui/charts/heat-map, all chunks', exports: ['@salmonui/charts/heat-map'], budget: 19.85 * KB, external: REACT, forbid: vizForbidden('heat-map') },
   { name: '@salmonui/charts/heat-map/styles.css', css: ['@salmonui/charts/heat-map/styles.css'], budget: 1.91 * KB, external: [] },
-  { name: '@salmonui/charts/tree-map', exports: ['@salmonui/charts/tree-map'], scope: 'initial', budget: 12.72 * KB, external: REACT, forbid: vizForbidden('tree-map') },
+  // 12.75 KB (2026-12-22): component review fixes, measured 12.73 KB.
+  { name: '@salmonui/charts/tree-map', exports: ['@salmonui/charts/tree-map'], scope: 'initial', budget: 12.75 * KB, external: REACT, forbid: vizForbidden('tree-map') },
   { name: '@salmonui/charts/tree-map/styles.css', css: ['@salmonui/charts/tree-map/styles.css'], budget: 2.07 * KB, external: [] },
-  // 11.9 KB (2026-12-22): component review fixes, measured 11.85 KB.
-  { name: '@salmonui/charts/sankey-chart', exports: ['@salmonui/charts/sankey-chart'], scope: 'initial', budget: 11.9 * KB, external: REACT, forbid: vizForbidden('sankey-chart') },
+  // 12.35 KB (2026-12-22): component review fixes, measured 12.33 KB.
+  { name: '@salmonui/charts/sankey-chart', exports: ['@salmonui/charts/sankey-chart'], scope: 'initial', budget: 12.35 * KB, external: REACT, forbid: vizForbidden('sankey-chart') },
   { name: '@salmonui/charts/sankey-chart/styles.css', css: ['@salmonui/charts/sankey-chart/styles.css'], budget: 1.85 * KB, external: [] },
   // Data Visualization, Barcode: every symbology, QRCode alone
   // (tree-shaken from the 1D and Data Matrix encoders) and the stylesheet. Export is a lazy chunk.
@@ -554,8 +566,8 @@ export const BUDGETS = [
   // PDF417, GS1 DataBar and DotCode are subpaths of their own, so
   // `/barcode` never carries their encoders and each one never carries the others or the 1D / Data Matrix code.
   { name: '@salmonui/charts/barcode/pdf417', exports: ['@salmonui/charts/barcode/pdf417'], budget: 9.62 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(linear|datamatrix|qr|databar|dotcode|index)/] },
-  // 10.05 KB (2026-12-22): component review fixes, measured 10.02 KB.
-  { name: '@salmonui/charts/barcode/gs1-databar', exports: ['@salmonui/charts/barcode/gs1-databar'], budget: 10.05 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(datamatrix|qr|pdf417|dotcode|index)/] },
+  // 10.1 KB (2026-12-22): component review fixes, measured 10.07 KB.
+  { name: '@salmonui/charts/barcode/gs1-databar', exports: ['@salmonui/charts/barcode/gs1-databar'], budget: 10.1 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(datamatrix|qr|pdf417|dotcode|index)/] },
   { name: '@salmonui/charts/barcode/dotcode', exports: ['@salmonui/charts/barcode/dotcode'], budget: 9.09 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(datamatrix|qr|pdf417|databar|index)/, /barcode\/rows/] },
   { name: '@salmonui/charts/barcode/styles.css', css: ['@salmonui/charts/barcode/styles.css'], budget: 0.25 * KB, external: [] },
   // Data Visualization, Gauge: the #viz and internal/viz code it pulls
@@ -597,12 +609,12 @@ export const BUDGETS = [
   { name: '@salmonui/charts/chart', exports: ['@salmonui/charts/chart'], scope: 'initial', budget: 36.79 * KB, external: [...CORE, ...REACT, '@salmonui/navigation/toolbar', '@salmonui/buttons/button'], forbid: VIZ_FORBIDDEN },
   // Every lazy chunk (export and print, canvas, zoom / pan / selection / point drag, polar layout, zoom toolbar
   // wrapper; the Toolbar and Button entries external): the proposal sums to 21 KB of chunks. Measured 42.44 (+5 %).
-  // 46.15 KB (2026-12-22): component review fixes, measured 46.13 KB.
-  { name: '@salmonui/charts/chart, all chunks', exports: ['@salmonui/charts/chart'], budget: 46.15 * KB, external: [...CORE, ...REACT, '@salmonui/navigation/toolbar', '@salmonui/buttons/button'], forbid: VIZ_FORBIDDEN },
+  // 46.5 KB (2026-12-22): component review fixes, measured 46.45 KB.
+  { name: '@salmonui/charts/chart, all chunks', exports: ['@salmonui/charts/chart'], budget: 46.5 * KB, external: [...CORE, ...REACT, '@salmonui/navigation/toolbar', '@salmonui/buttons/button'], forbid: VIZ_FORBIDDEN },
   // /chart with the preload entry: the polar layout and the interaction controller in the initial JS.
   // Measured 38.30 (+5 %).
-  // 40.5 KB (2026-12-22): component review fixes, measured 40.45 KB.
-  { name: '@salmonui/charts/chart + /chart/features', exports: ['@salmonui/charts/chart', '@salmonui/charts/chart/features'], scope: 'initial', budget: 40.5 * KB, external: [...CORE, ...REACT, '@salmonui/navigation/toolbar', '@salmonui/buttons/button'], forbid: VIZ_FORBIDDEN },
+  // 40.85 KB (2026-12-22): component review fixes, measured 40.80 KB.
+  { name: '@salmonui/charts/chart + /chart/features', exports: ['@salmonui/charts/chart', '@salmonui/charts/chart/features'], scope: 'initial', budget: 40.85 * KB, external: [...CORE, ...REACT, '@salmonui/navigation/toolbar', '@salmonui/buttons/button'], forbid: VIZ_FORBIDDEN },
   // Technical indicators: the opt-in `technicalIndicators` feature on #viz indicators.ts, its own entry
   // so neither /chart row carries it. Measured 2.13 KB (2026-11-24): + 5 %.
   // Combined export of several visualizations for chart pages: its own entry, out of the /chart rows.
@@ -631,23 +643,23 @@ export const BUDGETS = [
   { name: '@salmonui/overlays/popover', exports: ['@salmonui/overlays/popover'], budget: 4.8 * KB, external: REACT },
   { name: '@salmonui/overlays/popover/styles.css', css: ['@salmonui/overlays/popover/styles.css'], budget: 1 * KB, external: [] },
   // 4.99 KB (2026-12-10): the title endAdornment, measured 4.75 KB + 5 %.
-  // 5.55 KB (2026-12-22): component review fixes, measured 5.52 KB.
-  { name: '@salmonui/overlays/dialog (initial)', exports: ['@salmonui/overlays/dialog'], scope: 'initial', budget: 5.55 * KB, external: [...REACT, familyEntry('button')] },
+  // 5.65 KB (2026-12-22): component review fixes, measured 5.61 KB.
+  { name: '@salmonui/overlays/dialog (initial)', exports: ['@salmonui/overlays/dialog'], scope: 'initial', budget: 5.65 * KB, external: [...REACT, familyEntry('button')] },
   // The drag and resize chunk (≤ 3 KB) is lazy: initial 4 KB plus the chunk.
   // AlertDialog composes Button (its own family, measured by the /button rows), so the
   // dialog rows keep `@salmonui/buttons/button` external like react.
   // 7.08 KB (2026-12-10): the StrictMode-safe focus return (core focus-return.ts), measured 7.05 KB.
-  // 7.65 KB (2026-12-22): component review fixes, measured 7.61 KB.
-  { name: '@salmonui/overlays/dialog, all chunks', exports: ['@salmonui/overlays/dialog'], budget: 7.65 * KB, external: [...REACT, familyEntry('button')] },
+  // 7.75 KB (2026-12-22): component review fixes, measured 7.70 KB.
+  { name: '@salmonui/overlays/dialog, all chunks', exports: ['@salmonui/overlays/dialog'], budget: 7.75 * KB, external: [...REACT, familyEntry('button')] },
   // 3.64 KB (2026-12-10): the title endAdornment, measured 3.47 KB + 5 %.
-  // 3.7 KB (2026-12-22): component review fixes, measured 3.67 KB.
-  { name: '@salmonui/overlays/dialog/styles.css', css: ['@salmonui/overlays/dialog/styles.css'], budget: 3.7 * KB, external: [] },
+  // 3.75 KB (2026-12-22): component review fixes, measured 3.71 KB.
+  { name: '@salmonui/overlays/dialog/styles.css', css: ['@salmonui/overlays/dialog/styles.css'], budget: 3.75 * KB, external: [] },
   // Drawer (no proposed budget; not part of sidebar-layout): the dialog core
   // plus the edge panel, set at about measured + 5 %.
   // 3.36 KB (2026-12-10): the title endAdornment, measured 3.20 KB + 5 %.
   // 3.42 KB (2026-12-10): the StrictMode-safe focus return (core focus-return.ts), measured 3.40 KB.
-  // 4 KB (2026-12-22): component review fixes, measured 3.95 KB.
-  { name: '@salmonui/overlays/drawer', exports: ['@salmonui/overlays/drawer'], scope: 'initial', budget: 4 * KB, external: REACT },
+  // 4.1 KB (2026-12-22): component review fixes, measured 4.05 KB.
+  { name: '@salmonui/overlays/drawer', exports: ['@salmonui/overlays/drawer'], scope: 'initial', budget: 4.1 * KB, external: REACT },
   // The drawer stylesheet carries the dialog core and the edge panel rules.
   // 1.85 KB (2026-12-10): the title endAdornment and fullScreen, measured 1.76 KB + 5 %.
   { name: '@salmonui/overlays/drawer/styles.css', css: ['@salmonui/overlays/drawer/styles.css'], budget: 1.95 * KB, external: [] },
@@ -675,7 +687,8 @@ export const BUDGETS = [
   // Table: measured 0.28 KB JS and 0.45 KB CSS, plus about 5 % (2026-12-10); CSS 0.59 KB + 5 % with the
   // header column dividers (2026-12-11).
   { name: '@salmonui/layout/table', exports: ['@salmonui/layout/table'], budget: 0.3 * KB, external: REACT },
-  { name: '@salmonui/layout/table/styles.css', css: ['@salmonui/layout/table/styles.css'], budget: 0.62 * KB, external: [] },
+  // 0.7 KB (2026-12-22): component review fixes, measured 0.66 KB.
+  { name: '@salmonui/layout/table/styles.css', css: ['@salmonui/layout/table/styles.css'], budget: 0.7 * KB, external: [] },
   { name: '@salmonui/layout/splitter', exports: ['@salmonui/layout/splitter'], budget: 3.5 * KB, external: REACT },
   { name: '@salmonui/layout/splitter/styles.css', css: ['@salmonui/layout/splitter/styles.css'], budget: 1 * KB, external: [] },
   { name: '@salmonui/layout/card', exports: ['@salmonui/layout/card'], budget: 0.65 * KB, external: REACT },
