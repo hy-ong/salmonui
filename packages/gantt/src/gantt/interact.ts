@@ -77,8 +77,10 @@ export function startTaskbarDrag<Row>(g: GanttInstance<Row>, event: PointerEvent
   const rtl = g.isRtl();
   const { unit, count } = snapUnit(g);
   const fine = unit === 'hour' || unit === 'minute';
-  const startLeft = Number.parseFloat(t.bar.style.insetInlineStart) || 0;
-  const startWidth = Number.parseFloat(t.bar.style.width) || 0;
+  const barLeft = t.bar.style.insetInlineStart;
+  const barWidth = t.bar.style.width;
+  const startLeft = Number.parseFloat(barLeft) || 0;
+  const startWidth = Number.parseFloat(barWidth) || 0;
   const s0 = schedule.start;
   const e0 = schedule.end;
   const segs = schedule.segments;
@@ -86,7 +88,9 @@ export function startTaskbarDrag<Row>(g: GanttInstance<Row>, event: PointerEvent
   const date = (w: number): Date => g.date(w);
 
   const fire = (type: 'taskbarEditStart' | 'taskbarEdit' | 'beforeTaskbarEditEnd' | 'taskbarEditEnd', extra?: { dependency?: Dependency & { to: string } }): GanttTaskbarEditEvent<Row> | null => {
-    const handler = type === 'taskbarEditStart' ? p.onTaskbarEditStart : type === 'taskbarEdit' ? p.onTaskbarEdit : type === 'beforeTaskbarEditEnd' ? p.onBeforeTaskbarEditEnd : p.onTaskbarEditEnd;
+    // The current props: a render during the drag may have replaced the handlers.
+    const h = g.props;
+    const handler = type === 'taskbarEditStart' ? h.onTaskbarEditStart : type === 'taskbarEdit' ? h.onTaskbarEdit : type === 'beforeTaskbarEditEnd' ? h.onBeforeTaskbarEditEnd : h.onTaskbarEditEnd;
     if (!handler) return null;
     const fields: Record<string, unknown> = { action: t.action, taskId: t.id, task: row, start: date(next.start), end: date(next.end), progress: next.progress };
     if (t.segment !== null) fields['segmentIndex'] = t.segment;
@@ -129,8 +133,10 @@ export function startTaskbarDrag<Row>(g: GanttInstance<Row>, event: PointerEvent
   const progressBar = t.bar.querySelector<HTMLElement>('.salmon-gantt__progress');
   const progressHandle = t.bar.querySelector<HTMLElement>('.salmon-gantt__progress-handle');
   const segEl = t.segment !== null ? t.bar.querySelector<HTMLElement>(`.salmon-gantt__segment[data-segment="${t.segment}"]`) : null;
-  const segLeft = segEl ? Number.parseFloat(segEl.style.insetInlineStart) || 0 : 0;
-  const segWidth = segEl ? Number.parseFloat(segEl.style.width) || 0 : 0;
+  const segStart = segEl?.style.insetInlineStart ?? '';
+  const segSize = segEl?.style.width ?? '';
+  const segLeft = Number.parseFloat(segStart) || 0;
+  const segWidth = Number.parseFloat(segSize) || 0;
   let lastX = event.clientX;
   let lastY = event.clientY;
   const ms = 1 / scale.pxPerMs;
@@ -208,20 +214,17 @@ export function startTaskbarDrag<Row>(g: GanttInstance<Row>, event: PointerEvent
         line?.remove();
         t.bar.removeAttribute('data-dragging');
         t.bar.style.translate = '';
-        const restore = (): void => {
-          t.bar.style.insetInlineStart = `${startLeft}px`;
-          t.bar.style.width = `${startWidth}px`;
-          if (progressBar) progressBar.style.width = `${schedule.progress}%`;
-          if (progressHandle) progressHandle.style.insetInlineStart = `${schedule.progress}%`;
-          if (segEl) {
-            segEl.style.insetInlineStart = `${segLeft}px`;
-            segEl.style.width = `${segWidth}px`;
-          }
-        };
-        if (canceled) {
-          restore();
-          return;
+        // The bar goes back to its rendered geometry for every outcome: React writes only the styles that differ from
+        // its last render, so a drop the engine snaps back to the same dates would keep the dragged position.
+        t.bar.style.insetInlineStart = barLeft;
+        t.bar.style.width = barWidth;
+        if (progressBar) progressBar.style.width = `${schedule.progress}%`;
+        if (progressHandle) progressHandle.style.insetInlineStart = `${schedule.progress}%`;
+        if (segEl) {
+          segEl.style.insetInlineStart = segStart;
+          segEl.style.width = segSize;
         }
+        if (canceled) return;
         const source = e.pointerType === 'touch' ? 'touch' : 'pointer';
         if (t.action === 'connect') {
           const hit = t.bar.ownerDocument.elementFromPoint?.(lastX, lastY) ?? null;
@@ -237,15 +240,11 @@ export function startTaskbarDrag<Row>(g: GanttInstance<Row>, event: PointerEvent
           if (ev?.defaultPrevented) return;
           const existing = g.engine.getTask(toId)?.predecessors ?? [];
           if (existing.some((d) => d.id === t.id)) return;
-          g.dependencies(toId, [...existing, dep], 'add', source);
-          fire('taskbarEditEnd', { dependency: { ...dep, to: toId } });
+          if (g.dependencies(toId, [...existing, dep], 'add', source).status === 'applied') fire('taskbarEditEnd', { dependency: { ...dep, to: toId } });
           return;
         }
         const ev = fire('beforeTaskbarEditEnd');
-        if (ev?.defaultPrevented) {
-          restore();
-          return;
-        }
+        if (ev?.defaultPrevented) return;
         // Drag between rows.
         const between = betweenRows && rowEl ? Math.abs(lastY - event.clientY) > rowEl.offsetHeight / 2 : false;
         if (between) {
@@ -256,7 +255,6 @@ export function startTaskbarDrag<Row>(g: GanttInstance<Row>, event: PointerEvent
           if (hit && key && hit !== rowEl) {
             const r = g.dropOnRow(t.id, { key, group: hit.dataset['resource'] }, rowEl?.dataset['resource'], { start: next.start, end: next.end }, source);
             if (r.status === 'applied') fire('taskbarEditEnd');
-            else restore();
             return;
           }
         }
@@ -264,11 +262,8 @@ export function startTaskbarDrag<Row>(g: GanttInstance<Row>, event: PointerEvent
         if (t.action === 'segmentMove' || t.action === 'segmentResize') {
           const s = segs?.[t.segment as number];
           const unitMs = unitLength(unit) * count;
-          const moved = (Math.round(((e.clientX - event.clientX) * (rtl ? -1 : 1) * ms) / unitMs) * unitMs) | 0;
-          if (!s || !moved) {
-            restore();
-            return;
-          }
+          const moved = Math.round(((e.clientX - event.clientX) * (rtl ? -1 : 1) * ms) / unitMs) * unitMs;
+          if (!s || !moved) return;
           const segments = (segs ?? []).map((x, i) => {
             if (i !== t.segment) return { start: x.start, end: x.end };
             if (t.action === 'segmentMove') return { start: x.start + moved, end: x.end + moved };
@@ -279,10 +274,7 @@ export function startTaskbarDrag<Row>(g: GanttInstance<Row>, event: PointerEvent
           if (next.progress === schedule.progress) return;
           result = g.update(t.id, { progress: next.progress }, source, 'taskbar');
         } else if (t.action === 'move') {
-          if (next.start === s0) {
-            restore();
-            return;
-          }
+          if (next.start === s0) return;
           // A start alone keeps the duration (a start with an `end` key, even null, re-derives it).
           result = g.update(t.id, { start: next.start }, source, 'taskbar');
         } else if (t.action === 'resizeStart') {
@@ -292,8 +284,7 @@ export function startTaskbarDrag<Row>(g: GanttInstance<Row>, event: PointerEvent
           if (next.end === e0) return;
           result = g.update(t.id, { end: next.end, duration: null }, source, 'taskbar');
         }
-        if (result.status !== 'applied') restore();
-        else fire('taskbarEditEnd');
+        if (result.status === 'applied') fire('taskbarEditEnd');
       },
     },
     { threshold: 3, escape: true },
