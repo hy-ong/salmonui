@@ -22,6 +22,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: '모든 행 선택',
   selectionColumnHeader: '선택',
   rowsSelected: '{count}개 행 선택됨',
+  invertSelection: '선택 반전',
   selectionCleared: '선택이 해제되었습니다',
   allRowsSelected: '전체 {count}개 행 선택됨',
   // Sorting

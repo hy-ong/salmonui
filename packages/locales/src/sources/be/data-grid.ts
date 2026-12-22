@@ -28,6 +28,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
     many: 'Выбрана {count} радкоў',
     other: 'Выбрана {count} радка',
   },
+  invertSelection: 'Інвертаваць выбар',
   selectionCleared: 'Выбар скасаваны',
   allRowsSelected: 'Выбраны ўсе радкі: {count}',
   sortAscending: 'Сартаваць па ўзрастанні',

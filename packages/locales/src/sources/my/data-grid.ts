@@ -20,6 +20,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'အတန်းအားလုံး ရွေးရန်',
   selectionColumnHeader: 'ရွေးချယ်မှု',
   rowsSelected: 'အတန်း {count} တန်း ရွေးထားသည်',
+  invertSelection: 'ရွေးချယ်မှုကို ပြောင်းပြန်လှန်ရန်',
   selectionCleared: 'ရွေးချယ်မှု ရှင်းပြီးပါပြီ',
   allRowsSelected: 'အတန်း {count} တန်းလုံး ရွေးထားသည်',
   sortAscending: 'ငယ်စဉ်ကြီးလိုက် စီရန်',

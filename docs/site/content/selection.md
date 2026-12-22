@@ -19,7 +19,7 @@ import '@salmonui/data-grid/styles.css';
   aria-label="Orders"
   data={orders}
   columns={[{ field: 'select', type: 'selection' }, ...columns]}
-  selection={{ multiple: true, persistent: true, rowIds: selectedIds }}
+  selection={{ multiple: true, rowIds: selectedIds }}
   onSelectionChange={(event) => setSelectedIds(event.rowIds)}
 />
 ```
@@ -35,9 +35,32 @@ replace the checkbox selection instead of toggling the row (`'add'`, the
 default). With `toggle` (default `true`) clicking the only selected
 row deselects it, and `additive` toggles rows without a modifier.
 
-By default a sort, filter, search, grouping or page change clears the
-selection. `persistent: true` keeps it across those changes (this
-also works for cells and does not need multiple selection).
+Selected rows stay selected across a sort, filter, search, grouping or
+page change; selected cells and columns are cleared. `persistent: true`
+keeps cells and columns too, and `persistent: false` clears everything.
+After select-all, a filter or search change keeps the rows that were
+selected; with a remote data source, which knows them only as "all matching
+rows", it clears them.
+
+`control: 'radio'` turns the selection column into radio buttons for one
+row. `isRowSelectable` disables the checkbox of single rows: clicks, keys,
+ranges, select-all and the header menu leave them as they are, while
+`rowIds` and `api.selectRows()` still select them. `menu` adds a menu
+beside the header checkbox: `true` lists select all, invert and clear, and
+an array picks and orders them or adds items of its own.
+
+```tsx
+<DataGrid
+  data={orders}
+  columns={[{ type: 'selection' }, ...columns]}
+  selection={{
+    isRowSelectable: (order) => !order.locked,
+    menu: ['all', 'invert', 'clear', { id: 'odd', label: 'Odd rows', onSelect: (rowIds) => setSelectedIds(rowIds.filter((_, i) => i % 2 === 0)) }],
+    rowIds: selectedIds,
+  }}
+  onSelectionChange={(event) => setSelectedIds(event.rowIds)}
+/>
+```
 
 Initial and controlled selection use row ids: `selection.rowIds` is
 reactive, so a changed array re-applies. There is no selection by

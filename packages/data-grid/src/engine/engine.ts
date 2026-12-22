@@ -718,11 +718,15 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
     }
     if (q === query) return;
     const previousQuery = query;
+    // The models of the previous query, for observers: a stage run from here on is for the new one.
+    const lastInputs = queryObservers.length ? new Map(stageInputs) : stageInputs;
+    const lastModel = model;
+    const lastInput = (name?: PipelineStageName): RowModelSnapshot<Row> | undefined => (name === undefined ? lastModel : lastInputs.get(name));
     query = q;
     rowsDirty = true;
     snapshotDirty = true;
     onQueryChanged();
-    for (const module of queryObservers) module.onQueryChange?.(previousQuery, q, ctx);
+    for (const module of queryObservers) module.onQueryChange?.(previousQuery, q, ctx, lastInput);
   }
 
   function onQueryChanged(): void {

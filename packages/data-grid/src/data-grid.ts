@@ -194,6 +194,8 @@ export type {
   DataGridRowInfo,
   DataGridScrollOptions,
   DataGridSelection,
+  DataGridSelectionMenuItem,
+  DataGridSelectionMenuItemId,
   DataGridSelectionApi,
   DataGridSelectionChangeEvent,
   DataGridTextWrap,

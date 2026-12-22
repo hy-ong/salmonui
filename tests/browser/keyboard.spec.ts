@@ -332,11 +332,11 @@ test.describe('header keys and announcements', () => {
     await expect(page.locator('.salmon-data-grid-header-cell[data-column-id="n5"]')).toHaveAttribute('aria-sort', 'ascending');
     await page.keyboard.press('Shift+Enter');
     await expect(page.locator('.salmon-data-grid-header-cell[data-column-id="n5"]')).toHaveAttribute('aria-sort', 'none');
-    // Selection does not persist across a sort by default.
+    // Selected rows stay selected across a sort by default.
     await page.evaluate(() => window.__gridApi.selectRows(['r1', 'r2']));
     await page.evaluate(() => window.__gridApi.focusHeader('n4'));
     await page.keyboard.press('Enter');
-    expect(await page.evaluate(() => window.__gridApi.getSelectedRowIds())).toEqual([]);
+    expect(await page.evaluate(() => window.__gridApi.getSelectedRowIds())).toEqual(['r1', 'r2']);
     // Header Alt+ArrowRight moves the column (keyboard; needs `reorderable`) and keeps focus on it.
     await page.keyboard.press('Alt+ArrowRight');
     await expect.poll(() => focused(page)).toBe('header:n4');

@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'அனைத்து வரிசைகளையும் தேர்ந்தெடு',
   selectionColumnHeader: 'தேர்வு',
   rowsSelected: { one: '{count} வரிசை தேர்ந்தெடுக்கப்பட்டது', other: '{count} வரிசைகள் தேர்ந்தெடுக்கப்பட்டன' },
+  invertSelection: 'தேர்வைத் தலைகீழாக்கு',
   selectionCleared: 'தேர்வு அழிக்கப்பட்டது',
   allRowsSelected: 'அனைத்து வரிசைகளும் ({count}) தேர்ந்தெடுக்கப்பட்டன',
   sortAscending: 'ஏறுவரிசையில் வரிசைப்படுத்து',

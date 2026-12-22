@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Az összes sor kijelölése',
   selectionColumnHeader: 'Kijelölés',
   rowsSelected: '{count} sor kijelölve',
+  invertSelection: 'Kijelölés megfordítása',
   selectionCleared: 'Kijelölés megszüntetve',
   allRowsSelected: 'Az összes sor kijelölve ({count})',
   sortAscending: 'Növekvő rendezés',

@@ -20,6 +20,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Ähli setirleri saýla',
   selectionColumnHeader: 'Saýlama',
   rowsSelected: 'Saýlanan setir: {count}',
+  invertSelection: 'Saýlawy tersine öwür',
   selectionCleared: 'Saýlama arassalandy',
   allRowsSelected: 'Ähli setirler saýlandy: {count}',
   sortAscending: 'Artýan tertipde ýerleşdir',

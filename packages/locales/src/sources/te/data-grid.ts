@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'అన్ని అడ్డు వరుసలను ఎంచుకోండి',
   selectionColumnHeader: 'ఎంపిక',
   rowsSelected: { one: '{count} అడ్డు వరుసను ఎంచుకున్నారు', other: '{count} అడ్డు వరుసలను ఎంచుకున్నారు' },
+  invertSelection: 'ఎంపికను విలోమం చేయండి',
   selectionCleared: 'ఎంపికను క్లియర్ చేశారు',
   allRowsSelected: { one: 'ఉన్న {count} అడ్డు వరుసను ఎంచుకున్నారు', other: 'మొత్తం {count} అడ్డు వరుసలను ఎంచుకున్నారు' },
   sortAscending: 'ఆరోహణ క్రమంలో అమర్చండి',

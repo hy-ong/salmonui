@@ -20,6 +20,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Velja allar raðir',
   selectionColumnHeader: 'Val',
   rowsSelected: { one: '{count} röð valin', other: '{count} raðir valdar' },
+  invertSelection: 'Snúa vali við',
   selectionCleared: 'Val hreinsað',
   allRowsSelected: 'Allar raðir valdar: {count}',
   sortAscending: 'Raða í hækkandi röð',

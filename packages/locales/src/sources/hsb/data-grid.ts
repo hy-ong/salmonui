@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Wšě linki wubrać',
   selectionColumnHeader: 'Wuběr',
   rowsSelected: { one: 'Wubrane: {count} linka', two: 'Wubrane: {count} lince', few: 'Wubrane: {count} linki', other: 'Wubrane: {count} linkow' },
+  invertSelection: 'Wuběr přewobroćić',
   selectionCleared: 'Wuběr je zběhnjeny',
   allRowsSelected: 'Wšě linki su wubrane ({count})',
   sortAscending: 'Postupujo sortěrować',

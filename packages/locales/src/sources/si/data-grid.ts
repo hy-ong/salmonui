@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'සියලු පේළි තෝරන්න',
   selectionColumnHeader: 'තේරීම',
   rowsSelected: 'තෝරාගත් පේළි: {count}',
+  invertSelection: 'තේරීම පෙරළන්න',
   selectionCleared: 'තේරීම හිස් කරන ලදී',
   allRowsSelected: 'සියලු පේළි තෝරා ඇත: {count}',
   sortAscending: 'ආරෝහණ අනුපිළිවෙළට සකසන්න',

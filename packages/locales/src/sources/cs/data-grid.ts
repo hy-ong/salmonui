@@ -22,6 +22,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Vybrat všechny řádky',
   selectionColumnHeader: 'Výběr',
   rowsSelected: { one: 'Vybrán {count} řádek', few: 'Vybrány {count} řádky', other: 'Vybráno {count} řádků' },
+  invertSelection: 'Obrátit výběr',
   selectionCleared: 'Výběr zrušen',
   allRowsSelected: 'Vybrány všechny řádky: {count}',
   // Sorting

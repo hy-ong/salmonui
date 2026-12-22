@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Бардык саптарды тандоо',
   selectionColumnHeader: 'Тандоо',
   rowsSelected: '{count} сап тандалды',
+  invertSelection: 'Тандоону тескери кылуу',
   selectionCleared: 'Тандоо тазаланды',
   allRowsSelected: 'Бардык саптар тандалды: {count}',
   sortAscending: 'Өсүү тартибинде иреттөө',

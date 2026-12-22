@@ -22,6 +22,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Zaznacz wszystkie wiersze',
   selectionColumnHeader: 'Zaznaczenie',
   rowsSelected: { one: 'Zaznaczono {count} wiersz', few: 'Zaznaczono {count} wiersze', many: 'Zaznaczono {count} wierszy', other: 'Zaznaczono {count} wiersza' },
+  invertSelection: 'Odwróć zaznaczenie',
   selectionCleared: 'Wyczyszczono zaznaczenie',
   allRowsSelected: 'Zaznaczono wszystkie wiersze: {count}',
   // Sorting

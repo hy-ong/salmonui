@@ -223,8 +223,21 @@ export interface DataGridScrollOptions {
 // Selection
 // ---------------------------------------------------------------------------
 
+/** Built-in items of the selection column's header menu. */
+export type DataGridSelectionMenuItemId = 'all' | 'invert' | 'clear';
+
+/** A custom item of the selection column's header menu. */
+export interface DataGridSelectionMenuItem {
+  readonly id: string;
+  readonly label: string;
+  readonly icon?: ReactNode;
+  readonly disabled?: boolean;
+  /** `rowIds`: the selectable rows of the current page, in view order. Select with `selection.rowIds` or `api.selectRows()`. */
+  onSelect?(rowIds: readonly RowId[]): void;
+}
+
 /** `selection` prop. Selection is on by default (single row). */
-export interface DataGridSelection {
+export interface DataGridSelection<Row = unknown> {
   /** Several rows (or cells). Default false (single). */
   readonly multiple?: boolean;
   /** Default `row`. */
@@ -237,8 +250,20 @@ export interface DataGridSelection {
   readonly checkboxOnly?: boolean;
   /** Clicking the only selected row deselects it. Default true. */
   readonly toggle?: boolean;
-  /** Keep selection across sort, filter, search, page, and group changes. Default false. */
+  /**
+   * What stays selected across sort, filter, search, page, and group changes. Default: selected rows (cells and
+   * columns are cleared). `true` keeps cells and columns too; `false` clears everything.
+   */
   readonly persistent?: boolean;
+  /** What the `type: 'selection'` column shows. `radio` selects one row, which a second click keeps. Default `checkbox`. */
+  readonly control?: 'checkbox' | 'radio';
+  /**
+   * False for rows the user cannot select or deselect (their checkbox is disabled): clicks, keys, ranges, select-all
+   * and the header menu leave them as they are. `rowIds` and `api.selectRows()` still select them.
+   */
+  isRowSelectable?(row: Row): boolean;
+  /** Menu button beside the select-all checkbox: `true` for `all`, `invert` and `clear`, or the items to list. */
+  readonly menu?: boolean | readonly (DataGridSelectionMenuItemId | DataGridSelectionMenuItem)[];
   /** Plain clicks add to the selection (no modifier keys) in multiple mode. */
   readonly additive?: boolean;
   /** Column selection. */
@@ -648,7 +673,7 @@ export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQu
   onReady?: (api: DataGridApi<Row>) => void;
 
   /** Selection. On by default: single row selection. `false` turns it off. */
-  selection?: boolean | DataGridSelection;
+  selection?: boolean | DataGridSelection<Row>;
   /** Cancel with `event.preventDefault()`. */
   onBeforeSelectionChange?: (event: DataGridSelectionChangeEvent<Row>) => void;
   onSelectionChange?: (event: DataGridSelectionChangeEvent<Row>) => void;

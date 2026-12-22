@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: '拣晒所有行',
   selectionColumnHeader: '选择',
   rowsSelected: '拣咗 {count} 行',
+  invertSelection: '反转拣选',
   selectionCleared: '清除咗选择',
   allRowsSelected: '全部 {count} 行都拣晒',
   sortAscending: '升序排序',

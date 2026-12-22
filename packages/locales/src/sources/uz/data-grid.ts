@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Barcha qatorlarni tanlash',
   selectionColumnHeader: 'Tanlash',
   rowsSelected: '{count} ta qator tanlandi',
+  invertSelection: 'Tanlovni teskari qilish',
   selectionCleared: 'Tanlov bekor qilindi',
   allRowsSelected: 'Barcha qatorlar tanlandi: {count}',
   sortAscending: 'Oʻsish tartibida saralash',

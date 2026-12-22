@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Odaberi sve retke',
   selectionColumnHeader: 'Odabir',
   rowsSelected: { one: 'Odabran je {count} redak', few: 'Odabrana su {count} retka', other: 'Odabrano je {count} redaka' },
+  invertSelection: 'Obrni odabir',
   selectionCleared: 'Odabir je poništen',
   allRowsSelected: 'Odabrani su svi reci ({count})',
   sortAscending: 'Sortiraj uzlazno',

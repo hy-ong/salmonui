@@ -633,9 +633,15 @@ export interface DataGridModule<
    * Called after the effective query changed (sort, filter, search, page,
    * group). Runs inside the dispatch of the command that changed it; may
    * dispatch commands through `ctx` (selection clears itself here when it
-   * does not persist).
+   * does not persist). `lastInput(stage)` is the row model that last entered
+   * a stage under the previous query, `lastInput()` the last visible model.
    */
-  onQueryChange?(previous: DataQuery, next: DataQuery, ctx: ModuleContext<Row>): void;
+  onQueryChange?(
+    previous: DataQuery,
+    next: DataQuery,
+    ctx: ModuleContext<Row>,
+    lastInput: (name?: PipelineStageName) => RowModelSnapshot<Row> | undefined,
+  ): void;
   /** `engine.connect()` ran (`deferDataSource`): start loads that were held while disconnected. */
   onConnect?(ctx: ModuleContext<Row>): void;
   /**

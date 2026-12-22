@@ -20,6 +20,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'सभी पंक्तियाँ चुनें',
   selectionColumnHeader: 'चयन',
   rowsSelected: { one: '{count} पंक्ति चुनी गई', other: '{count} पंक्तियाँ चुनी गईं' },
+  invertSelection: 'चयन उलटें',
   selectionCleared: 'चयन हटाया गया',
   allRowsSelected: { one: 'कुल {count} पंक्ति चुनी गई', other: 'सभी {count} पंक्तियाँ चुनी गईं' },
   sortAscending: 'आरोही क्रम में लगाएँ',

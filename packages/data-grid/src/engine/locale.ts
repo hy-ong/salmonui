@@ -47,6 +47,8 @@ export const DEFAULT_LOCALE_TEXT = Object.freeze({
   selectionColumnHeader: 'Selection',
   /** {count} */
   rowsSelected: { one: '1 row selected', other: '{count} rows selected' },
+  /** Item of the selection column's header menu (`selection.menu`). */
+  invertSelection: 'Invert selection',
   selectionCleared: 'Selection cleared',
   /** {count} */
   allRowsSelected: 'All {count} rows selected',

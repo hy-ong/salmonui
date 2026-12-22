@@ -20,6 +20,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Roghnaigh gach ró',
   selectionColumnHeader: 'Roghnúchán',
   rowsSelected: '{count} ró roghnaithe',
+  invertSelection: 'Inbhéartaigh an roghnú',
   selectionCleared: 'Glanadh an roghnúchán',
   allRowsSelected: 'Gach ró roghnaithe ({count})',
   sortAscending: 'Sórtáil in ord ardaitheach',

@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Tagh a h-uile ràgh',
   selectionColumnHeader: 'Taghadh',
   rowsSelected: { one: '{count} ràgh taghte', two: '{count} ràgh taghte', few: '{count} ràghan taghte', other: '{count} ràgh taghte' },
+  invertSelection: 'Ais-thionndaidh an taghadh',
   selectionCleared: 'Chaidh an taghadh fhalamhachadh',
   allRowsSelected: 'Chaidh a h-uile ràgh a thaghadh ({count})',
   sortAscending: 'Seòrsaich a’ dìreadh',

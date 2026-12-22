@@ -37,6 +37,8 @@ export const UI_TABSTOP = 1;
 export const UI_SELECTED = 2;
 export const UI_CHECKED = 4;
 export const UI_ROW_SELECTED = 8;
+/** Selection column cell of a row `selection.isRowSelectable` locks (bits 4..7 are range edges, 8.. edit bits; such a cell has no range edges). */
+export const UI_LOCKED = 16;
 /** Range outline edges of a selected cell (`selection.cellRange: 'boxWithBorder'`); logical sides. */
 export const UI_EDGE_TOP = 16;
 export const UI_EDGE_BOTTOM = 32;
@@ -77,6 +79,7 @@ type SelectionFacade = {
   isRowSelected(rowId: RowId): boolean;
   isCellSelected(rowId: RowId, columnId: ColumnId): boolean;
   isColumnSelected(columnId: ColumnId): boolean;
+  isRowSelectable?(rowId: RowId): boolean;
   getSummary(): SelectionSummary;
   preview(command: DataGridCommand): SelectionPreview | null;
   getSelectedRowIds(): readonly RowId[];
@@ -289,8 +292,26 @@ export class DataGridInteraction<Row> {
     if (selectionColumn || wantsRowSelected) {
       if (state.options.mode !== 'cell' && facade.isRowSelected(rowId)) bits |= selectionColumn ? UI_CHECKED | UI_ROW_SELECTED : UI_ROW_SELECTED;
     }
+    if (selectionColumn && !this.canSelectRow(rowId)) bits |= UI_LOCKED;
     if (!selectionColumn && (state.cells.ranges.length > 0 || state.columns.length > 0) && facade.isCellSelected(rowId, columnId)) bits |= UI_SELECTED;
     return bits;
+  }
+
+  /** `selection.isRowSelectable`: whether the user may change the row's selection. */
+  canSelectRow(rowId: RowId): boolean {
+    return this.selectionFacade()?.isRowSelectable?.(rowId) ?? true;
+  }
+
+  /** `selection.control: 'radio'`: the clicked row stays selected. */
+  private radio(): boolean {
+    const selection = this.instance.props.selection;
+    return typeof selection === 'object' && selection.control === 'radio';
+  }
+
+  /** A checkbox toggles its row; a radio selects it. */
+  private toggleRow(rowId: RowId): void {
+    if (!this.radio()) this.engine.dispatch({ type: 'selection.toggleRow', rowId });
+    else if (this.canSelectRow(rowId)) this.engine.dispatch({ type: 'selection.selectRows', rowIds: [rowId] });
   }
 
   rowUi(rowId: RowId): number {
@@ -539,7 +560,7 @@ export class DataGridInteraction<Row> {
     const state = this.selectionState();
     if (!state || !state.options.enabled || target.kind !== 'cell' || isSyntheticRow(target.rowId)) return;
     const mode = state.options.mode;
-    if (mode !== 'cell') this.engine.dispatch({ type: 'selection.selectRows', rowIds: [target.rowId] });
+    if (mode !== 'cell' && this.canSelectRow(target.rowId)) this.engine.dispatch({ type: 'selection.selectRows', rowIds: [target.rowId] });
     if (mode !== 'row') this.engine.dispatch({ type: 'selection.selectCells', cells: [{ rowId: target.rowId, columnId: target.columnId }] });
   }
 
@@ -742,7 +763,7 @@ export class DataGridInteraction<Row> {
     this.act(
       'keyboard',
       () => {
-        if (state.options.mode !== 'cell') this.engine.dispatch({ type: 'selection.toggleRow', rowId: cell.rowId });
+        if (state.options.mode !== 'cell') this.toggleRow(cell.rowId);
         if (state.options.mode !== 'row') this.engine.dispatch({ type: 'selection.selectCells', cells: [{ rowId: cell.rowId, columnId: cell.columnId }], mode: state.options.type === 'multiple' ? 'toggle' : 'replace' });
       },
       false,
@@ -760,7 +781,7 @@ export class DataGridInteraction<Row> {
     this.act(
       'keyboard',
       () => {
-        if (state.options.mode !== 'cell') this.engine.dispatch({ type: 'selection.selectRows', rowIds: [cell.rowId], mode: state.options.type === 'multiple' ? 'add' : 'replace' });
+        if (state.options.mode !== 'cell' && this.canSelectRow(cell.rowId)) this.engine.dispatch({ type: 'selection.selectRows', rowIds: [cell.rowId], mode: state.options.type === 'multiple' ? 'add' : 'replace' });
         if (state.options.mode !== 'row' && first && last) {
           this.engine.dispatch({ type: 'selection.setCellRange', anchor: { rowId: cell.rowId, columnId: first.columnId }, focus: { rowId: cell.rowId, columnId: last.columnId } });
         }
@@ -1039,7 +1060,7 @@ export class DataGridInteraction<Row> {
         }
         if (o.mode !== 'cell') {
           if (checkbox) {
-            this.engine.dispatch({ type: 'selection.toggleRow', rowId });
+            this.toggleRow(rowId);
           } else if (o.checkboxOnly) {
             // Only the checkbox selects.
           } else if (event.shiftKey && multi) {
@@ -1048,7 +1069,7 @@ export class DataGridInteraction<Row> {
             this.engine.dispatch({ type: 'selection.toggleRow', rowId });
           } else if (multi && ((o.checkbox && o.checkboxMode === 'default') || o.simpleMultiRow)) {
             this.engine.dispatch({ type: 'selection.toggleRow', rowId });
-          } else {
+          } else if (this.canSelectRow(rowId)) {
             const only = facade.isRowSelected(rowId) && facade.getSummary().count === 1 && state.rows.scope === 'explicit' && state.rows.ids.size === 1;
             this.engine.dispatch(only && o.toggle ? { type: 'selection.clear', rows: true } : { type: 'selection.selectRows', rowIds: [rowId] });
           }

@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Барлық жолды таңдау',
   selectionColumnHeader: 'Таңдау',
   rowsSelected: '{count} жол таңдалды',
+  invertSelection: 'Таңдауды терістеу',
   selectionCleared: 'Таңдау тазаланды',
   allRowsSelected: 'Барлық жол таңдалды: {count}',
   sortAscending: 'Өсу ретімен сұрыптау',

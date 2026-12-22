@@ -22,6 +22,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Markera alla rader',
   selectionColumnHeader: 'Markering',
   rowsSelected: { one: '{count} rad markerad', other: '{count} rader markerade' },
+  invertSelection: 'Invertera markering',
   selectionCleared: 'Markeringen har rensats',
   allRowsSelected: 'Alla {count} rader markerade',
   // Sorting

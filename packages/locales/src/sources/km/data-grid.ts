@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'ជ្រើសរើសជួរដេកទាំងអស់',
   selectionColumnHeader: 'ការជ្រើសរើស',
   rowsSelected: 'បានជ្រើសរើសជួរដេកចំនួន {count}',
+  invertSelection: 'ត្រឡប់ការជ្រើសរើស',
   selectionCleared: 'បានសម្អាតការជ្រើសរើស',
   allRowsSelected: 'បានជ្រើសរើសជួរដេកទាំង {count}',
   sortAscending: 'តម្រៀបតាមលំដាប់ឡើង',

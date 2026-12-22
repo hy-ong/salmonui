@@ -312,6 +312,21 @@ describe('pointer selection options', () => {
     add.unmount();
   });
 
+  it("control 'radio' selects one row and keeps it on a second click; rows that are not selectable ignore clicks", () => {
+    const { instance, unmount } = make({ columns: withCheckbox, sorting: true, selection: { control: 'radio', isRowSelectable: (row) => row.id !== 'p3' } });
+    attachRoot(instance);
+    click(instance, 'p1', DATA_GRID_SELECTION_COLUMN_ID);
+    click(instance, 'p2', DATA_GRID_SELECTION_COLUMN_ID);
+    click(instance, 'p2', DATA_GRID_SELECTION_COLUMN_ID);
+    assert.deepEqual([...instance.api.getSelectedRowIds()], ['p2']);
+    click(instance, 'p3', DATA_GRID_SELECTION_COLUMN_ID);
+    click(instance, 'p3', 'name');
+    assert.deepEqual([...instance.api.getSelectedRowIds()], ['p2']);
+    instance.api.sortColumn('name', 'desc');
+    assert.deepEqual([...instance.api.getSelectedRowIds()], ['p2'], 'rows stay selected across a sort by default');
+    unmount();
+  });
+
   it('toggle (default true): clicking the only selected row deselects it; toggle: false keeps it', () => {
     const on = make({ selection: {} });
     attachRoot(on.instance);

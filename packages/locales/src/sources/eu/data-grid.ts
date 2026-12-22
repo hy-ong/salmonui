@@ -20,6 +20,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Hautatu errenkada guztiak',
   selectionColumnHeader: 'Hautapena',
   rowsSelected: { one: 'Errenkada bat hautatuta', other: '{count} errenkada hautatuta' },
+  invertSelection: 'Alderantzikatu hautapena',
   selectionCleared: 'Hautapena garbitu da',
   allRowsSelected: 'Errenkada guztiak hautatuta ({count})',
   sortAscending: 'Ordenatu gorantz',

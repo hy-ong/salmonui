@@ -80,6 +80,7 @@ function DataGridHeaderCellImpl<Row>({ column, colIndex, rowSpan }: HeaderCellPr
   );
   const menuButton = chrome.columnMenuEnabled(column as never, render);
   const filterButton = chrome.filterButtonEnabled(column as never, render);
+  const selectionMenu = selectionColumn && render.selectionMenu && interaction.selectionState()?.options.type === 'multiple';
   // Header group toggle (grouping.showHeaderToggle): groups or ungroups by the column.
   const groupButton = render.headerGroupToggle && !selectionColumn && column.flags.allowGrouping && instance.groupable;
   const extra = def.headerProps;
@@ -160,6 +161,19 @@ function DataGridHeaderCellImpl<Row>({ column, colIndex, rowSpan }: HeaderCellPr
           data-custom-icon={customIcon(icons, 'filter')}
         >
           {icons?.filter}
+        </button>
+      ) : null}
+      {selectionMenu ? (
+        <button
+          type="button"
+          tabIndex={-1}
+          className="salmon-data-grid-header-button salmon-data-grid-selection-menu-button"
+          data-kind="selection"
+          aria-haspopup="menu"
+          aria-label={headerText}
+          data-custom-icon={customIcon(icons, 'selectionMenu')}
+        >
+          {icons?.selectionMenu}
         </button>
       ) : null}
       {groupButton ? (

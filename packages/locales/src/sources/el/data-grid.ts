@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Επιλογή όλων των γραμμών',
   selectionColumnHeader: 'Επιλογή',
   rowsSelected: { one: 'Επιλέχθηκε 1 γραμμή', other: 'Επιλέχθηκαν {count} γραμμές' },
+  invertSelection: 'Αντιστροφή επιλογής',
   selectionCleared: 'Η επιλογή καταργήθηκε',
   allRowsSelected: { one: 'Επιλέχθηκε {count} γραμμή (όλες)', other: 'Επιλέχθηκαν και οι {count} γραμμές' },
   sortAscending: 'Αύξουσα ταξινόμηση',

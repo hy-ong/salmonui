@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'সব সারি নির্বাচন করুন',
   selectionColumnHeader: 'নির্বাচন',
   rowsSelected: '{count}টি সারি নির্বাচিত',
+  invertSelection: 'নির্বাচন উল্টে দিন',
   selectionCleared: 'নির্বাচন মুছে ফেলা হয়েছে',
   allRowsSelected: 'মোট {count}টি সারির সবগুলো নির্বাচিত',
   sortAscending: 'ঊর্ধ্বক্রমে সাজান',

@@ -43,7 +43,7 @@ const getServerChunk = (): OverlayChunk | null => null;
 /** A prop of the grid can open an overlay. */
 function hasOverlays(instance: DataGridInstance<unknown>): boolean {
   const p = instance.props;
-  return Boolean(p.columnMenu || p.contextMenu || p.columnChooser || p.toolbar?.length || p.renderToolbar || p.filtering);
+  return Boolean(p.columnMenu || p.contextMenu || p.columnChooser || p.toolbar?.length || p.renderToolbar || p.filtering || (typeof p.selection === 'object' && p.selection.menu));
 }
 
 /** Renders the open overlay of the enclosing DataGrid (nothing on the server or while closed). */

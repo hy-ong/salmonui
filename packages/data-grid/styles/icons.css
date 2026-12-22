@@ -5,6 +5,7 @@
 .salmon-data-grid-sort-indicator::before,
 .salmon-data-grid-filter-button::before,
 .salmon-data-grid-column-menu-button::before,
+.salmon-data-grid-selection-menu-button::before,
 .salmon-data-grid-group-toggle-button::before,
 .salmon-data-grid-group-toggle::before,
 .salmon-data-grid-detail-toggle::before,
@@ -36,6 +37,7 @@
 .salmon-data-grid-filter-bar__clear::before,
 .salmon-data-grid-filter-button::before,
 .salmon-data-grid-column-menu-button::before,
+.salmon-data-grid-selection-menu-button::before,
 .salmon-data-grid-group-toggle-button::before,
 .salmon-data-grid-group-toggle::before,
 .salmon-data-grid-detail-toggle::before,
@@ -86,6 +88,10 @@
 
 .salmon-data-grid-filter-button::before {
   mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 2.75h12l-4.75 5.6v4.6l-2.5 1.3v-5.9z' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'/></svg>");
+}
+
+.salmon-data-grid-selection-menu-button::before {
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4 6.25 8 10.25l4-4' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");
 }
 
 /* A filtered column: a solid funnel with a dot at its end (as Excel's and Syncfusion's filtered button). */
@@ -276,6 +282,7 @@
   .salmon-data-grid-sort-indicator[data-pair]::after,
   .salmon-data-grid-filter-button::before,
   .salmon-data-grid-column-menu-button::before,
+  .salmon-data-grid-selection-menu-button::before,
   .salmon-data-grid-group-toggle-button::before,
   .salmon-data-grid-group-toggle::before,
   .salmon-data-grid-detail-toggle::before,
@@ -304,6 +311,7 @@
   .salmon-data-grid-header-cell[aria-selected='true'] .salmon-data-grid-sort-indicator[data-pair]::after,
   .salmon-data-grid-header-cell[aria-selected='true'] .salmon-data-grid-filter-button::before,
   .salmon-data-grid-header-cell[aria-selected='true'] .salmon-data-grid-column-menu-button::before,
+.salmon-data-grid-selection-menu-button::before,
   .salmon-data-grid-row[data-selected] .salmon-data-grid-group-toggle::before,
   .salmon-data-grid-row[data-selected] .salmon-data-grid-detail-toggle::before,
   .salmon-data-grid-row[data-selected] .salmon-data-grid-row-drag-handle::before,

@@ -243,6 +243,8 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
 
   const { renderRow, renderEmpty, getRowProps, rowClassName, getCellProps, classNames, styles, textWrap, mergeCells, overflow } = props;
   const cellRangeBorder = typeof props.selection === 'object' && props.selection.cellRange === 'boxWithBorder';
+  const selectionRadio = typeof props.selection === 'object' && props.selection.control === 'radio';
+  const selectionMenu = typeof props.selection === 'object' && Boolean(props.selection.menu);
   const headerGroupToggle = instance.groupable && groupingOf(props)?.showHeaderToggle === true;
   const sortIndicators = typeof props.sorting === 'object' && props.sorting.indicators === 'always';
   const groupChipRemove = groupingOf(props)?.showRemoveButton !== false;
@@ -257,12 +259,12 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
     () => ({
       renderRow, renderEmpty, getRowProps, rowClassName, getCellProps, classNames, styles, textWrap, resizable, reorderable, overflow, headerRows, mergeCells,
       columnMenu, filtering, toolbar, filterBar, frozenTop, frozenBottom, footerRows, cellRangeBorder, headerGroupToggle, sortIndicators, groupChipRemove, groupChipReorder, renderGroupCaption, text, searchHighlight,
-      rowClick,
+      selectionRadio, selectionMenu, rowClick,
     }),
     [
       renderRow, renderEmpty, getRowProps, rowClassName, getCellProps, classNames, styles, textWrap, resizable, reorderable, overflow, headerRows, mergeCells,
       columnMenu, filtering, toolbar, filterBar, frozenTop, frozenBottom, footerRows, cellRangeBorder, headerGroupToggle, sortIndicators, groupChipRemove, groupChipReorder, renderGroupCaption, text, searchHighlight,
-      rowClick,
+      selectionRadio, selectionMenu, rowClick,
     ],
   );
 

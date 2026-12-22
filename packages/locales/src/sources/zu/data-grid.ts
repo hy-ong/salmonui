@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Khetha yonke imigqa',
   selectionColumnHeader: 'Ukukhetha',
   rowsSelected: { one: 'Kukhethwe {count} umugqa', other: 'Kukhethwe {count} imigqa' },
+  invertSelection: 'Phendula ukukhetha',
   selectionCleared: 'Ukukhetha kusuliwe',
   allRowsSelected: 'Kukhethwe yonke imigqa ({count})',
   sortAscending: 'Hlunga ngokukhuphukayo',

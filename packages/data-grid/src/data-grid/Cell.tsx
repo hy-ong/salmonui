@@ -9,7 +9,7 @@ type CellValue = CellSnapshot | EditDisplay | undefined;
 import { DataGridRenderContext, useDataGridInstance, useDataGridRender, useRenderRecord } from './context.js';
 import { DEFAULT_GRID_TEXT } from './locale-text.js';
 import type { DataGridColumnInfo } from './feature-types.js';
-import { rangeEdgeAttribute, UI_CHECKED, UI_ROW_SELECTED, UI_SELECTED, UI_TABSTOP } from './interaction.js';
+import { rangeEdgeAttribute, UI_CHECKED, UI_LOCKED, UI_ROW_SELECTED, UI_SELECTED, UI_TABSTOP } from './interaction.js';
 import { DataGridRowNumber, rowNumberAt } from './row-number.js';
 import { widthVar } from './layout.js';
 import type { DataGridCellContext, DataGridColumn, DataGridElementProps, DataGridOverflow } from './types.js';
@@ -201,7 +201,7 @@ function DataGridCellImpl<Row>({ rowId, column, rowIndex, colIndex, colSpan, row
   if (selectionColumn) {
     const checked = (ui & UI_CHECKED) !== 0;
     content = (
-      <span className="salmon-data-grid-checkbox salmon-data-grid-select-checkbox" role="checkbox" aria-checked={checked} aria-label={render.text('selectRow')} data-checked={checked ? '' : undefined} />
+      <span className="salmon-data-grid-checkbox salmon-data-grid-select-checkbox" role={render.selectionRadio ? 'radio' : 'checkbox'} aria-checked={checked} aria-disabled={(ui & UI_LOCKED) !== 0 || undefined} aria-label={render.text('selectRow')} data-checked={checked ? '' : undefined} />
     );
   } else if (editView?.content) {
     content = editView.content;

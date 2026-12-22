@@ -18,6 +18,7 @@ export const dataGrid = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Select all rows',
   selectionColumnHeader: 'Selection',
   rowsSelected: { one: '1 row selected', other: '{count} rows selected' },
+  invertSelection: 'Invert selection',
   selectionCleared: 'Selection cleared',
   allRowsSelected: { other: 'All {count} rows selected' },
   sortAscending: 'Sort ascending',

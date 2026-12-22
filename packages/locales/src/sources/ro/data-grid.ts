@@ -20,6 +20,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Selectează toate rândurile',
   selectionColumnHeader: 'Selecție',
   rowsSelected: { one: '1 rând selectat', few: '{count} rânduri selectate', other: '{count} de rânduri selectate' },
+  invertSelection: 'Inversează selecția',
   selectionCleared: 'Selecția a fost anulată',
   allRowsSelected: {
     one: '{count} rând selectat (toate)',

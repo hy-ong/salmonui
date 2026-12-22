@@ -44,6 +44,7 @@ import { portalScopeOf } from '@salmonui/core/internal/modal-host';
 export type OverlayState =
   | { readonly kind: 'columnMenu'; readonly columnId: ColumnId; readonly anchor: AnchorRect; readonly container: Element; readonly items: readonly DataGridMenuItem[] }
   | { readonly kind: 'filterMenu'; readonly columnId: ColumnId; readonly anchor: AnchorRect; readonly container: Element; readonly source: DataGridEventSource }
+  | { readonly kind: 'selectionMenu'; readonly anchor: AnchorRect; readonly container: Element }
   | { readonly kind: 'contextMenu'; readonly target: DataGridContextMenuTarget; readonly anchor: AnchorRect; readonly container: Element; readonly items: readonly DataGridMenuItem[] }
   | { readonly kind: 'columnChooser'; readonly anchor: AnchorRect; readonly container: Element }
   | { readonly kind: 'filterBuilder'; readonly anchor: AnchorRect; readonly container: Element }
@@ -729,6 +730,17 @@ export class DataGridChrome<Row> {
     return true;
   }
 
+  /** `selection.menu`: the menu of the selection column header. */
+  openSelectionMenu(columnId: ColumnId, anchorEl: Element | null = null): boolean {
+    const selection = this.instance.props.selection;
+    const container = this.container();
+    if (typeof selection !== 'object' || !selection.menu || !container || this.instance.interaction.selectionState()?.options.type !== 'multiple') return false;
+    const anchor = this.anchorFor(columnId, anchorEl?.closest('.salmon-data-grid-header-cell') ?? anchorEl);
+    if (!anchor) return false;
+    this.show({ kind: 'selectionMenu', anchor, container }, this.activeElement(), columnId);
+    return true;
+  }
+
   openFilterMenu(columnId: ColumnId, source: Source, anchorEl: Element | null = null): boolean {
     const column = this.column(columnId);
     const container = this.container();
@@ -927,6 +939,7 @@ export class DataGridChrome<Row> {
       const id = headerId();
       const column = this.column(id);
       if (!column || id === null) return false;
+      if (interaction.isSelectionColumn(column)) return this.openSelectionMenu(id);
       if (this.filterButtonEnabled(column)) return this.openFilterMenu(id, 'keyboard');
       return this.openColumnMenu(id, 'keyboard');
     });

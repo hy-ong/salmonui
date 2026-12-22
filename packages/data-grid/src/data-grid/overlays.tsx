@@ -22,6 +22,7 @@ import {
   type FacetValue,
   type FilterDescriptor,
   type Json,
+  type RowId,
 } from '@salmonui/data-grid/engine';
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import type { DataGridColumnChooser, DataGridMenuItem } from './chrome-types.js';
@@ -33,7 +34,8 @@ import type { DataGridErrorEvent } from './query-types.js';
 import type { DateEditorProps } from './editing/date-picker.js';
 import type { DataGridEditorContext, DataGridEditorProps } from './editing/edit-types.js';
 import { customIcon, useDataGridIcons } from './icons.js';
-import type { DataGridColumn } from './types.js';
+import type { DataGridText } from './locale-text.js';
+import type { DataGridColumn, DataGridSelectionMenuItem, DataGridSelectionMenuItemId } from './types.js';
 import type { OverlayState } from './chrome.js';
 import { blockInset } from '@salmonui/core/internal/collection/virtual';
 import { gridEvent, type DataGridEventSource } from '@salmonui/core/internal/events';
@@ -81,6 +83,21 @@ export function OverlayContent({ instance, overlay, loadBuilder, loadDatePicker 
       );
       return props.renderColumnMenu ? <>{props.renderColumnMenu({ field: overlay.columnId, column: columnInfo(column), items: overlay.items, defaultMenu: menu, close })}</> : menu;
     }
+    case 'selectionMenu': {
+      const items = selectionMenuItems(instance, text);
+      return (
+        <DataGridMenu
+          items={items}
+          anchor={overlay.anchor}
+          container={overlay.container}
+          rtl={rtl}
+          label={text('selectionColumnHeader')}
+          className="salmon-data-grid-selection-menu"
+          onAction={(item, source) => selectionMenuAction(instance, item.id, source)}
+          onClose={(reason) => chrome.close(reason !== 'outside', closeSource(reason))}
+        />
+      );
+    }
     case 'contextMenu': {
       const menu = (
         <DataGridMenu
@@ -123,6 +140,45 @@ export function OverlayContent({ instance, overlay, loadBuilder, loadDatePicker 
     case 'filterBuilder':
       return <FilterBuilderOverlay instance={instance} anchor={overlay.anchor} container={overlay.container} load={loadBuilder} />;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Selection column menu (`selection.menu`)
+// ---------------------------------------------------------------------------
+
+const SELECTION_MENU_DEFAULT = ['all', 'invert', 'clear'] as const;
+
+function selectionMenuSpec(instance: DataGridInstance<unknown>): readonly (DataGridSelectionMenuItemId | DataGridSelectionMenuItem)[] {
+  const selection = instance.props.selection;
+  const menu = typeof selection === 'object' ? selection.menu : undefined;
+  return Array.isArray(menu) ? menu : menu ? SELECTION_MENU_DEFAULT : [];
+}
+
+function selectionMenuItems(instance: DataGridInstance<unknown>, text: DataGridText): DataGridMenuItem[] {
+  return selectionMenuSpec(instance).map((item) => {
+    if (typeof item !== 'string') return { id: item.id, label: item.label, ...(item.icon === undefined ? {} : { icon: item.icon }), ...(item.disabled ? { disabled: true } : {}) };
+    return { id: item, label: text(item === 'all' ? 'selectAllRows' : item === 'invert' ? 'invertSelection' : 'clear') };
+  });
+}
+
+function selectionMenuAction(instance: DataGridInstance<unknown>, id: string, source: DataGridEventSource): void {
+  const custom = selectionMenuSpec(instance).find((item) => typeof item !== 'string' && item.id === id) as DataGridSelectionMenuItem | undefined;
+  instance.chrome.close(true, source);
+  if (custom) {
+    const rows = instance.engine.getSnapshot().rows;
+    const ids: RowId[] = [];
+    for (let i = 0; i < rows.count; i++) {
+      const rowId = instance.engine.getRowIdAt(i);
+      if (rowId !== undefined && instance.engine.getRowSnapshot(rowId)?.kind === 'data' && instance.interaction.canSelectRow(rowId)) ids.push(rowId);
+    }
+    custom.onSelect?.(ids);
+    return;
+  }
+  if (id === 'clear') {
+    // Rows the user cannot deselect keep their state.
+    const locked = instance.api.getSelectedRowIds().filter((rowId) => !instance.interaction.canSelectRow(rowId));
+    instance.dispatchFrom(source, locked.length ? { type: 'selection.selectRows', rowIds: locked } : { type: 'selection.clear', rows: true });
+  } else instance.dispatchFrom(source, { type: id === 'all' ? 'selection.selectAllFiltered' : 'selection.invert' });
 }
 
 // ---------------------------------------------------------------------------

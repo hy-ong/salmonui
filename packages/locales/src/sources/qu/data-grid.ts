@@ -19,6 +19,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Llapan wachukunata akllay',
   selectionColumnHeader: 'Akllay',
   rowsSelected: 'Akllasqa wachukuna: {count}',
+  invertSelection: 'Akllasqata tikray',
   selectionCleared: 'Akllasqakuna pichasqa',
   allRowsSelected: 'Llapan wachukuna akllasqa: {count}',
   sortAscending: 'Wichayman ñiqinchay',

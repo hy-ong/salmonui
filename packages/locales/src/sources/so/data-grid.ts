@@ -21,6 +21,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Dooro dhammaan safafka',
   selectionColumnHeader: 'Doorasho',
   rowsSelected: '{count} saf oo la doortay',
+  invertSelection: 'Rog doorashada',
   selectionCleared: 'Doorashada waa la nadiifiyay',
   allRowsSelected: 'Dhammaan safafka waa la doortay: {count}',
   sortAscending: 'U kala sooc kor u kac',

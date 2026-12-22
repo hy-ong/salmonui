@@ -18,6 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'ເລືອກທຸກແຖວ',
   selectionColumnHeader: 'ການເລືອກ',
   rowsSelected: 'ເລືອກແລ້ວ {count} ແຖວ',
+  invertSelection: 'ປີ້ນການເລືອກ',
   selectionCleared: 'ລ້າງການເລືອກແລ້ວ',
   allRowsSelected: 'ເລືອກທັງໝົດ {count} ແຖວແລ້ວ',
   sortAscending: 'ຈັດລຽງແຕ່ນ້ອຍຫາໃຫຍ່',

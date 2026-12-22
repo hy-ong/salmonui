@@ -22,6 +22,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Tüm satırları seç',
   selectionColumnHeader: 'Seçim',
   rowsSelected: { one: '{count} satır seçildi', other: '{count} satır seçildi' },
+  invertSelection: 'Seçimi tersine çevir',
   selectionCleared: 'Seçim temizlendi',
   allRowsSelected: '{count} satırın tümü seçildi',
   // Sorting

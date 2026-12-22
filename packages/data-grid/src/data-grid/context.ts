@@ -54,6 +54,9 @@ export interface DataGridRenderOptions<Row> {
   readonly renderGroupCaption: ((ctx: DataGridGroupCaptionContext<Row>) => ReactNode) | undefined;
   /** `search.highlight` with an applied search: wraps matches in rendered cells; null otherwise. */
   readonly searchHighlight: SearchHighlighter | null;
+  /** `selection.control: 'radio'` and `selection.menu`. */
+  readonly selectionRadio: boolean;
+  readonly selectionMenu: boolean;
   /** `onRowClick` is bound: data rows carry `data-clickable`. */
   readonly rowClick: boolean;
 }
