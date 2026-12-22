@@ -387,7 +387,7 @@ function TourSurface(props: SurfaceProps): ReactElement {
         ref={panel}
         container={container}
         anchor={target && !centered ? target : center}
-        placement={centered || placement === 'center' ? 'bottom' : toPlacement(placement, 'bottom')}
+        placement={centered ? 'bottom' : toPlacement(placement, 'bottom')}
         offset={centered ? 0 : Math.max(gapX, gapY) + 10}
         flip={!centered}
         role="dialog"
