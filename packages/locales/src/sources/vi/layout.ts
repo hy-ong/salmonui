@@ -1,8 +1,14 @@
 // Vietnamese text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'Không có dữ liệu',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Đổi kích thước',
+  collapsePane: 'Thu gọn',
+  expandPane: 'Mở rộng',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

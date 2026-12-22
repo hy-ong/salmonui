@@ -1,8 +1,14 @@
 // Javanese (ngoko, Latin script) text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'Ora ana data',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Owahi ukuran',
+  collapsePane: 'Ciutake',
+  expandPane: 'Jembarake',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

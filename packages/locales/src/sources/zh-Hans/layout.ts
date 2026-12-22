@@ -2,8 +2,14 @@
 
 import type { LocalePack } from '../../locale-pack.js';
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: '暂无数据',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: '调整大小',
+  collapsePane: '收起',
+  expandPane: '展开',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

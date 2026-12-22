@@ -1,8 +1,14 @@
 // English text of the @salmonui/layout families: the built-in text of the
 // components, kept equal to it by `npm run locales:english`.
 
+export const emptyState = /* @__PURE__ */ Object.freeze({
+  noData: 'No data',
+});
+
 export const splitter = /* @__PURE__ */ Object.freeze({
   resizePane: 'Resize',
+  collapsePane: 'Collapse',
+  expandPane: 'Expand',
 });
 
 export const dashboardLayout = /* @__PURE__ */ Object.freeze({

@@ -1,8 +1,14 @@
 // Khmer text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'គ្មានទិន្នន័យ',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'ប្ដូរទំហំ',
+  collapsePane: 'បត់',
+  expandPane: 'ពន្លាត',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

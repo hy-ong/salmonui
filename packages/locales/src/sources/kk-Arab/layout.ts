@@ -1,8 +1,14 @@
 // Kazakh (Arabic script, as written in China) text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'دەرەكتەر جوق',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'ولشەمىن وزگەرتۋ',
+  collapsePane: 'جيۋ',
+  expandPane: 'جايۋ',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

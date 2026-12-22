@@ -2,8 +2,14 @@
 
 import type { LocalePack } from '../../locale-pack.js';
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'Δὲν ὑπάρχουν δεδομένα',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Ἀλλαγὴ μεγέθους',
+  collapsePane: 'Σύμπτυξη',
+  expandPane: 'Ἀνάπτυξη',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

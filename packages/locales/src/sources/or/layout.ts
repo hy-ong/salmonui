@@ -1,8 +1,14 @@
 // Odia text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'କୌଣସି ଡାଟା ନାହିଁ',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'ଆକାର ବଦଳାନ୍ତୁ',
+  collapsePane: 'ସଙ୍କୁଚିତ କରନ୍ତୁ',
+  expandPane: 'ବିସ୍ତାର କରନ୍ତୁ',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

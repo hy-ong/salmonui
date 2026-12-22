@@ -2,8 +2,14 @@
 // gender, so the announcements use "label: name".
 import type { LocalePack } from '../../locale-pack.js';
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'Nema podataka',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Promijeni veličinu',
+  collapsePane: 'Sažmi',
+  expandPane: 'Proširi',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

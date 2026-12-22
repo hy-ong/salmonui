@@ -1,8 +1,14 @@
 // Mongolian (Cyrillic script) text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'Өгөгдөл алга',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Хэмжээг өөрчлөх',
+  collapsePane: 'Хураах',
+  expandPane: 'Дэлгэх',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

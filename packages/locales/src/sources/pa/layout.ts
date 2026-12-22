@@ -2,8 +2,14 @@
 
 import type { LocalePack } from '../../locale-pack.js';
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'ਕੋਈ ਡਾਟਾ ਨਹੀਂ',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'ਆਕਾਰ ਬਦਲੋ',
+  collapsePane: 'ਸਮੇਟੋ',
+  expandPane: 'ਫੈਲਾਓ',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

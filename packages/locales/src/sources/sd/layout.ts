@@ -1,8 +1,14 @@
 // Sindhi (Arabic script) text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'ڪابه ڊيٽا ناهي',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'سائيز تبديل ڪريو',
+  collapsePane: 'سڪوڙيو',
+  expandPane: 'پکيڙيو',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

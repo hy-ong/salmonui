@@ -1,8 +1,14 @@
 // Assamese text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'কোনো ডেটা নাই',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'আকাৰ সলনি কৰক',
+  collapsePane: 'সংকোচন কৰক',
+  expandPane: 'বিস্তাৰ কৰক',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({

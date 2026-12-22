@@ -1,8 +1,14 @@
 // Nepali text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const emptyState: LocalePack['emptyState'] = /* @__PURE__ */ Object.freeze({
+  noData: 'डेटा छैन',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'आकार बदल्नुहोस्',
+  collapsePane: 'खुम्च्याउनुहोस्',
+  expandPane: 'विस्तार गर्नुहोस्',
 });
 
 export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Object.freeze({
