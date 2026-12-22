@@ -125,6 +125,30 @@ describe('Gauge geometry', () => {
     }
   });
 
+  it('minor ticks sit on multiples of their step when the minimum is off the interval', () => {
+    const a = layoutGauge({ ...base, axes: [{ min: -32, max: 100, ticks: { interval: 25, minor: 5 } }] }).axes[0]!;
+    // -30 to 100 by 5, without the six multiples of 25.
+    assert.equal(a.ticks.filter((t) => t.minor).length, 21);
+  });
+
+  it('a reversed thermometer keeps its bulb inside the drawing', () => {
+    const t = trackOf({ ...base, shape: 'linear', width: 360, height: 100, container: 'thermometer' }, { reversed: true });
+    assert.ok(t.p0 > t.p1);
+    assert.ok(t.p0 + t.thickness / 2 + 4 + (t.thickness + 10) / 2 <= 360);
+  });
+
+  it('a linear cross range is centered on the axis line', () => {
+    const lin: GaugeLayoutInput = { ...base, shape: 'linear', width: 360, height: 100 };
+    const t = trackOf(lin, {});
+    assert.equal(layoutGauge({ ...lin, axes: [{ ranges: [{ from: 0, to: 50, position: 'cross' }] }] }).axes[0]!.ranges[0]!.ends[1], t.cross + t.thickness / 2 + 2);
+  });
+
+  it('a value that is not a number draws at the minimum', () => {
+    const p = layoutGauge({ ...base, pointers: [{}], values: [Number.NaN] }).pointers[0]!;
+    assert.equal(p.value, 0);
+    assert.doesNotMatch(p.d, /NaN/);
+  });
+
   it('circular and linear annotations', () => {
     const c = layoutGauge({ ...base, axes: [{ annotations: [{ angle: 180, radius: 0.5, content: 'x' }] }] }).axes[0]!.annotations[0]!;
     assert.equal(Math.round(c.x), 120);
@@ -203,6 +227,14 @@ describe('Gauge server markup', () => {
     assert.doesNotMatch(hidden, /data-range="high"/);
     assert.match(hidden, /aria-pressed="false"[^>]*><span class="salmon-visually-hidden">High/);
     assert.doesNotMatch(render(createElement(Gauge, { ...props, defaultHiddenRanges: ['low'] })), /data-range="low"/);
+  });
+
+  it('the legend draws its title, sits at the top and formats like the axis', () => {
+    const html = render(createElement(Gauge, { axes: [{ max: 1, labels: { format: { style: 'percent' } }, ranges: [{ from: 0, to: 0.5 }, { from: 0.5, to: 1 }] }], legend: { position: 'top', title: 'Zones' } }));
+    const title = /<text class="salmon-viz-legend-title"[^>]* y="([\d.]+)">Zones<\/text>/.exec(html);
+    assert.ok(title && Number(title[1]) < 40);
+    assert.match(html, /<text[^>]*>0%–50%<\/text>/);
+    assert.match(html, /<span class="salmon-visually-hidden">0%–50%<\/span>/);
   });
 
   it('annotations render React content', () => {

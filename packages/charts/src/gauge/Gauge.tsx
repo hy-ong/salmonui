@@ -7,8 +7,8 @@
 // pointer. The drag preview and the hover target live in the per-instance
 // store, never in React state.
 
-import { lazy, Suspense, useEffect, useId, useImperativeHandle, useRef, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
-import { layoutLegend, layoutTitles, numberFormatter, pct, tableModel, type LegendLayout } from '#viz';
+import { lazy, Suspense, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
+import { layoutLegend, layoutTitles, lineHeight, numberFormatter, pct, tableModel, type LegendLayout } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { formatMessage, type LocaleMessage } from '../internal/message.js';
@@ -20,7 +20,7 @@ import { LegendButtons, LegendSvg, type VizLegendItem } from '../internal/viz/le
 import { useVizSelector, useVizStore } from '../internal/viz/store.js';
 import { snap, stepOf, valueAtPoint } from './drag.js';
 import {
-  axisRange, GaugeAxis, GaugePointer, layoutGauge, rangeId,
+  axisRange, GaugeAxis, GaugePointer, labelFmtOf, layoutGauge, rangeId,
   type GaugeContainer, type GaugeLayoutInput, type GaugeShape, type PointerMark,
 } from './layout.js';
 
@@ -241,23 +241,31 @@ export function Gauge(props: GaugeProps): ReactNode {
     return p.defaultValue ?? axisRange(axes[p.axis ?? 0] ?? {}).min;
   });
   const legendOpts = props.legend ? (props.legend === true ? {} : props.legend) : null;
-  const allRanges = axes.flatMap((a) => a.ranges ?? []);
+  // The same text as the range label of the layout (button names, tooltip, table).
+  const legendTexts = legendOpts
+    ? axes.flatMap((a) => {
+        const labelFmt = labelFmtOf(locale, a);
+        return (a.ranges ?? []).map((r) => ({ label: r.label ?? `${labelFmt(r.from)}–${labelFmt(r.to)}` }));
+      })
+    : [];
   let legendLayout: LegendLayout | undefined;
   let inset = 0;
+  let legendTop = 0;
   const fmt = numberFormatter(locale, 1, { maximumFractionDigits: 2 });
-  if (legendOpts && allRanges.length) {
-    const spec = { position: 'bottom' as const, items: allRanges.map((r) => ({ label: r.label ?? `${fmt(r.from)}–${fmt(r.to)}` })), title: legendOpts.title };
-    const l = layoutLegend(spec, 'bottom', { width: width - 16, height: height / 3 });
-    const x = 8 + (width - 16 - l.width) / 2;
-    const y = height - l.height - 6;
-    inset = l.height + 10;
-    legendLayout = { ...l, position: 'bottom', x, y, items: l.items.map((it) => ({ ...it, x: x + it.x, y: y + it.y })), title: undefined };
-  }
   // The title and subtitle are drawn above the gauge (the figcaption names the figure).
   const head = layoutTitles(width, props.title, props.subtitle);
+  if (legendOpts && legendTexts.length) {
+    const position = legendOpts.position ?? 'bottom';
+    const l = layoutLegend({ position, items: legendTexts, title: legendOpts.title }, position, { width: width - 16, height: height / 3 });
+    const x = 8 + (width - 16 - l.width) / 2;
+    const y = position === 'top' ? head.top : height - l.height - 6;
+    if (position === 'top') legendTop = l.height + 10;
+    else inset = l.height + 10;
+    legendLayout = { ...l, position, x, y, items: l.items.map((it) => ({ ...it, x: x + it.x, y: y + it.y })), title: legendOpts.title ? { x, y: y + lineHeight('sm') * 0.8, text: legendOpts.title } : undefined };
+  }
   const input: GaugeLayoutInput = {
     shape, width, height, orientation, container: props.container ?? 'normal', center: props.center ?? [0.5, 0.5], rangeGap: props.rangeGap ?? 0,
-    axes, pointers, values, hiddenRanges: hidden, locale, bottomInset: inset, topInset: head.top - 8, palette: props.palette,
+    axes, pointers, values, hiddenRanges: hidden, locale, bottomInset: inset, topInset: head.top - 8 + legendTop, palette: props.palette,
   };
   const model = layoutGauge(input);
   const nameOf = (p: GaugePointer, i: number) => p.label ?? (pointers.length > 1 ? text.pointer(props.title ?? text.gauge, i + 1) : (props.title ?? props['aria-label'] ?? text.gauge));
@@ -269,6 +277,12 @@ export function Gauge(props: GaugeProps): ReactNode {
   // Values last drawn by the transition (null before the entrance); user changes skip it.
   const shown = useRef<readonly number[] | null>(null);
   const userChange = useRef(false);
+  // The transition reads the committed layout per frame: props other than the values can change while it runs.
+  const latest = useRef({ input, model });
+  useLayoutEffect(() => {
+    latest.current = { input, model };
+  });
+  const settle = useRef<(() => void) | null>(null);
 
   const emit = (i: number, value: number, event: GaugeChangeEvent, commit: boolean) => {
     const p = pointers[i];
@@ -351,20 +365,29 @@ export function Gauge(props: GaugeProps): ReactNode {
     if (process.env.NODE_ENV !== 'production') warnLowContrastDataColors(rootRef.current);
     const from = shown.current ?? model.pointers.map((pm) => axisRange(axes[pm.axis]!).min);
     if (!animated || !svg || userChange.current || store.get().drag || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      userChange.current = false;
+      // An interrupted transition left the other pointers between two values.
+      settle.current?.();
+      settle.current = null;
       shown.current = drawn;
       return;
     }
     let cancel = () => {};
     let live = true;
     void import('./animate.js').then((m) => {
-      if (live) cancel = m.animatePointers(svg, input, from, layoutGauge, (v) => (shown.current = v));
+      if (!live) return;
+      const run = m.animatePointers(svg, () => latest.current, from, layoutGauge, (v) => (shown.current = v));
+      cancel = run.cancel;
+      settle.current = run.settle;
     });
     return () => {
       live = false;
       cancel();
     };
   }, [drawn.join(), animated]);
+  // Only the commit of a user change skips the transition: a release does not change the values again.
+  useEffect(() => {
+    userChange.current = false;
+  });
 
   useImperativeHandle(props.ref, () => {
     const svg = () => svgRef.current;
