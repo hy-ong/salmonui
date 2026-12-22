@@ -239,6 +239,8 @@ export class ColumnResolver {
       });
 
     const output = walk(input, '');
+    // Added and changed columns are found above; a removed one only shows in the count.
+    if (next.size !== this.entries.size) structural = true;
     this.entries = next;
     this.lastInput = input;
     this.renderChanges = renderChanges;
