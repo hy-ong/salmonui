@@ -7,9 +7,12 @@ import { useFormReset } from './form.js';
 import type { ToggleChangeEvent } from './ToggleButton.js';
 import { ToggleButtonGroup, type ToggleButtonGroupBaseProps, type ToggleButtonOption } from './ToggleButtonGroup.js';
 
+// `NoInfer`: a `label` (a ReactNode takes numbers and strings too) must not steer `V`, or plain values beside an object are refused.
+type SegmentedOption<V extends string | number> = { readonly value: V } & NoInfer<Omit<ToggleButtonOption, 'value'>>;
+
 export interface SegmentedControlProps<V extends string | number = string> extends Omit<ToggleButtonGroupBaseProps, 'children' | 'options' | 'attached' | 'variant' | 'disallowEmpty'> {
   /** The segments: plain values, or objects with a `label`, an `icon` and more. */
-  options: readonly (V | ToggleButtonOption<V>)[];
+  options: readonly (V | SegmentedOption<V>)[];
   /** The selected value. */
   value?: V | undefined;
   /** Initial value when uncontrolled; restored on form reset. Default the first enabled option. */
