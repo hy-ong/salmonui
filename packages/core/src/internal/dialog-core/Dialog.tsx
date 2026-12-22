@@ -31,6 +31,7 @@ import { createPortal } from 'react-dom';
 import { useMergedRef } from '../merge-ref.js';
 import { useDialogHost } from '../dialog-host.js';
 import { pressSource, type PressSource } from '../press.js';
+import { WatermarkContext } from '../watermark.js';
 import type { DragController, DragOptions } from './drag.js';
 
 export type DialogOpenChangeReason = 'trigger' | 'close' | 'closeButton' | 'escape' | 'outside' | 'submit' | 'confirm' | 'cancel' | 'api';
@@ -273,6 +274,9 @@ function DialogSurface(props: RootProps & { readonly open: boolean; readonly hyd
     // The host reports Escape from a key, submissions as 'api' and outside presses from a pointer.
     onRequestClose: (reason, _, returnValue) => request(false, reason, reason === 'escape' ? 'keyboard' : reason === 'submit' ? 'api' : 'pointer', returnValue),
   });
+  // A Watermark above also covers the open dialog (a modal one is in the top layer, over the page's).
+  const watermark = use(WatermarkContext);
+  useLayoutEffect(() => (open && own.current ? watermark?.(own.current) : undefined), [watermark, open]);
   // A modeless dialog in the server HTML is visible without JavaScript. One mounted later is opened
   // by the host: show() moves focus into it, which an `open` attribute does not.
   const [ssrOpen] = useState(() => open && !modal && !hydrated);
