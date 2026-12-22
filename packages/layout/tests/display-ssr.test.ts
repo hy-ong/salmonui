@@ -195,7 +195,7 @@ describe('Card', () => {
   it('body, media with a title overlay, actions, separator', () => {
     const out = card();
     assert.match(out, /<div class="salmon-card-media"><img src="\/e.png" alt=""\/><div class="salmon-card-media-title">Analytical engine<\/div><\/div>/);
-    assert.match(out, /<div class="salmon-card-body" data-salmon-frame="body">Body<\/div><hr class="salmon-card-separator"\/>/);
+    assert.match(out, /<div data-salmon-frame="body" class="salmon-card-body">Body<\/div><hr class="salmon-card-separator"\/>/);
     assert.match(out, /<div data-orientation="vertical" class="salmon-card-actions"><button type="button">Share<\/button><\/div>/);
     assert.match(html(h(CardActions)), /data-orientation="horizontal"/);
   });
