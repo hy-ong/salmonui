@@ -1,6 +1,7 @@
 // Multi-size stepping of `Toolbar`. A lazy chunk that the measuring runtime
-// loads only once a `ToolbarItem` declares more than one `sizes` entry, so
-// toolbars without multi-size items never download it. It replaces the
+// loads only once a `ToolbarItem` declares more than one `sizes` entry or a
+// `ToolbarGroup` has a label (its padding and border count here), so other
+// toolbars never download it. It replaces the
 // plain overflow watcher for that toolbar: the same DOM contract as
 // `internal/overflow` (`data-overflow-item`, `-mode`, `-priority`,
 // `-separator`, `-trigger`) plus `data-overflow-sizes` (the allowed sizes,
