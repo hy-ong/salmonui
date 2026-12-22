@@ -81,6 +81,12 @@ describe('search', () => {
     assert.deepEqual(matchPieces(page, 7, 14), [[0, 7, 11], [2, 0, 2]]);
   });
 
+  it('adds one space at a line end that is its own empty item after a trailing space', () => {
+    const p = buildPageText([{ str: 'salmon' }, { str: ' ' }, { str: '', hasEOL: true }, { str: 'swim' }]);
+    assert.equal(p.text, 'salmon swim');
+    assert.deepEqual(findInText(p.text, 'salmon swim'), [[0, 11]]);
+  });
+
   it('matches case-insensitively by default; matchCase and wholeWord narrow', () => {
     assert.equal(findInText(page.text, 'salmon').length, 3);
     assert.equal(findInText(page.text, 'salmon', { matchCase: true }).length, 2);
@@ -160,5 +166,15 @@ describe('text markup model', () => {
     assert.match(out, /7 0 obj\n<< \/Type \/Annot \/Subtype \/Underline/);
     assert.match(out, /8 0 obj\n<< \/Type \/Annot \/Subtype \/Highlight/);
     assert.match(out, /9 0 obj\n<< \/Type \/Annot \/Subtype \/StrikeOut/);
+  });
+
+  it('tells a highlight and an underline of the same words apart by their order', () => {
+    const obj = (n: number) => `${n} 0 obj\n<< /Type /Annot /Subtype /Highlight /Rect [72 680 216 720] >>\nendobj\n`;
+    const bytes = new TextEncoder().encode(obj(7) + obj(8));
+    const mk = (id: string, kind: PdfTextMarkupAnnotation['kind']): PdfTextMarkupAnnotation => ({ id, kind, page: 1, rects: [[72, 680, 216, 720]], color: '#000000' });
+    assert.equal(patchMarkupSubtypes(bytes, 0, [mk('a', 'highlight'), mk('b', 'underline')]), 1);
+    const out = new TextDecoder().decode(bytes);
+    assert.match(out, /^7 0 obj\n<< \/Type \/Annot \/Subtype \/Highlight/);
+    assert.match(out, /8 0 obj\n<< \/Type \/Annot \/Subtype \/Underline/);
   });
 });

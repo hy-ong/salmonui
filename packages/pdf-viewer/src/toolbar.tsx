@@ -62,7 +62,11 @@ function PageNumber({ core, snap, t }: Ctx) {
           if (e.key === 'Enter') {
             e.preventDefault();
             commit();
-          } else if (e.key === 'Escape') setDraft(null);
+          } else if (e.key === 'Escape' && draft !== null) {
+            // Discards the draft only; a surrounding dialog stays open.
+            e.preventDefault();
+            setDraft(null);
+          }
         }}
       />
       <span className="salmon-pdf-viewer__page-count">{fill(t.pageOf, { count })}</span>
@@ -92,7 +96,7 @@ function builtIn(id: string, { core, snap, t }: Ctx): ReactNode {
     case 'previous':
       return btn('previous', t.previous, ICONS.previous, () => core.stepPage(-1, 'toolbar'), { disabled: !ready || snap.page <= 0 });
     case 'next':
-      return btn('next', t.next, ICONS.next, () => core.stepPage(1, 'toolbar'), { disabled: !ready || snap.page >= count - 1 });
+      return btn('next', t.next, ICONS.next, () => core.stepPage(1, 'toolbar'), { disabled: !ready || (snap.layout.rowOf[snap.page] ?? 0) >= snap.layout.rows.length - 1 });
     case 'pageNumber':
       return (
         <ToolbarItem key="pageNumber" label={t.pageNumber} className="salmon-pdf-viewer__page-number" overflow="never">

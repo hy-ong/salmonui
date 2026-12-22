@@ -50,6 +50,11 @@ describe('PdfViewer SSR', () => {
     assert.match(html, /aria-label="Page 2 of 2"/);
   });
 
+  it('horizontal pages are placed along the inline axis, so RTL runs them right to left', () => {
+    const html = render({ src: '/doc.pdf', pageSizes: { width: 612, height: 792 }, pageCount: 2, zoom: 1, scrollMode: 'horizontal' });
+    assert.match(html, /data-page-number="1" style="inset-inline-start:16px;top:16px;width:816px/);
+  });
+
   it('without a source shows the empty state; localeText, className, style and passthrough attributes apply', () => {
     const html = render({ className: 'mine', style: { height: 300 }, 'data-x': '1', id: 'v', localeText: { empty: 'Kein Dokument', toolbar: 'Werkzeuge' }, toolbar: ['previous', 'next', '|', { id: 'custom', label: 'Custom' }] });
     assert.match(html, /id="v"/);

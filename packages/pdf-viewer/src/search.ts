@@ -20,11 +20,17 @@ export function buildPageText(items: readonly TextItemLike[]): PageText {
   let text = '';
   const starts: number[] = [];
   const strs: string[] = [];
+  // Last character of `text`: a line end may be an empty item of its own after a trailing space.
+  let last = '';
   for (const item of items) {
     starts.push(text.length);
     strs.push(item.str);
     text += item.str;
-    if (item.hasEOL && !/\s$/.test(item.str)) text += ' ';
+    last = item.str.slice(-1) || last;
+    if (item.hasEOL && !/\s/.test(last)) {
+      last = ' ';
+      text += last;
+    }
   }
   return { text, starts, items: strs };
 }
