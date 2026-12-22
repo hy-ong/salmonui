@@ -66,7 +66,7 @@
   background: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent);
 }
 
-.salmon-file-upload-button[data-action='uploadAll'] {
+.salmon-file-upload-button[data-action='uploadAll']:not(:disabled) {
   border-color: var(--salmon-color-primary);
   background: var(--salmon-color-primary);
   color: var(--salmon-color-primary-on);

@@ -5,7 +5,7 @@ import { afterPress, FormContext, type FieldEntry, type FormContextValue, type V
 import { assignRef } from '@salmonui/core/internal/form';
 import { LocaleContext, useLocaleText } from '@salmonui/core/internal/locale';
 import { compileValidationRules, firstMessage, NO_ERRORS, type FieldValidation, type StandardSchemaV1 } from '@salmonui/core/validation';
-import { messagesOf } from '../internal/field/field.js';
+import { messagesOf, onUserAction } from '../internal/field/field.js';
 import { FormSection } from './FormSection.js';
 
 /** `onBeforeValidate` event: `preventDefault()` skips client validation for this submit. */
@@ -225,6 +225,7 @@ export function Form(props: FormProps): ReactNode {
             revealed = false;
             ownPassed = false;
             resetting = true;
+            onUserAction(() => (resetting = false));
             update();
           },
           schemaChanged: (issue) => {
@@ -284,6 +285,7 @@ export function Form(props: FormProps): ReactNode {
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
     const form = event.currentTarget;
+    const submitter = event.nativeEvent.submitter;
     if (replay.current) {
       replay.current = false;
       onSubmit?.(event);
@@ -320,7 +322,8 @@ export function Form(props: FormProps): ReactNode {
           const valid = finish(form, list, settled, schemaRun?.other);
           if (valid || !blocking) {
             replay.current = true;
-            form.requestSubmit();
+            // The same button again: its name, value and formAction belong to the submission.
+            form.requestSubmit(submitter && (submitter as HTMLButtonElement).form === form ? submitter : null);
           }
         });
         return;

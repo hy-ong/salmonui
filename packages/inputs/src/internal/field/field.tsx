@@ -75,6 +75,8 @@ export interface FieldOptions {
   readonly value: unknown;
   /** The native element that carries the value (its validity is synced). */
   readonly inputRef: RefObject<Control | null>;
+  /** What the `Form` `schema` checks when it differs from `value` (an empty group is `[]`, but `''` for the rules). */
+  readonly formValue?: unknown;
   /** The element focused when the field is the first invalid one; default `inputRef`. */
   readonly focusRef?: RefObject<HTMLElement | null> | undefined;
   readonly id?: string | undefined;
@@ -85,6 +87,8 @@ export interface FieldOptions {
   readonly invalid?: boolean | undefined;
   readonly errorMessage?: ReactNode | ((ctx: { readonly errors: readonly string[] }) => ReactNode);
   readonly description?: ReactNode;
+  /** Ids the caller passed for the control; the field's own come first. */
+  readonly 'aria-describedby'?: string | undefined;
   readonly label?: ReactNode;
   readonly disabled?: boolean | undefined;
   readonly localeText?: FieldValidationText | undefined;
@@ -139,6 +143,16 @@ function shallowEqual(a: object | undefined, b: object | undefined): boolean {
 // Shown errors hold at most one message (the first failing rule).
 const same = (a: readonly string[], b: readonly string[]): boolean => a[0] === b[0];
 
+/** Runs `callback` once at the next user action: until then a value change belongs to the form reset that came before. */
+export function onUserAction(callback: () => void): void {
+  const types = ['pointerdown', 'keydown', 'input'] as const;
+  const run = (): void => {
+    for (const type of types) document.removeEventListener(type, run, true);
+    callback();
+  };
+  for (const type of types) document.addEventListener(type, run, true);
+}
+
 export function useField(options: FieldOptions): FieldState {
   const form = use(FormContext);
   const base = useId();
@@ -165,6 +179,8 @@ export function useField(options: FieldOptions): FieldState {
   useLayoutEffect(() => {
     latest.current = { options, compiled, messages, locale, form };
   });
+  // The element holding the custom validity (a group's first enabled input may change).
+  const carrier = useRef<Control | null>(null);
   const syncErrors = useRef<readonly string[]>(NO_ERRORS);
   const token = useRef(0);
   // The own rules passed in the last settled `runAll`, so the shown error is the `Form` schema's.
@@ -176,6 +192,10 @@ export function useField(options: FieldOptions): FieldState {
     let errors = c ? c.validate(o.value, null) : NO_ERRORS;
     if (errors.length === 0 && o.extraError) errors = [o.extraError];
     const el = o.inputRef.current;
+    if (carrier.current !== el) {
+      carrier.current?.setCustomValidity?.('');
+      carrier.current = el;
+    }
     // A custom control (`Field`) may be an element without constraint validation.
     if (el?.setCustomValidity) {
       el.setCustomValidity('');
@@ -284,7 +304,7 @@ export function useField(options: FieldOptions): FieldState {
     const entry: FieldEntry = {
       name: () => latest.current.options.name ?? '',
       element: () => (latest.current.options.focusRef ?? latest.current.options.inputRef).current,
-      value: () => latest.current.options.value,
+      value: () => latest.current.options.formValue ?? latest.current.options.value,
       commit,
       validate: () => {
         if (latest.current.options.disabled) return NO_ERRORS;
@@ -311,6 +331,7 @@ export function useField(options: FieldOptions): FieldState {
     token.current++;
     ownPassed.current = false;
     resetting.current = true;
+    onUserAction(() => (resetting.current = false));
     setRevealed(false);
     setShown(NO_ERRORS);
     setValidating(false);
@@ -332,7 +353,7 @@ export function useField(options: FieldOptions): FieldState {
   const visible = options.disabled ? NO_ERRORS : revealed && shown.length ? shown : serverErrors;
   const invalid = options.invalid === true || visible.length > 0;
   const hasDescription = options.description != null && options.description !== false;
-  const describedBy = cx(hasDescription && descriptionId, invalid && errorId) || undefined;
+  const describedBy = cx(hasDescription && descriptionId, invalid && errorId, options['aria-describedby']) || undefined;
   return {
     inputId,
     labelId,

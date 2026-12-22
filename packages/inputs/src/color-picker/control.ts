@@ -7,7 +7,7 @@
 // once at the end, so a drag renders nothing; a controlled part reports each
 // frame through `onValueChange` and renders what its owner passes back.
 
-import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { usePointerDrag, type DragRect } from '@salmonui/core/internal/pointer-drag';
 import { colorName, isRtl, rgbColor, toColor, type Color, type ColorFormat, type ColorInput } from './color.js';
@@ -110,17 +110,29 @@ export function useColorControl(props: ColorPartProps, paintOf: (color: Color) =
   const rootRef = useRef<HTMLDivElement | null>(null);
   const drag = usePointerDrag();
   const format = props.valueFormat ?? 'hexa';
+  // A drag outlives the render it started in: its events call the current callbacks.
+  const latest = useRef(props);
+  useLayoutEffect(() => {
+    latest.current = props;
+  });
 
   const report = (next: Color, source: ColorChangeSource, reason: ColorChangeDetails['reason'], commit: boolean): void => {
     if (controlled && typeof props.value === 'string') setKept(next);
-    const details = props.onValueChange || (commit && props.onValueCommit) ? Object.freeze({ source, reason }) : null;
+    const { onValueChange, onValueCommit } = latest.current;
+    const details = onValueChange || (commit && onValueCommit) ? Object.freeze({ source, reason }) : null;
     if (details) {
-      props.onValueChange?.(next, details);
-      if (commit) props.onValueCommit?.(next, details);
+      onValueChange?.(next, details);
+      if (commit) onValueCommit?.(next, details);
     }
   };
 
-  useFormReset(rootRef, () => {
+  // The hidden input knows its form also when it is outside of it (`form`).
+  const [owner] = useState(() => ({
+    get current(): Element | null {
+      return rootRef.current?.querySelector('input[type="hidden"]') ?? rootRef.current;
+    },
+  }));
+  useFormReset(owner, () => {
     if (controlled) return;
     setInner(initial);
     report(initial, 'api', 'reset', false);
@@ -156,7 +168,7 @@ export function useColorControl(props: ColorPartProps, paintOf: (color: Color) =
         onMove: apply,
         onEnd: () => {
           if (!controlled) setInner(last);
-          if (props.onValueCommit && !same(last, base)) props.onValueCommit(last, Object.freeze({ source, reason: 'drag' }));
+          if (!same(last, base)) latest.current.onValueCommit?.(last, Object.freeze({ source, reason: 'drag' }));
         },
       });
       // Keeps focus on the range input and prevents text selection.

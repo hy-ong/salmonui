@@ -117,6 +117,13 @@ export function NumberField(props: NumberFieldProps): ReactNode {
   const [draft, setDraft] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const caret = useRef<number | null>(null);
+  const [, restoreCaret] = useState(0);
+  // A value set from outside while the field is focused replaces a draft the user has not edited.
+  const [seen, setSeen] = useState(value);
+  if (!Object.is(seen, value)) {
+    setSeen(value);
+    if (draft !== null && draft === editText(seen)) setDraft(editText(value));
+  }
   const outOfRange = value !== null && ((min !== undefined && value < min) || (max !== undefined && value > max));
   const rangeError =
     !outOfRange || value === null ? null : min !== undefined && value < min ? (m?.validationMin ?? MESSAGES.min).replace('{0}', formatted(min)) : (m?.validationMax ?? MESSAGES.max).replace('{0}', formatted(max ?? 0));
@@ -195,6 +202,8 @@ export function NumberField(props: NumberFieldProps): ReactNode {
               assignRef(props.ref as never, el);
             }}
             type="text"
+            // The unnamed visible input submits nothing; `form` ties its validity and reset to that form.
+            form={props.form}
             inputMode={(native['inputMode'] as InputHTMLAttributes<HTMLInputElement>['inputMode']) ?? 'decimal'}
             role="spinbutton"
             autoComplete={(native['autoComplete'] as string | undefined) ?? 'off'}
@@ -202,14 +211,17 @@ export function NumberField(props: NumberFieldProps): ReactNode {
             aria-valuemin={min}
             aria-valuemax={max}
             aria-valuetext={value === null ? undefined : formatted(value)}
-            aria-required={props.required || undefined}
+            aria-required={field.inputProps['aria-required'] || props.required || undefined}
             className={cx('salmon-input', props.classNames?.input)}
             value={text}
             onChange={(event) => {
               props.onChange?.(event);
               const next = event.currentTarget.value;
-              if (props.restrictDecimals && decimals !== undefined && fraction(next) > decimals) {
-                caret.current = Math.max(0, (event.currentTarget.selectionStart ?? 1) - 1);
+              // A value that already has more digits can still be edited, only not extended.
+              if (props.restrictDecimals && decimals !== undefined && fraction(next) > Math.max(decimals, fraction(text))) {
+                caret.current = Math.max(0, (event.currentTarget.selectionStart ?? 0) - Math.max(0, next.length - text.length));
+                // Nothing else changed: render once so the caret is put back with the refused text.
+                restoreCaret((n) => n + 1);
                 return;
               }
               setDraft(next);
@@ -225,7 +237,7 @@ export function NumberField(props: NumberFieldProps): ReactNode {
               props.onBlur?.(event);
               const parsed = draft === null ? value : parse(draft);
               setDraft(null);
-              if (parsed !== null && !Number.isNaN(parsed)) {
+              if (!props.readOnly && parsed !== null && !Number.isNaN(parsed)) {
                 let next = round(parsed, decimals);
                 if (clampBehavior === 'blur') next = clamp(next);
                 if (next !== value) emit(next, 'keyboard', next !== parsed ? 'clamp' : 'input');

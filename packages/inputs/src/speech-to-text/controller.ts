@@ -121,6 +121,8 @@ export function createSpeechController(host: SpeechControllerHost): SpeechContro
   let active: SpeechRecognizer | null = null;
   let state: SpeechRecognitionState = 'idle';
   let transcript = '';
+  // Whether the last reported transcript was final (an empty one is).
+  let settled = true;
   const set = (next: SpeechRecognitionState, text: string): void => {
     if (next === state && text === transcript) return;
     state = next;
@@ -154,7 +156,9 @@ export function createSpeechController(host: SpeechControllerHost): SpeechContro
     r.onresult = (event) => {
       if (active !== r) return;
       const next = readTranscript(event);
-      if (next.transcript === transcript) return;
+      // The same text still counts as a change when it becomes final.
+      if (next.transcript === transcript && (settled || !next.final)) return;
+      settled = next.final;
       set(state, next.transcript);
       host.options().onTranscriptChange?.(next.transcript, Object.freeze({ final: next.final }));
     };
@@ -167,6 +171,7 @@ export function createSpeechController(host: SpeechControllerHost): SpeechContro
       host.options().onStop?.();
     };
     active = r;
+    settled = true;
     set('listening', '');
     try {
       r.start();

@@ -53,6 +53,7 @@ describe('FileUpload validation', () => {
     assert.equal(accepts('application/json', 'c.json', 'application/json'), true);
     assert.equal(accepts('.pdf', 'd.txt', 'text/plain'), false);
     assert.equal(accepts(undefined, 'e', ''), true);
+    assert.equal(accepts('*/*', 'f.bin', ''), true);
     const { store, statuses } = setup({ accept: '.png', upload: undefined });
     store.add([file('a.png'), file('b.txt')], 'picker');
     assert.deepEqual(statuses(), ['a.png:queued', 'b.txt:invalid:type']);
@@ -126,6 +127,18 @@ describe('FileUpload queue', () => {
     calls[2]!.resolve();
     await tick();
     assert.deepEqual(statuses(), ['a:uploaded', 'b:uploaded', 'c:uploaded']);
+  });
+
+  it('removing an uploading file starts the next queued one', async () => {
+    let complete = 0;
+    const { store, calls, statuses } = setup({ concurrency: 1, onUploadComplete: () => complete++ });
+    store.add([file('a'), file('b')], 'picker');
+    store.remove(store.getSnapshot().files[0]!.id);
+    assert.equal(calls[0]!.ctx.signal.aborted, true);
+    assert.deepEqual(statuses(), ['b:uploading']);
+    calls[1]!.resolve();
+    await tick();
+    assert.equal(complete, 1);
   });
 
   it('autoUpload false keeps files queued until upload(ids?)', () => {

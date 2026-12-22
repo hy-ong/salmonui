@@ -47,6 +47,7 @@ export interface CheckboxGroupProps extends FieldCommonProps {
 
 interface GroupContext {
   readonly value: readonly string[];
+  readonly controlled: boolean;
   readonly toggle: (item: string, checked: boolean, source: CheckboxGroupChangeDetails['source']) => void;
   readonly name: string | undefined;
   readonly form: string | undefined;
@@ -75,6 +76,7 @@ function GroupCheckbox({ group, ...props }: CheckboxProps & { readonly group: Gr
       value={item}
       disabled={props.disabled || group.disabled}
       checked={group.value.includes(item)}
+      controlled={group.controlled}
       indeterminate={props.indeterminate}
       labelPlacement={props.labelPlacement}
       aria-invalid={group.invalid ? true : undefined}
@@ -83,6 +85,7 @@ function GroupCheckbox({ group, ...props }: CheckboxProps & { readonly group: Gr
         props.onChange?.(event);
         group.toggle(item, event.currentTarget.checked, group.source.take());
       }}
+      onBlur={props.onBlur}
     >
       {props.children}
     </ToggleInput>
@@ -117,6 +120,7 @@ export function CheckboxGroup(props: CheckboxGroupProps): ReactNode {
     ...props,
     localeText,
     value: value.length ? value : '',
+    formValue: value,
     inputRef: inputRef as never,
     revealOnChange: true,
     extraError: missing ? (localeText?.validationRequired ?? DEFAULT_VALIDATION_MESSAGES.required) : null,
@@ -125,6 +129,7 @@ export function CheckboxGroup(props: CheckboxGroupProps): ReactNode {
   const source = useChangeSource();
   const context: GroupContext = {
     value,
+    controlled: props.value !== undefined,
     source,
     name: props.name,
     form: props.form,
@@ -144,6 +149,7 @@ export function CheckboxGroup(props: CheckboxGroupProps): ReactNode {
         disabled={props.disabled}
         size={props.size}
         id={props.id}
+        form={props.form}
         dir={props.dir}
         className={props.className}
         style={props.style}

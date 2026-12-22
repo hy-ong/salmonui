@@ -112,13 +112,13 @@ function allowed<T extends object>(handler: ((event: T & FileUploadCancelableEve
   return !event.defaultPrevented;
 }
 
-/** `accept` check: `.ext`, `type/*` and exact MIME tokens. */
+/** `accept` check: `.ext`, `type/*`, the any-type wildcard and exact MIME tokens. */
 export function accepts(accept: string | undefined, name: string, type: string): boolean {
   return (
     !accept ||
     accept.split(',').some((raw) => {
       const t = raw.trim().toLowerCase();
-      return t !== '' && (t[0] === '.' ? name.toLowerCase().endsWith(t) : t.endsWith('/*') ? type.toLowerCase().startsWith(t.slice(0, -1)) : type.toLowerCase() === t);
+      return t !== '' && (t === '*/*' || (t[0] === '.' ? name.toLowerCase().endsWith(t) : t.endsWith('/*') ? type.toLowerCase().startsWith(t.slice(0, -1)) : type.toLowerCase() === t));
     })
   );
 }
@@ -318,9 +318,17 @@ export function createFileStore(initial: readonly FileEntry[], schedule: Schedul
       if (!e || (running.has(id) && e.status !== 'uploading') || !allowed(o.onBeforeRemove, { file: e })) return;
       abort(id);
       const drop = (): void => commit(list().filter((x) => x.id !== id), 'remove', api);
-      if (!o.remove || e.status !== 'uploaded') return drop();
+      if (!o.remove || e.status !== 'uploaded') {
+        drop();
+        // Removing an upload frees its slot.
+        return pump();
+      }
       const hook = o.remove;
-      run(id, (signal) => hook(e, { signal }), (ok, reason) => (ok ? drop() : patch(id, { error: 'remove', reason })));
+      run(id, (signal) => hook(e, { signal }), (ok, reason) => {
+        if (ok) drop();
+        else patch(id, { error: 'remove', reason });
+        pump();
+      });
     },
     clear(api = false) {
       if (list().length === 0 || !allowed(o.onBeforeClear, { files: list() })) return;

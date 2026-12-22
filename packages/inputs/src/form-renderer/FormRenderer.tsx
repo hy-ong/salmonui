@@ -76,6 +76,8 @@ function SelectField({ plan, size, localeText }: FieldPlanProps): ReactNode {
     <Field name={name} label={ui?.label ?? property.title ?? name} description={ui?.description ?? property.description} validation={rules} value={value ?? ''} disabled={ui?.disabled} size={size} localeText={localeText}>
       {({ inputProps }) => (
         <Select
+          // The trigger takes focus when it is the first invalid field.
+          ref={(el: HTMLButtonElement | null) => inputProps.ref(el as never)}
           data={options}
           id={inputProps.id}
           name={name}

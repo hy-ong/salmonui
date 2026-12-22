@@ -129,15 +129,15 @@ export function fontSizeOf(item: TextItem, width: number, height: number, measur
   return size;
 }
 
-/** SVG markup of a state: one path per segment, a circle per dot. */
-export function toSVG(state: SignatureState, width: number, height: number, background: { readonly color?: string | undefined; readonly image?: string | undefined } | null): string {
+/** SVG markup of a state: one path per segment, a circle per dot. `measure` fits a text item to the width as on the canvas. */
+export function toSVG(state: SignatureState, width: number, height: number, background: { readonly color?: string | undefined; readonly image?: string | undefined } | null, measure?: (item: TextItem, size: number) => number): string {
   let body = '';
   if (background?.color) body += `<rect width="100%" height="100%" fill="${escape(background.color)}"/>`;
   if (background?.image) body += `<image href="${escape(background.image)}" width="${width}" height="${height}" preserveAspectRatio="none"/>`;
   if (state.base) body += `<image href="${escape(state.base)}" width="${width}" height="${height}" preserveAspectRatio="none"/>`;
   for (const item of state.items) {
     if (item.kind === 'text') {
-      const size = fontSizeOf(item, width, height);
+      const size = fontSizeOf(item, width, height, measure && ((s) => measure(item, s)));
       body += `<text x="${round(width / 2)}" y="${round(height / 2)}" fill="${escape(item.color)}" font-family="${escape(item.fontFamily)}" font-size="${size}" text-anchor="middle" dominant-baseline="middle">${escape(item.text)}</text>`;
       continue;
     }

@@ -10,8 +10,9 @@
 // - `labelPlacement` reorders the DOM so reading order matches the visual
 //   order.
 
-import { useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { cx, FieldHelp, FieldStateContext, type FieldState } from './field/field.js';
+import { assignRef } from '@salmonui/core/internal/form';
 import type { PressSource } from '@salmonui/core/internal/press';
 
 /** Where the label sits relative to the control. */
@@ -65,6 +66,8 @@ export interface ToggleInputProps extends Omit<InputHTMLAttributes<HTMLInputElem
   /** Extra classes: `root` on the `<label>`, `input` on the input, `label` on the text. */
   readonly parts?: { readonly root?: string | undefined; readonly input?: string | undefined; readonly label?: string | undefined; readonly style?: CSSProperties | undefined } | undefined;
   readonly indeterminate?: boolean | undefined;
+  /** The owner holds `checked`: a form reset leaves it alone. */
+  readonly controlled?: boolean | undefined;
   /** Decoration drawn over the input (Switch `thumbIcon`). */
   readonly extra?: ReactNode;
 }
@@ -73,10 +76,20 @@ export interface ToggleInputProps extends Omit<InputHTMLAttributes<HTMLInputElem
  * `<label class="salmon-toggle"><input/><span>children</span></label>`.
  * Without children the input stands alone (name it with `aria-label`).
  */
-export function ToggleInput({ type, kind, children, labelPlacement = 'end', parts, indeterminate, extra, ...input }: ToggleInputProps): ReactNode {
+export function ToggleInput({ type, kind, children, labelPlacement = 'end', parts, indeterminate, extra, controlled, ref, ...input }: ToggleInputProps): ReactNode {
+  const node = useRef<HTMLInputElement | null>(null);
+  const { checked } = input;
+  // A native reset returns the input to its `checked` attribute, which React writes only at mount.
+  useLayoutEffect(() => {
+    if (controlled && node.current) node.current.defaultChecked = checked === true;
+  }, [controlled, checked]);
   const native = (
     <input
       {...input}
+      ref={(el) => {
+        node.current = el;
+        assignRef(ref, el);
+      }}
       type={type}
       className={cx('salmon-toggle-input', `salmon-toggle-${kind}`, parts?.input)}
       aria-checked={indeterminate ? 'mixed' : input['aria-checked']}
@@ -121,6 +134,8 @@ export interface ChoiceGroupFrameProps {
   readonly rootRef?: Ref<HTMLFieldSetElement> | undefined;
   readonly dir?: string | undefined;
   readonly id?: string | undefined;
+  /** Owner form of the fieldset, so its reset reaches a group outside the form. */
+  readonly form?: string | undefined;
   readonly children: ReactNode;
   readonly after?: ReactNode;
   readonly itemsProps?: object | undefined;
@@ -143,6 +158,7 @@ export function ChoiceGroupFrame(props: ChoiceGroupFrameProps): ReactNode {
       <fieldset
         ref={props.rootRef}
         id={props.id}
+        form={props.form}
         dir={props.dir}
         className={cx('salmon-field salmon-choice-group', `salmon-${props.kind}`, props.className)}
         style={props.style}
@@ -182,11 +198,11 @@ export function ChoiceGroupFrame(props: ChoiceGroupFrameProps): ReactNode {
   );
 }
 
-/** A stable ref whose `current` is the first native input of `root` (a group's validity carrier). */
+/** A stable ref whose `current` is the first enabled native input of `root` (a group's validity carrier; a disabled input is never validated or focused). */
 export function useFirstInput(root: { readonly current: HTMLElement | null }): { readonly current: HTMLInputElement | null } {
   const [ref] = useState(() => ({
     get current() {
-      return (root.current?.querySelector('input') as HTMLInputElement | null) ?? null;
+      return root.current?.querySelector<HTMLInputElement>('input:enabled') ?? root.current?.querySelector('input') ?? null;
     },
   }));
   return ref;

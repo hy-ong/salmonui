@@ -87,7 +87,7 @@ function useTextField<E extends Control>(props: TextBaseProps & { readonly name?
   const [value, setValue] = useControllableState<string, [TextChangeDetails]>(props.value, initial.current, props.onValueChange, 'TextField value');
   const inputRef = useRef<E | null>(null);
   const localeText = useLocaleText('textField', props.localeText);
-  const commit = props.trim
+  const commit = props.trim && !props.readOnly && !props.disabled
     ? (): string => {
         // The native value is current even when a blur already trimmed it this render.
         const current = inputRef.current?.value ?? value;
