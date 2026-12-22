@@ -8,8 +8,9 @@ demos: [form-validation, form-rules, form-server-errors, form-shared-rules, fiel
 
 Form validation is declarative: rules live on each
 field's `validation` prop (or native constraint attributes), and `Form`
-renders a native `<form>` that validates its fields on submit.
-There is no validator instance.
+renders a native `<form>` that validates its fields on submit. Fields hold
+their own values unless the form is asked to
+[hold them](#reading-and-setting-values-from-code).
 
 ```tsx
 import { useActionState } from 'react';
@@ -27,7 +28,7 @@ const [state, action] = useActionState(saveUser, { errors: {} });
 
 <!-- demo: form-validation -->
 
-`Form` lays nothing out: fields and buttons are inline boxes, so directly
+Without [`layout`](#layout), `Form` lays nothing out: fields and buttons are inline boxes, so directly
 inside a `Form` they sit side by side, each as wide as its content. Put a
 [`Stack`](/docs/layout/stack) (a column with a gap) or a
 [`Grid`](/docs/layout/grid) inside. A field directly in a vertical Stack,
@@ -37,6 +38,183 @@ another wrapper, such as a `Stack.Item` or a horizontal Stack, and a
 button that should fill the column take `fullWidth`; the
 [sign-in page](/docs/layout/container#centered-card-sign-in-page) shows
 the whole pattern.
+
+## Reading and setting values from code
+
+`useForm()` returns an instance; pass it as `form`.
+
+```tsx
+import { Form, useForm } from '@salmonui/inputs/form';
+
+const form = useForm<Order>();
+
+<Form form={form} initialValues={{ customer: 'Acme' }} onFinish={save}>
+  <TextField name="customer" label="Customer" />
+  <button type="button" onClick={() => form.setFieldValue('customer', '')}>Clear</button>
+  <button type="submit">Save</button>
+</Form>
+```
+
+The `Form` holds the values of its named fields when it has `form`,
+`initialValues`, `onFinish`, `onFinishFailed`, `onValuesChange` or
+`onFieldsChange`, or has a `name` inside a [`FormProvider`](#several-forms-formprovider).
+This is decided when it mounts. Otherwise each field holds its own value
+and `FormData` / `action` is the whole model. The two work together: a form
+with `form` and `action` still submits its `FormData` to the action.
+
+| Method | Does |
+| --- | --- |
+| `getFieldValue(name)` | The field's value |
+| `getFieldsValue(names?)` | Values of the mounted fields; `true` adds stored values without a field; an array picks names |
+| `setFieldValue(name, value)`, `setFieldsValue(values)` | Sets values and drops the changed fields' errors; `setFieldsValue` merges objects and replaces arrays |
+| `setFields(fields)` | Sets `value`, `touched`, `errors`, `warnings` by `name` |
+| `resetFields(names?)` | Back to the initial values without errors; without names, a native form reset |
+| `validateFields(names?, options?)` | Resolves with the values or rejects with `FormValidationError` (`values`, `errorFields`, `outOfDate`). `validateOnly` shows no messages; `recursive` includes the fields below `names` |
+| `submit()` | Submits like the submit button |
+| `isFieldTouched(name)`, `isFieldsTouched(names?, all?)` | Whether the user changed them |
+| `isFieldValidating(name)` | Whether async rules are running |
+| `getFieldError(name)`, `getFieldWarning(name)`, `getFieldsError(names?)` | The messages shown |
+| `getFieldElement(name)`, `scrollToField(name, options?)` | The control; scroll to it (`focus: true` also focuses) |
+
+- The `set` methods are not user changes: `onValuesChange` does not fire.
+- A field whose parent passes `value` keeps it. The `set` methods and
+  `resetFields(names)` only offer the new value to its `onValueChange`.
+- A native reset restores the initial values.
+
+```tsx
+try {
+  const values = await form.validateFields(['customer']);
+} catch (error) {
+  if (error instanceof FormValidationError) console.log(error.errorFields);
+}
+```
+
+### Callbacks and initial values
+
+- `onFinish(values)`: a submit passed validation. Without `action` the
+  native submission is prevented.
+- `onFinishFailed({ values, errorFields })`: a submit failed validation.
+- `onValuesChange(changed, values)`: the user changed a field.
+- `onFieldsChange(changed, all)`: values or shown messages changed; each
+  entry is `{ name, value, touched, validating, errors, warnings }`.
+- `initialValues`: values on mount and after a reset, by name path. They win
+  over a field's `defaultValue`. A later change applies on the next reset.
+- `preserve={false}` drops a field's value when it unmounts.
+
+`normalize(value, previous, values)` on a field changes what the user
+entered before the form stores it.
+
+### Nested names
+
+A `name` is a path: `address.city` is `{ address: { city } }`, `lines.0.qty`
+is the `qty` of the first entry of `lines`.
+
+```tsx
+<TextField name="address.city" label="City" />
+<NumberField name="lines.0.qty" label="Quantity" />
+```
+
+### Lists: FormList
+
+`FormList` renders fields for each entry of an array. It needs a `Form` that
+holds its values.
+
+```tsx
+import { ErrorList, Form, FormList } from '@salmonui/inputs/form';
+
+<Form onFinish={save}>
+  <FormList name="users" defaultValue={[{}]} validation={{ required: [true, 'Add a user.'] }}>
+    {(rows, { add, remove, move }, { errors, warnings }) => (
+      <Stack>
+        {rows.map((row) => (
+          <div key={row.key}>
+            <TextField name={`${row.name}.first`} label="First name" />
+            <button type="button" onClick={() => move(row.index, row.index - 1)}>Up</button>
+            <button type="button" onClick={() => remove(row.index)}>Remove</button>
+          </div>
+        ))}
+        <button type="button" onClick={() => add()}>Add user</button>
+        <ErrorList errors={errors} warnings={warnings} />
+      </Stack>
+    )}
+  </FormList>
+  <button type="submit">Save</button>
+</Form>
+```
+
+- Use `row.key` as the React key: it stays with the row.
+- `add(value?, index?)`, `remove(index | indexes)`, `move(from, to)`.
+- The list's `validation` runs after a row is added, removed or moved, and
+  on submit.
+- `defaultValue` gives the rows unless `initialValues` has them.
+
+`ErrorList` shows `errors` and `warnings` that belong to no single control,
+in the field error's look. It renders nothing without any.
+
+### Watching values
+
+`useWatch` returns a field's value or the result of a selector over all
+values, and renders the component when that changes. Call it inside the
+`Form`, or pass the instance.
+
+```tsx
+const country = useWatch('country', form);
+const total = useWatch((values: Order) => values.lines?.length ?? 0, form);
+```
+
+`FormWatch` does the same for a part of the JSX. With `names` it renders only
+when one of those values changes; without, on every value or message change.
+
+```tsx
+<FormWatch names={['country']}>
+  {(form) => form.getFieldValue('country') === 'TW' && <TextField name="taxId" label="Tax ID" />}
+</FormWatch>
+```
+
+`useFormInstance()` returns the instance of the enclosing `Form`.
+
+### Several forms: FormProvider
+
+`FormProvider` links the forms inside that have a `name`.
+`onFormChange(name, { changedFields, forms })` reports field changes;
+`onFormFinish(name, { values, forms })` reports a submit that passed.
+
+```tsx
+<FormProvider onFormFinish={(name, { values, forms }) => name === 'user' && forms.order?.setFieldValue('user', values)}>
+  <Form name="order">...</Form>
+  <Form name="user">...</Form>
+</FormProvider>
+```
+
+## Layout
+
+`layout` needs `@salmonui/inputs/form/styles.css`.
+
+```tsx
+<Form layout="horizontal" labelWidth={120} size="sm">
+  <TextField name="customer" label="Customer" />
+</Form>
+```
+
+- `'vertical'` and `'horizontal'` stack the fields at full width; `'inline'`
+  puts them in a wrapping row.
+- `'horizontal'` puts labels in a column; below 40rem it looks like
+  `'vertical'`. Without `labelWidth` the column fits the longest label of
+  the fields directly in the `Form` (nested fields: 8rem). `labelAlign` is
+  `'end'` or `'start'`; `colon={false}` removes the colon.
+- `size` and `disabled` apply to every field inside without its own.
+  `disabled` does not affect `Button`.
+
+## Field hints and feedback
+
+`tooltip` on a field puts a hint button after the label. `hasFeedback` shows
+the state (valid, warning, invalid, validating) as an icon in controls with an
+input box (text, number, select and picker fields). `Checkbox` and `Switch`
+have neither prop.
+
+```tsx
+<TextField name="code" label="Code" tooltip="Printed on the badge" hasFeedback validation={{ length: 6 }} />
+```
 
 ## Sections
 
@@ -100,7 +278,7 @@ import { FieldError } from '@salmonui/inputs/form';
 `validation` takes the Data Grid `column.validation` vocabulary, compiled by
 the same `compileValidationRules` from `@salmonui/core/validation`:
 `required`, `min`, `max`, `range`, `minLength`,
-`maxLength`, `rangeLength`, `number`, `digits`, `email`, `url`, `date`,
+`maxLength`, `rangeLength`, `length`, `enum`, `whitespace`, `number`, `digits`, `email`, `url`, `date`,
 `dateIso`, `creditcard`, `tel`, `pattern` (a regular expression; a partial
 match passes, so anchor it), `validate` and `schema` (below). Built-in rules are synchronous
 and allocate nothing on success (well under 0.05 ms per field per
@@ -114,8 +292,21 @@ keystroke).
 - Custom rules: `validate(value, ctx)` returns a message, `null` / `true`
   (valid) or `false` (the `validate` message); `[fn, message]` or an array
   of functions; promises are allowed. `ctx` is `{ name, formData,
-  isNew: false }`, so a "must equal" rule is
+  getFieldValue, isNew: false }`, so a "must equal" rule is
   `validate: [(v, ctx) => v === ctx.formData?.get('password'), 'Passwords differ']`.
+  `ctx.getFieldValue(name)` reads a form that
+  [holds its values](#reading-and-setting-values-from-code).
+- `dependencies: ['password']` checks the field again when `password`
+  changes, once the field has been checked.
+- `length` is the exact length of a text or array. `enum` lists the allowed
+  values. `whitespace` refuses a text of only spaces.
+- `transform(value)` changes what the rules of the field check; the stored
+  value stays.
+- `warn` takes rules whose messages show as warnings; they never block a
+  submit.
+- `validateFirst: false` shows every failing message, not only the first.
+- `debounce` delays the rules after a change (ms); blur and submit run them
+  at once.
 - Changing a field's `validation` prop replaces its rules. Inline objects keep their compiled
   form while they are shallow-equal.
 - Native attributes (`required`, `minLength`, `maxLength`, `min`, `max`,
@@ -131,7 +322,7 @@ on the field's value, and shows the first issue's message. Unlike
 is optional (zod-kit's `email(true)` refuses `''`). A thrown error or
 rejected promise shows the `validate` message; async schemas show
 `data-validating` like async rules. The schema's output value is ignored:
-rules never transform values.
+rules never change the stored value.
 
 ```tsx
 import { z } from 'zod';
@@ -144,17 +335,18 @@ import { email } from '@hy_ong/zod-kit';
 Only `required` sets `aria-required` and the [required mark](#required-marks),
 so pass `{ required: true, schema }` when the field should show it.
 
-`Form schema` checks the whole form: an object schema of `{ [name]: value }`
-of the named fields (multi-value fields as arrays). It runs when a field
+`Form schema` checks the whole form: an object schema of the named fields'
+values, nested by name path (`a.b` as `{ a: { b } }`; multi-value fields as
+arrays). It runs when a field
 validates and on submit, where an issue blocks the submit and the first
 invalid field takes focus. A run started by one field also updates the
 other fields that already show their errors, even when that field's own
 rules fail: changing or clearing the password shows or clears the
 confirmation's mismatch at once, without running the confirmation's own
 rules again. Fields the user has not reached yet stay quiet. Each issue lands
-on the field named by the first segment of its `path`; issues without a
+on the field its `path` names, or the nearest one above; issues without a
 path or for other names show on no field but still block the submit
-(`onValidate` lists them under their key, `''` without a path). A field
+(`onValidate` lists them under their path, `''` without one). A field
 shows its schema issue once its own rules pass, so cross-field rules need
 no custom code:
 
@@ -197,6 +389,8 @@ Results are written to the native input with `setCustomValidity`, so
 - `validationBehavior: 'native'` (default) blocks an invalid submit and
   focuses the first invalid field in document order; `'aria'` marks the fields and lets the submit proceed, for
   server-validated forms.
+- `scrollToFirstError`: `true` or `ScrollIntoViewOptions` also scrolls to the
+  first invalid field; `false` neither scrolls nor focuses.
 - Async rules show `data-validating` on the field; a submit waits for them
   and then submits again or focuses the first error.
 - `onBeforeValidate(event)` runs before client validation;
@@ -216,7 +410,7 @@ with a server action the form also submits before hydration.
 
 ## Required marks
 
-`requiredMark` on `Form` puts a decorative asterisk before the label of
+`Form` puts a decorative asterisk before the label of
 every field inside whose control is required (`required` or
 `aria-required`), including `Select`, `Combobox`, `DatePicker`,
 `DateRangePicker` and `TimePicker` labels. A `validation.required` rule
@@ -226,7 +420,7 @@ sets `aria-required` on the control, so it marks the label too. A
 `data-required` on its root instead:
 
 ```tsx
-<Form requiredMark>
+<Form>
   <TextField name="customer" label="Customer" required />
   <Select name="status" label="Status" required data={statuses} />
   <TextField name="note" label="Note" />
@@ -237,6 +431,9 @@ sets `aria-required` on the control, so it marks the label too. A
   with empty alternative text in the danger text color, at the inline
   start of the label (so it moves to the right under `dir="rtl"`). It is
   never announced; screen readers hear "required" once, from the control.
+- `requiredMark={false}` on a `Form` turns the marks off.
+  `requiredMark={{ optional: '(optional)' }}` writes that text after the
+  labels of the other fields instead.
 - `requiredMark={false}` on a field opts it out under a marking `Form`.
   The rule follows the control's `required` state live, so a field that
   becomes optional loses the mark.
@@ -298,7 +495,7 @@ function OrderEditor({ order, onClose }) {
   };
   return (
     <Drawer open title="Edit order" onOpenChange={(open) => open || void requestClose()}>
-      <Form ref={form.ref} requiredMark onSubmit={save}>
+      <Form ref={form.ref} onSubmit={save}>
         <Drawer.Body>
           <TextField name="customer" label="Customer" required defaultValue={order.customer} />
         </Drawer.Body>
@@ -376,20 +573,32 @@ hydrated.
 - there is no skip list; a class-based skip list couples markup
   and validation. Fields without rules are not validated and disabled
   fields are skipped natively. Omit `validation` or set `disabled`.
-- there is no method that looks an input up by name; the platform
-  already does. Use `form.elements.namedItem(name)` or a `ref`.
 
 ## API
 
 | `Form` prop | Type | Default |
 | --- | --- | --- |
+| `form` | instance of `useForm()` | |
+| `initialValues` | values by name path | |
+| `preserve` | `boolean` | `true` |
+| `onFinish` | `(values) => void` | |
+| `onFinishFailed` | `({ values, errorFields }) => void` | |
+| `onValuesChange` | `(changed, values) => void` | |
+| `onFieldsChange` | `(changed, all) => void` | |
+| `layout` | `'horizontal' \| 'vertical' \| 'inline'` | |
+| `labelWidth` | `number \| string` | longest label |
+| `labelAlign` | `'start' \| 'end'` | `'end'` |
+| `colon` | `boolean` | `true` |
+| `size` | `'sm' \| 'md' \| 'lg'` | |
+| `disabled` | `boolean` | |
+| `scrollToFirstError` | `boolean \| ScrollIntoViewOptions & { focus? }` | focus only |
 | `validationBehavior` | `'native' \| 'aria'` | `'native'` |
 | `validateOn` | `'blur' \| 'change' \| 'submit'` | `'blur'` |
 | `validationErrors` | `Record<string, string \| string[]>` | |
 | `onBeforeValidate` | `(event: { form, preventDefault() }) => void` | |
 | `onValidate` | `({ valid, errors }) => void` | |
-| `requiredMark` | `boolean` | `false` |
-| `schema` | Standard Schema of `{ [name]: value }` | |
+| `requiredMark` | `boolean \| { optional: string }` | `true` |
+| `schema` | Standard Schema of the values | |
 | `action`, `onSubmit`, `onReset`, native form props | | |
 
 | `Form.Section` prop | Type | Default |
@@ -399,6 +608,13 @@ hydrated.
 | `requiredMark` | `boolean`: marks the title ([without validation](#marking-without-validation)) | `false` |
 | `error` | `ReactNode`: an error of the whole group ([Section errors](#section-errors)) | |
 | `children`, `ref` (the `<fieldset>`), native fieldset props | | |
+
+| Component | Props |
+| --- | --- |
+| `FormList` | `name`, `defaultValue`, `validation`, `children(rows, { add, remove, move }, { errors, warnings })` |
+| `FormWatch` | `names`, `form`, `children(form)` |
+| `FormProvider` | `onFormChange`, `onFormFinish`, `children` |
+| `ErrorList` | `errors`, `warnings`, `className`, `style` |
 
 `ref` is the `<form>`. Salmon sets `noValidate` so the browser's own bubbles
 stay off; pass `noValidate={false}` to get them back.
