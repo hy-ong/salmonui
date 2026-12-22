@@ -9,6 +9,7 @@
 // on the ellipsis. The ellipsis of `overflow="menu"` is a Buttons
 // `MenuButton` loaded with the Menu family on first activation
 // (./ellipsis-menu.tsx); until then a same-looking native button stands in.
+// An item with a `menu` does the same with ./item-menu.tsx.
 
 import {
   Children,
@@ -16,10 +17,12 @@ import {
   Fragment,
   isValidElement,
   use,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
   type AnchorHTMLAttributes,
+  type ButtonHTMLAttributes,
   type ComponentType,
   type CSSProperties,
   type HTMLAttributes,
@@ -32,6 +35,8 @@ import {
 import { LocaleContext } from '@salmonui/core/internal/locale';
 import type { PressSource } from '@salmonui/core/internal/press';
 import type { BreadcrumbsMenuProps } from './ellipsis-menu.js';
+import type { BreadcrumbsItemMenuProps } from './item-menu.js';
+import { fillParams, resolvePaths, type BreadcrumbParams } from './path.js';
 
 export type BreadcrumbsOverflow = 'menu' | 'expand' | 'wrap' | 'scroll' | 'none';
 
@@ -76,6 +81,30 @@ export type BreadcrumbItemRenderProps = AnchorHTMLAttributes<HTMLElement> & {
   [dataAttribute: `data-${string}`]: string | number | undefined;
 };
 
+/** One entry of a `BreadcrumbItem` `menu`. */
+export interface BreadcrumbMenuItem {
+  /** Stable key, reported in `onMenuItemClick`. */
+  readonly id: string;
+  readonly label: ReactNode;
+  /** Renders the entry as a link. */
+  readonly href?: string | undefined;
+  readonly target?: string | undefined;
+  readonly rel?: string | undefined;
+  /** Decorative icon before the label (`aria-hidden`). */
+  readonly icon?: ReactNode;
+  readonly disabled?: boolean | undefined;
+  readonly onClick?: ((event: MouseEvent<HTMLElement>) => void) | undefined;
+}
+
+/** `onMenuItemClick` event. `preventDefault()` cancels the entry's navigation. */
+export interface BreadcrumbMenuItemClickEvent {
+  readonly id: string;
+  readonly item: BreadcrumbMenuItem;
+  readonly source: PressSource;
+  readonly defaultPrevented: boolean;
+  preventDefault(): void;
+}
+
 export interface BreadcrumbItemProps {
   /** The item's label. */
   readonly children?: ReactNode;
@@ -99,11 +128,49 @@ export interface BreadcrumbItemProps {
   /** On the `<li>`. */
   readonly id?: string | undefined;
   readonly title?: string | undefined;
+  /** Separator after this item. Default the `separator` of `Breadcrumbs`. */
+  readonly separator?: ReactNode;
+  /**
+   * A menu on this item. Without `href` the whole label is the menu button;
+   * with `href` a separate arrow button follows the label.
+   */
+  readonly menu?: readonly BreadcrumbMenuItem[] | undefined;
+  /** An entry of `menu` was chosen. */
+  readonly onMenuItemClick?: ((event: BreadcrumbMenuItemClickEvent) => void) | undefined;
+}
+
+/** One entry of `items`: the `BreadcrumbItem` props, with `label` for the children. */
+export type BreadcrumbData = Omit<BreadcrumbItemProps, 'children'> & {
+  /** Default the index. */
+  readonly key?: string | number | undefined;
+  readonly label?: ReactNode;
+  /** Route path, appended to the paths of the items before it; used as `href` when there is none. `:key` comes from `params`. */
+  readonly path?: string | undefined;
+};
+
+/** What `renderItem` receives. */
+export interface BreadcrumbRenderContext {
+  /** The `items` entry, or the props of the `BreadcrumbItem` child. */
+  readonly item: BreadcrumbData | BreadcrumbItemProps;
+  readonly index: number;
+  readonly href: string | undefined;
+  /** The path segments up to this item (`items` with `path`; empty with JSX children). */
+  readonly paths: readonly string[];
+  readonly params: Readonly<Record<string, string | number>>;
+  readonly current: boolean;
+  /** Spread them all onto the returned element. */
+  readonly props: BreadcrumbItemRenderProps;
 }
 
 export interface BreadcrumbsProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** `BreadcrumbItem` elements (fragments and arrays are flattened). */
   readonly children?: ReactNode;
+  /** Data form of the trail; wins over `children`. */
+  readonly items?: readonly BreadcrumbData[] | undefined;
+  /** Values of the `:key` parts in the `path` and string `label` of `items`. */
+  readonly params?: Readonly<Record<string, string | number>> | undefined;
+  /** Renders every label element (link or text), also in the ellipsis menu. An item's own `render` wins. */
+  readonly renderItem?: ((context: BreadcrumbRenderContext) => ReactElement) | undefined;
   /** Default `'menu'`. */
   readonly overflow?: BreadcrumbsOverflow | undefined;
   /** `'menu'` / `'expand'`: keep the first item and the last `maxItems - 1` items; the rest collapse behind the ellipsis. */
@@ -126,7 +193,10 @@ interface ItemContextValue {
   readonly current: boolean;
   readonly hidden: boolean;
   readonly measured: boolean;
+  /** The separator before this item. */
   readonly separator: ReactNode;
+  /** `renderItem` bound to this item. */
+  readonly custom: BreadcrumbItemProps['render'];
   readonly disabled: boolean;
   readonly currentNavigable: boolean;
   readonly onItemClick: BreadcrumbsProps['onItemClick'];
@@ -140,6 +210,7 @@ const freeze = <T extends object>(o: T): T => (process.env.NODE_ENV !== 'product
 const cx = (a: string, b: string | undefined): string => (b ? `${a} ${b}` : a);
 const flag = (on: boolean): '' | undefined => (on ? '' : undefined);
 const NONE: ReadonlySet<number> = new Set();
+const NO_PARAMS: BreadcrumbParams = {};
 // internal/press.ts `pressSource`, inlined for the same reason.
 const sourceOf = (event: MouseEvent<HTMLElement>): PressSource => (event.detail === 0 ? 'keyboard' : (event.nativeEvent as PointerEvent).pointerType === 'touch' ? 'touch' : 'pointer');
 
@@ -153,6 +224,57 @@ const decor = (name: string, content: ReactNode): ReactNode =>
 
 // The ellipsis glyph; the button's name comes from `aria-label`.
 const DOTS = '\u2026';
+
+const CHEVRON = (
+  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <path d="M4 6l4 4 4-4" />
+  </svg>
+);
+
+/** A menu button until its lazy chunk mounts the real `MenuButton` (same markup). */
+const standIn = (attributes: ButtonHTMLAttributes<HTMLButtonElement>, load: () => void, activate: () => void, content: ReactNode): ReactElement => (
+  <button
+    type="button"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    {...attributes}
+    onPointerEnter={load}
+    onFocus={load}
+    onClick={activate}
+    onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
+      if (/^Arrow(Down|Up)$/.test(event.key)) {
+        event.preventDefault();
+        activate();
+      }
+    }}
+  >
+    {content}
+  </button>
+);
+
+const loadItemMenu = () => import('./item-menu.js');
+
+function ItemMenu(props: BreadcrumbsItemMenuProps): ReactElement {
+  const [Loaded, setLoaded] = useState<ComponentType<BreadcrumbsItemMenuProps> | null>(null);
+  if (Loaded) return <Loaded {...props} />;
+  const { className, iconOnly, icon, label, ...attributes } = props.trigger;
+  return standIn(
+    { ...attributes, className: `salmon-button salmon-menu-button ${className}` },
+    () => void loadItemMenu(),
+    () => void loadItemMenu().then((m) => setLoaded(() => m.default)),
+    <>
+      {icon != null ? (
+        <span className="salmon-button__icon" aria-hidden="true">
+          {icon}
+        </span>
+      ) : null}
+      {label != null ? <span className="salmon-button__label">{label}</span> : null}
+      <span className="salmon-button__icon" aria-hidden="true">
+        <span className="salmon-menu-button-indicator">{props.chevron}</span>
+      </span>
+    </>,
+  );
+}
 
 function flatten(children: ReactNode, out: ReactElement<BreadcrumbItemProps>[]): ReactElement<BreadcrumbItemProps>[] {
   for (const child of Children.toArray(children)) {
@@ -187,14 +309,24 @@ function fire(handler: BreadcrumbsProps['onItemClick'], index: number, item: Bre
 /**
  * APG Breadcrumb trail. Styling hooks: `.salmon-breadcrumbs` with
  * `data-overflow`, `data-disabled`, `data-separator`; `.salmon-breadcrumbs-list`,
- * `.salmon-breadcrumbs-item` (`data-current`, `data-disabled`),
- * `.salmon-breadcrumbs-link`, `.salmon-breadcrumbs-text`,
- * `.salmon-breadcrumbs-ellipsis`.
+ * `.salmon-breadcrumbs-item` (`data-current`, `data-disabled`,
+ * `data-separator`), `.salmon-breadcrumbs-link`, `.salmon-breadcrumbs-text`,
+ * `.salmon-breadcrumbs-menu`, `.salmon-breadcrumbs-ellipsis`.
  */
 export function Breadcrumbs(props: BreadcrumbsProps): ReactElement {
-  const { children, overflow = 'menu', maxItems, separator, currentNavigable = false, disabled = false, onItemClick, localeText, className, ref, ...rest } = props;
+  const { children, items: data, params, renderItem, overflow = 'menu', maxItems, separator, currentNavigable = false, disabled = false, onItemClick, localeText, className, ref, ...rest } = props;
   const text = { ...BREADCRUMBS_DEFAULT_LOCALE_TEXT, ...(use(LocaleContext)?.('breadcrumbs', localeText) ?? localeText) };
-  const items = flatten(children, []);
+  const resolved = data ? resolvePaths(data.map((entry) => entry.path), params ?? NO_PARAMS) : null;
+  const items = data
+    ? data.map((entry, i) => {
+        const { key, label, path: _path, href, ...step } = entry;
+        return (
+          <BreadcrumbItem key={key ?? i} {...step} href={href ?? resolved?.[i]?.href}>
+            {typeof label === 'string' ? fillParams(label, params ?? NO_PARAMS) : label}
+          </BreadcrumbItem>
+        );
+      })
+    : flatten(children, []);
   const n = items.length;
   let currentIndex = items.findIndex((item) => item.props.current === true);
   // With no items `n - 1` is the same -1.
@@ -216,6 +348,19 @@ export function Breadcrumbs(props: BreadcrumbsProps): ReactElement {
   const tail = Math.floor(maxItems as number) - 1;
   const isHidden = (i: number): boolean => (structural ? !expanded && i >= Math.min(1, tail) && i < n - Math.max(1, tail) : measuring && measuredHidden.has(i));
   const hiddenIndexes = [...items.keys()].filter(isHidden);
+  const separatorAfter = (i: number): ReactNode => items[i]?.props.separator ?? separator;
+  const custom = (index: number, item: BreadcrumbItemProps): BreadcrumbItemProps['render'] =>
+    renderItem &&
+    ((own) =>
+      renderItem({
+        item: data?.[index] ?? item,
+        index,
+        href: item.href,
+        paths: resolved?.[index]?.paths ?? [],
+        params: params ?? NO_PARAMS,
+        current: index === currentIndex,
+        props: own,
+      }));
 
   useLayoutEffect(() => {
     if (!measuring) return;
@@ -239,7 +384,7 @@ export function Breadcrumbs(props: BreadcrumbsProps): ReactElement {
     const from = focusRevealed.current;
     if (from >= 0) {
       focusRevealed.current = -1;
-      listRef.current?.querySelector<HTMLElement>(`li[data-index="${from}"] [href]`)?.focus();
+      listRef.current?.querySelector<HTMLElement>(`li[data-index="${from}"] :is([href], button)`)?.focus();
     }
   });
   useLayoutEffect(() => {
@@ -279,37 +424,25 @@ export function Breadcrumbs(props: BreadcrumbsProps): ReactElement {
         </button>
       );
     } else if (MenuComponent) {
-      const entries = hiddenIndexes.map((index) => ({ index, props: (items[index] as ReactElement<BreadcrumbItemProps>).props }));
+      const entries = hiddenIndexes.map((index) => {
+        const item = (items[index] as ReactElement<BreadcrumbItemProps>).props;
+        return { index, props: item, render: item.render ?? custom(index, item) };
+      });
       control = <MenuComponent label={label} icon={DOTS} disabled={disabled} entries={entries} onPick={(index, item, source) => fire(onItemClick, index, item, source, true)} />;
     } else {
       // Stand-in for the MenuButton until the Menu family loads (same markup).
-      control = (
-        <button
-          type="button"
-          className="salmon-button salmon-menu-button salmon-breadcrumbs-ellipsis"
-          aria-haspopup="menu"
-          aria-expanded="false"
-          aria-label={label}
-          disabled={disabled}
-          onPointerEnter={loadMenu}
-          onFocus={loadMenu}
-          onClick={activate}
-          onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
-            if (/^Arrow(Down|Up)$/.test(event.key)) {
-              event.preventDefault();
-              activate();
-            }
-          }}
-        >
-          <span className="salmon-button__icon" aria-hidden="true">
-            {DOTS}
-          </span>
-        </button>
+      control = standIn(
+        { className: 'salmon-button salmon-menu-button salmon-breadcrumbs-ellipsis', 'aria-label': label, disabled },
+        () => void loadMenu(),
+        activate,
+        <span className="salmon-button__icon" aria-hidden="true">
+          {DOTS}
+        </span>,
       );
     }
     ellipsis = (
-      <li key="salmon-ellipsis" className="salmon-breadcrumbs-item salmon-breadcrumbs-more" hidden={!hiddenIndexes.length} data-overflow-trigger={flag(measuring)}>
-        {decor('separator', separator)}
+      <li key="salmon-ellipsis" className="salmon-breadcrumbs-item salmon-breadcrumbs-more" hidden={!hiddenIndexes.length} data-separator={separatorAfter(0) != null ? 'custom' : undefined} data-overflow-trigger={flag(measuring)}>
+        {decor('separator', separatorAfter(0))}
         {control}
       </li>
     );
@@ -321,7 +454,8 @@ export function Breadcrumbs(props: BreadcrumbsProps): ReactElement {
       current: i === currentIndex,
       hidden: isHidden(i),
       measured: measuring,
-      separator,
+      separator: i > 0 ? separatorAfter(i - 1) : undefined,
+      custom: custom(i, item.props),
       disabled,
       currentNavigable,
       onItemClick,
@@ -360,8 +494,9 @@ export function Breadcrumbs(props: BreadcrumbsProps): ReactElement {
 export function BreadcrumbItem(props: BreadcrumbItemProps): ReactElement {
   const ctx = use(ItemContext);
   if (!ctx) throw new Error('[salmonui] <BreadcrumbItem> must be inside <Breadcrumbs>.');
-  const { children, href, target, rel, icon, disabled: itemDisabled, current: _current, render, onClick, className, style, id, title } = props;
+  const { children, href, target, rel, icon, disabled: itemDisabled, current: _current, render, onClick, className, style, id, title, menu, onMenuItemClick } = props;
   const { index, current, hidden, measured, separator } = ctx;
+  const labelId = useId();
   const disabled = ctx.disabled || itemDisabled === true;
   const link = href !== undefined && !disabled && (!current || ctx.currentNavigable);
   const content = (
@@ -385,10 +520,29 @@ export function BreadcrumbItem(props: BreadcrumbItemProps): ReactElement {
       onClick?.(event);
       if (!event.defaultPrevented && fire(ctx.onItemClick, index, props, sourceOf(event), false)) event.preventDefault();
     };
-  } else if (render && disabled) {
+  } else if ((render || ctx.custom) && disabled) {
     own.onClick = (event: MouseEvent<HTMLElement>) => event.preventDefault();
   }
-  const inner = render && (link || disabled) ? render(own) : link ? <a {...own} /> : <span {...own} />;
+  const hasMenu = menu !== undefined && menu.length > 0;
+  // Without a link target the label itself opens the menu.
+  const whole = hasMenu && href === undefined;
+  const text = typeof children === 'string' || typeof children === 'number' ? String(children) : undefined;
+  if (hasMenu && !whole && text === undefined) own.id = labelId;
+  const replace = render && (link || disabled) ? render : ctx.custom;
+  const inner = whole ? null : replace ? replace(own) : link ? <a {...own} /> : <span {...own} />;
+  const control = hasMenu ? (
+    <ItemMenu
+      trigger={{
+        className: whole ? 'salmon-breadcrumbs-menu' : 'salmon-breadcrumbs-menu salmon-breadcrumbs-menu-arrow',
+        disabled,
+        iconOnly: !whole,
+        ...(whole ? { icon, label: children, title, 'aria-current': current ? ('page' as const) : undefined } : text !== undefined ? { 'aria-label': text } : { 'aria-labelledby': labelId }),
+      }}
+      chevron={CHEVRON}
+      entries={menu}
+      onMenuItemClick={onMenuItemClick}
+    />
+  ) : null;
   return (
     <li
       id={id}
@@ -398,12 +552,14 @@ export function BreadcrumbItem(props: BreadcrumbItemProps): ReactElement {
       data-index={index}
       data-current={flag(current)}
       data-disabled={flag(disabled)}
+      data-separator={index > 0 && separator != null ? 'custom' : undefined}
       data-overflow-item={measured ? String(index) : undefined}
       data-overflow-mode={measured && (index === 0 || current) ? 'never' : undefined}
       data-overflow-priority={measured ? index : undefined}
     >
       {index > 0 && decor('separator', separator)}
       {inner}
+      {control}
     </li>
   );
 }
