@@ -150,6 +150,13 @@ describe('TreeView server rendering', () => {
     assert.match(routed, /<a href="\/x" class="salmon-tree-view-link" tabindex="-1" data-router="">/);
   });
 
+  it('a disabled item is not a link', () => {
+    const html = render({ getItemHref: (f) => `/${f.id}`, isItemDisabled: (f) => f.disabled === true });
+    assert.match(html, /<a href="\/docs"/);
+    assert.doesNotMatch(html, /href="\/music"/);
+    assert.doesNotMatch(render({ getItemHref: (f) => `/${f.id}`, disabled: true }), /<a /);
+  });
+
   it('className, style, native attributes, rowHighlight and textWrap reach the root', () => {
     const html = render({ className: 'mine', style: { color: 'red' }, id: 'files', ...{ 'data-test': 'x' }, rowHighlight: 'label', textWrap: true, height: '20rem' });
     assert.match(html, /id="files"/);

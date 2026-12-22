@@ -169,7 +169,8 @@ const TreeRow = memo(function TreeRow({ ctx, id, node, item, label, level, setsi
   // renderItem returning undefined keeps the default label; a link wraps either.
   let content: ReactNode = ctx.renderItem?.(context);
   if (content === undefined) content = label;
-  if (href !== undefined) {
+  // A disabled item is not a link (no `href` to follow, natively or through a router).
+  if (href !== undefined && !disabled) {
     const linkProps = { href, className: 'salmon-tree-view-link', tabIndex: -1 as const, children: content };
     content = ctx.renderLink ? ctx.renderLink(linkProps, item) : <a {...linkProps} />;
   }
@@ -430,6 +431,8 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
   const pendingReveal = useRef<number | null>(null);
   const anchor = useRef<TreeKey | null>(null);
   const lastPointer = useRef<string | null>(null);
+  // The row's link is being clicked for the row: that click bubbles back to the row, already handled.
+  const following = useRef(false);
   const typeahead = useTypeahead();
 
   function onScroll(): void {
@@ -443,13 +446,8 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     const next = nextWindow({ first: s.first, last: s.last }, mtx.count, start, visible);
     win.set({ first: next.first, last: next.last, active: Math.max(visible, 1) });
   }
-  const metricsRef = useRef(metrics);
-  useLayoutEffect(() => {
-    metricsRef.current = metrics;
-  });
-
-  // Row height (fixed mode) once; viewport rows after mount and on data size changes.
-  useLayoutEffect(() => {
+  // Row height (fixed mode) and viewport rows.
+  function measureView(): void {
     const el = rootRef.current;
     if (!el) return;
     if (!textWrap) {
@@ -458,7 +456,25 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
       if (h > 0 && h !== win.getState().itemHeight) win.set({ itemHeight: h });
     }
     if (el.clientHeight > 0) onScroll();
-  }, [count > 0, textWrap]);
+  }
+  const metricsRef = useRef(metrics);
+  const measureRef = useRef(measureView);
+  useLayoutEffect(() => {
+    metricsRef.current = metrics;
+    measureRef.current = measureView;
+  });
+
+  // After mount and on data size changes.
+  useLayoutEffect(() => measureView(), [count > 0, textWrap]);
+  // And when the tree itself resizes (a splitter, a panel that was hidden at mount): no scroll event reports that.
+  useLayoutEffect(() => {
+    const el = rootRef.current;
+    const RO = el?.ownerDocument.defaultView?.ResizeObserver;
+    if (!virtualize || !el || !RO) return;
+    const observer = new RO(() => measureRef.current());
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [virtualize]);
   // textWrap: measure the rendered rows after every commit (read phase only).
   useLayoutEffect(() => {
     if (!textWrap) return;
@@ -683,20 +699,19 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     const m = store.model;
     const n = store.nodeOf(id);
     if (n < 0 || isDisabled(n)) return;
+    const ids = movedIds(id);
+    const moving = new Set(ids);
+    // An ancestor of the item moves: every target around the item is inside the moved subtree.
+    if (!moving.has(id)) return;
     const parent = m.parent[n] as number;
-    // Previous sibling: walk the parent's children (or the roots).
+    // Nearest siblings that stay: walk the parent's children (or the roots). A moved item is never the target.
     let prevSib = -1;
     let nextSib = -1;
-    let c = parent < 0 ? 0 : parent + 1;
     const end = parent < 0 ? m.count : parent + (m.size[parent] as number);
-    while (c < end) {
-      if (c === n) {
-        const after = c + (m.size[c] as number);
-        nextSib = after < end ? after : -1;
-        break;
-      }
-      prevSib = c;
-      c += m.size[c] as number;
+    for (let c = parent < 0 ? 0 : parent + 1; c < end && nextSib < 0; c += m.size[c] as number) {
+      if (moving.has(m.ids[c] as TreeKey)) continue;
+      if (c < n) prevSib = c;
+      else nextSib = c;
     }
     let target = -1;
     let position: TreeViewDropPosition = 'before';
@@ -705,13 +720,20 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     else if (key === 'ArrowRight' && prevSib >= 0) [target, position] = [prevSib, 'into'];
     else if (key === 'ArrowLeft' && parent >= 0) [target, position] = [parent, 'after'];
     if (target < 0) return;
-    const ids = movedIds(id);
     move(ids, ids.map((x) => itemOf(x) as T), m.ids[target] as TreeKey, position, 'keyboard', undefined);
+  }
+
+  /** Clicks the link of a row, so a router link handles it like a user click. */
+  function followLink(id: TreeKey): void {
+    following.current = true;
+    elements.current.get(id)?.querySelector<HTMLElement>('.salmon-tree-view-label a')?.click();
+    following.current = false;
   }
 
   // --- event handlers --------------------------------------------------------------------
   const actions: Actions = {
     rowClick(id, event) {
+      if (following.current) return;
       const target = event.target as HTMLElement;
       if (target.closest('input')) return;
       const source = event.detail === 0 ? 'keyboard' : sourceOfPointer(lastPointer.current);
@@ -723,9 +745,9 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
         return;
       }
       store.setFocused(id);
-      if (disabled) return;
+      if (isDisabled(n)) return;
       if (part === 'twisty') {
-        if (!isDisabled(n)) setExpanded(id, !store.isExpanded(n), source);
+        setExpanded(id, !store.isExpanded(n), source);
         return;
       }
       if (part === 'checkbox') {
@@ -735,13 +757,10 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
       const mod = event.ctrlKey || event.metaKey;
       selectFrom(id, event.shiftKey ? 'range' : mod ? 'toggle' : 'only', source);
       if (checkable && checkOnClick) toggleChecked(id, source);
-      if (!isDisabled(n) && (expandOn === 'click' || (expandOn === 'auto' && source === 'touch'))) setExpanded(id, !store.isExpanded(n), source);
+      if (expandOn === 'click' || (expandOn === 'auto' && source === 'touch')) setExpanded(id, !store.isExpanded(n), source);
       activate(id, source);
       // a click anywhere on a link row follows the link.
-      if (!target.closest('a') && !mod && !event.shiftKey) {
-        const link = (event.currentTarget as HTMLElement).querySelector<HTMLElement>('.salmon-tree-view-label a');
-        link?.click();
-      }
+      if (!target.closest('a') && !mod && !event.shiftKey) followLink(id);
     },
     rowDoubleClick(id, event) {
       const part = (event.target as HTMLElement).closest('[data-part]');
@@ -758,8 +777,11 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     },
     commitRename(id, value) {
       const n = store.nodeOf(id);
+      const row = elements.current.get(id);
+      // Enter and Escape return focus to the row; a blur commit leaves it where the user moved it.
+      const inside = !!row && row.contains(row.ownerDocument.activeElement);
       store.setRenaming(null);
-      if (n >= 0) focusId(id, false);
+      if (n >= 0 && inside) focusId(id, false);
       if (value === null || n < 0) return;
       const previousLabel = store.label(n);
       const label = value.trim();
@@ -807,6 +829,8 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
       keyboardMove(id, key);
       return;
     }
+    // Alt / Meta + arrow are browser keys (history back and forward).
+    if ((event.altKey || event.metaKey) && key.startsWith('Arrow')) return;
     switch (key) {
       case 'ArrowDown':
       case 'ArrowUp': {
@@ -842,9 +866,10 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
       }
       case 'Enter': {
         event.preventDefault();
-        if (!disabled) selectFrom(id, 'only', 'keyboard');
+        if (isDisabled(n)) return;
+        selectFrom(id, 'only', 'keyboard');
         activate(id, 'keyboard');
-        elements.current.get(id)?.querySelector<HTMLElement>('.salmon-tree-view-label a')?.click();
+        followLink(id);
         return;
       }
       case ' ': {
