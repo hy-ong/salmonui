@@ -189,3 +189,24 @@ describe('exportToResponse (Next.js route handler)', () => {
     assert.equal(await exportToResponse({ rows: sales(), columns: saleColumns }, { format: 'csv' }, { onBeforeExport: (e) => e.preventDefault() }), null);
   });
 });
+
+describe('regressions: server export', () => {
+  it('row ids join every primary key column, stacked headers and paths included', () => {
+    const grid = createExportDataGrid({
+      rows: [{ order: { id: 'o1' }, line: 1 }, { order: { id: 'o1' }, line: 2 }],
+      columns: [{ id: 'key', header: 'Key', columns: [{ field: 'order.id', primaryKey: true }, { field: 'line', primaryKey: true }] }],
+    });
+    assert.deepEqual([...grid.getSnapshot().rows.sourceIds], ['o1\u001f1', 'o1\u001f2']);
+  });
+
+  it('rejects when the target closes without an error while waiting for drain', async () => {
+    const stuck = new Writable({ highWaterMark: 1, write: () => {} });
+    setTimeout(() => stuck.destroy(), 5);
+    await assert.rejects(exportToStream({ rows: sales(2000), columns: saleColumns }, stuck, { format: 'csv', chunkRows: 100 }), /closed before the export finished/);
+  });
+
+  it('a capitalized response header replaces the default', async () => {
+    const response = (await exportToResponse({ rows: sales(), columns: saleColumns }, { format: 'csv' }, {}, { headers: { 'Content-Disposition': 'inline' } })) as Response;
+    assert.equal(response.headers.get('content-disposition'), 'inline');
+  });
+});
