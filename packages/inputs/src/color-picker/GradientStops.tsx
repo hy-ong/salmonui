@@ -112,10 +112,7 @@ export function GradientStops(props: GradientStopsProps): ReactNode {
     const move = keyMove(event.key, 'horizontal', isRtl(event.currentTarget));
     if (!move) return;
     event.preventDefault();
-    let percent: number;
-    if (move.type === 'min') percent = 0;
-    else if (move.type === 'max') percent = 100;
-    else percent = clamp(Math.round(stop.percent) + move.direction * (event.shiftKey || move.type === 'page' ? 10 : 1), 0, 100);
+    const percent = 'direction' in move ? clamp(Math.round(stop.percent) + move.direction * (event.shiftKey || move.type === 'page' ? 10 : 1), 0, 100) : move.type === 'min' ? 0 : 100;
     if (percent === stop.percent) return;
     const moved = moveStop(stops, index, percent);
     if (moved.index !== index) pendingFocus.current = moved.index;

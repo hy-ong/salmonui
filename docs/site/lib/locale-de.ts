@@ -268,4 +268,5 @@ export const germanLocaleText = {
   clipboardCopyHint: 'Drücken Sie {shortcut}, um die ausgewählten Zellen zu kopieren.',
   clipboardPasteHint: 'Drücken Sie {shortcut}, um in das Raster einzufügen.',
   clipboardText: 'Text der Zwischenablage',
+  invertSelection: 'Auswahl umkehren',
 } as const satisfies Record<DataGridLocaleTextKey, NonNullable<DataGridLocaleText[string]>>;

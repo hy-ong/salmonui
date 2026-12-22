@@ -288,7 +288,7 @@ export function NumberField<S extends boolean = false>(ownProps: NumberFieldProp
 
   return (
     <FieldStateContext value={field}>
-      <div className={cx('salmon-field salmon-number-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} data-stepper={sides && props.showStepper !== false ? 'sides' : undefined} data-warning={props.warning ? '' : undefined} {...field.rootProps}>
+      <div className={cx('salmon-field salmon-number-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} data-stepper={sides && props.showStepper !== false ? 'sides' : undefined} {...field.rootProps} data-warning={props.warning ? '' : field.rootProps['data-warning']}>
         <FieldLabel field={field} className={props.classNames?.label}>{props.label}</FieldLabel>
         <InputGroup
           size={props.size}

@@ -149,7 +149,7 @@ export type SelectionSelectCellsCommand = { type: 'selection.selectCells'; cells
 export type SelectionExtendCellSelectionCommand = { type: 'selection.extendCellSelection'; focus: CellKey };
 export type SelectionSelectColumnsCommand = { type: 'selection.selectColumns'; columnIds: ColumnId[]; mode?: 'replace' | 'add' | 'toggle' };
 export type SelectionRestoreCommand = { type: 'selection.restore'; selection: SerializedSelection };
-export type SelectionSetOptionsCommand = { type: 'selection.setOptions'; options: Omit<SelectionOptions, 'defaultSelectedRowIds'> };
+export type SelectionSetOptionsCommand = { type: 'selection.setOptions'; options: Omit<SelectionOptions, 'defaultSelectedRowIds' | 'rowSelectable'> };
 
 /** Internal: an all-matching scope becomes the rows it covered, when the filter changes. No row changes its state. */
 export type SelectionKeepRowsCommand = { type: 'selection.keepRows' };

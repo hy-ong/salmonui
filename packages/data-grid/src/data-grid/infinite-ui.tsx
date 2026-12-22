@@ -167,8 +167,8 @@ export function createInfiniteUi<Row>(props: { readonly infiniteScroll?: boolean
       heldQuery = active ? query : null;
       return active;
     },
-    onQueryChange: (previous: DataQuery, next: DataQuery, ctx: ModuleContext<unknown>) => {
-      if (real) real.onQueryChange?.(previous, next, ctx);
+    onQueryChange: (previous: DataQuery, next: DataQuery, ctx: ModuleContext<unknown>, lastInput: Parameters<NonNullable<DataGridModule<unknown>['onQueryChange']>>[3]) => {
+      if (real) real.onQueryChange?.(previous, next, ctx, lastInput);
       else if (next.grouping.length > 0) active = false;
     },
     onSourceEvent: (event: never, state: unknown, ctx: ModuleContext<unknown>) => (real ? (real.onSourceEvent?.(event, own(state) as never, ctx) ?? false) : active),

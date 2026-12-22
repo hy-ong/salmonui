@@ -179,7 +179,7 @@ export function MaskedField(ownProps: MaskedFieldProps): ReactNode {
 
   return (
     <FieldStateContext value={field}>
-      <div className={cx('salmon-field salmon-text-field salmon-masked-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} data-warning={props.warning ? '' : undefined} {...field.rootProps}>
+      <div className={cx('salmon-field salmon-text-field salmon-masked-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} {...field.rootProps} data-warning={props.warning ? '' : field.rootProps['data-warning']}>
         <FieldLabel field={field} className={props.classNames?.label}>{props.label}</FieldLabel>
         <InputGroup size={props.size} variant={props.variant} startAddon={props.startAddon} endAddon={props.endAddon} start={props.startAdornment} end={props.endAdornment} clear={canClear ? { label: localeText?.clear ?? 'Clear', onClear: () => clear('pointer') } : null} className={props.classNames?.group}>
           <input

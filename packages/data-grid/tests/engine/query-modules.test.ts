@@ -374,7 +374,7 @@ describe('filter module', () => {
 
   it('column filterPredicate tests the whole row and combines with the filters of other columns', () => {
     const columns: ColumnDef<Item>[] = itemColumns.map((col) =>
-      col.field === 'city' ? { ...col, filterPredicate: (row, filterValue, operator) => operator === 'in' && (filterValue as string[]).includes(`${row.city}/${row.name.toLowerCase().includes('apple')}`) } : col,
+      col.field === 'city' ? { ...col, filterPredicate: (row, filterValue, operator) => operator === 'in' && (filterValue as string[]).includes(`${row.city}/${String(row.name).toLowerCase().includes('apple')}`) } : col,
     );
     const { engine, ids } = make({ columns });
     const apples = make({ defaultQuery: { filters: [{ columnId: 'name', operator: 'contains', value: 'apple', predicate: 'and', source: 'api' }] } }).ids();

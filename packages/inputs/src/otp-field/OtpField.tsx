@@ -138,7 +138,7 @@ export function OtpField(ownProps: OtpFieldProps): ReactNode {
 
   return (
     <FieldStateContext value={field}>
-      <div className={cx('salmon-field salmon-otp-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-variant={props.variant === 'outlined' ? undefined : props.variant} data-warning={props.warning ? '' : undefined} {...field.rootProps}>
+      <div className={cx('salmon-field salmon-otp-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-variant={props.variant === 'outlined' ? undefined : props.variant} {...field.rootProps} data-warning={props.warning ? '' : field.rootProps['data-warning']}>
         <FieldLabel field={field} className={props.classNames?.label}>
           {props.label}
         </FieldLabel>

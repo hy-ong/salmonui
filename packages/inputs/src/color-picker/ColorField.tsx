@@ -90,7 +90,7 @@ export function ColorField(ownProps: ColorFieldProps): ReactNode {
 
   return (
     <FieldStateContext value={field}>
-      <div className={cx('salmon-field salmon-color-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} data-warning={props.warning ? '' : undefined} {...field.rootProps}>
+      <div className={cx('salmon-field salmon-color-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} {...field.rootProps} data-warning={props.warning ? '' : field.rootProps['data-warning']}>
         <FieldLabel field={field} className={props.classNames?.label}>{props.label}</FieldLabel>
         <InputGroup
           variant={props.variant}

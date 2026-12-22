@@ -213,11 +213,11 @@ function nativeOf(props: object): Record<string, unknown> {
 
 type RevealButton = { readonly pressed: boolean; readonly onToggle: () => void; readonly icon: ReactNode } | null;
 
-function Frame(props: TextBaseProps & FieldAddonProps & { readonly state: ReturnType<typeof useTextField<Control>>; readonly children: ReactNode; readonly multiline?: boolean; readonly revealButton?: RevealButton; readonly count?: ReactNode }): ReactNode {
+function Frame(props: TextBaseProps & FieldAddonProps & { readonly state: ReturnType<typeof useTextField<Control>>; readonly children: ReactNode; readonly multiline?: boolean; readonly revealButton?: RevealButton; readonly counter?: ReactNode }): ReactNode {
   const { state, classNames } = props;
   return (
     <FieldStateContext value={state.field}>
-      <div className={cx('salmon-field salmon-text-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} data-required-mark={props.requiredMark} data-warning={props.warning ? '' : undefined} {...state.field.rootProps}>
+      <div className={cx('salmon-field salmon-text-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} data-required-mark={props.requiredMark} {...state.field.rootProps} data-warning={props.warning ? '' : state.field.rootProps['data-warning']}>
         <FieldLabel field={state.field} className={classNames?.label}>{props.label}</FieldLabel>
         <InputGroup
           size={props.size}
@@ -233,7 +233,7 @@ function Frame(props: TextBaseProps & FieldAddonProps & { readonly state: Return
         >
           {props.children}
         </InputGroup>
-        {props.count}
+        {props.counter}
         <FieldHelp field={state.field} description={props.description} classNames={classNames} />
       </div>
     </FieldStateContext>
@@ -264,7 +264,8 @@ export function TextField(ownProps: TextFieldProps): ReactNode {
  * Search input: a `TextField` of `type="search"` with an attached search
  * button. Enter, the button and clearing call `onSearch`.
  */
-export function SearchField({ onSearch, loading, searchButton, primaryButton, ...props }: SearchFieldProps): ReactNode {
+export function SearchField({ onSearch, loading, searchButton, primaryButton, ...ownProps }: SearchFieldProps): ReactNode {
+  const props = useFormControl(ownProps, TEXT_CONTROL);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const setRef = useMergedRef(props.ref, inputRef);
   const localeText = useLocaleText('textField', props.localeText);
@@ -332,7 +333,7 @@ export function TextArea(ownProps: TextAreaProps): ReactNode {
     el.style.blockSize = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
   }, [autoResize, value, inputRef]);
   return (
-    <Frame {...props} state={state as never} multiline count={state.counter('salmon-text-area-count')}>
+    <Frame {...props} state={state as never} multiline counter={state.counter('salmon-text-area-count')}>
       <textarea
         {...nativeOf(props)}
         {...state.control}

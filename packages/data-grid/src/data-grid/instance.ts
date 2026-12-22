@@ -139,7 +139,7 @@ export function selectionOf(value: boolean | DataGridSelection | undefined): Dat
 }
 
 /** Engine selection options for the `selection` prop. */
-function selectionOptions(selection: DataGridSelection | null, hasSelectionColumn: boolean): Omit<SelectionOptions, 'defaultSelectedRowIds'> {
+function selectionOptions(selection: DataGridSelection | null, hasSelectionColumn: boolean): Omit<SelectionOptions, 'defaultSelectedRowIds' | 'rowSelectable'> {
   if (!selection) return { enabled: false };
   const radio = selection.control === 'radio';
   return definedEntries({
@@ -156,11 +156,11 @@ function selectionOptions(selection: DataGridSelection | null, hasSelectionColum
     toggle: selection.toggle ?? (radio ? false : undefined),
     persist: selection.persistent ?? 'rows',
     simpleMultiRow: selection.additive,
-  }) as Omit<SelectionOptions, 'defaultSelectedRowIds'>;
+  }) as Omit<SelectionOptions, 'defaultSelectedRowIds' | 'rowSelectable'>;
 }
 
 /** Engine defaults of the optional `selection` settings: a setting the prop no longer has returns to its default. */
-const SELECTION_DEFAULTS: Omit<SelectionOptions, 'defaultSelectedRowIds'> = {
+const SELECTION_DEFAULTS: Omit<SelectionOptions, 'defaultSelectedRowIds' | 'rowSelectable'> = {
   mode: 'row',
   cellSelectionMode: 'flow',
   columns: false,

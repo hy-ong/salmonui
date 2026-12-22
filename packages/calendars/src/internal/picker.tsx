@@ -338,7 +338,8 @@ export function usePickerField(
     message: bad ? props.errorMessage || messageList(errors) : null,
     warnings: view.warnings.length ? messageList(view.warnings) : null,
     tooltip: extras.tooltip,
-    attrs: viewAttrs(view, extras),
+    // The root also gets `appearance(props)`: a rule without a warning must not take the `warning` prop's mark off.
+    attrs: props.warning ? { ...viewAttrs(view, extras), 'data-warning': '' } : viewAttrs(view, extras),
   };
 }
 

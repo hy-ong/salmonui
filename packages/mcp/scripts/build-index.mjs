@@ -16,6 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { VENDOR_PATTERN } from '../../../tooling/checks/planning-tokens.mjs';
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 export const OUTPUT = join(repoRoot, 'packages/mcp/dist/index.json');
@@ -355,7 +356,8 @@ export async function buildRepositoryIndex({ apiFile } = {}) {
     manifest: PACKAGES,
     packageJsons,
     api,
-    docs: loadAllDocs(join(repoRoot, 'docs/site/content')),
+    // Published files name no other library (planning-tokens.mjs): a migration page that does stays on the site only.
+    docs: loadAllDocs(join(repoRoot, 'docs/site/content')).filter((doc) => JSON.stringify(doc).search(VENDOR_PATTERN) < 0),
     demos,
     version: VERSION,
     generatedFrom: gitSha(),
