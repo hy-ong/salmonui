@@ -124,5 +124,9 @@ describe('SankeyChart server render', () => {
     const legend = sankey({ legend: true });
     assert.match(legend, /role="toolbar"/);
     assert.equal(count(legend, /class="salmon-viz-legend-button"/g), 4);
+    assert.match(sankey({ legend: true, getNodeStyle: (n) => (n.id === 'coal' ? { color: '#333333' } : undefined) }), /<rect[^>]* fill="#333333"/);
+  });
+  it('summarizes nodes without links', () => {
+    assert.doesNotMatch(sankey({ links: [] }), / \.</);
   });
 });

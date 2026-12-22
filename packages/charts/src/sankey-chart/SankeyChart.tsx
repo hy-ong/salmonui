@@ -67,6 +67,8 @@ export function SankeyChart(props: SankeyChartProps): ReactNode {
     return c ? { ...base, color: c } : base;
   });
   const links: SankeyLinkInfo[] = layout.links.map((l) => ({ index: l.index, source: nodes[l.source] as SankeyNodeInfo, target: nodes[l.target] as SankeyNodeInfo, value: l.value }));
+  // The legend follows `getNodeStyle` like the nodes, links and tooltip.
+  const legendMarks = legendItems.map((it, i) => ({ ...it, color: nodes[i]?.color ?? it.color }));
   const linkStyle = links.map((l) => props.getLinkStyle?.(l));
   const mode = props.linkColor ?? 'source';
   const model: Model = {
@@ -139,7 +141,9 @@ export function SankeyChart(props: SankeyChartProps): ReactNode {
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!N) return;
-    const cur = store.get().focus;
+    let cur = store.get().focus;
+    // New data can remove the focused target (or its flow from the entered node): start over.
+    if (cur >= N && !nodeLinks(originRef.current).includes(cur - N)) cur = -1;
     let next = cur;
     const forward = vertical ? ['ArrowDown', 'ArrowUp'] : ['ArrowRight', 'ArrowLeft'];
     const along = vertical ? ['ArrowRight', 'ArrowLeft'] : ['ArrowDown', 'ArrowUp'];
@@ -216,13 +220,14 @@ export function SankeyChart(props: SankeyChartProps): ReactNode {
       const b = layout.nodes[t];
       return formatMessage(text.node, { node: n.label, value: format(n.value), incoming: counted(text.incoming, b?.targetLinks.length ?? 0), outgoing: counted(text.outgoing, b?.sourceLinks.length ?? 0) });
     }
-    return describeLink(links[t - N] as SankeyLinkInfo);
+    const l = links[t - N];
+    return l ? describeLink(l) : '';
   };
   const summary =
     props.description ??
     (N === 0
       ? formatMessage(text.summaryEmpty, { chart: text.sankeyChart })
-      : formatMessage(text.summary, { chart: text.sankeyChart, nodes: counted(text.nodes, N), links: counted(text.links, links.length), columns: counted(text.columns, layout.columns) }) + ' ' + links.slice(0, 8).map(describeLink).join('; ') + '.');
+      : formatMessage(text.summary, { chart: text.sankeyChart, nodes: counted(text.nodes, N), links: counted(text.links, links.length), columns: counted(text.columns, layout.columns) }) + (links.length ? ' ' + links.slice(0, 8).map(describeLink).join('; ') + '.' : ''));
   const table = tableModel(props.title ?? text.sankeyChart, [text.source, text.target, text.value], links.length, (r, c) => {
     const l = links[r] as SankeyLinkInfo;
     return c === 0 ? l.source.label : c === 1 ? l.target.label : format(l.value);
@@ -261,7 +266,7 @@ export function SankeyChart(props: SankeyChartProps): ReactNode {
           </defs>
         ) : null}
         <SankeyMarks frame={frame} model={model} highlight={props.highlight !== false} labels={labelsOpt !== false} outside={outside} vertical={vertical} formatLabel={props.formatLabel} />
-        {frameLayout.legend ? <LegendSvg layout={frameLayout.legend} items={legendItems} page={0} /> : null}
+        {frameLayout.legend ? <LegendSvg layout={frameLayout.legend} items={legendMarks} page={0} /> : null}
       </svg>
       <div
         className="salmon-viz-plot"
