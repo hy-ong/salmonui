@@ -77,6 +77,11 @@ describe('grouping SSR', () => {
     assert.match(html, /class="salmon-data-grid-group-toggle"/, 'the toggle stays with a template');
   });
 
+  it('the toggle of a blank group is named like its caption', () => {
+    const html = render({ data: [{ id: 'x', name: '', age: 1, active: true, joined: new Date(0) }], grouping: { groupBy: ['name'] } });
+    assert.match(html, /aria-label="Collapse Name \(Blank\)"/);
+  });
+
   it('footer context count follows aggregateScope like the values', () => {
     const footer: DataGridAggregateRow<Person>[] = [
       { columns: [{ field: 'age', type: 'sum', renderFooter: (ctx) => createElement('b', { className: 'tpl-count' }, `sum ${String(ctx.values['sum'])} of ${ctx.count}`) }] },
