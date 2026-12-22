@@ -167,6 +167,7 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'calendar-date-time-picker': () => import('./calendar-date-time-picker/Demo'),
   'calendar-date-range-picker': () => import('./calendar-date-range-picker/Demo'),
   'calendar-time-picker': () => import('./calendar-time-picker/Demo'),
+  'time-range-picker': () => import('./time-range-picker/Demo'),
   'calendar-picker-forms': () => import('./calendar-picker-forms/Demo'),
   'date-picker': () => import('./date-picker/Demo'),
   'editing': () => import('./editing/Demo'),

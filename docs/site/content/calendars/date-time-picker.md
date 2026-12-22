@@ -1,6 +1,6 @@
 ---
 title: Date and time
-description: Picking a date and a time with `DatePicker granularity="minute"`: one popup with the calendar, a time field and a time list at `timeStep`, a daily window and time-aware bounds.
+description: Picking a date and a time with `DatePicker granularity="minute"`: one popup with the calendar, a time field and time columns or a list, a daily window and time-aware bounds.
 category: DatePicker
 order: 21
 demos: [calendar-date-time-picker]
@@ -15,7 +15,9 @@ import '@salmonui/calendars/date-picker/styles.css';
 
 To pick a date and a time together, give `DatePicker` a time granularity:
 `granularity="minute"` (or `"hour"`, `"second"`) adds time segments to
-the field and a time list to the popup, beside the calendar.
+the field and a time panel to the popup, beside the calendar.
+`timePanel` is `'columns'` (hour, minute and second columns) or `'list'`;
+it defaults to `'columns'`, or to `'list'` when `timeStep` is given.
 `timeStep` sets the list's interval in minutes, `hourCycle` the 12- or
 24-hour clock, `minTime` / `maxTime` a daily window, and
 `placeholderValue` where the calendar and the list open when there is no
@@ -38,9 +40,16 @@ reports `2026-03-08T03:30-04:00`.
 
 - Choosing a day commits the date (keeping the time, else
   `placeholderValue`'s, else `minTime`) and moves focus to the time field in
-  the popup; the list beside it has an option every `timeStep` minutes
-  (default 30). Up / Down / Home / End / PageUp / PageDown
-  move the active option, Enter or a click commits it and closes.
+  the popup. The list has an option every `timeStep` minutes (default 30);
+  Up / Down / Home / End / PageUp / PageDown move the active option.
+- With columns, `confirm` defaults to `true`: choices change a draft until
+  Apply (or Enter), and Cancel, Escape or an outside press discard it. With
+  the list it defaults to `false`: Enter or a click commits and closes.
+- `hourStep`, `minuteStep`, `secondStep` (default 1), `hideDisabledOptions`
+  and `changeOnScroll` (default `false`) apply to the columns.
+- `isTimeDisabled(time, date)` disables times.
+- `showNowButton` (default `false`) adds a Now button that commits and
+  closes; it is disabled when the current time is disabled.
 - `hourCycle: 'h12' | 'h23'` overrides the locale's clock;
   `granularity="second"` adds a seconds segment.
 - `minTime` / `maxTime` are a daily window, applied to every day;

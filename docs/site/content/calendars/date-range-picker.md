@@ -35,8 +35,8 @@ day count.
   (`data-in-range`, `data-range-end` on the day cells), the second
   click sets the end and fires `onRangeSelect(range)`. The summary shows the range and its day count with the
   `localeText.selectedDays` plural forms.
-- `confirm` (default `true`) commits on Apply; Cancel
-  restores. `confirm={false}` commits on the second click.
+- `confirm` commits on Apply; Cancel restores. It defaults to `false` for
+  dates, which commit on the second click, and to `true` for date-times.
 - `presets: { label, value }[]` render as a listbox; a `value` function is
   evaluated when the popup opens, so "last 7 days" never freezes at server
   render time. Choosing a preset commits and closes.
@@ -56,9 +56,23 @@ The two `DateField`s sit in one labelled group with `separator` between them
 (a `ReactNode`, default an en dash). Paste on either field splits
 the text on the separator (or an en dash, `/`, ` - `, ` to `) and parses both
 ends. `format` applies to both fields. `granularity="month"
-| "year"` picks month or year ranges from the year or decade view.
+| "year"` picks month or year ranges from the year or decade view, and
+`"week" | "quarter"` picks whole weeks or quarters (the value is the first
+day of each).
 `min`, `max` and `strict` work as in `DatePicker`: with `strict`, an
 out-of-range end moves to the nearest bound on blur.
+
+`disabled` takes a boolean or `[start, end]`, `id` a string or
+`{ start, end }`, and `placeholder` a string or `[start, end]`. With `order`
+(default `true`), a reversed range is swapped when focus leaves the fields;
+`order={false}` allows an end before the start.
+
+## Date and time
+
+`granularity="hour" | "minute" | "second"` picks date-time ranges; the popup
+has a time panel for each end, and `confirm` defaults to `true`.
+`isTimeDisabled(time, date, end)` disables times, where `end` is `'start'`
+or `'end'`.
 
 <!-- demo: date-range-picker-options -->
 

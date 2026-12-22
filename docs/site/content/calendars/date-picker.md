@@ -25,7 +25,8 @@ day }`, which `Temporal.PlainDate` satisfies), an ISO string
 `onValueChange(value, details)` receives a frozen `PlainDate` (ISO
 `toString()` / `toJSON()`) or `null`, and `details` with `source`
 (`'pointer' | 'keyboard' | 'touch' | 'api'`), `reason` (`'input'`,
-`'calendar'`, `'time'`, `'clear'`, `'reset'`, `'strict'`) and `iso`, the
+`'calendar'`, `'time'`, `'preset'`, `'now'`, `'apply'`, `'clear'`, `'reset'`,
+`'strict'`) and `iso`, the
 form value. It fires for user changes only: a new `value` prop never
 echoes.
 
@@ -64,6 +65,50 @@ The value is a `PlainDate` on day 1 (January 1), and the form value is
 <DatePicker label="Billing month" granularity="month" name="month" />
 ```
 
+## Weeks and quarters
+
+`granularity="week"` and `"quarter"` pick a whole period. The value is a
+`PlainDate` on the first day of the period, and the form value and
+`details.iso` are that date:
+
+| `granularity` | Value | Form value | Field shows |
+| --- | --- | --- | --- |
+| `'week'` | first day of the week (`firstDayOfWeek`, else the locale's) | `YYYY-MM-DD` | `2026-W12` |
+| `'quarter'` | day 1 of the quarter's first month | `YYYY-MM-DD` | `2026-Q1` |
+
+```tsx
+<DatePicker label="Sprint week" granularity="week" firstDayOfWeek={1} weekRule="firstFourDayWeek" />
+```
+
+## Multiple dates
+
+`selectionMode="multiple"` takes arrays in `value`, `defaultValue` and
+`onValueChange`. The chosen dates show as removable tags and the form value
+joins them with commas. Only granularities without a time are supported.
+
+```tsx
+<DatePicker label="Holidays" selectionMode="multiple" defaultValue={['2026-12-24', '2026-12-31']} name="holidays" />
+```
+
+## Presets and actions
+
+- `presets: { label, value }[]`, where `value` is a date input or a function
+  that returns one. Choosing a preset commits and closes.
+- `confirm` keeps a choice as a draft until Apply; Cancel, Escape and an
+  outside press discard it. It is `false` for dates.
+- `showNowButton` (default `false`) adds a Now button that commits and
+  closes. It is disabled when the current time is disabled.
+
+## Popup and field slots
+
+- `renderFooter()` adds content under the panel, above the buttons.
+- `renderPanel(panel)` wraps or replaces the panel.
+- `placement`: `'bottom-start'`, `'bottom-end'`, `'top-start'` or `'top-end'`.
+- `variant`: `'outlined'`, `'filled'`, `'borderless'` or `'underlined'`.
+- `warning` styles the field as a warning.
+- `startAdornment`, `endAdornment`: content inside the field.
+- `triggerIcon` replaces the icon of the trigger button.
+
 ## Data Grid editor
 
 The Data Grid's built-in `date` and `datetime` editors keep the grid's own
@@ -98,8 +143,6 @@ The editor is its own subpath, so it adds nothing to the Data Grid bundle.
 
 ## Design notes
 
-- The picker holds one date, so there is no method to remove a date from a
-  multi-date selection; use `Calendar` for multiple dates.
 - The value is a `PlainDate`, not a `Date`, so a date never shifts across
   time zones.
 - The Data Grid `date` / `datetime` editors are not the `DatePicker`
