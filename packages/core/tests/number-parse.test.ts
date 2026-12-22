@@ -32,6 +32,11 @@ describe('parseNumber', () => {
     }
   });
 
+  it('reads the locale decimal symbol when the format has no fraction digits', () => {
+    assert.equal(parseNumber('12,5', { locale: 'de-DE', formatOptions: { maximumFractionDigits: 0 } }), 12.5);
+    assert.equal(parseNumber('1.234,00', { locale: 'de-DE', formatOptions: { style: 'currency', currency: 'JPY' } }), 1234);
+  });
+
   it('accepts ASCII forms, accounting parentheses; empty is null and junk is NaN', () => {
     assert.equal(parseNumber('-3,5', { locale: 'de-DE' }), -3.5);
     assert.equal(parseNumber('3.5', { locale: 'fr-FR' }), 3.5);

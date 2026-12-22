@@ -280,7 +280,17 @@ function OverlayClient(props: OverlayProps & { readonly container: Element }): R
   // Order matters: top layer (makes the box measurable), placement, then focus.
   useTopLayer(own, topLayer !== false, topLayer === 'hint' ? 'hint' : 'manual');
   // The props carry the position options (read by name); the destructuring above keeps them off the element.
-  useOverlayPosition(own, anchor, props);
+  const place = useOverlayPosition(own, anchor, props);
+  // A box that changes size after a placement (late content, more room after a scroll) is placed
+  // again: one above its anchor would grow over it.
+  useLayoutEffect(() => {
+    const el = own.current;
+    const RO = el?.ownerDocument.defaultView?.ResizeObserver;
+    if (!el || !RO || autoUpdate === false) return;
+    const observer = new RO(() => place());
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [place, autoUpdate]);
   useDismiss(own, {
     enabled: onDismiss !== undefined,
     // Only called while enabled, so defined.

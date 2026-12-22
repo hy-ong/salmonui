@@ -10,6 +10,7 @@
 import {
   createContext,
   use,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -141,6 +142,8 @@ interface DialogContextValue {
   readonly open: boolean;
   readonly request: (open: boolean, reason: DialogOpenChangeReason, source: PressSource | 'api', returnValue?: string) => void;
   readonly id: string;
+  /** Points aria-labelledby / -describedby at the rendered parts; set while the dialog element is mounted. */
+  readonly link: RefObject<(() => void) | null>;
 }
 
 const DialogContext = createContext<DialogContextValue | null>(null);
@@ -230,7 +233,8 @@ export function DialogRoot(props: RootProps): ReactElement {
     if (was.current && !open) props.onAfterClose?.();
     was.current = open;
   });
-  const value: DialogContextValue = { open, request, id };
+  const link = useRef<(() => void) | null>(null);
+  const value: DialogContextValue = { open, request, id, link };
   return (
     <DialogContext value={value}>
       {props.trigger}
@@ -238,7 +242,7 @@ export function DialogRoot(props: RootProps): ReactElement {
         moved && hydrated && !scope ? (
           <template ref={(el) => void (el && setScope(el.closest('[dir],.salmon-theme-scope,body')!))} />
         ) : (
-          portal(<DialogSurface {...props} open={open && (hydrated || !moved)} request={request} id={id} />)
+          portal(<DialogSurface {...props} open={open && (hydrated || !moved)} request={request} id={id} link={link} hydrated={hydrated} />)
         )
       ) : null}
     </DialogContext>
@@ -251,8 +255,8 @@ const CLOSE_ICON = (
   </svg>
 );
 
-function DialogSurface(props: RootProps & { readonly open: boolean; readonly request: DialogContextValue['request']; readonly id: string }): ReactElement {
-  const { kind, side, open, request, id, children, modal = true, dismissible, closeButton, title, placement = 'center', position, defaultPosition, width, height, minHeight, fullScreen, localeText, classNames, styles, className, style, ref, ...rest } = props;
+function DialogSurface(props: RootProps & { readonly open: boolean; readonly hydrated: boolean } & Omit<DialogContextValue, 'open'>): ReactElement {
+  const { kind, side, open, request, id, link: linkRef, hydrated, children, modal = true, dismissible, closeButton, title, placement = 'center', position, defaultPosition, width, height, minHeight, fullScreen, localeText, classNames, styles, className, style, ref, ...rest } = props;
   // The other props are behavior, not DOM attributes.
   for (const key of NON_DOM) delete (rest as Record<string, unknown>)[key];
   const own = useRef<HTMLDialogElement | null>(null);
@@ -269,22 +273,26 @@ function DialogSurface(props: RootProps & { readonly open: boolean; readonly req
     // The host reports Escape from a key, submissions as 'api' and outside presses from a pointer.
     onRequestClose: (reason, _, returnValue) => request(false, reason, reason === 'escape' ? 'keyboard' : reason === 'submit' ? 'api' : 'pointer', returnValue),
   });
-  // A modeless dialog that starts open is visible without JavaScript.
-  const [ssrOpen] = useState(() => open && !modal);
+  // A modeless dialog in the server HTML is visible without JavaScript. One mounted later is opened
+  // by the host: show() moves focus into it, which an `open` attribute does not.
+  const [ssrOpen] = useState(() => open && !modal && !hydrated);
   // Position: controlled, or uncontrolled updated when a drag ends.
   const [innerPos, setInnerPos] = useState<DialogPosition | undefined>(defaultPosition);
   const pos = position ?? innerPos;
   // Labelled / described by the parts actually rendered (no dangling ids).
   const labelled = rest['aria-label'] !== undefined || rest['aria-labelledby'] !== undefined;
   useLayoutEffect(() => {
-    const el = own.current;
-    if (!el) return;
-    const link = (attr: string, part: string): void => {
-      const target = `${id}-${part}`;
-      el.querySelector(`[id="${target}"]`) ? el.setAttribute(attr, target) : el.removeAttribute(attr);
+    linkRef.current = () => {
+      const el = own.current;
+      if (!el) return;
+      const link = (attr: string, part: string): void => {
+        const target = `${id}-${part}`;
+        el.querySelector(`[id="${target}"]`) ? el.setAttribute(attr, target) : el.removeAttribute(attr);
+      };
+      if (!labelled) link('aria-labelledby', 'title');
+      if (rest['aria-describedby'] === undefined) link('aria-describedby', 'description');
     };
-    if (!labelled) link('aria-labelledby', 'title');
-    if (rest['aria-describedby'] === undefined) link('aria-describedby', 'description');
+    linkRef.current();
   });
   // Drag and resize: the lazy chunk, loaded the first time it is needed.
   const loader = props.loadDrag;
@@ -300,7 +308,10 @@ function DialogSurface(props: RootProps & { readonly open: boolean; readonly req
     },
   };
   const controller = useRef<DragController | null>(null);
+  // The chunk may load after later renders: it starts from the newest options.
+  const latestDrag = useRef(dragOptions);
   useLayoutEffect(() => {
+    latestDrag.current = dragOptions;
     controller.current?.update(dragOptions);
   });
   useEffect(() => {
@@ -308,16 +319,25 @@ function DialogSurface(props: RootProps & { readonly open: boolean; readonly req
     if (!dragOn || !el) return;
     let live = true;
     void (loader as NonNullable<typeof loader>)().then((m) => {
-      if (live) controller.current = m.attachDrag(el, dragOptions);
+      if (live) controller.current = m.attachDrag(el, latestDrag.current);
     });
     return () => {
       live = false;
       controller.current?.destroy();
       controller.current = null;
     };
-    // dragOptions reach the controller through update().
+    // The options reach the controller through `latestDrag` and update().
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragOn]);
+  const setRef = useCallback(
+    (el: HTMLDialogElement | null) => {
+      own.current = el;
+      // A callback ref's cleanup (React 19) is passed through.
+      if (typeof ref === 'function') return ref(el);
+      if (ref) ref.current = el;
+    },
+    [ref],
+  );
   return (
     <dialog
       // React events cross portals: a form inside never submits or resets a form around the dialog's place
@@ -327,11 +347,7 @@ function DialogSurface(props: RootProps & { readonly open: boolean; readonly req
       role={kind === 'alert' ? 'alertdialog' : undefined}
       {...rest}
       open={ssrOpen || undefined}
-      ref={(el) => {
-        own.current = el;
-        if (typeof ref === 'function') ref(el);
-        else if (ref) (ref as { current: HTMLDialogElement | null }).current = el;
-      }}
+      ref={setRef}
       className={cx(kind === 'drawer' && 'salmon-drawer', 'salmon-dialog', className)}
       data-kind={kind}
       data-side={side}
@@ -410,9 +426,15 @@ export interface DialogTitleProps extends HTMLAttributes<HTMLHeadingElement> {
   readonly endAdornment?: ReactNode;
 }
 
+/** A title or description that mounts after the dialog (lazy content) labels it without a render of the dialog. */
+function useLinkedPart({ link }: DialogContextValue): void {
+  useLayoutEffect(() => link.current?.(), [link]);
+}
+
 /** Heading (`<h2 class="salmon-dialog-title">`); labels the dialog and is the default drag handle. */
 export function DialogTitle(props: DialogTitleProps): ReactElement {
   const ctx = useDialogContext();
+  useLinkedPart(ctx);
   const { endAdornment, children, ...rest } = props;
   if (endAdornment == null || endAdornment === false) return <h2 id={`${ctx.id}-title`} {...rest} className={cx('salmon-dialog-title', props.className)}>{children}</h2>;
   return (
@@ -426,6 +448,7 @@ export function DialogTitle(props: DialogTitleProps): ReactElement {
 /** Description (`<p class="salmon-dialog-description">`); describes the dialog. */
 export function DialogDescription(props: HTMLAttributes<HTMLParagraphElement>): ReactElement {
   const ctx = useDialogContext();
+  useLinkedPart(ctx);
   return <p id={`${ctx.id}-description`} {...props} className={cx('salmon-dialog-description', props.className)} />;
 }
 

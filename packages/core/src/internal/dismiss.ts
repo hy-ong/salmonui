@@ -4,9 +4,9 @@
 // `DataGridPopover` (`data-grid/popover.tsx`).
 //
 // Rules:
-// - Layers stack per document in mount order. Escape dismisses the top layer
-//   only; content that handles Escape itself calls `preventDefault()` and
-//   no layer is dismissed.
+// - Layers stack per document in mount order, a layer below the layers its
+//   element contains. Escape dismisses the top layer only; content that
+//   handles Escape itself calls `preventDefault()` and no layer is dismissed.
 // - A press inside a layer above (a submenu, a nested popup) counts as inside
 //   for every layer below it; a press on a lower layer dismisses the layers
 //   above it only.
@@ -65,12 +65,14 @@ function isInside(entry: Entry, stack: readonly Entry[], target: Node): boolean 
   return false;
 }
 
-/** Registers `element` as the new top dismiss layer of its document. */
+/** Registers `element` as the top dismiss layer of its document (below any layer inside it). */
 export function addDismissLayer(element: Element, options: DismissLayerOptions): DismissLayer {
   const doc = element.ownerDocument;
   const stack = stackOf(doc);
   const entry: Entry = { element, options };
-  stack.push(entry);
+  // Below the layers it contains: a child's effect runs before its parent's in the same commit.
+  const above = stack.findIndex((e) => element.contains(e.element));
+  stack.splice(above < 0 ? stack.length : above, 0, entry);
   const onPointerDown = (event: PointerEvent): void => {
     const o = entry.options;
     const target = event.target as Node | null;
@@ -124,8 +126,8 @@ export interface UseDismissOptions {
 
 /**
  * Makes the element in `ref` a dismiss layer while mounted and enabled. The
- * layer is pushed in a layout effect, so a child layer mounted in the same
- * commit lands above its parent.
+ * layer is added in a layout effect; a child layer inside the element mounted
+ * in the same commit stays above it.
  */
 export function useDismiss(ref: RefObject<Element | null>, options: UseDismissOptions): void {
   const layer = useRef<DismissLayer | null>(null);

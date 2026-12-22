@@ -51,10 +51,16 @@ function wallMs(w: WallFields): number {
   return d.setUTCHours(w.hour, w.minute, w.second, w.millisecond);
 }
 
+/** Exact offset in ms: historical offsets have seconds (Africa/Monrovia -0:44:30 until 1972, Europe/Paris +0:09:21 until 1911). */
+function offsetMs(epochMs: number, zone: string): number | null {
+  const w = wallAt(epochMs, zone);
+  return w ? Math.round((wallMs(w) - epochMs) / 1000) * 1000 : null;
+}
+
 /** Offset of `zone` from UTC at an instant, in minutes (`+60` for Europe/Berlin in winter); null for an unknown zone. */
 export function offsetAt(epochMs: number, zone: string): number | null {
-  const w = wallAt(epochMs, zone);
-  return w ? Math.round((wallMs(w) - epochMs) / 60_000) : null;
+  const ms = offsetMs(epochMs, zone);
+  return ms === null ? null : Math.round(ms / 60_000);
 }
 
 /**
@@ -65,16 +71,16 @@ export function offsetAt(epochMs: number, zone: string): number | null {
  */
 export function toEpoch(wall: WallFields, zone: string): number | null {
   const local = wallMs(wall);
-  const before = offsetAt(local - 86_400_000, zone);
-  const after = offsetAt(local + 86_400_000, zone);
+  const before = offsetMs(local - 86_400_000, zone);
+  const after = offsetMs(local + 86_400_000, zone);
   if (before === null || after === null) return null;
   const candidates: number[] = [];
   for (const off of before === after ? [before] : [before, after]) {
-    const t = local - off * 60_000;
-    if (offsetAt(t, zone) === off) candidates.push(t);
+    const t = local - off;
+    if (offsetMs(t, zone) === off) candidates.push(t);
   }
   // Overlap: both offsets match; earlier instant first.
   if (candidates.length) return Math.min(...candidates);
   // Gap: interpret with the offset before the transition (moves the wall time forward).
-  return local - before * 60_000;
+  return local - before;
 }

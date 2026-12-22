@@ -15,9 +15,13 @@
 // Escape reaches the popup first (its keydown `preventDefault()` suppresses
 // the modal `cancel`; the modeless Escape listener runs at the document after
 // the content's handlers and skips presses a layer inside handled).
+//
+// An open modal dialog is a dismiss layer itself (it only holds its place in
+// the stack): presses, focus and Escape in a dialog opened from a popover
+// belong to the dialog, so the popover below stays open.
 
 import { useLayoutEffect, useRef, type RefObject } from 'react';
-import { dismissLayers } from './dismiss.js';
+import { addDismissLayer, dismissLayers } from './dismiss.js';
 import { closeFocusReturn, openFocusReturn, settleFocusReturn } from './focus-return.js';
 
 export type DialogHostReason = 'escape' | 'outside' | 'submit';
@@ -69,6 +73,7 @@ export function useDialogHost(ref: RefObject<HTMLDialogElement | null>, options:
       else if (typeof el.show === 'function') el.show();
       else el.setAttribute('open', '');
     }
+    const layer = modal ? addDismissLayer(el, { onDismiss: () => {}, outsidePress: false, escape: false }) : null;
     const o = latest.current;
     const target = o.initialFocus === false ? null : (o.initialFocus?.current ?? el.querySelector<HTMLElement>('[data-autofocus]'));
     target?.focus({ preventScroll: true });
@@ -80,6 +85,7 @@ export function useDialogHost(ref: RefObject<HTMLDialogElement | null>, options:
     );
     return () => {
       cancelled = true;
+      layer?.remove();
       closeFocusReturn(session.current, el, key, previous, () => {
         if (el.open) el.close();
         const active = doc.activeElement;
@@ -93,13 +99,27 @@ export function useDialogHost(ref: RefObject<HTMLDialogElement | null>, options:
     if (!el) return;
     const doc = el.ownerDocument;
     let downOutside = false;
+    // Set while the browser closes the dialog on its own (see `onCancel`).
+    let forced: { readonly focused: Element | null } | null = null;
     // A popup (dismiss layer) open inside the dialog: the press or key is its own.
     // Data Grid popovers (`data-salmon-popover`) keep their own dismissal outside the stack.
     const layerInside = (): boolean => dismissLayers(doc).some((l) => l !== el && el.contains(l)) || !!el.querySelector('[data-salmon-popover]');
     const onCancel = (event: Event): void => {
+      // A file input inside fires a bubbling `cancel` when its picker is dismissed.
+      if (event.target !== el) return;
       // Escape on a modal dialog: never close natively.
       event.preventDefault();
+      // Chrome makes a second Escape without a user activation in between not cancelable and closes the dialog.
+      forced = event.cancelable ? null : { focused: doc.activeElement };
       if (latest.current.escape) latest.current.onRequestClose('escape', event);
+    };
+    const onClose = (): void => {
+      const by = forced;
+      forced = null;
+      // Closed by the browser although the owner keeps it open (Escape off, a veto, a pending confirm): show it again.
+      if (!by || el.open || !latest.current.open || !latest.current.modal) return;
+      el.showModal();
+      if (el.contains(by.focused)) (by.focused as HTMLElement).focus({ preventScroll: true });
     };
     const onKeyDown = (event: KeyboardEvent): void => {
       // Modeless dialogs get no `cancel` event. At the document (bubble), so content handlers
@@ -130,6 +150,7 @@ export function useDialogHost(ref: RefObject<HTMLDialogElement | null>, options:
     };
     const listeners = [
       [el, 'cancel', onCancel],
+      [el, 'close', onClose],
       [doc, 'keydown', onKeyDown],
       [doc, 'pointerdown', onPointerDown, true],
       [el, 'click', onClick],

@@ -297,12 +297,18 @@ function asNumber(value: unknown): number {
 
 /** A bound for min/max/range: numbers as is, dates (ISO strings or Date) as epoch ms when the value is a date. */
 function boundOf(bound: unknown, value: unknown): number {
-  if (value instanceof Date) {
+  if (value instanceof Date || isDateBound(bound)) {
     if (bound instanceof Date) return bound.getTime();
     if (typeof bound === 'string') return new Date(bound).getTime();
   }
   return asNumber(bound);
 }
+
+/** An ISO date bound: the value is a date too, as a Date, an ISO string or a PlainDate (date fields, Query Builder). */
+const isDateBound = (bound: unknown): boolean => typeof bound === 'string' && DATE_ISO.test(bound);
+
+/** The value compared with `boundOf(bound, value)`. */
+const valueOf = (value: unknown, bound: unknown): number => (isDateBound(bound) && typeof value !== 'number' ? new Date(value instanceof Date ? value : String(value)).getTime() : asNumber(value));
 
 function lengthOf(value: unknown): number {
   return typeof value === 'string' ? value.length : String(value).length;
@@ -368,12 +374,11 @@ export function compileValidationRules<Row = unknown, Ctx = ValidatorContext<Row
     flag(rules.dateIso, (v) => (v instanceof Date ? !Number.isNaN(v.getTime()) : DATE_ISO.test(String(v))), messages.dateIso);
     flag(rules.creditcard, (v) => luhn(String(v)), messages.creditcard);
     flag(rules.tel, (v) => TEL.test(String(v)), messages.tel);
-    add(rules.min, false, (min: number | string, message) => (v) => (asNumber(v) >= boundOf(min, v) ? null : formatValidationMessage(message ?? messages.min, min)));
-    add(rules.max, false, (max: number | string, message) => (v) => (asNumber(v) <= boundOf(max, v) ? null : formatValidationMessage(message ?? messages.max, max)));
-    add<readonly [number | string, number | string]>(rules.range, true, ([lo, hi], message) => (v) => {
-      const n = asNumber(v);
-      return n >= boundOf(lo, v) && n <= boundOf(hi, v) ? null : formatValidationMessage(message ?? messages.range, lo, hi);
-    });
+    add(rules.min, false, (min: number | string, message) => (v) => (valueOf(v, min) >= boundOf(min, v) ? null : formatValidationMessage(message ?? messages.min, min)));
+    add(rules.max, false, (max: number | string, message) => (v) => (valueOf(v, max) <= boundOf(max, v) ? null : formatValidationMessage(message ?? messages.max, max)));
+    add<readonly [number | string, number | string]>(rules.range, true, ([lo, hi], message) => (v) =>
+      valueOf(v, lo) >= boundOf(lo, v) && valueOf(v, hi) <= boundOf(hi, v) ? null : formatValidationMessage(message ?? messages.range, lo, hi),
+    );
     add(rules.minLength, false, (min: number, message) => (v) => (lengthOf(v) >= min ? null : formatValidationMessage(message ?? messages.minLength, min, undefined, locale)));
     add(rules.maxLength, false, (max: number, message) => (v) => (lengthOf(v) <= max ? null : formatValidationMessage(message ?? messages.maxLength, max, undefined, locale)));
     add<readonly [number, number]>(rules.rangeLength, true, ([lo, hi], message) => (v) => {

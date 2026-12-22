@@ -35,7 +35,8 @@ export function replaceText(field: TextField, start: number, end: number, text: 
     native = false;
   }
   if (!native) {
-    if (field.value !== expected) field.setRangeText(text, start, end, 'end');
+    // The whole value: a native edit that applied only in part (`maxLength`) has moved `end`.
+    if (field.value !== expected) field.setRangeText(expected, 0, field.value.length, 'end');
     field.dispatchEvent(new Event('input', { bubbles: true }));
   }
   const caret = start + text.length;
