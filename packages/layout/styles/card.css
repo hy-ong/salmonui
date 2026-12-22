@@ -60,6 +60,30 @@
   background: var(--salmon-surface-sunken);
 }
 
+/* inner: a titled card in a card body, raised again under a header band. */
+.salmon-card .salmon-card[data-inner] {
+  background: var(--salmon-surface-raised);
+}
+.salmon-card[data-inner] > .salmon-card-header {
+  background: var(--salmon-surface-header);
+  border-block-end: 1px solid var(--salmon-border-subtle);
+}
+.salmon-card[data-inner] > .salmon-card-header + .salmon-card-body { padding-block-start: var(--salmon-card-own-padding-block); }
+.salmon-card[data-inner] > .salmon-card-header .salmon-card-title { font-size: var(--salmon-font-size-md); }
+
+.salmon-card[data-variant='borderless'] { border-color: transparent; }
+
+.salmon-card[data-hoverable] {
+  transition: box-shadow var(--salmon-motion-duration-fast) var(--salmon-motion-easing);
+}
+.salmon-card[data-hoverable]:hover { box-shadow: var(--salmon-shadow-md); }
+
+/* Tabs directly in the card: the tab text lines up with the header at every
+   padding step (a tab brings the 12px control padding itself). */
+.salmon-card > * > :has(> [role='tablist']) {
+  padding-inline: max(0px, var(--salmon-card-own-padding-inline) - var(--salmon-control-padding-md, 12px));
+}
+
 @media (prefers-contrast: more) {
   .salmon-card {
     border-color: var(--salmon-border-default);
@@ -106,6 +130,11 @@ a.salmon-card:focus-visible {
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
+}
+
+.salmon-card-header-extra {
+  flex: none;
+  margin-inline-start: auto;
 }
 
 .salmon-card-title {
@@ -174,4 +203,59 @@ a.salmon-card:focus-visible {
   margin: 0;
   border: 0;
   border-block-start: 1px solid var(--salmon-border-subtle);
+}
+
+/* Up to `columns` equal cells, fewer as the card narrows. Every cell draws its
+   start lines and overlaps the edge by 1px, so the grid clips the outer ones. */
+.salmon-card-grid {
+  --salmon-card-own-columns: 3;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--salmon-card-grid-min-column-size, 10rem), 100% / var(--salmon-card-own-columns) - 0.5px)), 1fr));
+  overflow: hidden;
+}
+:is(.salmon-card-header, .salmon-card-media, .salmon-card-body) + .salmon-card-grid { border-block-start: 1px solid var(--salmon-border-subtle); }
+
+.salmon-card-grid-item {
+  min-inline-size: 0;
+  margin-block-start: -1px;
+  margin-inline-start: -1px;
+  padding: var(--salmon-card-own-padding-block) var(--salmon-card-own-padding-inline);
+  border-block-start: 1px solid var(--salmon-border-subtle);
+  border-inline-start: 1px solid var(--salmon-border-subtle);
+  --salmon-group-gap: var(--salmon-space-4);
+}
+.salmon-card-grid-item[data-hoverable]:hover { background: var(--salmon-surface-hover); }
+
+/* loading: three text lines with the shimmer of Skeleton. */
+:where([dir='rtl']) { --salmon-dir: -1; }
+:where([dir='ltr']) { --salmon-dir: 1; }
+.salmon-card-skeleton {
+  display: grid;
+  gap: 0.75em;
+}
+.salmon-card-skeleton > span {
+  position: relative;
+  display: block;
+  block-size: 1em;
+  overflow: hidden;
+  border-radius: var(--salmon-radius-sm);
+  background: var(--salmon-border-subtle);
+}
+.salmon-card-skeleton > :last-child { inline-size: 60%; }
+.salmon-card-skeleton > span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--salmon-surface-raised), transparent);
+  opacity: 0.7;
+  transform: translateX(-100%);
+  scale: var(--salmon-dir, 1) 1;
+  animation: salmon-data-grid-shimmer 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .salmon-card[data-hoverable] { transition: none; }
+  .salmon-card-skeleton > span::after { display: none; }
+}
+@media (forced-colors: active) {
+  .salmon-card-skeleton > span { border: 1px solid GrayText; }
 }
