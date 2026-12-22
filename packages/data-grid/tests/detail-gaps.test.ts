@@ -68,6 +68,23 @@ function make(props: Partial<DataGridProps<Person>>) {
 
 const renderDetail = ({ row }: { row: Person }) => createElement('p', null, row.name);
 
+describe('expandedDetails', () => {
+  it('starts and follows the prop, and onExpandedDetailsChange reports every expanded id, also after expand all', () => {
+    const changes: (readonly string[])[] = [];
+    const props = { renderDetail, expandedDetails: ['p1'], onExpandedDetailsChange: (ids: readonly string[]) => changes.push(ids) };
+    const m = make(props);
+    assert.equal(m.api.isDetailExpanded('p1'), true);
+    m.api.expandDetail('p3');
+    m.api.expandAllDetails();
+    assert.deepEqual(changes, [['p1', 'p3'], ['p0', 'p1', 'p2', 'p3', 'p4', 'p5']]);
+    const ui = detailUiOf(m.instance);
+    ui?.sync({ ...m.instance.props, ...props } as never, { ...m.instance.props, ...props, expandedDetails: ['p2'] } as never);
+    assert.deepEqual(['p1', 'p2', 'p3'].map((id) => m.api.isDetailExpanded(id)), [false, true, false]);
+    assert.equal(changes.length, 2, 'a prop change is not reported');
+    m.unmount();
+  });
+});
+
 describe('detail DataGridApi methods', () => {
   it('expandDetail, collapseDetail, toggleDetail, expandAllDetails, collapseAllDetails and isDetailExpanded return and reflect the state', () => {
     const m = make({ renderDetail });

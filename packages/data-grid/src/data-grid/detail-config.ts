@@ -17,6 +17,7 @@ import { DETAIL_COLUMN_ID } from './child-grid.js';
 import { gridEvent } from '@salmonui/core/internal/events';
 import { hasDetailContent } from './features/detect.js';
 import type { DataGridFeatureUi, NormalizedProps } from './features/types.js';
+import { isInteractiveTarget } from './interaction.js';
 import type { DataGridInstance } from './instance.js';
 import type { DataGridChildGrid, DataGridDetailApi, DataGridDetailToggleEvent } from './detail-types.js';
 import type { DataGridApi, DataGridProps } from './types.js';
@@ -26,6 +27,7 @@ export { DETAIL_COLUMN_ID } from './child-grid.js';
 type DetailFacade = {
   isExpanded(rowId: RowId): boolean;
   getLoad(rowId: RowId): DetailLoadSnapshot;
+  getExpandedIds(): readonly RowId[];
 };
 
 /** The detail and hierarchy modules the detail props need that the app does not pass. */
@@ -74,7 +76,7 @@ function coreChildGrid(childGrid: DataGridChildGrid): Record<string, unknown> {
 /** Engine options of the detail and hierarchy modules (`options.detail`, `options.hierarchy`). */
 export function detailEngineOptions<Row>(props: DataGridProps<Row>, latest: () => DataGridProps<Row>): Record<string, unknown> {
   if (!hasDetailContent(props)) return {};
-  const initial = props.defaultExpandedDetails;
+  const initial = props.expandedDetails ?? props.defaultExpandedDetails;
   const detail = {
     enabled: true,
     ...(initial === true ? { defaultExpanded: true } : {}),
@@ -187,11 +189,72 @@ export class DataGridDetailUi<Row> {
   /** Prop sync (layout effect): a changed `renderDetail` or `childGrid` re-renders mounted detail rows. */
   sync(prev: DataGridProps<Row>, props: DataGridProps<Row>): void {
     if (!this.enabled) return;
-    if (prev.renderDetail !== props.renderDetail || prev.childGrid !== props.childGrid) {
+    const ids = props.expandedDetails;
+    if (ids && ids !== prev.expandedDetails) {
+      const current = this.expandedIds();
+      const wanted = new Set(ids);
+      if (this.allByDefault() || current.length !== wanted.size || current.some((id) => !wanted.has(id)))
+        this.instance.syncDispatch({ type: 'detail.setExpanded', expanded: Object.fromEntries(ids.map((id) => [id, true])), defaultExpanded: false } as DataGridCommand);
+    }
+    if (prev.renderDetail !== props.renderDetail || prev.childGrid !== props.childGrid || prev.detailColumn?.renderToggle !== props.detailColumn?.renderToggle) {
       this.renderVersion++;
       for (const listener of this.renderListeners) listener();
     }
   }
+
+  private allByDefault(): boolean {
+    return this.instance.engine.getModuleState<{ readonly defaultExpanded: boolean }>('detail')?.defaultExpanded === true;
+  }
+
+  /** Expanded row ids; after expand all, those of the page's loaded rows. */
+  expandedIds(): readonly RowId[] {
+    if (!this.allByDefault()) return this.facade().getExpandedIds();
+    return this.pageIds().filter((id) => this.isExpanded(id));
+  }
+
+  /** Data rows of the page that have a detail. */
+  private pageIds(): RowId[] {
+    const engine = this.instance.engine;
+    const out: RowId[] = [];
+    const { count } = engine.getSnapshot().rows;
+    for (let i = 0; i < count; i++) {
+      const id = engine.getRowIdAt(i);
+      if (id !== undefined && !id.startsWith('__') && this.hasDetail(engine.getRow(id))) out.push(id);
+    }
+    return out;
+  }
+
+  /** Every row of the page that has a detail is expanded (the header's expand-all button). */
+  allExpanded(): boolean {
+    const engine = this.instance.engine;
+    const { count } = engine.getSnapshot().rows;
+    let any = false;
+    for (let i = 0; i < count; i++) {
+      const id = engine.getRowIdAt(i);
+      if (id === undefined || id.startsWith('__') || !this.hasDetail(engine.getRow(id))) continue;
+      if (!this.isExpanded(id)) return false;
+      any = true;
+    }
+    return any;
+  }
+
+  toggleAll(source: 'pointer' | 'keyboard'): void {
+    this.instance.dispatchFrom(source, { type: this.allExpanded() ? 'detail.collapseAll' : 'detail.expandAll' });
+  }
+
+  /** `expandDetailOnRowClick`, after `onRowClick` (its listener is on the body, below the root). */
+  private readonly onRootClick = (event: MouseEvent): void => {
+    const root = this.instance.root;
+    if (!this.instance.props.expandDetailOnRowClick || event.button !== 0 || event.defaultPrevented || !root) return;
+    const target = event.target as Element | null;
+    const row = target?.closest?.<HTMLElement>('[data-row-id]');
+    // A row of a child grid is not a row of this one.
+    if (!target || !row || row.closest('.salmon-data-grid') !== root) return;
+    if (target.closest('[data-selection-column]') || isInteractiveTarget(target, row)) return;
+    const rowId = row.dataset['rowId'] as RowId;
+    if (rowId.startsWith('__') || !this.hasDetail(this.instance.engine.getRow(rowId)) || this.isPinnedRow(rowId)) return;
+    this.toggle(rowId, 'pointer');
+  };
 
   registerChild(parentRowId: RowId, api: DataGridApi<unknown> | null): void {
     if (api) this.children.set(parentRowId, api);
@@ -202,6 +265,8 @@ export class DataGridDetailUi<Row> {
   mount(): () => void {
     if (!this.enabled) return () => {};
     const engine = this.instance.engine;
+    const root = this.instance.root;
+    root?.addEventListener('click', this.onRootClick);
     let pending: { readonly rows: Map<RowId, boolean>; readonly source: DataGridDetailToggleEvent<Row>['source'] } | null = null;
     const offBefore = engine.onBeforeCommand((event) => {
       const command = event.command;
@@ -228,6 +293,9 @@ export class DataGridDetailUi<Row> {
       return undefined;
     });
     const offAfter = engine.onCommand((event: CommandEvent) => {
+      const { onExpandedDetailsChange } = this.instance.props;
+      if (onExpandedDetailsChange && !this.instance.isSyncing() && event.result.status === 'applied' && (DETAIL_TOGGLES.has(event.command.type) || DETAIL_ALL.has(event.command.type)))
+        onExpandedDetailsChange(this.expandedIds());
       const before = pending;
       if (!before || (!DETAIL_TOGGLES.has(event.command.type) && !DETAIL_ALL.has(event.command.type))) return;
       pending = null;
@@ -240,6 +308,7 @@ export class DataGridDetailUi<Row> {
       }
     });
     return () => {
+      root?.removeEventListener('click', this.onRootClick);
       offBefore();
       offAfter();
       this.children.clear();
@@ -288,6 +357,14 @@ export class DataGridDetailUi<Row> {
       this.toggle(t.rowId, 'keyboard');
       return true;
     };
+    const toggleAll = (): boolean => {
+      const t = interaction.focusTarget();
+      if (t?.kind !== 'header' || t.columnId !== DETAIL_COLUMN_ID || !this.instance.props.detailColumn?.showExpandAll) return false;
+      this.toggleAll('keyboard');
+      return true;
+    };
+    interaction.registerKeyHandler('header.activate', toggleAll, KEY_PRIORITY);
+    interaction.registerKeyHandler('header.sort', toggleAll, KEY_PRIORITY);
     const enter = (): boolean => {
       if (toggleFocused()) return true;
       const t = focused();

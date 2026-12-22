@@ -7,6 +7,7 @@
 import type { ColumnSnapshot, CompiledColumn, DataGridModule, DataGridQueryInit, GroupRowSnapshot, RowId, SearchDescriptor } from '@salmonui/data-grid/engine';
 import type { ComponentType, ReactNode } from 'react';
 import type { DeferredModule } from '../deferred-module.js';
+import type { DataGridDetailColumn } from '../detail-types.js';
 import type { EditCellView } from '../editing/edit-view.js';
 import type { DataGridCardRowProps } from '../Adaptive.js';
 import type { DataGridLoadingRowProps } from '../infinite-ui.js';
@@ -82,7 +83,7 @@ export interface DataGridFeatureParts {
   /** A detail row (`__detail:<rowId>`) of the body (`detail`). */
   readonly DetailRow: ComponentType<{ readonly rowId: RowId; readonly rowIndex: number; readonly view: ColumnView<unknown> }> | null;
   /** The detail toggle utility column, placed by `withUtilityColumns` (`detail`). */
-  readonly detailToggleColumn: ((header: string, pinned: boolean) => DataGridColumn<unknown>) | null;
+  readonly detailToggleColumn: ((header: string, pinned: boolean, settings?: DataGridDetailColumn) => DataGridColumn<unknown>) | null;
   /** The toolbar, the previous sibling of `role="grid"` (`toolbar` feature, late enable). */
   readonly Toolbar: ComponentType<DataGridToolbarProps> | null;
   /** Span planning (`spans`): row span facts of the body, cell span plans of a row, the `cellSpans` resolver. Installed late too ("Late enable"). */

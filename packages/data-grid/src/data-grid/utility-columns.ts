@@ -9,6 +9,7 @@
 
 import { DEFAULT_LOCALE_TEXT } from '@salmonui/data-grid/engine/locale';
 import { hasDetailContent } from './features/detect.js';
+import type { DataGridDetailColumn } from './detail-types.js';
 import type { DataGridFeatureParts } from './features/types.js';
 import type { DataGridColumn, DataGridProps } from './types.js';
 
@@ -31,22 +32,25 @@ export function withUtilityColumns<Row>(
 ): readonly DataGridColumn<Row>[] {
   const { rowDragColumn, detailToggleColumn } = parts;
   const drag = rowDragColumn !== null && !!props.rowDrag;
-  const detail = detailToggleColumn !== null && hasDetailContent(props);
+  const settings = props.detailColumn;
+  const detail = detailToggleColumn !== null && hasDetailContent(props) && !settings?.hidden;
   if (!drag && !detail) return columns;
   // Plain catalog strings (column headers are compiled once per text).
   const text = props.localeText;
   const dragHeader = typeof text?.rowDragColumnHeader === 'string' ? text.rowDragColumnHeader : DEFAULT_LOCALE_TEXT.rowDragColumnHeader;
   const detailHeader = typeof text?.detailColumnHeader === 'string' ? text.detailColumnHeader : DEFAULT_LOCALE_TEXT.detailColumnHeader;
   const pin = pinnedStart(columns);
-  const key = `${drag ? dragHeader : ''}\u0000${detail ? detailHeader : ''}\u0000${pin}`;
+  const key = `${drag ? dragHeader : ''}\u0000${detail ? detailHeader : ''}\u0000${pin}${detail && settings ? `\u0000${settings.position}\u0000${settings.pinned}\u0000${settings.width}\u0000${settings.header}\u0000${settings.showExpandAll}` : ''}`;
   let byKey = cache.get(columns);
   if (!byKey) cache.set(columns, (byKey = new Map()));
   let out = byKey.get(key);
   if (!out) {
     const extra: DataGridColumn<Row>[] = [];
     if (drag) extra.push(rowDragColumn(dragHeader, pin) as DataGridColumn<Row>);
-    if (detail) extra.push(detailToggleColumn(detailHeader, pin) as DataGridColumn<Row>);
-    out = Object.freeze([...extra, ...columns]);
+    const toggle = detail ? (detailToggleColumn(detailHeader, pin, settings as DataGridDetailColumn | undefined) as DataGridColumn<Row>) : null;
+    const last = settings?.position === 'end';
+    if (toggle && !last) extra.push(toggle);
+    out = Object.freeze(toggle && last ? [...extra, ...columns, toggle] : [...extra, ...columns]);
     byKey.set(key, out);
   }
   return out as readonly DataGridColumn<Row>[];

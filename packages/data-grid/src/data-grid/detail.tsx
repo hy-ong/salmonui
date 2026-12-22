@@ -27,7 +27,7 @@ import { useEngineSelector, useDataGridInstance, useDataGridRender, useDataGridT
 import { setChildRelation } from './child-relation.js';
 import { childRowIdOf, DETAIL_COLUMN_ID, detailUiOf, type DataGridDetailUi } from './detail-config.js';
 import { customIcon, useDataGridIcons } from './icons.js';
-import type { DataGridChildGrid, DataGridDetailContext, DataGridDetailStatus } from './detail-types.js';
+import type { DataGridChildGrid, DataGridDetailColumn, DataGridDetailContext, DataGridDetailStatus } from './detail-types.js';
 import { DataGrid } from './DataGrid.js';
 import type { DataGridInstance } from './instance.js';
 import type { ColumnView } from './layout.js';
@@ -71,7 +71,11 @@ function DataGridDetailToggleImpl({ rowId }: { rowId: RowId }) {
   const expanded = useDetailExpanded(instance, rowId);
   const icons = useDataGridIcons();
   const text = useDataGridText();
+  const ui = uiOf(instance);
+  useSyncExternalStore(ui.subscribeRender, ui.getRenderVersion, ui.getRenderVersion);
   if (expanded === null) return null;
+  const { renderToggle } = instance.props.detailColumn ?? {};
+  if (renderToggle) return renderToggle({ row: instance.engine.getRow(rowId), rowId, expanded, toggle: () => ui.toggle(rowId, 'pointer') });
   return (
     <button
       type="button"
@@ -84,7 +88,7 @@ function DataGridDetailToggleImpl({ rowId }: { rowId: RowId }) {
       onClick={(event) => {
         // The toggle does not select the row.
         event.stopPropagation();
-        uiOf(instance).toggle(rowId, 'pointer');
+        ui.toggle(rowId, 'pointer');
       }}
     >
       {icons?.[expanded ? 'expanded' : 'collapsed']}
@@ -95,15 +99,44 @@ function DataGridDetailToggleImpl({ rowId }: { rowId: RowId }) {
 /** Expand/collapse button of the detail column; re-renders only when its row's expansion changes. */
 export const DataGridDetailToggle = memo(DataGridDetailToggleImpl);
 
+/** `detailColumn.showExpandAll`: the header button. */
+function DataGridDetailToggleAll() {
+  const instance = useDataGridInstance<unknown>();
+  const icons = useDataGridIcons();
+  const text = useDataGridText();
+  const read = (): boolean => uiOf(instance).allExpanded();
+  const expanded = useSyncExternalStore(instance.engine.subscribe, read, () => instance.serverRead('dea', read));
+  return (
+    <button
+      type="button"
+      className="salmon-data-grid-detail-toggle"
+      aria-expanded={expanded}
+      aria-label={text(expanded ? 'collapseAll' : 'expandAll')}
+      tabIndex={-1}
+      data-expanded={expanded ? '' : undefined}
+      data-custom-icon={customIcon(icons, expanded ? 'expanded' : 'collapsed')}
+      onClick={(event) => {
+        event.stopPropagation();
+        uiOf(instance).toggleAll('pointer');
+      }}
+    >
+      {icons?.[expanded ? 'expanded' : 'collapsed']}
+    </button>
+  );
+}
+
 const renderToggleCell = (ctx: DataGridCellContext<unknown>): ReactNode => <DataGridDetailToggle rowId={ctx.rowId} />;
 
 /** Utility column definition of the detail toggle (not sortable, filterable, exported, or movable). */
-export function detailToggleColumn(header: string, pinned: boolean): DataGridColumn<unknown> {
+export function detailToggleColumn(header: string, pinned: boolean, settings: DataGridDetailColumn = {}): DataGridColumn<unknown> {
+  const pin = settings.pinned === undefined ? (pinned && settings.position !== 'end' ? 'start' : false) : settings.pinned;
+  const width = settings.width ?? 40;
+  const label = settings.header !== undefined ? settings.header : <span className="salmon-data-grid-visually-hidden">{header}</span>;
   return {
     id: DETAIL_COLUMN_ID,
-    header,
-    width: 40,
-    minWidth: 40,
+    header: settings.header ?? header,
+    width,
+    minWidth: Math.min(40, width),
     align: 'center',
     // No field: a declared type skips value-type inference.
     type: 'string',
@@ -119,8 +152,16 @@ export function detailToggleColumn(header: string, pinned: boolean): DataGridCol
     // A utility column has no column menu (no ⋮ header button).
     menu: false,
     meta: { utility: true },
-    ...(pinned ? { pinned: 'start' as const } : {}),
-    renderHeader: () => <span className="salmon-data-grid-visually-hidden">{header}</span>,
+    ...(pin ? { pinned: pin } : {}),
+    renderHeader: () =>
+      settings.showExpandAll ? (
+        <>
+          <DataGridDetailToggleAll />
+          {label}
+        </>
+      ) : (
+        label
+      ),
     renderCell: renderToggleCell,
   };
 }
