@@ -1,36 +1,31 @@
 ---
 title: Toast
-description: A labelled toast region rendered on the server, a framework-agnostic toast queue with pause on hover and focus, actions, countdown bars, logical placement, F6 navigation and no React render per timer tick.
+description: A global toast() for client code and a labelled toast region rendered on the server, with loading and awaitable toasts, stacking, pause on hover and focus, actions, countdown bars, logical placement, F6 navigation and no React render per timer tick.
 category: Components
 order: 30
 demos: [toast-basic, toast-options]
 ---
 
 ```tsx
-// app/toasts.ts: a client module owned by the application
-'use client';
-import { createToastQueue } from '@salmonui/notifications/toast';
-export const toasts = createToastQueue({ max: 5 });
-
 // layout.tsx
 import { Toaster } from '@salmonui/notifications/toast';
 import '@salmonui/notifications/toast/styles.css';
-<Toaster queue={toasts} placement="bottomEnd" />;
+<Toaster />;
 
-// anywhere on the client
-toasts.add({ title: 'Saved', tone: 'success' });
+// any client event handler or effect
+import { toast } from '@salmonui/notifications/toast';
+toast.success('Saved');
 ```
 
-`@salmonui/notifications/toast` has three parts:
+`@salmonui/notifications/toast` has four parts:
 
-- `createToastQueue()`: a small store with `add`, `update`, `dismiss`,
-  `pause`, `resume`, `subscribe` and `getSnapshot`. It has no React and no
-  DOM code, so non-React code (a fetch wrapper, a router callback) can call
-  it.
-- `Toaster`: the region that renders a queue. Without a `queue` prop it
-  creates its own.
-- `useToast()`: the queue of the nearest `Toaster`. Put the components that
-  call it inside the `Toaster` as `children`:
+- `toast`: the global queue. A `Toaster` without a `queue` prop renders it.
+- `createToastQueue()`: your own queue, with the same methods as `toast`.
+  It has no React and no DOM code, so non-React code (a fetch wrapper, a
+  router callback) can call it.
+- `Toaster`: the region that renders a queue.
+- `useToast()`: the queue of the nearest `Toaster`, for components inside
+  its `children`:
 
 ```tsx
 function SaveButton() {
@@ -45,31 +40,76 @@ function SaveButton() {
 
 The entry is a `"use client"` module. On the server `Toaster` renders the
 empty labelled region, so toasts that arrive after hydration are announced.
-Toasts, timers and the top layer are client-only. `queue.add()` called on
-the server does nothing and logs a development warning.
+Toasts, timers and the top layer are client-only.
 
 <!-- demo: toast-basic -->
 
-## No global `toast()`
+## The global toast
 
-Salmon UI has no library-owned `toast()` function. Such a
-function needs module-level mutable state. That breaks the React Compiler
-rules, and under SSR or React Server Components one module instance serves
-every request, so toasts could leak between users. You get the same
-call-from-anywhere ergonomics by creating the queue once in a client module,
-as shown above, and importing it where you need it.
+`toast` is one queue per browser tab. Call it from client event handlers and
+effects only, never during render.
+
+- On the server every call is ignored and logs a development warning, because
+  one module instance would otherwise serve every request. `add()` returns
+  `''`, and the handle's `closed` promise is already resolved.
+- React Server Components cannot call it: the entry is a client module.
+- Two `Toaster`s without a `queue` both show the same toasts. Give a second
+  one its own:
+
+```tsx
+export const uploads = createToastQueue({ max: 3 });
+
+<Toaster />;
+<Toaster queue={uploads} placement="topEnd" />;
+```
+
+## Shorthands and handles
+
+`success`, `info`, `warning`, `error` and `loading` take a title, or an
+options object, followed by further options. `error` uses `tone: 'danger'`;
+`loading` shows a spinner and stays until updated or dismissed.
+
+```tsx
+toast.info('New version available', { dismissible: true });
+toast.error({ title: 'Upload failed', description: 'The file is larger than 10 MB.' });
+```
+
+They, and `toast.open(options)`, return a handle with `id`, `closed`,
+`update(options)` and `dismiss()`.
+
+```tsx
+const saving = toast.loading('Saving…');
+await save();
+saving.update({ loading: false, title: 'Saved', tone: 'success' });
+const { reason } = await saving.closed;
+```
+
+The handle is deliberately not a thenable: an `async` function that returns
+one would otherwise wait for the toast to close. Await `handle.closed`.
+
+Adding an `id` that is on screen or waiting replaces that toast in place and
+restarts its timer:
+
+```tsx
+toast.loading('Uploading…', { id: 'upload' });
+toast.success('Uploaded', { id: 'upload' });
+```
 
 ## Toast options
 
-`queue.add(options)` returns the toast id; `queue.update(id, options)`
-merges new options into the toast.
+`toast.add(options)` returns the toast id; `toast.update(id, options)`
+merges new options into the toast. The same methods exist on every queue.
 
 | Option | Meaning |
 | --- | --- |
+| `id` | Your own id; adding it again replaces the toast |
 | `title`, `description` | Heading line and body (`ReactNode`) |
 | `content` | Replaces the default layout: icon, title, description and actions |
 | `tone` | `'neutral'` (default), `'primary'`, `'info'`, `'success'`, `'warning'`, `'danger'` |
 | `icon` | Replaces the built-in tone icon; `false` hides it |
+| `loading` | Shows a spinner and keeps the toast until updated or dismissed |
+| `variant` | `'notification'` (card) or `'message'` (compact line as wide as its text) |
+| `placement` | Position of this toast; default: the `Toaster`'s |
 | `duration` | Time on screen in ms: 5000 by default, `Infinity` keeps the toast |
 | `progress` | Shows the countdown bar |
 | `dismissible` | Shows a close button; Escape on the focused toast closes it too |
@@ -83,13 +123,15 @@ const id = queue.add({ title: 'Uploading', duration: Infinity });
 queue.update(id, { title: 'Uploaded', tone: 'success', duration: 5000, progress: true });
 ```
 
-An update that sets `duration` restarts the timer and the countdown bar.
+An update that sets `duration`, or changes the default one (`loading`,
+`actions`), restarts the timer and the countdown bar.
 
 ## Timing
 
 - The timer counts only while the toast is visible. It pauses while the
-  pointer is over the region, while focus is inside it, and while the
+  pointer is over a toast, while focus is inside the region, and while the
   document is hidden, then resumes with the remaining time.
+  `pauseOnHover={false}` on the `Toaster` turns the pointer pause off.
   There is no separate extended timeout after hover: raise `duration` when
   a toast needs more time.
 - A toast with `actions` stays until it is used or dismissed unless you set
@@ -111,8 +153,9 @@ An update that sets `duration` restarts the timer and the countdown bar.
 - `onBeforeClose(event)` runs first; `event.preventDefault()` keeps the
   toast open. A kept toast that timed out stays until it is dismissed.
 - `onClose({ id, reason })` reports why the toast closed: `'timeout'`,
-  `'dismiss'` (close button or Escape), `'action'` (an action button) or
-  `'programmatic'` (`queue.dismiss()`).
+  `'dismiss'` (close button or Escape), `'action'` (an action button),
+  `'programmatic'` (`queue.dismiss()`) or `'overflow'` (dropped by
+  `overflow: 'dropOldest'`). `handle.closed` resolves with the same object.
 - An action closes its toast with reason `'action'` after `onAction` runs,
   unless `onAction` calls `event.preventDefault()`.
 - `onClick` runs on any click inside the toast, buttons included.
@@ -121,11 +164,20 @@ An update that sets `duration` restarts the timer and the countdown bar.
 
 - `placement`: `'topStart'`, `'top'`, `'topEnd'`, `'bottomStart'`,
   `'bottom'`, `'bottomEnd'` (default). `Start` and `End` are logical, so
-  they swap under `dir="rtl"`. For custom offsets set
-  `inset-*` through `style` or `className` on the `Toaster`.
+  they swap under `dir="rtl"`. The `Toaster`'s `placement` applies to toasts
+  without their own.
+- `offset` is the distance from the top or bottom edge (default 16 px): a
+  number of pixels, a CSS length, or `{ top, bottom }`.
+- `variant` sets the layout of toasts without their own.
 - `newestOnTop` (default `true`) puts the newest toast first.
-- `max` (default 5) is the number of visible toasts. The others wait in the
-  queue and start their timers when a slot frees.
+- `max` (default 5) is the number of visible toasts. With
+  `overflow="queue"` (default) the others wait and start their timers when a
+  slot frees; with `overflow="dropOldest"` the oldest toast closes with
+  reason `'overflow'`. Both are props of the `Toaster` and options of
+  `createToastQueue()`.
+- `stack` collapses the toasts of a position into a pile once there are more
+  than 3 (`stack={{ threshold: 5 }}` changes the number). Hover or focus
+  spreads them out.
 - On screens narrower than 480 px the stack spans the width of the viewport
   and respects the safe-area insets.
 
@@ -174,8 +226,9 @@ announced.
 ## Styling
 
 `className`, `style`, `ref` and other DOM props go to the region. Hooks:
-`.salmon-toaster` (`data-placement`, `data-paused`, `data-scoped`) and
-`.salmon-toaster-list`; `.salmon-toast` (`data-tone`, `data-closing`) with
+`.salmon-toaster` (`data-placement`, `data-paused`, `data-scoped`), one
+`.salmon-toaster-list` per position (`data-placement`, `data-stacked`);
+`.salmon-toast` (`data-tone`, `data-variant`, `data-closing`) with
 the parts `.salmon-toast-body`, `-icon`, `-main`, `-title`, `-description`,
 `-actions`, `-action`, `-dismiss`, `-progress`.
 
@@ -184,6 +237,20 @@ Under `prefers-reduced-motion` the transitions and the countdown animation
 are off. The action and close buttons are native `<button>`
 elements styled by the toast stylesheet, not `Button`, which keeps the
 subpath small.
+
+## Coming from Ant Design
+
+| Ant Design | Salmon UI |
+| --- | --- |
+| `message.success('Saved')` | `toast.success('Saved', { variant: 'message' })` |
+| `notification.open({ message, description })` | `toast.open({ title, description })` |
+| `duration` in seconds | `duration` in ms, 5000 by default |
+| `key` | `id` |
+| `destroy(key)`, `destroy()` | `toast.dismiss(id)`, `toast.dismiss()` |
+| `maxCount` | `max` with `overflow="dropOldest"` |
+| `top`, `bottom` | `offset` |
+| `placement` | `placement`, `bottomEnd` by default |
+| `closable` | `dismissible`, `false` by default |
 
 ## Design notes
 

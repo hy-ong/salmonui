@@ -7,16 +7,16 @@
 // `useSyncExternalStore`; pause and resume (hover, focus, hidden document)
 // call the store and toggle `data-paused` on the region directly, so timers
 // and the CSS countdown never cause a React render.
-import { createContext, use, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { createContext, use, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { announce } from '@salmonui/core/internal/live-region';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
-import { createToastQueue, durationOf, type ToastQueue, type ToastState, type ToastTone } from '../internal/toast-queue.js';
+import { durationOf, toast, type ToastOverflow, type ToastPlacement, type ToastQueue, type ToastState, type ToastTone, type ToastVariant } from '../internal/toast-queue.js';
 
-/** Where the region sits; logical, so `Start` / `End` follow `dir`. */
-export type ToastPlacement = 'topStart' | 'top' | 'topEnd' | 'bottomStart' | 'bottom' | 'bottomEnd';
+/** Distance from the block edges: one value for both, or one per edge. A number is pixels. */
+export type ToasterOffset = number | string | { readonly top?: number | string | undefined; readonly bottom?: number | string | undefined };
 
 /** Strings of `Toaster`. */
 export interface ToasterLocaleText {
@@ -34,14 +34,27 @@ declare module '@salmonui/core/locale' {
 }
 
 export interface ToasterProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'popover'> {
-  /** The queue to render. Default: a queue the `Toaster` creates, reached with `useToast()`. */
+  /** The queue to render. Default: the global `toast` queue; give a second `Toaster` its own. */
   queue?: ToastQueue | undefined;
-  /** Region position. Default `'bottomEnd'`. */
+  /** Position of the toasts without a `placement` of their own. Default `'bottomEnd'`. */
   placement?: ToastPlacement | undefined;
+  /** Layout of the toasts without a `variant` of their own. Default `'notification'`. */
+  variant?: ToastVariant | undefined;
+  /** Distance from the top or bottom edge. Default 16 px. */
+  offset?: ToasterOffset | undefined;
+  /**
+   * Collapses the toasts of a position into a pile once there are more than
+   * `threshold` (3 with `true`); hover or focus spreads them out. Default `false`.
+   */
+  stack?: boolean | { readonly threshold: number } | undefined;
   /** Newest toast first in the stack. Default `true`. */
   newestOnTop?: boolean | undefined;
-  /** Visible toasts; the rest wait in the queue. Default 5. */
+  /** Visible toasts. Default 5. */
   max?: number | undefined;
+  /** Over `max`: `'queue'` waits for a free slot (default), `'dropOldest'` closes the oldest toast. */
+  overflow?: ToastOverflow | undefined;
+  /** Pauses the timers while the pointer is over a toast. Focus and a hidden document always pause. Default `true`. */
+  pauseOnHover?: boolean | undefined;
   /**
    * Renders the region inside this element (scoped, absolutely positioned;
    * give it `position: relative`) instead of the top layer. `null` renders
@@ -69,26 +82,27 @@ export function useToast(): ToastQueue {
 
 const NONE: readonly ToastState[] = [];
 const none = (): readonly ToastState[] => NONE;
+const length = (value: number | string | undefined): string | undefined => (typeof value === 'number' ? `${value}px` : value);
 // 16x16 stroke glyphs inside a circle; the info glyph for neutral, primary, info.
 const GLYPH: Partial<Record<ToastTone, string>> = { success: 'M5 8l2 2 4-4', warning: 'M8 4.5v4m0 2.5v.5', danger: 'M6 6l4 4m0-4-4 4' };
 
 /**
  * Toaster. Styling hooks: `.salmon-toaster` (`data-placement`, `data-paused`,
- * `data-scoped`), its `.salmon-toaster-list`; `.salmon-toast` (`data-tone`,
+ * `data-scoped`), one `.salmon-toaster-list` per position (`data-placement`,
+ * `data-stacked`); `.salmon-toast` (`data-tone`, `data-variant`,
  * `data-closing`) with parts `-icon`, `-main`, `-title`, `-description`,
  * `-actions`, `-action`, `-dismiss`, `-progress`.
  */
 export function Toaster(props: ToasterProps): ReactElement {
-  const { queue: given, placement = 'bottomEnd', newestOnTop = true, max, container, hotkey = true, localeText: ownText, children, className, ref, onKeyDown, ...rest } = props;
+  const { queue: given, placement = 'bottomEnd', variant = 'notification', offset, stack = false, newestOnTop = true, max, overflow, pauseOnHover = true, container, hotkey = true, localeText: ownText, children, className, ref, onKeyDown, ...rest } = props;
   const localeText = useLocaleText('toaster', ownText);
-  const [own] = useState(() => given ?? createToastQueue(max === undefined ? {} : { max }));
-  const queue = given ?? own;
+  const queue = given ?? toast;
   const visible = useSyncExternalStore(queue.subscribe, () => queue.getSnapshot().visible, none);
   const region = useRef<HTMLElement | null>(null);
   const setRef = useMergedRef(ref, region);
   const polite = useRef<HTMLDivElement>(null);
   const assertive = useRef<HTMLDivElement>(null);
-  const announced = useRef(new Set<string>());
+  const announced = useRef(new Map<string, { readonly run: number; readonly text: string }>());
   const back = useRef<Element | null>(null);
   const hydrated = useHydrated();
   const scoped = container !== undefined;
@@ -96,7 +110,8 @@ export function Toaster(props: ToasterProps): ReactElement {
 
   useLayoutEffect(() => {
     if (max !== undefined) queue.setMax(max);
-  }, [queue, max]);
+    if (overflow !== undefined) queue.setOverflow(overflow);
+  }, [queue, max, overflow]);
 
   // Pause sources: hover, focus inside, hidden document. The region mirrors
   // the queue's paused state in data-paused (the countdown bars read it).
@@ -128,7 +143,7 @@ export function Toaster(props: ToasterProps): ReactElement {
       offs.push(() => target.removeEventListener(type, fn));
     };
     const offs: (() => void)[] = [queue.subscribe(mirror)];
-    listen('pointerenter', () => ((hover = true), sync()));
+    listen('pointerenter', () => ((hover = pauseOnHover), sync()));
     listen('pointerleave', () => ((hover = false), sync()));
     listen('focusin', () => ((focus = true), sync()));
     listen('focusout', (event) => ((focus = el.contains((event as FocusEvent).relatedTarget as Node | null)), sync()));
@@ -139,7 +154,7 @@ export function Toaster(props: ToasterProps): ReactElement {
       for (const off of offs) off();
       if (on) queue.resume();
     };
-  }, [queue, hydrated, container]);
+  }, [queue, hydrated, container, pauseOnHover]);
 
   // Top layer: the region is popover="manual", shown once mounted.
   useLayoutEffect(() => {
@@ -160,20 +175,22 @@ export function Toaster(props: ToasterProps): ReactElement {
     return () => observer.disconnect();
   }, [scoped]);
 
-  // Announce newly visible toasts through the pre-existing live regions.
+  // Announce newly visible toasts through the pre-existing live regions, and a
+  // toast again when a restart (loading to done) changed its text.
   useLayoutEffect(() => {
     const text: Record<'polite' | 'assertive', string[]> = { polite: [], assertive: [] };
     const ids = new Set<string>();
     for (const t of visible) {
       ids.add(t.id);
-      if (t.closing || announced.current.has(t.id)) continue;
-      announced.current.add(t.id);
+      const before = announced.current.get(t.id);
+      if (t.closing || before?.run === t.run) continue;
       // Custom `content` replaces the main part.
-      const main = region.current?.querySelector(`[data-id="${t.id}"] .salmon-toast-${t.content == null ? 'main' : 'body'}`);
-      const parts = [main?.textContent ?? '', ...(t.actions ?? []).map((a) => a.altText)].filter(Boolean);
-      text[t.tone === 'danger' ? 'assertive' : 'polite'].push(parts.join('. '));
+      const main = region.current?.querySelector(`[data-id="${CSS.escape(t.id)}"] .salmon-toast-${t.content == null ? 'main' : 'body'}`);
+      const parts = [main?.textContent ?? '', ...(t.actions ?? []).map((a) => a.altText)].filter(Boolean).join('. ');
+      announced.current.set(t.id, { run: t.run, text: parts });
+      if (parts !== before?.text) text[t.tone === 'danger' ? 'assertive' : 'polite'].push(parts);
     }
-    for (const id of announced.current) if (!ids.has(id)) announced.current.delete(id);
+    for (const id of announced.current.keys()) if (!ids.has(id)) announced.current.delete(id);
     if (text.polite.length) announce(polite.current, text.polite.join('. '));
     if (text.assertive.length) announce(assertive.current, text.assertive.join('. '));
   }, [visible]);
@@ -224,10 +241,84 @@ export function Toaster(props: ToasterProps): ReactElement {
     }
   };
 
-  const items = newestOnTop ? [...visible].reverse() : visible;
+  const renderItem = (t: ToastState, stacked: boolean, depth: number): ReactElement => (
+    <li
+      key={t.id}
+      data-id={t.id}
+      className={t.className ? `salmon-toast ${t.className}` : 'salmon-toast'}
+      style={stacked ? ({ '--salmon-toast-index': depth, ...t.style } as CSSProperties) : t.style}
+      data-tone={t.tone ?? 'neutral'}
+      data-variant={(t.variant ?? variant) === 'message' ? 'message' : undefined}
+      data-behind={depth > 0 ? '' : undefined}
+      data-closing={t.closing ? '' : undefined}
+      inert={t.closing}
+      tabIndex={0}
+      onClick={t.onClick}
+    >
+      <div className="salmon-toast-body" role={t.tone === 'danger' ? 'alert' : 'status'} aria-live="off" aria-atomic="true">
+        {t.content ?? (
+          <>
+            {t.icon === false ? null : (
+              <span className="salmon-toast-icon" aria-hidden="true">
+                {t.icon ??
+                  (t.loading ? (
+                    <span className="salmon-toast-spinner" />
+                  ) : (
+                    <svg viewBox="0 0 16 16">
+                      <path d={`M1.5 8a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0${(t.tone && GLYPH[t.tone]) || 'M8 7.5v4m0-6.5v.5'}`} />
+                    </svg>
+                  ))}
+              </span>
+            )}
+            <div className="salmon-toast-main">
+              {t.title ? <div className="salmon-toast-title">{t.title}</div> : null}
+              {t.description ? <div className="salmon-toast-description">{t.description}</div> : null}
+            </div>
+            {t.actions?.length ? (
+              <div className="salmon-toast-actions">
+                {t.actions.map((a, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className="salmon-toast-action"
+                    onClick={(event) => {
+                      a.onAction?.(event);
+                      if (!event.defaultPrevented) close(t, 'action', event.currentTarget);
+                    }}
+                  >
+                    {a.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </>
+        )}
+        {t.dismissible ? (
+          <button type="button" className="salmon-toast-dismiss" aria-label={dismissLabel} onClick={(event) => close(t, 'dismiss', event.currentTarget)}>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 4l8 8m0-8-8 8" />
+            </svg>
+          </button>
+        ) : null}
+      </div>
+      {t.progress && durationOf(t) < Infinity ? <div key={t.run} className="salmon-toast-progress" style={{ animationDuration: `${durationOf(t)}ms` }} /> : null}
+    </li>
+  );
+
+  // One list per position in use; the Toaster's own is always there.
+  const groups = new Map<ToastPlacement, ToastState[]>([[placement, []]]);
+  for (const t of visible) {
+    const key = t.placement ?? placement;
+    const group = groups.get(key);
+    if (group) group.push(t);
+    else groups.set(key, [t]);
+  }
+  const threshold = stack === true ? 3 : stack ? stack.threshold : Infinity;
+  const edges = typeof offset === 'object' ? offset : { top: offset, bottom: offset };
   const section = (
     <section
       {...rest}
+      {...(offset === undefined ? null : { style: { '--salmon-toaster-top': length(edges.top), '--salmon-toaster-bottom': length(edges.bottom), ...rest.style } as CSSProperties })}
       ref={setRef}
       className={className ? `salmon-toaster ${className}` : 'salmon-toaster'}
       aria-label={localeText?.notifications ?? 'Notifications'}
@@ -239,66 +330,17 @@ export function Toaster(props: ToasterProps): ReactElement {
       {/* The attributes of live-region.ts `liveRegionProps`, inlined (fewer bytes). */}
       <div className="salmon-visually-hidden" ref={polite} role="status" aria-live="polite" aria-atomic="true" />
       <div className="salmon-visually-hidden" ref={assertive} role="alert" aria-live="assertive" aria-atomic="true" />
-      <ol className="salmon-toaster-list">
-        {items.map((t) => (
-          <li
-            key={t.id}
-            data-id={t.id}
-            className={t.className ? `salmon-toast ${t.className}` : 'salmon-toast'}
-            style={t.style}
-            data-tone={t.tone ?? 'neutral'}
-            data-closing={t.closing ? '' : undefined}
-            inert={t.closing}
-            tabIndex={0}
-            onClick={t.onClick}
-          >
-            <div className="salmon-toast-body" role={t.tone === 'danger' ? 'alert' : 'status'} aria-live="off" aria-atomic="true">
-              {t.content ?? (
-                <>
-                  {t.icon === false ? null : (
-                    <span className="salmon-toast-icon" aria-hidden="true">
-                      {t.icon ?? (
-                        <svg viewBox="0 0 16 16">
-                          <path d={`M1.5 8a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0${(t.tone && GLYPH[t.tone]) || 'M8 7.5v4m0-6.5v.5'}`} />
-                        </svg>
-                      )}
-                    </span>
-                  )}
-                  <div className="salmon-toast-main">
-                    {t.title ? <div className="salmon-toast-title">{t.title}</div> : null}
-                    {t.description ? <div className="salmon-toast-description">{t.description}</div> : null}
-                  </div>
-                  {t.actions?.length ? (
-                    <div className="salmon-toast-actions">
-                      {t.actions.map((a, i) => (
-                        <button
-                          key={i}
-                          type="button"
-                          className="salmon-toast-action"
-                          onClick={(event) => {
-                            a.onAction?.(event);
-                            if (!event.defaultPrevented) close(t, 'action', event.currentTarget);
-                          }}
-                        >
-                          {a.label}
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-                </>
-              )}
-              {t.dismissible ? (
-                <button type="button" className="salmon-toast-dismiss" aria-label={dismissLabel} onClick={(event) => close(t, 'dismiss', event.currentTarget)}>
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M4 4l8 8m0-8-8 8" />
-                  </svg>
-                </button>
-              ) : null}
-            </div>
-            {t.progress && durationOf(t) < Infinity ? <div key={t.run} className="salmon-toast-progress" style={{ animationDuration: `${durationOf(t)}ms` }} /> : null}
-          </li>
-        ))}
-      </ol>
+      {[...groups].map(([key, group]) => {
+        // Depth in the pile: 0 is the newest open toast.
+        const open = group.filter((t) => !t.closing);
+        const stacked = open.length > threshold;
+        const items = group.map((t) => renderItem(t, stacked, stacked && !t.closing ? open.length - 1 - open.indexOf(t) : 0));
+        return (
+          <ol key={key === placement ? '' : key} className="salmon-toaster-list" data-placement={key} data-stacked={stacked ? '' : undefined}>
+            {newestOnTop ? items.reverse() : items}
+          </ol>
+        );
+      })}
     </section>
   );
   let out: ReactNode = section;

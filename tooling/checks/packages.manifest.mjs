@@ -160,7 +160,7 @@ export const PACKAGES = [
     react: 'required',
     families: [
       family('message', [A11Y, 'message']),
-      family('toast', [A11Y, 'toast']),
+      family('toast', [A11Y, 'motion-spin', 'toast']),
       family('badge', [A11Y, 'badge']),
       family('progress', ['motion-spin', 'motion-pulse', 'motion-indeterminate', 'progress']),
       family('spinner', [A11Y, 'motion-spin', 'spinner']),

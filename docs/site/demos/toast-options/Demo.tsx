@@ -43,6 +43,7 @@ export default function ToastOptionsDemo() {
   // Read when a toast closes, after it was added: a ref, so the toast sees the current checkbox.
   const keepRef = useRef(false);
   const [rtl, setRtl] = useState(false);
+  const [stack, setStack] = useState(false);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
   const [count, setCount] = useState(0);
   const [log, push] = useEventLog(8);
@@ -71,6 +72,9 @@ export default function ToastOptionsDemo() {
           }}
         >
           Keep open (veto close)
+        </Checkbox>
+        <Checkbox checked={stack} onCheckedChange={(checked) => setStack(checked)}>
+          Stack
         </Checkbox>
         <Checkbox checked={rtl} onCheckedChange={(checked) => setRtl(checked)}>
           Right to left
@@ -125,7 +129,7 @@ export default function ToastOptionsDemo() {
       <div ref={setPanel} style={{ position: 'relative', blockSize: 200, overflow: 'hidden', border: '1px dashed var(--salmon-border-default)', borderRadius: 'var(--salmon-radius-lg)', padding: 8 }}>
         Panel: with “Inside the panel” the toasts render in this box (<code>container</code>).
       </div>
-      <Toaster queue={queue} placement={placement} newestOnTop={newestOnTop} max={3} container={scoped ? panel : undefined} localeText={{ notifications: 'Demo notifications' }} />
+      <Toaster queue={queue} placement={placement} newestOnTop={newestOnTop} stack={stack && { threshold: 2 }} max={3} container={scoped ? panel : undefined} localeText={{ notifications: 'Demo notifications' }} />
       <EventLog entries={log} label="Toast events" />
     </div>
   );

@@ -3,10 +3,10 @@
 import { describeExportSurface } from '../../core/tests/export-surface.ts';
 
 describeExportSurface('@salmonui/notifications', {
-  './message': ['Message'],
-  './toast': ['Toaster', 'createToastQueue', 'useToast'],
-  './badge': ['Badge'],
+  './message': ['Message', 'Alert', 'MessageErrorBoundary', 'AlertErrorBoundary'],
+  './toast': ['Toaster', 'createToastQueue', 'toast', 'useToast'],
+  './badge': ['Badge', 'BadgeRibbon'],
   './progress': ['Progress', 'Meter'],
   './spinner': ['Spinner'],
-  './skeleton': ['Skeleton'],
+  './skeleton': ['Skeleton', 'SkeletonAvatar', 'SkeletonButton', 'SkeletonInput', 'SkeletonImage', 'SkeletonNode'],
 });
