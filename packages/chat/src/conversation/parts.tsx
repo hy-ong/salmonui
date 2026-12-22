@@ -8,6 +8,7 @@
 import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
 import type { MentionProps } from '@salmonui/dropdowns/mention';
 import { assistantSlot, attachmentLabel, icon } from './Item.js';
+import { mentionedIds } from './format.js';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { join, toolbarKeyDown, useConversation, useStore } from './context.js';
 import type {
@@ -43,8 +44,10 @@ export function ConversationHeader({ title, icon, children, toolbarLabel, classN
     const el = toolbar.current;
     if (!el) return;
     const items = [...el.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], [role="button"]')];
+    // The focused item keeps the stop: this runs again on every render (an incoming message).
+    const stop = Math.max(0, items.indexOf(el.ownerDocument.activeElement as HTMLElement));
     items.forEach((item, i) => {
-      item.tabIndex = i === 0 ? 0 : -1;
+      item.tabIndex = i === stop ? 0 : -1;
     });
   });
   return (
@@ -192,11 +195,14 @@ export function ConversationComposer(props: ConversationComposerProps): ReactNod
   useEffect(() => {
     const el = textarea.current;
     instance.composer = el;
-    if (el) markEmpty(el.value);
     return () => {
       if (instance.composer === el) instance.composer = null;
     };
   }, [instance]);
+  // On mount and when the owner of a controlled draft replaces it.
+  useEffect(() => {
+    if (textarea.current) markEmpty(textarea.current.value);
+  }, [value]);
   useEffect(() => {
     const map = uploads.current;
     return () => {
@@ -218,7 +224,7 @@ export function ConversationComposer(props: ConversationComposerProps): ReactNod
     const current = pendingRef.current;
     if (current.some((p) => p.uploading)) return;
     const text = propsRef.current.value ?? el.value;
-    const ids = [...mentioned.current].filter(([, label]) => text.includes(label)).map(([id]) => id);
+    const ids = mentionedIds(text, mentioned.current);
     const sent = instance.send(text, { attachments: current.filter((p) => !p.error).map((p) => p.attachment), mentions: ids });
     if (!sent) return;
     mentioned.current.clear();
@@ -227,8 +233,9 @@ export function ConversationComposer(props: ConversationComposerProps): ReactNod
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
-    if (event.defaultPrevented) return; // the mention list consumed the key
-    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) {
+    // The mention list consumed the key, or it belongs to an IME composition (Enter commits it, Escape cancels it).
+    if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       send();
     } else if (event.key === 'Escape' && store.getView().replyTo) {
@@ -245,7 +252,7 @@ export function ConversationComposer(props: ConversationComposerProps): ReactNod
   };
 
   const addFiles = (files: readonly File[]): void => {
-    if (!options || files.length === 0) return;
+    if (!options || disabled || files.length === 0) return;
     const p = propsRef.current;
     let prevented = false;
     p.onBeforeAttach?.({
@@ -314,7 +321,7 @@ export function ConversationComposer(props: ConversationComposerProps): ReactNod
           onDragOver: (event: DragEvent<HTMLDivElement>) => {
             if (!event.dataTransfer.types.includes('Files')) return;
             event.preventDefault();
-            event.currentTarget.setAttribute('data-dragging', '');
+            if (!disabled) event.currentTarget.setAttribute('data-dragging', '');
           },
           onDragLeave: (event: DragEvent<HTMLDivElement>) => event.currentTarget.removeAttribute('data-dragging'),
           onDrop: (event: DragEvent<HTMLDivElement>) => {
@@ -332,7 +339,7 @@ export function ConversationComposer(props: ConversationComposerProps): ReactNod
     const over = (event: globalThis.DragEvent): void => {
       if (!event.dataTransfer?.types.includes('Files')) return;
       event.preventDefault();
-      host.setAttribute('data-dragging', '');
+      if (!disabled) host.setAttribute('data-dragging', '');
     };
     const leave = (): void => host.removeAttribute('data-dragging');
     const drop = (event: globalThis.DragEvent): void => {
@@ -356,7 +363,7 @@ export function ConversationComposer(props: ConversationComposerProps): ReactNod
   const replyName = replyTarget ? (config.users.get(replyTarget.author)?.name ?? replyTarget.author) : '';
 
   return (
-    <div ref={root} className={join('salmon-conversation-composer', className)} style={style} data-disabled={disabled ? '' : undefined} {...dragHandlers}>
+    <div ref={root} className={join('salmon-conversation-composer', config.composerClassName, className)} style={config.composerStyle ? { ...config.composerStyle, ...style } : style} data-disabled={disabled ? '' : undefined} {...dragHandlers}>
       {replyTarget ? (
         <div className="salmon-conversation-composer__reply">
           <span className="salmon-conversation-composer__reply-label">{t('replyingTo', { author: replyName })}</span>

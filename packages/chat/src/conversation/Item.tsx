@@ -6,7 +6,7 @@
 
 import { readAssistant } from '#conversation-assistant';
 import { formatMessage } from '@salmonui/core/internal/dates/index';
-import { memo, Suspense, use, useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { memo, Suspense, use, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { ConversationConfigContext, ItemTabbableContext, join, toolbarKeyDown, useConversation, useStore, type ConversationConfig } from './context.js';
 import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, dateFormatter, formatSize, initials, mentionSegments, messageDate, startsNewDay } from './format.js';
@@ -167,7 +167,8 @@ function ChatItem({ message, children, className, style }: ConversationItemProps
   const name = user?.name ?? message.author;
   const date = messageDate(message);
   const idBase = `${instance.baseId}-m-${message.id}`;
-  const showStream = streaming === 'live' || (streaming === 'done' && message.text === '');
+  // Done but not committed yet: the message is still `'sending'` (a committed one may have no text).
+  const showStream = streaming === 'live' || (streaming === 'done' && message.text === '' && message.status === 'sending');
   const preview = replyTarget ? { author: config.users.get(replyTarget.author)?.name ?? replyTarget.author, text: replyTarget.text } : message.replyPreview;
   const body =
     children ??
@@ -186,8 +187,8 @@ function ChatItem({ message, children, className, style }: ConversationItemProps
     ));
   return (
     <div
-      className={join('salmon-conversation-item', className)}
-      style={style}
+      className={join('salmon-conversation-item', config.itemClassName, className)}
+      style={config.itemStyle ? { ...config.itemStyle, ...style } : style}
       data-own={own ? '' : undefined}
       data-author={message.author}
       data-status={message.status}
@@ -263,6 +264,13 @@ export const FeedItem = memo(function FeedItem({ id, index, setSize }: FeedItemP
   );
   const streaming = useStreaming(store, id);
   const hydrated = useHydrated();
+  const article = useRef<HTMLElement | null>(null);
+  // Arrow keys move the toolbar's tab stop in the DOM (toolbarKeyDown), where React does not see it:
+  // take it back when the feed's tab stop leaves this article.
+  useLayoutEffect(() => {
+    if (tabbable) return;
+    for (const b of article.current?.querySelectorAll<HTMLElement>('.salmon-conversation-item-actions > button') ?? []) b.tabIndex = -1;
+  }, [tabbable]);
   if (!message) return null;
   const idBase = `${instance.baseId}-m-${message.id}`;
   const date = messageDate(message);
@@ -271,6 +279,7 @@ export const FeedItem = memo(function FeedItem({ id, index, setSize }: FeedItemP
   const label = separator && date ? formatDate(config, date, hydrated, DEFAULT_DATE_FORMAT) : '';
   return (
     <article
+      ref={article}
       className="salmon-conversation-article"
       data-id={id}
       data-index={index}

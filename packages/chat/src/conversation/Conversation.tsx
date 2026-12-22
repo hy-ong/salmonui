@@ -13,7 +13,7 @@
 // or the DOM, never in React state.
 
 import { computeRange, createVariableRowMetrics, type VariableRowMetrics } from '@salmonui/core/virtual';
-import { Children, isValidElement, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
+import { Children, isValidElement, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
@@ -55,7 +55,7 @@ function initialWindow(count: number, initial: number): { first: number; last: n
   return { first: Math.max(0, count - initial), last: count };
 }
 
-function Feed({ instance, geometry, setSize, busy, label }: { readonly instance: ConversationInstance; readonly geometry: FeedGeometry; readonly setSize: number; readonly busy: boolean; readonly label: string }): ReactNode {
+function Feed({ instance, geometry, setSize, busy, label, className, style }: { readonly instance: ConversationInstance; readonly geometry: FeedGeometry; readonly setSize: number; readonly busy: boolean; readonly label: string; readonly className: string | undefined; readonly style: CSSProperties | undefined }): ReactNode {
   const store = instance.store;
   const ids = useStore(store, store.getIds);
   const first = useStore(store, () => store.getView().first);
@@ -70,7 +70,7 @@ function Feed({ instance, geometry, setSize, busy, label }: { readonly instance:
   if (focusIndex >= end && focusIndex < ids.length) push(focusIndex);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    const article = (event.target as Element).closest('article');
+    const article = (event.target as Element).closest('article[data-index]');
     if (!article || !event.currentTarget.contains(article)) return;
     const index = Number(article.getAttribute('data-index'));
     const root = instance.root;
@@ -96,22 +96,22 @@ function Feed({ instance, geometry, setSize, busy, label }: { readonly instance:
     }
   };
   const onFocus = (event: { target: EventTarget }): void => {
-    const article = (event.target as Element).closest?.('article');
+    const article = (event.target as Element).closest?.('article[data-index]');
     if (article) store.setView({ focusIndex: Number(article.getAttribute('data-index')) });
   };
 
   return (
-    <div role="feed" className="salmon-conversation-feed" aria-label={label} aria-busy={busy ? true : undefined} onKeyDown={onKeyDown} onFocus={onFocus}>
+    <div role="feed" className={join('salmon-conversation-feed', className)} style={style} aria-label={label} aria-busy={busy ? true : undefined} onKeyDown={onKeyDown} onFocus={onFocus}>
       {items}
     </div>
   );
 }
 
-function TypingIndicator({ users, config, render }: { readonly users: readonly string[]; readonly config: ConversationConfig; readonly render: ConversationProps['renderTyping'] }): ReactNode {
+function TypingIndicator({ users, config, render, className, style }: { readonly users: readonly string[]; readonly config: ConversationConfig; readonly render: ConversationProps['renderTyping']; readonly className: string | undefined; readonly style: CSSProperties | undefined }): ReactNode {
   if (users.length === 0) return null;
   const resolved = users.map((id) => config.users.get(id) ?? ({ id, name: id } as ConversationUser));
   return (
-    <div className="salmon-conversation-typing" aria-hidden="true">
+    <div className={join('salmon-conversation-typing', className)} style={style} aria-hidden="true">
       {render ? (
         render({ users: resolved })
       ) : (
@@ -205,18 +205,34 @@ export function ConversationRoot(props: ConversationProps): ReactNode {
       renderAttachment: props.renderAttachment,
       onAttachmentClick: props.onAttachmentClick,
       hasRetry: props.onRetry !== undefined,
+      itemClassName: classNames?.item,
+      itemStyle: styles?.item,
+      composerClassName: classNames?.composer,
+      composerStyle: styles?.composer,
       text: createText(localeText, locale),
     }),
-    [currentUser, userMap, layout, timestamps, formatTimestamp, locale, timeZone, dateSeparators, renderDateSeparator, renderItem, renderAvatar, itemActions, variant, renderContent, renderPending, renderReasoning, renderTool, props.renderAttachment, props.onAttachmentClick, props.onRetry, localeText],
+    [currentUser, userMap, layout, timestamps, formatTimestamp, locale, timeZone, dateSeparators, renderDateSeparator, renderItem, renderAvatar, itemActions, variant, renderContent, renderPending, renderReasoning, renderTool, props.renderAttachment, props.onAttachmentClick, props.onRetry, classNames?.item, styles?.item, classNames?.composer, styles?.composer, localeText],
   );
 
   // Sync the message list into the store, then anchor, announce and count unread.
   useLayoutEffect(() => {
-    const before = store.getIds().length;
+    const old = store.getIds();
+    const before = old.length;
     const view = store.getView();
     const diff = store.setMessages(messages);
     if (!diff.changed) return;
-    if (diff.prepended > 0) store.setView({ first: view.first + diff.prepended, last: view.last + diff.prepended, focusIndex: view.focusIndex >= 0 ? view.focusIndex + diff.prepended : -1 });
+    // The tab stop follows its message; when that one was removed, the message now in its place takes it.
+    if (view.focusIndex >= 0) {
+      const at = store.indexOf(old[view.focusIndex] as string);
+      store.setView({ focusIndex: at >= 0 ? at : Math.min(view.focusIndex, messages.length - 1) });
+    }
+    if (before === 0 || (store.indexOf(old[0] as string) < 0 && store.indexOf(old[before - 1] as string) < 0)) {
+      // A first or another history: mount its latest window, never the whole list.
+      const next = initialWindow(messages.length, instance.props.initialItemCount ?? 30);
+      store.setView(next);
+      // The window subscription adjusts once React mounted the new articles.
+      if (next.first !== view.first || next.last !== view.last) return;
+    } else if (diff.prepended > 0) store.setView({ first: view.first + diff.prepended, last: view.last + diff.prepended });
     else if (view.last >= before) store.setView({ last: messages.length });
     if (diff.appended.length > 0 && before > 0) {
       const auto = instance.props.autoScroll ?? 'whenAtBottom';
@@ -235,8 +251,10 @@ export function ConversationRoot(props: ConversationProps): ReactNode {
   const typingKey = typingUsers.join('\u0000');
   useEffect(() => {
     if (typingKey === '') return;
-    instance.announce(typingText(config.text, typingKey.split('\u0000').map((id) => userMap.get(id)?.name ?? id)));
-  }, [typingKey, instance, config, userMap]);
+    // Read from the instance: a new `config` (an inline render prop) must not announce again.
+    const { text, props: p } = instance;
+    instance.announce(typingText(text!, typingKey.split('\u0000').map((id) => p.users?.find((u) => u.id === id)?.name ?? id)));
+  }, [typingKey, instance]);
 
   useEffect(() => mountFeed(instance, geometry), [instance, geometry]);
 
@@ -297,11 +315,11 @@ export function ConversationRoot(props: ConversationProps): ReactNode {
               ) : null}
               <div className="salmon-conversation-spacer" data-edge="start" aria-hidden="true" />
               {ids.length === 0 && renderEmpty ? <div className="salmon-conversation-empty">{renderEmpty()}</div> : null}
-              <Feed instance={instance} geometry={geometry} setSize={setSize} busy={loadingOlder} label={config.text('feedLabel')} />
+              <Feed instance={instance} geometry={geometry} setSize={setSize} busy={loadingOlder} label={config.text('feedLabel')} className={classNames?.feed} style={styles?.feed} />
               <div className="salmon-conversation-spacer" data-edge="end" aria-hidden="true" />
             </div>
           </div>
-          <TypingIndicator users={typingUsers} config={config} render={renderTyping} />
+          <TypingIndicator users={typingUsers} config={config} render={renderTyping} className={classNames?.typing} style={styles?.typing} />
           {jumpButton ? <ConversationJumpButton /> : null}
           {end}
           <div
@@ -415,7 +433,7 @@ function createInstance(store: ConversationStore, baseId: string, initialProps: 
       return true;
     },
     stop() {
-      if (!controller) return;
+      if (!controller || controller.signal.aborted) return;
       controller.abort();
       instance.props.onStop?.({ message: store.getMessage(store.getStream()?.id as string) });
     },
@@ -481,6 +499,9 @@ function createInstance(store: ConversationStore, baseId: string, initialProps: 
       } else if (action === 'pin') instance.commit((prev) => prev.map((m) => (m.id === message.id ? { ...m, pinned: !m.pinned } : m)), 'pin');
       else if (action === 'delete') {
         if (store.getView().replyTo === message.id) store.setView({ replyTo: null });
+        // Focus inside the removed article moves to its neighbor instead of the page body.
+        const article = instance.root?.querySelector(`article[data-id="${cssEscape(message.id)}"]`);
+        if (article?.contains(article.ownerDocument.activeElement)) ((article.nextElementSibling ?? article.previousElementSibling) as HTMLElement | null)?.focus({ preventScroll: true });
         instance.commit((prev) => prev.filter((m) => m.id !== message.id), 'delete');
       }
     },
@@ -612,10 +633,15 @@ function updateWindow(instance: ConversationInstance, geometry: FeedGeometry): v
   if (p.hasOlder && p.onLoadOlder && !view.loadingOlder && y < scroller.clientHeight) {
     const result = p.onLoadOlder();
     if (result && typeof (result as Promise<unknown>).then === 'function') {
+      const count = store.getIds().length;
       store.setView({ loadingOlder: true });
       void Promise.resolve(result)
         .catch((error: unknown) => p.onError?.(error))
-        .finally(() => store.setView({ loadingOlder: false }));
+        .finally(() => {
+          store.setView({ loadingOlder: false });
+          // Already rendered and still within one viewport of the top: nothing else would ask for the next page.
+          if (store.getIds().length > count) updateWindow(instance, geometry);
+        });
     }
   }
 }

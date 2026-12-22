@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createConversationStore, diffIds } from '../dist/conversation/store.js';
 import { runAdapter } from '../dist/conversation/runner.js';
-import { createText, dayKey, initials, mentionSegments, startsNewDay, typingText } from '../dist/conversation/format.js';
+import { createText, dayKey, initials, mentionedIds, mentionSegments, startsNewDay, typingText } from '../dist/conversation/format.js';
 
 const m = (id: string, author = 'u1', text = id) => ({ id, author, text });
 
@@ -124,6 +124,15 @@ describe('Conversation streaming', () => {
     assert.equal(out.text, 'part');
   });
 
+  it('Stop resolves at once when the adapter ignores the signal', async () => {
+    const store = createConversationStore([], frames().schedule);
+    const controller = new AbortController();
+    const run = runAdapter(() => new Promise<string>(() => {}), { messages: [], text: '', attachments: [] }, 'r', store, controller.signal);
+    controller.abort();
+    assert.deepEqual(await run, { status: 'aborted', text: '' });
+    assert.equal(store.getStream()?.done, true);
+  });
+
   it('a superseded run keeps its own text and never ends the newer stream', async () => {
     const store = createConversationStore([], frames().schedule);
     let release: () => void = () => {};
@@ -179,6 +188,16 @@ describe('Conversation text helpers', () => {
     const segs = mentionSegments('Hi @Bob Stone, <b>ok</b>', ['u2'], (id) => users.get(id));
     assert.deepEqual(segs, [{ text: 'Hi ' }, { text: '@Bob Stone', mention: 'u2' }, { text: ', <b>ok</b>' }]);
     assert.deepEqual(mentionSegments('plain', undefined, () => undefined), [{ text: 'plain' }]);
+  });
+
+  it('a removed mention is not recorded because a longer name starts with it', () => {
+    const labels = new Map([['u1', '@Ann'], ['u2', '@Ann Lee']]);
+    assert.deepEqual(mentionedIds('Hi @Ann Lee ', labels), ['u2']);
+    assert.deepEqual(mentionedIds('Hi @Ann and @Ann Lee ', labels), ['u1', 'u2']);
+  });
+
+  it('an emoji right before a mentioned name is not split', () => {
+    assert.deepEqual(mentionSegments('👋Bob', ['u2'], () => ({ id: 'u2', name: 'Bob' })), [{ text: '👋Bob' }]);
   });
 
   it('mention tokens render for every configured trigger, not only @ and #', () => {

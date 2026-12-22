@@ -8,7 +8,7 @@
 // `renderContent`. Model output is rendered as text nodes or by the
 // application's `renderContent`, never as HTML.
 
-import { use, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { use, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { replaceText } from '@salmonui/core/internal/text-edit';
 import { useSpeechRecognition } from '@salmonui/inputs/speech-to-text';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
@@ -83,13 +83,16 @@ function fire(instance: ConversationInstance, action: string, message: Conversat
   return prevented;
 }
 
+/** Regenerate and Retry unmount the pressed button: focus goes to the response's article, not to the page body. */
+const focusArticle = (event: MouseEvent<HTMLElement>): void => event.currentTarget.closest<HTMLElement>('article[data-index]')?.focus({ preventScroll: true });
+
 /** Prompt and response action toolbars. */
 function Actions({ kit, message, shown, response, items }: { readonly kit: AssistantKit; readonly message: ConversationMessage; readonly shown: string; readonly response: boolean; readonly items: readonly ConversationActionItem[] }): ReactNode {
   const { instance, config } = kit.useConversation('Conversation.ItemActions');
   const tabbable = use(kit.ItemTabbableContext);
   const t = textOf(kit, config);
   let first = tabbable;
-  const button = (id: string, label: string, icon: ReactNode, onClick: () => void, pressed?: boolean): ReactNode => {
+  const button = (id: string, label: string, icon: ReactNode, onClick: (event: MouseEvent<HTMLButtonElement>) => void, pressed?: boolean): ReactNode => {
     const tab = first;
     first = false;
     return (
@@ -115,13 +118,20 @@ function Actions({ kit, message, shown, response, items }: { readonly kit: Assis
         );
       }
     } else if (item === 'regenerate') {
-      if (response) out.push(button(item, t(item), svg(ICONS[item] as string), () => fire(instance, item, message) || regenerate(instance, message.id)));
+      if (response)
+        out.push(
+          button(item, t(item), svg(ICONS[item] as string), (event) => {
+            if (fire(instance, item, message)) return;
+            focusArticle(event);
+            regenerate(instance, message.id);
+          }),
+        );
     } else if (item === 'edit') {
       if (!response)
         out.push(
           button(item, t(item), svg(ICONS[item] as string), () => {
             const el = instance.composer;
-            if (!fire(instance, item, message) && el) replaceText(el, 0, el.value.length, message.text);
+            if (!fire(instance, item, message) && el && !el.disabled) replaceText(el, 0, el.value.length, message.text);
           }),
         );
     } else if (item === 'copy') {
@@ -251,7 +261,8 @@ export function AssistantItem({ kit, message, children, className, style }: Conv
   const streaming = kit.useStreaming(store, message.id);
   const t = textOf(kit, config);
   const own = message.author === config.currentUser;
-  const live = !own && (streaming === 'live' || (streaming === 'done' && message.text === ''));
+  // Done but not committed yet: the message is still `'sending'` (a committed one may hold only parts, or an error).
+  const live = !own && (streaming === 'live' || (streaming === 'done' && message.text === '' && message.status === 'sending'));
   const parts = useStreamParts(store, message.id, live, message.parts ?? EMPTY);
   // Alternatives: earlier responses, then the latest; the shown one is local view state.
   const all = message.alternatives && message.alternatives.length > 0 ? [...message.alternatives, message.text] : null;
@@ -282,7 +293,7 @@ export function AssistantItem({ kit, message, children, className, style }: Conv
   }
   const step = (delta: 1 | -1): void => setView({ count: (all as string[]).length, index: index + delta });
   return (
-    <div className={join('salmon-conversation-item', className)} style={style} data-own={own ? '' : undefined} data-author={message.author} data-role={own ? 'prompt' : 'response'} data-status={message.status}>
+    <div className={join('salmon-conversation-item', config.itemClassName, className)} style={config.itemStyle ? { ...config.itemStyle, ...style } : style} data-own={own ? '' : undefined} data-author={message.author} data-role={own ? 'prompt' : 'response'} data-status={message.status}>
       <Avatar user={user} id={message.author} config={config} />
       <div className="salmon-conversation-item__body">
         <div className="salmon-conversation-item__meta">
@@ -321,7 +332,7 @@ export function AssistantItem({ kit, message, children, className, style }: Conv
         ) : null}
         {message.status === 'error' && !own ? (
           <div className="salmon-conversation-item__status" data-status="error">
-            <button type="button" className="salmon-conversation-retry" tabIndex={tabbable ? 0 : -1} onClick={() => regenerate(instance, message.id)}>
+            <button type="button" className="salmon-conversation-retry" tabIndex={tabbable ? 0 : -1} onClick={(event) => (focusArticle(event), regenerate(instance, message.id))}>
               {t('retry')}
             </button>
           </div>
@@ -341,6 +352,8 @@ export function regenerate(instance: ConversationInstance, id: string): void {
   while (prompt >= 0 && (messages[prompt] as ConversationMessage).author !== me) prompt--;
   // An unknown id (at -1) leaves prompt below 0.
   if (!instance.props.adapter || prompt < 0) return;
+  // Still generating: a second run under the same id would mix both streams.
+  if (instance.store.getView().responding && (messages[at] as ConversationMessage).status === 'sending') return;
   const history = messages.slice(0, prompt + 1);
   const last = history[prompt] as ConversationMessage;
   instance.commit(
@@ -367,7 +380,8 @@ export function regenerate(instance: ConversationInstance, id: string): void {
 export function Dictation({ kit, lang, recognizer, className, style }: ConversationDictationProps & { readonly kit: AssistantKit }): ReactNode {
   const { instance, config } = kit.useConversation('Conversation.Dictation');
   const text = textOf(kit, config);
-  const base = useRef(0);
+  // Where the dictated text starts, and how much of the transcript an earlier draft of this session took.
+  const session = useRef({ base: 0, skip: 0, heard: '', said: '' });
   const speech = useSpeechRecognition({
     ...(lang !== undefined ? { lang } : null),
     ...(recognizer ? { recognizer } : null),
@@ -375,9 +389,14 @@ export function Dictation({ kit, lang, recognizer, className, style }: Conversat
       const el = instance.composer;
       if (!el) return;
       // The draft before the session stays; dictated text follows it after a space.
-      const at = Math.min(base.current, el.value.length);
+      const s = session.current;
+      // Sent, cleared or edited while listening: what was said so far does not come back into the draft.
+      if (!el.value.includes(s.said)) Object.assign(s, { base: el.value.length, skip: s.heard.length });
+      s.heard = transcript;
+      s.said = s.skip > 0 ? transcript.slice(s.skip).trimStart() : transcript;
+      const at = Math.min(s.base, el.value.length);
       const sep = at > 0 && !/\s$/u.test(el.value.slice(0, at)) ? ' ' : '';
-      replaceText(el, at, el.value.length, sep + transcript);
+      replaceText(el, at, el.value.length, s.said && sep + s.said);
     },
   });
   const listening = speech.state === 'listening';
@@ -393,7 +412,8 @@ export function Dictation({ kit, lang, recognizer, className, style }: Conversat
       data-listening={listening ? '' : undefined}
       onClick={() => {
         if (listening) return speech.stop();
-        base.current = instance.composer?.value.length ?? 0;
+        if (instance.composer?.disabled) return;
+        session.current = { base: instance.composer?.value.length ?? 0, skip: 0, heard: '', said: '' };
         speech.start();
       }}
     >
@@ -438,6 +458,7 @@ export async function run(adapter: ConversationAdapter, request: ConversationReq
     if (!isIterable(result)) return result;
     return (async function* () {
       for await (const chunk of result) {
+        if (context.signal.aborted) return;
         if (typeof chunk === 'string') yield chunk;
         else if (chunk?.type === 'text') yield chunk.delta;
         else if (chunk?.type === 'reasoning' || chunk?.type === 'tool') {

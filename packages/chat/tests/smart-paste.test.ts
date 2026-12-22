@@ -49,6 +49,9 @@ class FakeControl {
   get type(): string {
     return this.attrs['type'] ?? 'text';
   }
+  matches(selector: string): boolean {
+    return selector === ':disabled' && (this.disabled || this.ancestors.some((a) => a.attrs['tag'] === 'fieldset' && 'disabled' in a.attrs));
+  }
   getAttribute(name: string): string | null {
     return this.attrs[name] ?? null;
   }
@@ -109,6 +112,7 @@ describe('smart paste field discovery', () => {
       new FakeControl('INPUT', { name: 'off', 'data-salmon-paste': 'off' }),
       new FakeControl('SELECT', { name: 'mirror', 'aria-hidden': 'true' }),
       new FakeControl('INPUT', {}),
+      new FakeControl('INPUT', { name: 'closed' }, [{ attrs: { tag: 'fieldset', disabled: '' } }]),
     ];
     skipped[5]!.tabIndex = -1;
     const disabled = new FakeControl('INPUT', { name: 'locked' });
@@ -166,6 +170,28 @@ describe('smart paste answers and filling', () => {
     multi.multiple = true;
     assert.equal(fill([multi], ['en', 'FR']), true);
     assert.deepEqual(multi.options.map((o) => o.selected), [true, false, true]);
+  });
+
+  it('a value the input type cannot hold leaves the field as it was', () => {
+    class FakeDate extends FakeControl {
+      override get value(): string {
+        return super.value;
+      }
+      override set value(v: string) {
+        super.value = /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
+      }
+    }
+    const due = new FakeDate('INPUT', { name: 'due', type: 'date', value: '2026-01-02' });
+    assert.equal(fill([due], '3 March'), false);
+    assert.equal(due.value, '2026-01-02');
+    assert.deepEqual(due.events, []);
+  });
+
+  it('a group answer without a matching option leaves the checked ones alone', () => {
+    const tags = ['a', 'b'].map((v) => new FakeCheckable('INPUT', { name: 'tags', type: 'checkbox', value: v }));
+    tags[0]!.checked = true;
+    assert.equal(fill(tags, ['x']), false);
+    assert.deepEqual(tags.map((t) => t.checked), [true, false]);
   });
 
   it('checkboxes and radios are clicked into place so React sees a click', () => {

@@ -74,6 +74,8 @@ interface AssistContextValue {
   readonly text: Required<InlineAssistLocaleText>;
   readonly getValue: () => string;
   readonly setValue: (value: string) => void;
+  /** Requests sent so far. */
+  readonly getSends: () => number;
 }
 
 const AssistContext = createContext<AssistContextValue | null>(null);
@@ -185,6 +187,8 @@ export function InlineAssist(props: InlineAssistProps): ReactElement | null {
         close('discard');
       } else {
         const command = message.command === undefined ? undefined : (l.props.commands ?? EMPTY_COMMANDS).find((c) => c.id === message.command);
+        // The pressed button unmounts: keep focus in the panel (Escape and Tab start there).
+        inputRef.current?.focus({ preventScroll: true });
         send(message.prompt, command, true);
       }
     };
@@ -207,7 +211,7 @@ export function InlineAssist(props: InlineAssistProps): ReactElement | null {
   }, [base, latest, store]);
   useImperativeHandle(ref, () => api.handle, [api]);
 
-  const ctx = useMemo<AssistContextValue>(() => ({ text, getValue: () => latest.current.value, setValue: (next) => latest.current.setValue(next) }), [text, latest]);
+  const ctx = useMemo<AssistContextValue>(() => ({ text, getValue: () => latest.current.value, setValue: (next) => latest.current.setValue(next), getSends: () => counter.current }), [text, latest]);
   const anchor = props.anchor;
   // Stable per anchor and per opening (a point rect or the fallback getter must not change on each render).
   const overlayAnchor = useMemo(() => (open ? toOverlayAnchor(anchor) : null), [anchor, open]);
@@ -229,7 +233,8 @@ export function InlineAssist(props: InlineAssistProps): ReactElement | null {
     if (query !== null) setValue('');
   };
   const onInputKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
-    if (event.nativeEvent.isComposing) return;
+    // Safari ends the composition before the keydown of the Enter that committed it (keyCode 229).
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (shown.length > 0) {
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         if (focusMenu()) event.preventDefault();
@@ -250,7 +255,7 @@ export function InlineAssist(props: InlineAssistProps): ReactElement | null {
   // Escape in the prompt or the menu hides the command menu first (the dismiss layer then skips it).
   // Inline mode has no dismiss layer: Escape inside the panel closes it.
   const onPanelKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (shown.length > 0) {
       event.preventDefault();
       hideCommands();
@@ -477,7 +482,8 @@ export type InlineAssistDictationProps = SpeechToTextButtonProps;
 export function InlineAssistDictation(props: InlineAssistDictationProps): ReactElement {
   const ctx = use(AssistContext);
   if (!ctx) throw new Error('[salmonui] <InlineAssist.Dictation> must be rendered inside <InlineAssist>.');
-  const startValue = useRef('');
+  // The prompt the transcript follows, and how much of the transcript an earlier prompt took.
+  const session = useRef({ start: '', sends: 0, skip: 0, heard: '' });
   const { onStart, onTranscriptChange, localeText, className, ...rest } = props;
   return (
     <SpeechToTextButton
@@ -486,11 +492,15 @@ export function InlineAssistDictation(props: InlineAssistDictationProps): ReactE
       className={cx('salmon-inline-assist__dictation', className)}
       localeText={{ label: ctx.text.dictation, ...localeText }}
       onStart={() => {
-        startValue.current = ctx.getValue();
+        session.current = { start: ctx.getValue(), sends: ctx.getSends(), skip: 0, heard: '' };
         onStart?.();
       }}
       onTranscriptChange={(transcript, details) => {
-        ctx.setValue(mergeTranscript(startValue.current, transcript));
+        const s = session.current;
+        // Sent while listening: what was said so far does not come back into the next prompt.
+        if (ctx.getSends() !== s.sends) Object.assign(s, { start: ctx.getValue(), sends: ctx.getSends(), skip: s.heard.length });
+        s.heard = transcript;
+        ctx.setValue(mergeTranscript(s.start, s.skip > 0 ? transcript.slice(s.skip).trimStart() : transcript));
         onTranscriptChange?.(transcript, details);
       }}
     />
