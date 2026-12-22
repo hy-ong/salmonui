@@ -10,7 +10,7 @@ import type { RowId } from '@salmonui/core/data';
 import { formatMessage, localeFirstDay } from '@salmonui/core/internal/dates/index';
 import type { DataGridApi } from '@salmonui/data-grid';
 import { gridEvent } from '@salmonui/core/internal/events';
-import { createProjectEngine, type ProjectEngine, type ProjectOptions, type UpdateResult } from '../internal/timeline/project/engine.js';
+import { createProjectEngine, type ChangeRecord, type ProjectEngine, type ProjectOptions, type UpdateResult } from '../internal/timeline/project/engine.js';
 import { peekGanttModules, readGanttModules } from '#gantt-modules';
 import type { ProjectHistory } from '../internal/timeline/project/history.js';
 import type { CalendarException } from '../internal/timeline/project/calendar.js';
@@ -77,6 +77,9 @@ export class GanttInstance<Row> {
   readonly engine: ProjectEngine;
   history: ProjectHistory | null = null;
   private detachHistory: (() => void) | null = null;
+  /** The engine record of the change being committed, and the data fields (title, notes, ...) written with a record: the engine holds only the scheduling roles. */
+  private lastRecord: ChangeRecord | null = null;
+  private readonly recordFields = new WeakMap<ChangeRecord, { readonly id: string; readonly undo: Partial<Row>; readonly redo: Partial<Row> }>();
 
   /** Data as given (flattened) and the rows the grid shows. */
   flat: FlatData<Row> = { rows: [], ids: [], parents: [] };
@@ -141,7 +144,7 @@ export class GanttInstance<Row> {
     this.levels = levelsOf(props);
     const initial = props.zoom ?? props.defaultZoom;
     this.level = initial !== undefined ? (this.levels[Math.max(0, Math.min(this.levels.length - 1, initial))] as ZoomLevel) : timelineLevel(props);
-    this.zoomIndex = initial ?? nearestLevel(this.level, this.levels);
+    this.zoomIndex = initial !== undefined ? this.levels.indexOf(this.level) : nearestLevel(this.level, this.levels);
     this.load(props.data);
     this.scale = this.buildScale();
   }
@@ -233,7 +236,13 @@ export class GanttInstance<Row> {
       if (token !== this.historyToken) return;
       const opts = undo === true ? {} : undo;
       this.history = m.createHistory(opts.limit ?? 50);
-      this.detachHistory = m.attachHistory(this.engine, this.history, opts.actions ? { actions: opts.actions } : {});
+      const detach = m.attachHistory(this.engine, this.history, opts.actions ? { actions: opts.actions } : {});
+      const offRecord = this.engine.onCommit((r) => void (this.lastRecord = r));
+      this.detachHistory = () => {
+        detach();
+        offRecord();
+        this.lastRecord = null;
+      };
       this.emit();
     });
     return () => {
@@ -256,6 +265,7 @@ export class GanttInstance<Row> {
       // A remote source: the grid pane reads it; the chart follows the rows the grid loads.
       this.flat = { rows: [], ids: [], parents: [] };
       this.engine.load([]);
+      if (this.props.criticalPath || this.criticalToggled) this.computeCritical();
       this.rebuildRows(null);
       return;
     }
@@ -270,7 +280,7 @@ export class GanttInstance<Row> {
     }
     this.engine.load(tasks);
     this.history?.clear();
-    if (this.props.criticalPath) this.computeCritical();
+    if (this.props.criticalPath || this.criticalToggled) this.computeCritical();
     this.rebuildRows(null);
   }
 
@@ -288,6 +298,7 @@ export class GanttInstance<Row> {
     this.remote?.discard();
     if (added) {
       this.adopted++;
+      if (this.critical !== null) this.computeCritical();
       this.rebuildRows(null);
       this.scale = this.buildScale();
       this.emit();
@@ -392,11 +403,12 @@ export class GanttInstance<Row> {
       this.rebuildGridRows(true);
       changed = true;
     }
-    if (props.criticalPath !== prev.criticalPath || (changed && props.criticalPath)) {
+    if (props.criticalPath !== prev.criticalPath) {
       this.critical = null;
+      this.criticalToggled = false;
       if (props.criticalPath) this.computeCritical();
       changed = true;
-    }
+    } else if (changed && this.critical !== null) this.computeCritical();
     if (props.zoomLevels !== prev.zoomLevels) this.levels = levelsOf(props);
     if (props.zoom !== undefined && props.zoom !== prev.zoom && props.zoom !== this.zoomIndex) {
       this.applyZoom(props.zoom, 'api', false);
@@ -410,7 +422,7 @@ export class GanttInstance<Row> {
       }
       changed = true;
     }
-    if (changed || props.projectStart !== prev.projectStart || props.projectEnd !== prev.projectEnd || props.timeline?.weekStart !== prev.timeline?.weekStart || props.locale !== prev.locale) {
+    if (changed || props.projectStart !== prev.projectStart || props.projectEnd !== prev.projectEnd || props.timeline?.weekStart !== prev.timeline?.weekStart || props.locale !== prev.locale || props.localeText !== prev.localeText) {
       this.scale = this.buildScale();
       changed = true;
     }
@@ -427,7 +439,7 @@ export class GanttInstance<Row> {
   };
 
   /** Duration and work text: the count in the locale's digits and decimal separator (`parseDuration` reads it back). */
-  private units(unit: GanttLocaleKey, value: number): string {
+  units(unit: GanttLocaleKey, value: number): string {
     const count = Math.round(value * 100) / 100;
     return this.text(unit, { count }).replace(String(count), numbersOf(this.props.locale).format(count));
   }
@@ -511,6 +523,7 @@ export class GanttInstance<Row> {
   }
 
   zoomToFit(source: GanttEventSource): void {
+    const previous = this.zoomIndex;
     const r = this.projectRange();
     const width = this.chartScroll?.clientWidth ?? 800;
     let level = fitLevel(r.start, r.end, width, this.levels);
@@ -524,7 +537,7 @@ export class GanttInstance<Row> {
     this.zoomIndex = this.level.level;
     this.extendBefore = 0;
     this.extendAfter = 0;
-    this.props.onZoomChange?.(gridEvent<GanttZoomChangeEvent>('zoomChange', source, { level: this.zoomIndex, previous: this.zoomIndex }));
+    this.props.onZoomChange?.(gridEvent<GanttZoomChangeEvent>('zoomChange', source, { level: this.zoomIndex, previous }));
     this.scale = this.buildScale();
     this.emit();
     queueMicrotask(() => this.setScrollLeft(0));
@@ -595,12 +608,14 @@ export class GanttInstance<Row> {
 
   /** Applies an engine result: rows, critical path, scale, events. */
   commit(result: UpdateResult | null, action: GanttTaskChangeEvent<Row>['action'], ids: readonly string[], source: GanttEventSource, silent = false): void {
-    const changed = result ? result.changed : null;
+    for (const id of ids) this.writeRoles(id);
+    const changed = result ? new Set([...result.changed, ...ids]) : null;
     this.rebuildRows(changed);
-    if (this.props.criticalPath) this.computeCritical();
+    if (this.critical !== null) this.computeCritical();
     const r = this.projectRange();
-    if (r.start < this.scale.start || r.end > this.scale.end) this.scale = this.buildScale();
-    this.emit();
+    // A range that grows at the start moves every x position: the scroll offset follows.
+    if (r.start < this.scale.start || r.end > this.scale.end) this.rescale();
+    else this.emit();
     if (silent) return;
     this.remote?.committed(changed, action, ids);
     const rows = ids.map((id) => this.rowById.get(id)).filter((x): x is Row => x !== undefined);
@@ -661,21 +676,43 @@ export class GanttInstance<Row> {
   /**
    * A user-level task update through the engine with dependency validation: conflicts go to `onScheduleConflict` or the built-in dialog.
    */
-  update(id: string, changes: Partial<ProjectTaskInput>, source: GanttEventSource, origin: 'taskbar' | 'edit' | 'api' = 'api'): GanttActionResult {
+  update(id: string, changes: Partial<ProjectTaskInput>, source: GanttEventSource, origin: 'taskbar' | 'edit' | 'api' = 'api', patch?: Partial<Row>): GanttActionResult {
     if (!this.engine.getTask(id)) return rejected(`unknown task "${id}"`);
     if (!this.before('update', [id], source)) return rejected('prevented');
     const validate = origin !== 'api' && this.props.validateDependencies !== false;
+    this.lastRecord = null;
     const result = this.engine.batch('update', () => this.engine.update(id, changes, { source: origin, validate }));
     if (result.conflicts.length && validate && !result.changed.size) {
-      this.raiseConflict(id, changes, result.conflicts, source, origin);
+      this.raiseConflict(id, changes, result.conflicts, source, origin, patch);
       return Object.freeze({ status: 'conflict', reason: 'dependency' });
     }
     // Data-only fields (title, notes, ...) change the row even when the schedule does not.
-    this.commit({ ...result, changed: new Set([...result.changed, id]) }, 'update', [id], source);
+    this.patchSource(id, patch);
+    this.commit(result, 'update', [id], source);
     return APPLIED;
   }
 
-  private raiseConflict(id: string, changes: Partial<ProjectTaskInput>, conflicts: readonly ScheduleConflict[], source: GanttEventSource, origin: 'taskbar' | 'edit' | 'api'): void {
+  /** Writes the changed data fields into the source row. */
+  private patchSource(id: string, patch: Partial<Row> | undefined): void {
+    const row = this.source.get(id) ?? this.rowById.get(id);
+    if (!patch || !row) return;
+    if (this.lastRecord) {
+      const old: Record<string, unknown> = {};
+      for (const k of Object.keys(patch as object)) old[k] = (row as Record<string, unknown>)[k];
+      this.recordFields.set(this.lastRecord, { id, undo: old as Partial<Row>, redo: patch });
+      this.lastRecord = null;
+    }
+    this.source.set(id, { ...(row as Record<string, unknown>), ...(patch as Record<string, unknown>) } as Row);
+  }
+
+  /** Undo / redo of a record: its data fields go back into the source row. */
+  applyRecordFields(record: ChangeRecord, dir: 'undo' | 'redo'): void {
+    const fields = this.recordFields.get(record);
+    const row = fields && this.source.get(fields.id);
+    if (fields && row) this.source.set(fields.id, { ...(row as Record<string, unknown>), ...(fields[dir] as Record<string, unknown>) } as Row);
+  }
+
+  private raiseConflict(id: string, changes: Partial<ProjectTaskInput>, conflicts: readonly ScheduleConflict[], source: GanttEventSource, origin: 'taskbar' | 'edit' | 'api', patch: Partial<Row> | undefined): void {
     let settled = false;
     const apply = (choice: 'move' | 'removeLink' | 'cancel'): void => {
       if (settled) return;
@@ -685,6 +722,7 @@ export class GanttInstance<Row> {
         this.emit();
         return;
       }
+      this.lastRecord = null;
       const result = this.engine.batch('update', () => {
         if (choice === 'removeLink') {
           const task = this.engine.getTask(id);
@@ -693,6 +731,7 @@ export class GanttInstance<Row> {
         }
         return this.engine.update(id, changes, { source: origin, validate: false });
       });
+      this.patchSource(id, patch);
       this.commit(result, 'update', [id], source);
     };
     if (this.props.onScheduleConflict) {
@@ -766,7 +805,7 @@ export class GanttInstance<Row> {
         index = position === 'above' ? at : at + 1 + this.descendantCount(target as string);
       }
     }
-    if (raw[f.id] === undefined) {
+    if (raw[f.id] === undefined || raw[f.id] === null) {
       const first = tasks[0] ? (this.source.get(tasks[0].id) as Record<string, unknown> | undefined) : undefined;
       raw[f.id] = typeof first?.[f.id] === 'number' && Number.isFinite(Number(id)) ? Number(id) : id;
     }
@@ -802,7 +841,7 @@ export class GanttInstance<Row> {
     if (!list.length) return rejected('no tasks');
     if (!this.before('delete', list, source)) return rejected('prevented');
     // Source rows are kept: undo can bring the tasks back.
-    this.engine.batch('delete', () => this.engine.remove(list));
+    this.relink(() => this.engine.batch('delete', () => this.engine.remove(list)));
     this.commit(null, 'delete', list, source);
     return APPLIED;
   }
@@ -813,9 +852,9 @@ export class GanttInstance<Row> {
     if (!this.engine.getTask(from)) return rejected(`unknown task "${from}"`);
     if (this.engine.getTask(to)) return rejected(`duplicate task id "${to}"`);
     const row = this.source.get(from);
-    this.engine.batch('changeId', () => this.engine.changeId(from, to));
+    this.relink(() => this.engine.batch('changeId', () => this.engine.changeId(from, to)));
+    // The source row of the old id is kept: undo can bring it back.
     if (row) {
-      this.source.delete(from);
       this.source.set(to, { ...(row as Record<string, unknown>), [this.fields.id]: typeof (row as Record<string, unknown>)[this.fields.id] === 'number' ? Number(to) : to } as Row);
     }
     this.commit(null, 'update', [to], source);
@@ -846,14 +885,30 @@ export class GanttInstance<Row> {
       const p = (changes as Record<string, unknown>)[f['parentId'] as string];
       engineChanges['parentId'] = p === null || p === undefined || p === '' ? null : String(p);
     }
-    const prevSource = this.source.get(key);
-    this.source.set(key, merged);
-    const r = this.update(key, engineChanges as Partial<ProjectTaskInput>, source, origin);
-    if (r.status !== 'applied') {
-      if (prevSource) this.source.set(key, prevSource);
-      return r;
+    const shown = this.rowById.get(key);
+    const r = this.update(key, engineChanges as Partial<ProjectTaskInput>, source, origin, changes);
+    // The grid pane already shows the typed value: a refused edit, or one the schedule moves back, needs the row again.
+    if (origin === 'edit' && shown && this.rowById.get(key) === shown && Array.isArray(this.props.data)) {
+      const row = { ...(shown as Record<string, unknown>) } as Row;
+      this.rowById.set(key, row);
+      this.rows = this.rows.map((x) => (x === shown ? row : x));
+      this.rebuildGridRows(true);
+      this.emit();
     }
     return r;
+  }
+
+  /**
+   * The value of a day picked for a start or an end (wall midnight): a start
+   * begins with the day; an end keeps the time of the task's end, or takes
+   * the end of the day's working time. An end at midnight finishes the day before.
+   */
+  pickedDay(id: string | null, role: 'start' | 'end', day: number): Date {
+    if (role === 'start') return this.date(day);
+    const end = id === null ? null : (this.engine.getSchedule(id)?.end ?? null);
+    if (end !== null) return this.date(day + (end - Math.floor(end / DAY) * DAY));
+    const last = this.engine.calendarOf(id).prevWorkingEnd(day + DAY);
+    return this.date(Math.max(day, last));
   }
 
   run(action: GanttTaskChangeEvent<Row>['action'], ids: readonly string[], source: GanttEventSource, fn: () => UpdateResult | void): GanttActionResult {
@@ -877,6 +932,8 @@ export class GanttInstance<Row> {
       if (e.defaultPrevented) return rejected('prevented');
     }
     const result = this.engine.batch('dependency', () => this.engine.setDependencies(id, deps));
+    // A link that closes a cycle leaves the task as it was.
+    if (result.conflicts.length && !result.changed.size) return rejected('cycle');
     this.writePredecessors(id);
     this.commit(result, 'update', [id], source);
     p.onDependencyChange?.(gridEvent<GanttDependencyChangeEvent<Row>>('dependencyChange', source, { action, taskId: id, task: this.rowById.get(id) ?? null, dependencies: deps, previous }));
@@ -893,6 +950,34 @@ export class GanttInstance<Row> {
     const deps = task.predecessors ?? [];
     const value = Array.isArray(prev) ? deps.map((d) => ({ ...d })) : formatDeps(deps);
     this.source.set(id, { ...(row as Record<string, unknown>), [f]: value } as Row);
+  }
+
+  /** Runs a change that rewrites other tasks' links (delete, id change) and keeps their source rows in step. */
+  private relink(fn: () => void): void {
+    const before = new Map(this.engine.getTasks().map((t) => [t.id, t.predecessors] as const));
+    fn();
+    for (const t of this.engine.getTasks()) if (before.has(t.id) && before.get(t.id) !== t.predecessors) this.writePredecessors(t.id);
+  }
+
+  /** Writes the roles an engine action changed (split, milestone, mode, unit, links, assignments) into the source row, in the input's shape. */
+  private writeRoles(id: string): void {
+    const row = this.source.get(id) as Record<string, unknown> | undefined;
+    const task = this.engine.getTask(id);
+    if (!row || !task) return;
+    const f = this.fields;
+    const was = toTaskInput(row, id, task.parentId, this.ctx);
+    const out: Record<string, unknown> = {};
+    if ((task.milestone === true) !== (was.milestone === true)) out[f.milestone] = task.milestone === true;
+    if (task.manual !== was.manual) out[f.manual] = task.manual;
+    const unit = this.props.durationUnit ?? 'day';
+    if ((task.durationUnit ?? unit) !== (was.durationUnit ?? unit)) out[f.durationUnit] = task.durationUnit ?? unit;
+    const segments = (list: ProjectTaskInput['segments']): string => (list && list.length > 1 ? JSON.stringify(list.map((s) => [s.start ?? null, s.end ?? null, s.duration ?? null])) : '');
+    if (segments(task.segments) !== segments(was.segments))
+      out[f.segments] = task.segments && task.segments.length > 1 ? task.segments.map((s) => ({ start: s.start == null ? null : this.date(s.start), end: s.end == null ? null : this.date(s.end), ...(s.duration == null ? {} : { duration: s.duration }) })) : null;
+    if (Object.keys(out).length) this.source.set(id, { ...row, ...out } as Row);
+    const links = (list: ProjectTaskInput['predecessors']): string => (list ?? []).map((d) => `${d.id}|${d.type}|${d.lag || 0}|${d.lagUnit}`).join();
+    if (links(task.predecessors) !== links(was.predecessors)) this.writePredecessors(id);
+    this.writeResources(id);
   }
 
   /** Toolbar critical path toggle (`'criticalPath'` item). */
@@ -930,15 +1015,12 @@ export class GanttInstance<Row> {
     this.source.set(id, row);
   }
 
-  /** After undo / redo: predecessor fields of the source rows follow the engine. */
+  /** After undo / redo: the roles of the source rows follow the engine. */
   syncSourceFromEngine(): void {
-    for (const t of this.engine.getTasks()) {
-      this.writePredecessors(t.id);
-      this.writeResources(t.id);
-    }
+    for (const t of this.engine.getTasks()) this.writeRoles(t.id);
   }
 
-  /** Keeps the source row's resource assignments in step with the engine (undo of a resource view drop). */
+  /** Keeps the source row's resource assignments in step with the engine (undo of a resource view drop, units of a fixed work task). */
   private writeResources(id: string): void {
     const row = this.source.get(id) as Record<string, unknown> | undefined;
     const list = this.engine.getTask(id)?.resources ?? [];
@@ -948,9 +1030,16 @@ export class GanttInstance<Row> {
     const idField = this.ctx.resourceIdField;
     const unitField = this.ctx.resourceUnitField;
     const idOf = (v: unknown): string => String(v !== null && typeof v === 'object' ? (v as Record<string, unknown>)[idField] : v);
-    if (prev.length === list.length && prev.every((v, i) => idOf(v) === list[i]?.id)) return;
+    const was = toTaskInput(row, id, null, this.ctx).resources ?? [];
+    if (was.length === list.length && was.every((v, i) => v.id === list[i]?.id && v.unit === (list[i]?.unit ?? 100))) return;
     const numeric = (this.props.resources ?? []).some((r) => typeof r[idField] === 'number');
-    this.source.set(id, { ...row, [f]: list.map((a) => ({ [idField]: numeric ? Number(a.id) : a.id, [unitField]: a.unit })) } as Row);
+    this.source.set(id, {
+      ...row,
+      [f]: list.map((a) => {
+        const own = prev.find((v) => v !== null && typeof v === 'object' && idOf(v) === a.id) as Record<string, unknown> | undefined;
+        return { ...(own ?? { [idField]: numeric ? Number(a.id) : a.id }), [unitField]: a.unit };
+      }),
+    } as Row);
   }
 
   /**
@@ -962,7 +1051,9 @@ export class GanttInstance<Row> {
   dropOnRow(id: string, target: { readonly key: string; readonly group: string | undefined }, from: string | undefined, dates: { start: number; end: number }, source: GanttEventSource): GanttActionResult {
     if (this.resourceMode()) {
       const to = target.group;
-      if (to === undefined || to === from) return rejected('same resource');
+      if (to === undefined) return rejected('no resource');
+      // Another row of the same resource: only the dates move.
+      if (to === from) return this.engine.getSchedule(id)?.start === dates.start ? rejected('same resource') : this.update(id, { start: dates.start }, source, 'taskbar');
       const idField = this.ctx.resourceIdField;
       const unitField = this.ctx.resourceUnitField;
       const current = this.engine.getTask(id)?.resources ?? [];
@@ -1007,7 +1098,8 @@ export function formatDeps(deps: readonly Dependency[]): string {
     .map((d) => {
       const type = d.type.toUpperCase();
       const lag = d.lag ? `${d.lag > 0 ? '+' : ''}${d.lag}${d.lagUnit === 'day' ? 'd' : d.lagUnit === 'hour' ? 'h' : 'm'}` : '';
-      return `${d.id}${type === 'FS' && !lag ? '' : type}${lag}`;
+      // An id that ends like a lag (`'task-3'`) needs the type to be read back.
+      return `${d.id}${type === 'FS' && !lag && !/[+-]\s*\d+(\.\d+)?\s*[a-z]*$/i.test(d.id) ? '' : type}${lag}`;
     })
     .join(',');
 }

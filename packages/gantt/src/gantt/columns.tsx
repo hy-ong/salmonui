@@ -4,6 +4,7 @@
 // writes the data fields the engine reads.
 
 import type { DataGridColumn } from '@salmonui/data-grid';
+import { DAY } from '@salmonui/core/internal/timeline/axis';
 import { parseDependencies } from '../internal/timeline/project/dependencies.js';
 import { formatDeps, type GanttInstance } from './instance.js';
 import type { GanttColumnPreset, GanttProps } from './types.js';
@@ -75,7 +76,8 @@ export function buildColumns<Row>(g: GanttInstance<Row>, props: GanttProps<Row>)
         return { field: f.title, header, width: 220, validation: { required: true } } as DataGridColumn<Row>;
       case 'start':
       case 'end': {
-        const field = f[c];
+        const role = c;
+        const field = f[role];
         // Remote rows are the source's rows: the cells show the computed dates of the engine.
         const computed: Partial<DataGridColumn<Row>> | null = Array.isArray(props.data)
           ? null
@@ -83,7 +85,16 @@ export function buildColumns<Row>(g: GanttInstance<Row>, props: GanttProps<Row>)
               valueGetter: (row) => ((g.getRow(idOf(row)) ?? row) as Record<string, unknown>)[field],
               valueSetter: (row, value) => ({ ...(row as Record<string, unknown>), [field]: value }) as Row,
             };
-        return { field, header, width: 120, type: dateType, ...computed, ...dateFormat };
+        // The date editor gives the picked day at UTC midnight; the task takes that day of the Gantt's zone.
+        const picked: Partial<DataGridColumn<Row>> | null = fine
+          ? null
+          : {
+              valueSetter: (row, value) => {
+                const day = value instanceof Date && value.getTime() % DAY === 0 ? g.pickedDay(idOf(row), role, value.getTime()) : value;
+                return { ...(row as Record<string, unknown>), [field]: day } as Row;
+              },
+            };
+        return { field, header, width: 120, type: dateType, ...computed, ...picked, ...dateFormat };
       }
       case 'baselineStart':
       case 'baselineEnd':

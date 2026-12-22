@@ -13,6 +13,8 @@ export interface ProjectHistory {
   /** Undoes the newest entry; null when there is nothing to undo or no engine is attached. */
   undo(): UpdateResult | null;
   redo(): UpdateResult | null;
+  /** The record the next `undo()` / `redo()` applies. */
+  peek(dir: 'undo' | 'redo'): ChangeRecord | undefined;
   /** Action names, newest first. */
   getUndoActions(): string[];
   getRedoActions(): string[];
@@ -67,6 +69,7 @@ export function createHistory(limit = 50): ProjectHistory {
       undo.push(r);
       return result;
     },
+    peek: (dir) => (dir === 'undo' ? undo : redo).at(-1),
     getUndoActions: () => undo.map((r) => r.action).reverse(),
     getRedoActions: () => redo.map((r) => r.action).reverse(),
     clearUndo: () => void (undo.length = 0),

@@ -24,10 +24,14 @@ export function createGanttApi<Row>(g: GanttInstance<Row>, host: ApiHost): Gantt
   const historyStep = (dir: 'undo' | 'redo'): void => {
     const h = g.history;
     if (!h) return;
+    const record = h.peek(dir);
     const result = dir === 'undo' ? h.undo() : h.redo();
-    if (!result) return;
+    if (!result || !record) return;
+    g.applyRecordFields(record, dir);
     g.syncSourceFromEngine();
-    g.commit(typeof result === 'object' && 'changed' in result ? result : null, dir, [], 'api');
+    // Every task of the record: a removed one and one whose data fields alone changed are not in `result.changed`.
+    const touched = [...record.before, ...record.after].map((s) => s.id);
+    g.commit({ ...result, changed: new Set([...result.changed, ...touched]) }, dir, [], 'api');
   };
   const methods: Partial<GanttApi<Row>> = {
     get grid() {
@@ -37,8 +41,12 @@ export function createGanttApi<Row>(g: GanttInstance<Row>, host: ApiHost): Gantt
     getTaskInfo: (id) => g.info(id),
     getViewRows: () => g.visibleRows(),
     getCriticalTasks() {
-      if (!g.critical) g.computeCritical();
-      return [...(g.critical ?? [])].map((id) => g.getRow(id)).filter((r): r is Row => r !== undefined);
+      const marked = g.critical;
+      if (!marked) g.computeCritical();
+      const ids = [...(g.critical ?? [])];
+      // Reading the tasks does not mark their bars.
+      g.critical = marked;
+      return ids.map((id) => g.getRow(id)).filter((r): r is Row => r !== undefined);
     },
     formatDuration: (id) => g.formatDuration(id),
     formatWork: (id) => g.formatWork(id),
