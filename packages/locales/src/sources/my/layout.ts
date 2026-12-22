@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label} ကို အတန်း {row}၊ ကော်လံ {column} တွင် ချပြီးပါပြီ။',
   cancelled: '{label} ကို အတန်း {row}၊ ကော်လံ {column} သို့ ပြန်ထားပြီးပါပြီ။',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'အစမ်းကြည့်ရန်',
+  close: 'ပိတ်ရန်',
+  previous: 'ယခင်',
+  next: 'နောက်',
+  zoomIn: 'ချဲ့ကြည့်ရန်',
+  zoomOut: 'ချုံ့ကြည့်ရန်',
+  rotateLeft: 'ဘယ်ဘက်သို့ လှည့်ရန်',
+  rotateRight: 'ညာဘက်သို့ လှည့်ရန်',
+  flipHorizontal: 'အလျားလိုက် လှန်ရန်',
+  flipVertical: 'ဒေါင်လိုက် လှန်ရန်',
+  reset: 'မူလအတိုင်း ပြန်ထားရန်',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'အောင်မြင်မှု',
+  error: 'အမှား',
+  info: 'အချက်အလက်',
+  warning: 'သတိပေးချက်',
+  notFound: 'စာမျက်နှာ မတွေ့ပါ',
+  forbidden: 'ဝင်ရောက်ခွင့် ငြင်းပယ်ခံရသည်',
+  serverError: 'ဆာဗာ အမှား',
+});

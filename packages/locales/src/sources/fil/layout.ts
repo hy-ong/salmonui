@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Ibinaba ang {label} sa row {row}, column {column}.',
   cancelled: 'Ibinalik ang {label} sa row {row}, column {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Preview',
+  close: 'Isara',
+  previous: 'Nakaraan',
+  next: 'Susunod',
+  zoomIn: 'Mag-zoom in',
+  zoomOut: 'Mag-zoom out',
+  rotateLeft: 'I-rotate pakaliwa',
+  rotateRight: 'I-rotate pakanan',
+  flipHorizontal: 'I-flip nang pahalang',
+  flipVertical: 'I-flip nang patayo',
+  reset: 'I-reset',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Tagumpay',
+  error: 'Error',
+  info: 'Impormasyon',
+  warning: 'Babala',
+  notFound: 'Hindi nahanap ang page',
+  forbidden: 'Tinanggihan ang access',
+  serverError: 'Error sa server',
+});

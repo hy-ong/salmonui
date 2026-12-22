@@ -16,3 +16,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Umiestnené: {label}, riadok {row}, stĺpec {column}.',
   cancelled: 'Vrátené späť: {label}, riadok {row}, stĺpec {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Náhľad',
+  close: 'Zavrieť',
+  previous: 'Predchádzajúce',
+  next: 'Nasledujúce',
+  zoomIn: 'Priblížiť',
+  zoomOut: 'Oddialiť',
+  rotateLeft: 'Otočiť doľava',
+  rotateRight: 'Otočiť doprava',
+  flipHorizontal: 'Prevrátiť vodorovne',
+  flipVertical: 'Prevrátiť zvisle',
+  reset: 'Obnoviť',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Úspech',
+  error: 'Chyba',
+  info: 'Informácie',
+  warning: 'Upozornenie',
+  notFound: 'Stránka sa nenašla',
+  forbidden: 'Prístup zamietnutý',
+  serverError: 'Chyba servera',
+});

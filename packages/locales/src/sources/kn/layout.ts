@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'ಬಿಡಲಾಗಿದೆ: {label}. ಸಾಲು {row}, ಕಾಲಮ್ {column}.',
   cancelled: 'ಮೂಲ ಸ್ಥಾನಕ್ಕೆ ಮರಳಿಸಲಾಗಿದೆ: {label}. ಸಾಲು {row}, ಕಾಲಮ್ {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'ಪೂರ್ವವೀಕ್ಷಣೆ',
+  close: 'ಮುಚ್ಚಿ',
+  previous: 'ಹಿಂದಿನ',
+  next: 'ಮುಂದಿನ',
+  zoomIn: 'ಜೂಮ್ ಇನ್',
+  zoomOut: 'ಜೂಮ್ ಔಟ್',
+  rotateLeft: 'ಎಡಕ್ಕೆ ತಿರುಗಿಸಿ',
+  rotateRight: 'ಬಲಕ್ಕೆ ತಿರುಗಿಸಿ',
+  flipHorizontal: 'ಅಡ್ಡಲಾಗಿ ಫ್ಲಿಪ್ ಮಾಡಿ',
+  flipVertical: 'ಲಂಬವಾಗಿ ಫ್ಲಿಪ್ ಮಾಡಿ',
+  reset: 'ಮರುಹೊಂದಿಸಿ',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'ಯಶಸ್ಸು',
+  error: 'ದೋಷ',
+  info: 'ಮಾಹಿತಿ',
+  warning: 'ಎಚ್ಚರಿಕೆ',
+  notFound: 'ಪುಟ ಕಂಡುಬಂದಿಲ್ಲ',
+  forbidden: 'ಪ್ರವೇಶವನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ',
+  serverError: 'ಸರ್ವರ್ ದೋಷ',
+});

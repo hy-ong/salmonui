@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'सोडलें: {label}. ओळ {row}, स्तंभ {column}.',
   cancelled: 'मूळ सुवातेर परत हाडलें: {label}. ओळ {row}, स्तंभ {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'पूर्वदर्शन',
+  close: 'बंद करात',
+  previous: 'फाटलें',
+  next: 'फुडलें',
+  zoomIn: 'व्हड करात',
+  zoomOut: 'ल्हान करात',
+  rotateLeft: 'दावेवटेन घुंवडायात',
+  rotateRight: 'उजवेवटेन घुंवडायात',
+  flipHorizontal: 'आडवें उरफाटें करात',
+  flipVertical: 'उबें उरफाटें करात',
+  reset: 'मूळ स्थितींत हाडात',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'येस',
+  error: 'चूक',
+  info: 'म्हायती',
+  warning: 'शिटकावणी',
+  notFound: 'पान मेळ्ळें ना',
+  forbidden: 'प्रवेश न्हयकारला',
+  serverError: 'सर्व्हर चूक',
+});

@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: спуштено, ред {row}, колона {column}.',
   cancelled: '{label}: враћено, ред {row}, колона {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Преглед',
+  close: 'Затвори',
+  previous: 'Претходно',
+  next: 'Следеће',
+  zoomIn: 'Увећај',
+  zoomOut: 'Умањи',
+  rotateLeft: 'Ротирај улево',
+  rotateRight: 'Ротирај удесно',
+  flipHorizontal: 'Преокрени хоризонтално',
+  flipVertical: 'Преокрени вертикално',
+  reset: 'Врати на почетно',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Успех',
+  error: 'Грешка',
+  info: 'Информације',
+  warning: 'Упозорење',
+  notFound: 'Страница није пронађена',
+  forbidden: 'Приступ је одбијен',
+  serverError: 'Грешка сервера',
+});

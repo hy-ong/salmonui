@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label} வைக்கப்பட்டது: வரிசை {row}, நெடுவரிசை {column}.',
   cancelled: '{label} பழைய இடத்திற்குத் திரும்பியது: வரிசை {row}, நெடுவரிசை {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'முன்னோட்டம்',
+  close: 'மூடு',
+  previous: 'முந்தையது',
+  next: 'அடுத்தது',
+  zoomIn: 'பெரிதாக்கு',
+  zoomOut: 'சிறிதாக்கு',
+  rotateLeft: 'இடப்புறம் சுழற்று',
+  rotateRight: 'வலப்புறம் சுழற்று',
+  flipHorizontal: 'கிடைமட்டமாகப் புரட்டு',
+  flipVertical: 'செங்குத்தாகப் புரட்டு',
+  reset: 'மீட்டமை',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'வெற்றி',
+  error: 'பிழை',
+  info: 'தகவல்',
+  warning: 'எச்சரிக்கை',
+  notFound: 'பக்கம் கிடைக்கவில்லை',
+  forbidden: 'அணுகல் மறுக்கப்பட்டது',
+  serverError: 'சேவையகப் பிழை',
+});

@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Đã thả {label} tại hàng {row}, cột {column}.',
   cancelled: '{label} đã trở về hàng {row}, cột {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Xem trước',
+  close: 'Đóng',
+  previous: 'Trước',
+  next: 'Sau',
+  zoomIn: 'Phóng to',
+  zoomOut: 'Thu nhỏ',
+  rotateLeft: 'Xoay trái',
+  rotateRight: 'Xoay phải',
+  flipHorizontal: 'Lật ngang',
+  flipVertical: 'Lật dọc',
+  reset: 'Đặt lại',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Thành công',
+  error: 'Lỗi',
+  info: 'Thông tin',
+  warning: 'Cảnh báo',
+  notFound: 'Không tìm thấy trang',
+  forbidden: 'Truy cập bị từ chối',
+  serverError: 'Lỗi máy chủ',
+});

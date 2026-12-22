@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label} を {row} 行目、{column} 列目にドロップしました。',
   cancelled: '{label} を {row} 行目、{column} 列目に戻しました。',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'プレビュー',
+  close: '閉じる',
+  previous: '前へ',
+  next: '次へ',
+  zoomIn: '拡大',
+  zoomOut: '縮小',
+  rotateLeft: '左に回転',
+  rotateRight: '右に回転',
+  flipHorizontal: '左右反転',
+  flipVertical: '上下反転',
+  reset: 'リセット',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: '成功',
+  error: 'エラー',
+  info: '情報',
+  warning: '警告',
+  notFound: 'ページが見つかりません',
+  forbidden: 'アクセスが拒否されました',
+  serverError: 'サーバーエラー',
+});

@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Kacharisqa: {label}. Wachu {row}, kulumna {column}.',
   cancelled: 'Kutichisqa: {label}. Wachu {row}, kulumna {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Ñawpaqta qaway',
+  close: 'Wichqay',
+  previous: 'Ñawpaq',
+  next: 'Qatiq',
+  zoomIn: 'Hatunyachiy',
+  zoomOut: 'Huchuyyachiy',
+  rotateLeft: 'Lluqiman muyuchiy',
+  rotateRight: 'Pañaman muyuchiy',
+  flipHorizontal: 'Kinrayman tikray',
+  flipVertical: 'Sayaqman tikray',
+  reset: 'Qallariyninman kutichiy',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Allin',
+  error: 'Pantay',
+  info: 'Willakuy',
+  warning: 'Musyachiy',
+  notFound: 'Panqaqa manam tarisqachu',
+  forbidden: 'Mana yaykunapaq saqillasqachu',
+  serverError: 'Sirwidur pantay',
+});

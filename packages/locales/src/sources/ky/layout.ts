@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Коюлду: {label}. Сап: {row}, мамыча: {column}.',
   cancelled: 'Мурунку ордуна кайтарылды: {label}. Сап: {row}, мамыча: {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Алдын ала көрүү',
+  close: 'Жабуу',
+  previous: 'Мурунку',
+  next: 'Кийинки',
+  zoomIn: 'Чоңойтуу',
+  zoomOut: 'Кичирейтүү',
+  rotateLeft: 'Солго буруу',
+  rotateRight: 'Оңго буруу',
+  flipHorizontal: 'Туурасынан чагылдыруу',
+  flipVertical: 'Тигинен чагылдыруу',
+  reset: 'Баштапкы абалга келтирүү',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Ийгилик',
+  error: 'Ката',
+  info: 'Маалымат',
+  warning: 'Эскертүү',
+  notFound: 'Барак табылган жок',
+  forbidden: 'Кирүүгө тыюу салынган',
+  serverError: 'Сервер катасы',
+});

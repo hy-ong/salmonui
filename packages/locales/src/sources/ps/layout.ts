@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: کېښودل شو، کتار {row}، ستن {column}.',
   cancelled: '{label}: بېرته خپل ځای ته ولاړ، کتار {row}، ستن {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'مخکتنه',
+  close: 'بندول',
+  previous: 'مخکینی',
+  next: 'بل',
+  zoomIn: 'لویول',
+  zoomOut: 'کوچنی کول',
+  rotateLeft: 'کیڼ لور ته څرخول',
+  rotateRight: 'ښي لور ته څرخول',
+  flipHorizontal: 'افقي سرچپه کول',
+  flipVertical: 'عمودي سرچپه کول',
+  reset: 'لومړني حالت ته ستنول',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'بریا',
+  error: 'تېروتنه',
+  info: 'مالومات',
+  warning: 'خبرداری',
+  notFound: 'مخ ونه موندل شو',
+  forbidden: 'لاسرسی رد شو',
+  serverError: 'د سرور تېروتنه',
+});

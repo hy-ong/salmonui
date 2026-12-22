@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Пуснат панел: {label}, ред {row}, колона {column}.',
   cancelled: 'Върнат панел: {label}, ред {row}, колона {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Визуализация',
+  close: 'Затваряне',
+  previous: 'Назад',
+  next: 'Напред',
+  zoomIn: 'Увеличаване',
+  zoomOut: 'Намаляване',
+  rotateLeft: 'Завъртане наляво',
+  rotateRight: 'Завъртане надясно',
+  flipHorizontal: 'Обръщане по хоризонтала',
+  flipVertical: 'Обръщане по вертикала',
+  reset: 'Нулиране',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Успех',
+  error: 'Грешка',
+  info: 'Информация',
+  warning: 'Предупреждение',
+  notFound: 'Страницата не е намерена',
+  forbidden: 'Достъпът е отказан',
+  serverError: 'Грешка в сървъра',
+});

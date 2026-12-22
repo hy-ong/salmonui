@@ -16,3 +16,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: wotkładźene, linka {row}, špalta {column}.',
   cancelled: '{label}: wróćene, linka {row}, špalta {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Přehlad',
+  close: 'Začinić',
+  previous: 'Wróćo',
+  next: 'Dale',
+  zoomIn: 'Powjetšić',
+  zoomOut: 'Pomjeńšić',
+  rotateLeft: 'Nalěwo wjerćeć',
+  rotateRight: 'Naprawo wjerćeć',
+  flipHorizontal: 'Horicontalnje špihelować',
+  flipVertical: 'Wertikalnje špihelować',
+  reset: 'Wróćo stajić',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Wuspěch',
+  error: 'Zmylk',
+  info: 'Informacije',
+  warning: 'Warnowanje',
+  notFound: 'Strona njeje so namakała',
+  forbidden: 'Přistup wotpokazany',
+  serverError: 'Serwerowy zmylk',
+});

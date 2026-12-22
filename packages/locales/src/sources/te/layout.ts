@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'వదిలినది: {label}. అడ్డు వరుస {row}, నిలువు వరుస {column}.',
   cancelled: 'పాత స్థానానికి తిరిగి వచ్చినది: {label}. అడ్డు వరుస {row}, నిలువు వరుస {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'ప్రివ్యూ',
+  close: 'మూసివేయండి',
+  previous: 'మునుపటిది',
+  next: 'తర్వాతిది',
+  zoomIn: 'దగ్గరగా చూపండి',
+  zoomOut: 'దూరంగా చూపండి',
+  rotateLeft: 'ఎడమకు తిప్పండి',
+  rotateRight: 'కుడికి తిప్పండి',
+  flipHorizontal: 'అడ్డంగా ప్రతిబింబించండి',
+  flipVertical: 'నిలువుగా ప్రతిబింబించండి',
+  reset: 'రీసెట్ చేయండి',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'విజయం',
+  error: 'లోపం',
+  info: 'సమాచారం',
+  warning: 'హెచ్చరిక',
+  notFound: 'పేజీ కనుగొనబడలేదు',
+  forbidden: 'యాక్సెస్ నిరాకరించబడింది',
+  serverError: 'సర్వర్ లోపం',
+});

@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'បានទម្លាក់ {label} នៅជួរដេកទី {row}, ជួរឈរទី {column}។',
   cancelled: 'បានដាក់ {label} ត្រឡប់ទៅជួរដេកទី {row}, ជួរឈរទី {column} វិញ។',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'មើលជាមុន',
+  close: 'បិទ',
+  previous: 'មុន',
+  next: 'បន្ទាប់',
+  zoomIn: 'ពង្រីក',
+  zoomOut: 'បង្រួម',
+  rotateLeft: 'បង្វិលទៅឆ្វេង',
+  rotateRight: 'បង្វិលទៅស្ដាំ',
+  flipHorizontal: 'ត្រឡប់ផ្ដេក',
+  flipVertical: 'ត្រឡប់បញ្ឈរ',
+  reset: 'កំណត់ឡើងវិញ',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'ជោគជ័យ',
+  error: 'កំហុស',
+  info: 'ព័ត៌មាន',
+  warning: 'ការព្រមាន',
+  notFound: 'រកមិនឃើញទំព័រ',
+  forbidden: 'ការចូលប្រើត្រូវបានបដិសេធ',
+  serverError: 'កំហុសម៉ាស៊ីនមេ',
+});

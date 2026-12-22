@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Pušćone: {label}, smužka {row}, słup {column}.',
   cancelled: 'Slědk stajone: {label}, smužka {row}, słup {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Pśeglěd',
+  close: 'Zacyniś',
+  previous: 'Slědk',
+  next: 'Dalej',
+  zoomIn: 'Pówětšyś',
+  zoomOut: 'Pómjeńšyś',
+  rotateLeft: 'Nalěwo wjerśeś',
+  rotateRight: 'Napšawo wjerśeś',
+  flipHorizontal: 'Horicontalnje wótbłyšćowaś',
+  flipVertical: 'Wertikalnje wótbłyšćowaś',
+  reset: 'Slědk stajiś',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Wuspěch',
+  error: 'Zmólka',
+  info: 'Informacije',
+  warning: 'Warnowanje',
+  notFound: 'Bok njejo se namakał',
+  forbidden: 'Pśistup wótpokazany',
+  serverError: 'Serwerowa zmólka',
+});

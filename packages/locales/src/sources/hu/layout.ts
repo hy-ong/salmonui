@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label} letéve: {row}. sor, {column}. oszlop.',
   cancelled: '{label} visszakerült az eredeti helyére: {row}. sor, {column}. oszlop.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Előnézet',
+  close: 'Bezárás',
+  previous: 'Előző',
+  next: 'Következő',
+  zoomIn: 'Nagyítás',
+  zoomOut: 'Kicsinyítés',
+  rotateLeft: 'Forgatás balra',
+  rotateRight: 'Forgatás jobbra',
+  flipHorizontal: 'Vízszintes tükrözés',
+  flipVertical: 'Függőleges tükrözés',
+  reset: 'Visszaállítás',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Siker',
+  error: 'Hiba',
+  info: 'Információ',
+  warning: 'Figyelmeztetés',
+  notFound: 'Az oldal nem található',
+  forbidden: 'Hozzáférés megtagadva',
+  serverError: 'Kiszolgálóhiba',
+});

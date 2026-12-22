@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'A gbé {label} kalẹ̀ sí ìlà {row}, òpó {column}.',
   cancelled: '{label} ti padà sí ìlà {row}, òpó {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Àyẹ̀wò ṣáájú',
+  close: 'Pa dé',
+  previous: 'Èyí tó ṣáájú',
+  next: 'Èyí tó kàn',
+  zoomIn: 'Mú un tóbi sí i',
+  zoomOut: 'Mú un kéré sí i',
+  rotateLeft: 'Yí i sósì',
+  rotateRight: 'Yí i sọ́tùn-ún',
+  flipHorizontal: 'Dojú rẹ̀ kọ òdìkejì ní ìbú',
+  flipVertical: 'Dojú rẹ̀ kọ òdìkejì ní òòró',
+  reset: 'Dá a padà sí ìbẹ̀rẹ̀',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Àṣeyọrí',
+  error: 'Àṣìṣe',
+  info: 'Àlàyé',
+  warning: 'Ìkìlọ̀',
+  notFound: 'A kò rí ojú ìwé náà',
+  forbidden: 'A kọ̀ láti gbà ọ́ wọlé',
+  serverError: 'Àṣìṣe sáfà',
+});

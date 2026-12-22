@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'رکھا گیا پینل: {label}۔ قطار {row}، کالم {column}۔',
   cancelled: '{label}: سابقہ مقام پر واپسی، قطار {row}، کالم {column}۔',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'پیش منظر',
+  close: 'بند کریں',
+  previous: 'پچھلا',
+  next: 'اگلا',
+  zoomIn: 'زوم ان کریں',
+  zoomOut: 'زوم آؤٹ کریں',
+  rotateLeft: 'بائیں گھمائیں',
+  rotateRight: 'دائیں گھمائیں',
+  flipHorizontal: 'افقی طور پر پلٹیں',
+  flipVertical: 'عمودی طور پر پلٹیں',
+  reset: 'ری سیٹ کریں',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'کامیابی',
+  error: 'خرابی',
+  info: 'معلومات',
+  warning: 'انتباہ',
+  notFound: 'صفحہ نہیں ملا',
+  forbidden: 'رسائی مسترد کر دی گئی',
+  serverError: 'سرور کی خرابی',
+});

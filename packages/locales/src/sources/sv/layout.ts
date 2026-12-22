@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: panelen har släppts på rad {row}, kolumn {column}.',
   cancelled: '{label}: panelen har återgått till rad {row}, kolumn {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Förhandsgranska',
+  close: 'Stäng',
+  previous: 'Föregående',
+  next: 'Nästa',
+  zoomIn: 'Zooma in',
+  zoomOut: 'Zooma ut',
+  rotateLeft: 'Rotera åt vänster',
+  rotateRight: 'Rotera åt höger',
+  flipHorizontal: 'Vänd horisontellt',
+  flipVertical: 'Vänd vertikalt',
+  reset: 'Återställ',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Lyckades',
+  error: 'Fel',
+  info: 'Information',
+  warning: 'Varning',
+  notFound: 'Sidan hittades inte',
+  forbidden: 'Åtkomst nekad',
+  serverError: 'Serverfel',
+});

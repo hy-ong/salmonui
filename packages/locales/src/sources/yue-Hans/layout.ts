@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label} 放咗喺第 {row} 行第 {column} 列。',
   cancelled: '{label} 返咗去第 {row} 行第 {column} 列。',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: '预览',
+  close: '关闭',
+  previous: '上一张',
+  next: '下一张',
+  zoomIn: '放大',
+  zoomOut: '缩小',
+  rotateLeft: '向左旋转',
+  rotateRight: '向右旋转',
+  flipHorizontal: '水平翻转',
+  flipVertical: '垂直翻转',
+  reset: '重置',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: '成功',
+  error: '错误',
+  info: '信息',
+  warning: '警告',
+  notFound: '搵唔到页面',
+  forbidden: '拒绝访问',
+  serverError: '服务器错误',
+});

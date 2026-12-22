@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Απόθεση: {label}, γραμμή {row}, στήλη {column}.',
   cancelled: 'Επιστροφή: {label}, γραμμή {row}, στήλη {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Προεπισκόπηση',
+  close: 'Κλείσιμο',
+  previous: 'Προηγούμενο',
+  next: 'Επόμενο',
+  zoomIn: 'Μεγέθυνση',
+  zoomOut: 'Σμίκρυνση',
+  rotateLeft: 'Περιστροφή αριστερά',
+  rotateRight: 'Περιστροφή δεξιά',
+  flipHorizontal: 'Οριζόντια αναστροφή',
+  flipVertical: 'Κατακόρυφη αναστροφή',
+  reset: 'Επαναφορά',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Επιτυχία',
+  error: 'Σφάλμα',
+  info: 'Πληροφορίες',
+  warning: 'Προειδοποίηση',
+  notFound: 'Η σελίδα δεν βρέθηκε',
+  forbidden: 'Δεν επιτρέπεται η πρόσβαση',
+  serverError: 'Σφάλμα διακομιστή',
+});

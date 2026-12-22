@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'राखियो: {label}। पङ्क्ति {row}, स्तम्भ {column}।',
   cancelled: 'पहिलेको स्थानमा फर्काइयो: {label}। पङ्क्ति {row}, स्तम्भ {column}।',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'पूर्वावलोकन',
+  close: 'बन्द गर्नुहोस्',
+  previous: 'अघिल्लो',
+  next: 'अर्को',
+  zoomIn: 'ठुलो पार्नुहोस्',
+  zoomOut: 'सानो पार्नुहोस्',
+  rotateLeft: 'बायाँतिर घुमाउनुहोस्',
+  rotateRight: 'दायाँतिर घुमाउनुहोस्',
+  flipHorizontal: 'तेर्सो पल्टाउनुहोस्',
+  flipVertical: 'ठाडो पल्टाउनुहोस्',
+  reset: 'रिसेट गर्नुहोस्',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'सफलता',
+  error: 'त्रुटि',
+  info: 'जानकारी',
+  warning: 'चेतावनी',
+  notFound: 'पृष्ठ फेला परेन',
+  forbidden: 'पहुँच अस्वीकृत',
+  serverError: 'सर्भर त्रुटि',
+});

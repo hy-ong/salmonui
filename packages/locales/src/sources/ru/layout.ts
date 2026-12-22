@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Размещена панель: {label}. Строка {row}, столбец {column}.',
   cancelled: 'Возвращена на место панель: {label}. Строка {row}, столбец {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Предпросмотр',
+  close: 'Закрыть',
+  previous: 'Назад',
+  next: 'Вперёд',
+  zoomIn: 'Увеличить',
+  zoomOut: 'Уменьшить',
+  rotateLeft: 'Повернуть влево',
+  rotateRight: 'Повернуть вправо',
+  flipHorizontal: 'Отразить по горизонтали',
+  flipVertical: 'Отразить по вертикали',
+  reset: 'Сбросить',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Успех',
+  error: 'Ошибка',
+  info: 'Информация',
+  warning: 'Предупреждение',
+  notFound: 'Страница не найдена',
+  forbidden: 'Доступ запрещён',
+  serverError: 'Ошибка сервера',
+});

@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Адпушчана: {label}. Радок {row}, слупок {column}.',
   cancelled: 'Вернута на месца: {label}. Радок {row}, слупок {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Папярэдні прагляд',
+  close: 'Закрыць',
+  previous: 'Назад',
+  next: 'Далей',
+  zoomIn: 'Павялічыць',
+  zoomOut: 'Паменшыць',
+  rotateLeft: 'Павярнуць улева',
+  rotateRight: 'Павярнуць управа',
+  flipHorizontal: 'Адлюстраваць па гарызанталі',
+  flipVertical: 'Адлюстраваць па вэртыкалі',
+  reset: 'Скінуць',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Посьпех',
+  error: 'Памылка',
+  info: 'Інфармацыя',
+  warning: 'Папярэджаньне',
+  notFound: 'Старонка ня знойдзеная',
+  forbidden: 'Доступ забаронены',
+  serverError: 'Памылка сэрвэра',
+});

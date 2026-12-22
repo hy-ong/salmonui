@@ -16,3 +16,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Nomests: {label}. Rinda: {row}, kolonna: {column}.',
   cancelled: 'Atgriezts sākotnējā vietā: {label}. Rinda: {row}, kolonna: {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Priekšskatījums',
+  close: 'Aizvērt',
+  previous: 'Iepriekšējais',
+  next: 'Nākamais',
+  zoomIn: 'Tuvināt',
+  zoomOut: 'Tālināt',
+  rotateLeft: 'Pagriezt pa kreisi',
+  rotateRight: 'Pagriezt pa labi',
+  flipHorizontal: 'Apvērst horizontāli',
+  flipVertical: 'Apvērst vertikāli',
+  reset: 'Atiestatīt',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Izdevās',
+  error: 'Kļūda',
+  info: 'Informācija',
+  warning: 'Brīdinājums',
+  notFound: 'Lappuse nav atrasta',
+  forbidden: 'Piekļuve liegta',
+  serverError: 'Servera kļūda',
+});

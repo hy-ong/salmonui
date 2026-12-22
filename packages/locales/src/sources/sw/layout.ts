@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Paneli imewekwa: {label}, safu mlalo ya {row}, safu wima ya {column}.',
   cancelled: 'Paneli imerudishwa: {label}, safu mlalo ya {row}, safu wima ya {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Kagua kwanza',
+  close: 'Funga',
+  previous: 'Iliyotangulia',
+  next: 'Inayofuata',
+  zoomIn: 'Kuza mwonekano',
+  zoomOut: 'Punguza mwonekano',
+  rotateLeft: 'Zungusha kushoto',
+  rotateRight: 'Zungusha kulia',
+  flipHorizontal: 'Pindua kwa mlalo',
+  flipVertical: 'Pindua kwa wima',
+  reset: 'Weka upya',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Mafanikio',
+  error: 'Hitilafu',
+  info: 'Maelezo',
+  warning: 'Tahadhari',
+  notFound: 'Ukurasa haujapatikana',
+  forbidden: 'Ufikiaji umekataliwa',
+  serverError: 'Hitilafu ya seva',
+});

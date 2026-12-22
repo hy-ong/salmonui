@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: deixat anar a la fila {row}, columna {column}.',
   cancelled: '{label}: retornat a la fila {row}, columna {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Previsualització',
+  close: 'Tanca',
+  previous: 'Anterior',
+  next: 'Següent',
+  zoomIn: 'Amplia',
+  zoomOut: 'Redueix',
+  rotateLeft: 'Gira a l’esquerra',
+  rotateRight: 'Gira a la dreta',
+  flipHorizontal: 'Capgira horitzontalment',
+  flipVertical: 'Capgira verticalment',
+  reset: 'Restableix',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Èxit',
+  error: 'Error',
+  info: 'Informació',
+  warning: 'Avís',
+  notFound: 'No s’ha trobat la pàgina',
+  forbidden: 'Accés denegat',
+  serverError: 'Error del servidor',
+});

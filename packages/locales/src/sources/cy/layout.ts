@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: gollyngwyd yn rhes {row}, colofn {column}.',
   cancelled: '{label}: dychwelwyd i res {row}, colofn {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Rhagolwg',
+  close: 'Cau',
+  previous: 'Blaenorol',
+  next: 'Nesaf',
+  zoomIn: 'Chwyddo',
+  zoomOut: 'Lleihau',
+  rotateLeft: 'Cylchdroi i’r chwith',
+  rotateRight: 'Cylchdroi i’r dde',
+  flipHorizontal: 'Fflipio’n llorweddol',
+  flipVertical: 'Fflipio’n fertigol',
+  reset: 'Ailosod',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Llwyddiant',
+  error: 'Gwall',
+  info: 'Gwybodaeth',
+  warning: 'Rhybudd',
+  notFound: 'Heb ganfod y dudalen',
+  forbidden: 'Gwrthodwyd mynediad',
+  serverError: 'Gwall gweinydd',
+});

@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label} орналастырылды: {row}-жол, {column}-баған.',
   cancelled: '{label} бұрынғы орнына қайтарылды: {row}-жол, {column}-баған.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Алдын ала қарау',
+  close: 'Жабу',
+  previous: 'Алдыңғы',
+  next: 'Келесі',
+  zoomIn: 'Үлкейту',
+  zoomOut: 'Кішірейту',
+  rotateLeft: 'Солға бұру',
+  rotateRight: 'Оңға бұру',
+  flipHorizontal: 'Көлденеңінен аудару',
+  flipVertical: 'Тігінен аудару',
+  reset: 'Бастапқы күйіне қайтару',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Сәтті',
+  error: 'Қате',
+  info: 'Ақпарат',
+  warning: 'Ескерту',
+  notFound: 'Бет табылмады',
+  forbidden: 'Кіруге тыйым салынған',
+  serverError: 'Сервер қатесі',
+});

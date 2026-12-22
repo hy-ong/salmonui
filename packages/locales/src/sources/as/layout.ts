@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'এৰি দিয়া হ’ল: {label}, শাৰী {row}, স্তম্ভ {column}।',
   cancelled: 'পূৰ্বৰ স্থানলৈ ঘূৰি গ’ল: {label}, শাৰী {row}, স্তম্ভ {column}।',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'পূৰ্বদৰ্শন',
+  close: 'বন্ধ কৰক',
+  previous: 'পূৰ্বৱৰ্তী',
+  next: 'পৰৱৰ্তী',
+  zoomIn: 'জুম ইন কৰক',
+  zoomOut: 'জুম আউট কৰক',
+  rotateLeft: 'বাওঁফালে ঘূৰাওক',
+  rotateRight: 'সোঁফালে ঘূৰাওক',
+  flipHorizontal: 'আনুভূমিকভাৱে ওলোটাওক',
+  flipVertical: 'উলম্বভাৱে ওলোটাওক',
+  reset: 'ৰিছেট কৰক',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'সফলতা',
+  error: 'আসোঁৱাহ',
+  info: 'তথ্য',
+  warning: 'সতৰ্কবাণী',
+  notFound: 'পৃষ্ঠা পোৱা নগ’ল',
+  forbidden: 'প্ৰৱেশ অস্বীকাৰ কৰা হ’ল',
+  serverError: 'ছাৰ্ভাৰ আসোঁৱাহ',
+});

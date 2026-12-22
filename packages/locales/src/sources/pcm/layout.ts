@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'You don drop {label} for row {row}, column {column}.',
   cancelled: '{label} don go back to row {row}, column {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'See how e go look',
+  close: 'Close am',
+  previous: 'Di one before',
+  next: 'Di next one',
+  zoomIn: 'Make am big',
+  zoomOut: 'Make am small',
+  rotateLeft: 'Turn am go left',
+  rotateRight: 'Turn am go right',
+  flipHorizontal: 'Flip am left and right',
+  flipVertical: 'Flip am up and down',
+  reset: 'Return am to how e be',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'E work',
+  error: 'E get error',
+  info: 'Informashon',
+  warning: 'Warnin',
+  notFound: 'We no find di page',
+  forbidden: 'Dem no gri you enta',
+  serverError: 'Server error',
+});

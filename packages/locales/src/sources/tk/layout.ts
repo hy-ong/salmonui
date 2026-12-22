@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Goýuldy: {label}. Setir {row}, sütün {column}.',
   cancelled: 'Öňki ornuna gaýtaryldy: {label}. Setir {row}, sütün {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Deslapky görnüş',
+  close: 'Ýap',
+  previous: 'Öňki',
+  next: 'Indiki',
+  zoomIn: 'Ulalt',
+  zoomOut: 'Kiçelt',
+  rotateLeft: 'Çepe aýla',
+  rotateRight: 'Saga aýla',
+  flipHorizontal: 'Keseligine şekillendir',
+  flipVertical: 'Dikligine şekillendir',
+  reset: 'Başlangyç ýagdaýa getir',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Üstünlik',
+  error: 'Ýalňyşlyk',
+  info: 'Maglumat',
+  warning: 'Duýduryş',
+  notFound: 'Sahypa tapylmady',
+  forbidden: 'Giriş gadagan edildi',
+  serverError: 'Serwer ýalňyşlygy',
+});

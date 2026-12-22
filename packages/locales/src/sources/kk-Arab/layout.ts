@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label} ورنالاستىرىلدى: {row}-جول، {column}-باعان.',
   cancelled: '{label} بۇرىنعى ورنىنا قايتارىلدى: {row}-جول، {column}-باعان.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'الدىن الا قاراۋ',
+  close: 'جابۋ',
+  previous: 'الدىڭعى',
+  next: 'كەلەسى',
+  zoomIn: 'ۇلكەيتۋ',
+  zoomOut: 'كىشىرەيتۋ',
+  rotateLeft: 'سولعا بۇرۋ',
+  rotateRight: 'وڭعا بۇرۋ',
+  flipHorizontal: 'كولدەنەڭىنەن اۋدارۋ',
+  flipVertical: 'تىگىنەن اۋدارۋ',
+  reset: 'باستاپقى كۇيىنە قايتارۋ',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'ٴساتتى',
+  error: 'قاتە',
+  info: 'اقپارات',
+  warning: 'ەسكەرتۋ',
+  notFound: 'بەت تابىلمادى',
+  forbidden: 'كىرۋگە تىيىم سالىنعان',
+  serverError: 'سەرۆەر قاتەسى',
+});

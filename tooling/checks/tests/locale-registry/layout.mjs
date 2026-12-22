@@ -6,4 +6,6 @@
 export default {
   splitter: { keys: ['resizePane'] },
   dashboardLayout: { defaults: [{ module: 'packages/layout/dist/dashboard-layout/DashboardLayout.js', export: 'DASHBOARD_LAYOUT_DEFAULT_LOCALE_TEXT' }] },
+  image: { defaults: [{ module: 'packages/layout/dist/image/text.js', export: 'IMAGE_DEFAULT_LOCALE_TEXT' }] },
+  result: { defaults: [{ module: 'packages/layout/dist/result/text.js', export: 'RESULT_DEFAULT_LOCALE_TEXT' }] },
 };

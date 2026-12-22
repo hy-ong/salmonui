@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: sleppt í röð {row}, dálki {column}.',
   cancelled: '{label}: fært aftur í röð {row}, dálk {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Forskoðun',
+  close: 'Loka',
+  previous: 'Fyrra',
+  next: 'Næsta',
+  zoomIn: 'Auka aðdrátt',
+  zoomOut: 'Minnka aðdrátt',
+  rotateLeft: 'Snúa til vinstri',
+  rotateRight: 'Snúa til hægri',
+  flipHorizontal: 'Spegla lárétt',
+  flipVertical: 'Spegla lóðrétt',
+  reset: 'Endurstilla',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Aðgerð tókst',
+  error: 'Villa',
+  info: 'Upplýsingar',
+  warning: 'Viðvörun',
+  notFound: 'Síðan fannst ekki',
+  forbidden: 'Aðgangi hafnað',
+  serverError: 'Villa á þjóni',
+});

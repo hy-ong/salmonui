@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label} diculake ing larik {row}, kolom {column}.',
   cancelled: '{label} dibalekake menyang larik {row}, kolom {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Pratuduh',
+  close: 'Tutup',
+  previous: 'Sadurunge',
+  next: 'Sabanjure',
+  zoomIn: 'Gedhekake',
+  zoomOut: 'Cilikake',
+  rotateLeft: 'Puter ngiwa',
+  rotateRight: 'Puter nengen',
+  flipHorizontal: 'Walik horisontal',
+  flipVertical: 'Walik vertikal',
+  reset: 'Balekake kaya wiwitan',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Kasil',
+  error: 'Kasalahan',
+  info: 'Informasi',
+  warning: 'Pepeling',
+  notFound: 'Kaca ora ditemokake',
+  forbidden: 'Akses ditolak',
+  serverError: 'Kasalahan server',
+});

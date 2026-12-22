@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Тавьсан: {label}. Мөр {row}, багана {column}.',
   cancelled: 'Хуучин байрлалд нь буцаасан: {label}. Мөр {row}, багана {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Урьдчилан харах',
+  close: 'Хаах',
+  previous: 'Өмнөх',
+  next: 'Дараагийн',
+  zoomIn: 'Томруулах',
+  zoomOut: 'Жижигрүүлэх',
+  rotateLeft: 'Зүүн тийш эргүүлэх',
+  rotateRight: 'Баруун тийш эргүүлэх',
+  flipHorizontal: 'Хэвтээ чиглэлд толин тусгах',
+  flipVertical: 'Босоо чиглэлд толин тусгах',
+  reset: 'Анхны байдалд оруулах',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Амжилт',
+  error: 'Алдаа',
+  info: 'Мэдээлэл',
+  warning: 'Анхааруулга',
+  notFound: 'Хуудас олдсонгүй',
+  forbidden: 'Хандах эрхгүй',
+  serverError: 'Серверийн алдаа',
+});

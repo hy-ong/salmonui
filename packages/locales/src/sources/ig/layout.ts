@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'E dobela {label} n’ahịrị {row}, kọlụm {column}.',
   cancelled: '{label} alaghachila n’ahịrị {row}, kọlụm {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Nlele tupu e mechaa',
+  close: 'Mechie',
+  previous: 'Nke bu ụzọ',
+  next: 'Nke na-eso',
+  zoomIn: 'Mee ka o buo ibu',
+  zoomOut: 'Mee ka o pee mpe',
+  rotateLeft: 'Tụgharịa n’aka ekpe',
+  rotateRight: 'Tụgharịa n’aka nri',
+  flipHorizontal: 'Kpụgharịa n’akụkụ',
+  flipVertical: 'Kpụgharịa elu na ala',
+  reset: 'Weghachi na mbụ',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Ihe gara nke ọma',
+  error: 'Njehie',
+  info: 'Ozi',
+  warning: 'Ịdọ aka ná ntị',
+  notFound: 'Ahụghị peeji ahụ',
+  forbidden: 'Ajụrụ ohere ịbanye',
+  serverError: 'Njehie sava',
+});

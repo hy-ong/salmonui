@@ -14,3 +14,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: pudotettu, rivi {row}, sarake {column}.',
   cancelled: '{label}: palautettu, rivi {row}, sarake {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Esikatselu',
+  close: 'Sulje',
+  previous: 'Edellinen',
+  next: 'Seuraava',
+  zoomIn: 'Lähennä',
+  zoomOut: 'Loitonna',
+  rotateLeft: 'Kierrä vasemmalle',
+  rotateRight: 'Kierrä oikealle',
+  flipHorizontal: 'Käännä vaakasuunnassa',
+  flipVertical: 'Käännä pystysuunnassa',
+  reset: 'Palauta',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Onnistui',
+  error: 'Virhe',
+  info: 'Tiedot',
+  warning: 'Varoitus',
+  notFound: 'Sivua ei löytynyt',
+  forbidden: 'Pääsy estetty',
+  serverError: 'Palvelinvirhe',
+});

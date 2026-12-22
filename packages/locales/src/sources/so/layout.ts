@@ -17,3 +17,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: waa la dhigay, safka {row}, tiirka {column}.',
   cancelled: '{label}: waa la celiyay, safka {row}, tiirka {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Horudhac',
+  close: 'Xir',
+  previous: 'Kii hore',
+  next: 'Kan xiga',
+  zoomIn: 'Weynee',
+  zoomOut: 'Yaree',
+  rotateLeft: 'Bidix u wareeji',
+  rotateRight: 'Midig u wareeji',
+  flipHorizontal: 'Jiif u rog',
+  flipVertical: 'Joog u rog',
+  reset: 'Sidii hore ku celi',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Guul',
+  error: 'Khalad',
+  info: 'Macluumaad',
+  warning: 'Digniin',
+  notFound: 'Bogga lama helin',
+  forbidden: 'Gelitaanka waa la diiday',
+  serverError: 'Khaladka serferka',
+});

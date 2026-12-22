@@ -15,3 +15,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label} bırakıldı: satır {row}, sütun {column}.',
   cancelled: '{label} geri döndü: satır {row}, sütun {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Önizleme',
+  close: 'Kapat',
+  previous: 'Önceki',
+  next: 'Sonraki',
+  zoomIn: 'Yakınlaştır',
+  zoomOut: 'Uzaklaştır',
+  rotateLeft: 'Sola döndür',
+  rotateRight: 'Sağa döndür',
+  flipHorizontal: 'Yatay çevir',
+  flipVertical: 'Dikey çevir',
+  reset: 'Sıfırla',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Başarılı',
+  error: 'Hata',
+  info: 'Bilgi',
+  warning: 'Uyarı',
+  notFound: 'Sayfa bulunamadı',
+  forbidden: 'Erişim reddedildi',
+  serverError: 'Sunucu hatası',
+});
