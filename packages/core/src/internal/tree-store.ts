@@ -59,12 +59,17 @@
 //     store.checkedIds() (O(n), materialized on demand only).
 //   Focus and rename
 //     store.focusedId, store.setFocused(id), store.renamingId, store.setRenaming(id)
+//   Filter
+//     store.setFilter(test, hide)   marks matches (BIT_MATCH), opens their
+//                                 ancestors without touching expandedIds(),
+//                                 and with `hide` drops every other branch
+//                                 from the visible order
 //   Subscription
 //     store.subscribe(listener), store.getVersion() (any change),
 //     store.getOrderVersion() (model or visible order changed),
 //     store.bits(id) (a number per row for `useSyncExternalStore` narrow
 //     selectors: EXPANDED | SELECTED | CHECKED | MIXED | LOADING | ERROR |
-//     FOCUSED | RENAMING), store.dispose() (aborts pending loads).
+//     FOCUSED | RENAMING | MATCH), store.dispose() (aborts pending loads).
 
 export type TreeKey = string | number;
 
@@ -83,6 +88,8 @@ export const BIT_LOADING = 16;
 export const BIT_ERROR = 32;
 export const BIT_FOCUSED = 64;
 export const BIT_RENAMING = 128;
+/** The node passes the filter (`setFilter`). */
+export const BIT_MATCH = 256;
 
 export type CheckPropagation = 'cascade' | 'none';
 export type LoadStatus = 'idle' | 'loading' | 'error';
@@ -280,6 +287,17 @@ export interface TreeStore<T> {
   checkAll(ids?: readonly TreeKey[]): void;
   uncheckAll(ids?: readonly TreeKey[]): void;
   checkedIds(): TreeKey[];
+  /** Marks loaded nodes that pass `test` and opens their ancestors; `hide` leaves only matches, their ancestors and descendants. `null` ends the filter. */
+  setFilter(test: ((item: T, label: string) => boolean) | null, hide: boolean): void;
+  /** False for a node the filter hides. */
+  isKept(node: number): boolean;
+  /** 1-based position of a node among its shown siblings, and their number. */
+  posinset(node: number): number;
+  setsize(node: number): number;
+  /** Ids whose children were loaded by `loadChildren` (or given to `setLoadedIds`). */
+  loadedIds(): TreeKey[];
+  /** Replaces those ids: a dropped id loses its loaded children and loads again once expanded; an added one counts as loaded. */
+  setLoadedIds(ids: Iterable<TreeKey>): void;
   setFocused(id: TreeKey | null): void;
   setRenaming(id: TreeKey | null): void;
   bits(id: TreeKey): number;
@@ -306,7 +324,16 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
   let focusedId: TreeKey | null = null;
   let renamingId: TreeKey | null = null;
   let model: TreeModel<T> = buildTreeModel(options, loaded);
+  // `exp` is the shown state: the expanded ids plus those the filter opened.
   let exp = new Uint8Array(model.count);
+  const opened = new Set<TreeKey>();
+  let filter: ((item: T, label: string) => boolean) | null = null;
+  let hiding = false;
+  let match: Uint8Array | null = null;
+  let kept: Uint8Array | null = null;
+  // With `hiding`: 1-based position among the kept siblings, and their number per parent (index parent + 1).
+  let pos = new Int32Array(0);
+  let kin = new Int32Array(0);
   let order = new Int32Array(0);
   let labels: (string | undefined)[] = [];
   // Checks: a mark (stamp, value) per node, checked-leaf counts valid as of a stamp.
@@ -349,10 +376,48 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
     let k = 0;
     const size = model.size;
     for (let i = 0; i < n; ) {
-      out[k++] = i;
-      i += exp[i] ? 1 : (size[i] as number);
+      // A hidden node has no shown descendant.
+      const shown = !kept || kept[i] === 1;
+      if (shown) out[k++] = i;
+      i += shown && exp[i] ? 1 : (size[i] as number);
     }
     order = k === n ? out : out.slice(0, k);
+  }
+
+  /** Recomputes matches, the branches the filter opens and the kept nodes (before `flatten`). */
+  function applyFilter(): void {
+    for (const id of opened) {
+      const i = model.index.get(id);
+      if (i !== undefined && !expanded.has(id)) exp[i] = 0;
+    }
+    opened.clear();
+    match = kept = null;
+    if (!filter) return;
+    const n = model.count;
+    match = new Uint8Array(n);
+    const above = new Uint8Array(n);
+    for (let i = n - 1; i >= 0; i--) {
+      if (filter(model.items[i] as T, store.label(i))) match[i] = 1;
+      const p = model.parent[i] as number;
+      if (p >= 0 && (match[i] || above[i])) above[p] = 1;
+    }
+    for (let i = 0; i < n; i++) {
+      if (!above[i]) continue;
+      exp[i] = 1;
+      opened.add(model.ids[i] as TreeKey);
+    }
+    if (!hiding) return;
+    kept = new Uint8Array(n);
+    pos = new Int32Array(n);
+    kin = new Int32Array(n + 1);
+    const under = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const p = model.parent[i] as number;
+      if (match[i] || (p >= 0 && under[p])) under[i] = 1;
+      if (!under[i] && !above[i]) continue;
+      kept[i] = 1;
+      pos[i] = kin[p + 1] = (kin[p + 1] as number) + 1;
+    }
   }
 
   function initChecks(): void {
@@ -500,6 +565,7 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
       const i = model.index.get(id);
       if (i !== undefined) mark(i, true);
     }
+    applyFilter();
     flatten();
   }
 
@@ -563,8 +629,9 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
     if (open) {
       const desc: number[] = [];
       for (let j = node + 1; j < end; ) {
-        desc.push(j);
-        j += exp[j] ? 1 : (model.size[j] as number);
+        const shown = !kept || kept[j] === 1;
+        if (shown) desc.push(j);
+        j += shown && exp[j] ? 1 : (model.size[j] as number);
       }
       if (desc.length === 0) return;
       const next = new Int32Array(order.length + desc.length);
@@ -582,6 +649,12 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
     }
   }
 
+  /** Collapsed by the user: also what the filter opened. */
+  function drop(id: TreeKey): void {
+    expanded.delete(id);
+    opened.delete(id);
+  }
+
   function levelSet(level: number | undefined, ids: readonly TreeKey[] | undefined, value: number): void {
     if (ids) {
       for (const id of ids) {
@@ -590,7 +663,7 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
         if (level !== undefined && (model.depth[i] as number) + 1 > level) continue;
         exp[i] = value;
         if (value) expanded.add(id);
-        else expanded.delete(id);
+        else drop(id);
       }
       return;
     }
@@ -601,7 +674,7 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
       exp[i] = value;
       const id = model.ids[i] as TreeKey;
       if (value) expanded.add(id);
-      else expanded.delete(id);
+      else drop(id);
     }
   }
 
@@ -681,7 +754,7 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
       exp[node] = open ? 1 : 0;
       const id = model.ids[node] as TreeKey;
       if (open) expanded.add(id);
-      else expanded.delete(id);
+      else drop(id);
       splice(node, open);
       if (open && (model.flags[node] as number) & UNKNOWN) startLoad(node);
       // Expanded descendants that just became visible.
@@ -697,6 +770,7 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
         const i = model.index.get(id);
         if (i !== undefined) exp[i] = 1;
       }
+      for (const id of opened) exp[model.index.get(id) as number] = 1;
       flatten();
       if (startLoads) store.loadPending();
       notify(true);
@@ -719,7 +793,7 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
         for (let i = 0; i < model.count; i++) {
           if ((model.depth[i] as number) + 1 >= o.level && exp[i]) {
             exp[i] = 0;
-            expanded.delete(model.ids[i] as TreeKey);
+            drop(model.ids[i] as TreeKey);
           }
         }
       } else levelSet(undefined, o.ids, 0);
@@ -776,6 +850,42 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
       for (let i = 0; i < model.count; i++) if (states[i] === 1) out.push(model.ids[i] as TreeKey);
       return out;
     },
+    setFilter(test, hide) {
+      if (!test && !filter) return;
+      filter = test;
+      hiding = hide;
+      applyFilter();
+      flatten();
+      notify(true);
+    },
+    isKept: (node) => !kept || kept[node] === 1,
+    posinset: (node) => (kept ? (pos[node] as number) : (model.rank[node] as number) + 1),
+    setsize(node) {
+      const p = model.parent[node] as number;
+      return kept ? (kin[p + 1] as number) : p < 0 ? model.rootCount : (model.childCount[p] as number);
+    },
+    loadedIds: () => [...loaded.keys()],
+    setLoadedIds(ids) {
+      const next = new Set(ids);
+      let changed = false;
+      for (const id of [...loaded.keys()]) {
+        if (next.has(id)) continue;
+        loaded.delete(id);
+        loads.delete(id);
+        changed = true;
+      }
+      for (const id of next) {
+        if (loaded.has(id)) continue;
+        loads.get(id)?.controller?.abort();
+        loads.delete(id);
+        loaded.set(id, []);
+        changed = true;
+      }
+      if (!changed) return;
+      rebuild();
+      loadExpanded();
+      notify(true);
+    },
     setFocused(id) {
       if (focusedId === id) return;
       focusedId = id;
@@ -800,6 +910,7 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
       else if (l?.status === 'error') b |= BIT_ERROR;
       if (focusedId === id) b |= BIT_FOCUSED;
       if (renamingId === id) b |= BIT_RENAMING;
+      if (match?.[i]) b |= BIT_MATCH;
       return b;
     },
     subscribe(listener) {

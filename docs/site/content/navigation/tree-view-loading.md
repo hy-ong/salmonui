@@ -39,6 +39,13 @@ error state: the row shows `loadError` and a Retry button, `renderItem`
 receives `error` and `retry()`, and `onLoadError(error, item, id)` is
 called. Expanding the item again also retries.
 
+## Loaded items
+
+`onLoadedChange({ loaded, id, item, children })` reports every id whose
+children are loaded after each load. `loaded` is the matching reactive id
+list: the tree does not call `loadChildren` for its ids, and an id you leave
+out of a new array drops its loaded children and loads them again.
+
 ## Remote data
 
 Any remote source plugs in through `loadChildren`: loading one
@@ -52,7 +59,7 @@ items.
 
 ## API reference
 
-`hasChildren`, `loadChildren`, `onLoadError` and the `loading`, `loadError`
+`hasChildren`, `loadChildren`, `loaded`, `onLoadedChange`, `onLoadError` and the `loading`, `loadError`
 and `retry` texts of `TreeViewLocaleText` are in the
 [`@salmonui/navigation/tree-view` reference](/docs/reference/navigation/tree-view);
 imports and styles are on the [Tree View](/docs/navigation/tree-view) page.

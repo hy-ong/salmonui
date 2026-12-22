@@ -217,3 +217,34 @@ describe('TreeView messages', () => {
     );
   });
 });
+
+describe('TreeView filter and appearance', () => {
+  const ids = (html: string): number => items(html).length;
+
+  it('defaultExpanded and defaultSelected start the uncontrolled state', () => {
+    const html = render({ defaultExpanded: 'all', defaultSelected: ['cv'] });
+    assert.equal(ids(html), 7);
+    assert.equal(count(html, /data-selected=""/), 1);
+  });
+
+  it('filter shows matches with their ancestors, counts the shown siblings and marks the text', () => {
+    const html = render({ filter: '2026' });
+    assert.equal(ids(html), 3);
+    assert.match(items(html)[0]!, /aria-setsize="1"[^>]*aria-posinset="1"[^>]*aria-expanded="true"/);
+    assert.match(html, /<mark class="salmon-tree-view-mark">2026<\/mark>/);
+  });
+
+  it('filterMode="mark" keeps every item', () => {
+    const html = render({ filter: 'pict', filterMode: 'mark' });
+    assert.equal(ids(html), 3);
+    assert.equal(count(html, /data-matched=""/), 1);
+  });
+
+  it('variant="directory" adds folder and file icons; renderExpandIcon replaces the arrow; showLines draws one cell per level', () => {
+    const html = render({ variant: 'directory', defaultExpanded: 'all', showLines: true, renderExpandIcon: () => createElement('i') });
+    assert.match(html, /data-glyph="open"/);
+    assert.match(html, /data-glyph="file"/);
+    assert.equal(count(html, /data-custom=""/), 3);
+    assert.equal(count(html, /data-own=""/), 4);
+  });
+});

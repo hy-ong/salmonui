@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode, Ref } from 'react';
+import type { CSSProperties, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react';
 import type { TreeViewLocaleText } from './locale.js';
 
 /** An item id (`getItemId`). */
@@ -104,6 +104,22 @@ export interface TreeViewItemClickEvent<T> {
   readonly source: TreeViewEventSource;
 }
 
+/** `onItemContextMenu`: `event.preventDefault()` keeps the browser's menu closed. */
+export interface TreeViewItemContextMenuEvent<T> {
+  readonly id: TreeViewKey;
+  readonly item: T;
+  readonly event: MouseEvent<HTMLElement>;
+}
+
+export interface TreeViewLoadedChangeEvent<T> {
+  /** Every id whose children are loaded. */
+  readonly loaded: readonly TreeViewKey[];
+  readonly id: TreeViewKey;
+  readonly item: T;
+  /** What `loadChildren` returned. */
+  readonly children: readonly T[];
+}
+
 /** `renderItem` context: the rendered item and its state. */
 export interface TreeViewItemContext<T> {
   readonly item: T;
@@ -116,6 +132,8 @@ export interface TreeViewItemContext<T> {
   readonly checked: boolean | 'mixed';
   readonly disabled: boolean;
   readonly loading: boolean;
+  /** The item passes `filter`. */
+  readonly matched: boolean;
   /** The rejection of `loadChildren` for this item, or undefined. */
   readonly error: unknown;
   /** Loads the children again after an error. */
@@ -180,6 +198,9 @@ export interface TreeViewProps<T> extends NativeProps {
   /** Loads the children of an item on its first expand. Reject to show the error state. */
   readonly loadChildren?: ((item: T, options: { readonly signal: AbortSignal }) => Promise<readonly T[]>) | undefined;
   readonly onLoadError?: ((error: unknown, item: T, id: TreeViewKey) => void) | undefined;
+  /** Ids whose children count as loaded (reactive): `loadChildren` does not run for them, and an id left out loads again. */
+  readonly loaded?: readonly TreeViewKey[] | undefined;
+  readonly onLoadedChange?: ((event: TreeViewLoadedChangeEvent<T>) => void) | undefined;
   readonly isItemDisabled?: ((item: T) => boolean) | undefined;
   readonly getItemIcon?: ((item: T) => ReactNode) | undefined;
   /** The label renders as a link; a click anywhere on the row follows it. */
@@ -191,17 +212,35 @@ export interface TreeViewProps<T> extends NativeProps {
   /** Replaces the label content of a rendered row (inside the link with `getItemHref`); `undefined` keeps the label. Pure; called for rendered rows only. */
   readonly renderItem?: ((context: TreeViewItemContext<T>) => ReactNode) | undefined;
 
+  /** Replaces the expand arrow of an item with children; `undefined` keeps it. Pure; called for rendered rows only. */
+  readonly renderExpandIcon?: ((context: TreeViewItemContext<T>) => ReactNode) | undefined;
+
+  /**
+   * Search text (matched in the label, case ignored, and marked there) or a
+   * test per item (keep its identity stable: a new function filters again).
+   * Ancestors of a match show expanded while the filter is on; `expanded`
+   * and its events do not include them. Children not loaded yet are not
+   * searched.
+   */
+  readonly filter?: string | ((item: T) => boolean) | undefined;
+  /** `'hide'` (default) shows only matches with their ancestors and descendants; `'mark'` keeps every item and marks the matches. */
+  readonly filterMode?: 'hide' | 'mark' | undefined;
+
   /** Default `'single'`. */
   readonly selection?: 'none' | 'single' | 'multiple' | undefined;
   /** Selected ids (reactive: applied when the array identity changes). */
   readonly selected?: readonly TreeViewKey[] | undefined;
+  /** Initial selected ids when `selected` is not given. */
+  readonly defaultSelected?: readonly TreeViewKey[] | undefined;
   readonly onBeforeSelectedChange?: ((event: TreeViewBeforeSelectedChangeEvent<T>) => void) | undefined;
   readonly onSelectedChange?: ((event: TreeViewSelectedChangeEvent<T>) => void) | undefined;
   /** Expanded ids (reactive). */
   readonly expanded?: readonly TreeViewKey[] | undefined;
+  /** Initial expanded ids when `expanded` is not given; `'all'` expands every loaded item. */
+  readonly defaultExpanded?: readonly TreeViewKey[] | 'all' | undefined;
   readonly onBeforeExpandedChange?: ((event: TreeViewBeforeExpandedChangeEvent<T>) => void) | undefined;
   readonly onExpandedChange?: ((event: TreeViewExpandedChangeEvent<T>) => void) | undefined;
-  /** What toggles a parent besides its twisty. `'auto'` (default): double-click with a mouse, tap on touch. */
+  /** What toggles a parent besides its twisty. `'auto'` (default): double-click with a mouse, tap on touch. Default `'click'` with `variant="directory"`. */
   readonly expandOn?: 'auto' | 'click' | 'doubleClick' | 'none' | undefined;
 
   /** Shows tri-state checkboxes (`aria-checked`). */
@@ -236,6 +275,8 @@ export interface TreeViewProps<T> extends NativeProps {
   readonly onMove?: ((event: TreeViewMoveEvent<T>) => void) | undefined;
 
   readonly onItemClick?: ((event: TreeViewItemClickEvent<T>) => void) | undefined;
+  /** A right-click, a long press or the context menu key on an item, which takes the focus. */
+  readonly onItemContextMenu?: ((event: TreeViewItemContextMenuEvent<T>) => void) | undefined;
   /** Runs before the built-in keys; `event.preventDefault()` skips them. */
   readonly onKeyDown?: ((event: KeyboardEvent<HTMLDivElement>) => void) | undefined;
 
@@ -251,6 +292,10 @@ export interface TreeViewProps<T> extends NativeProps {
   readonly textWrap?: boolean | undefined;
   /** Default `'full'`: the whole row shows hover and selection. */
   readonly rowHighlight?: 'full' | 'label' | undefined;
+  /** `'directory'`: folder and file icons where `getItemIcon` gives none, a click opens a folder, and the selection is solid. */
+  readonly variant?: 'default' | 'directory' | undefined;
+  /** Draws lines from parents to their children. */
+  readonly showLines?: boolean | undefined;
   readonly disabled?: boolean | undefined;
   readonly localeText?: Partial<TreeViewLocaleText> | undefined;
   readonly className?: string | undefined;

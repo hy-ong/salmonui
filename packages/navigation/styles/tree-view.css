@@ -137,6 +137,107 @@
   transform: translate(calc(-1px * var(--salmon-dir, 1)), -1px) rotate(calc(135deg * var(--salmon-dir, 1)));
 }
 
+/* renderExpandIcon: the application's node, which does not turn. */
+.salmon-tree-view-twisty[data-custom] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.salmon-tree-view-twisty[data-custom]::before {
+  content: none;
+}
+
+/* showLines: one 20px cell per level under the roots, its line below the parent's twisty;
+   the last cell belongs to the row itself and turns to it. */
+.salmon-tree-view-lines {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--salmon-space-2) + 8px);
+  display: flex;
+  pointer-events: none;
+}
+
+.salmon-tree-view:not([data-virtual]) .salmon-tree-view-item:has(> .salmon-tree-view-lines) {
+  position: relative;
+}
+
+.salmon-tree-view-lines > span {
+  position: relative;
+  inline-size: 20px;
+}
+
+.salmon-tree-view-lines > [data-on]::before,
+.salmon-tree-view-lines > [data-own]::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-inline-start: 1px solid var(--salmon-border-default);
+}
+
+.salmon-tree-view-lines > [data-own]:not([data-on])::before {
+  inset-block-end: auto;
+  block-size: calc(var(--salmon-control-height-md, 32px) / 2);
+}
+
+.salmon-tree-view-lines > [data-own]::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(var(--salmon-control-height-md, 32px) / 2);
+  inset-inline-start: 0;
+  inline-size: 10px;
+  border-block-start: 1px solid var(--salmon-border-default);
+}
+
+/* filter: the matched part of a label; an item matched by a function has no part to mark. */
+.salmon-tree-view-mark {
+  background: none;
+  color: var(--salmon-color-primary-text);
+  font-weight: var(--salmon-font-weight-semibold);
+}
+
+.salmon-tree-view-item[data-matched] > .salmon-tree-view-label:not(:has(.salmon-tree-view-mark)) {
+  font-weight: var(--salmon-font-weight-semibold);
+}
+
+/* variant="directory": folder and file glyphs, a solid selection. */
+.salmon-tree-view-glyph {
+  inline-size: 16px;
+  block-size: 16px;
+  background: currentColor;
+  mask: var(--salmon-tree-view-glyph) center / contain no-repeat;
+  forced-color-adjust: none;
+  --salmon-tree-view-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'><path d='M3.5 1.75h5.25L12.5 5.5v8.75h-9zM8.5 2v3.75h3.75'/></svg>");
+}
+
+.salmon-tree-view-glyph[data-glyph='folder'] {
+  --salmon-tree-view-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'><path d='M1.75 3.25h4.5l1.5 2h6.5v8H1.75z'/></svg>");
+}
+
+.salmon-tree-view-glyph[data-glyph='open'] {
+  --salmon-tree-view-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'><path d='M1.75 13.25v-10h4.5l1.5 2h5v2M1.75 13.25l2-6h11l-2 6z'/></svg>");
+}
+
+.salmon-tree-view[data-variant='directory'][data-highlight='full'] .salmon-tree-view-item[data-selected],
+.salmon-tree-view[data-variant='directory'][data-highlight='label'] .salmon-tree-view-item[data-selected] .salmon-tree-view-label {
+  background: var(--salmon-color-primary);
+  color: var(--salmon-color-primary-on);
+}
+
+.salmon-tree-view[data-variant='directory'] .salmon-tree-view-item[data-selected] :is(.salmon-tree-view-link, .salmon-tree-view-mark, .salmon-tree-view-status) {
+  color: inherit;
+}
+
+.salmon-tree-view[data-variant='directory'][data-highlight='full'] .salmon-tree-view-item[data-selected] > .salmon-tree-view-twisty::before {
+  border-color: currentColor;
+}
+
+/* The ring lies on the solid row: drawn in its text color. */
+.salmon-tree-view[data-variant='directory'][data-highlight='full'] .salmon-tree-view-item[data-selected]:focus-visible {
+  box-shadow: inset 0 0 0 var(--salmon-state-focus-ring-width) var(--salmon-state-focus-ring), inset 0 0 0 calc(var(--salmon-state-focus-ring-width) + 1px) var(--salmon-color-primary-on);
+}
+
 .salmon-tree-view-twisty[data-leaf] {
   cursor: default;
 }
