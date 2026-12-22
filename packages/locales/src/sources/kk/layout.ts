@@ -1,6 +1,13 @@
 // Kazakh (Cyrillic script) text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Көшіру',
+  copied: 'Көшірілді',
+  expand: 'Жаю',
+  collapse: 'Жию',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Өлшемін өзгерту',
 });

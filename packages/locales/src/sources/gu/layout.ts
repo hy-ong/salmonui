@@ -1,6 +1,13 @@
 // Gujarati text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'કૉપિ કરો',
+  copied: 'કૉપિ કર્યું',
+  expand: 'વિસ્તૃત કરો',
+  collapse: 'સંકુચિત કરો',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'કદ બદલો',
 });

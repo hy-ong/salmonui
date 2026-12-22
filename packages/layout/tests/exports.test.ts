@@ -17,5 +17,6 @@ describeExportSurface('@salmonui/layout', {
   './divider': ['Divider'],
   './descriptions': ['Descriptions'],
   './statistic': ['Statistic', 'StatisticTimer'],
+  './typography': ['Text', 'Title', 'Paragraph', 'Link'],
   './dashboard-layout': ['DashboardLayout', 'DashboardLayoutPanel'],
 });

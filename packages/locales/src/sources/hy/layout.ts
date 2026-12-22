@@ -1,6 +1,13 @@
 // Armenian (Eastern) text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Պատճենել',
+  copied: 'Պատճենված է',
+  expand: 'Ծավալել',
+  collapse: 'Ծալել',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Փոխել չափը',
 });

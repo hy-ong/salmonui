@@ -2,6 +2,13 @@
 
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Kopiëren',
+  copied: 'Gekopieerd',
+  expand: 'Uitvouwen',
+  collapse: 'Samenvouwen',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Formaat wijzigen',
 });

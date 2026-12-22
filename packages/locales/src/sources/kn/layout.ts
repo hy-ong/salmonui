@@ -1,6 +1,13 @@
 // Kannada text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'ನಕಲಿಸಿ',
+  copied: 'ನಕಲಿಸಲಾಗಿದೆ',
+  expand: 'ವಿಸ್ತರಿಸಿ',
+  collapse: 'ಕುಗ್ಗಿಸಿ',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'ಗಾತ್ರ ಬದಲಿಸಿ',
 });

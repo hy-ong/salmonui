@@ -2,6 +2,13 @@
 
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'ਕਾਪੀ ਕਰੋ',
+  copied: 'ਕਾਪੀ ਕੀਤਾ ਗਿਆ',
+  expand: 'ਫੈਲਾਓ',
+  collapse: 'ਸਮੇਟੋ',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'ਆਕਾਰ ਬਦਲੋ',
 });

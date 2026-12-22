@@ -1,6 +1,13 @@
 // Tamil text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'நகலெடு',
+  copied: 'நகலெடுக்கப்பட்டது',
+  expand: 'விரி',
+  collapse: 'சுருக்கு',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'அளவை மாற்று',
 });

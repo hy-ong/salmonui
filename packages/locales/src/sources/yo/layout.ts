@@ -2,6 +2,13 @@
 
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Ṣe àdàkọ',
+  copied: 'A ti ṣe àdàkọ',
+  expand: 'Ṣí i sílẹ̀',
+  collapse: 'Ká a pọ̀',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Yí ìwọ̀n padà',
 });

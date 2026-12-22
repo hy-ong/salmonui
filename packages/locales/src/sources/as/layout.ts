@@ -1,6 +1,13 @@
 // Assamese text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'কপি কৰক',
+  copied: 'কপি কৰা হ’ল',
+  expand: 'বিস্তাৰ কৰক',
+  collapse: 'সংকোচন কৰক',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'আকাৰ সলনি কৰক',
 });

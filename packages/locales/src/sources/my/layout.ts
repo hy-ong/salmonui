@@ -2,6 +2,13 @@
 
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'မိတ္တူကူးရန်',
+  copied: 'မိတ္တူကူးပြီးပါပြီ',
+  expand: 'ဖြန့်ရန်',
+  collapse: 'ခေါက်ရန်',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'အရွယ်အစား ပြောင်းရန်',
 });

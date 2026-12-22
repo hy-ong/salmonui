@@ -4,6 +4,7 @@
 // provider: its entry is a server-component-safe module without hooks or
 // context.
 export default {
+  typography: { defaults: [{ module: 'packages/layout/dist/typography/interactive.js', export: 'TYPOGRAPHY_DEFAULT_LOCALE_TEXT' }] },
   splitter: { keys: ['resizePane'] },
   dashboardLayout: { defaults: [{ module: 'packages/layout/dist/dashboard-layout/DashboardLayout.js', export: 'DASHBOARD_LAYOUT_DEFAULT_LOCALE_TEXT' }] },
 };

@@ -1,6 +1,13 @@
 // Lithuanian text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'Kopijuoti',
+  copied: 'Nukopijuota',
+  expand: 'Išskleisti',
+  collapse: 'Suskleisti',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'Keisti dydį',
 });

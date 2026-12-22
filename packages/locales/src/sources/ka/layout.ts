@@ -1,6 +1,13 @@
 // Georgian (Mkhedruli) text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: 'კოპირება',
+  copied: 'კოპირებულია',
+  expand: 'გაშლა',
+  collapse: 'ჩაკეცვა',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: 'ზომის შეცვლა',
 });

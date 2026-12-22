@@ -1,6 +1,13 @@
 // Cantonese (Simplified, Guangdong) text of the @salmonui/layout families.
 import type { LocalePack } from '../../locale-pack.js';
 
+export const typography: LocalePack['typography'] = /* @__PURE__ */ Object.freeze({
+  copy: '复制',
+  copied: '已复制',
+  expand: '展开',
+  collapse: '收埋',
+});
+
 export const splitter: LocalePack['splitter'] = /* @__PURE__ */ Object.freeze({
   resizePane: '调整大小',
 });
