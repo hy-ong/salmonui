@@ -59,7 +59,7 @@ besides `@salmonui/core/styles.css`.
 | `{ id, label }` (no `href`, no `children`) | a button | An action (sign out, open a dialog); selectable like a link, `aria-current="true"` when selected |
 | `{ id, label, children }` | a disclosure button and a nested list | `aria-expanded` and `aria-controls`; `href` is ignored |
 | `{ type: 'group', id, label, children }` | a heading and a list it names | Top level only, never collapses; the heading is the list's accessible name |
-| `{ type: 'divider', id?, dashed? }` | a separator | At the top level, in a group or in a submenu; a submenu with nothing but dividers is a plain item |
+| `{ type: 'divider', id?, dashed? }` | a decorative rule (`aria-hidden`) | At the top level, in a group or in a submenu; a submenu with nothing but dividers is a plain item |
 
 Every item also takes `icon` (a decorative `ReactNode`, `aria-hidden`; Salmon
 UI ships no icon set, use any icon component), `badge` (trailing content

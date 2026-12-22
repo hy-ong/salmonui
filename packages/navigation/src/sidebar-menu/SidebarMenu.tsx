@@ -422,7 +422,7 @@ export function SidebarMenu(props: SidebarMenuProps): ReactElement {
 function renderEntries(entries: readonly SidebarMenuEntry[], depth: number, rail: boolean): ReactNode {
   return entries.map((entry, i) => {
     if (isGroup(entry)) return <Group key={entry.id} id={entry.id} label={entry.label} items={entry.children} />;
-    if (isDivider(entry)) return <li key={entry.id ?? `divider-${i}`} role="separator" className="salmon-sidebar-menu-divider" data-dashed={entry.dashed ? '' : undefined} />;
+    if (isDivider(entry)) return <li key={entry.id ?? `divider-${i}`} aria-hidden="true" className="salmon-sidebar-menu-divider" data-dashed={entry.dashed ? '' : undefined} />;
     return <Item key={entry.id} item={entry} depth={depth} rail={rail} />;
   });
 }

@@ -208,7 +208,7 @@ describe('SidebarMenu server markup', () => {
     const html = renderToString(h(SidebarMenu, { items, renderExpandIcon: ({ level }) => `L${level}` }));
     assert.match(html, /<li class="salmon-sidebar-menu-item" data-danger="">/);
     assert.match(html, /<span class="salmon-sidebar-menu-extra">⌘K<\/span>/);
-    assert.match(html, /<li role="separator" class="salmon-sidebar-menu-divider" data-dashed="">/);
+    assert.match(html, /<li aria-hidden="true" class="salmon-sidebar-menu-divider" data-dashed="">/);
     assert.doesNotMatch(tag(html, /<button[^>]*data-sidebar-menu-item="a"[^>]*>/), /aria-expanded/, 'only dividers: a leaf');
     assert.match(html, /<span class="salmon-sidebar-menu-expand-icon" aria-hidden="true">L1<\/span>/);
   });
