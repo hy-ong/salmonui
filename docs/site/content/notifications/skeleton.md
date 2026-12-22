@@ -27,9 +27,49 @@ is nothing to hydrate.
 - `shape`: `'text'` (default, one line of text height), `'circle'`
   (40 px) or `'rect'`. A square is a `rect` with equal
   `width` and `height`.
-- `lines`: several text bars; the last one is shorter.
+- `lines`: several text bars; the last one is shorter. Pass `width` as an
+  array (`['100%', '80%', 120]`) to size each line.
+- `round`: fully rounded title and text bars.
 - `width` and `height` take a number of pixels or any CSS length (`'60%'`,
   `'4rem'`) and set the logical inline and block size.
+
+## Composed layout
+
+```tsx
+<Skeleton avatar paragraph={{ rows: 4 }} />
+<Skeleton title={{ width: 200 }} paragraph={{ width: ['100%', '70%'], rows: 2 }} />
+```
+
+Setting any of `avatar`, `title` or `paragraph` renders an avatar beside a
+title bar and text rows. `title` and `paragraph` then default to `true` and
+`avatar` to `false`.
+
+- `avatar`: `true` or `{ shape: 'circle' | 'square', size: 'sm' | 'md' | 'lg' | number }`.
+- `title`: `true`, `false` or `{ width }`. The default width is 38% without
+  an avatar, 50% with one, and 100% without a paragraph.
+- `paragraph`: `true`, `false` or `{ rows, width }`. The default is 3 rows
+  with a title and no avatar, otherwise 2. A single `width` applies to the
+  last row, an array to each row; without an avatar or without a title the
+  last row is 61% wide.
+
+While loading, this layout replaces `children`; `loading={false}` renders
+them.
+
+## Single blocks
+
+```tsx
+import { SkeletonAvatar, SkeletonButton, SkeletonImage, SkeletonInput, SkeletonNode } from '@salmonui/notifications/skeleton';
+```
+
+- `SkeletonAvatar`: `shape` (`'circle'`, `'square'`), `size`.
+- `SkeletonButton`: `size`, `shape` (`'default'`, `'circle'`, `'round'`),
+  `fullWidth`.
+- `SkeletonInput`: `size`, `fullWidth`.
+- `SkeletonImage`: a 96 px square with a picture outline.
+- `SkeletonNode`: a block around your `children`, with `width` and `height`.
+
+`size` is `'sm'`, `'md'` (default) or `'lg'`, the control heights of the
+theme. Every block takes `animation`, `className`, `style` and `ref`.
 
 ## Animation
 
