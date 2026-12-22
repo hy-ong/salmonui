@@ -91,7 +91,7 @@ export interface SparklineProps {
   readonly locale?: string | undefined;
   readonly bands?: readonly SparklineBand[] | undefined;
   readonly domain?: { readonly x?: readonly [number, number] | undefined; readonly y?: readonly [number, number] | undefined } | undefined;
-  /** Value of the axis line (and the column / area base). Default 0 when the data crosses it, else none. */
+  /** Draws the axis line at this value, and grows columns and areas from it. Without it there is no line and they grow from 0. */
   readonly baseline?: number | undefined;
   /** Range padding around the y extent. Default `normal` (half a marker). */
   readonly padding?: 'none' | 'normal' | 'additional' | undefined;
