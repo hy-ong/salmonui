@@ -62,7 +62,7 @@ so the title can hold links) or `'none'` (the user cannot toggle; the button is
 `aria-disabled` without looking disabled, and a controlled `value` still opens
 and closes the panel).
 
-`expandIconPlacement` (`'end'` by default, or `'start'`) moves the expand icon,
+`expandIconPlacement` (`'start'` by default, or `'end'`) moves the expand icon,
 and `showExpandIcon={false}`, on `Accordion` or per item, hides it (not with
 `toggleArea="icon"`). `renderExpandIcon({ value, expanded, disabled })`
 replaces the chevron; the result is decorative (`aria-hidden`) and is not
@@ -159,7 +159,8 @@ accordion has no built-in text, so it needs no `localeText`.
 (only with `extra` or `toggleArea="icon"`), `.salmon-accordion-heading`,
 `.salmon-accordion-trigger`, `.salmon-accordion-icon`,
 `.salmon-accordion-label`, `.salmon-accordion-indicator` (the chevron, turned
-when open; `data-custom` with `renderExpandIcon`), `.salmon-accordion-panel`
+when open; `data-placement="end"` at the end; `data-custom` with
+`renderExpandIcon`), `.salmon-accordion-panel`
 and `.salmon-accordion-content`. Colors come from the theme; the CSS uses logical properties, so it follows `dir`.
 
 ## Server rendering
