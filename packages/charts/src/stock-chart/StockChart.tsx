@@ -342,7 +342,10 @@ export function StockChart(props: StockChartProps): ReactNode {
                   max={isoDay(extent[1])}
                   value={{ start: isoDay(range[0]), end: isoDay(range[1]) }}
                   onValueChange={(v, d) => {
-                    if (v) setRange([Math.max(extent[0], Date.UTC(v.start.year, v.start.month - 1, v.start.day)), Math.min(extent[1], Date.UTC(v.end.year, v.end.month - 1, v.end.day) + DAY_MS - 1)], { source: d.source, reason: 'customRange' });
+                    if (!v) return;
+                    const start = Date.UTC(v.start.year, v.start.month - 1, v.start.day);
+                    // A year typed digit by digit passes through dates before the data: not a range yet, and clamping it would replace the typed text.
+                    if (start + DAY_MS > extent[0]) setRange([Math.max(extent[0], start), Math.min(extent[1], Date.UTC(v.end.year, v.end.month - 1, v.end.day) + DAY_MS - 1)], { source: d.source, reason: 'customRange' });
                   }}
                 />
               </Suspense>
