@@ -45,7 +45,11 @@ import { MenuButton, MenuItem } from '@salmonui/buttons/menu';
 | Following layout changes | Nothing to call: CSS positioning follows layout |
 | Keyboard and ARIA | The Menu Button keys and roles. Arrows are vertical |
 
-Not available: a radial layout, opening on hover (which keyboard and touch users cannot use), a modal overlay, and the 16 animation effects (one fixed CSS transition,
+`openOn="hover"` also opens it on hover. For a stack of round buttons instead
+of a menu, use a
+[FloatingButtonGroup](/docs/buttons/floating-action-button#groups).
+
+Not available: a radial layout, a modal overlay, and the 16 animation effects (one fixed CSS transition,
 off under `prefers-reduced-motion`). The result is a vertical list of
 actions.
 

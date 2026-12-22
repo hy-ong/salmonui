@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement, type ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
-import { Button, ButtonGroup, ToggleButton, ToggleButtonGroup, type ButtonProps, type ToggleButtonGroupProps } from '@salmonui/buttons/button';
+import { Button, ButtonGroup, SegmentedControl, ToggleButton, ToggleButtonGroup, type ButtonProps, type ToggleButtonGroupProps } from '@salmonui/buttons/button';
 import { MenuButton, type MenuItemData } from '@salmonui/buttons/menu';
 import { assertBudget } from '../../../tooling/bench/budget.mjs';
 
@@ -36,7 +36,7 @@ describe('Button markup', () => {
   });
 
   it('variants and sizes are data hooks with solid / md defaults', () => {
-    for (const variant of ['solid', 'outline', 'ghost', 'link', 'chip'] as const) assert.equal(attr(button({ variant, children: 'x' }), 'data-variant'), variant);
+    for (const variant of ['solid', 'outline', 'dashed', 'filled', 'ghost', 'link', 'chip'] as const) assert.equal(attr(button({ variant, children: 'x' }), 'data-variant'), variant);
     assert.equal(attr(button({ children: 'x' }), 'data-size'), 'md');
     for (const size of ['sm', 'md', 'lg'] as const) assert.equal(attr(button({ size, children: 'x' }), 'data-size'), size);
   });
@@ -44,6 +44,30 @@ describe('Button markup', () => {
   it('fullWidth is the data-full-width hook, absent by default', () => {
     assert.equal(attr(button({ fullWidth: true, children: 'x' }), 'data-full-width'), '');
     assert.equal(attr(button({ children: 'x' }), 'data-full-width'), null);
+  });
+
+  it('shape is the data-shape hook, absent by default; a group shape is inherited', () => {
+    assert.equal(attr(button({ children: 'x' }), 'data-shape'), null);
+    assert.equal(attr(button({ shape: 'pill', children: 'x' }), 'data-shape'), 'pill');
+    assert.match(html(h(ButtonGroup, { 'aria-label': 'g', shape: 'pill' }, h(Button, null, 'A'))), /<button[^>]*data-shape="pill"/);
+  });
+
+  it('href renders a link; a disabled one has no href and stays a link', () => {
+    const link = button({ href: '/orders', target: '_blank', rel: 'noreferrer', children: 'Orders' });
+    assert.match(link, /^<a /);
+    assert.equal(attr(link, 'href'), '/orders');
+    assert.equal(attr(link, 'target'), '_blank');
+    assert.equal(attr(link, 'type'), null);
+    const off = button({ href: '/orders', disabled: true, children: 'Orders' });
+    assert.equal(attr(off, 'href'), null);
+    assert.equal(attr(off, 'role'), 'link');
+    assert.equal(attr(off, 'aria-disabled'), 'true');
+  });
+
+  it('badge renders a count, a dot, or a placed element', () => {
+    assert.match(button({ badge: 5, children: 'Inbox' }), /<span class="salmon-button__badge"> 5<\/span>/);
+    assert.match(button({ badge: true, children: 'Inbox' }), /<span class="salmon-button__badge" data-dot=""><\/span>/);
+    assert.match(button({ badge: h('i', null, 'new'), children: 'Inbox' }), /<span class="salmon-button__badge" data-custom=""><i>new<\/i><\/span>/);
   });
 
   it('disabled is the native attribute', () => {
@@ -144,6 +168,12 @@ describe('Progress Button (folded into Button)', () => {
     assert.match(out, /<span class="salmon-button__spinner" aria-hidden="true"><\/span>/);
     assert.match(out, /<span class="salmon-button__sr"> Loading<\/span>/);
     assert.match(button({ loading: true, loadingLabel: 'Saving', children: 'Save' }), /> Saving<\/span>/);
+  });
+
+  it('loadingDelay keeps the button active until the delay has passed', () => {
+    const out = button({ loading: true, loadingDelay: 300, children: 'Save' });
+    assert.equal(attr(out, 'data-loading'), null);
+    assert.equal(attr(out, 'aria-disabled'), null);
   });
 
   it('the spinner takes the iconStart slot; spinner replaces the graphic', () => {
@@ -335,6 +365,23 @@ describe('ToggleButtonGroup markup', () => {
     assert.match(out, /data-id="7"/);
     assert.match(out, /<em>Andrew<\/em>/);
     assert.match(out, /aria-checked="true"/);
+  });
+});
+
+describe('ToggleButtonGroup options and SegmentedControl', () => {
+  it('options render the same items as ToggleButton children', () => {
+    const fromOptions = html(h(ToggleButtonGroup, { 'aria-label': 'Align', defaultValue: 'b', options: ['a', { value: 'b', label: 'B', disabled: true }] }));
+    const fromChildren = html(h(ToggleButtonGroup, { 'aria-label': 'Align', defaultValue: 'b' }, h(ToggleButton, { key: 'a', value: 'a' }, 'a'), h(ToggleButton, { key: 'b', value: 'b', disabled: true }, 'B')));
+    assert.equal(fromOptions, fromChildren);
+  });
+
+  it('a SegmentedControl selects the first enabled option until a value is given, and takes numbers', () => {
+    const checked = (markup: string) => /aria-checked="true"[^>]*data-value="([^"]*)"/.exec(markup)?.[1];
+    const options = [{ value: 1, label: 'One', disabled: true }, 2, 3];
+    const out = html(h(SegmentedControl<number>, { 'aria-label': 'Page', name: 'page', options }));
+    assert.equal(checked(out), '2');
+    assert.match(out, /<input type="hidden" name="page" value="2"\/>/);
+    assert.equal(checked(html(h(SegmentedControl<number>, { 'aria-label': 'Page', options, value: 3 }))), '3');
   });
 });
 

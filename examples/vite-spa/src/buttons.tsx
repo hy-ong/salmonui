@@ -15,7 +15,7 @@ import { renderToString } from 'react-dom/server';
 import '@salmonui/core/styles.css';
 import '@salmonui/buttons/button/styles.css';
 import './app.css';
-import { Button, ButtonGroup, ToggleButton, ToggleButtonGroup, type ButtonTone, type ButtonVariant } from '@salmonui/buttons/button';
+import { Button, ButtonGroup, SegmentedControl, ToggleButton, ToggleButtonGroup, type ButtonTone, type ButtonVariant } from '@salmonui/buttons/button';
 import { ThemeProvider } from '@salmonui/core/theme';
 
 declare global {
@@ -32,7 +32,7 @@ window.__buttonEvents = [];
 const log = (entry: Record<string, unknown>) => window.__buttonEvents?.push(entry);
 
 const TONES: ButtonTone[] = ['neutral', 'primary', 'success', 'warning', 'danger', 'info'];
-const VARIANTS: ButtonVariant[] = ['solid', 'outline', 'ghost', 'link', 'chip'];
+const VARIANTS: ButtonVariant[] = ['solid', 'outline', 'dashed', 'filled', 'ghost', 'link', 'chip'];
 const Plus = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M8 3v10M3 8h10" />
@@ -200,7 +200,8 @@ function Page() {
               Reset
             </Button>
           </form>
-          <ControlledGroup />
+          <ControlledGroup />{' '}
+          <SegmentedControl id="segmented" aria-label="Range" options={[7, { value: 30, label: '30 days' }, 90]} onValueChange={(value, event) => log({ kind: 'segmented', value, source: event.source, reason: event.reason })} />
         </Section>
         <Section id="chips" title="Chips">
           <ToggleButtonGroup id="choice" aria-label="Size" variant="chip" defaultValue="m">

@@ -1,6 +1,6 @@
 ---
-title: TagGroup
-description: Input chips as an APG grid - removable tags with Delete / Backspace, optional single or multiple selection, a form value, and keyboard or drag reordering within and across groups.
+title: Tag and TagGroup
+description: Single tags with any color and a close button, and input chips as an APG grid - removable tags with Delete / Backspace, optional single or multiple selection, a form value, and keyboard or drag reordering within and across groups.
 category: Components
 order: 45
 demos: [tag-group]
@@ -37,6 +37,31 @@ export function Labels() {
 ```
 
 <!-- demo: tag-group -->
+
+## Single tags
+
+A `Tag` outside a `TagGroup` is an inline label (`<span>`), with no roles or
+tab stop of its own.
+
+```tsx
+<Tag tone="success">Paid</Tag>
+<Tag color="#eb2f96" variant="solid">Campaign</Tag>
+<Tag onClose={() => clearFilter()}>Status: open</Tag>
+<Tag href="/tags/docs">Docs</Tag>
+```
+
+- `tone`, or `color` with any CSS color: the surface, the text and the border
+  are derived from it. In a browser without relative colors, solid text takes
+  the inverse text color.
+- `variant`: `'soft'` (default), `'solid'` or `'outline'`; `size`: `'sm'`,
+  `'md'` (default) or `'lg'`.
+- `onClose(event)` shows a close button; the tag hides itself unless
+  `event.preventDefault()` is called. `removeIcon` replaces its graphic.
+- `href` / `target` make the label a link.
+
+`color`, `variant` and `removeIcon` also apply inside a group, and `variant`
+and `removeIcon` on the `TagGroup` set them for every tag. Inside a group the
+`size` is the group's, and `onRemove` takes the place of `onClose`.
 
 ## Items, adding and removing
 
@@ -109,7 +134,7 @@ without warnings.
 ## Styling
 
 `.salmon-tag-group` with `data-size` and `data-selection-mode`; each tag is
-`.salmon-tag` with `data-tone`, `data-selected` and `aria-disabled`; parts
+`.salmon-tag` with `data-tone`, `data-color`, `data-variant`, `data-selected` and `aria-disabled`; parts
 are `.salmon-tag-cell`, `.salmon-tag-label`, `.salmon-tag-icon` and
 `.salmon-tag-remove`. `tone` and `size` take the Button sets; `iconStart` /
 `iconEnd` hold avatars or icons.
@@ -117,6 +142,6 @@ are `.salmon-tag-cell`, `.salmon-tag-label`, `.salmon-tag-icon` and
 ## API reference
 
 [`@salmonui/buttons/tag-group`](/docs/reference/buttons/tag-group): `TagGroup`,
-`Tag`, `moveTags` and the event types (`TagRemoveEvent`, `TagReorderEvent`,
+`Tag`, `moveTags` and the event types (`TagCloseEvent`, `TagRemoveEvent`, `TagReorderEvent`,
 `TagSelectionEvent`, `TagDropEvent`, `TagDragStartEvent`, `TagDragEvent`,
 `TagDragEndEvent`).

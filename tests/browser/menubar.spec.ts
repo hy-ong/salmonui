@@ -259,6 +259,36 @@ test.describe('Menubar overflow and SSR', () => {
     await expect(popup(page, 's-golf')).toBeVisible();
   });
 
+  test("overflow 'menu' moves the items that do not fit into a trailing menu, and back when the bar grows", async ({ page }) => {
+    const problems = await open(page);
+    const s = page.locator('#bar-menu');
+    const more = s.getByRole('menuitem', { name: 'More options' });
+    await expect(more).toBeVisible();
+    await expect(s.locator('#c-alpha')).toBeVisible();
+    await expect(s.locator('#c-echo')).toBeHidden();
+    expect(await s.evaluate((el) => el.querySelector('[data-value="salmon-overflow"]')!.getBoundingClientRect().right <= el.getBoundingClientRect().right)).toBe(true);
+    await page.focus('#c-alpha');
+    await page.keyboard.press('End');
+    await expect(more).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    expect(await focusedText(page)).toBe('Last');
+    await page.keyboard.press('ArrowUp');
+    expect(await focusedText(page)).toBe('Echo');
+    await page.keyboard.press('Enter');
+    await clearEvents(page);
+    await page.getByRole('menuitem', { name: 'Echo 1' }).click();
+    expect(await events(page)).toEqual([
+      ['menu-action', 'echo-1'],
+      ['selected', 'echo-1', 'pointer'],
+    ]);
+    await expect(s.locator('#c-alpha')).not.toHaveAttribute('data-selected');
+    await page.locator('#bar-menu-box').evaluate((el) => (el.style.inlineSize = '800px'));
+    await expect(more).toHaveCount(0);
+    await expect(s.locator('#c-echo')).toBeVisible();
+    await expect(s.locator('#c-echo')).toHaveAttribute('data-selected', '');
+    expect(problems).toEqual([]);
+  });
+
   test('server markup hydrates without warnings and gets its tab stop after hydration', async ({ page }) => {
     const problems = collectProblems(page);
     await page.goto(`${URL}?mode=hydrate`);

@@ -1,10 +1,10 @@
 'use client';
 import { expectStylesheet } from '@salmonui/core/internal/dev';
 
-// `@salmonui/buttons/tag-group`: input chips. Imports no other family; the
+// `@salmonui/buttons/tag-group`: input chips and single tags. Imports no other family; the
 // pointer drag is a lazy chunk.
 export { Tag, TagGroup } from './tag-group/TagGroup.js';
-export type { TagGroupLocaleText, TagGroupProps, TagProps } from './tag-group/TagGroup.js';
+export type { TagCloseEvent, TagGroupLocaleText, TagGroupProps, TagProps } from './tag-group/TagGroup.js';
 export { moveTags } from './tag-group/move.js';
 export type {
   TagDragEndEvent,
@@ -18,6 +18,7 @@ export type {
   TagSelectionMode,
   TagSize,
   TagTone,
+  TagVariant,
 } from './tag-group/types.js';
 
 // Development: warns once when this family renders without its stylesheet. A textual

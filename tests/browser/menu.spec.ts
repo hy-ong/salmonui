@@ -20,6 +20,41 @@ async function open(page: Page, url = URL): Promise<string[]> {
   return problems;
 }
 
+test.describe('MenuButton openOn="hover"', () => {
+  test('the mouse opens it without moving focus, the menu keeps it open, leaving closes it', async ({ page }) => {
+    await open(page);
+    await page.focus('#before');
+    await page.locator('#hover').hover();
+    const menu = menuOf(page, 'hover');
+    await expect(menu).toBeVisible();
+    expect(await focusedId(page)).toBe('before');
+    await page.locator('#hover').click();
+    await expect(menu, 'a mouse click keeps it open').toBeVisible();
+    // The arrow points at the trigger and is not clipped by the scrolling entries.
+    const [arrow, box, trigger] = await Promise.all([menu.locator('.salmon-menu-arrow').boundingBox(), menu.boundingBox(), page.locator('#hover').boundingBox()]);
+    expect(arrow!.y).toBeLessThan(box!.y);
+    expect(Math.abs(arrow!.x + arrow!.width / 2 - (trigger!.x + trigger!.width / 2))).toBeLessThanOrEqual(1);
+    await menu.getByRole('menuitem', { name: 'Copy' }).hover();
+    await expect(menu).toBeVisible();
+    await page.mouse.move(0, 0);
+    await expect(menu).toHaveCount(0);
+    expect(await events(page)).toEqual([
+      ['hover', true, 'trigger', 'pointer'],
+      ['hover', false, 'leave', 'pointer'],
+    ]);
+  });
+
+  test('Enter on the trigger opens it on the first item', async ({ page }) => {
+    await open(page);
+    await page.focus('#hover');
+    await page.keyboard.press('Enter');
+    await expect(menuOf(page, 'hover')).toBeVisible();
+    expect(await focusedText(page)).toBe('Cut');
+    await page.keyboard.press('Escape');
+    expect(await focusedId(page)).toBe('hover');
+  });
+});
+
 test.describe('MenuButton keyboard', () => {
   test('Enter opens the menu on the first item; ARIA links trigger and popup; Escape closes and refocuses', async ({ page }) => {
     const problems = await open(page);

@@ -22,3 +22,7 @@ export const menubar: LocalePack['menubar'] = /* @__PURE__ */ Object.freeze({
 export const tagGroup: LocalePack['tagGroup'] = /* @__PURE__ */ Object.freeze({
   remove: (label: string): string => `తీసివేయండి: ${label}`,
 });
+
+export const backToTop: LocalePack['backToTop'] = /* @__PURE__ */ Object.freeze({
+  label: 'పైకి తిరిగి వెళ్లండి',
+});

@@ -27,7 +27,7 @@ Documentation, guides and live demos: **https://salmonui.dev**
 | [`@salmonui/data`](packages/data) | Data sources: remote, live, offline, cursor and infinite paging, cache, retry, optimistic writes |
 | [`@salmonui/export`](packages/export) | XLSX, PDF, image and iCalendar writers |
 | [`@salmonui/data-grid`](packages/data-grid) | Data Grid: sorting, filtering, grouping, editing, tree, detail rows, export, server helpers |
-| [`@salmonui/buttons`](packages/buttons) | Button, ToggleButton, button groups, Menu, MenuButton, SplitButton, ContextMenu, Menubar, TagGroup |
+| [`@salmonui/buttons`](packages/buttons) | Button, ToggleButton, button groups, Menu, MenuButton, SplitButton, ContextMenu, Menubar, FloatingButtonGroup, BackToTop, TagGroup, Icon |
 | [`@salmonui/inputs`](packages/inputs) | Form, text, masked and number fields, FileUpload, Checkbox, RadioGroup, Switch, Rating, Slider, ColorPicker, SignaturePad and more |
 | [`@salmonui/dropdowns`](packages/dropdowns) | ListBox, Select, Combobox, TreeSelect, Mention |
 | [`@salmonui/calendars`](packages/calendars) | Calendar, DateField, TimeField, DatePicker, DateRangePicker, TimePicker |

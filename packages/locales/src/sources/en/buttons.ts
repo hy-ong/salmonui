@@ -21,3 +21,7 @@ export const menubar = /* @__PURE__ */ Object.freeze({
 export const tagGroup = /* @__PURE__ */ Object.freeze({
   remove: (label: string): string => `Remove ${label}`,
 });
+
+export const backToTop = /* @__PURE__ */ Object.freeze({
+  label: 'Back to top',
+});

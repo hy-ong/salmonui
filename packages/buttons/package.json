@@ -1,7 +1,7 @@
 {
   "name": "@salmonui/buttons",
   "version": "0.7.0",
-  "description": "Button, ToggleButton, button groups, Menu, MenuButton, SplitButton, ContextMenu, Menubar and TagGroup for Salmon UI.",
+  "description": "Button, ToggleButton, button groups, Menu, MenuButton, SplitButton, ContextMenu, Menubar, FloatingButtonGroup, BackToTop, TagGroup and Icon for Salmon UI.",
   "keywords": [
     "react",
     "react19",
@@ -41,12 +41,22 @@
       "types": "./dist/menu.d.ts",
       "import": "./dist/menu.js"
     },
+    "./icon": {
+      "types": "./dist/icon.d.ts",
+      "import": "./dist/icon.js"
+    },
+    "./floating-button": {
+      "types": "./dist/floating-button.d.ts",
+      "import": "./dist/floating-button.js"
+    },
     "./tag-group": {
       "types": "./dist/tag-group.d.ts",
       "import": "./dist/tag-group.js"
     },
     "./button/styles.css": "./dist/button.css",
     "./menu/styles.css": "./dist/menu.css",
+    "./icon/styles.css": "./dist/icon.css",
+    "./floating-button/styles.css": "./dist/floating-button.css",
     "./tag-group/styles.css": "./dist/tag-group.css",
     "./styles.css": "./dist/styles.css",
     "./internal/*": {

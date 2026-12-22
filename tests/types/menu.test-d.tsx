@@ -46,6 +46,7 @@ export const examples = [
 
 // @ts-expect-error MenuItem requires a stable id.
 export const missingId = <MenuItem>Nope</MenuItem>;
-// @ts-expect-error placement is one of four logical values.
+export const hoverMenu = <MenuButton items={items} placement="end-start" openOn="hover" arrow renderTrigger={(props) => <span {...props} />}>A</MenuButton>;
+// @ts-expect-error placements are logical.
 export const badPlacement = <MenuButton placement="left">A</MenuButton>;
 

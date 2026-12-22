@@ -1,7 +1,7 @@
 'use client';
 
 import type { HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
-import { ButtonGroupContext, type ButtonSize, type ButtonTone, type ButtonVariant } from './context.js';
+import { ButtonGroupContext, type ButtonShape, type ButtonSize, type ButtonTone, type ButtonVariant } from './context.js';
 
 export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
@@ -15,6 +15,8 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
   tone?: ButtonTone | undefined;
   /** Default `size` of the buttons inside; a button's own prop wins. */
   size?: ButtonSize | undefined;
+  /** Default `shape` of the buttons inside; a button's own prop wins. */
+  shape?: ButtonShape | undefined;
   /** Disables every button inside; a button's own `disabled` wins. */
   disabled?: boolean | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
@@ -26,7 +28,7 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
  * stays a tab stop. `.salmon-button-group` with
  * `data-orientation` and `data-attached`.
  */
-export function ButtonGroup({ children, orientation = 'horizontal', attached = true, variant, tone, size, disabled, className, ...rest }: ButtonGroupProps): ReactElement {
+export function ButtonGroup({ children, orientation = 'horizontal', attached = true, variant, tone, size, shape, disabled, className, ...rest }: ButtonGroupProps): ReactElement {
   return (
     <div
       role="group"
@@ -35,7 +37,7 @@ export function ButtonGroup({ children, orientation = 'horizontal', attached = t
       data-orientation={orientation}
       data-attached={attached ? '' : undefined}
     >
-      <ButtonGroupContext value={{ variant, tone, size, disabled }}>{children}</ButtonGroupContext>
+      <ButtonGroupContext value={{ variant, tone, size, shape, disabled }}>{children}</ButtonGroupContext>
     </div>
   );
 }

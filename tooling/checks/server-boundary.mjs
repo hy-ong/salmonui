@@ -199,6 +199,7 @@ for (const spec of CONVERTERS) {
 // their graph; render-safe entries with a client island are not "use client"
 // themselves and are checked up to the "use client" modules they import.
 const SERVER_COMPONENT_ENTRIES = {
+  '@salmonui/buttons/icon': 'server-safe',
   '@salmonui/notifications/badge': 'server-safe',
   '@salmonui/notifications/progress': 'server-safe',
   '@salmonui/notifications/spinner': 'island',

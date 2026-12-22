@@ -34,6 +34,48 @@
   visibility: hidden;
 }
 
+/* Arrow: a rotated square on the trigger side, at the offset the placement
+   writes. The entries scroll in .salmon-menu-body, so nothing clips it.
+   Physical insets on purpose: data-side is the resolved physical side and the
+   offset is measured from the physical edge. */
+.salmon-menu[data-arrow] {
+  overflow: visible;
+  padding: 0;
+}
+.salmon-menu-body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: auto;
+  padding: var(--salmon-space-2);
+}
+.salmon-menu-arrow {
+  position: absolute;
+  inline-size: 10px;
+  block-size: 10px;
+  background: inherit;
+  border: inherit;
+  border-radius: 0;
+  pointer-events: none;
+  transform: rotate(45deg);
+}
+.salmon-menu[data-side='bottom'] > .salmon-menu-arrow {
+  inset: -6px auto auto calc(var(--salmon-overlay-arrow, 50%) - 5px);
+  border-width: 1px 0 0 1px;
+}
+.salmon-menu[data-side='top'] > .salmon-menu-arrow {
+  inset: auto auto -6px calc(var(--salmon-overlay-arrow, 50%) - 5px);
+  border-width: 0 1px 1px 0;
+}
+.salmon-menu[data-side='right'] > .salmon-menu-arrow {
+  inset: calc(var(--salmon-overlay-arrow, 50%) - 5px) auto auto -6px;
+  border-width: 0 0 1px 1px;
+}
+.salmon-menu[data-side='left'] > .salmon-menu-arrow {
+  inset: calc(var(--salmon-overlay-arrow, 50%) - 5px) -6px auto auto;
+  border-width: 1px 1px 0 0;
+}
+
 .salmon-menu *,
 .salmon-menu ::before,
 .salmon-menu ::after {
@@ -64,6 +106,14 @@
 .salmon-menu-item:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
   outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
+}
+
+/* The selected item of a Menubar with a selection, and the submenu that contains it. */
+.salmon-menu-item[data-selected]:not([data-disabled]) {
+  color: var(--salmon-color-primary-text);
+}
+.salmon-menu-item[data-selected]:not([data-disabled], [data-highlighted], [data-submenu]) {
+  background: var(--salmon-surface-selected);
 }
 
 /* Danger tone: destructive commands; a disabled item keeps the disabled look below. */
@@ -109,6 +159,18 @@
 
 .salmon-menu-item-label {
   flex: 1 1 auto;
+}
+
+.salmon-menu-item-extra {
+  flex: none;
+  margin-inline-start: var(--salmon-space-5);
+  font-size: var(--salmon-font-size-sm);
+  color: var(--salmon-text-secondary);
+}
+
+.salmon-menu-item[data-disabled] .salmon-menu-item-extra,
+.salmon-menu-item[data-tone='danger'] .salmon-menu-item-extra {
+  color: inherit;
 }
 
 .salmon-menu-submenu-indicator {
@@ -222,6 +284,19 @@
   display: none;
 }
 
+/* overflow: 'menu'. A collapsed item stays in the layout behind the overflow
+   item: its width is known when the bar grows again. */
+.salmon-menubar[data-overflow='menu'] {
+  overflow-x: clip;
+}
+.salmon-menubar-item[data-value='salmon-overflow'] {
+  order: 1;
+}
+.salmon-menubar-item[data-collapsed] {
+  order: 2;
+  visibility: hidden;
+}
+
 .salmon-menubar-item {
   box-sizing: border-box;
   display: inline-flex;
@@ -243,6 +318,11 @@
 .salmon-menubar-item:hover,
 .salmon-menubar-item[data-open] {
   background: var(--salmon-surface-hover);
+}
+
+.salmon-menubar-item[data-selected] {
+  color: var(--salmon-color-primary-text);
+  background: var(--salmon-surface-selected);
 }
 
 .salmon-menubar-item:focus-visible {

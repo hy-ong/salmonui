@@ -18,7 +18,9 @@ import '@salmonui/buttons/button/styles.css';
 ```
 
 `ToggleButtonGroup` is a group of buttons that select like radios or
-checkboxes. Its items are `ToggleButton`s with a `value`.
+checkboxes. Its items are `ToggleButton`s with a `value`, or `options`: values
+or `{ value, label, icon, disabled, title, 'aria-label', className }` objects.
+An option with an `icon` and no `label` is icon-only and needs an `aria-label`.
 
 | `selectionMode` | Value | Semantics |
 | --- | --- | --- |
@@ -35,12 +37,16 @@ at least one in multiple mode, so a checked item cannot be unchecked.
 By default clicking the selected item clears it.
 
 The group also takes `orientation` (the arrow-key axis), `attached`
-(default `true`, `false` for `variant="chip"`), and `variant`, `tone`, `size`
-and `disabled` defaults for its items. Name it with `aria-label` or
+(default `true`, `false` for `variant="chip"`), `fullWidth` (items in equal
+widths), and `variant`, `tone`, `size`, `shape` and `disabled` defaults for its items. Name it with `aria-label` or
 `aria-labelledby`. The selection, roving tab stop and hidden inputs are in
 the server HTML, so an uncontrolled group hydrates without a mismatch.
 
 <!-- demo: toggle-button-group -->
+
+The selected tile of an attached single group slides to the new item (off
+under `prefers-reduced-motion`). For a control that always has a value, use
+[`SegmentedControl`](/docs/buttons/segmented-control).
 
 ## Keyboard
 

@@ -22,6 +22,8 @@
   --salmon-tag-bg: var(--salmon-surface-sunken);
   --salmon-tag-fg: var(--salmon-text-primary);
   --salmon-tag-bd: var(--salmon-border-subtle);
+  --salmon-tag-solid: var(--salmon-text-secondary);
+  --salmon-tag-on: var(--salmon-text-inverse);
   --salmon-tag-h: calc(var(--salmon-control-height-md, 32px) - 4px);
   --salmon-tag-glyph: 16px;
   position: relative;
@@ -37,12 +39,14 @@
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--salmon-motion-duration-fast) var(--salmon-motion-easing), border-color var(--salmon-motion-duration-fast) var(--salmon-motion-easing);
 }
-.salmon-tag-group[data-size='sm'] .salmon-tag {
+.salmon-tag-group[data-size='sm'] .salmon-tag,
+.salmon-tag[data-size='sm'] {
   --salmon-tag-h: calc(var(--salmon-control-height-sm, 24px) - 2px);
   --salmon-tag-glyph: 14px;
   font-size: var(--salmon-font-size-sm);
 }
-.salmon-tag-group[data-size='lg'] .salmon-tag {
+.salmon-tag-group[data-size='lg'] .salmon-tag,
+.salmon-tag[data-size='lg'] {
   --salmon-tag-h: calc(var(--salmon-control-height-lg, 40px) - 6px);
   --salmon-tag-glyph: 20px;
 }
@@ -57,37 +61,89 @@
   --salmon-tag-bg: var(--salmon-color-primary-subtle);
   --salmon-tag-fg: var(--salmon-color-primary-text);
   --salmon-tag-bd: var(--salmon-color-primary-border);
+  --salmon-tag-solid: var(--salmon-color-primary);
+  --salmon-tag-on: var(--salmon-color-primary-on);
 }
 .salmon-tag[data-tone='success'] {
   --salmon-tag-bg: var(--salmon-color-success-subtle);
   --salmon-tag-fg: var(--salmon-color-success-text);
   --salmon-tag-bd: var(--salmon-color-success-border);
+  --salmon-tag-solid: var(--salmon-color-success);
+  --salmon-tag-on: var(--salmon-color-success-on);
 }
 .salmon-tag[data-tone='warning'] {
   --salmon-tag-bg: var(--salmon-color-warning-subtle);
   --salmon-tag-fg: var(--salmon-color-warning-text);
   --salmon-tag-bd: var(--salmon-color-warning-border);
+  --salmon-tag-solid: var(--salmon-color-warning);
+  --salmon-tag-on: var(--salmon-color-warning-on);
 }
 .salmon-tag[data-tone='danger'] {
   --salmon-tag-bg: var(--salmon-color-danger-subtle);
   --salmon-tag-fg: var(--salmon-color-danger-text);
   --salmon-tag-bd: var(--salmon-color-danger-border);
+  --salmon-tag-solid: var(--salmon-color-danger);
+  --salmon-tag-on: var(--salmon-color-danger-on);
 }
 .salmon-tag[data-tone='info'] {
   --salmon-tag-bg: var(--salmon-color-info-subtle);
   --salmon-tag-fg: var(--salmon-color-info-text);
   --salmon-tag-bd: var(--salmon-color-info-border);
+  --salmon-tag-solid: var(--salmon-color-info);
+  --salmon-tag-on: var(--salmon-color-info-on);
 }
-.salmon-tag:not([data-tone]):hover {
+/* Any color: surface, text and edge mixed with the theme, so they follow the scheme. */
+.salmon-tag[data-color] {
+  --salmon-tag-bg: color-mix(in srgb, var(--salmon-tag-color) 12%, var(--salmon-surface-base));
+  --salmon-tag-fg: color-mix(in srgb, var(--salmon-tag-color) 45%, var(--salmon-text-primary));
+  --salmon-tag-bd: color-mix(in srgb, var(--salmon-tag-color) 40%, var(--salmon-surface-base));
+  --salmon-tag-solid: var(--salmon-tag-color);
+}
+/* On the plain color: black or white, by its lightness. */
+@supports (color: oklch(from red l c h)) {
+  .salmon-tag[data-color] {
+    --salmon-tag-on: oklch(from var(--salmon-tag-color) clamp(0, (0.6 - l) * 1000, 1) 0 0);
+  }
+}
+.salmon-tag[data-variant='solid'] {
+  --salmon-tag-bg: var(--salmon-tag-solid);
+  --salmon-tag-fg: var(--salmon-tag-on);
+  --salmon-tag-bd: var(--salmon-tag-solid);
+}
+.salmon-tag[data-variant='outline'] {
+  --salmon-tag-bg: transparent;
+}
+/* A tag on its own: the text metrics the group sets, and no pointer states. */
+.salmon-tag:not([data-salmon-tag]) {
+  vertical-align: middle;
+  max-inline-size: 100%;
+  font-family: var(--salmon-font-sans);
+  line-height: var(--salmon-line-height-tight);
+  user-select: auto;
+}
+.salmon-tag:not([data-salmon-tag], [data-size='sm']) {
+  font-size: var(--salmon-font-size-md);
+}
+a.salmon-tag-label {
+  color: inherit;
+}
+a.salmon-tag-label:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+}
+.salmon-tag-group .salmon-tag:not([data-tone], [data-color], [data-variant='solid']):hover {
   --salmon-tag-bd: var(--salmon-border-default);
 }
 .salmon-tag[data-selected] {
   --salmon-tag-bg: var(--salmon-surface-selected);
   --salmon-tag-bd: var(--salmon-border-selected);
 }
+/* An outline tag has no surface to swap: the opaque base. */
+.salmon-tag[data-variant='outline'][data-selected] {
+  --salmon-tag-bg: var(--salmon-surface-base);
+}
 /* A toned tag already sits on its subtle surface (the selected surface of that tone): selected,
    it swaps its text and surface colors, a solid fill with the same contrast. */
-.salmon-tag[data-tone][data-selected]:not([aria-disabled='true']) {
+.salmon-tag:is([data-tone], [data-color])[data-selected]:not([aria-disabled='true']) {
   border-color: var(--salmon-tag-fg);
   background: var(--salmon-tag-fg);
   color: var(--salmon-tag-bg);

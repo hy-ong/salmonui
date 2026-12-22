@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button, type ButtonTone, type ButtonVariant } from '@salmonui/buttons/button';
 
 const TONES: ButtonTone[] = ['neutral', 'primary', 'success', 'warning', 'danger', 'info'];
-const VARIANTS: ButtonVariant[] = ['solid', 'outline', 'ghost', 'link'];
+const VARIANTS: ButtonVariant[] = ['solid', 'outline', 'dashed', 'filled', 'ghost', 'link'];
 
 const PlusIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -12,7 +12,7 @@ const PlusIcon = () => (
   </svg>
 );
 
-// Tones x variants, sizes, icons, an icon-only button and a link rendered through `render`.
+// Tones x variants, sizes, icons, shapes, a badge, an icon-only button and a link.
 export default function ButtonBasicsDemo() {
   const [clicks, setClicks] = useState(0);
   return (
@@ -34,8 +34,12 @@ export default function ButtonBasicsDemo() {
           Add ({clicks})
         </Button>
         <Button iconOnly aria-label="Add" title="Add" iconStart={<PlusIcon />} onClick={() => setClicks((n) => n + 1)} />
+        <Button shape="circle" iconOnly aria-label="Add" iconStart={<PlusIcon />} onClick={() => setClicks((n) => n + 1)} />
+        <Button shape="pill" badge={3}>
+          Inbox
+        </Button>
         <Button disabled>Disabled</Button>
-        <Button variant="link" render={(props) => <a {...props} href="#demo-button-basics-title" />}>
+        <Button variant="link" href="#demo-button-basics-title">
           A link styled as a button
         </Button>
       </div>

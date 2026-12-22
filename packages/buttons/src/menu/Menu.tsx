@@ -46,11 +46,13 @@ export function useMenuRootValue(options: {
   readonly container: Element | null | undefined;
   readonly submenuOpen?: MenuSubmenuOpen | undefined;
   readonly hoverDelay?: number | undefined;
+  readonly selected?: string | null | undefined;
+  readonly onSelect?: ((id: string, source: MenuSource) => void) | undefined;
 }): MenuRootContextValue {
   const rootId = useId();
   const latest = useLatest(options);
   const key = useRef<string | null>(null);
-  const { popup, container, submenuOpen = 'hover', hoverDelay = SUBMENU_HOVER_MS } = options;
+  const { popup, container, submenuOpen = 'hover', hoverDelay = SUBMENU_HOVER_MS, selected } = options;
   return useMemo<MenuRootContextValue>(
     () => ({
       rootId,
@@ -58,6 +60,10 @@ export function useMenuRootValue(options: {
       container,
       submenuOpen,
       hoverDelay,
+      selected,
+      select(id, source) {
+        latest.current.onSelect?.(id, source);
+      },
       act(id, item, source, own, keepOpen) {
         const event = createActionEvent(id, item, source);
         own?.(event);
@@ -77,7 +83,7 @@ export function useMenuRootValue(options: {
         key.current = k;
       },
     }),
-    [rootId, popup, container, submenuOpen, hoverDelay, latest],
+    [rootId, popup, container, submenuOpen, hoverDelay, selected, latest],
   );
 }
 
@@ -116,7 +122,7 @@ export function renderMenuItems(items: readonly MenuItemData[], renderItem: ((it
     }
     if (DEV && item.id === undefined) warnOnce(`menu-item-id:${index}`, 'A menu item in `items` has no `id`; ids are required and reported in onAction.');
     return (
-      <MenuItem key={key} id={item.id ?? key} item={item} icon={item.icon} disabled={item.disabled} textValue={item.textValue} href={item.href} target={item.target} title={item.title} tone={item.tone}>
+      <MenuItem key={key} id={item.id ?? key} item={item} icon={item.icon} extra={item.extra} disabled={item.disabled} textValue={item.textValue} href={item.href} target={item.target} title={item.title} tone={item.tone}>
         {renderItem ? renderItem(item) : item.label}
       </MenuItem>
     );
@@ -193,6 +199,7 @@ export type MenuItemRenderProps = HTMLAttributes<HTMLElement> & {
   readonly tabIndex: number;
   readonly 'data-item-id'?: string;
   readonly 'data-tone'?: 'danger' | undefined;
+  readonly 'data-selected'?: '' | undefined;
   readonly href?: string;
   readonly target?: string;
 };
@@ -203,6 +210,8 @@ interface ItemCommonProps extends ItemDomProps {
   readonly children?: ReactNode;
   /** Decorative leading icon (`aria-hidden`). */
   readonly icon?: ReactNode;
+  /** Secondary content at the inline end (a keyboard shortcut); part of the item's name. */
+  readonly extra?: ReactNode;
   /** Skipped by arrow keys and typeahead; `aria-disabled="true"`. */
   readonly disabled?: boolean | undefined;
   /** Typeahead text when the children are not plain text. */
@@ -235,7 +244,7 @@ const CHECK_ICON = (
   </svg>
 );
 
-function ItemContent(props: { icon: ReactNode; check?: 'checkbox' | 'radio' | undefined; children: ReactNode; end?: ReactNode }) {
+function ItemContent(props: { icon: ReactNode; check?: 'checkbox' | 'radio' | undefined; children: ReactNode; extra?: ReactNode; end?: ReactNode }) {
   return (
     <>
       {props.check ? (
@@ -249,6 +258,7 @@ function ItemContent(props: { icon: ReactNode; check?: 'checkbox' | 'radio' | un
         </span>
       ) : null}
       <span className="salmon-menu-item-label">{props.children}</span>
+      {props.extra != null ? <span className="salmon-menu-item-extra">{props.extra}</span> : null}
       {props.end}
     </>
   );
@@ -256,7 +266,7 @@ function ItemContent(props: { icon: ReactNode; check?: 'checkbox' | 'radio' | un
 
 export function MenuItem(props: MenuItemProps): ReactElement {
   const root = useMenuRoot('MenuItem');
-  const { id, item, icon, disabled, textValue, href, target, tone, onAction, render, className, style, ref, onClick, children, ...rest } = props;
+  const { id, item, icon, extra, disabled, textValue, href, target, tone, onAction, render, className, style, ref, onClick, children, ...rest } = props;
   const setRef = useMergedRef(ref);
   const handleClick = (event: MouseEvent<HTMLElement>): void => {
     if (disabled) {
@@ -266,9 +276,14 @@ export function MenuItem(props: MenuItemProps): ReactElement {
     onClick?.(event);
     if (event.defaultPrevented) return;
     root.takeKey();
-    if (root.act(id, item, clickSource(event), onAction, false) && href !== undefined) event.preventDefault();
+    const source = clickSource(event);
+    if (!root.act(id, item, source, onAction, false)) root.select?.(id, source);
+    else if (href !== undefined) event.preventDefault();
   };
+  const selected = root.selected !== undefined && root.selected === id;
   const itemProps: MenuItemRenderProps = {
+    'aria-current': selected ? (href !== undefined ? 'page' : true) : undefined,
+    'data-selected': selected ? '' : undefined,
     ...rest,
     ref: setRef,
     role: 'menuitem',
@@ -280,7 +295,11 @@ export function MenuItem(props: MenuItemProps): ReactElement {
     'data-tone': tone === 'danger' ? tone : undefined,
     ...dataAttrs(disabled, undefined, textValue),
     onClick: handleClick,
-    children: <ItemContent icon={icon}>{children}</ItemContent>,
+    children: (
+      <ItemContent icon={icon} extra={extra}>
+        {children}
+      </ItemContent>
+    ),
     ...(href !== undefined && !disabled ? { href } : {}),
     ...(href !== undefined && !disabled && target !== undefined ? { target } : {}),
   };
@@ -313,7 +332,7 @@ function changeEvent(source: MenuSource): MenuChangeEvent {
 /** `role="menuitemcheckbox"` with the `checked` triad. */
 export function MenuCheckboxItem(props: MenuCheckboxItemProps): ReactElement {
   const root = useMenuRoot('MenuCheckboxItem');
-  const { id, checked: checkedProp, defaultChecked, onCheckedChange, onAction, icon, disabled, textValue, className, style, ref, onClick, children, ...rest } = props;
+  const { id, checked: checkedProp, defaultChecked, onCheckedChange, onAction, icon, extra, disabled, textValue, className, style, ref, onClick, children, ...rest } = props;
   const [checked, setChecked] = useControllableState(checkedProp, defaultChecked ?? false, onCheckedChange, 'MenuCheckboxItem checked');
   const handleClick = (event: MouseEvent<HTMLElement>): void => {
     if (disabled) return;
@@ -338,7 +357,7 @@ export function MenuCheckboxItem(props: MenuCheckboxItemProps): ReactElement {
       {...dataAttrs(disabled, checked, textValue)}
       onClick={handleClick}
     >
-      <ItemContent icon={icon} check="checkbox">
+      <ItemContent icon={icon} extra={extra} check="checkbox">
         {children}
       </ItemContent>
     </div>
@@ -381,7 +400,7 @@ export function MenuRadioItem(props: MenuRadioItemProps): ReactElement {
   const root = useMenuRoot('MenuRadioItem');
   const group = use(MenuRadioContext);
   if (!group) throw new Error('[salmonui] <MenuRadioItem> must be rendered inside a <MenuRadioGroup>.');
-  const { value, id, onAction, icon, disabled, textValue, className, style, ref, onClick, children, ...rest } = props;
+  const { value, id, onAction, icon, extra, disabled, textValue, className, style, ref, onClick, children, ...rest } = props;
   const checked = group.value === value;
   const handleClick = (event: MouseEvent<HTMLElement>): void => {
     if (disabled) return;
@@ -406,7 +425,7 @@ export function MenuRadioItem(props: MenuRadioItemProps): ReactElement {
       {...dataAttrs(disabled, checked, textValue)}
       onClick={handleClick}
     >
-      <ItemContent icon={icon} check="radio">
+      <ItemContent icon={icon} extra={extra} check="radio">
         {children}
       </ItemContent>
     </div>
@@ -465,7 +484,7 @@ const SUBMENU_ICON = (
   </svg>
 );
 
-export interface SubmenuProps extends Omit<ItemCommonProps, 'children' | 'onClick'> {
+export interface SubmenuProps extends Omit<ItemCommonProps, 'children' | 'onClick' | 'extra'> {
   /** DOM id of the submenu item (default generated; the submenu is labelled by it). */
   readonly id?: string;
   /** Content of the item that opens the submenu. */

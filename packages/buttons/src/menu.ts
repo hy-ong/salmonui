@@ -19,7 +19,7 @@ export { MenuButton } from './menu/MenuButton.js';
 export type { MenuButtonProps, MenuButtonMenuProps, MenuButtonPart } from './menu/MenuButton.js';
 export { SplitButton } from './menu/SplitButton.js';
 export type { SplitButtonLocaleText, SplitButtonProps, SplitButtonPart } from './menu/SplitButton.js';
-export type { MenuActionEvent, MenuChangeEvent, MenuItemData, MenuOpenChangeEvent, MenuOpenChangeReason, MenuPlacement, MenuSource, MenuSubmenuOpen } from './menu/types.js';
+export type { MenuActionEvent, MenuChangeEvent, MenuItemData, MenuOpenChangeEvent, MenuOpenChangeReason, MenuOpenOn, MenuPlacement, MenuSource, MenuSubmenuOpen } from './menu/types.js';
 // ContextMenu and Menubar: separate modules, tree-shaken
 // away for a MenuButton-only consumer.
 export { ContextMenu, CONTEXT_MENU_DEFAULT_LOCALE_TEXT } from './menu/ContextMenu.js';

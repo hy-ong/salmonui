@@ -1,6 +1,6 @@
 ---
 title: Menubar
-description: Menubar, MenubarMenu and MenubarItem build an APG menubar over the Menu family, with one tab stop, mirrored arrow keys, menus that follow the keyboard and the pointer, a cancellable open-menu value and a scrolling overflow mode.
+description: Menubar, MenubarMenu and MenubarItem build an APG menubar over the Menu family, with one tab stop, mirrored arrow keys, menus that follow the keyboard and the pointer, a selected item, a cancellable open-menu value and a menu for the items that do not fit.
 category: Menus
 order: 40
 demos: [menubar-basics]
@@ -120,7 +120,34 @@ const [open, setOpen] = useState<string | null>(null);
   `MenubarItem` (`event.id`, `event.source`); `event.preventDefault()`
   keeps the menu open. Together these cover opening, closing and choosing.
 
+## Selected item
+
+`selected` / `defaultSelected` / `onSelectedChange(id, event)` give the bar a
+current item, such as the open page: the `MenuItem` or `MenubarItem` with that
+`id` gets `aria-current` and `data-selected`, and the top-level item whose
+menu contains it is highlighted too. Choosing an item (not a checkbox or radio
+item) proposes it. Without these props the bar has no selection.
+
+```tsx
+<Menubar aria-label="Site" selected={page} onSelectedChange={setPage}>
+  <MenubarItem id="home" href="/">Home</MenubarItem>
+  <MenubarMenu label="Products" items={products} />
+</Menubar>
+```
+
+The bar finds the selected entry in `items` and in the `MenuItem` elements of
+the children. For entries wrapped in your own component, or rendered by a
+server component, set `selected` on the `MenubarMenu` or `MenubarItem`.
+
 ## Overflow
+
+By default (`overflow="menu"`) the items that do not fit move into a trailing
+"More options" menu: a `MenubarMenu` becomes a submenu there and a
+`MenubarItem` an item. The name is the `splitButton.menuLabel` text of the
+nearest `LocaleProvider`, and `value` is `'salmon-overflow'` while that menu
+is open. On the server every item is in the bar; the bar measures itself
+after hydration. A child component that renders several items moves as one.
+`overflow="none"` lets the items overflow.
 
 `overflow="scroll"` lets the bar scroll horizontally when its items do not
 fit. Scroll indicators appear at the end that has more items

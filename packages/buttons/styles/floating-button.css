@@ -1,0 +1,73 @@
+/* @salmonui/buttons/floating-button/styles.css: the positioned group. The
+   buttons are styled by button.css (data-floating='group'). Logical
+   properties only; --salmon-dir (button.css) mirrors the centering. */
+
+.salmon-floating-button-group {
+  --salmon-floating-button-inset: 16px;
+  position: fixed;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--salmon-space-4);
+}
+.salmon-floating-button-group[data-scope='parent'] {
+  position: absolute;
+}
+.salmon-floating-button-group:is([data-direction='start'], [data-direction='end']) {
+  flex-direction: row;
+}
+.salmon-floating-button-group[data-position^='top'] {
+  inset-block-start: var(--salmon-floating-button-inset);
+}
+.salmon-floating-button-group[data-position^='bottom'] {
+  inset-block-end: var(--salmon-floating-button-inset);
+}
+.salmon-floating-button-group[data-position$='Start'] {
+  inset-inline-start: var(--salmon-floating-button-inset);
+}
+.salmon-floating-button-group[data-position$='End'] {
+  inset-inline-end: var(--salmon-floating-button-inset);
+}
+.salmon-floating-button-group[data-position^='middle'] {
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+.salmon-floating-button-group[data-position$='Center'] {
+  inset-inline-start: 50%;
+  translate: calc(-50% * var(--salmon-dir, 1)) 0;
+}
+.salmon-floating-button-group[data-position='middleCenter'] {
+  translate: calc(-50% * var(--salmon-dir, 1)) -50%;
+}
+.salmon-floating-button-group[hidden] {
+  display: none;
+}
+
+/* The opened buttons, out of the flow so the trigger does not move. The gap to
+   the trigger is padding: the mouse stays inside the group while it crosses. */
+.salmon-floating-button-list {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--salmon-space-4);
+}
+[data-direction='up'] > .salmon-floating-button-list {
+  inset-block-end: 100%;
+  flex-direction: column-reverse;
+  padding-block-end: var(--salmon-space-4);
+}
+[data-direction='down'] > .salmon-floating-button-list {
+  inset-block-start: 100%;
+  flex-direction: column;
+  padding-block-start: var(--salmon-space-4);
+}
+[data-direction='start'] > .salmon-floating-button-list {
+  inset-inline-end: 100%;
+  flex-direction: row-reverse;
+  padding-inline-end: var(--salmon-space-4);
+}
+[data-direction='end'] > .salmon-floating-button-list {
+  inset-inline-start: 100%;
+  padding-inline-start: var(--salmon-space-4);
+}

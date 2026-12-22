@@ -3,7 +3,9 @@ import { createContext } from 'react';
 /** Color role of a button. */
 export type ButtonTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
 /** Visual weight; `chip` is the compact pill of choice and filter chips. */
-export type ButtonVariant = 'solid' | 'outline' | 'ghost' | 'link' | 'chip';
+export type ButtonVariant = 'solid' | 'outline' | 'dashed' | 'filled' | 'ghost' | 'link' | 'chip';
+/** Corner shape: the system radius, fully rounded ends, or a circle (equal width and height). */
+export type ButtonShape = 'rounded' | 'pill' | 'circle';
 /** One of three fixed metric sets; not a density token. */
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
@@ -12,7 +14,10 @@ export interface ButtonGroupStyle {
   readonly variant?: ButtonVariant | undefined;
   readonly tone?: ButtonTone | undefined;
   readonly size?: ButtonSize | undefined;
+  readonly shape?: ButtonShape | undefined;
   readonly disabled?: boolean | undefined;
+  /** The buttons belong to a `FloatingButtonGroup`: floating metrics, positioned by the group. */
+  readonly floating?: boolean | undefined;
 }
 
 export const ButtonGroupContext = createContext<ButtonGroupStyle | null>(null);

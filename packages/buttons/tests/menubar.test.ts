@@ -80,7 +80,27 @@ describe('Menubar markup', () => {
     assert.match(tag(html, /^<div[^>]*>/), /data-overflow="scroll"/);
     assert.match(html, /<span class="salmon-menubar-scroll" data-direction="backward" aria-hidden="true" title="Scroll backward">/);
     assert.match(html, /<span class="salmon-menubar-scroll" data-direction="forward" aria-hidden="true" title="Weiter">/);
-    assert.doesNotMatch(render(bar()), /salmon-menubar-scroll|data-overflow/);
+    assert.doesNotMatch(render(bar()), /salmon-menubar-scroll/);
+  });
+
+  it("overflow defaults to 'menu': every item is in the server markup, without an overflow item", () => {
+    const html = render(bar());
+    assert.match(tag(html, /^<div[^>]*>/), /data-overflow="menu"/);
+    assert.equal(html.match(/role="menuitem"/g)?.length, 4);
+    assert.doesNotMatch(html, /data-collapsed|salmon-overflow/);
+    assert.doesNotMatch(render(bar({ overflow: 'none' })), /data-overflow|data-index/);
+  });
+
+  it('selected highlights the item and the top-level menu that contains it (JSX and items data)', () => {
+    const inMenu = render(bar({ selected: 'new' }));
+    assert.match(tag(inMenu, /<div id="file"[^>]*>/), /data-selected=""/);
+    assert.equal(inMenu.match(/data-selected/g)?.length, 1);
+    const link = tag(render(bar({ defaultSelected: 'help' })), /<a[^>]*data-item-id="help"[^>]*>/);
+    assert.match(link, /aria-current="page"/);
+    assert.match(link, /data-selected=""/);
+    const data = h(Menubar, { 'aria-label': 'B', selected: 'deep' }, h(MenubarMenu, { label: 'File', items: [{ id: 'more', label: 'More', items: [{ id: 'deep', label: 'Deep' }] }] }));
+    assert.match(render(data), /data-selected=""/);
+    assert.doesNotMatch(render(bar()), /data-selected|aria-current/);
   });
 
   it('MenubarItem render receives every computed prop (router links)', () => {

@@ -21,3 +21,7 @@ export const menubar: LocalePack['menubar'] = /* @__PURE__ */ Object.freeze({
 export const tagGroup: LocalePack['tagGroup'] = /* @__PURE__ */ Object.freeze({
   remove: (label: string): string => `${label} നീക്കം ചെയ്യുക`,
 });
+
+export const backToTop: LocalePack['backToTop'] = /* @__PURE__ */ Object.freeze({
+  label: 'മുകളിലേക്ക് മടങ്ങുക',
+});

@@ -1,7 +1,26 @@
 import type { ReactNode } from 'react';
 
-/** Popup side relative to the trigger; `start` / `end` are logical (mirrored under `dir="rtl"`). */
-export type MenuPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
+/**
+ * Popup side relative to the trigger, and its alignment along that side
+ * (centered without one). `start` / `end` are logical (mirrored under
+ * `dir="rtl"`); on the inline sides the alignment is the top or bottom edge.
+ */
+export type MenuPlacement =
+  | 'top'
+  | 'top-start'
+  | 'top-end'
+  | 'bottom'
+  | 'bottom-start'
+  | 'bottom-end'
+  | 'start'
+  | 'start-start'
+  | 'start-end'
+  | 'end'
+  | 'end-start'
+  | 'end-end';
+
+/** How a menu button opens: a click, or the mouse resting on it too. Keyboard and touch always work. */
+export type MenuOpenOn = 'click' | 'hover';
 
 /** How submenus open: after a pointer rest (`hoverDelay`) or on click only. Keyboard always works. */
 export type MenuSubmenuOpen = 'hover' | 'click';
@@ -9,8 +28,8 @@ export type MenuSubmenuOpen = 'hover' | 'click';
 /** Input that caused a change or an action. */
 export type MenuSource = 'pointer' | 'keyboard' | 'touch' | 'api';
 
-/** Why a menu opened or closed. */
-export type MenuOpenChangeReason = 'trigger' | 'escape' | 'outside' | 'action' | 'tab';
+/** Why a menu opened or closed; `'leave'` is the mouse leaving a menu opened on hover. */
+export type MenuOpenChangeReason = 'trigger' | 'escape' | 'outside' | 'action' | 'tab' | 'leave';
 
 /** Second argument of `onOpenChange` (frozen). */
 export interface MenuOpenChangeEvent {
@@ -36,6 +55,8 @@ export interface MenuItemData {
   /** Typeahead text when `label` is not plain text. */
   readonly textValue?: string;
   readonly icon?: ReactNode;
+  /** Secondary content at the inline end (a keyboard shortcut). */
+  readonly extra?: ReactNode;
   readonly disabled?: boolean;
   /** Color role of an item (not a submenu or group): `'danger'` for destructive commands. Default `'neutral'`. */
   readonly tone?: 'neutral' | 'danger';

@@ -39,7 +39,8 @@
   padding-inline: var(--salmon-button-pad);
   overflow: hidden;
   border: 1px solid var(--salmon-button-bd);
-  border-radius: var(--salmon-control-radius, var(--salmon-radius-md));
+  /* --salmon-button-radius: the pill and circle shapes (button.css); --salmon-control-radius: a Compact group. */
+  border-radius: var(--salmon-button-radius, var(--salmon-control-radius, var(--salmon-radius-md)));
   background: var(--salmon-button-bg);
   color: var(--salmon-button-fg);
   font-family: var(--salmon-font-sans);
@@ -164,24 +165,44 @@
   box-shadow: inset 0 0 0 2px var(--salmon-button-c-on);
 }
 .salmon-button[data-variant='outline'],
+.salmon-button[data-variant='dashed'],
+.salmon-button[data-variant='filled'],
 .salmon-button[data-variant='ghost'],
 .salmon-button[data-variant='link'] {
   --salmon-button-bg: transparent;
   --salmon-button-fg: var(--salmon-button-c-text);
   --salmon-button-bd: transparent;
 }
-.salmon-button[data-variant='outline'] {
+.salmon-button[data-variant='outline'],
+.salmon-button[data-variant='dashed'] {
   --salmon-button-bd: var(--salmon-button-c-border);
 }
+.salmon-button[data-variant='dashed'] {
+  border-style: dashed;
+}
+/* Filled: the subtle surface, no edge. Neutral has no subtle tone color: half
+   the fill of the solid button. */
+.salmon-button[data-variant='filled'][data-tone='neutral'] {
+  --salmon-button-c-subtle: color-mix(in srgb, var(--salmon-text-primary) 5%, transparent);
+  --salmon-button-c-subtle-hover: color-mix(in srgb, var(--salmon-text-primary) 9%, transparent);
+}
+.salmon-button[data-variant='filled'] {
+  --salmon-button-bg: var(--salmon-button-c-subtle);
+}
 .salmon-button[data-variant='outline']:hover,
+.salmon-button[data-variant='dashed']:hover,
 .salmon-button[data-variant='ghost']:hover {
   --salmon-button-bg: var(--salmon-button-c-subtle);
 }
+.salmon-button[data-variant='filled']:hover,
 .salmon-button[data-variant='outline']:active,
+.salmon-button[data-variant='dashed']:active,
 .salmon-button[data-variant='ghost']:active {
   --salmon-button-bg: var(--salmon-button-c-subtle-hover);
 }
 .salmon-button[data-variant='outline'][data-pressed],
+.salmon-button[data-variant='dashed'][data-pressed],
+.salmon-button[data-variant='filled'][data-pressed],
 .salmon-button[data-variant='ghost'][data-pressed] {
   --salmon-button-bg: var(--salmon-button-c-subtle);
   --salmon-button-bd: var(--salmon-button-c-selected-edge);
