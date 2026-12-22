@@ -9,7 +9,7 @@
 // `Select`, `ToggleButtonGroup` and `DatePicker`; numbers use a labelled `<input type="number">` until the
 // Inputs category ships `NumberField`.
 
-import { useId, type CSSProperties, type ReactElement } from 'react';
+import { useId, useState, type CSSProperties, type InputHTMLAttributes, type ReactElement } from 'react';
 // The bare control: the editor renders its own labels (no field parts in the bundle).
 import { Select } from '@salmonui/dropdowns/internal/select';
 import { ToggleButton } from '@salmonui/buttons/button';
@@ -177,6 +177,31 @@ function ordinalOf(rule: RecurrenceRule): { ordinal: number; weekday: number } |
   return ordinal === undefined ? null : { ordinal, weekday: d.weekday };
 }
 
+/** A number field: an entry that is not valid yet (an emptied field) stays as typed until it is, or until blur; only valid numbers commit. */
+function NumberInput(props: Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'max' | 'onChange' | 'onBlur'> & { readonly value: number; readonly max: number; readonly onCommit: (n: number) => void }): ReactElement {
+  const { value, max, onCommit, ...rest } = props;
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <input
+      {...rest}
+      className="salmon-recurrence-editor__number"
+      type="number"
+      inputMode="numeric"
+      min={1}
+      max={max}
+      value={draft ?? value}
+      onChange={(e) => {
+        const raw = e.currentTarget.value;
+        const n = Number(raw);
+        const valid = Number.isInteger(n) && n >= 1 && n <= max;
+        setDraft(valid ? null : raw);
+        if (valid) onCommit(n);
+      }}
+      onBlur={() => setDraft(null)}
+    />
+  );
+}
+
 export function RecurrenceEditor(props: RecurrenceEditorProps): ReactElement {
   const locale = useLocale(props.locale) ?? 'en-US';
   // The summary messages (`getRecurrenceSummary`) are part of this family's text.
@@ -244,8 +269,10 @@ export function RecurrenceEditor(props: RecurrenceEditorProps): ReactElement {
     commit(next);
   };
   const setMonthly = (mode: 'day' | 'weekday', day = monthDay, n = ordinalValue, wd = ordinalWeekday): void => {
-    if (mode === 'day') update({ byMonthDay: [day], byDay: undefined, bySetPos: undefined });
-    else update({ byDay: [{ weekday: wd, ordinal: n }], byMonthDay: undefined, bySetPos: undefined });
+    // A yearly rule without BYMONTH means the month of `start` (the month shown); with a day it must be named.
+    const month = frequency === 'yearly' ? { byMonth: rule?.byMonth ?? [start.month] } : {};
+    if (mode === 'day') update({ ...month, byMonthDay: [day], byDay: undefined, bySetPos: undefined });
+    else update({ ...month, byDay: [{ weekday: wd, ordinal: n }], byMonthDay: undefined, bySetPos: undefined });
   };
   const setEnd = (type: RecurrenceEndType): void => {
     if (type === 'never') update({ count: undefined, until: undefined });
@@ -254,10 +281,6 @@ export function RecurrenceEditor(props: RecurrenceEditorProps): ReactElement {
       const d = until ?? addMonths(start, 1);
       update({ count: undefined, until: { date: plainDate(d.year, d.month, d.day) } });
     }
-  };
-  const intInput = (n: string, min: number, max: number): number | null => {
-    const v = Number(n);
-    return Number.isInteger(v) && v >= min && v <= max ? v : null;
   };
   const summary = getRecurrenceSummary(value, summaryOptions);
   const minDate = props.min === undefined ? toPlainDate(start) : toPlainDate(props.min);
@@ -297,21 +320,14 @@ export function RecurrenceEditor(props: RecurrenceEditorProps): ReactElement {
             <label htmlFor={id('interval')} className="salmon-recurrence-editor__label">
               {t('interval')}
             </label>
-            <input
+            <NumberInput
               id={id('interval')}
-              className="salmon-recurrence-editor__number"
-              type="number"
-              inputMode="numeric"
-              min={1}
               max={999}
               value={rule.interval}
               disabled={disabled}
               readOnly={readOnly}
               aria-describedby={id('unit')}
-              onChange={(e) => {
-                const n = intInput(e.currentTarget.value, 1, 999);
-                if (n !== null) update({ interval: n });
-              }}
+              onCommit={(n) => update({ interval: n })}
             />
             <span id={id('unit')} className="salmon-recurrence-editor__unit">
               {t(unitKey[frequency], { count: rule.interval })}
@@ -373,20 +389,13 @@ export function RecurrenceEditor(props: RecurrenceEditorProps): ReactElement {
                 <label htmlFor={id('mday')} className="salmon-recurrence-editor__label">
                   {t('onDay')}
                 </label>
-                <input
-                  className="salmon-recurrence-editor__number"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
+                <NumberInput
                   max={31}
                   aria-label={t('dayOfMonth')}
                   value={monthDay}
                   disabled={disabled || monthlyMode !== 'day'}
                   readOnly={readOnly}
-                  onChange={(e) => {
-                    const n = intInput(e.currentTarget.value, 1, 31);
-                    if (n !== null) setMonthly('day', n);
-                  }}
+                  onCommit={(n) => setMonthly('day', n)}
                 />
               </div>
               <div className="salmon-recurrence-editor__row">
@@ -456,20 +465,13 @@ export function RecurrenceEditor(props: RecurrenceEditorProps): ReactElement {
             ) : null}
             {endType === 'count' ? (
               <>
-                <input
-                  className="salmon-recurrence-editor__number"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
+                <NumberInput
                   max={999}
                   aria-label={t('occurrences', { count: rule.count ?? 10 })}
                   value={rule.count ?? 10}
                   disabled={disabled}
                   readOnly={readOnly}
-                  onChange={(e) => {
-                    const n = intInput(e.currentTarget.value, 1, 999);
-                    if (n !== null) update({ count: n });
-                  }}
+                  onCommit={(n) => update({ count: n })}
                 />
                 <span className="salmon-recurrence-editor__unit" aria-hidden="true">
                   {t('occurrences', { count: rule.count ?? 10 })}
