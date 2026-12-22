@@ -383,6 +383,7 @@
   .salmon-conversation-item-actions {
     position: absolute;
     inset-inline-end: 0;
+    padding: var(--salmon-space-1);
     background: var(--salmon-surface-overlay);
     border: 1px solid var(--salmon-border-subtle);
     border-radius: var(--salmon-radius-md);

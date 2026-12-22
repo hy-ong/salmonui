@@ -202,7 +202,7 @@
   align-items: stretch;
   padding: 0;
   border: 1px solid var(--salmon-border-subtle);
-  border-radius: var(--salmon-radius-sm);
+  border-radius: var(--salmon-radius-md);
 }
 
 .salmon-data-grid-filter-menu__skeleton {

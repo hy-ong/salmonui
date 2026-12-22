@@ -25,11 +25,12 @@
   background: var(--salmon-surface-raised);
 }
 
-/* A nested group sits on the raised group: a sunken fill and the indent; the
-   wide inline-start edge marks Not. */
+/* A nested group sits on the raised group: a sunken fill and the indent,
+   one radius level lower; the wide inline-start edge marks Not. */
 .salmon-query-builder__group .salmon-query-builder__group {
   margin-inline-start: var(--salmon-space-4);
   border-inline-start-width: 3px;
+  border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-sunken);
 }
 
@@ -133,7 +134,7 @@
 .salmon-query-builder__rule[data-invalid] {
   outline: 1px solid var(--salmon-state-invalid);
   outline-offset: 2px;
-  border-radius: var(--salmon-radius-sm);
+  border-radius: var(--salmon-radius-md);
 }
 
 .salmon-query-builder__error {

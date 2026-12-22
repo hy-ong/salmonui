@@ -52,6 +52,19 @@
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
   outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
+/* The frame clips its corners: the first and last triggers follow them, so the inset ring stays whole. */
+.salmon-accordion-item:first-child,
+.salmon-accordion-item:first-child > .salmon-accordion-heading,
+.salmon-accordion-item:first-child > .salmon-accordion-heading > .salmon-accordion-trigger {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.salmon-accordion-item:last-child,
+.salmon-accordion-item:last-child > .salmon-accordion-heading,
+.salmon-accordion-item:last-child > .salmon-accordion-heading > .salmon-accordion-trigger[data-state='closed'] {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
 .salmon-accordion-item[data-disabled] > .salmon-accordion-heading > .salmon-accordion-trigger {
   color: var(--salmon-text-disabled);
   cursor: default;

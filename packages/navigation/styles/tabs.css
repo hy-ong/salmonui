@@ -77,7 +77,10 @@
   padding-block: var(--salmon-space-2);
   padding-inline: var(--salmon-space-4);
   border: 0;
+  /* Square on the side of the selection line. */
   border-radius: var(--salmon-radius-sm);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
   background: none;
   color: var(--salmon-text-secondary);
   font: inherit;
@@ -101,9 +104,11 @@
   block-size: 2px;
   background: var(--salmon-color-primary);
 }
+.salmon-tabs[data-placement="bottom"] .salmon-tab { border-radius: 0; border-end-start-radius: var(--salmon-radius-sm); border-end-end-radius: var(--salmon-radius-sm); }
 .salmon-tabs[data-placement="bottom"] .salmon-tab[data-selected]::after { inset-block: 0 auto; }
-.salmon-tabs[data-orientation="vertical"] .salmon-tab { justify-content: flex-start; }
+.salmon-tabs[data-orientation="vertical"] .salmon-tab { justify-content: flex-start; border-radius: 0; border-start-start-radius: var(--salmon-radius-sm); border-end-start-radius: var(--salmon-radius-sm); }
 .salmon-tabs[data-orientation="vertical"] .salmon-tab[data-selected]::after { inset-block: 0; inset-inline: auto 0; block-size: auto; inline-size: 2px; }
+.salmon-tabs[data-placement="end"] .salmon-tab { border-radius: 0; border-start-end-radius: var(--salmon-radius-sm); border-end-end-radius: var(--salmon-radius-sm); }
 .salmon-tabs[data-placement="end"] .salmon-tab[data-selected]::after { inset-inline: 0 auto; }
 
 .salmon-tab[data-icon-placement="end"] { flex-direction: row-reverse; }

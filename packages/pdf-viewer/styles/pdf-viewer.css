@@ -195,6 +195,23 @@
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
   outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
 }
+/* The viewer clips its corners: the body and the viewport follow the ones they touch, so the inset ring stays whole. */
+.salmon-pdf-viewer__body,
+.salmon-pdf-viewer__viewport {
+  border-end-end-radius: inherit;
+}
+.salmon-pdf-viewer__body,
+.salmon-pdf-viewer__viewport:first-child {
+  border-end-start-radius: inherit;
+}
+.salmon-pdf-viewer__body:first-child,
+.salmon-pdf-viewer__body:first-child > .salmon-pdf-viewer__viewport {
+  border-start-end-radius: inherit;
+}
+.salmon-pdf-viewer__body:first-child,
+.salmon-pdf-viewer__body:first-child > .salmon-pdf-viewer__viewport:first-child {
+  border-start-start-radius: inherit;
+}
 .salmon-pdf-viewer[data-scroll-mode='page'] .salmon-pdf-viewer__viewport {
   overflow-x: auto;
 }

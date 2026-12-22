@@ -370,7 +370,7 @@
   min-height: 44px;
   padding-inline: var(--salmon-space-3);
   border: 1px solid var(--salmon-border-default);
-  border-radius: var(--salmon-radius-sm);
+  border-radius: var(--salmon-radius-md);
   cursor: pointer;
 }
 

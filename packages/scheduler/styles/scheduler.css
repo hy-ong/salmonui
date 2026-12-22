@@ -465,7 +465,7 @@ select.salmon-scheduler__select {
   margin-inline-end: calc(var(--salmon-space-2) * -1);
 }
 
-.salmon-scheduler__icon-button { inline-size: var(--salmon-control-height-md, 32px); block-size: var(--salmon-control-height-md, 32px); }
+.salmon-scheduler__icon-button { inline-size: var(--salmon-control-height-md, 32px); block-size: var(--salmon-control-height-md, 32px); border-radius: var(--salmon-radius-md); }
 
 .salmon-scheduler__dialog-title { margin: 0; font-size: var(--salmon-font-size-md); font-weight: var(--salmon-font-weight-semibold); }
 .salmon-scheduler__quick-info-content p { margin: 0 0 var(--salmon-space-1); }
@@ -535,7 +535,7 @@ textarea.salmon-scheduler__input { padding-block: var(--salmon-space-3); }
 
 .salmon-scheduler__all-day-row[data-expanded][data-scroll] > .salmon-scheduler__all-day-cell { max-block-size: 8rem; overflow-y: auto; }
 .salmon-scheduler__event--inline { position: absolute; inset: 2px; z-index: 3; }
-.salmon-scheduler__inline-input { inline-size: 100%; min-inline-size: 0; border: 0; padding: 0 2px; font: inherit; color: inherit; background: transparent; }
+.salmon-scheduler__inline-input { inline-size: 100%; min-inline-size: 0; border: 0; border-radius: var(--salmon-radius-sm); padding: 0 2px; font: inherit; color: inherit; background: transparent; }
 .salmon-scheduler .salmon-scheduler__inline-input:focus-visible { border-color: var(--salmon-border-selected); outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring); outline-offset: -1px; }
 
 /* Resources, timeline, year and agenda views */
@@ -545,7 +545,7 @@ textarea.salmon-scheduler__input { padding-block: var(--salmon-space-3); }
   --salmon-scheduler-event-border: var(--salmon-scheduler-event-color);
 }
 .salmon-scheduler__resource-text { position: relative; }
-.salmon-scheduler__tooltip { position: absolute; z-index: 5; inset-block-start: 100%; inset-inline-start: 0; padding: var(--salmon-space-2) var(--salmon-space-3); background: var(--salmon-surface-overlay); border: 1px solid var(--salmon-border-subtle); box-shadow: var(--salmon-shadow-md); }
+.salmon-scheduler__tooltip { position: absolute; z-index: 5; inset-block-start: 100%; inset-inline-start: 0; padding: var(--salmon-space-2) var(--salmon-space-3); background: var(--salmon-surface-overlay); border: 1px solid var(--salmon-border-subtle); border-radius: var(--salmon-radius-md); box-shadow: var(--salmon-shadow-md); }
 .salmon-scheduler__resource-text:not(:hover, :focus) > .salmon-scheduler__tooltip { display: none; }
 /* The open tooltip leaves its header cell: not clipped by it, above the resource cells of the next rows. */
 .salmon-scheduler__date-header:is(:hover, :focus-within):has(.salmon-scheduler__tooltip) { overflow: visible; }
