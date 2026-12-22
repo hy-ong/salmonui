@@ -1459,12 +1459,17 @@ export function createProjectEngine(initial: ProjectOptions = {}): ProjectEngine
       return out;
     }
     if (dates) {
-      if (hasS && !hasE && !hasD) {
+      // A `null` start, end or duration is a cleared value, not a given one: the given values decide what is derived.
+      const setS = finite(changes.start);
+      const setE = finite(changes.end);
+      const setD = finite(changes.duration);
+      if (setS && !setE && !setD) {
         next['duration'] = sch.duration;
         next['durationUnit'] = sch.durationUnit;
         next['end'] = null;
-      } else if (hasE && !hasS && !hasD) {
-        if (p.segOff && sch.segments && finite(changes.end)) {
+      } else if (setE && !setS && !setD) {
+        if (hasS) next['duration'] = null;
+        else if (p.segOff && sch.segments && finite(changes.end)) {
           const segs: SegmentInput[] = sch.segments.map((s) => ({ start: s.start, end: s.end }));
           const last = segs[segs.length - 1] as SegmentInput;
           segs[segs.length - 1] = { start: last.start ?? null, end: Math.max(last.start ?? changes.end, changes.end) };
@@ -1475,13 +1480,48 @@ export function createProjectEngine(initial: ProjectOptions = {}): ProjectEngine
           next['start'] = sch.start;
           next['duration'] = null;
         }
-      } else if (hasD && !hasS && !hasE) {
+      } else if (setD && !setE) {
         next['end'] = null;
-        if (!finite(next['start'])) next['start'] = sch.start;
-      } else if (hasS && hasE && !hasD) next['duration'] = null;
-      else if (hasS && hasD) next['end'] = null;
-      else if (hasE && hasD) next['start'] = null;
+        if (!hasS && !finite(next['start'])) next['start'] = sch.start;
+        if (p.segOff && sch.segments && !has(changes, 'segments')) {
+          // A split task takes the new work from its first segment on; the last one grows or is cut.
+          let left = Math.round(p.cal.toWorkMs(changes.duration as number, (next['durationUnit'] as DurationUnit | undefined) ?? ctx.durationUnit));
+          const segs: SegmentInput[] = [];
+          sch.segments.forEach((s, k, all) => {
+            if (left <= 0) return;
+            const work = p.cal.workBetween(s.start, s.end);
+            const take = k === all.length - 1 ? left : Math.min(work, left);
+            segs.push({ start: s.start, end: take === work ? s.end : p.cal.addWork(s.start, take) });
+            left -= take;
+          });
+          next['segments'] = segs.length > 1 ? segs : null;
+          if (segs.length > 1) next['duration'] = null;
+        }
+      } else if (setS && setE && !setD) next['duration'] = null;
+      else if (setS && setD) next['end'] = null;
+      else if (setE && setD) next['start'] = null;
+      else if (hasS && !hasE && !hasD) {
+        // Only the start is cleared: the duration stays.
+        next['duration'] = sch.duration;
+        next['durationUnit'] = sch.durationUnit;
+        next['end'] = null;
+      } else {
+        next['duration'] = null;
+        next['end'] = null;
+        if (!hasS) next['start'] = sch.start;
+      }
       if (hasD && finite(changes.duration) && changes.duration > 0 && !has(changes, 'milestone')) next['milestone'] = false;
+    } else if (changes.segments && changes.segments.length > 1) {
+      // The first segment is the task's start.
+      const starts = changes.segments.map((s) => s.start).filter(finite);
+      if (starts.length) next['start'] = Math.min(...starts);
+      next['end'] = null;
+      next['duration'] = null;
+    } else if (changes.milestone === false && p.milestone && prepare(next as unknown as ProjectTaskInput, false, ctx, w.defaultStart).w === 0) {
+      // A milestone by its zero duration becomes a task of one day.
+      next['duration'] = p.cal.fromWorkMs(p.cal.unitMs('day'), p.unit);
+      next['end'] = null;
+      next['start'] = sch.start;
     }
     // Task types: which of duration, work and units follows an edit.
     const tt = (next['taskType'] as TaskType | undefined) ?? ctx.taskType;

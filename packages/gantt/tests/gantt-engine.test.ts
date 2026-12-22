@@ -134,6 +134,27 @@ describe('auto scheduling and milestones', () => {
     assert.equal(e.getSchedule('a')!.milestone, true);
     assert.equal(e.getSchedule('a')!.duration, 0);
   });
+  it('an update with null keys derives the cleared value and keeps the others', () => {
+    const e = createProjectEngine();
+    e.load([task('a', { start: at(`${MON}T08:00`), duration: 3 })]);
+    const now = () => [iso(e.getSchedule('a')!.start), iso(e.getSchedule('a')!.end), e.getSchedule('a')!.duration];
+    e.update('a', { end: at('2026-11-26T17:00'), duration: null });
+    assert.deepEqual(now(), [`${MON}T08:00`, '2026-11-26T17:00', 4]);
+    e.update('a', { start: at('2026-11-24T08:00'), end: at('2026-11-26T17:00'), duration: null });
+    assert.deepEqual(now(), ['2026-11-24T08:00', '2026-11-26T17:00', 3]);
+    e.update('a', { start: at('2026-11-25T08:00'), end: null });
+    assert.deepEqual(now(), ['2026-11-25T08:00', '2026-11-27T17:00', 3]);
+    e.update('a', { duration: 2, end: null });
+    assert.deepEqual(now(), ['2026-11-25T08:00', '2026-11-26T17:00', 2]);
+  });
+  it('milestone: false turns a zero-duration task into a one-day task', () => {
+    const e = createProjectEngine();
+    e.load([task('a', { start: at(`${MON}T08:00`), duration: 0 })]);
+    assert.equal(e.getSchedule('a')!.milestone, true);
+    e.update('a', { milestone: false });
+    assert.equal(e.getSchedule('a')!.milestone, false);
+    assert.equal(e.getSchedule('a')!.duration, 1);
+  });
   it('autoSchedule: false keeps data dates', () => {
     const e = createProjectEngine({ autoSchedule: false });
     e.load([task('a', { start: at('2026-11-28T00:00'), end: at('2026-11-29T00:00') }), task('b', { start: at(`${MON}T00:00`), duration: 1, predecessors: [dep('a')] })]);
@@ -475,6 +496,22 @@ describe('split tasks', () => {
     e.mergeSegments('a', [0, 1]);
     assert.equal(e.getSchedule('a')!.segments, null);
     assert.equal(e.getSchedule('a')!.duration, 5);
+  });
+  it('a duration edit resizes the segments; moving the first segment moves the start', () => {
+    const e = createProjectEngine();
+    e.load([task('a', { start: at(`${MON}T08:00`), duration: 4 })]);
+    e.splitTask('a', at('2026-11-25T08:00'), DAYW);
+    e.update('a', { duration: 3 });
+    const segments = () => e.getSchedule('a')!.segments!.map((g) => [iso(g.start), iso(g.end)]);
+    assert.deepEqual(segments(), [
+      [`${MON}T08:00`, '2026-11-24T17:00'],
+      ['2026-11-26T08:00', '2026-11-26T17:00'],
+    ]);
+    e.update('a', { segments: [{ start: at('2026-11-24T08:00'), end: at('2026-11-25T17:00') }, { start: at('2026-11-26T08:00'), end: at('2026-11-26T17:00') }] });
+    assert.deepEqual(segments(), [
+      ['2026-11-24T08:00', '2026-11-25T17:00'],
+      ['2026-11-26T08:00', '2026-11-26T17:00'],
+    ]);
   });
 });
 

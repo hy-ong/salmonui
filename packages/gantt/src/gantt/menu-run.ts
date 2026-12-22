@@ -11,7 +11,7 @@ export function runContextItem<Row>(g: GanttInstance<Row>, item: string, id: str
   const name = (item.startsWith('gantt:') ? item.slice(6) : item) as GanttContextMenuItemId;
   if (!GANTT_ITEMS.has(name)) return;
   const api = g.api;
-  if (!api) return;
+  if (!api || (name !== 'cancel' && !g.editable())) return;
   switch (name) {
     case 'taskInformation':
       if (id) api.openEditDialog(id);

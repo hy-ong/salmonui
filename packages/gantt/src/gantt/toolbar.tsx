@@ -30,7 +30,11 @@ export function runToolbarItem<Row>(g: GanttInstance<Row>, api: GanttApi<Row>, i
       api.cancelEdit();
       break;
     case 'delete':
-      if (sel) api.deleteTasks((g.gridApi?.getSelectedRowIds() ?? [sel]).map(String));
+      if (sel) {
+        const rows = (g.gridApi?.getSelectedRowIds() ?? []).map((k) => g.taskIdOfKey(String(k))).filter((k): k is string => k !== null);
+        // Without a selected row, the task of the focused cell.
+        api.deleteTasks(rows.length ? [...new Set(rows)] : [sel]);
+      }
       break;
     case 'expandAll':
       api.expandAll();
@@ -122,12 +126,23 @@ export function GanttToolbar<Row>({ g, api, items }: { g: GanttInstance<Row>; ap
     if (e.defaultPrevented || !BUILT_IN.has(id)) return;
     runToolbarItem(g, api, id as GanttToolbarItemId);
   };
+  const idOf = (item: GanttToolbarItem): string => (typeof item === 'string' ? item : item.id);
+  const disabledAt = (item: GanttToolbarItem): boolean => (typeof item === 'object' ? item.disabled : undefined) ?? disabledOf(g, idOf(item));
+  // The items the arrow keys reach: not custom content, not disabled buttons. One of them is always the tab stop.
+  const stops = items.map((item, i) => ({ item, i })).filter(({ item }) => !(typeof item === 'object' && item.render) && (idOf(item) === 'search' || !disabledAt(item))).map(({ i }) => i);
+  const stop = stops.includes(active) ? active : (stops[0] ?? -1);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
-    if ((e.target as HTMLElement).tagName === 'INPUT' && e.key !== 'Tab') return;
-    const buttons = [...(ref.current?.querySelectorAll<HTMLElement>('[data-toolbar-item]') ?? [])];
+    const buttons = [...(ref.current?.querySelectorAll<HTMLElement>('[data-toolbar-item]:not(:disabled)') ?? [])];
     const at = buttons.indexOf(e.target as HTMLElement);
     if (at < 0) return;
-    const rtl = g.isRtl();
+    const rtl = ref.current !== null && getComputedStyle(ref.current).direction === 'rtl';
+    if (e.target instanceof HTMLInputElement) {
+      // The search box keeps its caret keys; an arrow at the end of the text leaves it.
+      const input = e.target;
+      const caret = input.selectionStart === input.selectionEnd ? input.selectionStart : null;
+      const leaves = e.key === (rtl ? 'ArrowLeft' : 'ArrowRight') ? caret === input.value.length : e.key === (rtl ? 'ArrowRight' : 'ArrowLeft') && caret === 0;
+      if (!leaves) return;
+    }
     let next = at;
     if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) next = (at + 1) % buttons.length;
     else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) next = (at - 1 + buttons.length) % buttons.length;
@@ -135,13 +150,13 @@ export function GanttToolbar<Row>({ g, api, items }: { g: GanttInstance<Row>; ap
     else if (e.key === 'End') next = buttons.length - 1;
     else return;
     e.preventDefault();
-    setActive(next);
+    setActive(stops[next] ?? 0);
     buttons[next]?.focus();
   };
   return (
     <div ref={ref} className="salmon-gantt__toolbar" role="toolbar" aria-label={g.text('toolbar')} onKeyDown={onKeyDown}>
       {items.map((item, i) => {
-        const id = typeof item === 'string' ? item : item.id;
+        const id = idOf(item);
         const custom = typeof item === 'object' ? item : null;
         if (custom?.render) return <span key={id} className="salmon-gantt__toolbar-custom" data-align={custom.align}>{custom.render()}</span>;
         if (id === 'search') {
@@ -150,7 +165,7 @@ export function GanttToolbar<Row>({ g, api, items }: { g: GanttInstance<Row>; ap
               key={id}
               type="search"
               data-toolbar-item=""
-              tabIndex={i === active ? 0 : -1}
+              tabIndex={i === stop ? 0 : -1}
               className="salmon-gantt__toolbar-search"
               aria-label={g.text('search')}
               placeholder={g.text('search')}
@@ -163,15 +178,15 @@ export function GanttToolbar<Row>({ g, api, items }: { g: GanttInstance<Row>; ap
           );
         }
         const label = custom?.text ?? (BUILT_IN.has(id) ? g.text(id as GanttLocaleKey) : id);
-        const pressed = id === 'criticalPath' ? g.critical !== null && (g.props.criticalPath ?? g.criticalToggled) : undefined;
+        const pressed = id === 'criticalPath' ? g.critical !== null : undefined;
         return (
           <button
             key={id}
             type="button"
             data-toolbar-item={id}
             className="salmon-gantt__toolbar-item"
-            tabIndex={i === active ? 0 : -1}
-            disabled={custom?.disabled ?? disabledOf(g, id)}
+            tabIndex={i === stop ? 0 : -1}
+            disabled={disabledAt(item)}
             aria-pressed={pressed}
             data-align={custom?.align}
             onClick={() => click(id)}

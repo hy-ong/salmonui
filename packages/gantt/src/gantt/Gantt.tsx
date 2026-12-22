@@ -26,6 +26,7 @@ import { ChartViewport, createFormatters, GanttChart } from './chart.js';
 import { GRID_PARENT_FIELD } from './fields.js';
 import { GanttInstance } from './instance.js';
 import { createGanttApi } from './api.js';
+import { unitLength } from '../internal/timeline/scale.js';
 import { CONTEXT_ITEMS, contextItemsOf } from './menu-items.js';
 import type { GanttApi, GanttChartPointerEvent, GanttContextMenuItemClickEvent, GanttContextMenuOpenEvent, GanttProps, GanttSplitterEvent, GanttTaskbarClickEvent } from './types.js';
 
@@ -107,7 +108,9 @@ function GanttBody<Row>(props: GanttProps<Row>): ReactNode {
   const locale = props.locale ?? 'en-US';
   const formatters = useMemo(() => createFormatters(locale, props.dateFormat), [locale, props.dateFormat]);
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
-  const [gridReady, setGridReady] = useState(false);
+  // The mounted grid (another one after the pane layout changes).
+  const [readyGrid, setReadyGrid] = useState<DataGridApi<Row> | null>(null);
+  const gridReady = readyGrid !== null;
   const [popup, setPopup] = useState<{ kind: 'menu'; x: number; y: number; taskId: string | null; items: readonly DataGridMenuItem[] } | null>(null);
   const [splitterSize, setSplitterSize] = useState<SplitterSize | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -132,7 +135,7 @@ function GanttBody<Row>(props: GanttProps<Row>): ReactNode {
       g.gridApi = gridApi;
       if (gridApi) {
         viewport.attach();
-        setGridReady(true);
+        setReadyGrid(() => gridApi);
       } else viewport.detach();
     },
     [g, viewport],
@@ -158,8 +161,9 @@ function GanttBody<Row>(props: GanttProps<Row>): ReactNode {
   // Columns: rebuilt when a column-shaping prop changes; cell values read the live engine.
   const fine = g.level.bottom.unit === 'hour' || g.level.bottom.unit === 'minute';
   // biome-ignore lint/correctness/useExhaustiveDependencies: `fine` and the listed props shape the columns.
+  // `g.props`: the headers read the synced locale and text, which follow a changed prop one render later.
   // `g.adopted`: remote rows joined the engine, their date cells re-read the computed dates.
-  const columns = useMemo(() => buildColumns(g, props), [g, props.columns, props.wbs, props.dateFormat, props.localeText, props.inlineNotes, props.resources, props.locale, props.timeZone, fine, g.adopted]);
+  const columns = useMemo(() => buildColumns(g, props), [g, props.columns, props.wbs, props.dateFormat, g.props.localeText, props.inlineNotes, props.resources, g.props.locale, props.timeZone, fine, g.adopted]);
 
   const editing = props.readOnly || props.editing === false ? null : typeof props.editing === 'object' ? props.editing : {};
   const editMode = editing?.mode ?? 'auto';
@@ -227,13 +231,26 @@ function GanttBody<Row>(props: GanttProps<Row>): ReactNode {
   );
 
   // Context menu of the grid pane: Gantt items as Data Grid custom items.
-  const contextMenu = useMemo(() => (props.contextMenu ? contextItemsOf(g, props.contextMenu === true ? CONTEXT_ITEMS : props.contextMenu) : undefined), [g, props.contextMenu]);
+  const editable = editing !== null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the labels read the synced locale and text.
+  const contextMenu = useMemo(() => (props.contextMenu ? contextItemsOf(g, props.contextMenu === true ? CONTEXT_ITEMS : props.contextMenu, editable) : undefined), [g, props.contextMenu, editable, g.props.localeText, g.props.locale]);
+  const onGridContextMenuOpen = useCallback<NonNullable<DataGridProps<Row>['onBeforeContextMenuOpen']>>(
+    (event) => {
+      if (!g.props.onBeforeContextMenuOpen) return;
+      const id = 'rowId' in event.target ? g.taskIdOfKey(String(event.target.rowId)) : null;
+      const e = gridEvent<GanttContextMenuOpenEvent<Row>>('beforeContextMenuOpen', event.source, { pane: 'grid', taskId: id, task: id ? (g.getRow(id) ?? null) : null });
+      g.props.onBeforeContextMenuOpen(e);
+      if (e.defaultPrevented) event.preventDefault();
+    },
+    [g],
+  );
   const onContextMenuItemClick = useCallback(
     (event: DataGridContextMenuItemClickEvent<Row>) => {
       const id = event.rowIds[0] !== undefined ? g.taskIdOfKey(String(event.rowIds[0])) : null;
       const e = gridEvent<GanttContextMenuItemClickEvent<Row>>('contextMenuItemClick', event.source, { item: event.item.id, taskId: id, task: id ? (g.getRow(id) ?? null) : null });
       g.props.onContextMenuItemClick?.(e);
       if (e.defaultPrevented) return;
+      g.menuDate = null;
       void loadPopups().then((m) => m.runContextItem(g, event.item.id, id, event.source));
     },
     [g],
@@ -302,23 +319,37 @@ function GanttBody<Row>(props: GanttProps<Row>): ReactNode {
   const onChartContextMenu = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
       if (!g.props.contextMenu) return;
-      const id = (e.target as Element).closest<HTMLElement>('.salmon-gantt__row')?.dataset['taskId'] ?? null;
+      const rowEl = (e.target as Element).closest<HTMLElement>('.salmon-gantt__row');
+      const id = rowEl?.dataset['taskId'] ?? null;
+      const key = rowEl?.dataset['rowKey'];
       if (g.props.onBeforeContextMenuOpen) {
         const ev = gridEvent<GanttContextMenuOpenEvent<Row>>('beforeContextMenuOpen', 'pointer', { pane: 'chart', taskId: id, task: id ? (g.getRow(id) ?? null) : null });
         g.props.onBeforeContextMenuOpen(ev);
         if (ev.defaultPrevented) return;
       }
       e.preventDefault();
-      if (id) g.gridApi?.selectRows([id]);
+      if (id && key) g.gridApi?.selectRows([key]);
+      // The split position: the edge of the day (or finer unit) nearest to the pointer, inside the task.
+      g.menuDate = null;
+      const inner = g.chartRoot?.querySelector('.salmon-gantt__chart-inner')?.getBoundingClientRect();
+      const s = id ? g.engine.getSchedule(id) : undefined;
+      if (inner && s && s.start !== null && s.end !== null) {
+        const at = g.scale.start + (g.isRtl() ? inner.right - e.clientX : e.clientX - inner.left) / g.scale.pxPerMs;
+        const b = g.scale.level.bottom;
+        const step = b.unit === 'minute' || b.unit === 'hour' ? unitLength(b.unit) * b.count : unitLength('day');
+        const date = Math.round(at / step) * step;
+        if (date > s.start && date < s.end) g.menuDate = date;
+      }
       setPopup({ kind: 'menu', x: e.clientX, y: e.clientY, taskId: id, items: (contextMenu ?? []).filter((i) => typeof i === 'object' && i.id.startsWith('gantt:')) as DataGridMenuItem[] });
     },
     [g, contextMenu],
   );
 
   // Vertical wheel over the chart scrolls the grid (scroll sync); Ctrl+wheel zooms.
-  const chartPaneRef = useRef<HTMLDivElement | null>(null);
+  // State, not a ref: an adaptive layout or a `panes` change mounts the pane later.
+  const [chartPaneEl, setChartPaneEl] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
-    const el = chartPaneRef.current;
+    const el = chartPaneEl;
     if (!el) return;
     let pending = 0;
     const onWheel = (e: WheelEvent): void => {
@@ -340,7 +371,7 @@ function GanttBody<Row>(props: GanttProps<Row>): ReactNode {
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  }, [g, api]);
+  }, [g, api, chartPaneEl]);
 
   // `onChartPointerMove`: the date and task under the pointer, at most once per animation frame.
   const pointerMove = props.onChartPointerMove !== undefined;
@@ -374,6 +405,8 @@ function GanttBody<Row>(props: GanttProps<Row>): ReactNode {
   // Keyboard: Gantt shortcuts on the root, the grid keeps its own model.
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
+      // A key the grid pane handled bubbles here too.
+      if (e.defaultPrevented) return;
       const mod = e.ctrlKey || e.metaKey;
       const target = e.target as HTMLElement;
       if (target.closest('input, textarea, [contenteditable="true"], [role="dialog"]')) return;
@@ -432,7 +465,9 @@ function GanttBody<Row>(props: GanttProps<Row>): ReactNode {
       g.props.onKeyDown?.(ctx);
       const e = ctx.nativeEvent;
       const mod = e.ctrlKey || e.metaKey;
-      const id = ctx.rowId === null ? null : String(ctx.rowId);
+      // An open cell editor keeps its own keys (Ctrl+Z undoes the typing).
+      if (ctx.context === 'editor') return;
+      const id = ctx.rowId === null ? null : g.taskIdOfKey(String(ctx.rowId));
       if (e.altKey && e.shiftKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && id && g.editable() && ctx.context !== 'header') {
         ctx.preventDefault();
         e.preventDefault();
@@ -443,6 +478,9 @@ function GanttBody<Row>(props: GanttProps<Row>): ReactNode {
         e.preventDefault();
         if (e.key.toLowerCase() === 'y' || e.shiftKey) api.redo();
         else api.undo();
+      } else if (e.key === 'F6' && g.chartScroll) {
+        // F6 moves to the chart pane (the root's key), not between the regions of the grid.
+        ctx.preventDefault();
       }
     },
     [g, api],
@@ -464,7 +502,7 @@ function GanttBody<Row>(props: GanttProps<Row>): ReactNode {
     const ro = new ResizeObserver(() => setGridHeader(Math.round(el.getBoundingClientRect().height) || headerHeight));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [g, gridReady]);
+  }, [g, gridReady, readyGrid]);
   const rowHeight = props.rowHeight ?? 36;
 
   // Adaptive (adaptive.tsx): one pane at a time; `{ breakpoint }` flips `g.narrow` after mount.
@@ -528,7 +566,7 @@ function GanttBody<Row>(props: GanttProps<Row>): ReactNode {
         {...(timeZone ? { timeZone } : {})}
         {...(dir ? { dir } : {})}
         {...(gridEditing ? { editing: gridEditing as NonNullable<DataGridProps<Row>['editing']> } : {})}
-        {...(contextMenu ? { contextMenu, onContextMenuItemClick } : {})}
+        {...(contextMenu ? { contextMenu, onContextMenuItemClick, onBeforeContextMenuOpen: onGridContextMenuOpen } : {})}
         {...(props.exportWriters?.excel ? { exportWriters: { excel: props.exportWriters.excel } as NonNullable<DataGridProps<Row>['exportWriters']> } : {})}
         onSave={onSave}
         onKeyDown={onGridKeyDown}
@@ -541,7 +579,7 @@ function GanttBody<Row>(props: GanttProps<Row>): ReactNode {
     </div>
   );
   const chartPane = (
-    <div className="salmon-gantt__chart-pane" ref={chartPaneRef}>
+    <div className="salmon-gantt__chart-pane" ref={setChartPaneEl}>
       <GanttChart
         g={g}
         version={version}
@@ -608,7 +646,7 @@ function GanttBody<Row>(props: GanttProps<Row>): ReactNode {
         )}
       </div>
       {popups ? <popups.GanttPopups g={g} api={api} version={version} menu={popup} onCloseMenu={() => setPopup(null)} formatters={formatters} /> : null}
-      {tooltip && props.tooltip && hydrated ? <tooltip.GanttTooltip g={g} formatters={formatters} /> : null}
+      {tooltip && props.tooltip && hydrated ? <tooltip.GanttTooltip g={g} root={chartPaneEl} formatters={formatters} /> : null}
     </div>
   );
 }

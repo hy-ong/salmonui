@@ -115,7 +115,7 @@ export function pdfModel<Row>(g: GanttInstance<Row>, o: GanttPdfExportOptions<Ro
     const box = barOf(scale, s);
     const critical = !!g.critical?.has(id);
     const info = g.info(id);
-    const ctx = { task: row, info: info as NonNullable<typeof info>, color: critical ? c.critical : s.parent ? c.parent : c.bar, progressColor: c.progress };
+    const ctx = { task: row, info: info as NonNullable<typeof info>, color: critical ? c.critical : s.milestone ? c.milestone : s.parent ? c.parent : c.bar, progressColor: c.progress };
     o.taskbar?.(ctx);
     if (!box) {
       bars.push({ row: i, kind: 'unscheduled', x: xOf(scale, g.projectRange().start), width: scale.level.unitWidth, top, height: taskbarHeight, progress: 0, color: c.line, progressColor: c.line });
@@ -130,7 +130,7 @@ export function pdfModel<Row>(g: GanttInstance<Row>, o: GanttPdfExportOptions<Ro
       top,
       height: taskbarHeight,
       progress: s.progress,
-      color: s.milestone ? c.milestone : ctx.color,
+      color: ctx.color,
       progressColor: ctx.progressColor,
       critical,
       ...(s.segments && s.segments.length > 1 ? { segments: s.segments.map((seg) => ({ x: xOf(scale, seg.start), width: xOf(scale, seg.end) - xOf(scale, seg.start) })) } : {}),

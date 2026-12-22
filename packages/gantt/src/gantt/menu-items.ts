@@ -14,9 +14,9 @@ export const GANTT_ITEMS = new Set<string>(['taskInformation', 'deleteTask', 'ad
 /** The default set (`contextMenu: true`). */
 export const CONTEXT_ITEMS: readonly GanttContextMenuItem[] = ['autoSizeAll', 'autoSize', 'taskInformation', 'deleteTask', 'save', 'cancel', 'sortAscending', 'sortDescending', 'addAbove', 'addBelow', 'addChild', 'addMilestone', 'convertToTask', 'convertToMilestone', 'deleteDependency', 'indent', 'outdent', 'splitTask', 'mergeTask'];
 
-export function contextItemsOf<Row>(g: GanttInstance<Row>, items: readonly GanttContextMenuItem[]): (DataGridContextMenuItemId | DataGridMenuItem)[] {
+export function contextItemsOf<Row>(g: GanttInstance<Row>, items: readonly GanttContextMenuItem[], editable: boolean): (DataGridContextMenuItemId | DataGridMenuItem)[] {
   return items.map((item) => {
-    if (typeof item === 'string' && GANTT_ITEMS.has(item)) return { id: `gantt:${item}`, label: g.text(item as GanttLocaleKey), targets: ['row', 'cell'] } satisfies DataGridMenuItem;
+    if (typeof item === 'string' && GANTT_ITEMS.has(item)) return { id: `gantt:${item}`, label: g.text(item as GanttLocaleKey), targets: ['row', 'cell'], ...(editable || item === 'cancel' ? {} : { disabled: true }) } satisfies DataGridMenuItem;
     return item as DataGridContextMenuItemId | DataGridMenuItem;
   });
 }
