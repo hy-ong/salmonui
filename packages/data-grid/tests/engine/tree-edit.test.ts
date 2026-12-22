@@ -17,7 +17,7 @@ import {
   type WriteRequest,
 } from '@salmonui/data-grid/engine';
 import { createEditModule } from '@salmonui/data-grid/engine/edit';
-import { computeDropPoint, createRowDragDropModule } from '@salmonui/data-grid/engine/row-drag-drop';
+import { computeDropPoint, createRowDragDropModule, createRowDragHandoff } from '@salmonui/data-grid/engine/row-drag-drop';
 import { createTreeModule, flattenTree, type TreeMethods, type TreeOptions } from '@salmonui/data-grid/engine/tree';
 
 interface Node {
@@ -145,6 +145,15 @@ describe('tree checkbox cascade', () => {
     assert.equal(tree.checkState('a'), 'checked');
   });
 
+  it('select all filtered follows a cleared filter in the parent state', () => {
+    const { engine, tree, selection } = make({ checkbox: { cascade: true } }, { selection: { type: 'multiple', persist: true } });
+    engine.dispatch({ type: 'filter.byColumn', columnId: 'name', operator: 'equal', value: 'Acorn' });
+    selection.selectAllFiltered();
+    assert.equal(tree.checkState('a'), 'mixed');
+    engine.dispatch({ type: 'filter.clear' });
+    assert.equal(tree.checkState('a'), 'checked');
+  });
+
   it('without a cascade the checkbox selects the row only', () => {
     const { engine, selection, tree } = make({ checkbox: true });
     engine.dispatch({ type: 'tree.check', rowId: 'a' });
@@ -233,6 +242,20 @@ describe('tree row moves', () => {
     assert.equal(engine.getRowSnapshot('c')?.parentId, 'a');
   });
 
+  it('moveBy steps an expanded parent over its own subtree', () => {
+    const { engine } = make();
+    assert.equal(engine.dispatch({ type: 'rowDragDrop.moveBy', rowIds: ['a'], offset: 1 }).status, 'applied');
+    assert.deepEqual(visibleIds(engine), ['b', 'b1', 'a', 'a1', 'a2', 'a21', 'c']);
+  });
+
+  it('the handoff names the outermost dragged rows', () => {
+    const handoff = createRowDragHandoff();
+    const { engine } = make({}, { rowDragDrop: { handoff } });
+    engine.dispatch({ type: 'rowDragDrop.start', rowId: 'a2', rowIds: ['a2', 'a21'] });
+    const token = engine.getModuleState<{ drag: { token: string } }>('rowDragDrop')?.drag.token as string;
+    assert.deepEqual(handoff.get(token)?.rowIds, ['a2']);
+  });
+
   it('indent makes rows children of their previous sibling; outdent makes them siblings of their parent', () => {
     const { engine, writes, tree } = make();
     assert.equal(tree.canIndent(['a2']), true);
@@ -301,6 +324,34 @@ describe('tree lazy children ( core core)', () => {
     await settle();
     assert.equal(tree.getTreeRow('q')?.loadStatus, 'loaded');
     assert.deepEqual(visibleIds(engine), ['p', 'p1', 'q', 'q1']);
+  });
+
+  it('a loader that throws settles as a failed load', async () => {
+    const { engine, tree } = make(
+      {
+        hasChildrenField: 'lazy',
+        loadChildren: () => {
+          throw new Error('boom');
+        },
+      },
+      {},
+      [{ id: 'p', name: 'P', n: 1, parentId: null, lazy: true }],
+    );
+    engine.dispatch({ type: 'tree.toggle', rowId: 'p' });
+    await settle();
+    assert.equal(tree.getTreeRow('p')?.loadStatus, 'error');
+  });
+
+  it('children loaded without a parent value can move to another parent and to the root', async () => {
+    const data: Node[] = [{ id: 'p', name: 'P', n: 1, parentId: null, lazy: true }, { id: 'q', name: 'Q', n: 1, parentId: null }];
+    const { engine, tree } = make({ hasChildrenField: 'lazy', loadChildren: async () => [{ id: 'k', name: 'K', n: 1 }] }, {}, data);
+    engine.dispatch({ type: 'tree.toggle', rowId: 'p' });
+    await settle();
+    assert.equal(tree.getTreeRow('k')?.parentId, 'p');
+    engine.dispatch({ type: 'rowDragDrop.move', rowIds: ['k'], targetRowId: 'q', position: 'into' });
+    assert.equal(tree.getTreeRow('k')?.parentId, 'q');
+    engine.dispatch({ type: 'rowDragDrop.move', rowIds: ['k'], targetRowId: 'q', position: 'after' });
+    assert.equal(tree.getTreeRow('k')?.parentId, null);
   });
 
   it('a data layer reports children it loaded itself through tree.loaded', () => {
@@ -398,6 +449,14 @@ describe('tree row moves of nested (childrenField) data', () => {
       },
     }));
     engine.dispatch({ type: 'tree.indent', rowIds: ['a2'] });
+    assert.equal(tree.getTreeRow('a2')?.parentId, 'a');
+  });
+
+  it('a write that fails later puts the parent back', async () => {
+    const { engine, tree } = makeNested((local) => ({ ...local, write: () => Promise.reject(new Error('offline')) }));
+    engine.dispatch({ type: 'tree.indent', rowIds: ['a2'] });
+    assert.equal(tree.getTreeRow('a2')?.parentId, 'a1');
+    await settle();
     assert.equal(tree.getTreeRow('a2')?.parentId, 'a');
   });
 });

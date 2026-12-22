@@ -183,6 +183,23 @@ describe('selection module', () => {
     assert.equal(fs.selection.isCellSelected('r2', 'id'), false);
   });
 
+  it('extending from a cell toggled off keeps the other ranges', () => {
+    const { engine, api } = make({ type: 'multiple', mode: 'cell', cellSelectionMode: 'box' });
+    const { selection } = engine as unknown as { selection: { isCellSelected(r: string, c: string): boolean } };
+    api.selectCells([{ rowId: 'r1', columnId: 'n' }, { rowId: 'r5', columnId: 'n' }]);
+    engine.dispatch({ type: 'selection.selectCells', cells: [{ rowId: 'r5', columnId: 'n' }], mode: 'toggle' });
+    engine.dispatch({ type: 'selection.extendCellSelection', focus: { rowId: 'r6', columnId: 'n' } });
+    assert.equal(selection.isCellSelected('r1', 'n'), true);
+    assert.equal(selection.isCellSelected('r6', 'n'), true);
+  });
+
+  it('a replacing selection with repeated ids is not mistaken for the current one', () => {
+    const { api } = make({ type: 'multiple' });
+    api.selectRows(['r1', 'r2']);
+    api.selectRows(['r2', 'r2']);
+    assert.deepEqual(api.getSelectedRowIds(), ['r2']);
+  });
+
   it('cancelable through onBeforeCommand with a proposed-value preview', () => {
     const { engine, api } = make({ type: 'multiple' });
     const sel = engine as unknown as { selection: { preview(c: object): { selectedRowIds: readonly string[]; added: readonly string[]; removed: readonly string[] } | null } };

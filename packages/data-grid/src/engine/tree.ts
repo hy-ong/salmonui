@@ -22,7 +22,7 @@ import { createAbortController, isPromiseLike, type AbortControllerLike } from '
 import { defineDataGridModule } from './engine.js';
 import type { AggregateResult } from './aggregates.js';
 import { effectiveSortKeys, sortRowOrder } from './sort.js';
-import { buildTreeLayout, childrenIn, hasTreeChildren, siblingInfo, isAncestorOf, parentsFromIds, parentsFromNested, spliceTreeLayout, type TreeIssue, type TreeLayout } from './tree-index.js';
+import { buildTreeLayout, childrenIn, hasTreeChildren, siblingInfo, parentsFromIds, parentsFromNested, spliceTreeLayout, type TreeIssue, type TreeLayout } from './tree-index.js';
 import { dirtyRows, isMappedDelta, survivorMap } from './row-delta.js';
 import { buildVisibleRanges, TREE_FOOTER_ID_PREFIX, TreeView, type TreeStructure, type TreeViewModel } from './tree-view.js';
 import { applySelectionDelta, cascadePlan, checkStateOf, countSelectedDescendants, type TreeCheckState } from './tree-cascade.js';
@@ -376,25 +376,31 @@ export function createTreeModule<Row>(defaults: TreeOptions<Row> = {}): TreeModu
     for (const [code, message] of pending.splice(0)) ctx.warn(code, message);
   };
   let summaryOwner: { aggregates: AggregateResult; order: Int32Array; result: AggregateResult } | null = null;
-  let countsMemo: { layout: TreeLayout; selection: unknown; version: number; counts: Int32Array; scope: string } | null = null;
+  let countsMemo: { layout: TreeLayout; selection: unknown; version: number; counts: Int32Array; scope: string; input: unknown } | null = null;
 
   // --- structure ------------------------------------------------------------
 
   const shapeOf = (state: TreeState): string => (state.parentIdField !== null ? `flat:${state.parentIdField}` : `nested:${state.childrenField ?? 'children'}`);
 
-  /** Parent id of source row `i` (flat shape): a loaded or moved parent kept by the module, `parentIdOf`, then the field. */
+  /**
+   * Parent id of source row `i` (flat shape). With `parentIdOf`: a loaded or moved parent kept by the module,
+   * `parentIdOf`, then the field. Without it the kept parent is for rows whose data does not carry the relation:
+   * once the field names a parent (a move wrote it) the field wins and the kept one is dropped.
+   */
   const parentIdReader = (source: readonly unknown[], sourceIds: readonly RowId[], field: string | null) => {
     const of = parentIdOf;
     return (i: number): string | null => {
       const extra = extraParents.size ? extraParents.get(sourceIds[i] as RowId) : undefined;
-      if (extra !== undefined) return extra;
+      if (extra !== undefined && (of || field === null)) return extra;
       if (of) {
         const p = of(source[i] as Row, sourceIds[i] as RowId);
         if (p !== undefined) return p;
       }
       if (field === null) return null;
       const v = (source[i] as Record<string, unknown> | null)?.[field];
-      return v === null || v === undefined || v === '' ? null : String(v);
+      if (v === null || v === undefined || v === '') return extra ?? null;
+      if (extra !== undefined) extraParents.delete(sourceIds[i] as RowId);
+      return String(v);
     };
   };
 
@@ -676,10 +682,8 @@ export function createTreeModule<Row>(defaults: TreeOptions<Row> = {}): TreeModu
     try {
       result = loadChildren({ rowId, row, signal: controller.signal });
     } catch (error) {
-      entry.status = 'error';
-      entry.error = error;
-      entry.controller = null;
-      return null;
+      // Settles like a rejected load, after the caller reported `loading`.
+      result = Promise.reject(error);
     }
     if (isPromiseLike(result)) {
       Promise.resolve(result).then(
@@ -697,7 +701,7 @@ export function createTreeModule<Row>(defaults: TreeOptions<Row> = {}): TreeModu
       if (disposed) return;
       const state = ctx.getModuleState<TreeState>('tree');
       if (!state || (loads.get(rowId)?.status ?? 'idle') !== 'idle') return;
-      startLoad(ctx, rowId, false);
+      if (startLoad(ctx, rowId, false) !== null) return;
       ctx.dispatch({ type: 'tree.loaded', rowId, status: 'loading' });
     });
   };
@@ -728,7 +732,9 @@ export function createTreeModule<Row>(defaults: TreeOptions<Row> = {}): TreeModu
     const sel = ctx.getModuleState<SelectionLike>('selection');
     const selected = selectedFn(ctx, structure, sel);
     const scope = sel?.rows.scope ?? 'explicit';
-    if (countsMemo && countsMemo.layout === layout && countsMemo.selection === sel) return { counts: countsMemo.counts, selected, layout };
+    // `allFiltered` selects the rows matching the query: the counts follow the filtered rows too.
+    const input = scope === 'allFiltered' ? ctx.getStageInput('treeExpansion') : null;
+    if (countsMemo && countsMemo.layout === layout && countsMemo.selection === sel && countsMemo.input === input) return { counts: countsMemo.counts, selected, layout };
     if (sel && countsMemo && countsMemo.layout === layout && scope === 'explicit' && countsMemo.scope === 'explicit' && !sel.change.reset && sel.change.from === countsMemo.version) {
       const toIndex = (ids: readonly RowId[]): number[] => ids.map((id) => structure.sourceIndexOf(id));
       applySelectionDelta(layout, countsMemo.counts, toIndex(sel.change.added), toIndex(sel.change.removed));
@@ -736,7 +742,7 @@ export function createTreeModule<Row>(defaults: TreeOptions<Row> = {}): TreeModu
       return { counts: countsMemo.counts, selected, layout };
     }
     const counts = countSelectedDescendants(layout, selected);
-    countsMemo = { layout, selection: sel, version: sel?.version ?? 0, counts, scope };
+    countsMemo = { layout, selection: sel, version: sel?.version ?? 0, counts, scope, input };
     return { counts, selected, layout };
   };
 
@@ -776,10 +782,18 @@ export function createTreeModule<Row>(defaults: TreeOptions<Row> = {}): TreeModu
       slots.push(s);
     }
     if (slots.length === 0) return 'invalidRowIds';
-    const outer = slots.filter((s) => !slots.some((a) => a !== s && isAncestorOf(layout, a, s)));
+    // Pre-order: a row before the end of the last outermost subtree is inside it.
+    slots.sort((a, b) => (layout.slot[a] as number) - (layout.slot[b] as number));
+    const outer: number[] = [];
+    let end = 0;
+    for (const s of slots) {
+      const slot = layout.slot[s] as number;
+      if (slot < end) continue;
+      outer.push(s);
+      end = layout.next[slot] as number;
+    }
     const parent = layout.parent[outer[0] as number];
     if (outer.some((s) => layout.parent[s] !== parent)) return 'mixedParents';
-    outer.sort((a, b) => (layout.slot[a] as number) - (layout.slot[b] as number));
     return outer.map((s) => structure.sourceIds[s] as RowId);
   };
 

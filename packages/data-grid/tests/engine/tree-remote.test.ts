@@ -259,6 +259,28 @@ describe('remote tree: load on demand', () => {
     assert.deepEqual(visibleIds(engine), ['a', 'a1', 'a2', 'b', 'c']);
   });
 
+  it('a query change while the expanded parents are read again keeps them loaded', async () => {
+    const fake = fakeSource(data(), { manual: true });
+    const { engine, tree } = make(fake.source);
+    const answer = async () => {
+      fake.held.shift()?.resolve();
+      await settle();
+    };
+    await answer();
+    engine.dispatch({ type: 'tree.expand', rowId: 'a' });
+    await settle();
+    await answer();
+    engine.dispatch({ type: 'sort.set', sorting: [{ columnId: 'name', direction: 'desc' }] });
+    await answer();
+    assert.equal(fake.requests.at(-1)?.parentRowId, 'a', 'the expanded parent is being read again');
+    engine.dispatch({ type: 'sort.set', sorting: [{ columnId: 'name', direction: 'asc' }] });
+    await settle();
+    await answer();
+    await answer();
+    assert.deepEqual(visibleIds(engine), ['a', 'a1', 'a2', 'b', 'c']);
+    assert.equal(tree.getTreeRow('a')?.loadStatus, 'loaded');
+  });
+
   it('refresh() drops cached children (invalidate) and reloads the expanded ones', async () => {
     const fake = fakeSource();
     const { engine } = make(fake.source);
@@ -361,6 +383,26 @@ describe('remote tree: writes ( data halves)', () => {
     await write({ version: 3, added: [], changed: [], deleted: [{ rowId: 'a', row: rows[0] as Node }], mode: 'row', signal });
     await settle();
     assert.deepEqual(visibleIds(engine), ['b', 'c'], 'the loaded subtree leaves with its parent');
+  });
+
+  it("a page change with pageBy 'all' keeps the writes applied since the root read", async () => {
+    const { engine, remote } = make(fakeSource().source, { pageBy: 'all' }, { paging: { pageSize: 2 } });
+    await settle();
+    const write = remote.dataSource.write as NonNullable<DataSource<Node>['write']>;
+    await write({ version: 1, added: [], changed: [], deleted: [{ rowId: 'a', row: data()[0] as Node }], mode: 'row', signal: new AbortController().signal });
+    engine.dispatch({ type: 'paging.setPageSize', pageSize: 3 });
+    await settle();
+    assert.deepEqual(visibleIds(engine), ['b', 'c']);
+  });
+
+  it('several moved rows keep their order after the target', async () => {
+    const { engine, remote } = make(fakeSource().source);
+    await settle();
+    engine.dispatch({ type: 'tree.expand', rowId: 'a' });
+    await settle();
+    const write = remote.dataSource.write as NonNullable<DataSource<Node>['write']>;
+    await write({ version: 1, added: [], changed: [], deleted: [], moved: { rowIds: ['b', 'c'], targetRowId: 'a1', position: 'after', parentId: 'a' }, mode: 'row', signal: new AbortController().signal });
+    assert.deepEqual(visibleIds(engine), ['a', 'a1', 'b', 'c', 'a2']);
   });
 
   it('a row added under an unloaded lazy parent waits for the load and marks the parent as having children', async () => {
