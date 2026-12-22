@@ -58,7 +58,7 @@ export function treeText(text: DataGridText, key: string, params?: Readonly<Reco
   return ((TREE_TEXT as Readonly<Record<string, string>>)[key] ?? key).replace(/\{(\w+)\}/g, (m, name: string) => (params && name in params ? String(params[name]) : m));
 }
 
-const columnCache = new WeakMap<object, ColumnId | null>();
+const columnCache = new WeakMap<object, { readonly wanted: string | null; readonly id: ColumnId | null }>();
 
 function isDataColumn(c: CompiledColumn<unknown>): boolean {
   return c.leaf && c.type !== 'selection' && c.type !== 'rowNumber' && !(c.def.meta as { utility?: boolean } | undefined)?.utility;
@@ -68,17 +68,17 @@ function isDataColumn(c: CompiledColumn<unknown>): boolean {
  * The tree column: `tree.column` (column id, else field) when it
  * is visible, else the first visible data column (utility, selection and
  * row number columns never hold the tree). Follows reorder, pinning and
- * hiding; cached per visible column list.
+ * hiding; cached per visible column list and `tree.column`.
  */
 export function treeColumnId(instance: DataGridInstance<unknown>, snapshot: DataGridSnapshot<unknown> = instance.engine.getSnapshot()): ColumnId | null {
   const visible = snapshot.columns.visible as readonly CompiledColumn<unknown>[];
-  const cached = columnCache.get(visible);
-  if (cached !== undefined) return cached;
   const wanted = (snapshot.modules['tree'] as { column?: string | null } | undefined)?.column ?? null;
+  const cached = columnCache.get(visible);
+  if (cached && cached.wanted === wanted) return cached.id;
   let id: ColumnId | null = null;
   if (wanted !== null) id = (visible.find((c) => c.columnId === wanted) ?? visible.find((c) => c.def.field === wanted))?.columnId ?? null;
   id ??= visible.find(isDataColumn)?.columnId ?? null;
-  columnCache.set(visible, id);
+  columnCache.set(visible, { wanted, id });
   return id;
 }
 

@@ -555,9 +555,12 @@ export class RowDragController<Row> {
     if (drop) p.onRowDrop?.(drop);
   }
 
-  private readonly onPointerCancel = (): void => {
-    const dragging = this.drag?.dragging === true;
+  private readonly onPointerCancel = (event: PointerEvent): void => {
+    if (!this.drag || event.pointerId !== this.drag.pointerId) return;
+    const over = this.drag.over;
+    const dragging = this.drag.dragging;
     this.endPointer();
+    if (over.kind === 'grid') over.target.leaveExternal();
     if (dragging) this.engine.dispatch({ type: 'rowDragDrop.cancel' });
   };
 

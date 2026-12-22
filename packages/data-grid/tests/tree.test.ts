@@ -9,6 +9,7 @@ import { renderToString } from 'react-dom/server';
 import { DataGrid, DataGridTreeToggle, type DataGridColumn, type DataGridProps, type DataGridTreeToggleEvent } from '@salmonui/data-grid';
 import { tree } from '@salmonui/data-grid/features';
 import { requiredFeatures } from '../dist/data-grid/features/detect.js';
+import { treeColumnId } from '../dist/data-grid/tree-toggle.js';
 import { count, newInstance } from './fixtures.ts';
 
 interface Task {
@@ -59,6 +60,15 @@ function instance(props: Partial<DataGridProps<Task>> = {}, id = ':t:') {
   const inst = newInstance<Task>({ data: nested(), columns, tree: true, ...props }, id);
   return inst;
 }
+
+describe('tree.column', () => {
+  it('follows a changed option with the same columns', () => {
+    const inst = instance({ tree: { column: 'name' } }, ':treecol:');
+    assert.equal(treeColumnId(inst as never), 'name');
+    inst.syncProps({ data: nested(), columns, tree: { column: 'hours' } } as never);
+    assert.equal(treeColumnId(inst as never), 'hours');
+  });
+});
 
 describe('tree render feature detection', () => {
   it('requires tree when the tree prop is set, never without it', () => {

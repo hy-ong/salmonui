@@ -93,7 +93,30 @@ export function cellColSpan<Row>(
   return n;
 }
 
-/** Row span of one cell; `rowEnd` bounds the merge of equal values below. */
+/**
+ * Column span widths of one row's zone up to column `to`, left to right as the
+ * row draws them: the width at the first column of each span (1 for a plain
+ * cell), 0 at the columns it covers.
+ */
+export function columnRuns<Row>(engine: DataGridEngine<Row>, merge: DataGridMergeCells | undefined, rowId: RowId, rowIndex: number, zone: readonly CompiledColumn<Row>[], to: number): Uint32Array {
+  const runs = new Uint32Array(zone.length);
+  const row = engine.getRow(rowId);
+  if (row === undefined) return runs;
+  for (let i = 0; i <= to && i < zone.length; ) {
+    const value = engine.getCellValue(rowId, (zone[i] as CompiledColumn<Row>).columnId);
+    const width = Math.min(cellColSpan(engine, merge, row, rowId, rowIndex, zone, i, value), zone.length - i);
+    runs[i] = width;
+    i += width;
+  }
+  return runs;
+}
+
+/**
+ * Row span of one cell; `rowEnd` bounds the merge of equal values below.
+ * `sameRun` (zones with column spans) tells whether the row at an index spans
+ * the same columns there: a merge that also spans columns covers its whole
+ * block, so a row that differs inside the block ends it.
+ */
 function cellRowSpan<Row>(
   engine: DataGridEngine<Row>,
   merge: DataGridMergeCells | undefined,
@@ -103,6 +126,7 @@ function cellRowSpan<Row>(
   column: CompiledColumn<Row>,
   value: unknown,
   rowEnd: number,
+  sameRun: ((rowIndex: number, rowId: RowId) => boolean) | null,
 ): number {
   const spec = rowSpanOf(column, merge);
   if (!spec) return 1;
@@ -110,7 +134,7 @@ function cellRowSpan<Row>(
   let n = 1;
   while (rowIndex + n < rowEnd) {
     const below = engine.getRowIdAt(rowIndex + n);
-    if (below === undefined || engine.getRow(below) === undefined || !sameValue(value, engine.getCellValue(below, column.columnId))) break;
+    if (below === undefined || engine.getRow(below) === undefined || !sameValue(value, engine.getCellValue(below, column.columnId)) || (sameRun && !sameRun(rowIndex + n, below))) break;
     n++;
   }
   return treeSpan(engine, rowIndex, n);
@@ -337,7 +361,8 @@ export function carriedSpans<Row>(engine: DataGridEngine<Row>, merge: DataGridMe
  * there that reaches into the section is carried into its first row, so
  * row spans work with row virtualization. A span with both `rowSpan` and
  * `colSpan` covers its whole block in the rows below (clamped to its pin
- * zone, like the column span itself). Null when no visible column has a row
+ * zone, like the column span itself); equal values merge down only while the
+ * rows span the same columns, so a block never covers a different value. Null when no visible column has a row
  * span (the default path: one cached flag check).
  */
 export function computeRowSpans<Row>(
@@ -372,17 +397,32 @@ export function computeRowSpans<Row>(
         if (span.anchor + span.rowSpan > start) carried.push(span);
       }
     }
+    // Column span widths per zone and row, read once per scanned row.
+    const runs = zones.map(() => new Map<number, Uint32Array>());
+    const runAt = (z: number, r: number, rowId: RowId, c: number): number => {
+      const byRow = runs[z] as Map<number, Uint32Array>;
+      let widths = byRow.get(r);
+      if (!widths) {
+        const zone = zones[z] as readonly CompiledColumn<Row>[];
+        byRow.set(r, (widths = columnRuns(engine, merge, rowId, r, zone, zone.length - 1)));
+      }
+      return widths[c] as number;
+    };
     for (let r = from; r < end; r++) {
       const rowId = engine.getRowIdAt(r);
       if (rowId === undefined) continue;
       const row = engine.getRow(rowId) as Row;
       if (row === undefined) continue;
-      for (const zone of zones) {
+      for (let z = 0; z < zones.length; z++) {
+        const zone = zones[z] as readonly CompiledColumn<Row>[];
         for (let c = 0; c < zone.length; c++) {
           const column = zone[c] as CompiledColumn<Row>;
-          if (!rowSpanOf(column, merge) || covered.get(r)?.has(column.columnId)) continue;
+          const spec = rowSpanOf(column, merge);
+          if (!spec || covered.get(r)?.has(column.columnId)) continue;
+          const run = flags.col && spec === true ? runAt(z, r, rowId, c) : 1;
+          if (run === 0) continue; // under a column span of its own row: it draws nothing to merge down
           const value = engine.getCellValue(rowId, column.columnId);
-          const rs = cellRowSpan(engine, merge, row, rowId, r, column, value, end);
+          const rs = cellRowSpan(engine, merge, row, rowId, r, column, value, end, flags.col && spec === true ? (i, id) => runAt(z, i, id, c) === run : null);
           if (rs === 1) continue;
           const cs = Math.min(flags.col ? cellColSpan(engine, merge, row, rowId, r, zone, c, value) : 1, zone.length - c);
           if (r < start) {
