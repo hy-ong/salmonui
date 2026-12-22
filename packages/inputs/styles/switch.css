@@ -120,7 +120,7 @@
   visibility: visible;
 }
 
-.salmon-toggle-control:has(:disabled) .salmon-switch-content {
+.salmon-toggle-control:has(:disabled, [aria-disabled='true']) .salmon-switch-content {
   color: var(--salmon-text-disabled);
 }
 

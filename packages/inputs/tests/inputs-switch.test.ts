@@ -30,10 +30,11 @@ describe('Switch markup', () => {
     assert.equal(attr(out, 'input', 'value'), 'enabled');
   });
 
-  it('loading draws a spinner, disables the input and sets aria-busy', () => {
+  it('loading draws a spinner and sets aria-busy and aria-disabled, without the native disabled', () => {
     const out = html(h(Switch, { loading: true, thumbIcon: 'i' }, 'W'));
     assert.equal(attr(out, 'input', 'aria-busy'), 'true');
-    assert.match(out, /<input[^>]*disabled=""/);
+    assert.equal(attr(out, 'input', 'aria-disabled'), 'true');
+    assert.doesNotMatch(out, /\sdisabled=""/);
     assert.match(out, /<span class="salmon-toggle-extra" aria-hidden="true"><span class="salmon-switch-spinner"><\/span><\/span>/);
   });
 

@@ -43,6 +43,21 @@ test.describe('Switch', () => {
     await expect(page.getByRole('switch', { name: 'Wi-Fi' })).not.toBeChecked();
     await expect(page.getByRole('switch', { name: 'Bluetooth' })).toBeChecked();
   });
+
+  test('a switch that starts loading keeps the focus and its form value and refuses changes', async ({ page }) => {
+    await open(page, '?only=switch');
+    const saving = page.getByRole('switch', { name: 'Saving' });
+    await saving.focus();
+    await page.keyboard.press('Space');
+    await expect(saving).toHaveAttribute('aria-busy', 'true');
+    await expect(saving).toBeFocused();
+    await page.keyboard.press('Space');
+    await page.getByText('Saving', { exact: true }).click();
+    await expect(saving).toBeChecked();
+    expect(await events(page, 'saving')).toEqual([{ kind: 'saving', checked: true }]);
+    await page.locator('#swt-loading-submit').click();
+    expect(await formData(page, 'swt-loading-form')).toEqual([['saving', 'on']]);
+  });
 });
 
 test('server markup hydrates with zero warnings and stays interactive', async ({ page }) => {

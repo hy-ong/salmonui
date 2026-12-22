@@ -3,7 +3,7 @@
 // Standalone two-state field shared by Checkbox and Switch: label, description,
 // error, form reset and the `checked` triad around a `ToggleInput`.
 
-import { useLayoutEffect, useRef, type ChangeEvent, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type ChangeEvent, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type MouseEvent, type ReactNode, type Ref, type RefObject } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from './field/field.js';
 import { controlSpec, useFormControl } from '@salmonui/core/internal/field/form-control';
@@ -52,10 +52,13 @@ export function useIndeterminate(ref: RefObject<HTMLInputElement | null>, indete
   });
 }
 
+/** Keeps the checked state of a busy control: the native `disabled` would drop the focus and the submitted value. */
+const refuse = (event: MouseEvent): void => event.preventDefault();
+
 const CHECKED_CONTROL = controlSpec(() => false, 'checked', 'defaultChecked', 'onCheckedChange');
 
 /** A standalone checkbox-backed field. Checkbox and Switch render it. */
-export function ToggleField({ kind, indeterminate, extra, trackContent, ...ownProps }: ToggleFieldProps & { readonly kind: 'checkbox' | 'switch'; readonly indeterminate?: boolean | undefined; readonly extra?: ReactNode; readonly trackContent?: ReactNode }): ReactNode {
+export function ToggleField({ kind, busy, indeterminate, extra, trackContent, ...ownProps }: ToggleFieldProps & { readonly kind: 'checkbox' | 'switch'; readonly busy?: boolean | undefined; readonly indeterminate?: boolean | undefined; readonly extra?: ReactNode; readonly trackContent?: ReactNode }): ReactNode {
   const props = useFormControl(ownProps, CHECKED_CONTROL);
   const initial = useRef(props.defaultChecked ?? false);
   const [checked, setChecked] = useControllableState<boolean, [CheckedChangeDetails]>(props.checked, initial.current, props.onCheckedChange, `${kind} checked`);
@@ -71,6 +74,7 @@ export function ToggleField({ kind, indeterminate, extra, trackContent, ...ownPr
         <ToggleInput
           {...nativeOf(props)}
           {...field.inputProps}
+          {...(busy ? { 'aria-busy': true, 'aria-disabled': true, onClick: refuse } : null)}
           type="checkbox"
           kind={kind}
           role={kind === 'switch' ? 'switch' : props.role}
@@ -83,6 +87,8 @@ export function ToggleField({ kind, indeterminate, extra, trackContent, ...ownPr
           extra={extra}
           trackContent={trackContent}
           onChange={(event: ChangeEvent<HTMLInputElement>) => {
+            // React reports the change of a click even when the click is refused.
+            if (busy) return;
             props.onChange?.(event);
             setChecked(event.currentTarget.checked, details(props.onCheckedChange, { source: source.take(), reason: 'toggle' }));
           }}

@@ -82,7 +82,7 @@
   border-color: var(--salmon-state-invalid);
 }
 
-.salmon-toggle-input:disabled {
+.salmon-toggle-input:is(:disabled, [aria-disabled='true']) {
   border-color: var(--salmon-border-subtle);
   background: var(--salmon-surface-disabled);
   color: var(--salmon-text-disabled);
