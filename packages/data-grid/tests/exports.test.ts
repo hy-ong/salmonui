@@ -4,7 +4,7 @@ import { describeExportSurface } from '../../core/tests/export-surface.ts';
 
 describeExportSurface('@salmonui/data-grid', {
   '.': ['DataGrid', 'DataGridColumn', 'DataGridAggregate', 'DataGridAggregateRow', 'DataGridDetailRow', 'DataGridToolbar', 'DataGridPager', 'DataGridSearchBox', 'DataGridGroupPanel', 'DataGridIconsProvider', 'useDataGridApi', 'createLocalDataSource', 'DATA_GRID_DEFAULT_LOCALE_TEXT'],
-  './features': ['adaptive', 'aggregates', 'detail', 'editing', 'grouping', 'infiniteScroll', 'lookup', 'paging', 'persistState', 'rowDrag', 'rowPinning', 'search', 'spans', 'toolbar', 'tree'],
+  './features': ['adaptive', 'aggregates', 'detail', 'editing', 'grouping', 'infiniteScroll', 'lookup', 'paging', 'persistState', 'rowDrag', 'rowPinning', 'search', 'spans', 'summary', 'toolbar', 'tree'],
   './server': ['getDataGridInitialRange'],
   './engine': ['createDataGridEngine', 'createDataGridApi', 'createDataGridQuery', 'createLocalDataSource', 'createRowModel', 'createSortModule', 'createFilterModule', 'createSearchModule', 'createPagingModule', 'createSelectionModule', 'createFocusModule', 'createKeymap', 'EMPTY_GRID_QUERY'],
   './engine/sort': ['createSortModule'],

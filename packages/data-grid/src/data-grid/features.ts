@@ -6,6 +6,7 @@
 
 export { grouping } from './features/feature-grouping.js';
 export { aggregates } from './features/feature-aggregates.js';
+export { summary } from './features/feature-summary.js';
 export { paging } from './features/feature-paging.js';
 export { detail } from './features/feature-detail.js';
 export { toolbar } from './features/feature-toolbar.js';

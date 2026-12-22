@@ -256,13 +256,19 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   const { columnMenu, filtering, toolbar } = props;
   const filterBar = instance.chrome.filterBarEnabled(props);
   const showHeader = props.showHeader !== false;
-  const headerRows = showHeader ? headerDepth + (filterBar ? 1 : 0) : 0;
+  const headerBand = showHeader ? headerDepth + (filterBar ? 1 : 0) : 0;
+  // The `summary` render feature owns the summary rows (inert: none). The top ones count as header rows, the bottom ones as footer rows.
+  const summary = props.summary as DataGridProps<unknown>['summary'];
+  const summaryCounts = instance.features.selectors.summaryCounts;
+  const [summaryTop, summaryBottom] = useEngineSelector(instance, () => summaryCounts(instance as unknown as DataGridInstance<unknown>, summary)).split(',').map(Number) as [number, number];
+  const headerRows = headerBand + summaryTop;
   const frozenTop = Math.max(0, Math.floor(props.stickyRows ?? 0));
   const frozenBottom = Math.max(0, Math.floor(props.stickyBottomRows ?? 0));
-  const footerRows = footerRowCount(aggregates);
+  const footerRows = footerRowCount(aggregates) + summaryBottom;
   useLayoutEffect(() => {
-    layout.setHeaderRows(headerRows);
-  }, [layout, headerRows]);
+    layout.setHeaderRows(headerBand);
+    layout.setSummaryRows(summaryTop + summaryBottom);
+  }, [layout, headerBand, summaryTop, summaryBottom]);
   // Adaptive UI: a projection of the measured container width; null when the prop is off.
   const adaptive = useAdaptiveView(instance, props.adaptive);
   const rowHeight = props.rowHeight ?? DEFAULT_ROW_HEIGHT;
@@ -322,7 +328,9 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
     ['--salmon-data-grid-header-height' as string]: `${headerHeight}px`,
   };
   if (cardRowHeight !== null) (rootStyle as Record<string, string>)['--salmon-data-grid-card-height'] = `${cardRowHeight}px`;
-  if (headerRows !== 1) (rootStyle as Record<string, string>)['--salmon-data-grid-header-total-height'] = `${headerRows * headerHeight}px`;
+  if (headerBand !== 1) (rootStyle as Record<string, string>)['--salmon-data-grid-header-total-height'] = `${headerBand * headerHeight}px`;
+  if (summaryTop) (rootStyle as Record<string, string>)['--salmon-data-grid-summary-top-height'] = `${summaryTop * rowHeight}px`;
+  if (summaryBottom) (rootStyle as Record<string, string>)['--salmon-data-grid-summary-bottom-height'] = `${summaryBottom * rowHeight}px`;
   const width = cssLength(props.width);
   if (width !== undefined) rootStyle.width = width;
   const height = props.height ?? 400;
@@ -339,7 +347,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   const { EditSlot, RowDragLayer } = instance.features.parts;
 
   // The `aggregates` render feature owns the footer rows (inert `null` without it).
-  const FooterRows = instance.features.parts.FooterRows;
+  const { FooterRows, SummaryRows } = instance.features.parts;
   const grid: ReactNode = (
     <div
       ref={rootRef}
@@ -380,12 +388,14 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
     >
       <div className="salmon-data-grid-viewport" ref={instance.setViewport} style={height === 'auto' ? undefined : fillHeight ? FILL_VIEWPORT : { height: cssLength(height) }}>
         {showHeader ? <DataGridHeader /> : null}
+        {SummaryRows && summary && summaryTop ? <SummaryRows position="top" summary={summary} /> : null}
         {EditSlot && instance.editing.active ? <EditSlot part="top" /> : null}
         <DataGridBody />
         {/* The sticky bottom added rows sit above the footer rows and the error bar, like the frozen bottom rows (Body.tsx). */}
         {EditSlot && instance.editing.active ? <EditSlot part="bottom" insetBlockEnd={(footerRows + (errorBar ? 1 : 0)) * rowHeight} /> : null}
         {errorBar ? <DataGridDataErrorBar instance={instance as unknown as DataGridInstance<unknown>} columnCount={columnCount} rowIndex={headerRows + rowCount + 1} footerHeight={footerRows * rowHeight} /> : null}
         {FooterRows ? <FooterRows /> : null}
+        {SummaryRows && summary && summaryBottom ? <SummaryRows position="bottom" summary={summary} /> : null}
       </div>
       <DataGridLoadingOverlay indicator={props.loadingIndicator} renderLoading={props.renderLoading} className={classNames?.loading} style={styles?.loading} />
       <div className="salmon-data-grid-drop-indicator" ref={instance.setIndicator} aria-hidden="true" />

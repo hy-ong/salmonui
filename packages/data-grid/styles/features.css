@@ -254,3 +254,55 @@
     border-block-start-color: Highlight;
   }
 }
+
+/* summary: sticky rows below the header, or at the bottom under the aggregate footer. */
+.salmon-data-grid-summary {
+  position: sticky;
+  z-index: 3;
+  width: var(--salmon-data-grid-total-width);
+  min-width: 100%;
+  background: var(--salmon-surface-header);
+}
+
+.salmon-data-grid-summary--top {
+  inset-block-start: calc(var(--salmon-data-grid-header-total-height, var(--salmon-data-grid-header-height)) + var(--salmon-data-grid-stick, 0px));
+  box-shadow: inset 0 -1px 0 var(--salmon-border-subtle);
+}
+
+.salmon-data-grid-summary--bottom {
+  inset-block-end: 0;
+  border-block-start: 1px solid var(--salmon-border-subtle);
+}
+
+.salmon-data-grid-summary-row {
+  box-sizing: border-box;
+  height: var(--salmon-data-grid-row-height);
+  background: var(--salmon-surface-header);
+}
+
+/* A row with a center column span renders the whole center zone. */
+.salmon-data-grid-summary-full {
+  display: contents;
+}
+
+.salmon-data-grid-summary-full > .salmon-data-grid-center {
+  padding-inline-start: 0;
+}
+
+/* The footer and the frozen top rows stick clear of the summary rows. */
+.salmon-data-grid-viewport > .salmon-data-grid-footer {
+  inset-block-end: var(--salmon-data-grid-summary-bottom-height, 0px);
+}
+
+.salmon-data-grid-viewport .salmon-data-grid-frozen-rows--top,
+.salmon-data-grid-viewport .salmon-data-grid-added-rows--top {
+  inset-block-start: calc(var(--salmon-data-grid-header-total-height, var(--salmon-data-grid-header-height)) + var(--salmon-data-grid-stick, 0px) + var(--salmon-data-grid-summary-top-height, 0px));
+}
+
+@media (forced-colors: active) {
+  .salmon-data-grid-summary {
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+}

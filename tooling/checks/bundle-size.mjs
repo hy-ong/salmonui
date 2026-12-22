@@ -792,6 +792,7 @@ const FORBIDDEN_IN_MINIMAL = [
 const FEATURE_CLOSURES = [
   { name: 'grouping', budget: 15 * KB },
   { name: 'aggregates', budget: 6.25 * KB },
+  { name: 'summary', budget: 2.25 * KB },
   { name: 'detail', budget: 9.5 * KB },
   { name: 'editing', budget: 6.5 * KB },
   { name: 'persistState', budget: 3 * KB },

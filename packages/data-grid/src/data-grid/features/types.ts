@@ -6,6 +6,7 @@
 
 import type { ColumnSnapshot, CompiledColumn, DataGridModule, DataGridQueryInit, GroupRowSnapshot, RowId, SearchDescriptor } from '@salmonui/data-grid/engine';
 import type { ComponentType, ReactNode } from 'react';
+import type { DataGridSummary } from '../chrome-types.js';
 import type { DeferredModule } from '../deferred-module.js';
 import type { DataGridDetailColumn } from '../detail-types.js';
 import type { EditCellView } from '../editing/edit-view.js';
@@ -26,6 +27,7 @@ import type { spanBlockOf } from '../span-resolver.js';
 export type DataGridFeatureName =
   | 'grouping'
   | 'aggregates'
+  | 'summary'
   | 'paging'
   | 'detail'
   | 'toolbar'
@@ -80,6 +82,8 @@ export interface DataGridFeatureParts {
   readonly GroupCaptionAggregates: ComponentType<{ readonly group: GroupRowSnapshot }> | null;
   /** `aggregates`: the sticky footer rowgroup with the footer aggregate rows. */
   readonly FooterRows: ComponentType | null;
+  /** `summary`: the sticky summary rows of one position. */
+  readonly SummaryRows: ComponentType<{ readonly position: 'top' | 'bottom'; readonly summary: DataGridSummary<unknown> }> | null;
   /** A detail row (`__detail:<rowId>`) of the body (`detail`). */
   readonly DetailRow: ComponentType<{ readonly rowId: RowId; readonly rowIndex: number; readonly view: ColumnView<unknown> }> | null;
   /** The detail toggle utility column, placed by `withUtilityColumns` (`detail`). */
@@ -155,6 +159,8 @@ export interface DataGridFeatureSelectors {
   readonly editRowAttrs: (bits: number) => Record<string, string> | null;
   /** `search.highlight`: the highlighter of the applied search; the inert value returns `null`. */
   readonly searchHighlighter: (descriptor: SearchDescriptor, columns: ColumnSnapshot<unknown>) => SearchHighlighter | null;
+  /** `summary`: the numbers of top and bottom rows as `top,bottom`; the inert value returns `0,0`. */
+  readonly summaryCounts: (instance: DataGridInstance<unknown>, summary: DataGridSummary<unknown> | undefined) => string;
   /** `tree`: ARIA and data attributes plus `ctx.tree` of a tree row; also the `role="treegrid"` switch. */
   readonly treeRow: ((instance: DataGridInstance<unknown>, rowId: RowId) => DataGridTreeRowView | null) | null;
 }

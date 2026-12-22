@@ -122,7 +122,7 @@ function DataGridBodyImpl() {
   return (
     <div className="salmon-data-grid-body" ref={instance.setBody} style={{ height: instance.initialBodyHeight }} data-frozen-rows={top || bottom ? '' : undefined} data-stale={dataError === 'bar' ? '' : undefined}>
       {top > 0 ? (
-        <div role="rowgroup" className="salmon-data-grid-frozen-rows salmon-data-grid-frozen-rows--top" style={addedTop ? { insetBlockStart: `calc(var(--salmon-data-grid-header-total-height, var(--salmon-data-grid-header-height)) + ${addedTop * layout.config.rowHeight}px + var(--salmon-data-grid-stick, 0px))` } : undefined}>
+        <div role="rowgroup" className="salmon-data-grid-frozen-rows salmon-data-grid-frozen-rows--top" style={addedTop ? { insetBlockStart: `calc(var(--salmon-data-grid-header-total-height, var(--salmon-data-grid-header-height)) + ${addedTop * layout.config.rowHeight}px + var(--salmon-data-grid-stick, 0px) + var(--salmon-data-grid-summary-top-height, 0px))` } : undefined}>
           {topRows}
         </div>
       ) : null}

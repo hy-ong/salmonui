@@ -171,9 +171,10 @@ demos: []
 
 | antd | DataGrid |
 | --- | --- |
-| `summary={(data) => <Table.Summary>…}` | — (`aggregates={[{ columns: [{ field, type: 'sum' }] }]}`) |
-| `Table.Summary.Cell` content | `aggregates[].columns[].renderFooter` |
-| `Table.Summary fixed` | — |
+| `summary={(data) => <Table.Summary>…}` | `summary={({ rows }) => [{ cells }]}`, or `aggregates` for computed totals |
+| `Table.Summary.Cell` `index`, `colSpan`, `align` | `cells: [{ field, content, colSpan, align }]` |
+| `Table.Summary fixed="top"` | `position: 'top'` |
+| `Table.Summary fixed` | Always fixed |
 
 ## Default values
 

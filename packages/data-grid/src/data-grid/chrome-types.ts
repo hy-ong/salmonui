@@ -11,6 +11,31 @@ import type { DataGridColumnChooserContext, DataGridColumnInfo } from './feature
 import type { DataGridApi, DataGridColumn, DataGridPart } from './types.js';
 
 // ---------------------------------------------------------------------------
+// Summary rows
+// ---------------------------------------------------------------------------
+
+export interface DataGridSummaryCell {
+  /** Column (field or id) the cell starts at. */
+  readonly field: string;
+  readonly content: ReactNode;
+  /** Visible columns covered, within one frozen zone. */
+  readonly colSpan?: number;
+  readonly align?: 'start' | 'center' | 'end';
+  readonly className?: string;
+}
+
+export interface DataGridSummaryRow {
+  readonly id?: string;
+  readonly cells: readonly DataGridSummaryCell[];
+  /** Below the header or at the bottom of the grid. Default `'bottom'`. */
+  readonly position?: 'top' | 'bottom';
+  readonly className?: string;
+}
+
+/** Summary rows, or a function of the current page's data rows. */
+export type DataGridSummary<Row> = readonly DataGridSummaryRow[] | ((ctx: { readonly rows: readonly Row[] }) => readonly DataGridSummaryRow[]);
+
+// ---------------------------------------------------------------------------
 // Pinned columns, sticky rows
 // ---------------------------------------------------------------------------
 
@@ -347,6 +372,8 @@ export interface DataGridChromeProps<Row> {
   stickyRows?: number;
   /** The last N rows of the visible row model stick above the footer. */
   stickyBottomRows?: number;
+  /** Free-form sticky summary rows. */
+  summary?: DataGridSummary<Row>;
   onBeforeColumnPinChange?: (event: DataGridColumnPinChangeEvent) => void;
   onColumnPinChange?: (event: DataGridColumnPinChangeEvent) => void;
   /** DataGrid-wide merging of equal adjacent values (row merging also works under row virtualization). */

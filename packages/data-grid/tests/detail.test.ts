@@ -86,6 +86,24 @@ describe('detail rows SSR', () => {
   });
 });
 
+describe('summary rows SSR', () => {
+  it('renders spanning top and bottom rows from the page rows and counts them', () => {
+    const html = clean(
+      render({
+        rows: 4,
+        summary: ({ rows }) => [
+          { id: 'top', position: 'top', cells: [{ field: 'name', content: 'Top' }] },
+          { id: 'total', cells: [{ field: 'age', content: `Rows ${rows.length}`, colSpan: 2 }] },
+        ],
+      }),
+    );
+    assert.match(html, /role="grid"[^>]*aria-rowcount="7"/, 'header, top summary, 4 rows, bottom summary');
+    assert.match(html, /role="row" aria-rowindex="2" class="salmon-data-grid-row salmon-data-grid-summary-row"/);
+    assert.match(html, /role="row" aria-rowindex="7" class="salmon-data-grid-row salmon-data-grid-summary-row"/);
+    assert.match(html, /aria-colspan="2"[^>]*data-column-id="age"[^>]*>Rows 4</);
+  });
+});
+
 describe('child grids SSR', () => {
   it('renders nested grids scoped by the relation, inheriting locale and direction', () => {
     const element = createElement(DataGrid as (p: DataGridProps<Person>) => ReturnType<typeof DataGrid>, {

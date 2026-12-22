@@ -84,6 +84,30 @@ rows on the current page.
 
 <!-- demo: paged-groups -->
 
+## Summary rows
+
+`summary` adds free-form rows that stick below the header
+(`position: 'top'`) or at the bottom of the grid (the default). Pass an
+array, or a function that receives the data rows of the current page. Each
+cell names the column it starts at; `colSpan` covers the following columns
+of the same frozen zone.
+
+```tsx
+<DataGrid
+  data={orders}
+  columns={columns}
+  summary={({ rows }) => [
+    {
+      id: 'total',
+      cells: [
+        { field: 'customer', content: 'Total', colSpan: 2 },
+        { field: 'amount', content: rows.reduce((sum, row) => sum + row.amount, 0), align: 'end' },
+      ],
+    },
+  ]}
+/>
+```
+
 ## API reference
 
 See [`DataGridAggregate`](/docs/reference/data-grid/DataGridAggregate),
