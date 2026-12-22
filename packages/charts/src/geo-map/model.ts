@@ -186,7 +186,7 @@ export function GeoMapLayer<T = unknown>(_props: GeoMapLayer<T>): null {
 
 /** Field reader shared with the chart families (dotted paths). */
 export const fieldOf = (row: unknown, path: string | undefined): unknown => (row === null || typeof row !== 'object' ? undefined : readField(row as Readonly<Record<string, unknown>>, path));
-const num = (v: unknown): number => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : Number.NaN);
+export const num = (v: unknown): number => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : Number.NaN);
 
 export function markersOf(layer: GeoMapLayer): readonly GeoMapMarkers[] {
   const m = layer.markers;
@@ -240,8 +240,9 @@ export interface LayerModel {
   readonly kind: 'base' | 'overlay';
   readonly name: string;
   readonly shapes: readonly ShapeMark[];
-  /** Field value extent of the color scale (opacity) and bubbles. */
+  /** Value extent of the bubble sizes, and of the bubble color scale (opacity). */
   readonly bubbleExtent: readonly [number, number];
+  readonly bubbleColorExtent: readonly [number, number];
 }
 
 export interface Frame {
@@ -284,9 +285,17 @@ export function frameOf(input: FrameInput, invert: (name: ProjectionName, x: num
     const [[a, b], [c, d]] = input.fitTo;
     bounds = boundsOf([{ type: 'MultiPoint', coordinates: [[b, a], [d, c]] }], map);
   }
+  // `fitTo` one position (a single marker): no extent to fit, so the whole map keeps its scale, centered there.
+  const point = bounds && bounds.x0 === bounds.x1 && bounds.y0 === bounds.y1 ? bounds : null;
+  if (point) bounds = null;
   if (!bounds && base?.shapes) bounds = boundsOf(featuresOf(base.shapes).map((f) => f.geometry), map);
   if (!bounds && geographic) bounds = boundsOf([{ type: 'MultiPoint', coordinates: [[WORLD.x0, WORLD.y0], [WORLD.x1, WORLD.y1]] }], map);
   bounds ??= { x0: 0, y0: 0, x1: 1, y1: 1 };
+  if (point) {
+    const w = (bounds.x1 - bounds.x0) / 2;
+    const h = (bounds.y1 - bounds.y0) / 2;
+    bounds = { x0: point.x0 - w, y0: point.y0 - h, x1: point.x0 + w, y1: point.y0 + h };
+  }
   const fit = fitBounds(bounds, input.width, input.height, 8, geographic);
   const sy = geographic ? -1 : 1;
   return {
@@ -320,23 +329,22 @@ export function layoutLayer(layer: GeoMapLayer, index: number, frame: Frame, sel
   if (layer.data && layer.dataKey) for (const row of layer.data) rows.set(String(fieldOf(row, layer.dataKey)), row);
   const feats = featuresOf(layer.shapes);
   const scale = layer.colorScale;
-  let lo = Infinity;
-  let hi = -Infinity;
   const valueOf = (f: GeoFeature, datum: unknown, field: string) => fieldOf(datum, field) ?? fieldOf(f.properties, field);
-  if (scale || layer.bubbles) {
-    for (const f of feats) {
-      const datum = rows.get(shapeKeyOf(f, layer, 0));
-      for (const field of [scale?.kind === 'opacity' ? scale.field : undefined, layer.bubbles?.valueField]) {
-        if (!field) continue;
-        const v = num(valueOf(f, datum, field));
-        if (Number.isFinite(v)) {
-          if (v < lo) lo = v;
-          if (v > hi) hi = v;
-        }
-      }
+  // Each field has its own extent: the opacity scale and the bubbles may read different ones.
+  const extentOf = (field: string | undefined): [number, number] => {
+    let lo = Infinity;
+    let hi = -Infinity;
+    if (field) {
+      feats.forEach((f, i) => {
+        const v = num(valueOf(f, rows.get(shapeKeyOf(f, layer, i)), field));
+        if (!Number.isFinite(v)) return;
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
+      });
     }
-  }
-  const extent: [number, number] = lo <= hi ? [lo, hi] : [0, 1];
+    return lo <= hi ? [lo, hi] : [0, 1];
+  };
+  const extent = extentOf(scale?.kind === 'opacity' ? scale.field : undefined);
   const shapes: ShapeMark[] = [];
   feats.forEach((f, i) => {
     const key = shapeKeyOf(f, layer, i);
@@ -366,7 +374,8 @@ export function layoutLayer(layer: GeoMapLayer, index: number, frame: Frame, sel
     const c = centroidOf(f.geometry, frame.toBase) ?? [0, 0];
     shapes.push({ key, name, index: i, d, fill, opacity, stroke, stop, cx: c[0], cy: c[1], bbox: boundsOf([f.geometry], frame.toBase), datum, feature: f });
   });
-  return { id, index, kind: layer.kind ?? 'base', name: layer.name ?? id, shapes, bubbleExtent: extent };
+  const bubbles = layer.bubbles;
+  return { id, index, kind: layer.kind ?? 'base', name: layer.name ?? id, shapes, bubbleExtent: extentOf(bubbles?.valueField), bubbleColorExtent: extentOf(bubbles?.colorScale?.kind === 'opacity' ? bubbles.colorScale.field : undefined) };
 }
 
 export interface View {
@@ -419,7 +428,7 @@ export function markerGlyph(shape: GeoMapMarkerShape, x: number, y: number, size
 }
 
 /** Markers of one group in screen coordinates; clustered when the group asks for it. */
-export function layoutMarkers(group: GeoMapMarkers, groupId: string, frame: Frame, view: View, width: number, height: number, spider = -1): { markers: MarkerMark[]; clusters: ClusterMark[] } {
+export function layoutMarkers(group: GeoMapMarkers, groupId: string, frame: Frame, view: View, width: number, height: number, spider = -1, layerId = ''): { markers: MarkerMark[]; clusters: ClusterMark[] } {
   const latF = group.latitudeField ?? 'latitude';
   const lonF = group.longitudeField ?? 'longitude';
   let sizes: [number, number] | null = null;
@@ -449,7 +458,7 @@ export function layoutMarkers(group: GeoMapMarkers, groupId: string, frame: Fram
       size = sizes[1] > sizes[0] && Number.isFinite(v) ? s0 + ((v - sizes[0]) / (sizes[1] - sizes[0])) * (s1 - s0) : (s0 + s1) / 2;
     }
     let fill = (group.colorField ? (fieldOf(d, group.colorField) as string | undefined) : undefined) ?? group.color ?? 'var(--salmon-chart-1)';
-    const ctx: GeoMapMarkerContext = { layerId: '', groupId, index, datum: d, latitude: lat, longitude: lon };
+    const ctx: GeoMapMarkerContext = { layerId, groupId, index, datum: d, latitude: lat, longitude: lon };
     const style = group.getStyle?.(ctx);
     if (style?.hidden) return;
     if (style?.fill) fill = style.fill;

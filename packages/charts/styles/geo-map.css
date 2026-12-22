@@ -59,6 +59,11 @@
   stroke: var(--salmon-surface-raised);
 }
 
+/* A touch drag moves the marker instead of scrolling the page, also without `pan`. */
+.salmon-geo-map-markers[data-draggable] {
+  touch-action: none;
+}
+
 .salmon-geo-map-marker {
   stroke: var(--salmon-surface-raised);
   stroke-width: 1;
