@@ -27,6 +27,16 @@ export default function TimelineDemo() {
         ]}
       />
       <Timeline
+        aria-label="Return"
+        variant="outlined"
+        oppositeSize={80}
+        items={[
+          { content: 'Requested', opposite: '09:00', color: 'rebeccapurple' },
+          { content: 'Checking the parcel', opposite: '10:30', loading: true },
+        ]}
+        pending="Waiting for the refund"
+      />
+      <Timeline
         aria-label="Release history, newest first"
         reverse
         items={HISTORY}
