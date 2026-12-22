@@ -3,10 +3,10 @@
 // Lazy Gantt popups: the add / edit dialog
 // with its tabs, the dependency conflict dialog and the chart pane's context menu. Built on the public `Dialog`, `DatePicker` and `ContextMenu`.
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Dialog } from '@salmonui/overlays/dialog';
 import { DialogBody, DialogFooter } from '@salmonui/core/internal/dialog-core/Dialog';
-import { DatePicker } from '@salmonui/calendars/date-picker';
+import { DatePicker, type DatePickerProps } from '@salmonui/calendars/date-picker';
 import { ContextMenu } from '@salmonui/buttons/menu';
 import type { DataGridMenuItem } from '@salmonui/data-grid';
 import { gridEvent } from '@salmonui/core/internal/events';
@@ -44,6 +44,9 @@ function TaskDialog<Row>({ g, api }: { g: GanttInstance<Row>; api: GanttApi<Row>
   const [res, setRes] = useState<{ id: string; unit: number }[]>(() => [...(input?.resources ?? [])]);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState(0);
+  // Duration text; it is applied on blur only after typing, so passing through the field changes nothing.
+  const [duration, setDuration] = useState(() => (d?.id ? g.formatDuration(d.id) : ''));
+  const typed = useRef(false);
   const set = (field: string, value: unknown): void => setValues((v) => ({ ...v, [field]: value }));
   const tabsProp = typeof g.props.editing === 'object' ? g.props.editing.dialogTabs : undefined;
   const tabs: readonly GanttDialogTab<Row>[] = useMemo(() => {
@@ -57,6 +60,11 @@ function TaskDialog<Row>({ g, api }: { g: GanttInstance<Row>; api: GanttApi<Row>
   if (!d) return null;
   const tz = g.props.timeZone;
   const fine = g.level.bottom.unit === 'hour' || g.level.bottom.unit === 'minute';
+  const picked = (role: 'start' | 'end', v: Parameters<NonNullable<DatePickerProps['onValueChange']>>[0]): Date | null => {
+    if (!v) return null;
+    const wall = wallOf(v, undefined) as number;
+    return fine ? dateOf(wall, tz) : g.pickedDay(d.id, role, wall);
+  };
   const close = (): void => {
     g.dialog = null;
     g.emit();
@@ -69,7 +77,8 @@ function TaskDialog<Row>({ g, api }: { g: GanttInstance<Row>; api: GanttApi<Row>
       setTab(0);
       return;
     }
-    if (s !== null && e !== null && e < s) {
+    // An untouched end follows the start (the task keeps its duration).
+    if (s !== null && e !== null && e < s && values[f.end] !== (task as Values | undefined)?.[f.end]) {
       setError(t('endBeforeStart'));
       setTab(0);
       return;
@@ -79,7 +88,9 @@ function TaskDialog<Row>({ g, api }: { g: GanttInstance<Row>; api: GanttApi<Row>
     const prevDeps = input?.predecessors ?? [];
     const depsChanged = JSON.stringify(prevDeps) !== JSON.stringify(deps);
     const prevRes = input?.resources ?? [];
-    if (JSON.stringify(prevRes) !== JSON.stringify(res)) changes[f.resources] = res.map((r) => ({ [g.props.resourceFields?.id ?? 'id']: r.id, [g.props.resourceFields?.unit ?? 'unit']: r.unit }));
+    const resId = g.props.resourceFields?.id ?? 'id';
+    const numeric = (g.props.resources ?? []).some((r) => typeof r[resId] === 'number');
+    if (JSON.stringify(prevRes) !== JSON.stringify(res)) changes[f.resources] = res.map((r) => ({ [resId]: numeric ? Number(r.id) : r.id, [g.props.resourceFields?.unit ?? 'unit']: r.unit }));
     if (d.mode === 'add') {
       const r = api.addTask({ ...changes, [f.predecessors]: deps } as never, g.selectedId() ? { position: 'below', targetId: g.selectedId() as string } : undefined);
       if (r.status === 'applied') close();
@@ -110,16 +121,22 @@ function TaskDialog<Row>({ g, api }: { g: GanttInstance<Row>; api: GanttApi<Row>
               <input className="salmon-gantt-dialog__input" value={String(values[f.title] ?? '')} onChange={(e) => set(f.title, e.target.value)} aria-invalid={error === t('required') || undefined} data-autofocus="" />
             </Field>
             <Field label={g.text('columnStart')}>
-              <DatePicker aria-label={g.text('columnStart')} granularity={fine ? 'minute' : 'day'} value={dateValue(f.start)} {...(tz ? { timeZone: tz } : {})} {...(g.props.locale ? { locale: g.props.locale } : {})} onValueChange={(v) => set(f.start, v ? dateOf(wallOf(v, undefined) as number, tz) : null)} />
+              <DatePicker aria-label={g.text('columnStart')} granularity={fine ? 'minute' : 'day'} value={dateValue(f.start)} {...(tz ? { timeZone: tz } : {})} {...(g.props.locale ? { locale: g.props.locale } : {})} onValueChange={(v) => set(f.start, picked('start', v))} />
             </Field>
             <Field label={g.text('columnEnd')}>
-              <DatePicker aria-label={g.text('columnEnd')} granularity={fine ? 'minute' : 'day'} value={dateValue(f.end)} {...(tz ? { timeZone: tz } : {})} {...(g.props.locale ? { locale: g.props.locale } : {})} onValueChange={(v) => setValues((x) => ({ ...x, [f.end]: v ? dateOf(wallOf(v, undefined) as number, tz) : null, [f.duration]: undefined }))} />
+              <DatePicker aria-label={g.text('columnEnd')} granularity={fine ? 'minute' : 'day'} value={dateValue(f.end)} {...(tz ? { timeZone: tz } : {})} {...(g.props.locale ? { locale: g.props.locale } : {})} onValueChange={(v) => setValues((x) => ({ ...x, [f.end]: picked('end', v), [f.duration]: undefined }))} />
             </Field>
             <Field label={g.text('columnDuration')}>
               <input
                 className="salmon-gantt-dialog__input"
-                defaultValue={d.id ? g.formatDuration(d.id) : ''}
+                value={duration}
+                onChange={(e) => {
+                  typed.current = true;
+                  setDuration(e.target.value);
+                }}
                 onBlur={(e) => {
+                  if (!typed.current) return;
+                  typed.current = false;
                   const p = g.parseDuration(e.target.value);
                   if (p) setValues((x) => ({ ...x, [f.duration]: p.value, [f.durationUnit]: p.unit, [f.end]: undefined }));
                 }}
@@ -266,7 +283,8 @@ function TaskDialog<Row>({ g, api }: { g: GanttInstance<Row>; api: GanttApi<Row>
             <button key={labelOf(x) || i} type="button" role="tab" id={`gantt-tab-${i}`} aria-selected={i === tab} aria-controls={`gantt-panel-${i}`} tabIndex={i === tab ? 0 : -1} className="salmon-gantt-dialog__tab" onClick={() => setTab(i)} onKeyDown={(e) => {
               if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
                 e.preventDefault();
-                const n = (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+                const forward = getComputedStyle(e.currentTarget).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+                const n = (i + (e.key === forward ? 1 : -1) + tabs.length) % tabs.length;
                 setTab(n);
                 (e.currentTarget.parentElement?.children[n] as HTMLElement | undefined)?.focus();
               }

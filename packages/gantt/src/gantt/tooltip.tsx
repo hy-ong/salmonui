@@ -84,7 +84,7 @@ function contentOf<Row>(g: GanttInstance<Row>, el: Element, kind: Kind, f: Forma
     return (
       <span className="salmon-gantt__tooltip" style={GRID}>
         <strong>{g.text('connectorLabel', { from: title(a), to: title(b), type: g.text(dep.type) })}</strong>
-        {dep.lag ? <Line g={g} label={g.text('tooltipLag')} value={`${dep.lag} ${dep.lagUnit}`} /> : null}
+        {dep.lag ? <Line g={g} label={g.text('tooltipLag')} value={g.units(dep.lagUnit, dep.lag)} /> : null}
       </span>
     );
   }
@@ -120,8 +120,8 @@ function contentOf<Row>(g: GanttInstance<Row>, el: Element, kind: Kind, f: Forma
   );
 }
 
-export function GanttTooltip<Row>(props: { readonly g: GanttInstance<Row>; readonly formatters: Formatters }) {
-  const { g } = props;
+export function GanttTooltip<Row>(props: { readonly g: GanttInstance<Row>; readonly root: HTMLElement | null; readonly formatters: Formatters }) {
+  const { g, root } = props;
   const [shown, setShown] = useState<Shown | null>(null);
   const [box] = useState(() => ({ timer: 0 as ReturnType<typeof setTimeout> | 0, shown: null as Shown | null, formatters: props.formatters }));
   useLayoutEffect(() => {
@@ -130,7 +130,6 @@ export function GanttTooltip<Row>(props: { readonly g: GanttInstance<Row>; reado
   });
 
   useEffect(() => {
-    const root = g.chartRoot;
     if (!root) return;
     const clear = (): void => {
       if (box.timer) clearTimeout(box.timer);
@@ -192,7 +191,7 @@ export function GanttTooltip<Row>(props: { readonly g: GanttInstance<Row>; reado
       root.removeEventListener('focusout', onFocusOut);
       root.removeEventListener('pointerdown', hide);
     };
-  }, [g, box]);
+  }, [g, root, box]);
 
   if (!shown) return null;
   return (
