@@ -5,6 +5,7 @@ import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@salmonui/core/locale';
 import { zhHant } from '@salmonui/locales/zh-Hant';
 import { DashboardLayout, DashboardLayoutPanel } from '@salmonui/layout/dashboard-layout';
+import { EmptyState } from '@salmonui/layout/empty-state';
 import { Splitter, SplitterPane } from '@salmonui/layout/splitter';
 
 // The layout families read the nearest LocaleProvider; a component's own `localeText` still wins.
@@ -16,6 +17,11 @@ describe('layout families under LocaleProvider', () => {
     const split = (props: Record<string, unknown>) => h(Splitter, props, h(SplitterPane, { id: 'a' }, 'A'), h(SplitterPane, { id: 'b' }, 'B'));
     assert.match(zh(split({})), /aria-label="調整大小"/);
     assert.match(zh(split({ localeText: { resizePane: 'Drag' } })), /aria-label="Drag"/);
+  });
+
+  it('emptyState', () => {
+    assert.match(zh(h(EmptyState)), />沒有資料</);
+    assert.match(zh(h(EmptyState, { localeText: { noData: 'Nothing' } })), />Nothing</);
   });
 
   it('dashboardLayout', () => {

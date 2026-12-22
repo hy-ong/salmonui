@@ -1,7 +1,7 @@
 {
   "name": "@salmonui/layout",
   "version": "0.7.0",
-  "description": "Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List and DashboardLayout for Salmon UI.",
+  "description": "Container, PageLayout, Stack, Compact, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List and DashboardLayout for Salmon UI.",
   "keywords": [
     "react",
     "react19",
@@ -10,7 +10,9 @@
     "salmonui",
     "layout",
     "container",
+    "page-layout",
     "stack",
+    "compact",
     "grid",
     "empty-state",
     "section",
@@ -41,9 +43,17 @@
       "types": "./dist/container.d.ts",
       "import": "./dist/container.js"
     },
+    "./page-layout": {
+      "types": "./dist/page-layout.d.ts",
+      "import": "./dist/page-layout.js"
+    },
     "./stack": {
       "types": "./dist/stack.d.ts",
       "import": "./dist/stack.js"
+    },
+    "./compact": {
+      "types": "./dist/compact.d.ts",
+      "import": "./dist/compact.js"
     },
     "./grid": {
       "types": "./dist/grid.d.ts",
@@ -85,8 +95,14 @@
       "types": "./dist/dashboard-layout.d.ts",
       "import": "./dist/dashboard-layout.js"
     },
+    "./use-breakpoint": {
+      "types": "./dist/use-breakpoint.d.ts",
+      "import": "./dist/use-breakpoint.js"
+    },
     "./container/styles.css": "./dist/container.css",
+    "./page-layout/styles.css": "./dist/page-layout.css",
     "./stack/styles.css": "./dist/stack.css",
+    "./compact/styles.css": "./dist/compact.css",
     "./grid/styles.css": "./dist/grid.css",
     "./empty-state/styles.css": "./dist/empty-state.css",
     "./section/styles.css": "./dist/section.css",

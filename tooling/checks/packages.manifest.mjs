@@ -271,14 +271,15 @@ export const PACKAGES = [
   {
     name: '@salmonui/layout',
     dir: 'packages/layout',
-    description: 'Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List and DashboardLayout for Salmon UI.',
+    description: 'Container, PageLayout, Stack, Compact, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List and DashboardLayout for Salmon UI.',
     deps: ['@salmonui/core'],
     optionalPeers: [],
     react: 'required',
     // container carries stack: `fill` gives a Stack directly inside the height left.
-    families: ['container', 'stack', 'grid', 'empty-state', 'section', 'table', 'splitter', 'card', 'avatar', 'timeline', 'list', 'dashboard-layout'].map((n) => family(n, n === 'dashboard-layout' ? [A11Y, n] : n === 'container' ? ['stack', n] : [n])),
-    extra: {},
-    classes: { container: ['salmon-container'], stack: ['salmon-stack'], grid: ['salmon-grid'], 'empty-state': ['salmon-empty-state'], section: ['salmon-section'], table: ['salmon-table'], splitter: ['salmon-splitter'], card: ['salmon-card'], avatar: ['salmon-avatar'], timeline: ['salmon-timeline'], list: ['salmon-list'], 'dashboard-layout': ['salmon-dashboard'] },
+    // card and list carry the shimmer keyframes for their `loading` skeleton.
+    families: ['container', 'page-layout', 'stack', 'compact', 'grid', 'empty-state', 'section', 'table', 'splitter', 'card', 'avatar', 'timeline', 'list', 'dashboard-layout'].map((n) => family(n, n === 'dashboard-layout' ? [A11Y, n] : n === 'container' ? ['stack', n] : n === 'card' || n === 'list' ? ['@salmonui/core:shimmer', n] : [n])),
+    extra: { './use-breakpoint': 'use-breakpoint.ts' },
+    classes: { container: ['salmon-container'], 'page-layout': ['salmon-page-layout'], stack: ['salmon-stack'], compact: ['salmon-compact'], grid: ['salmon-grid'], 'empty-state': ['salmon-empty-state'], section: ['salmon-section'], table: ['salmon-table'], splitter: ['salmon-splitter'], card: ['salmon-card'], avatar: ['salmon-avatar'], timeline: ['salmon-timeline'], list: ['salmon-list'], 'dashboard-layout': ['salmon-dashboard'] },
     thirdParty: [],
   },
   {

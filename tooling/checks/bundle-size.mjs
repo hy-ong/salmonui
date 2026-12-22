@@ -675,6 +675,12 @@ export const BUDGETS = [
   // and 0.47 KB CSS, plus about 5 % (2026-12-10).
   { name: '@salmonui/layout/stack', exports: ['@salmonui/layout/stack'], budget: 0.58 * KB, external: REACT },
   { name: '@salmonui/layout/stack/styles.css', css: ['@salmonui/layout/stack/styles.css'], budget: 0.54 * KB, external: [] },
+  // PageLayout, Compact and useBreakpoint (2026-12-22): estimated budgets, not measured yet.
+  { name: '@salmonui/layout/page-layout', exports: ['@salmonui/layout/page-layout'], budget: 0.5 * KB, external: REACT },
+  { name: '@salmonui/layout/page-layout/styles.css', css: ['@salmonui/layout/page-layout/styles.css'], budget: 0.55 * KB, external: [] },
+  { name: '@salmonui/layout/compact', exports: ['@salmonui/layout/compact'], budget: 0.45 * KB, external: REACT },
+  { name: '@salmonui/layout/compact/styles.css', css: ['@salmonui/layout/compact/styles.css'], budget: 0.9 * KB, external: [] },
+  { name: '@salmonui/layout/use-breakpoint', exports: ['@salmonui/layout/use-breakpoint'], budget: 0.45 * KB, external: REACT },
   // Grid: measured 0.43 KB JS and 0.32 KB CSS, plus about 5 % (2026-12-10).
   { name: '@salmonui/layout/grid', exports: ['@salmonui/layout/grid'], budget: 0.45 * KB, external: REACT },
   { name: '@salmonui/layout/grid/styles.css', css: ['@salmonui/layout/grid/styles.css'], budget: 0.37 * KB, external: [] },
