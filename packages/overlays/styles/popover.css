@@ -15,6 +15,8 @@
      content is inside the 12px inset (a TabPanel adds none). */
   --salmon-group-gap: var(--salmon-space-4);
   --salmon-parent-inset: var(--salmon-space-4);
+  /* A framed container inside is one radius level lower. */
+  --salmon-container-radius: var(--salmon-radius-md);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-normal);

@@ -25,9 +25,24 @@
   background: var(--salmon-surface-raised);
   /* A container: the raised surface with a subtle edge, no shadow. */
   border: 1px solid var(--salmon-border-subtle);
-  border-radius: var(--salmon-radius-lg);
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
   --salmon-data-grid-cell-padding-inline: var(--salmon-control-padding-md, 12px);
   --salmon-data-grid-row-line: var(--salmon-border-subtle);
+}
+
+/* Edge to edge in a Card (directly in it, or in the body of a padding="none"
+   card): the Card is the frame. The parts keep the lines between them and the
+   ones card.css sets where the grid touches another part of the card. */
+:is(.salmon-card, .salmon-card > .salmon-data-grid-fill, .salmon-card[data-padding='none'] > .salmon-card-body, .salmon-card[data-padding='none'] > .salmon-card-body > .salmon-data-grid-fill)
+  > :is(.salmon-data-grid, .salmon-data-grid-toolbar, .salmon-data-grid-adaptive-bar, .salmon-data-grid-group-panel, .salmon-data-grid-pager) {
+  border-width: 0;
+  border-block-width: var(--salmon-card-line-start, 0px) var(--salmon-card-line-end, 0px);
+  border-radius: 0;
+}
+
+:is(.salmon-card, .salmon-card > .salmon-data-grid-fill, .salmon-card[data-padding='none'] > .salmon-card-body, .salmon-card[data-padding='none'] > .salmon-card-body > .salmon-data-grid-fill)
+  > .salmon-data-grid:has(+ .salmon-data-grid-pager) {
+  border-block-end-width: 1px;
 }
 
 .salmon-data-grid *,
@@ -983,8 +998,8 @@
   background: var(--salmon-surface-raised);
   border: 1px solid var(--salmon-border-subtle);
   border-block-end: 0;
-  border-start-start-radius: var(--salmon-radius-lg);
-  border-start-end-radius: var(--salmon-radius-lg);
+  border-start-start-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+  border-start-end-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
 }
 
 .salmon-data-grid-group-panel *,
@@ -995,12 +1010,14 @@
 
 .salmon-data-grid-toolbar + .salmon-data-grid-group-panel,
 .salmon-data-grid-adaptive-bar + .salmon-data-grid-group-panel {
+  --salmon-card-line-start: 1px;
   border-block-start-color: var(--salmon-border-subtle);
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
 
 .salmon-data-grid-group-panel + .salmon-data-grid {
+  --salmon-card-line-start: 1px;
   border-block-start-color: var(--salmon-border-subtle);
   border-start-start-radius: 0;
   border-start-end-radius: 0;
@@ -1724,8 +1741,8 @@ select.salmon-data-grid-input {
   background: var(--salmon-surface-raised);
   border: 1px solid var(--salmon-border-subtle);
   border-block-end: 0;
-  border-start-start-radius: var(--salmon-radius-lg);
-  border-start-end-radius: var(--salmon-radius-lg);
+  border-start-start-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+  border-start-end-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
 }
 
 .salmon-data-grid-toolbar *,
@@ -1735,6 +1752,7 @@ select.salmon-data-grid-input {
 }
 
 .salmon-data-grid-toolbar + .salmon-data-grid {
+  --salmon-card-line-start: 1px;
   border-block-start-color: var(--salmon-border-subtle);
   border-start-start-radius: 0;
   border-start-end-radius: 0;

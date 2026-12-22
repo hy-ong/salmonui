@@ -6,8 +6,15 @@
   max-inline-size: 100%;
   overflow-x: auto;
   border: 1px solid var(--salmon-border-subtle);
-  border-radius: var(--salmon-radius-lg);
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
   background: var(--salmon-surface-raised);
+}
+
+/* Edge to edge in a Card: the Card is the frame (card.css sets the lines). */
+:is(.salmon-card, .salmon-card[data-padding='none'] > .salmon-card-body) > .salmon-table-scroll {
+  border-width: 0;
+  border-block-width: var(--salmon-card-line-start, 0px) var(--salmon-card-line-end, 0px);
+  border-radius: 0;
 }
 
 .salmon-table {

@@ -311,11 +311,13 @@
 
 /* Segmented control (attached ToggleButtonGroup, HIG segmented controls):
    a gray track, transparent segments with no dividers, and the selected
-   segment lifted as a raised tile with a contact shadow. Segments sit 2px
-   inside the track, so the control keeps the button height. */
+   segment lifted as a raised tile with a contact shadow. Segments sit inside
+   the track by its padding, so the control keeps the button height and their
+   corners are concentric with the track's. */
 .salmon-toggle-button-group[data-attached] {
+  --salmon-toggle-button-group-inset: 2px;
   gap: 2px;
-  padding: 2px;
+  padding: var(--salmon-toggle-button-group-inset);
   border-radius: var(--salmon-radius-md);
   background: var(--salmon-surface-sunken);
 }
@@ -325,8 +327,8 @@
   --salmon-button-bg: transparent;
   --salmon-button-fg: var(--salmon-text-primary);
   --salmon-button-bd: transparent;
-  min-block-size: calc(var(--salmon-button-h) - 4px);
-  border-radius: var(--salmon-radius-sm);
+  min-block-size: calc(var(--salmon-button-h) - 2 * var(--salmon-toggle-button-group-inset));
+  border-radius: calc(var(--salmon-radius-md) - var(--salmon-toggle-button-group-inset));
   box-shadow: none;
 }
 .salmon-toggle-button-group[data-attached] > .salmon-button:hover {

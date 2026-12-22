@@ -32,21 +32,23 @@ export function GanttPaneSwitch<Row>({ g, root, compact }: { g: GanttInstance<Ro
   if (!compact) return null;
   return (
     <div className="salmon-gantt__toolbar" role="group" aria-label={g.text('paneSwitch')}>
-      {(['grid', 'chart'] as const).map((p) => (
-        <button
-          key={p}
-          type="button"
-          className="salmon-gantt__toolbar-item"
-          data-pane={p}
-          aria-pressed={g.pane === p}
-          onClick={() => {
-            g.pane = p;
-            g.emit();
-          }}
-        >
-          {g.text(p === 'grid' ? 'gridPane' : 'chart')}
-        </button>
-      ))}
+      <div className="salmon-gantt__pane-switch">
+        {(['grid', 'chart'] as const).map((p) => (
+          <button
+            key={p}
+            type="button"
+            className="salmon-gantt__toolbar-item"
+            data-pane={p}
+            aria-pressed={g.pane === p}
+            onClick={() => {
+              g.pane = p;
+              g.emit();
+            }}
+          >
+            {g.text(p === 'grid' ? 'gridPane' : 'chart')}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

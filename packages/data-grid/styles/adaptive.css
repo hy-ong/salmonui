@@ -78,17 +78,19 @@
   background: var(--salmon-surface-raised);
   border: 1px solid var(--salmon-border-subtle);
   border-block-end: 0;
-  border-start-start-radius: var(--salmon-radius-lg);
-  border-start-end-radius: var(--salmon-radius-lg);
+  border-start-start-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+  border-start-end-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
 }
 
 .salmon-data-grid-toolbar + .salmon-data-grid-adaptive-bar {
+  --salmon-card-line-start: 1px;
   border-block-start-color: var(--salmon-border-subtle);
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
 
 .salmon-data-grid-adaptive-bar + .salmon-data-grid {
+  --salmon-card-line-start: 1px;
   border-block-start-color: var(--salmon-border-subtle);
   border-start-start-radius: 0;
   border-start-end-radius: 0;

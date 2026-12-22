@@ -143,12 +143,6 @@ body,
 .atlas-table__card.salmon-card {
   flex: 1 1 auto;
   min-block-size: 0;
-  padding: 0;
-  overflow: hidden;
-}
-
-.atlas-table__card .salmon-data-grid {
-  border: 0;
 }
 
 .atlas-pager.salmon-card {
