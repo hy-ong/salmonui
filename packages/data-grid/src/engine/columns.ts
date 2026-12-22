@@ -152,7 +152,7 @@ const CURRENCY = /\p{Lu}{0,3}\p{Sc}/gu;
 const WHITESPACE = /\s/g;
 /** Direction marks that `Intl` puts around signs in right-to-left locales. */
 const BIDI_MARKS = /[\u061c\u200e\u200f\u2066-\u2069]/g;
-const PERCENT = /^[+-]?%|%$/;
+const PERCENT_SIGN = /^[+-]?%|%$/;
 
 /** Group and decimal separators of a locale (`1,234.5` in `en`, `1.234,5` in `de`). */
 function numberSeparators(locale: string): { group: string; decimal: string } {
@@ -211,7 +211,7 @@ function createNumberParser(env: FormatEnvironment): (input: unknown) => number 
     if (symbol !== '') text = text.split(symbol).join('');
     text = text.replace(CURRENCY, '');
     // Some locales write the percent sign first (`%50`).
-    const percent = PERCENT.test(text);
+    const percent = PERCENT_SIGN.test(text);
     if (percent) text = text.replace('%', '');
     if (group.trim() !== '') text = text.split(group).join('');
     if (decimal !== '.') text = text.split(decimal).join('.');
