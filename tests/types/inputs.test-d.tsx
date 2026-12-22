@@ -1,7 +1,7 @@
 // Type contract of the Inputs and Forms subpaths.
 // Compiles against dist/*.d.ts.
 import { Field, Form, type FieldRenderProps, type FieldValidatorContext } from '@salmonui/inputs/form';
-import { TextArea, TextField, type TextChangeDetails } from '@salmonui/inputs/text-field';
+import { SearchField, TextArea, TextField, type TextChangeDetails } from '@salmonui/inputs/text-field';
 import { formatMasked, MaskedField, type MaskedChangeDetails } from '@salmonui/inputs/masked-field';
 import { NumberField, type NumberChangeDetails } from '@salmonui/inputs/number-field';
 
@@ -16,6 +16,11 @@ export const numberType = <TextField type="number" />;
 export const badSize = <TextField size="xl" />;
 export const area = <TextArea resize="vertical" autoResize rows={3} ref={(el: HTMLTextAreaElement | null) => void el} />;
 export const inputRef = <TextField ref={(el: HTMLInputElement | null) => void el} />;
+
+// SearchField owns the type and the end addon.
+export const search = <SearchField label="Q" onSearch={(value: string, details) => [value, details.reason, details.source]} loading searchButton="Go" primaryButton />;
+// @ts-expect-error SearchField is always type="search"
+export const searchType = <SearchField type="text" />;
 
 // Custom validators get the field context.
 export const confirm = (

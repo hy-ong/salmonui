@@ -5,7 +5,7 @@ import { describeExportSurface } from '../../core/tests/export-surface.ts';
 describeExportSurface('@salmonui/inputs', {
   './form': ['Form', 'FormSection', 'Field', 'FieldDescription', 'FieldError', 'useFieldContext'],
   './form/state': ['useFormState'],
-  './text-field': ['TextField', 'TextArea'],
+  './text-field': ['TextField', 'TextArea', 'SearchField'],
   './masked-field': ['MaskedField', 'formatMasked', 'parseMask'],
   './number-field': ['NumberField'],
   './file-upload': ['FileUpload', 'formatFileSize'],

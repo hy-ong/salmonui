@@ -2,9 +2,9 @@
 import { expectStylesheet } from '@salmonui/core/internal/dev';
 
 // `@salmonui/inputs/text-field`: single and
-// multi-line text inputs. CSS: `@salmonui/inputs/text-field/styles.css`.
-export { TextArea, TextField } from './text-field/TextField.js';
-export type { TextAreaProps, TextChangeDetails, TextFieldLocaleText, TextFieldProps } from './text-field/TextField.js';
+// multi-line text inputs and the search input. CSS: `@salmonui/inputs/text-field/styles.css`.
+export { SearchField, TextArea, TextField } from './text-field/TextField.js';
+export type { FieldVariant, SearchDetails, SearchFieldProps, TextAreaProps, TextChangeDetails, TextCountOptions, TextFieldLocaleText, TextFieldProps } from './text-field/TextField.js';
 
 // Development: warns once when this family renders without its stylesheet. A textual
 // NODE_ENV test, so production bundles drop the call even across chunks.

@@ -1,4 +1,4 @@
-/* Input group: bordered box, adornments, clear and password reveal buttons.
+/* Input group: bordered box, variants, addons, adornments, clear and password reveal buttons.
    Button heights and inline padding per
    size (the density control metrics), md radius, a 16px clear glyph whose edge sits at
    the text inset. */
@@ -31,7 +31,25 @@
   padding-block: var(--salmon-space-1);
 }
 
-.salmon-input-group:hover {
+/* Variants. filled: a fill instead of the border until hover or focus.
+   borderless: neither. underlined: only the bottom edge, square corners. */
+.salmon-input-group[data-variant='filled'] {
+  border-color: transparent;
+  background: var(--salmon-surface-sunken);
+}
+
+.salmon-input-group[data-variant='borderless'] {
+  border-color: transparent;
+  background: transparent;
+}
+
+.salmon-input-group[data-variant='underlined'] {
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.salmon-input-group:where(:not([data-variant='borderless'], [data-variant='filled'])):hover {
   border-color: var(--salmon-border-strong);
 }
 
@@ -41,13 +59,168 @@
   outline-offset: -1px;
 }
 
-.salmon-field[data-invalid] .salmon-input-group {
+.salmon-input-group[data-variant='filled']:hover:not(:focus-within) {
+  background: var(--salmon-surface-hover);
+}
+
+.salmon-input-group[data-variant='filled']:focus-within {
+  border-color: var(--salmon-border-selected);
+  background: var(--salmon-surface-raised);
+}
+
+.salmon-input-group[data-variant='borderless']:focus-within {
+  outline: none;
+}
+
+/* The bottom edge doubles instead of an outline around no box. */
+.salmon-input-group[data-variant='underlined']:focus-within {
+  outline: none;
+  box-shadow: 0 1px 0 0 var(--salmon-border-selected);
+}
+
+.salmon-field[data-warning] .salmon-input-group:not([data-variant='borderless']) {
+  border-color: var(--salmon-color-warning-border);
+}
+
+.salmon-field[data-warning] .salmon-input-group:focus-within {
+  outline-color: var(--salmon-color-warning-border);
+}
+
+.salmon-field[data-invalid] .salmon-input-group:focus-within {
+  outline-color: var(--salmon-state-focus-ring);
+}
+
+.salmon-field[data-invalid] .salmon-input-group:not([data-variant='borderless']) {
   border-color: var(--salmon-state-invalid);
 }
 
-.salmon-field[data-disabled] .salmon-input-group {
+.salmon-field[data-warning] .salmon-input-group[data-variant='underlined']:focus-within {
+  box-shadow: 0 1px 0 0 var(--salmon-color-warning-border);
+}
+
+.salmon-field[data-invalid] .salmon-input-group[data-variant='underlined']:focus-within {
+  box-shadow: 0 1px 0 0 var(--salmon-state-invalid);
+}
+
+/* Without a border the text carries the state. */
+.salmon-field[data-warning] .salmon-input-group[data-variant='borderless'] {
+  color: var(--salmon-color-warning-text);
+}
+
+.salmon-field[data-invalid] .salmon-input-group[data-variant='borderless'] {
+  color: var(--salmon-color-danger-text);
+}
+
+.salmon-field[data-disabled] .salmon-input-group:not([data-variant='borderless']) {
   border-color: var(--salmon-border-subtle);
   background: var(--salmon-surface-disabled);
+}
+
+.salmon-field[data-disabled] .salmon-input-group {
+  color: var(--salmon-text-disabled);
+}
+
+/* Addons: boxes outside the border that share its edges. The touching
+   corners are square and the shared edge is drawn once. */
+.salmon-input-addons {
+  --salmon-input-addon-pad: var(--salmon-control-padding-md, 12px);
+  display: flex;
+  align-items: stretch;
+}
+
+.salmon-input-addons[data-size='sm'] {
+  --salmon-input-addon-pad: var(--salmon-control-padding-sm, 8px);
+}
+
+.salmon-input-addons[data-size='lg'] {
+  --salmon-input-addon-pad: var(--salmon-control-padding-lg, 16px);
+}
+
+.salmon-input-addons > .salmon-input-group {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.salmon-input-addon {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  box-sizing: border-box;
+  padding-inline: var(--salmon-input-addon-pad);
+  border: 1px solid var(--salmon-border-default);
+  border-radius: var(--salmon-radius-md);
+  background: var(--salmon-surface-sunken);
+  color: var(--salmon-text-secondary);
+  white-space: nowrap;
+}
+
+.salmon-input-addon[data-position='start'] {
+  border-inline-end-width: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.salmon-input-addon[data-position='end'] {
+  border-inline-start-width: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.salmon-input-addons:has(> .salmon-input-addon[data-position='start']) > .salmon-input-group {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.salmon-input-addons:has(> .salmon-input-addon[data-position='end']) > .salmon-input-group {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.salmon-input-addons[data-variant='underlined'] > .salmon-input-addon {
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.salmon-input-addons:is([data-variant='borderless'], [data-variant='filled']) > .salmon-input-addon {
+  border-color: transparent;
+}
+
+.salmon-input-addons[data-variant='borderless'] > .salmon-input-addon {
+  background: transparent;
+}
+
+/* A control as the addon brings its own box. */
+.salmon-input-addon:has(> :is(button, select, a, .salmon-field)) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.salmon-input-addon > :is(button, select, a) {
+  block-size: 100%;
+  border-radius: 0;
+}
+
+.salmon-input-addon[data-position='start'] > :is(button, select, a) {
+  border-start-start-radius: var(--salmon-radius-md);
+  border-end-start-radius: var(--salmon-radius-md);
+}
+
+.salmon-input-addon[data-position='end'] > :is(button, select, a) {
+  border-start-end-radius: var(--salmon-radius-md);
+  border-end-end-radius: var(--salmon-radius-md);
+}
+
+.salmon-input-addon .salmon-input-group {
+  border-radius: inherit;
+}
+
+.salmon-input-addon > :focus-visible {
+  z-index: 1;
+}
+
+.salmon-field[data-disabled] .salmon-input-addon {
   color: var(--salmon-text-disabled);
 }
 

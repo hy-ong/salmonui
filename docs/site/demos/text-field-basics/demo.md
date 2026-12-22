@@ -1,6 +1,6 @@
 ---
 title: TextField basics
-description: A controlled clearable search field, start and end adornments, the three sizes and an auto-growing TextArea.
+description: A controlled clearable search field, start and end adornments and addons, variants, a count, a warning, the three sizes and an auto-growing TextArea.
 category: inputs
 ---
 
