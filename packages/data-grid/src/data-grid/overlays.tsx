@@ -113,7 +113,9 @@ export function OverlayContent({ instance, overlay, loadBuilder, loadDatePicker 
         />
       );
     case 'filterMenu':
-      return <FilterMenu instance={instance} columnId={overlay.columnId} anchor={overlay.anchor} container={overlay.container} source={overlay.source} loadDatePicker={loadDatePicker} />;
+      if (!chrome.column(overlay.columnId)) return null;
+      // Keyed: opened for another column while open, it starts from that column's filter.
+      return <FilterMenu key={overlay.columnId} instance={instance} columnId={overlay.columnId} anchor={overlay.anchor} container={overlay.container} source={overlay.source} loadDatePicker={loadDatePicker} />;
     case 'columnChooser':
       return <ColumnChooser instance={instance} anchor={overlay.anchor} container={overlay.container} />;
     case 'filterBuilder':
@@ -506,6 +508,18 @@ function FilterMenu({
     chrome.filterMenuOpened(columnId, 'custom', customSource.current);
   }, [chrome, columnId, custom]);
 
+  // A press elsewhere in the panel closes the conditions submenu (its own outside press check counts the panel as inside).
+  const submenuOpen = submenu !== null;
+  useEffect(() => {
+    const root = popoverRef.current;
+    if (!submenuOpen || !root) return;
+    const onPointerDown = (event: PointerEvent): void => {
+      if (!conditionsItemRef.current?.contains(event.target as Node)) setSubmenu(null);
+    };
+    root.addEventListener('pointerdown', onPointerDown);
+    return () => root.removeEventListener('pointerdown', onPointerDown);
+  }, [submenuOpen]);
+
   const values = facet?.values ?? [];
   const searched = search !== '';
   const active = searched ? searchDraft : draft;
@@ -562,13 +576,14 @@ function FilterMenu({
             const pick: Json[] = [];
             const skip: Json[] = [];
             for (const v of all) (isChecked(active, v) ? pick : skip).push(v.value);
+            if (pick.length === 0) return; // no match is checked: OK is disabled for it too
             const useNotIn = !searched && skip.length < pick.length;
             instance.dispatchFrom('pointer', { type: 'filter.byColumn', columnId, operator: useNotIn ? 'notIn' : 'in', value: useNotIn ? skip : pick, source: filterSource(ui) });
           };
           if (!remote) decide(facetApi?.getFacet(columnId, searched ? { search, limit: ALL_VALUES } : { limit: ALL_VALUES })?.values ?? []);
-          else if (facet && !facet.truncated) decide(facet.values);
+          else if (facet && !facet.truncated && remoteFacet.search === search) decide(facet.values);
           else {
-            // Remote and not every value loaded: one more facet read for all of them, then apply.
+            // Remote and not every value loaded (or those of the previous search): one more facet read for all of them, then apply.
             readRemoteFacet(engine as never, column, { search, limit: ALL_VALUES, signal: new AbortController().signal }).then(
               (all) => decide(all.values),
               () => {},

@@ -177,6 +177,11 @@ export function DataGridPopover(props: DataGridPopoverProps) {
     return () => doc.removeEventListener('pointerdown', onPointerDown, true);
   }, [ref, onDismiss, insideRefs, container]);
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
+    // Enter and Escape of an IME composition confirm or cancel the composed text, not the dialog.
+    if (event.nativeEvent.isComposing) {
+      event.stopPropagation();
+      return;
+    }
     props.onKeyDown?.(event);
     if (event.defaultPrevented) return;
     if (event.key === 'Escape') {
@@ -389,7 +394,7 @@ export function DataGridMenu(props: DataGridMenuProps) {
           t.at = now;
           const start = t.text.length === 1 ? active : active - 1;
           for (let k = 1; k <= items.length; k++) {
-            const i = (start + k) % items.length;
+            const i = (start + k + items.length) % items.length;
             const item = items[i] as DataGridMenuItem;
             if (enabled(item) && (item.label ?? item.id).toLowerCase().startsWith(t.text)) {
               setActive(i);

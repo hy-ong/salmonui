@@ -138,6 +138,8 @@ export async function readRemoteFacet(
 export interface RemoteFacet {
   /** The last answer (stale while the next one loads), unavailable when the source has no facets, or undefined before the first answer. */
   readonly facet: ColumnFacet | undefined;
+  /** The search text `facet` answers (it lags behind the search box while the next answer loads). */
+  readonly search: string;
   readonly loading: boolean;
   readonly error: unknown;
   retry(): void;
@@ -151,8 +153,9 @@ export interface RemoteFacet {
  */
 export function useRemoteFacet(engine: DataGridEngine<unknown>, column: CompiledColumn<unknown>, enabled: boolean, search: string, limit: number): RemoteFacet {
   const supported = enabled && engine.getDataSource().capabilities?.facets === true;
-  const [state, setState] = useState<{ facet: ColumnFacet | undefined; loading: boolean; error: unknown }>(() => ({
+  const [state, setState] = useState<{ facet: ColumnFacet | undefined; search: string; loading: boolean; error: unknown }>(() => ({
     facet: enabled && !supported ? unavailable(column) : undefined,
+    search,
     loading: supported,
     error: null,
   }));
@@ -164,13 +167,13 @@ export function useRemoteFacet(engine: DataGridEngine<unknown>, column: Compiled
     const delay = lastSearch.current !== null && lastSearch.current !== search ? REMOTE_FACET_DEBOUNCE : 0;
     lastSearch.current = search;
     const timer = setTimeout(() => {
-      setState((s) => (s.loading && s.error === null ? s : { facet: s.facet, loading: true, error: null }));
+      setState((s) => (s.loading && s.error === null ? s : { ...s, loading: true, error: null }));
       readRemoteFacet(engine, column, { search, limit, signal: controller.signal }).then(
         (facet) => {
-          if (!controller.signal.aborted) setState({ facet, loading: false, error: null });
+          if (!controller.signal.aborted) setState({ facet, search, loading: false, error: null });
         },
         (error: unknown) => {
-          if (!controller.signal.aborted) setState((s) => ({ facet: s.facet, loading: false, error }));
+          if (!controller.signal.aborted) setState((s) => ({ facet: s.search === search ? s.facet : undefined, search, loading: false, error })); // values of another search are not this one's
         },
       );
     }, delay);
