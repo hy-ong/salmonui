@@ -52,10 +52,11 @@ export function useFrame(options: FrameOptions): Frame {
 /** Binds the family instance (`HeatMapApi`, ...) to `ref`. */
 export function useVizInstance(ref: Ref<VizInstance> | undefined, frame: Frame, source: Omit<VizInstanceSource, 'root'>): void {
   const latest = useRef(source);
+  const { rootRef } = frame;
   useLayoutEffect(() => {
     latest.current = source;
   });
-  useImperativeHandle(ref, () => createVizInstance({ root: () => frame.rootRef.current, get name() { return latest.current.name; }, csv: () => latest.current.csv?.() ?? { columns: [], rows: [] } }), [frame]);
+  useImperativeHandle(ref, () => createVizInstance({ root: () => rootRef.current, get name() { return latest.current.name; }, csv: () => latest.current.csv?.() ?? { columns: [], rows: [] } }), [rootRef]);
 }
 
 /**

@@ -8,12 +8,13 @@
 // selection-rectangle and marker-drag frames write DOM attributes only; only
 // a committed step re-renders (onViewChange / onMarkerMove once per step).
 
-import { lazy, Suspense, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { invert, layoutLegend, lineHeight, numberFormatter, pct, r2, tableModel, textWidth, tilesFor, truncateText, type LegendLayout, type ProjectionName } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { applyRovingMove, rovingMove } from '@salmonui/core/internal/roving';
+import { useStableHandle } from '../internal/handle.js';
 import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { warnLowContrastDataColors } from '../internal/data-colors.js';
 import { childProps } from '../internal/viz/children.js';
@@ -621,7 +622,7 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
     return () => el.removeEventListener('wheel', handler);
   }, [wheelOn]);
 
-  useImperativeHandle(props.ref, () => {
+  useStableHandle(props.ref, () => {
     const io = () => import('../internal/viz/export.js');
     const blob = async (format: 'png' | 'jpeg' | 'svg' = 'png', scale?: number) => (await io()).toBlob(svgRef.current!, { format, scale });
     return {

@@ -7,12 +7,13 @@
 // selection. Pointer, wheel and drag transients live in the store and refs,
 // never React state; committed changes go through the controlled triads.
 
-import { Children, isValidElement, lazy, Suspense, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
-import { lineHeight, nearestSorted, pct, textWidth } from '#viz';
+import { Children, isValidElement, lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
+import { lineHeight, nearestSorted, pct, textWidth, type LegendLayout } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { warnOnce } from '@salmonui/core/internal/dev';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
+import { useStableHandle } from '../internal/handle.js';
 import { VizCanvas, type CanvasMark } from '../internal/viz/canvas.js';
 import { NamedVizFigure, SENTENCE_END } from '../internal/viz/figure.js';
 import { movePointFocus, plotKeyAction, type PointTarget } from '../internal/viz/keyboard.js';
@@ -542,7 +543,7 @@ export function Chart(props: ChartProps): ReactNode {
       store.set({ version: store.get().version + 1 });
     },
   };
-  useImperativeHandle(props.ref, () => api);
+  useStableHandle(props.ref, () => api);
 
   // an application name wins over `title` and the summary, on the figure and the focusable plot.
   const labelledBy = props['aria-labelledby'] || undefined;

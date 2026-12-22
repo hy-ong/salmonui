@@ -7,10 +7,11 @@
 // pointer. The drag preview and the hover target live in the per-instance
 // store, never in React state.
 
-import { lazy, Suspense, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { layoutLegend, layoutTitles, lineHeight, numberFormatter, pct, tableModel, type LegendLayout } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
+import { useStableHandle } from '../internal/handle.js';
 import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { warnLowContrastDataColors } from '../internal/data-colors.js';
 import { childProps } from '../internal/viz/children.js';
@@ -389,7 +390,7 @@ export function Gauge(props: GaugeProps): ReactNode {
     userChange.current = false;
   });
 
-  useImperativeHandle(props.ref, () => {
+  useStableHandle(props.ref, () => {
     const svg = () => svgRef.current;
     const io = () => import('../internal/viz/export.js');
     const blob = async (format: 'png' | 'jpeg' | 'svg' = 'png', scale?: number) => (await io()).toBlob(svg()!, { format, scale });
