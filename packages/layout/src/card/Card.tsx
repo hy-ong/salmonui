@@ -10,6 +10,8 @@ const cx = (base: string, extra: string | undefined): string => (extra ? `${base
 export type CardRenderProps = HTMLAttributes<HTMLElement> & {
   readonly 'data-orientation': 'vertical' | 'horizontal';
   readonly 'data-padding'?: 'none' | 'sm' | 'md' | 'lg' | undefined;
+  /** Marks the frame a Data Grid or Table inside fills edge to edge. */
+  readonly 'data-salmon-frame': 'card';
 };
 
 export interface CardProps extends HTMLAttributes<HTMLElement> {
@@ -29,7 +31,7 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
 /** Card root (`.salmon-card`). */
 export function Card(props: CardProps): ReactElement {
   const { orientation = 'vertical', padding, render, className, ...rest } = props;
-  const computed: CardRenderProps = { ...rest, className: cx('salmon-card', className), 'data-orientation': orientation, 'data-padding': padding };
+  const computed: CardRenderProps = { ...rest, className: cx('salmon-card', className), 'data-orientation': orientation, 'data-padding': padding, 'data-salmon-frame': 'card' };
   return render ? render(computed) : <div {...computed} />;
 }
 
@@ -88,7 +90,7 @@ export function CardMedia(props: CardMediaProps): ReactElement {
 
 /** Content (`.salmon-card-body`). */
 export function CardBody(props: HTMLAttributes<HTMLDivElement>): ReactElement {
-  return part('div', 'body', props);
+  return part('div', 'body', { ...props, 'data-salmon-frame': 'body' } as HTMLAttributes<HTMLElement>);
 }
 
 export interface CardActionsProps extends HTMLAttributes<HTMLDivElement> {

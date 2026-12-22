@@ -175,14 +175,14 @@ describe('Card', () => {
     );
 
   it('a div root by default, render swaps the element, orientation hook', () => {
-    assert.match(card(), /^<div class="salmon-card" data-orientation="vertical">/);
-    assert.match(card({ orientation: 'horizontal', className: 'x' }), /^<div class="salmon-card x" data-orientation="horizontal">/);
-    assert.match(card({ render: (p: object) => h('article', p) }), /^<article class="salmon-card" data-orientation="vertical">/);
-    assert.match(card({ render: (p: object) => h('a', { ...p, href: '/ada' }) }), /^<a class="salmon-card" data-orientation="vertical" href="\/ada">/);
+    assert.match(card(), /^<div class="salmon-card" data-orientation="vertical" data-salmon-frame="card">/);
+    assert.match(card({ orientation: 'horizontal', className: 'x' }), /^<div class="salmon-card x" data-orientation="horizontal" data-salmon-frame="card">/);
+    assert.match(card({ render: (p: object) => h('article', p) }), /^<article class="salmon-card" data-orientation="vertical" data-salmon-frame="card">/);
+    assert.match(card({ render: (p: object) => h('a', { ...p, href: '/ada' }) }), /^<a class="salmon-card" data-orientation="vertical" data-salmon-frame="card" href="\/ada">/);
   });
 
   it('padding writes data-padding; none without the prop', () => {
-    assert.match(card({ padding: 'lg' }), /^<div class="salmon-card" data-orientation="vertical" data-padding="lg">/);
+    assert.match(card({ padding: 'lg' }), /^<div class="salmon-card" data-orientation="vertical" data-padding="lg" data-salmon-frame="card">/);
   });
 
   it('header with media, caption, title heading and description', () => {
@@ -195,7 +195,7 @@ describe('Card', () => {
   it('body, media with a title overlay, actions, separator', () => {
     const out = card();
     assert.match(out, /<div class="salmon-card-media"><img src="\/e.png" alt=""\/><div class="salmon-card-media-title">Analytical engine<\/div><\/div>/);
-    assert.match(out, /<div class="salmon-card-body">Body<\/div><hr class="salmon-card-separator"\/>/);
+    assert.match(out, /<div class="salmon-card-body" data-salmon-frame="body">Body<\/div><hr class="salmon-card-separator"\/>/);
     assert.match(out, /<div data-orientation="vertical" class="salmon-card-actions"><button type="button">Share<\/button><\/div>/);
     assert.match(html(h(CardActions)), /data-orientation="horizontal"/);
   });
