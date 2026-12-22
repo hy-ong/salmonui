@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { MenuButton, MenuGroup, MenuItem, MenuSeparator, Submenu, type MenuItemData } from '@salmonui/buttons/menu';
 
 const editItems: MenuItemData[] = [
-  { id: 'cut', label: 'Cut' },
-  { id: 'copy', label: 'Copy' },
+  { id: 'cut', label: 'Cut', extra: 'Ctrl+X' },
+  { id: 'copy', label: 'Copy', extra: 'Ctrl+C' },
   { id: 'paste', label: 'Paste', disabled: true },
   { type: 'separator' },
   { id: 'find', label: 'Find', items: [{ id: 'find-next', label: 'Find next' }, { id: 'replace', label: 'Replace…' }] },
@@ -46,6 +46,9 @@ export default function MenuButtonDemo() {
         </MenuButton>
         <MenuButton variant="outline" items={editItems} placement="bottom-end" onAction={(event) => setLast(`${event.id} (${event.source})`)}>
           Edit
+        </MenuButton>
+        <MenuButton openOn="hover" arrow placement="bottom" variant="outline" items={editItems} onAction={(event) => setLast(`${event.id} (${event.source})`)}>
+          Hover
         </MenuButton>
       </div>
       <p>

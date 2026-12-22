@@ -122,6 +122,9 @@ function Page() {
       <MenuButton id="perf" items={perfItems} onAction={(event) => log('perf', event.id)}>
         Perf menu
       </MenuButton>
+      <MenuButton id="hover" openOn="hover" arrow placement="bottom" items={dataItems} onOpenChange={(open, event) => log('hover', open, event.reason, event.source)} renderTrigger={(props) => <span {...props} />}>
+        Hover trigger
+      </MenuButton>
       <MenuButton id="all-disabled" menu={<MenuItem id="x" disabled>Nothing</MenuItem>}>
         All disabled
       </MenuButton>

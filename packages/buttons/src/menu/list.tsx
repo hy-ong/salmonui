@@ -24,8 +24,12 @@ export interface MenuPopupConfig {
   readonly placement?: MenuPlacement;
   /** Minimum width of the anchor (the trigger). */
   readonly matchWidth?: boolean;
+  /** Draws an arrow that points at the anchor. */
+  readonly arrow?: boolean | undefined;
   /** Outside pointer press or focus moving out of the tree (root popup only). */
   readonly onOutside?: () => void;
+  /** Escape while focus is outside the menu (a menu opened on hover takes no focus). */
+  readonly onEscape?: (() => void) | undefined;
   /**
    * Virtual point anchor in viewport px (context menus): the popup opens at the point instead of
    * next to `anchorRef`, whose element then only gives the direction and does not count as inside.
@@ -143,7 +147,7 @@ function MenuListElement(props: MenuListProps) {
   useTopLayer(ref, !!popup);
   useOverlayPosition(ref, pointAnchor ?? anchorRef, {
     placement: popup?.side === 'inline' ? 'end-start' : (popup?.placement ?? 'bottom-start'),
-    offset: popup?.side === 'inline' || pointAnchor ? 0 : 2,
+    offset: popup?.side === 'inline' || pointAnchor ? 0 : popup?.arrow ? 8 : 2,
     rtl: point?.rtl,
     // A point does not move with scrolling (the pointer stays where it was).
     autoUpdate: !!popup && !pointAnchor,
@@ -153,12 +157,14 @@ function MenuListElement(props: MenuListProps) {
   const isRoot = !!popup && !parent && !!root?.popup;
   useDismiss(ref, {
     enabled: !!popup,
-    onDismiss: () => {
-      if (isRoot) popup?.onOutside?.();
+    onDismiss: (reason) => {
+      if (!isRoot) return;
+      if (reason === 'escape') popup?.onEscape?.();
+      else popup?.onOutside?.();
     },
     insideRefs: point ? [] : [anchorRef],
     outsidePress: isRoot,
-    escape: false,
+    escape: isRoot && !!popup?.onEscape,
     focusOutside: isRoot,
   });
 
@@ -320,13 +326,26 @@ function MenuListElement(props: MenuListProps) {
       data-salmon-menu-root={popup ? root?.rootId : undefined}
       data-salmon-overlay={popup ? '' : undefined}
       data-popup={popup ? '' : undefined}
+      data-arrow={popup?.arrow ? '' : undefined}
       onKeyDown={onKeyDown}
       onFocus={onFocus}
       onPointerMove={onPointerMove}
       // A context menu key or long-press inside a popup menu never shows the browser menu over it.
       {...(popup ? { onContextMenu: preventDefault } : undefined)}
     >
-      <MenuListContext value={ctx}>{props.children}</MenuListContext>
+      <MenuListContext value={ctx}>
+        {popup?.arrow ? (
+          <>
+            {/* The arrow sits outside the box, so the entries scroll in a box of their own. */}
+            <div className="salmon-menu-body" role="presentation">
+              {props.children}
+            </div>
+            <span className="salmon-menu-arrow" aria-hidden="true" />
+          </>
+        ) : (
+          props.children
+        )}
+      </MenuListContext>
     </div>
   );
   return element;

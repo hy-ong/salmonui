@@ -45,7 +45,7 @@ export interface SplitButtonProps extends MenuButtonMenuProps, Omit<ButtonBasePr
  * both parts; other DOM props and `onClick` go to the primary button.
  */
 export function SplitButton(props: SplitButtonProps): ReactElement {
-  const { menu: _menu, items: _items, renderItem: _renderItem, open: _open, defaultOpen: _defaultOpen, onOpenChange: _onOpenChange, onAction: _onAction, placement: _placement, container: _container, submenuOpen: _submenuOpen, hoverDelay: _hoverDelay, menuLabel, indicator, className, style, classNames, styles, ref, children, tone, variant, size, disabled, onKeyDown, id, ...primary } = props;
+  const { menu: _menu, items: _items, renderItem: _renderItem, open: _open, defaultOpen: _defaultOpen, onOpenChange: _onOpenChange, onAction: _onAction, placement: _placement, arrow: _arrow, openOn: _openOn, container: _container, submenuOpen: _submenuOpen, hoverDelay: _hoverDelay, menuLabel, indicator, className, style, classNames, styles, ref, children, tone, variant, size, shape, disabled, onKeyDown, id, ...primary } = props;
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const autoId = useId();
   const primaryId = id ?? autoId;
@@ -63,6 +63,7 @@ export function SplitButton(props: SplitButtonProps): ReactElement {
       variant={variant ?? outer?.variant}
       tone={tone ?? outer?.tone}
       size={size ?? outer?.size}
+      shape={shape ?? outer?.shape}
       disabled={isDisabled}
       data-disabled={isDisabled ? '' : undefined}
     >
@@ -95,6 +96,7 @@ export function SplitButton(props: SplitButtonProps): ReactElement {
         style={styles?.trigger}
         onClick={popup.onTriggerClick}
         onKeyDown={popup.onTriggerKeyDown}
+        {...popup.triggerHover}
       >
         <span className="salmon-menu-button-indicator">{indicator ?? CHEVRON}</span>
       </Button>

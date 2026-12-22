@@ -95,6 +95,27 @@ export type ButtonProps = ButtonBaseProps & ButtonLinkProps & ({ iconOnly?: fals
 const prevent = (event: MouseEvent) => event.preventDefault();
 
 /**
+ * The element `render` returns with `own` spread. A link or a native button
+ * keeps its own role; any other element becomes a focusable role="button"
+ * that Enter and Space activate.
+ */
+export function renderElement(render: (props: ButtonRenderProps) => ReactElement, own: ButtonRenderProps): ReactElement {
+  const element = render(own);
+  if (typeof element.type !== 'string' || element.type === 'a' || element.type === 'button') return element;
+  return render({
+    role: 'button',
+    tabIndex: 0,
+    ...own,
+    onKeyDown: compose(own.onKeyDown, (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        event.currentTarget.click();
+      }
+    }),
+  });
+}
+
+/**
  * Button (APG Button, native `<button>`). `type` defaults to `"button"`.
  * Styling hooks: `.salmon-button` with `data-variant`, `data-tone`,
  * `data-size`, `data-shape`, `data-icon-only`, `data-full-width`, `data-loading`, `data-progress`,
@@ -232,23 +253,7 @@ export function Button(props: ButtonProps): ReactElement {
       ) : null}
     </>
   );
-  if (render) {
-    const element = render(own);
-    // A link or a native button keeps its own role; any other element becomes a
-    // focusable role="button" that Enter and Space activate.
-    if (typeof element.type !== 'string' || element.type === 'a' || element.type === 'button') return element;
-    return render({
-      role: 'button',
-      tabIndex: 0,
-      ...own,
-      onKeyDown: compose(own.onKeyDown, (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          event.currentTarget.click();
-        }
-      }),
-    });
-  }
+  if (render) return renderElement(render, own);
   if (link) {
     const anchor = own as unknown as AnchorHTMLAttributes<HTMLAnchorElement>;
     return <a {...anchor} role={isDisabled ? 'link' : anchor.role} href={isDisabled ? undefined : href} target={target} rel={rel} download={download} />;

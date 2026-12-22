@@ -56,6 +56,19 @@ describe('MenuButton trigger', () => {
   });
 });
 
+describe('MenuButton renderTrigger', () => {
+  it('puts the trigger ARIA on the element; one that is no button or link gets role="button" and a tab stop', () => {
+    const span = tag(render(h(MenuButton, { items: [], tone: 'primary', renderTrigger: (props) => h('span', props) }, 'Ada')), /<span[^>]*>/);
+    assert.match(span, /role="button"/);
+    assert.match(span, /tabindex="0"/);
+    assert.match(span, /aria-haspopup="menu"/);
+    assert.match(span, /aria-expanded="false"/);
+    assert.doesNotMatch(span, /tone|salmon-button/);
+    const link = tag(render(h(MenuButton, { items: [], renderTrigger: (props) => h('a', { ...props, href: '#' }) }, 'Ada')), /<a[^>]*>/);
+    assert.doesNotMatch(link, /role=/);
+  });
+});
+
 describe('lazy popups', () => {
   it('a closed MenuButton renders no menu markup, independent of item count', () => {
     const small = render(h(MenuButton, { id: 't', items: many(1) }, 'A'));
@@ -114,6 +127,12 @@ describe('Menu entries', () => {
     assert.match(tag(html, /<div[^>]*data-item-id="del"[^>]*>/), /data-tone="danger"/);
     assert.doesNotMatch(tag(html, /<div[^>]*data-item-id="n"[^>]*>/), /data-tone/);
     assert.match(render(h(Menu, { 'aria-label': 'M', items: [{ id: 'del', label: 'Delete', tone: 'danger' }] })), /data-item-id="del" data-tone="danger"/);
+  });
+
+  it('extra renders after the label (props and items data)', () => {
+    const extra = /<span class="salmon-menu-item-label">Undo<\/span><span class="salmon-menu-item-extra">Ctrl\+Z<\/span>/;
+    assert.match(render(h(Menu, { 'aria-label': 'M' }, h(MenuItem, { id: 'undo', extra: 'Ctrl+Z' }, 'Undo'))), extra);
+    assert.match(render(h(Menu, { 'aria-label': 'M', items: [{ id: 'undo', label: 'Undo', extra: 'Ctrl+Z' }] })), extra);
   });
 
   it('a standalone Menu forwards id and DOM props to the role="menu" element', () => {

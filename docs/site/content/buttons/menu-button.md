@@ -30,11 +30,19 @@ import '@salmonui/buttons/menu/styles.css';
 ```
 
 `MenuButton` is a `Button` (same `tone`, `variant`, `size`, `iconStart`,
-`iconEnd`, `iconOnly` and `disabled`) whose `children` are the
+`iconEnd`, `iconOnly`, `loading` and `disabled`) whose `children` are the
 trigger content. A trailing chevron shows the open state;
 `indicator` replaces it and `indicator={false}` hides it. While the
 menu is open the trigger has `aria-expanded="true"`, `aria-controls` and
 `data-open`. `ref` is the trigger `<button>`.
+
+`renderTrigger` uses any element as the trigger instead of a `Button`: spread
+every prop it receives. An element that is neither a button nor a link gets
+`role="button"`, a tab stop and Enter / Space.
+
+```tsx
+<MenuButton items={items} aria-label="Account" renderTrigger={(props) => <button {...props}><Avatar name="Ada" /></button>} />
+```
 
 The menu content is either JSX in the `menu` prop or data in `items`.
 JSX wins when both are given, with a development warning. `Menu`
@@ -47,7 +55,7 @@ renders the same list in place, without a button, with JSX
 
 | Component | Role | Notes |
 | --- | --- | --- |
-| `MenuItem` | `menuitem` | `id` (required, stable, reported in `onAction`, rendered as `data-item-id`), `icon`, `disabled`, `tone` (`'neutral'` default or `'danger'` for destructive commands: danger text, icon and highlight, `data-tone`), `href` / `target` render `<a role="menuitem">`, `render` for router links, `textValue` for typeahead |
+| `MenuItem` | `menuitem` | `id` (required, stable, reported in `onAction`, rendered as `data-item-id`), `icon`, `extra` (secondary content at the inline end, such as a shortcut; also on checkbox and radio items), `disabled`, `tone` (`'neutral'` default or `'danger'` for destructive commands: danger text, icon and highlight, `data-tone`), `href` / `target` render `<a role="menuitem">`, `render` for router links, `textValue` for typeahead |
 | `MenuCheckboxItem` | `menuitemcheckbox` | `checked` / `defaultChecked` / `onCheckedChange(checked, event)`; optional `id` for `onAction`, whose item handler runs after the toggle |
 | `MenuRadioGroup` + `MenuRadioItem` | `group` + `menuitemradio` | `value` / `defaultValue` / `onValueChange(value, event)` and an optional visible `label` on the group; `value` per item (also its `onAction` id unless `id` is set) |
 | `MenuGroup` | `group` | `label` is visible and names the group through `aria-labelledby` |
@@ -55,7 +63,7 @@ renders the same list in place, without a button, with JSX
 | `Submenu` | `menuitem` with `aria-haspopup="menu"` | `label`, `icon`, `disabled`, `textValue`; `menuClassName` / `menuStyle` style the nested popup; its children are the nested entries |
 
 Item content is any `ReactNode`. The `items` form takes
-`MenuItemData` entries: `{ id, label, icon, disabled, tone, href, target, title,
+`MenuItemData` entries: `{ id, label, icon, extra, disabled, tone, href, target, title,
 textValue }`, `{ type: 'separator' }`, `{ type: 'group', label, items }`, and
 an entry with `items` is a submenu; `renderItem(item)` customizes the content
 of each entry. Router links use `render`, which receives every computed prop
@@ -78,7 +86,7 @@ whose default minimum width is the trigger width.
 ## Opening, closing and actions
 
 - `open` / `defaultOpen` / `onOpenChange(open, event)`: the event has
-  `reason` (`'trigger' | 'escape' | 'outside' | 'action' | 'tab'`) and
+  `reason` (`'trigger' | 'escape' | 'outside' | 'action' | 'tab' | 'leave'`) and
   `source` (`'pointer' | 'keyboard' | 'touch' | 'api'`). A controlled menu
   vetoes a change by not updating `open`, which
   is how you cancel opening or closing.
@@ -87,10 +95,16 @@ whose default minimum width is the trigger width.
   chosen item at any level with `{ id, item, source }`. The item handler runs
   first. `event.preventDefault()` keeps the menu open, and on a link item it
   also stops navigation.
-- `placement`: `'bottom-start'` (default), `'bottom-end'`, `'top-start'`,
-  `'top-end'`; logical, so `start` is the right edge under `dir="rtl"`. The
+- `openOn`: `'click'` (default) or `'hover'`, which also opens the menu while
+  the mouse rests on the trigger (150 ms) and closes it when the mouse has
+  left the trigger and the menu (100 ms). Hovering moves no focus; Enter,
+  Space, the arrow keys and touch work as with `'click'`.
+- `placement`: `'bottom-start'` (default), or a side `'top'`, `'bottom'`,
+  `'start'`, `'end'` (centered on the trigger), each also with `-start` or
+  `-end`; logical, so `start` is the right edge under `dir="rtl"`. The
   popup flips to the other side and shifts to stay in the viewport, and
   follows the trigger while the page scrolls.
+- `arrow` (default `false`) draws an arrow that points at the trigger.
 - `submenuOpen`: `'hover'` (default; a submenu opens after the pointer rests
   on its item for `hoverDelay` ms, default 200) or `'click'`. The keyboard
   always opens submenus.
