@@ -171,6 +171,15 @@
   white-space: normal;
 }
 
+/* maxVisibleValues="responsive": one line, the chips that fit and "+N". */
+.salmon-tree-select[data-value-display="chips"]:not([data-empty]) .salmon-tree-select-value[data-fit-line] {
+  flex-wrap: nowrap;
+}
+
+.salmon-tree-select-value[data-fit-line] > * {
+  flex: none;
+}
+
 .salmon-tree-select-more {
   color: var(--salmon-text-secondary);
   font-size: var(--salmon-font-size-sm);
@@ -219,6 +228,25 @@
   padding-inline: calc(var(--salmon-tree-select-level, 0) * 20px + var(--salmon-space-2)) var(--salmon-space-3);
 }
 
+/* showLines: one line per ancestor level, under the middle of its twisty. */
+.salmon-tree-select-tree[data-lines] .salmon-tree-select-item {
+  position: relative;
+}
+
+.salmon-tree-select-tree[data-lines] .salmon-tree-select-item::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--salmon-space-2) + 8px);
+  inline-size: calc(var(--salmon-tree-select-level, 0) * 20px);
+  background: repeating-linear-gradient(to right, var(--salmon-border-default) 0 1px, transparent 1px 20px);
+  pointer-events: none;
+}
+
+[dir="rtl"] .salmon-tree-select-tree[data-lines] .salmon-tree-select-item::before {
+  background: repeating-linear-gradient(to left, var(--salmon-border-default) 0 1px, transparent 1px 20px);
+}
+
 .salmon-tree-select-tree[data-virtual] .salmon-tree-select-item {
   position: absolute;
   inset-inline: 0;
@@ -234,7 +262,13 @@
   cursor: pointer;
 }
 
-.salmon-tree-select-twisty:not([data-leaf])::before {
+.salmon-tree-select-twisty[data-custom] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.salmon-tree-select-twisty:not([data-leaf], [data-custom])::before {
   content: "";
   position: absolute;
   inset-block-start: 4px;

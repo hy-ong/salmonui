@@ -234,6 +234,22 @@ function Main(): ReactNode {
         { inlineSize: 200 },
       )}
       {box(
+        'ts-strategy',
+        'Strategy',
+        <TreeSelect<Node>
+          aria-labelledby="ts-strategy-label"
+          multiple
+          indicator="checkbox"
+          checkedStrategy="parent"
+          maxSelected={2}
+          defaultExpandAll
+          showLines
+          data={FILES.slice(1, 4)}
+          {...nodeAccessors}
+          onValueChange={(v, e) => log('value', 'strategy', [...v], e.reason, e.source)}
+        />,
+      )}
+      {box(
         'ts-search',
         'Search',
         <TreeSelect<Node>

@@ -69,7 +69,8 @@ never loaded) take their labels from `selectedItems`.
 ## Expansion
 
 `expanded` / `defaultExpanded` / `onExpandedChange(ids, { id, item, source })`
-hold the expanded node values. `expandOn` decides what a click on
+hold the expanded node values; `defaultExpandAll` starts with every loaded
+parent expanded. `expandOn` decides what a click on
 a parent does:
 
 | `expandOn` | Click on a parent row |
@@ -136,6 +137,7 @@ The [Templates](/docs/dropdowns/dropdown-templates) render props apply:
 | Node | `renderItem({ item, label, level, selected, checked, expanded, active, disabled, matches })` |
 | Selected value | `renderValue({ items, labels })` |
 | Popup header and footer | `popupHeader`, `popupFooter` |
+| Expand icon | `renderExpandIcon({ item, expanded })` |
 | Empty tree | `renderEmpty({ reason })` (`'noData'` or `'noMatch'`) |
 | Load error | `renderError({ error, item, retry })`, per node that failed to load |
 
@@ -144,13 +146,17 @@ icon before the label, and `getItemProps(item)` merges `title` (a
 tooltip), `data-*`, `className` and `style` onto the `treeitem`. Both are
 pure functions of the item, so the server renders the same markup.
 
+`showLines` draws lines that connect the levels.
+
 Text is always escaped by React and no HTML strings are rendered, so
 there are no HTML encoding or sanitizer options: render markup with `renderItem`.
 
 ## Popup
 
 The popup renders after a user action only, in a portal in the top layer,
-below the trigger (above when there is no room) and at least as wide.
+below the trigger (above when there is no room) and at least as wide;
+`placement`, `matchTriggerWidth`, `onPopupScroll` and `onScrollToEnd` work as
+on [Select](/docs/dropdowns/dropdown-popup-data#popup-size-placement-and-dismissal).
 `maxVisibleItems` (default 8) sets its height in rows; the tree is windowed
 above 100 shown rows (`virtualization={false}` turns that off). `popupMode`
 is `'popover'`, `'sheet'` (a full-screen dialog) or `'auto'` (the sheet on
@@ -202,7 +208,8 @@ floating label. The placeholder is hidden from assistive technology.
 With `name`, a hidden native `<select>` holds one option per value, so the
 value submits with the form, appears in `FormData` and `required` uses
 native validation; a form `reset` restores `defaultValue`. `form`,
-`disabled`, `readOnly`, `clearable` and `placeholder` behave as on
+`disabled`, `readOnly`, `clearable`, `placeholder`, `variant`, `status`,
+`startAdornment`, `endAdornment` and `icons` behave as on
 [Select](/docs/dropdowns/dropdown-forms).
 
 `className` and `style` reach the root; `classNames` / `styles` reach the

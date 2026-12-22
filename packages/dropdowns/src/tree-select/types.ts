@@ -2,11 +2,15 @@
 // TreeView data and expansion props.
 
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';
-import type { DropdownEventSource, DropdownLocaleText, DropdownOpenChangeEvent, DropdownPartProps, DropdownValueChangeEvent } from '../dropdown/types.js';
+import type { CheckedStrategy } from '../internal/checked-strategy.js';
+import type { DropdownControlProps, DropdownEventSource, DropdownLocaleText, DropdownOpenChangeEvent, DropdownPartProps, DropdownValueChangeEvent } from '../dropdown/types.js';
 
 /** A node value (what `getItemValue` returns): a string or a number. */
 export type TreeSelectValue = string | number;
 type DropdownValue = TreeSelectValue;
+
+/** Which checked nodes the value holds: `'child'`, the checked nodes without children; `'parent'`, a fully checked branch as its topmost node; `'all'`, every checked node. */
+export type TreeSelectCheckedStrategy = CheckedStrategy;
 
 export type TreeSelectPart = 'root' | 'trigger' | 'value' | 'chip' | 'popup' | 'tree' | 'item' | 'search';
 
@@ -47,7 +51,7 @@ export interface TreeSelectExpandedChangeEvent<Item> {
 /** `'auto'`: a click on a non-selectable parent toggles it; `'click'`: a click on any parent toggles it (Enter or Space selects); `'doubleClick'`: double-click toggles; `'none'`: only the twisty and the arrow keys. */
 export type TreeSelectExpandOn = 'auto' | 'click' | 'doubleClick' | 'none';
 
-interface TreeSelectOwnProps<Item> extends Omit<HTMLAttributes<HTMLElement>, 'defaultValue' | 'onChange' | 'children' | 'className' | 'style' | 'id' | 'role' | 'placeholder' | 'autoFocus'> {
+interface TreeSelectOwnProps<Item> extends DropdownControlProps, Omit<HTMLAttributes<HTMLElement>, 'defaultValue' | 'onChange' | 'children' | 'className' | 'style' | 'id' | 'role' | 'placeholder' | 'autoFocus'> {
   /** Items: nested (`getChildren`) or flat (`getParentId`). */
   readonly data: readonly Item[];
   /** Default: `item.value`, or `item.id` when there is no `value` field. */
@@ -75,6 +79,8 @@ interface TreeSelectOwnProps<Item> extends Omit<HTMLAttributes<HTMLElement>, 'de
 
   readonly expanded?: readonly DropdownValue[];
   readonly defaultExpanded?: readonly DropdownValue[];
+  /** Every loaded parent starts expanded (`expanded` and `defaultExpanded` win). */
+  readonly defaultExpandAll?: boolean | undefined;
   readonly onExpandedChange?: (expanded: readonly DropdownValue[], event: TreeSelectExpandedChangeEvent<Item>) => void;
   readonly expandOn?: TreeSelectExpandOn;
 
@@ -92,14 +98,21 @@ interface TreeSelectOwnProps<Item> extends Omit<HTMLAttributes<HTMLElement>, 'de
   readonly ignoreAccents?: boolean;
   readonly onSearchChange?: (text: string, event: { readonly source: DropdownEventSource }) => void;
 
-  /** `'checkbox'` (with `multiple`): tri-state checks; the value is every checked node. */
+  /** `'checkbox'` (with `multiple`): tri-state checks; `checkedStrategy` sets which checked nodes the value holds. */
   readonly indicator?: 'check' | 'checkbox';
   /** Checks of a parent and its descendants follow each other (default `'cascade'`). */
   readonly checkPropagation?: 'cascade' | 'none';
+  /** Which checked nodes the value holds with cascading checks (default `'child'`). */
+  readonly checkedStrategy?: TreeSelectCheckedStrategy | undefined;
+  /** Most values of `multiple`; nodes that would exceed it cannot be chosen. */
+  readonly maxSelected?: number | undefined;
   readonly showSelectAll?: boolean;
   readonly closeOnSelect?: boolean;
   readonly valueDisplay?: 'text' | 'chips' | 'count';
-  readonly maxVisibleValues?: number;
+  /** Values shown before "+N"; `'responsive'` shows as many chips as fit on one line. */
+  readonly maxVisibleValues?: number | 'responsive';
+  /** Longer chip labels are cut to this many characters and an ellipsis; the whole label stays in `title`. */
+  readonly maxChipLength?: number | undefined;
   readonly valueSeparator?: string;
   readonly showTrigger?: boolean;
   readonly clearable?: boolean;
@@ -117,6 +130,10 @@ interface TreeSelectOwnProps<Item> extends Omit<HTMLAttributes<HTMLElement>, 'de
   readonly virtualization?: boolean;
   readonly locale?: string;
 
+  /** Lines that connect the levels of the tree. */
+  readonly showLines?: boolean | undefined;
+  /** The expand icon of a parent node. */
+  readonly renderExpandIcon?: ((props: { readonly item: Item; readonly expanded: boolean }) => ReactNode) | undefined;
   readonly renderItem?: (props: TreeSelectItemRenderProps<Item>) => ReactNode;
   readonly renderValue?: (props: { readonly items: readonly Item[]; readonly labels: readonly string[] }) => ReactNode;
   readonly renderEmpty?: (props: { readonly reason: 'noData' | 'noMatch' }) => ReactNode;

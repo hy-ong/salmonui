@@ -7,6 +7,7 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 export { TreeSelect } from './tree-select/TreeSelect.js';
 export { TREE_SELECT_DEFAULT_LOCALE_TEXT } from './tree-select/locale.js';
 export type {
+  TreeSelectCheckedStrategy,
   TreeSelectExpandedChangeEvent,
   TreeSelectExpandOn,
   TreeSelectItemRenderProps,

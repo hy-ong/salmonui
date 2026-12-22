@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Checkbox } from '@salmonui/inputs/checkbox';
 import { Radio, RadioGroup } from '@salmonui/inputs/radio-group';
-import { TreeSelect, type TreeSelectValue } from '@salmonui/dropdowns/tree-select';
+import { TreeSelect, type TreeSelectCheckedStrategy, type TreeSelectValue } from '@salmonui/dropdowns/tree-select';
 
 const PRODUCE = [
   {
@@ -35,6 +35,7 @@ type Display = 'text' | 'chips' | 'count';
 export default function TreeSelectCheckboxesDemo() {
   const [value, setValue] = useState<readonly TreeSelectValue[]>(['apple', 'kale']);
   const [cascade, setCascade] = useState(true);
+  const [strategy, setStrategy] = useState<TreeSelectCheckedStrategy>('child');
   const [display, setDisplay] = useState<Display>('text');
   return (
     <div style={{ display: 'grid', gap: 12, maxWidth: 360 }}>
@@ -42,6 +43,13 @@ export default function TreeSelectCheckboxesDemo() {
         {(['text', 'chips', 'count'] as const).map((d) => (
           <Radio key={d} value={d}>
             {d}
+          </Radio>
+        ))}
+      </RadioGroup>
+      <RadioGroup label="Checked strategy" name="tree-select-strategy" orientation="horizontal" value={strategy} onValueChange={(next) => setStrategy(next as TreeSelectCheckedStrategy)}>
+        {(['child', 'parent', 'all'] as const).map((s) => (
+          <Radio key={s} value={s}>
+            {s}
           </Radio>
         ))}
       </RadioGroup>
@@ -56,6 +64,7 @@ export default function TreeSelectCheckboxesDemo() {
           multiple
           indicator="checkbox"
           checkPropagation={cascade ? 'cascade' : 'none'}
+          checkedStrategy={strategy}
           showSelectAll
           valueDisplay={display}
           maxVisibleValues={3}

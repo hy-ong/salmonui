@@ -8,6 +8,7 @@ import { createElement, type ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { TreeSelect, TREE_SELECT_DEFAULT_LOCALE_TEXT, type TreeSelectProps } from '@salmonui/dropdowns/tree-select';
 import { buildTreeModel, createTreeStore } from '../../core/dist/internal/tree-store.js';
+import { checkedByStrategy } from '../dist/internal/checked-strategy.js';
 import { filterTree } from '../dist/tree-select/filter.js';
 
 interface Node {
@@ -106,6 +107,19 @@ describe('TreeSelect value display', () => {
     assert.equal(store.checkState(store.nodeOf('fruit')), 2, 'the parent is mixed');
     store.setChecked(store.nodeOf('apple'), true);
     assert.deepEqual(store.checkedIds(), ['fruit', 'apple', 'citrus', 'lemon', 'lime']);
+  });
+
+  it('checkedStrategy picks the reported nodes', () => {
+    const store = createTreeStore<{ id: string; children?: { id: string }[] }>({
+      data: [{ id: 'fruit', children: [{ id: 'apple' }, { id: 'pear' }] }, { id: 'nuts', children: [{ id: 'almond' }, { id: 'walnut' }] }],
+      getItemId: (n) => n.id,
+      getChildren: (n) => n.children,
+      checkPropagation: 'cascade',
+    });
+    store.setCheckedIds(['fruit', 'almond']);
+    assert.deepEqual(checkedByStrategy(store, 'child'), ['apple', 'pear', 'almond']);
+    assert.deepEqual(checkedByStrategy(store, 'parent'), ['fruit', 'almond']);
+    assert.deepEqual(checkedByStrategy(store, 'all'), ['fruit', 'apple', 'pear', 'almond']);
   });
 
   it('labels a value that is not loaded from selectedItems, else the value itself', () => {
