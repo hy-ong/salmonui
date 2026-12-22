@@ -92,12 +92,20 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
   readonly onAfterClose?: (() => void) | undefined;
   /** showModal() (default) or show() (modeless: no backdrop, no focus containment). */
   readonly modal?: boolean | undefined;
-  /** Escape and backdrop dismissal. `true` = both, `false` = none. Default `{ escape: true, outside: false }`. */
+  /** Escape and backdrop dismissal. `true` (default) = both, `false` = none; a key left out of the object is on. */
   readonly dismissible?: boolean | { readonly escape?: boolean | undefined; readonly outside?: boolean | undefined } | undefined;
   /** Press on the backdrop of a modal dialog. */
   readonly onOverlayPress?: ((event: PointerEvent) => void) | undefined;
-  /** A close button in the corner (label `localeText.close`). Default false. */
+  /** The close button in the top end corner (label `localeText.close`). Default true; false for an `AlertDialog`. */
   readonly closeButton?: boolean | undefined;
+  /** Replaces the icon of the close button. */
+  readonly closeIcon?: ReactNode;
+  /** The backdrop of a modal dialog: dimmed (default), `'blur'` to also blur the page, or `false` for a transparent one (the page stays inert). */
+  readonly backdrop?: boolean | 'blur' | undefined;
+  /** Shows a skeleton in place of the `Body` content and hides the `Footer` and the built-in actions. */
+  readonly loading?: boolean | undefined;
+  /** Wraps or replaces everything inside the `<dialog>` element; receives the title, the content and the close button. */
+  readonly renderContent?: ((content: ReactNode) => ReactNode) | undefined;
   /** Shorthand for a `Dialog.Title` at the top. */
   readonly title?: ReactNode;
   /** Element focused on open (else `[data-autofocus]`, else the first focusable); `false` keeps the platform default. */
@@ -144,18 +152,22 @@ interface DialogContextValue {
   readonly id: string;
   /** Points aria-labelledby / -describedby at the rendered parts; set while the dialog element is mounted. */
   readonly link: RefObject<(() => void) | null>;
+  readonly loading: boolean | undefined;
 }
 
 const DialogContext = createContext<DialogContextValue | null>(null);
 const useDialogContext = (): DialogContextValue => use(DialogContext) as DialogContextValue;
 
 const cx = (...parts: (string | false | undefined)[]): string => parts.filter(Boolean).join(' ');
-const NON_DOM = 'loadDrag container trigger defaultOpen onOpenChange onAfterOpen onAfterClose onOverlayPress initialFocus returnFocus keepMounted onPositionChange draggable dragHandle onMoveStart onMove onMoveEnd resizable onResizeStart onResize onResizeEnd'.split(' ');
+const NON_DOM = 'loadDrag loading container trigger defaultOpen onOpenChange onAfterOpen onAfterClose onOverlayPress initialFocus returnFocus keepMounted onPositionChange draggable dragHandle onMoveStart onMove onMoveEnd resizable minSize maxSize onResizeStart onResize onResizeEnd'.split(' ');
 const noopSubscribe = (): (() => void) => () => {};
 const isClient = (): boolean => true;
 const isServer = (): boolean => false;
 export const css = (v: number | string | undefined): string | undefined => (typeof v === 'number' ? `${v}px` : v);
 const stopPropagation = (e: SyntheticEvent): void => e.stopPropagation();
+
+/** @internal Whether the dialog around the caller is open. */
+export const useDialogOpen = (): boolean => useDialogContext().open;
 
 /** @internal The open triad with a cancellable request (`preventDefault()` when uncontrolled). */
 export function useOpenRequest(props: Pick<DialogProps, 'open' | 'defaultOpen' | 'onOpenChange'>): [boolean, DialogContextValue['request']] {
@@ -203,12 +215,16 @@ export interface DialogParts {
 export interface RootProps extends DialogProps {
   readonly kind: 'dialog' | 'drawer' | 'alert';
   readonly side?: string | undefined;
-  /** Loads the drag and resize chunk; only `Dialog` and `AlertDialog` pass it, so `/drawer` never bundles the chunk. */
+  /** Limits of a drawer's resize in px, on the axis of its `side`. */
+  readonly minSize?: number | undefined;
+  readonly maxSize?: number | undefined;
+  /** Loads the drag and resize chunk; the caller passes it, so the sidebar overlay and the Scheduler never bundle the chunk. */
   readonly loadDrag?: (() => Promise<typeof import('./drag.js')>) | undefined;
 }
 
 /**
- * @internal Shared by Dialog, Drawer and AlertDialog. `localeText` is used as
+ * @internal Shared by Dialog, Drawer and AlertDialog. Its own defaults are no close button and no
+ * backdrop dismissal; `Dialog` and `Drawer` turn both on. `localeText` is used as
  * given: those three resolve it over the LocaleProvider's `dialog` family, so
  * a caller without a close button or drag (the sidebar overlay) never loads
  * the locale module into its lazy chunk.
@@ -234,7 +250,7 @@ export function DialogRoot(props: RootProps): ReactElement {
     was.current = open;
   });
   const link = useRef<(() => void) | null>(null);
-  const value: DialogContextValue = { open, request, id, link };
+  const value: DialogContextValue = { open, request, id, link, loading: props.loading };
   return (
     <DialogContext value={value}>
       {props.trigger}
@@ -255,8 +271,8 @@ const CLOSE_ICON = (
   </svg>
 );
 
-function DialogSurface(props: RootProps & { readonly open: boolean; readonly hydrated: boolean } & Omit<DialogContextValue, 'open'>): ReactElement {
-  const { kind, side, open, request, id, link: linkRef, hydrated, children, modal = true, dismissible, closeButton, title, placement = 'center', position, defaultPosition, width, height, minHeight, fullScreen, localeText, classNames, styles, className, style, ref, ...rest } = props;
+function DialogSurface(props: RootProps & { readonly open: boolean; readonly hydrated: boolean } & Omit<DialogContextValue, 'open' | 'loading'>): ReactElement {
+  const { kind, side, open, request, id, link: linkRef, hydrated, children, modal = true, dismissible, closeButton, closeIcon, backdrop, renderContent, title, placement = 'center', position, defaultPosition, width, height, minHeight, fullScreen, localeText, classNames, styles, className, style, ref, ...rest } = props;
   // The other props are behavior, not DOM attributes.
   for (const key of NON_DOM) delete (rest as Record<string, unknown>)[key];
   const own = useRef<HTMLDialogElement | null>(null);
@@ -330,6 +346,24 @@ function DialogSurface(props: RootProps & { readonly open: boolean; readonly hyd
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragOn]);
   const setRef = useMergedRef(ref, own);
+  // The close button comes last, so opening focuses the first control of the content, not it.
+  const content = (
+    <>
+      {title === undefined ? null : <DialogTitle>{title}</DialogTitle>}
+      {children}
+      {closeButton ? (
+        <button
+          type="button"
+          className={cx('salmon-dialog-close-button', classNames?.closeButton)}
+          style={styles?.closeButton}
+          aria-label={localeText?.close ?? 'Close'}
+          onClick={(e) => request(false, 'closeButton', pressSource(e))}
+        >
+          {closeIcon ?? CLOSE_ICON}
+        </button>
+      ) : null}
+    </>
+  );
   return (
     <dialog
       // React events cross portals: a form inside never submits or resets a form around the dialog's place
@@ -346,6 +380,7 @@ function DialogSurface(props: RootProps & { readonly open: boolean; readonly hyd
       data-salmon-overlay={open ? '' : undefined}
       data-placement={kind === 'drawer' ? undefined : placement}
       data-modal={modal ? '' : undefined}
+      data-backdrop={backdrop === false ? 'none' : backdrop === 'blur' ? 'blur' : undefined}
       data-contained={!modal && props.container ? '' : undefined}
       data-full-screen={fullScreen === true ? 'always' : fullScreen || undefined}
       style={{
@@ -356,19 +391,7 @@ function DialogSurface(props: RootProps & { readonly open: boolean; readonly hyd
         ...style,
       }}
     >
-      {closeButton ? (
-        <button
-          type="button"
-          className={cx('salmon-dialog-close-button', classNames?.closeButton)}
-          style={styles?.closeButton}
-          aria-label={localeText?.close ?? 'Close'}
-          onClick={(e) => request(false, 'closeButton', pressSource(e))}
-        >
-          {CLOSE_ICON}
-        </button>
-      ) : null}
-      {title === undefined ? null : <DialogTitle>{title}</DialogTitle>}
-      {children}
+      {renderContent ? renderContent(content) : content}
     </dialog>
   );
 }
@@ -444,13 +467,24 @@ export function DialogDescription(props: HTMLAttributes<HTMLParagraphElement>): 
   return <p id={`${ctx.id}-description`} {...props} className={cx('salmon-dialog-description', props.className)} />;
 }
 
-/** Scrolling content region (`.salmon-dialog-body`). */
+/** Scrolling content region (`.salmon-dialog-body`); a skeleton while the dialog is `loading`. */
 export function DialogBody(props: HTMLAttributes<HTMLDivElement>): ReactElement {
-  return <div {...props} className={cx('salmon-dialog-body', props.className)} />;
+  const className = cx('salmon-dialog-body', props.className);
+  if (!use(DialogContext)?.loading) return <div {...props} className={className} />;
+  return (
+    <div {...props} className={className} aria-busy="true">
+      <div className="salmon-dialog-skeleton" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+    </div>
+  );
 }
 
-/** Action row (`.salmon-dialog-footer`). */
-export function DialogFooter(props: HTMLAttributes<HTMLDivElement>): ReactElement {
+/** Action row (`.salmon-dialog-footer`); nothing while the dialog is `loading`. */
+export function DialogFooter(props: HTMLAttributes<HTMLDivElement>): ReactElement | null {
+  if (use(DialogContext)?.loading) return null;
   return <div {...props} className={cx('salmon-dialog-footer', props.className)} />;
 }
 

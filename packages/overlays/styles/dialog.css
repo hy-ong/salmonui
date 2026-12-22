@@ -16,3 +16,33 @@
   color: var(--salmon-color-danger-text);
   font-size: var(--salmon-font-size-sm);
 }
+
+/* The status icon before the title; the texts below line up with the title. */
+.salmon-dialog-title:has(> .salmon-alert-dialog-icon) {
+  display: flex;
+  gap: var(--salmon-space-3);
+}
+
+.salmon-alert-dialog-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  block-size: 1lh;
+  color: var(--salmon-text-secondary);
+}
+
+.salmon-alert-dialog-icon > svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.salmon-alert-dialog-icon[data-status='info'] { color: var(--salmon-color-info-text); }
+.salmon-alert-dialog-icon[data-status='success'] { color: var(--salmon-color-success-text); }
+.salmon-alert-dialog-icon[data-status='warning'] { color: var(--salmon-color-warning-text); }
+.salmon-alert-dialog-icon[data-status='danger'] { color: var(--salmon-color-danger-text); }
+
+.salmon-dialog-title:has(> .salmon-alert-dialog-icon) ~ .salmon-dialog-description,
+.salmon-dialog-title:has(> .salmon-alert-dialog-icon) ~ .salmon-alert-dialog-error,
+.salmon-dialog-title:has(> .salmon-alert-dialog-icon) ~ .salmon-dialog-form > :is(.salmon-dialog-body, .salmon-alert-dialog-error) {
+  padding-inline-start: calc(var(--salmon-space-4) + 20px + var(--salmon-space-3));
+}

@@ -1,5 +1,5 @@
 // Dialog drag and resize: the lazy chunk of
-// `@salmonui/overlays/dialog`, imported the first time `draggable` or
+// `@salmonui/overlays/dialog` and (resize on one axis) `/drawer`, imported the first time `draggable` or
 // `resizable` is true. No React: pointer moves write the dialog's
 // `--salmon-dialog-x` / `--salmon-dialog-y` variables or its size once per
 // frame (internal/pointer-drag.ts); callbacks with React state run on
@@ -8,21 +8,27 @@
 // follow `dir` (read at interaction time).
 
 import { arrowDelta, startPointerDrag, type DragDelta } from '../pointer-drag.js';
-import type { DialogLocaleText, DialogPosition, DialogProps, DialogResizeEdge, DialogSize } from './Dialog.js';
+import type { DialogLocaleText, DialogPosition, DialogResizeEdge, DialogSize, RootProps } from './Dialog.js';
 
 export interface DragOptions {
-  /** The dialog's props (`draggable`, `dragHandle`, `resizable`, the move / resize callbacks, `localeText`). */
-  readonly props: DialogProps;
+  /** The dialog's props (`draggable`, `dragHandle`, `resizable`, a drawer's `side`, `minSize` and `maxSize`, the move / resize callbacks, `localeText`). */
+  readonly props: RootProps;
   /** Current position. */
   readonly position: DialogPosition;
   /** Commits a finished move (position state, `onPositionChange`, `onMoveEnd`). */
   readonly commit: (position: DialogPosition) => void;
 }
 
+const MIN = 120;
+
 interface Resolved {
   readonly draggable: boolean;
   readonly handle: string;
   readonly edges: readonly DialogResizeEdge[];
+  /** A drawer's resized dimension; it writes `--salmon-drawer-size`. */
+  readonly axis: 'width' | 'height' | null;
+  readonly min: number;
+  readonly max: number;
   readonly position: DialogPosition;
   readonly localeText?: DialogLocaleText | undefined;
   readonly onMoveStart?: (() => void) | undefined;
@@ -38,6 +44,9 @@ function resolve({ props: p, position, commit }: DragOptions): Resolved {
     draggable: p.draggable === true,
     handle: p.dragHandle ?? '.salmon-dialog-title',
     edges: p.resizable === true ? ['bottomEnd'] : p.resizable || [],
+    axis: p.kind !== 'drawer' ? null : p.side === 'top' || p.side === 'bottom' ? 'height' : 'width',
+    min: p.minSize ?? MIN,
+    max: p.maxSize ?? Infinity,
     position,
     localeText: p.localeText,
     onMoveStart: p.onMoveStart,
@@ -53,8 +62,6 @@ export interface DragController {
   update(options: DragOptions): void;
   destroy(): void;
 }
-
-const MIN = 120;
 
 const rtlOf = (el: Element): boolean => el.ownerDocument.defaultView?.getComputedStyle(el).direction === 'rtl';
 
@@ -132,6 +139,7 @@ export function attachDrag(dialog: HTMLDialogElement, initial: DragOptions): Dra
   // Resize.
   const sizeOf = (): DialogSize => ({ width: Math.round(dialog.offsetWidth), height: Math.round(dialog.offsetHeight) });
   const applySize = (s: DialogSize): void => {
+    if (o.axis) return dialog.style.setProperty('--salmon-drawer-size', `${s[o.axis]}px`);
     dialog.style.width = `${s.width}px`;
     dialog.style.height = `${s.height}px`;
   };
@@ -139,7 +147,8 @@ export function attachDrag(dialog: HTMLDialogElement, initial: DragOptions): Dra
     const l = logical(d);
     const inline = /start/i.test(edge) ? -l.x : /end/i.test(edge) ? l.x : 0;
     const block = /^top/.test(edge) ? -l.y : /^bottom/.test(edge) ? l.y : 0;
-    return { width: Math.max(MIN, Math.round(start.width + inline)), height: Math.max(MIN, Math.round(start.height + block)) };
+    const clamp = (n: number): number => Math.max(o.min, Math.min(o.max, Math.round(n)));
+    return { width: o.axis === 'height' ? start.width : clamp(start.width + inline), height: o.axis === 'width' ? start.height : clamp(start.height + block) };
   };
   const syncHandles = (): void => {
     for (const h of handles.splice(0)) h.remove();

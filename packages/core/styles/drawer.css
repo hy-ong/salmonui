@@ -31,6 +31,44 @@
 .salmon-drawer[data-side='top'] { margin-block-end: auto; border-block-start: 0; border-end-start-radius: var(--salmon-radius-lg); border-end-end-radius: var(--salmon-radius-lg); }
 .salmon-drawer[data-side='bottom'] { margin-block-start: auto; border-block-end: 0; border-start-start-radius: var(--salmon-radius-lg); border-start-end-radius: var(--salmon-radius-lg); }
 
+/* `extra`: actions at the end of the title row, before the close button. */
+.salmon-drawer-header {
+  display: flex;
+  align-items: center;
+  gap: var(--salmon-space-3);
+  padding: var(--salmon-space-3) var(--salmon-space-4) 0;
+}
+
+.salmon-drawer:has(> .salmon-dialog-close-button) > .salmon-drawer-header {
+  /* The close button's column. */
+  padding-inline-end: 48px;
+}
+
+.salmon-drawer-header > .salmon-dialog-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding: 0;
+}
+
+.salmon-drawer-extra {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--salmon-space-3);
+  margin-inline-start: auto;
+}
+
+/* `resizable`: a narrow handle on the inner edge, clear of a scrollbar next to it. */
+.salmon-drawer > .salmon-dialog-resize-handle:is([data-edge='start'], [data-edge='end']) { inset-block: 0; inline-size: 6px; }
+.salmon-drawer > .salmon-dialog-resize-handle:is([data-edge='top'], [data-edge='bottom']) { inset-inline: 0; block-size: 6px; }
+.salmon-drawer > .salmon-dialog-resize-handle:is(:hover, :active) { background: var(--salmon-surface-hover); }
+
+/* A drawer opened from this one: it moves inward so both stay visible. */
+.salmon-dialog.salmon-drawer[data-pushed][data-side='start'] { translate: calc(var(--salmon-drawer-push, 180px) * var(--salmon-dir, 1)) 0; }
+.salmon-dialog.salmon-drawer[data-pushed][data-side='end'] { translate: calc(var(--salmon-drawer-push, 180px) * -1 * var(--salmon-dir, 1)) 0; }
+.salmon-dialog.salmon-drawer[data-pushed][data-side='top'] { translate: 0 var(--salmon-drawer-push, 180px); }
+.salmon-dialog.salmon-drawer[data-pushed][data-side='bottom'] { translate: 0 calc(-1 * var(--salmon-drawer-push, 180px)); }
+
 /* Full screen (fullScreen, the dialog-core.css breakpoint): the panel fills
    the screen whatever its side and size; dialog-core.css pads all four
    edges by the safe-area insets. It still slides in from its side. */
@@ -48,6 +86,8 @@
     border: 0;
     border-radius: 0;
   }
+
+  .salmon-dialog.salmon-drawer[data-full-screen='mobile'][data-pushed][data-side] { translate: none; }
 }
 
 @starting-style {
