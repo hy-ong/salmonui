@@ -704,6 +704,9 @@ export const BUDGETS = [
   // Divider: estimated, not measured yet (2026-12-22).
   { name: '@salmonui/layout/divider', exports: ['@salmonui/layout/divider'], budget: 0.75 * KB, external: REACT },
   { name: '@salmonui/layout/divider/styles.css', css: ['@salmonui/layout/divider/styles.css'], budget: 0.75 * KB, external: [] },
+  // Descriptions: estimated, not measured yet (2026-12-22).
+  { name: '@salmonui/layout/descriptions', exports: ['@salmonui/layout/descriptions'], budget: 1.5 * KB, external: REACT },
+  { name: '@salmonui/layout/descriptions/styles.css', css: ['@salmonui/layout/descriptions/styles.css'], budget: 1.35 * KB, external: [] },
   { name: '@salmonui/export/xlsx (own code)', exports: ['@salmonui/export/xlsx'], budget: 15 * KB, external: 'third-party' },
   // 15.15 KB (2026-12-22): component review fixes, measured 15.10 KB.
   { name: '@salmonui/export/pdf (own code)', exports: ['@salmonui/export/pdf'], budget: 15.15 * KB, external: 'third-party' },

@@ -1,0 +1,222 @@
+/* @salmonui/layout/descriptions: Descriptions. Self-contained; logical properties only.
+   The <dl> is a grid. Column counts and item spans for every breakpoint are
+   inline variables written by the component; the media queries pick one. */
+
+.salmon-descriptions {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-md);
+  line-height: var(--salmon-line-height-normal);
+  color: var(--salmon-text-primary);
+  /* Reset on every root, so a nested list does not inherit its parent's size. */
+  --salmon-descriptions-own-row-gap: var(--salmon-space-4);
+  --salmon-descriptions-own-padding: var(--salmon-space-3) var(--salmon-space-4);
+}
+
+.salmon-descriptions[data-size='sm'] {
+  --salmon-descriptions-own-row-gap: var(--salmon-space-3);
+  --salmon-descriptions-own-padding: var(--salmon-space-2) var(--salmon-space-3);
+}
+
+.salmon-descriptions[data-size='lg'] {
+  --salmon-descriptions-own-row-gap: var(--salmon-space-5);
+  --salmon-descriptions-own-padding: var(--salmon-space-4) var(--salmon-space-5);
+}
+
+.salmon-descriptions *,
+.salmon-descriptions ::before,
+.salmon-descriptions ::after {
+  box-sizing: border-box;
+}
+
+.salmon-descriptions-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--salmon-space-3);
+  margin-block-end: var(--salmon-space-4);
+}
+
+.salmon-descriptions-title {
+  margin: 0;
+  font-size: var(--salmon-font-size-lg);
+  font-weight: var(--salmon-font-weight-semibold);
+  line-height: var(--salmon-line-height-tight);
+}
+
+.salmon-descriptions-extra {
+  margin-inline-start: auto;
+}
+
+.salmon-descriptions-list {
+  --salmon-descriptions-own-columns: var(--salmon-descriptions-own-columns-base, 1);
+  display: grid;
+  grid-template-columns: repeat(var(--salmon-descriptions-own-columns), minmax(0, 1fr));
+  gap: var(--salmon-descriptions-own-row-gap) var(--salmon-space-6);
+  margin: 0;
+  padding: 0;
+}
+
+.salmon-descriptions-item {
+  /* Custom properties inherit: unset the steps, so an item of a nested list
+     only sees the ones written on itself (inline styles win over this). */
+  --salmon-descriptions-own-span-sm: initial;
+  --salmon-descriptions-own-span-md: initial;
+  --salmon-descriptions-own-span-lg: initial;
+  --salmon-descriptions-own-span-xl: initial;
+  --salmon-descriptions-own-span-2xl: initial;
+  --salmon-descriptions-own-span: var(--salmon-descriptions-own-span-base, 1);
+  grid-column: span var(--salmon-descriptions-own-span);
+  min-inline-size: 0;
+}
+
+.salmon-descriptions-label {
+  margin: 0;
+  color: var(--salmon-text-secondary);
+}
+
+.salmon-descriptions-content {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 40rem) {
+  .salmon-descriptions-list {
+    --salmon-descriptions-own-columns: var(--salmon-descriptions-own-columns-sm, var(--salmon-descriptions-own-columns-base, 1));
+  }
+  .salmon-descriptions-item {
+    --salmon-descriptions-own-span: var(--salmon-descriptions-own-span-sm, var(--salmon-descriptions-own-span-base, 1));
+  }
+}
+
+@media (min-width: 48rem) {
+  .salmon-descriptions-list {
+    --salmon-descriptions-own-columns: var(--salmon-descriptions-own-columns-md, var(--salmon-descriptions-own-columns-sm, var(--salmon-descriptions-own-columns-base, 1)));
+  }
+  .salmon-descriptions-item {
+    --salmon-descriptions-own-span: var(--salmon-descriptions-own-span-md, var(--salmon-descriptions-own-span-sm, var(--salmon-descriptions-own-span-base, 1)));
+  }
+}
+
+@media (min-width: 64rem) {
+  .salmon-descriptions-list {
+    --salmon-descriptions-own-columns: var(--salmon-descriptions-own-columns-lg, var(--salmon-descriptions-own-columns-md, var(--salmon-descriptions-own-columns-sm, var(--salmon-descriptions-own-columns-base, 1))));
+  }
+  .salmon-descriptions-item {
+    --salmon-descriptions-own-span: var(--salmon-descriptions-own-span-lg, var(--salmon-descriptions-own-span-md, var(--salmon-descriptions-own-span-sm, var(--salmon-descriptions-own-span-base, 1))));
+  }
+}
+
+@media (min-width: 80rem) {
+  .salmon-descriptions-list {
+    --salmon-descriptions-own-columns: var(--salmon-descriptions-own-columns-xl, var(--salmon-descriptions-own-columns-lg, var(--salmon-descriptions-own-columns-md, var(--salmon-descriptions-own-columns-sm, var(--salmon-descriptions-own-columns-base, 1)))));
+  }
+  .salmon-descriptions-item {
+    --salmon-descriptions-own-span: var(--salmon-descriptions-own-span-xl, var(--salmon-descriptions-own-span-lg, var(--salmon-descriptions-own-span-md, var(--salmon-descriptions-own-span-sm, var(--salmon-descriptions-own-span-base, 1)))));
+  }
+}
+
+@media (min-width: 96rem) {
+  .salmon-descriptions-list {
+    --salmon-descriptions-own-columns: var(--salmon-descriptions-own-columns-2xl, var(--salmon-descriptions-own-columns-xl, var(--salmon-descriptions-own-columns-lg, var(--salmon-descriptions-own-columns-md, var(--salmon-descriptions-own-columns-sm, var(--salmon-descriptions-own-columns-base, 1))))));
+  }
+  .salmon-descriptions-item {
+    --salmon-descriptions-own-span: var(--salmon-descriptions-own-span-2xl, var(--salmon-descriptions-own-span-xl, var(--salmon-descriptions-own-span-lg, var(--salmon-descriptions-own-span-md, var(--salmon-descriptions-own-span-sm, var(--salmon-descriptions-own-span-base, 1))))));
+  }
+}
+
+/* Without borders: label beside the value, or above it. */
+
+.salmon-descriptions[data-layout='horizontal']:not([data-bordered]) > .salmon-descriptions-list > .salmon-descriptions-item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--salmon-space-3);
+}
+
+.salmon-descriptions[data-layout='horizontal']:not([data-bordered]) > .salmon-descriptions-list > .salmon-descriptions-item > .salmon-descriptions-label {
+  flex: 0 0 auto;
+}
+
+.salmon-descriptions[data-layout='horizontal']:not([data-bordered]) > .salmon-descriptions-list > .salmon-descriptions-item > .salmon-descriptions-content {
+  flex: 1 1 0;
+}
+
+.salmon-descriptions[data-colon] > .salmon-descriptions-list > .salmon-descriptions-item > .salmon-descriptions-label::after {
+  content: ':';
+}
+
+.salmon-descriptions[data-layout='vertical'] > .salmon-descriptions-list > .salmon-descriptions-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.salmon-descriptions[data-layout='vertical']:not([data-bordered]) > .salmon-descriptions-list > .salmon-descriptions-item {
+  gap: var(--salmon-space-2);
+}
+
+/* Bordered: the list is the frame. Every item draws its start edges and is
+   pulled 1px over the previous one (or over the frame, which clips the
+   outermost lines), so a label fill never covers a neighbor's line. */
+
+.salmon-descriptions[data-bordered] > .salmon-descriptions-list {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--salmon-border-subtle);
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+}
+
+.salmon-descriptions[data-bordered] > .salmon-descriptions-list > .salmon-descriptions-item {
+  margin-block-start: -1px;
+  margin-inline-start: -1px;
+  border-block-start: 1px solid var(--salmon-border-subtle);
+  border-inline-start: 1px solid var(--salmon-border-subtle);
+}
+
+.salmon-descriptions[data-bordered] > .salmon-descriptions-list > .salmon-descriptions-item > .salmon-descriptions-label {
+  padding: var(--salmon-descriptions-own-padding);
+  font-weight: var(--salmon-font-weight-medium);
+  background: var(--salmon-surface-header);
+}
+
+.salmon-descriptions[data-bordered] > .salmon-descriptions-list > .salmon-descriptions-item > .salmon-descriptions-content {
+  padding: var(--salmon-descriptions-own-padding);
+}
+
+/* A label track and a content track per column, shared by all rows. A label
+   track is as wide as its longest label, up to half of the column. */
+.salmon-descriptions[data-bordered][data-layout='horizontal'] > .salmon-descriptions-list {
+  grid-template-columns: repeat(var(--salmon-descriptions-own-columns), fit-content(calc(50% / var(--salmon-descriptions-own-columns))) minmax(0, 1fr));
+}
+
+.salmon-descriptions[data-bordered][data-layout='horizontal'] > .salmon-descriptions-list > .salmon-descriptions-item {
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+.salmon-descriptions[data-bordered][data-layout='horizontal'] > .salmon-descriptions-list > .salmon-descriptions-item > .salmon-descriptions-label {
+  border-inline-end: 1px solid var(--salmon-border-subtle);
+}
+
+.salmon-descriptions[data-bordered][data-layout='horizontal'] > .salmon-descriptions-list > .salmon-descriptions-item > .salmon-descriptions-content {
+  grid-column: 2 / -1;
+}
+
+.salmon-descriptions[data-bordered][data-layout='horizontal'] > .salmon-descriptions-list > .salmon-descriptions-item > .salmon-descriptions-content:only-child {
+  grid-column: 1 / -1;
+}
+
+.salmon-descriptions[data-bordered][data-layout='vertical'] > .salmon-descriptions-list > .salmon-descriptions-item > .salmon-descriptions-label {
+  border-block-end: 1px solid var(--salmon-border-subtle);
+}
+
+.salmon-descriptions[data-bordered][data-layout='vertical'] > .salmon-descriptions-list > .salmon-descriptions-item > .salmon-descriptions-content {
+  flex: 1 1 auto;
+}
+
+/* A framed container inside a cell is one radius level lower. */
+.salmon-descriptions[data-bordered] > .salmon-descriptions-list > .salmon-descriptions-item > .salmon-descriptions-content > * {
+  --salmon-container-radius: var(--salmon-radius-md);
+}

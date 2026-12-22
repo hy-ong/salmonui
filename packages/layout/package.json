@@ -1,7 +1,7 @@
 {
   "name": "@salmonui/layout",
   "version": "0.7.0",
-  "description": "Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider and DashboardLayout for Salmon UI.",
+  "description": "Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions and DashboardLayout for Salmon UI.",
   "keywords": [
     "react",
     "react19",
@@ -21,6 +21,7 @@
     "timeline",
     "list",
     "divider",
+    "descriptions",
     "dashboard"
   ],
   "license": "MIT",
@@ -86,6 +87,10 @@
       "types": "./dist/divider.d.ts",
       "import": "./dist/divider.js"
     },
+    "./descriptions": {
+      "types": "./dist/descriptions.d.ts",
+      "import": "./dist/descriptions.js"
+    },
     "./dashboard-layout": {
       "types": "./dist/dashboard-layout.d.ts",
       "import": "./dist/dashboard-layout.js"
@@ -102,6 +107,7 @@
     "./timeline/styles.css": "./dist/timeline.css",
     "./list/styles.css": "./dist/list.css",
     "./divider/styles.css": "./dist/divider.css",
+    "./descriptions/styles.css": "./dist/descriptions.css",
     "./dashboard-layout/styles.css": "./dist/dashboard-layout.css",
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"

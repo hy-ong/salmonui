@@ -214,6 +214,7 @@ const SERVER_COMPONENT_ENTRIES = {
   '@salmonui/layout/timeline': 'server-safe',
   '@salmonui/layout/list': 'server-safe',
   '@salmonui/layout/divider': 'server-safe',
+  '@salmonui/layout/descriptions': 'server-safe',
   '@salmonui/layout/avatar': 'island',
 };
 for (const [spec, mode] of Object.entries(SERVER_COMPONENT_ENTRIES)) {
