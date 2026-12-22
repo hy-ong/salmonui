@@ -204,6 +204,12 @@ describe('values placement', () => {
     assert.equal(r.valueAt(0, 3), 2);
   });
 
+  it('expanded members under the value headers have a key per measure', () => {
+    const r = computePivot({ data: SALES, model: { ...model, columns: [{ field: 'year' }, { field: 'quarter' }], valuesPlacement: { axis: 'columns', index: 0 }, expanded: 'all' } });
+    const members = r.columnTree.flatMap((h) => h.children!.map((c) => c.key));
+    assert.deepEqual(members, ['[2024]||amount', '[2025]||amount', '|amount', '[2024]||units', '[2025]||units', '|units']);
+  });
+
   it('places measures on the rows axis', () => {
     const r = computePivot({ data: SALES, model: { ...model, valuesPlacement: { axis: 'rows', index: -1 } } });
     assert.deepEqual(rowKeys(r), ['["America"]', '["America"]|amount', '["America"]|units', '["Asia"]', '["Asia"]|amount', '["Asia"]|units', '["Europe"]', '["Europe"]|amount', '["Europe"]|units', '', '|amount', '|units']);
@@ -322,6 +328,36 @@ describe('data updates', () => {
     next[1] = { ...next[1]!, amount: 77 };
     assertNear(table(e.setData(next)), table(computePivot({ data: next, model })));
     assert.equal(e.getDiagnostics().incrementalUpdates, 1);
+  });
+
+  it('updates the axes in use after many other field layouts', () => {
+    const e = createPivotEngine({ data: SALES, model: { ...BASE, rows: [{ field: 'region' }] } });
+    for (const field of ['country', 'product', 'quarter', 'amount', 'units', 'date', 'year']) e.setModel((m) => ({ ...m, columns: [{ field }] }));
+    const next = [...SALES, { ...SALES[0]!, region: 'Oceania' }];
+    const r = e.setData(next);
+    assert.equal(e.getDiagnostics().incrementalUpdates, 1);
+    assert.deepEqual(table(r), table(computePivot({ data: next, model: e.getModel() })));
+  });
+
+  it('a new member format after an update keeps every value on its member', () => {
+    const e = createPivotEngine({ data: SALES, model: { ...BASE, rows: [{ field: 'year' }], columns: [{ field: 'region' }] } });
+    const next = SALES.slice();
+    next[0] = { ...next[0]!, year: 2023 };
+    e.setData(next);
+    const r = e.setModel((m) => ({ ...m, formats: { year: { number: { useGrouping: false, minimumFractionDigits: 1 } } } }));
+    assert.deepEqual(table(r), table(computePivot({ data: next, model: e.getModel() })));
+  });
+
+  it('number ranges without a start follow a new smallest value', () => {
+    const e = createPivotEngine({ data: SALES, model: { ...BASE, rows: [{ field: 'amount' }], groups: { amount: { kind: 'number', interval: 100 } } } });
+    const next = [...SALES, { ...SALES[0]!, amount: 10 }];
+    assert.deepEqual(table(e.setData(next)), table(computePivot({ data: next, model: e.getModel() })));
+  });
+
+  it('infers the fields again when the rows are replaced by rows of another shape', () => {
+    const e = createPivotEngine<object>({ data: SALES, model: {} });
+    e.setData([{ city: 'Oslo', visits: 3 }]);
+    assert.deepEqual(e.getFields().map((f) => f.field), ['city', 'visits']);
   });
 
   it('a full replacement and refresh() recompute', () => {

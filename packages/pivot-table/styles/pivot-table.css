@@ -102,6 +102,11 @@
 .salmon-pivot-table-grand-total-row .salmon-data-grid-cell,
 .salmon-data-grid-cell.salmon-pivot-table-grand-total {
   font-weight: var(--salmon-font-weight-semibold, 600);
+}
+
+/* A conditional format tone keeps its color on the totals. */
+.salmon-pivot-table-grand-total-row .salmon-data-grid-cell:where(:not([class*='salmon-pivot-table-tone-'])),
+.salmon-data-grid-cell.salmon-pivot-table-grand-total:where(:not([class*='salmon-pivot-table-tone-'])) {
   background-color: var(--salmon-surface-header, Canvas);
 }
 

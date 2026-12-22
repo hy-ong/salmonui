@@ -6,7 +6,7 @@
 // remove. Built on the Menu family popup.
 
 import type { RefObject } from 'react';
-import type { PivotAggregate } from '@salmonui/pivot-table/engine';
+import { measureId, type PivotAggregate } from '@salmonui/pivot-table/engine';
 import { useMenuPopup } from '@salmonui/buttons/internal/menu-popup';
 import type { MenuActionEvent, MenuItemData } from '@salmonui/buttons/menu';
 import type { PivotController } from './controller.js';
@@ -38,6 +38,7 @@ export default function FieldMenu(props: FieldMenuProps) {
   const info = state.fields.find((f) => f.field === field);
   const items: MenuItemData[] = [];
   const isValues = field === VALUES_FIELD;
+  const calculated = model.calculatedFields.some((c) => c.name === field);
   const valueIndex = axis === 'values' ? model.values.findIndex((v) => v.field === field) : -1;
   if (axis === 'values' && valueIndex >= 0) {
     const offered = show.aggregate !== false ? props.aggregates : null;
@@ -50,7 +51,7 @@ export default function FieldMenu(props: FieldMenuProps) {
       });
     }
     items.push({ id: 'numberFormat', label: `${text('numberFormat')}…` });
-    if (model.calculatedFields.some((c) => c.name === field)) items.push({ id: 'calculatedField', label: `${text('calculatedField')}…` });
+    if (calculated) items.push({ id: 'calculatedField', label: `${text('calculatedField')}…` });
   }
   if ((axis === 'rows' || axis === 'columns') && !isValues && show.sort !== false && info?.sortable !== false) {
     items.push({ id: 'sort:asc', label: text('sortAsc') }, { id: 'sort:desc', label: text('sortDesc') }, { id: 'sort:none', label: text('sortNone') });
@@ -66,7 +67,7 @@ export default function FieldMenu(props: FieldMenuProps) {
   }
   if (items.length) items.push({ type: 'separator', id: 'sep1' });
   const targets = isValues ? (['rows', 'columns'] as const) : AXES;
-  for (const to of targets) if (to !== axis) items.push({ id: `move:${to}`, label: text('moveTo', { axis: text(to) }), disabled: info?.draggable === false });
+  for (const to of targets) if (to !== axis) items.push({ id: `move:${to}`, label: text('moveTo', { axis: text(to) }), disabled: info?.draggable === false || (calculated && to !== 'values') });
   if (axis) {
     const list = axisItems(model, axis);
     const i = list.indexOf(field);
@@ -86,7 +87,7 @@ export default function FieldMenu(props: FieldMenuProps) {
     else if (id === 'clearFilter') pivot.setFilter(field, null, opts);
     else if (id === 'group') pivot.openDialog({ kind: 'grouping', field }, opts.source);
     else if (id === 'ungroup') pivot.setGrouping(field, null, opts);
-    else if (id === 'numberFormat') pivot.openDialog({ kind: 'numberFormat', measure: field }, opts.source);
+    else if (id === 'numberFormat') pivot.openDialog({ kind: 'numberFormat', measure: valueIndex < 0 ? field : measureId(model.values, valueIndex) }, opts.source);
     else if (id === 'calculatedField') pivot.openDialog({ kind: 'calculatedField', name: field }, opts.source);
   };
 

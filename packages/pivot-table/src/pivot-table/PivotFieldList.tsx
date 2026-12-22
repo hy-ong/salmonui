@@ -8,14 +8,14 @@
 // shared store, so a standalone list needs no manual sync. `deferUpdate`
 // edits a draft model that Apply commits.
 
-import { useLayoutEffect, useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import type { PivotAggregate, PivotFieldInfo, PivotModel } from '@salmonui/pivot-table/engine';
 import type { PivotController } from './controller.js';
 import { dropTargetProps, itemCaption, useFieldItem, type FieldItemOptions } from './field-item.js';
 import { createText, type PivotLocaleText } from './locale.js';
 import { axisItems, axisOf, captionOf, VALUES_FIELD } from './model-ops.js';
-import { rovingKeyDown } from './PivotAxisBar.js';
+import { rovingKeyDown, useTabStops } from './PivotAxisBar.js';
 import type { PivotAxis } from './types.js';
 import { usePivotState } from './usePivot.js';
 
@@ -128,6 +128,8 @@ export function PivotFieldList<Row = unknown>(props: PivotFieldListProps<Row>): 
   const localeText = useLocaleText('pivotTable', props.localeText);
   const text = useMemo(() => createText(localeText), [localeText]);
   const [search, setSearch] = useState('');
+  const root = useRef<HTMLDivElement>(null);
+  useTabStops(root);
   const deferred = props.deferUpdate === true;
   useLayoutEffect(() => {
     if (!deferred) return;
@@ -153,7 +155,7 @@ export function PivotFieldList<Row = unknown>(props: PivotFieldListProps<Row>): 
   let optionIndex = 0;
   const visible = (id: string): boolean => id === VALUES_FIELD || !fields.find((f) => f.field === id)?.hidden;
   return (
-    <div className={props.className ? `salmon-pivot-table-field-list ${props.className}` : 'salmon-pivot-table-field-list'} style={props.style} role="group" aria-label={props['aria-label'] ?? text('fieldList')} data-pivot-fields="">
+    <div ref={root} className={props.className ? `salmon-pivot-table-field-list ${props.className}` : 'salmon-pivot-table-field-list'} style={props.style} role="group" aria-label={props['aria-label'] ?? text('fieldList')} data-pivot-fields="">
       <div className="salmon-pivot-table-field-list-fields">
         {props.searchable !== false ? (
           <input type="search" className="salmon-pivot-table-input" aria-label={text('searchFields')} placeholder={text('searchFields')} value={search} onChange={(event) => setSearch(event.target.value)} />

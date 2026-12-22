@@ -88,6 +88,7 @@ export function useFieldItem(field: string, axis: PivotAxis | null, options: Fie
     } else if ((event.key === 'Delete' || event.key === 'Backspace') && axis && field !== VALUES_FIELD && info?.removable !== false && options.show.remove !== false) {
       event.preventDefault();
       pivot.moveField(field, null, -1, opts);
+      refocus();
     }
   };
 
@@ -140,13 +141,16 @@ function requestFocus(current: HTMLElement | null, field: string): ReturnType<ty
   if (!current) return undefined;
   const doc = current.ownerDocument;
   const root = current.closest('[data-pivot-fields]');
+  const list = current.closest('[role="toolbar"], [role="listbox"]');
   const before = doc.activeElement;
   return setTimeout(() => {
     const now = doc.activeElement;
     if (now && now !== before && now !== doc.body) return;
     // The item on an axis first (a field list also lists the field in its Fields listbox, which comes first in the DOM).
     const selector = `[data-pivot-field="${CSS.escape(field)}"]`;
-    const target = root?.querySelector<HTMLElement>(`${selector}[data-axis]`) ?? root?.querySelector<HTMLElement>(selector);
+    // A removed field that is listed nowhere else: the tab stop of the list it left, then of the whole part.
+    const stop = '[data-pivot-field][tabindex="0"]';
+    const target = root?.querySelector<HTMLElement>(`${selector}[data-axis]`) ?? root?.querySelector<HTMLElement>(selector) ?? list?.querySelector<HTMLElement>(stop) ?? root?.querySelector<HTMLElement>(stop);
     target?.focus({ preventScroll: true });
   }, 0);
 }
@@ -156,14 +160,23 @@ export function dropTargetProps(axis: PivotAxis, pivot: PivotController<unknown>
   const indexAt = (container: HTMLElement, event: DragEvent<HTMLElement>): number => {
     const items = [...container.querySelectorAll<HTMLElement>('[data-pivot-field]')];
     const vertical = container.dataset.orientation === 'vertical';
-    for (let i = 0; i < items.length; i++) {
-      const rect = (items[i] as HTMLElement).getBoundingClientRect();
-      const mid = vertical ? rect.top + rect.height / 2 : rect.left + rect.width / 2;
-      const pos = vertical ? event.clientY : event.clientX;
-      const rtl = !vertical && getComputedStyle(container).direction === 'rtl';
-      if (rtl ? pos > mid : pos < mid) return i;
+    const rects = items.map((el) => el.getBoundingClientRect());
+    if (vertical) {
+      const at = rects.findIndex((rect) => event.clientY < rect.top + rect.height / 2);
+      return at < 0 ? items.length : at;
     }
-    return items.length;
+    // Chips wrap: only the line nearest the pointer counts.
+    const rtl = getComputedStyle(container).direction === 'rtl';
+    const away = rects.map((rect) => Math.max(rect.top - event.clientY, event.clientY - rect.bottom, 0));
+    const nearest = Math.min(...away) + 1;
+    let end = items.length;
+    for (const [i, rect] of rects.entries()) {
+      if ((away[i] as number) > nearest) continue;
+      const mid = rect.left + rect.width / 2;
+      if (rtl ? event.clientX > mid : event.clientX < mid) return i;
+      end = i + 1;
+    }
+    return end;
   };
   return {
     onDragOver: (event: DragEvent<HTMLElement>) => {

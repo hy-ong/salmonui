@@ -221,24 +221,36 @@ export class WindowedPivot {
   private wanted: WindowRequest = { rowStart: 0, rowEnd: BLOCK_ROWS, columnStart: 0, columnEnd: BLOCK_COLUMNS };
   private tick = 0;
   private readonly off: () => void;
+  private destroyed = false;
+  /** Rejects when the first result failed. */
+  readonly ready: Promise<unknown>;
 
   constructor(
     private readonly engine: AsyncEngineLike,
     private readonly onChange: () => void,
   ) {
     this.off = engine.subscribe(() => this.onSummary());
-    void engine.ready.then(
-      async () => {
-        this.fields = await engine.getFields();
-        this.onSummary();
-      },
-      () => this.onChange(),
-    );
+    this.ready = engine.ready;
+    engine.ready
+      .then(
+        async () => {
+          this.fields = await engine.getFields();
+          this.onSummary();
+        },
+        () => this.onChange(),
+      )
+      .catch(this.afterDestroy);
   }
 
   destroy(): void {
+    this.destroyed = true;
     this.off();
   }
+
+  /** Destroying the engine rejects the calls on their way; that is no error. */
+  private readonly afterDestroy = (error: unknown): void => {
+    if (!this.destroyed) throw error;
+  };
 
   /** A new summary (model or data change): drop every block and reload the wanted range. */
   private onSummary(): void {
@@ -251,7 +263,9 @@ export class WindowedPivot {
     this.blocks.clear();
     this.loading.clear();
     this.labels.clear();
-    void this.loadColumns(summary).then(() => this.ensure(this.wanted));
+    this.loadColumns(summary)
+      .then(() => this.ensure(this.wanted))
+      .catch(this.afterDestroy);
   }
 
   private async loadColumns(summary: Summary): Promise<void> {
@@ -292,7 +306,7 @@ export class WindowedPivot {
             this.loading.delete(key);
             if (this.summary !== summary) return;
             this.blocks.set(key, w);
-            for (const h of w.rowHeaders) this.labels.set(h.key, h.label);
+            for (const h of w.rowHeaders) if (h.kind === 'member') this.labels.set(JSON.stringify(h.path), h.label);
             if (this.blocks.size > MAX_BLOCKS) this.blocks.delete(this.blocks.keys().next().value as string);
             this.publish();
           },

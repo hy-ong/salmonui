@@ -2,7 +2,7 @@
 // and the axis bar. Every function returns a
 // new model input; the controller normalizes it.
 
-import type { PivotAggregate, PivotAxisField, PivotFieldInfo, PivotModel, PivotModelInput, PivotValueField } from '@salmonui/pivot-table/engine';
+import { measureId, type PivotAggregate, type PivotAxisField, type PivotFieldInfo, type PivotModel, type PivotModelInput, type PivotValueField } from '@salmonui/pivot-table/engine';
 import type { PivotAxis } from './types.js';
 
 /** Id of the "Values" pseudo field in the axis lists. */
@@ -41,31 +41,41 @@ export function defaultAggregate(info: PivotFieldInfo | undefined): PivotAggrega
 /**
  * Moves `field` to `to` at `index` (-1 = end), or removes it (`to: null`).
  * `index` counts the axis items as `axisItems()` lists them (the Values item included).
+ * `from` names the axis when the field is on two (`country` on the rows and counted in the values).
  */
-export function moveField(model: PivotModel, field: string, to: PivotAxis | null, index: number, fields: readonly PivotFieldInfo[]): PivotModelInput {
-  const from = field === VALUES_FIELD ? model.valuesPlacement.axis : axisOf(model, field);
+export function moveField(model: PivotModel, field: string, to: PivotAxis | null, index: number, fields: readonly PivotFieldInfo[], from: PivotAxis | null = field === VALUES_FIELD ? model.valuesPlacement.axis : axisOf(model, field)): PivotModelInput {
   if (field === VALUES_FIELD && to !== 'rows' && to !== 'columns') return model;
+  // A calculated field is a measure: it has no members to put on another axis.
+  if (to !== null && to !== 'values' && model.calculatedFields.some((c) => c.name === field)) return model;
   // Work on the item lists (the Values item is a real element), then derive the fields and the placement.
   const lists: Record<PivotAxis, string[]> = {
     rows: [...axisItems(model, 'rows')],
     columns: [...axisItems(model, 'columns')],
     filters: [...axisItems(model, 'filters')],
-    values: [...axisItems(model, 'values')],
+    values: [],
   };
-  if (from) lists[from] = lists[from].filter((id) => id !== field);
-  if (to) {
+  // Value fields move as they are: one source field may be summarized twice.
+  const values: PivotValueField[] = [...model.values];
+  if (from === 'values') {
+    const at = values.findIndex((v) => v.field === field);
+    const [moved] = values.splice(at, at < 0 ? 0 : 1);
+    if (to === 'values' && moved) values.splice(index < 0 || index > values.length ? values.length : index, 0, moved);
+    else for (let i = values.length - 1; i >= 0; i--) if (values[i]?.field === field) values.splice(i, 1);
+  } else {
+    if (from) lists[from] = lists[from].filter((id) => id !== field);
+    if (to === 'values') {
+      const info = fields.find((f) => f.field === field);
+      const added: PivotValueField = info?.caption && info.caption !== field ? { field, caption: info.caption, aggregate: defaultAggregate(info) } : { field, aggregate: defaultAggregate(info) };
+      values.splice(index < 0 || index > values.length ? values.length : index, 0, added);
+    }
+  }
+  if (to && to !== 'values') {
     const list = lists[to];
     const at = index < 0 || index > list.length ? list.length : index;
     list.splice(at, 0, field);
   }
   const axisFieldOf = (id: string): PivotAxisField => model.rows.find((f) => f.field === id) ?? model.columns.find((f) => f.field === id) ?? model.filters.find((f) => f.field === id) ?? { field: id };
   const fieldsOf = (axis: 'rows' | 'columns' | 'filters'): PivotAxisField[] => lists[axis].filter((id) => id !== VALUES_FIELD).map(axisFieldOf);
-  const values: PivotValueField[] = lists.values.map((id) => {
-    const existing = model.values.find((v) => v.field === id);
-    if (existing) return existing;
-    const info = fields.find((f) => f.field === id);
-    return info?.caption && info.caption !== id ? { field: id, caption: info.caption, aggregate: defaultAggregate(info) } : { field: id, aggregate: defaultAggregate(info) };
-  });
   let valuesPlacement = model.valuesPlacement;
   for (const axis of ['rows', 'columns'] as const) {
     const at = lists[axis].indexOf(VALUES_FIELD);
@@ -81,7 +91,7 @@ export function stepField(model: PivotModel, field: string, axis: PivotAxis, ste
   const i = items.indexOf(field);
   const j = i + step;
   if (i < 0 || j < 0 || j >= items.length) return null;
-  return moveField(model, field, axis, j, fields);
+  return moveField(model, field, axis, j, fields, axis);
 }
 
 export function omit<T>(record: Readonly<Record<string, T>>, key: string): Record<string, T> {
@@ -99,7 +109,8 @@ export function setAggregate(model: PivotModel, index: number, aggregate: PivotA
 export function captionOf(model: PivotModel, field: string, fields: readonly PivotFieldInfo[]): string {
   const onAxis: PivotAxisField | undefined = model.rows.find((f) => f.field === field) ?? model.columns.find((f) => f.field === field) ?? model.filters.find((f) => f.field === field);
   if (onAxis?.caption) return onAxis.caption;
-  const value = model.values.find((v) => v.field === field);
+  // `amount#average` names one of two summaries of a field.
+  const value = model.values.find((v, k) => v.field === field || measureId(model.values, k) === field);
   if (value?.caption) return value.caption;
   const calc = model.calculatedFields.find((c) => c.name === field);
   if (calc) return calc.caption ?? calc.name;

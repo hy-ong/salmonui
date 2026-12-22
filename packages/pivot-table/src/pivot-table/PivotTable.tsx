@@ -184,7 +184,14 @@ export function PivotTable<Row = unknown>(own: PivotTableProps<Row>): ReactNode 
   const { view, rows } = useMemo(() => (result ? buildView(result) : { view: null, rows: EMPTY_ROWS }), [result]);
   const signature = useMemo(() => (result ? columnSignature(result) : ''), [result]);
   const model = result?.model ?? pivot.model;
-  const rowFieldKey = model.rows.map((f) => captionOf(model, f.field, fields)).join('\u0001');
+  // Tabular: a column per row level (a date grouping has one per part).
+  const rowFieldKey = model.rows
+    .flatMap((f) => {
+      const group = model.groups[f.field];
+      const levels = layout === 'tabular' && group?.kind === 'date' ? Math.max(1, group.parts.length) : 1;
+      return new Array<string>(levels).fill(captionOf(model, f.field, fields));
+    })
+    .join('\u0001');
   // Conditional formats change cell classes and styles without changing values: new column definitions re-render the cells.
   const conditionalKey = model.conditionalFormats;
 
@@ -263,6 +270,7 @@ export function PivotTable<Row = unknown>(own: PivotTableProps<Row>): ReactNode 
           cycleValueSort(pivot, leaf, valueSorting.multipleAxis, 'keyboard');
         } else if (leaf.expandable) {
           ctx.preventDefault();
+          ctx.nativeEvent.preventDefault();
           pivot.toggle(leaf, { source: 'keyboard' });
         }
         return;

@@ -100,6 +100,20 @@ describe('pivot worker host', () => {
     remote.destroy();
   });
 
+  it('keeps the last of two models set in a row', async () => {
+    const { worker, messages } = fakeWorker();
+    const remote = createPivotWorkerEngine(worker, { data: SALES, model: MODEL });
+    await remote.ready;
+    const first = remote.setModel({ ...MODEL, rows: [{ field: 'product' }] });
+    // The first call is on its way to the worker when the second one is made.
+    while ((messages.at(-1) as { method?: string }).method !== 'setModel') await Promise.resolve();
+    const last = await remote.setModel({ ...MODEL, rows: [{ field: 'quarter' }] });
+    await first;
+    assert.deepEqual(last.model.rows, [{ field: 'quarter' }]);
+    assert.deepEqual(remote.getModel().rows, [{ field: 'quarter' }]);
+    remote.destroy();
+  });
+
   it('runs in a real worker thread from the ./pivot/worker entry', async () => {
     const { worker, thread } = threadWorker();
     const remote = createPivotWorkerEngine(worker, { data: SALES, model: { ...MODEL, expanded: 'all' } });

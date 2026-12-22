@@ -92,6 +92,11 @@ export function columnSignature(result: PivotResult): string {
   return out;
 }
 
+/** The members of a tree level: a value header is no level of the member path, its children are. */
+export function memberNodes(nodes: readonly PivotHeaderNode[]): readonly PivotHeaderNode[] {
+  return nodes.some((n) => n.kind === 'value') ? nodes.flatMap((n) => (n.kind === 'value' ? memberNodes(n.children ?? []) : [n])) : nodes;
+}
+
 /** Label of the row member at `level` of `path` (an ancestor of a visible row), walking the row tree once per prefix. */
 export function memberLabel(view: PivotView, path: readonly unknown[], level: number): string {
   const key = JSON.stringify(path.slice(0, level + 1));
@@ -101,7 +106,7 @@ export function memberLabel(view: PivotView, path: readonly unknown[], level: nu
   let label = String(path[level] ?? '');
   for (let l = 0; l <= level; l++) {
     const want = JSON.stringify(path[l]);
-    const node = nodes.find((n) => n.kind !== 'grandTotal' && n.path.length === l + 1 && JSON.stringify(n.path[l]) === want);
+    const node = memberNodes(nodes).find((n) => n.kind !== 'grandTotal' && n.path.length === l + 1 && JSON.stringify(n.path[l]) === want);
     if (!node) break;
     if (l === level) label = node.label;
     nodes = node.children ?? [];
@@ -150,13 +155,15 @@ export function matchesRule(rule: PivotConditionalFormat, value: number | null):
 export function conditionalStyle(model: PivotModel, cell: PivotCell): { className: string | undefined; style: Record<string, string> | undefined } {
   let className: string | undefined;
   let style: Record<string, string> | undefined;
+  let toned = false;
   for (const rule of model.conditionalFormats) {
     // A rule names a measure id (`field`, or `field#aggregate` when a field is summarized twice) or the plain field.
     if (rule.measure && rule.measure !== cell.measure && !cell.measure?.startsWith(`${rule.measure}#`)) continue;
     if (rule.applyGrandTotals === false && cell.kind === 'grandTotal') continue;
     if (!matchesRule(rule, cell.value)) continue;
-    const classes = [rule.tone ? `salmon-pivot-table-tone-${rule.tone}` : '', rule.className ?? ''].filter(Boolean).join(' ');
+    const classes = [rule.tone && !toned ? `salmon-pivot-table-tone-${rule.tone}` : '', rule.className ?? ''].filter(Boolean).join(' ');
     if (classes) className = className ? `${className} ${classes}` : classes;
+    if (rule.tone) toned = true;
     if (rule.style) style = { ...rule.style, ...style };
   }
   return { className, style };
