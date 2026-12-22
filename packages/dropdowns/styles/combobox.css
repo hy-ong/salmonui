@@ -101,6 +101,10 @@
   border-color: var(--salmon-border-selected);
 }
 
+.salmon-combobox-field:has(> .salmon-combobox-input[aria-invalid="true"]) {
+  border-color: var(--salmon-state-invalid);
+}
+
 .salmon-combobox[data-disabled] .salmon-combobox-field {
   border-color: var(--salmon-border-subtle);
   background: var(--salmon-surface-disabled);

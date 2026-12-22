@@ -14,7 +14,7 @@ import type { DropdownValue } from '../dropdown/types.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { isRtl } from '@salmonui/core/internal/position';
 import { DEV } from '@salmonui/core/internal/dev';
-import { assignRef, changeEvent, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, ICON_CHEVRON, ICON_X, partClass, partStyle, preventFocusLoss, rootClass, sourceOf, useDropdownController } from '../dropdown/core.js';
+import { assignRef, changeEvent, isImeKey, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, ICON_CHEVRON, ICON_X, partClass, partStyle, preventFocusLoss, rootClass, sourceOf, useDropdownController } from '../dropdown/core.js';
 import { DROPDOWN_DEFAULT_LOCALE_TEXT } from '../dropdown/locale.js';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 
@@ -174,7 +174,8 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const chipsRef = useRef<HTMLSpanElement | null>(null);
   const composing = useRef(false);
-
+  // Search text held while an IME composes: the list keeps its results until composition ends.
+  const [heldSearch, setHeldSearch] = useState<string | null>(null);
 
   const [initial] = useState(() => toArray(defaultValue));
   const [values, setValues] = useControllableState<readonly DropdownValue[], [DropdownValueChangeEvent<Item>]>(
@@ -201,11 +202,14 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
   useEffect(() => {
     // `sorting.sortBy` is reactive: re-applied when it changes.
     if (sortByProp) setSortBy(sortByProp);
-  }, [sortByProp]);
+    // Keyed by value: an inline `sorting={{ sortBy: [...] }}` must not undo the user's sort on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(sortByProp)]);
 
   const compare = useMemo(() => (columns && sortBy.length ? compareBy<Item>(sortBy, columns) : undefined), [columns, sortBy]);
   const searchTextOf = useMemo(() => (columns && searchFields?.length ? (item: Item) => searchFields.map((f) => String((item as Record<string, unknown>)[f] ?? '')).join(' ') : undefined), [columns, searchFields]);
-  const searchText = inputValueProp !== undefined ? (typed !== null ? inputValueProp : '') : (typed ?? '');
+  const liveSearch = inputValueProp !== undefined ? (typed !== null ? inputValueProp : '') : (typed ?? '');
+  const searchText = heldSearch ?? liveSearch;
   const ctl = useDropdownController<Item>({
     kind: 'combobox',
     props,
@@ -295,34 +299,35 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
     setOpenState(next, Object.freeze({ source, reason }));
   };
 
-  const setText = (next: string | null, source: DropdownEventSource, reason: ComboboxInputChangeReason): void => {
+  /** `label`: the text the input shows when `next` is `null` (the label of the value being committed). */
+  const setText = (next: string | null, source: DropdownEventSource, reason: ComboboxInputChangeReason, label = selectedLabel): void => {
     setTyped(next);
     setCompletion(null);
-    onInputChange?.(next ?? (multiple ? '' : selectedLabel), Object.freeze({ source, reason }));
+    onInputChange?.(next ?? label, Object.freeze({ source, reason }));
   };
 
-  /** Creates (or finds) the item for `raw` text and commits it. */
-  const create = (raw: string, source: DropdownEventSource): boolean => {
+  /** Creates (or finds) the item for `raw` text and commits it. Returns its label, or null when nothing matches. */
+  const create = (raw: string, source: DropdownEventSource): string | null => {
     const t = raw.trim();
-    if (!t) return false;
+    if (!t) return null;
     // An existing label (case-insensitive) selects that item instead.
     const i = findLabel(t, true);
     if (i >= 0) {
       commitValue(ctl.collection.value(i), source, multiple ? 'add' : 'select');
-      return true;
+      return ctl.collection.label(i);
     }
-    if (!creatable) return false;
+    if (!creatable) return null;
     const item = onCreateItem ? onCreateItem(t) : (t as unknown as Item);
-    if (item === null || item === undefined) return false;
+    if (item === null || item === undefined) return null;
     const value = ctl.valueOf(item);
-    if (multiple && maxSelected !== undefined && values.length >= maxSelected && !values.includes(value)) return false;
+    if (multiple && maxSelected !== undefined && values.length >= maxSelected && !values.includes(value)) return null;
     const map = new Map(extraItems);
     map.set(value, item);
     setExtraItems(map);
     if (multiple) {
       if (!values.includes(value)) ctl.commit([...values, value], 'create', source, [item]);
     } else ctl.commit([value], 'create', source, [item]);
-    return true;
+    return ctl.labelOf(item);
   };
 
   /** First enabled item whose folded label equals (`exact`) or starts with `text`, or -1. */
@@ -344,9 +349,10 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
   };
 
   const chooseRow = (row: number, source: DropdownEventSource): void => {
+    const item = multiple ? undefined : ctl.rowInfo(row).item;
     const changed = ctl.choose(row, source, multiple ? 'add' : 'select');
     if (!changed) return;
-    setText(multiple ? '' : null, source, 'select');
+    setText(multiple ? '' : null, source, 'select', item === undefined ? '' : ctl.labelOf(item));
     if (closeOnSelect ?? !multiple) setOpen(false, source, 'select');
   };
 
@@ -363,14 +369,18 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
         setText(multiple ? '' : null, source, 'blur');
       } else {
         const t = typed.trim();
+        let label: string | null = '';
         if (t === '') {
           if (values.length) ctl.clear(source);
-        } else create(t, source);
-        setText(null, source, 'blur');
+        } else label = create(t, source);
+        setText(null, source, 'blur', label ?? selectedLabel);
       }
     }
     if (open) setOpen(false, source, 'blur');
   };
+
+  /** Whether `node` is inside the popup (a portal: outside the root in the DOM). */
+  const inPopup = (node: Node | null): boolean => !!node && !!ctl.listRef.current?.closest('.salmon-dropdown-popup')?.contains(node);
 
   const focusChip = (index: number): void => {
     const buttons = chipsRef.current?.querySelectorAll<HTMLButtonElement>('.salmon-combobox-chip-remove');
@@ -382,7 +392,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
   const onKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>): void => {
     if (event.defaultPrevented || disabled) return;
     // IME composition: no filtering, autofill or Enter commit until it ends.
-    if (composing.current || event.nativeEvent.isComposing) return;
+    if (composing.current || isImeKey(event)) return;
     const { key, altKey } = event;
     const el = event.currentTarget;
     let handled = true;
@@ -412,25 +422,28 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
         const active = store.getState().active;
         if (open && active !== -1) chooseRow(active, 'keyboard');
         else if (typed !== null && typed.trim()) {
-          if (create(typed, 'keyboard')) {
-            setText(multiple ? '' : null, 'keyboard', 'select');
+          const label = create(typed, 'keyboard');
+          if (label !== null) {
+            setText(multiple ? '' : null, 'keyboard', 'select', label);
             if (closeOnSelect ?? !multiple) setOpen(false, 'keyboard', 'select');
           } else handled = open;
         } else handled = open;
         if (open && !multiple && active === -1) setOpen(false, 'keyboard', 'keyboard');
         break;
       }
-      case 'Escape':
+      case 'Escape': {
+        const clears = !multiple && values.length > 0 && clearable;
+        const rest = clears ? '' : selectedLabel;
         if (open) {
           setOpen(false, 'keyboard', 'escape');
           if (completion !== null) setCompletion(null);
-        } else if (shown !== '') {
-          // A second Escape clears the input.
-          setText(multiple ? '' : null, 'keyboard', 'escape');
-          if (!multiple && values.length && clearable) ctl.clear('keyboard');
-          else if (!multiple && typed !== null) setTyped(null);
+        } else if (!readOnly && shown !== rest) {
+          // A second Escape clears the input; with nothing to clear the key is left to a dialog around it.
+          setText(multiple ? '' : null, 'keyboard', 'escape', rest);
+          if (clears) ctl.clear('keyboard');
         } else handled = false;
         break;
+      }
       case 'Tab':
         handled = false;
         break;
@@ -463,7 +476,8 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
     let handled = true;
     if (event.key === prev) focusChip(index - 1);
     else if (event.key === next) {
-      if (index >= values.length - 1) inputRef.current?.focus();
+      // Only the first `maxVisibleValues` chips have a button.
+      if (index >= Math.min(values.length, maxVisibleValues ?? values.length) - 1) inputRef.current?.focus();
       else focusChip(index + 1);
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       ctl.remove(value, 'keyboard');
@@ -573,12 +587,21 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
       data-multiple={multiple ? '' : undefined}
       data-empty={empty ? '' : undefined}
       onPointerDown={(event) => {
-        // A press on the field chrome (not the input or a chip button) focuses the input.
+        // A press on the field chrome (not the input or a chip button) focuses the input. Presses in the popup
+        // bubble here through the portal: they keep focus in the input too, except on a form field of the
+        // popup header or footer.
         const target = event.target as HTMLElement;
-        if (target !== inputRef.current && !target.closest('button') && !disabled) {
+        const own = rootRef.current?.contains(target) ? 'input, button' : 'input, textarea, select, [contenteditable]';
+        if (!target.closest(own) && !disabled) {
           event.preventDefault();
           inputRef.current?.focus();
         }
+      }}
+      onBlur={(event) => {
+        // Focus left the input, a chip button or a field in the popup, for a place outside all of them.
+        const next = event.relatedTarget as Node | null;
+        if (next && (rootRef.current?.contains(next) || inPopup(next))) return;
+        settle('keyboard');
       }}
     >
       <div className={partClass('salmon-combobox-field', props as never, 'trigger')} style={partStyle(props as never, 'trigger')}>
@@ -624,11 +647,13 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
           }}
           onCompositionStart={() => {
             composing.current = true;
+            setHeldSearch(searchText);
           }}
           onCompositionEnd={(event) => {
             composing.current = false;
             // The search runs once composition ends.
             const t = event.currentTarget.value;
+            setHeldSearch(null);
             setTyped(t);
             if (t.length >= minSearchLength) setOpen(true, 'keyboard', 'type');
           }}
@@ -640,12 +665,6 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
             dom.onKeyDown?.(event as never);
             onKeyDown(event);
           }}
-          onBlur={(event) => {
-            dom.onBlur?.(event as never);
-            const next = event.relatedTarget as Node | null;
-            if (next && rootRef.current?.contains(next)) return;
-            settle('keyboard');
-          }}
         />
         {clearable && !disabled && !readOnly && (!empty || shown !== '') ? (
           <button
@@ -656,7 +675,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
             onPointerDown={preventFocusLoss}
             onClick={(event) => {
               ctl.clear(sourceOf(event));
-              setText(multiple ? '' : null, sourceOf(event), 'clear');
+              setText(multiple ? '' : null, sourceOf(event), 'clear', '');
               inputRef.current?.focus({ preventScroll: true });
             }}
           >
@@ -694,7 +713,8 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
           onReset={() => {
             const same = initial.length === values.length && initial.every((v, i) => v === values[i]);
             if (!same && valueProp === undefined) setValues(initial, changeEvent<Item>('api', 'reset', values, () => ctl.itemsFor(initial)));
-            if (inputValueProp === undefined) setText(defaultInputValue ?? null, 'api', 'reset');
+            const back = valueProp === undefined ? initial : values;
+            if (inputValueProp === undefined) setText(defaultInputValue ?? null, 'api', 'reset', !multiple && back.length ? ctl.labelFor(back[0] as DropdownValue) : '');
           }}
           onInvalid={(event) => (event.preventDefault(), inputRef.current?.focus())}
         />
@@ -706,7 +726,11 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
           anchorRef={rootRef}
           context={popupContext}
           onOutsidePress={() => setOpen(false, 'pointer', 'outside')}
-          onEscape={() => setOpen(false, 'keyboard', 'escape')}
+          onEscape={() => {
+            // Escape in a field of the popup header or footer: focus returns to the input before the popup unmounts.
+            if (inPopup(inputRef.current?.ownerDocument.activeElement ?? null)) inputRef.current?.focus({ preventScroll: true });
+            setOpen(false, 'keyboard', 'escape');
+          }}
           onChoose={onChoose}
           labelledBy={labelledBy}
           label={label}
