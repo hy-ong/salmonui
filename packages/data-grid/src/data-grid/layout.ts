@@ -365,6 +365,7 @@ export class DataGridLayout<Row> {
     this.autoWidthsVersion++;
     this.sync();
     this.emit();
+    this.applyDom();
   }
 
   /**

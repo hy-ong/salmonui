@@ -280,4 +280,19 @@ test.describe('filter row clear button', () => {
     expect(await filters(page)).toEqual([]);
     expect(problems).toEqual([]);
   });
+
+  test('typing keeps the focus in the input when the first row leaves and comes back', async ({ page }) => {
+    await openGrid(page, `${SMALL}&qfilter=row`);
+    const input = page.getByRole('textbox', { name: 'Filter Text 1' });
+    const firstRow = page.locator('.salmon-data-grid-row[data-row-id="r0"]');
+    await input.click();
+    await page.keyboard.type('no such text');
+    await page.keyboard.press('Enter');
+    await expect(firstRow).toHaveCount(0);
+    await expect(input).toBeFocused();
+    // Escape clears the filter: the row with the tab stop cell mounts again.
+    await page.keyboard.press('Escape');
+    await expect(firstRow).toHaveCount(1);
+    await expect(input).toBeFocused();
+  });
 });

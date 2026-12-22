@@ -226,7 +226,9 @@ function attachGroupEvents<Row>(instance: DataGridInstance<Row>): () => void {
     const changed = type === 'grouping.toggle' ? [groupIdOf(event.command['group'])] : [...new Set([...prev.visible.keys(), ...after.keys()])];
     for (const id of changed) {
       const now = facade.getGroup(id);
-      if (!now || prev.visible.get(id) === now.expanded) continue;
+      // A caption that enters the window with the command was not rendered before: read its flag from the previous state.
+      const was = prev.visible.get(id) ?? prev.state.expanded[id.slice(GROUP_ID_PREFIX.length)] ?? prev.state.defaultExpanded;
+      if (!now || was === now.expanded) continue;
       p.onGroupToggle(toggleEvent(instance, 'groupToggle', now, now.expanded));
     }
   });
@@ -338,7 +340,15 @@ function registerGroupKeys<Row>(instance: DataGridInstance<Row>): void {
   register('groupChip.remove', (event) => {
     const chip = chipOf(event);
     if (!chip || groupingOf(instance.props)?.showRemoveButton === false) return false;
-    instance.dispatchFrom('keyboard', { type: 'grouping.ungroup', columnId: chip.columnId });
+    if (instance.dispatchFrom('keyboard', { type: 'grouping.ungroup', columnId: chip.columnId }).status !== 'applied') return true;
+    // The focused chip is gone: focus the chip in its place, or the grid after the last one.
+    const rest = engine.getSnapshot().query.grouping;
+    const next = rest[Math.min(chip.index, rest.length - 1)];
+    const panel = instance.groupPanel;
+    requestAnimationFrame(() => {
+      if (next) panel?.querySelector<HTMLElement>(`.salmon-data-grid-group-chip[data-column-id="${CSS.escape(next.columnId)}"] .salmon-data-grid-group-chip__label`)?.focus();
+      else interaction.focusContent();
+    });
     return true;
   });
 }

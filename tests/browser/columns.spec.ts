@@ -755,3 +755,28 @@ test.describe('editor presets', () => {
     expect(problems).toEqual([]);
   });
 });
+
+test.describe('column reorder', () => {
+  test('a header press released outside the grid does not start a drag when the pointer returns', async ({ page }) => {
+    await openGrid(page, SMALL);
+    await setExtra(page, '() => ({ reorderable: true })');
+    const box = (await header(page, 's1').boundingBox())!;
+    const y = box.y + box.height / 2;
+    // The release happens in another window: the page sees neither the way out nor the pointerup.
+    await header(page, 's1').dispatchEvent('pointerdown', { pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1, clientX: box.x + 20, clientY: y });
+    await page.mouse.move(box.x + 60, y, { steps: 3 });
+    await expect(page.locator('.salmon-data-grid[data-reordering]')).toHaveCount(0);
+  });
+
+  test('a cancelled keyboard move leaves no pending header focus', async ({ page }) => {
+    await openGrid(page, SMALL);
+    await setExtra(page, '() => ({ reorderable: true, onBeforeColumnReorder: (e) => e.preventDefault() })');
+    await header(page, 's1').focus();
+    await page.keyboard.press('Alt+ArrowRight');
+    await cell(page, 'r2', 's2').click();
+    // Any later header commit used to take the focus back to the header.
+    await page.evaluate(() => window.__gridApi.hideColumns('n4'));
+    await expect(header(page, 'n4')).toHaveCount(0);
+    await expect(cell(page, 'r2', 's2')).toBeFocused();
+  });
+});

@@ -91,7 +91,7 @@ export function FilterBuilderDialog({ instance, anchor, container }: { instance:
           }
         };
         // A condition on a column the field list does not offer (hidden, not filterable) keeps it as its own option.
-        const list = column && !fields.includes(column) ? [column, ...fields] : fields;
+        const list = column && !fields.some((c) => c.columnId === column.columnId) ? [column, ...fields] : fields;
         const type = column && r.operator !== 'in' && r.operator !== 'notIn' ? inputTypeOf(column) : 'text';
         const input = (key: 'text' | 'text2', label: string) => (
           <input className="salmon-data-grid-input" aria-label={label} aria-invalid={bad} type={type} step={type === 'number' ? 'any' : undefined} value={r[key] ?? ''} onChange={(e) => set({ [key]: e.target.value })} />

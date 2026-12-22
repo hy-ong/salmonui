@@ -339,6 +339,13 @@ export class DataGridInteraction<Row> {
     return !!root && !!active && root.contains(active);
   }
 
+  /** Whether `el` is a place of the roving focus: this grid's root (parked focus) or one of its cells itself. */
+  private isFocusPosition(el: Element | null): boolean {
+    const root = this.instance.root;
+    if (!root || !el) return false;
+    return el === root || (el.matches('.salmon-data-grid-cell, .salmon-data-grid-header-cell') && el.closest('.salmon-data-grid') === root);
+  }
+
   private elementMatchesTarget(el: HTMLElement, target: FocusTarget | null): boolean {
     if (!target || el.dataset['columnId'] !== target.columnId) return false;
     if (target.kind === 'header') return el.classList.contains('salmon-data-grid-header-cell');
@@ -347,9 +354,10 @@ export class DataGridInteraction<Row> {
 
   /**
    * Ref of the element that is the logical focus target (only that one
-   * element carries it). Attaching restores DOM focus when focus is inside the
-   * grid (or was requested); detaching while still the target (scrolled out,
-   * filtered out) parks DOM focus on the grid root, which becomes the tab stop.
+   * element carries it). Attaching restores DOM focus when the grid's own focus
+   * position holds it (or it was requested), never from a control the user is
+   * in (a filter row input, an editor, a nested grid); detaching while still
+   * the target (scrolled out, filtered out) parks DOM focus on the grid root, which becomes the tab stop.
    */
   readonly targetRef = (el: HTMLElement | null): (() => void) | void => {
     if (!el) return;
@@ -357,7 +365,7 @@ export class DataGridInteraction<Row> {
     const root = this.instance.root;
     if (root) root.tabIndex = -1;
     const active = el.ownerDocument.activeElement;
-    if ((this.pendingDomFocus || this.focusWithin()) && active !== el && !(active && el.contains(active))) {
+    if ((this.pendingDomFocus || this.isFocusPosition(active)) && active !== el && !(active && el.contains(active))) {
       this.pendingDomFocus = false;
       el.focus({ preventScroll: true });
     } else if (active === el) {
@@ -471,7 +479,7 @@ export class DataGridInteraction<Row> {
 
   private pageRows(): number {
     const layout = this.instance.layout;
-    return Math.max(1, Math.floor(layout.bodyExtent() / layout.config.rowHeight));
+    return Math.max(1, Math.floor(layout.bodyExtent() / layout.dataRowHeight()));
   }
 
   // ------------------------------------------------------------------------
@@ -491,11 +499,12 @@ export class DataGridInteraction<Row> {
     let scroll: { top: number; left: number } | null = null;
     flushSync(() => {
       this.engine.batch(() => {
+        const outer = this.instance.pendingSource;
         this.instance.pendingSource = source;
         try {
           run();
         } finally {
-          this.instance.pendingSource = null;
+          this.instance.pendingSource = outer;
         }
       });
       scroll = this.reveal(this.focusTarget());
@@ -1295,6 +1304,11 @@ export class DataGridInteraction<Row> {
 
   private filteredCount(): number {
     const info = (this.engine as unknown as { paging?: { getInfo(): { totalRowCount: number } } }).paging?.getInfo();
-    return info ? info.totalRowCount : this.engine.getSnapshot().rows.count;
+    if (info) return info.totalRowCount;
+    // Grouped rows: the captions and footers of the view are not rows the filter found.
+    const rows = this.engine.getSnapshot().rows;
+    let view = rows.view;
+    while (view?.inner) view = view.inner;
+    return view?.kind === 'grouped' ? view.dataCount : rows.count;
   }
 }
