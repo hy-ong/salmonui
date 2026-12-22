@@ -180,3 +180,14 @@ describe('keymap registry', () => {
     assert.ok(!conflict.combosOf('header.sort').includes('Enter'));
   });
 });
+
+describe('regressions: focus', () => {
+  it('returning from the header skips a remembered cell whose column was hidden', () => {
+    const { engine, target } = make();
+    engine.dispatch({ type: 'focus.set', target: cell('r3', 'b') });
+    engine.dispatch({ type: 'focus.set', target: { kind: 'header', columnId: 'a', level: 0 } });
+    engine.dispatch({ type: 'columns.hide', keys: ['b'] });
+    engine.dispatch({ type: 'focus.move', direction: 'nextRegion' });
+    assert.deepEqual(target(), cell('r0', 'a'));
+  });
+});

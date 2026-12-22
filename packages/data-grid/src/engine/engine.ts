@@ -239,6 +239,14 @@ export function orderModules<M extends { readonly name: string; readonly depende
 
 type AnyModule<Row> = DataGridModule<Row, unknown, never>;
 
+/** Format environment (locale, currency, time zone) per module context. */
+const formatEnvironments = new WeakMap<object, FormatEnvironment>();
+
+/** @internal The engine's live format environment, for modules that format with their own patterns. */
+export function formatEnvironmentOf<Row>(ctx: ModuleContext<Row>): FormatEnvironment {
+  return formatEnvironments.get(ctx) as FormatEnvironment;
+}
+
 /**
  * Creates a framework-agnostic DataGrid engine. Features are modules; without
  * modules the engine compiles columns, holds rows, and runs an empty pipeline.
@@ -1118,8 +1126,9 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
     const row = sourceRows[sourceIndex] as Row;
     const index = visibleIndexOfSource(sourceIndex);
     const cached = rowCache.get(rowId);
-    const view = model.view;
-    if (cached && cached.row === row && cached.index === index && (!view || cached.view === view)) return cached.snap;
+    const view = model.view ?? null;
+    // The view decides depth and parent: a row that keeps its index when grouping goes away still changes both.
+    if (cached && cached.row === row && cached.index === index && cached.view === view) return cached.snap;
     const depth = view && index >= 0 ? view.depthAt(index) : 0;
     const parentId = view ? view.parentOfSource(sourceIndex) : null;
     if (cached && cached.row === row && cached.index === index && cached.snap.depth === depth && cached.snap.parentId === parentId) {
@@ -1363,6 +1372,7 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
     },
     warn,
   });
+  formatEnvironments.set(ctx, formatEnv);
 
   function applyModuleChange(module: AnyModule<Row>, previous: unknown, next: unknown): void {
     moduleStates.set(module.name, next);

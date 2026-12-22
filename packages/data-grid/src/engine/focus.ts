@@ -180,7 +180,7 @@ function move<Row>(state: FocusState, ctx: ModuleContext<Row>, direction: FocusD
       case 'nextRegion':
       case 'previousRegion': {
         if (count === 0) return plain(target);
-        if (direction !== 'down' && direction !== 'pageDown' && state.lastCell && ctx.getRowIndex(state.lastCell.rowId) >= 0) {
+        if (direction !== 'down' && direction !== 'pageDown' && state.lastCell && ctx.getRowIndex(state.lastCell.rowId) >= 0 && visibleColumnIndex(columns, state.lastCell.columnId) >= 0) {
           return plain(cell(state.lastCell.rowId, state.lastCell.columnId));
         }
         return at(0, c, 'column') ?? plain(target);
