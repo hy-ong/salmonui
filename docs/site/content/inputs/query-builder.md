@@ -258,8 +258,8 @@ the case of the label (German nouns):
 
 A 200-rule builder mounts in about 8 ms (budget 50 ms) and a rule edit
 re-renders only that rule (`tests/browser/query-builder-perf.spec.ts`).
-Bundle rows: QueryBuilder's own code 10.60 KB gzip with the tree picker
-chunk (cap 14 KB, the composed families excluded), own CSS rules 0.55 KB,
+Bundle rows: QueryBuilder's own code 12.30 KB gzip with the tree picker
+chunk (cap 14 KB, the composed families excluded), own CSS rules 0.17 KB,
 `toSql` 1.33 KB, `/sql` with `fromSql` 3.07 KB (over its 2.5 KB design
 cap, gated at 3.2 KB), `/mongo` 1.98 KB.
 

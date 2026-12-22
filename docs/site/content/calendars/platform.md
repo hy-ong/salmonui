@@ -123,9 +123,9 @@ chunk preloaded when the browser is idle.
 
 | Entry | First load | All chunks |
 | --- | --- | --- |
-| `@salmonui/calendars/calendar` | ≤ 8 KB | ≤ 8 KB |
-| `@salmonui/calendars/date-picker` | ≤ 14 KB | ≤ 25 KB |
-| `@salmonui/calendars/date-range-picker` | ≤ 17 KB | ≤ 23.5 KB |
-| `@salmonui/calendars/time-picker` | ≤ 13 KB | ≤ 17.5 KB |
-| All four together | | ≤ 33 KB |
+| `@salmonui/calendars/calendar` | ≤ 9 KB | ≤ 9 KB |
+| `@salmonui/calendars/date-picker` | ≤ 22 KB | ≤ 35.5 KB |
+| `@salmonui/calendars/date-range-picker` | ≤ 19.5 KB | ≤ 30.5 KB |
+| `@salmonui/calendars/time-picker` | ≤ 19 KB | ≤ 24 KB |
+| All four together | | ≤ 47.5 KB |
 | Each `styles.css` | ≤ 5 KB | |

@@ -187,7 +187,7 @@ you can wrap.
 ### Page size control
 
 The built-in control is a native `<select>` labelled by
-`localeText.pageSize`. It keeps the Pager within its 3.5 KB budget; the
+`localeText.pageSize`. It keeps the Pager within its 3.9 KB budget; the
 Dropdowns `Select` would add about 11 KB. To use `Select` or any other
 control, pass `renderPageSize(ctx)`. The context has `value` (`number` or
 `'all'`), `options` (`{ value, label }[]`), `label`, `disabled` and

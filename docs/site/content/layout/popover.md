@@ -173,7 +173,7 @@ not carry it.
 
 ## Bundle
 
-`@salmonui/overlays/popover` is 4.5 KB gzip including the positioning,
-top-layer, dismiss and focus primitives; its stylesheet is 0.72 KB.
+`@salmonui/overlays/popover` is 5.64 KB gzip including the positioning,
+top-layer, dismiss and focus primitives; its stylesheet is 0.90 KB.
 
 API reference: [`@salmonui/overlays/popover`](/docs/reference/overlays/popover).

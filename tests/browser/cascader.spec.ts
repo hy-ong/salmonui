@@ -99,6 +99,8 @@ test.describe('Cascader', () => {
     await load(page, '?dir=rtl');
     await trigger(page, 'single').focus();
     await page.keyboard.press('ArrowDown');
+    // The popup loads on first open: the next key needs its active node.
+    await expect(row(page, 'Fruit')).toHaveAttribute('data-active', '');
     await page.keyboard.press('ArrowLeft');
     await expect(row(page, 'Apple')).toHaveAttribute('data-active', '');
     await page.keyboard.press('ArrowRight');

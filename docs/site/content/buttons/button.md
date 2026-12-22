@@ -140,10 +140,10 @@ axe-core is clean in light, dark and RTL and the ARIA is native
 ## Performance budgets
 
 The Buttons families are gated by `npm run bundle:check` and their browser
-and SSR specs: `@salmonui/buttons/button` is at most 3.5 KB
-gzip (`Button` alone 1.55 KB) and never pulls menu, overlay or positioning
-code; the Menu family is at most 9.6 KB; `@salmonui/buttons/tag-group` loads
-4.15 KB first and its drag code only on the first drag. A toggle paints
+and SSR specs: `@salmonui/buttons/button` is at most 4.35 KB
+gzip (`Button` alone 1.8 KB) and never pulls menu, overlay or positioning
+code; the Menu family is at most 10.35 KB; `@salmonui/buttons/tag-group` loads
+4.6 KB first and its drag code only on the first drag. A toggle paints
 within 16 ms, an arrow key in a 50-item `ToggleButtonGroup` or a 1,000-item
 menu within 8 ms, and 100 `Button`s render on the server in under 5 ms; a
 closed `MenuButton` renders the same markup whatever its item count.

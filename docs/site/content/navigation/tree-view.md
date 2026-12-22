@@ -236,7 +236,7 @@ the other forms for the count:
 ## Performance
 
 Budgets: the subpath's
-initial JavaScript is ≤ 12 KB gzip (rename ≤ 2 KB and drag and drop ≤ 5 KB
+initial JavaScript is ≤ 13 KB gzip (rename ≤ 2 KB and drag and drop ≤ 5 KB
 load on first use), CSS ≤ 2.5 KB; mounting 100,000 nodes ≤ 50 ms to the
 first painted window, expanding 10,000 children ≤ 16 ms of work,
 `expandAll` over 100,000 nodes ≤ 100 ms to painted, a cascade check of

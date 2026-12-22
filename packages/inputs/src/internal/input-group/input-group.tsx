@@ -58,7 +58,7 @@ const present = (node: ReactNode): boolean => node !== undefined && node !== nul
 
 export function InputGroup({ children, size, start, end, clear, reveal, multiline, variant, startAddon, endAddon, className }: InputGroupProps): ReactNode {
   const group = (
-    <div className={className ? `salmon-input-group ${className}` : 'salmon-input-group'} data-salmon-control="" data-size={size ?? 'md'} data-variant={variant === 'outlined' ? undefined : variant} data-multiline={multiline ? '' : undefined}>
+    <div className={className ? `salmon-input-group ${className}` : 'salmon-input-group'} data-size={size ?? 'md'} data-variant={variant === 'outlined' ? undefined : variant} data-multiline={multiline ? '' : undefined} data-salmon-control="">
       {present(start) ? <span className="salmon-input-group-adornment" data-position="start">{start}</span> : null}
       {children}
       {clear ? (

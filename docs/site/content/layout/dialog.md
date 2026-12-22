@@ -335,7 +335,7 @@ API reference: [`@salmonui/overlays/dialog`](/docs/reference/overlays/dialog) an
 ## Bundle
 
 The initial `@salmonui/overlays/dialog` JavaScript (Dialog, AlertDialog,
-DialogProvider, without the `Button` AlertDialog composes) is 4.44 KB gzip;
-the drag and resize chunk 2.10 KB; the stylesheet 2.94 KB including the
-Button rules. `@salmonui/overlays/drawer` is 3.03 KB (no drag chunk) and
-1.45 KB (measured 2026-11-26 with `bundle:check`).
+DialogProvider, without the `Button` AlertDialog composes) is 6.97 KB gzip;
+the lazy chunks 2.21 KB; the stylesheet 4.48 KB including the
+Button rules. `@salmonui/overlays/drawer` is 5.34 KB (no drag chunk) and
+2.23 KB (measured 2026-12-22 with `bundle:check`).

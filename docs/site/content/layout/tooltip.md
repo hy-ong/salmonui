@@ -146,6 +146,6 @@ API reference: [`@salmonui/overlays/tooltip`](/docs/reference/overlays/tooltip).
 
 ## Bundle
 
-`@salmonui/overlays/tooltip` is 3.56 KB gzip including the positioning and
+`@salmonui/overlays/tooltip` is 4.19 KB gzip including the positioning and
 top-layer primitives (no dismiss stack or focus scope); its stylesheet is
-0.52 KB.
+0.62 KB.
