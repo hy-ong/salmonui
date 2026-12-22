@@ -91,6 +91,7 @@ const ITEMS: SidebarMenuEntry[] = [
 const PATHS = new Map<string, string>();
 const walk = (list: readonly SidebarMenuEntry[]): void => {
   for (const e of list) {
+    if (e.type === "divider") continue;
     if ("href" in e && e.href) PATHS.set(e.href, e.id);
     if (e.children) walk(e.children);
   }

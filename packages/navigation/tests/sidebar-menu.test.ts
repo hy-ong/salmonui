@@ -189,6 +189,36 @@ describe('SidebarMenu server markup', () => {
     assert.match(html, /<span class="salmon-sidebar-menu-label">Orders<\/span>/, 'labels stay in the accessible name');
   });
 
+  it('multiple selection: aria-pressed actions, aria-current="true" links, every ancestor active', () => {
+    const html = render({ selection: 'multiple', defaultSelected: ['cases', 'help'] });
+    assert.match(tag(html, /<a [^>]*data-sidebar-menu-item="cases"[^>]*>/), /aria-current="true"/);
+    const help = tag(html, /<button[^>]*data-sidebar-menu-item="help"[^>]*>/);
+    assert.match(help, /aria-pressed="true"/);
+    assert.doesNotMatch(help, /aria-current/);
+    assert.match(tag(html, /<button[^>]*data-sidebar-menu-item="support"[^>]*>/), /aria-expanded="true"[^>]*data-active=""/);
+    assert.match(tag(render({ selection: 'multiple' }), /<button[^>]*data-sidebar-menu-item="help"[^>]*>/), /aria-pressed="false"/);
+  });
+
+  it('dividers, danger, extra and a custom expand icon', () => {
+    const items: Entry[] = [
+      { id: 'a', label: 'A', danger: true, extra: '⌘K', children: [{ type: 'divider' }] },
+      { type: 'divider', dashed: true },
+      { id: 'b', label: 'B', children: [{ type: 'divider' }, { id: 'c', label: 'C' }] },
+    ];
+    const html = renderToString(h(SidebarMenu, { items, renderExpandIcon: ({ level }) => `L${level}` }));
+    assert.match(html, /<li class="salmon-sidebar-menu-item" data-danger="">/);
+    assert.match(html, /<span class="salmon-sidebar-menu-extra">⌘K<\/span>/);
+    assert.match(html, /<li role="separator" class="salmon-sidebar-menu-divider" data-dashed="">/);
+    assert.doesNotMatch(tag(html, /<button[^>]*data-sidebar-menu-item="a"[^>]*>/), /aria-expanded/, 'only dividers: a leaf');
+    assert.match(html, /<span class="salmon-sidebar-menu-expand-icon" aria-hidden="true">L1<\/span>/);
+  });
+
+  it('forceMountFlyouts renders the rail submenus hidden', () => {
+    const html = render({ collapsed: true, forceMountFlyouts: true });
+    assert.match(html, /<div hidden=""><ul class="salmon-sidebar-menu-list"/);
+    assert.match(html, /data-sidebar-menu-item="products"/);
+  });
+
   it('className, style and DOM props reach the root', () => {
     const nav = tag(render({ className: 'app-nav', style: { inlineSize: 200 }, id: 'side', 'data-x': '1' }), /<nav[^>]*>/);
     assert.match(nav, /class="salmon-sidebar-menu app-nav"/);
