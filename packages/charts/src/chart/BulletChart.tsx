@@ -76,6 +76,11 @@ export interface BulletChartProps extends Pick<ChartProps, 'title' | 'subtitle' 
 
 const NEUTRAL_BANDS = ['var(--salmon-border-default)', 'var(--salmon-border-subtle)', 'var(--salmon-surface-sunken)'];
 const TEXT_FIELD = '__salmonBulletText';
+/** A field as a number; NaN when it is missing (`Number(null)` is 0). */
+const numberOf = (d: ChartDatum, field: string): number => {
+  const v = readField(d, field);
+  return v === null || v === '' ? Number.NaN : Number(v);
+};
 
 const glyph = (shape: 'bar' | 'dot' | 'band' | 'line' | 'circle' | 'cross', color: string): ReactNode => (
   <svg className="salmon-chart-bullet-legend-glyph" width="16" height="12" viewBox="0 0 16 12" aria-hidden="true">
@@ -111,11 +116,11 @@ export function BulletChart(props: BulletChartProps): ReactNode {
   // Computed per render (pure; bullet data is a handful of items).
   const fmt = makeNumberFormat(props.format, { locale, timeZone: props.timeZone }, 0);
   const rows = props.data.map((d) => {
-    const v = Number(readField(d, props.valueField));
+    const v = numberOf(d, props.valueField);
     if (!Number.isFinite(v)) return d;
     const parts = [fmt(v)];
     targets.forEach((t, k) => {
-      const tv = Number(readField(d, t));
+      const tv = numberOf(d, t);
       if (Number.isFinite(tv)) parts.push(`${targetName(k)} ${fmt(tv)}`);
     });
     const b = bands.findIndex((x) => v <= x.to);
