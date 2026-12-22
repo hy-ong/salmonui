@@ -13,6 +13,7 @@
 
 .salmon-stack[data-direction='horizontal'] { flex-direction: row; }
 .salmon-stack[data-wrap] { flex-wrap: wrap; }
+.salmon-stack[data-wrap='reverse'] { flex-wrap: wrap-reverse; }
 
 /* Cross axis. The default (stretch) makes inline-flex fields fill a column. */
 .salmon-stack[data-align='start'] { align-items: flex-start; }
@@ -25,6 +26,18 @@
 .salmon-stack[data-justify='center'] { justify-content: center; }
 .salmon-stack[data-justify='end'] { justify-content: flex-end; }
 .salmon-stack[data-justify='between'] { justify-content: space-between; }
+.salmon-stack[data-justify='around'] { justify-content: space-around; }
+.salmon-stack[data-justify='evenly'] { justify-content: space-evenly; }
+
+/* The separator prop: as long as the row is high or the column wide, its
+   content (a character, an icon) in the middle. */
+.salmon-stack-separator {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--salmon-text-secondary);
+}
 
 .salmon-stack-item {
   box-sizing: border-box;
@@ -62,8 +75,8 @@
    (width - 100%) * 999 is negative (clamped to 0) from that width up and
    large (clamped to 100%) below it. An element cannot query its own size;
    this needs no extra element and takes any length. */
-.salmon-stack[data-direction='horizontal'][data-vertical-below] { flex-wrap: wrap; }
-.salmon-stack[data-direction='horizontal'][data-vertical-below] > * {
+.salmon-stack[data-direction='horizontal'][data-vertical-below]:not([data-wrap]) { flex-wrap: wrap; }
+.salmon-stack[data-direction='horizontal'][data-vertical-below] > :not(.salmon-stack-separator) {
   min-inline-size: clamp(0px, (var(--salmon-stack-own-vertical-below) - 100%) * 999, 100%);
 }
 /* With minSize too: the larger of the two. */
