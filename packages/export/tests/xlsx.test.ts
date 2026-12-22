@@ -351,7 +351,7 @@ describe('writeXlsx spans and hierarchy', () => {
 
   it('keeps bigint and non-finite numbers as their display text', async () => {
     const rows = sales(2).map((r, i) => ({ ...r, qty: (i ? 12345678901234567890n : Number.NaN) as number }));
-    const cells = sheetCells(await xlsx(makeEngine({ rows }), { columns: ['id', 'qty'] }));
+    const cells = sheetCells(await xlsx(makeEngine({ rows }), { columns: [{ id: 'id' }, { id: 'qty' }] }));
     assert.equal(cells['B2'], 'NaN');
     assert.equal(cells['B3'], '12345678901234567890');
   });
@@ -359,7 +359,7 @@ describe('writeXlsx spans and hierarchy', () => {
   it('dates before 1900-03-01 follow the 1900 date system; dates before 1900 are text', async () => {
     const days = ['1900-01-01', '1900-02-28', '1900-03-01', '0001-01-01'];
     const rows = sales(4).map((r, i) => ({ ...r, when: new Date(`${days[i]}T00:00:00Z`) }));
-    const cells = sheetCells(await xlsx(makeEngine({ rows }), { columns: ['when'] }));
+    const cells = sheetCells(await xlsx(makeEngine({ rows }), { columns: [{ id: 'when' }] }));
     assert.deepEqual([cells['A2'], cells['A3'], cells['A4'], cells['A5']], [1, 59, 61, '0001-01-01']);
   });
 
@@ -372,7 +372,7 @@ describe('writeXlsx spans and hierarchy', () => {
 
   it('cuts text at the 32,767 characters of an Excel cell', async () => {
     const rows = sales(1).map((r) => ({ ...r, region: 'x'.repeat(40_000) }));
-    const cells = sheetCells(await xlsx(makeEngine({ rows }), { columns: ['region'] }));
+    const cells = sheetCells(await xlsx(makeEngine({ rows }), { columns: [{ id: 'region' }] }));
     assert.equal((cells['A2'] as string).length, 32_767);
   });
 
