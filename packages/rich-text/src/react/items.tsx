@@ -173,6 +173,12 @@ export function itemId(item: RichTextToolbarItem): string {
   return typeof item === 'string' ? item : item.id;
 }
 
+/** Whether an item is disabled now, in the toolbar and in the overflow menu alike. */
+function itemDisabled(item: RichTextToolbarItem, s: EditorSnapshot, ctx: ToolbarContextValue): boolean {
+  const def = ITEMS[itemId(item)];
+  return Boolean((typeof item === 'object' && item.disabled) || def?.disabled?.(s, ctx) || ((ctx.locked || ctx.sourceMode) && !def?.inSource));
+}
+
 const keep = (event: MouseEvent) => event.preventDefault();
 
 function ItemView(props: { readonly item: RichTextToolbarItem; readonly first: boolean }): ReactElement | null {
@@ -182,9 +188,8 @@ function ItemView(props: { readonly item: RichTextToolbarItem; readonly first: b
   const def = ITEMS[id];
   const custom = def ? null : typeof item === 'object' ? (item as RichTextToolbarCustomItem) : (ctx.extensionItems[id] ?? null);
   const pressed = useEditorState(ctx.store, (s) => (def?.pressed ? def.pressed(s, ctx) : false));
-  const off = useEditorState(ctx.store, (s) => (def?.disabled ? def.disabled(s, ctx) : false));
+  const disabled = useEditorState(ctx.store, (s) => itemDisabled(item, s, ctx));
   const label = (typeof item === 'object' && 'label' in item && item.label) || (ctx.locale as Record<string, string>)[id] || id;
-  const disabled = Boolean((typeof item === 'object' && item.disabled) || off || (ctx.locked && !def?.inSource) || (ctx.sourceMode && !def?.inSource));
   const common = {
     'data-salmon-toolbar-item': '',
     'data-item-id': id,
@@ -230,20 +235,21 @@ function ItemView(props: { readonly item: RichTextToolbarItem; readonly first: b
 }
 
 /** Overflow menu entries for items that do not fit (`toolbarOverflow: 'menu'`). */
-function overflowEntries(items: readonly RichTextToolbarItem[], ctx: ToolbarContextValue): { data: MenuItemData[]; run: Map<string, () => void> } {
+function overflowEntries(items: readonly RichTextToolbarItem[], ctx: ToolbarContextValue, disabledAt: (index: number) => boolean): { data: MenuItemData[]; run: Map<string, () => void> } {
   const run = new Map<string, () => void>();
   const data: MenuItemData[] = [];
-  for (const item of items) {
+  for (const [index, item] of items.entries()) {
     const id = itemId(item);
     if (id === '|') continue;
+    const disabled = disabledAt(index);
     const def = ITEMS[id];
     const label = (typeof item === 'object' && 'label' in item && item.label) || (ctx.locale as Record<string, string>)[id] || id;
     if (def?.menu) {
       const sub = def.menu(ctx);
-      data.push({ id, label, items: sub.map((e) => ({ id: `${id}:${e.id}`, label: e.label })) });
+      data.push({ id, label, disabled, items: sub.map((e) => ({ id: `${id}:${e.id}`, label: e.label })) });
       for (const e of sub) run.set(`${id}:${e.id}`, () => ctx.perform(e.command, ...e.args));
     } else {
-      data.push({ id, label, disabled: Boolean(typeof item === 'object' && item.disabled) || ctx.sourceMode });
+      data.push({ id, label, disabled });
       const custom = typeof item === 'object' ? (item as RichTextToolbarCustomItem) : ctx.extensionItems[id];
       run.set(id, def ? () => ctx.perform(id) : () => custom && ctx.custom(custom));
     }
@@ -267,15 +273,27 @@ export function EditorToolbar(props: EditorToolbarProps): ReactElement {
   const { items, overflow } = props;
   const ref = useRef<HTMLDivElement | null>(null);
   const widths = useRef<number[]>([]);
+  // The item ids the widths belong to.
+  const measured = useRef('');
   // How many items fit (null: all); layout-derived UI state.
   const [fit, setFit] = useState<number | null>(null);
   useLayoutEffect(() => {
     const root = ref.current;
     if (overflow !== 'menu' || !root || typeof ResizeObserver === 'undefined') return;
+    const ids = items.map(itemId).join(' ');
+    if (measured.current !== ids) {
+      measured.current = ids;
+      widths.current = [];
+    }
     const measure = () => {
       const slots = [...root.querySelectorAll<HTMLElement>(':scope > [data-salmon-slot]')];
       slots.forEach((slot, i) => {
-        if (!slot.hidden) widths.current[i] = slot.getBoundingClientRect().width;
+        const hidden = slot.hidden;
+        // A hidden slot has no width: it is shown for the first measurement of a new item, then keeps that one.
+        if (hidden && widths.current[i] !== undefined) return;
+        slot.hidden = false;
+        widths.current[i] = slot.getBoundingClientRect().width;
+        slot.hidden = hidden;
       });
       const gap = parseFloat(getComputedStyle(root).columnGap) || 0;
       const available = root.clientWidth;
@@ -300,7 +318,9 @@ export function EditorToolbar(props: EditorToolbarProps): ReactElement {
     return () => observer.disconnect();
   }, [overflow, items]);
   const hidden = fit === null ? [] : items.slice(fit);
-  const extra = hidden.length ? overflowEntries(hidden, ctx) : null;
+  // One character per hidden item, so the menu follows the editor state.
+  const off = useEditorState(ctx.store, (s) => hidden.map((item) => (itemDisabled(item, s, ctx) ? '1' : '0')).join(''));
+  const extra = hidden.length ? overflowEntries(hidden, ctx, (i) => off[i] === '1') : null;
   return (
     <ToolbarShell
       ref={(el) => {

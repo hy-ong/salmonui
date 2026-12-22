@@ -103,10 +103,23 @@ function collectInline(nodes: readonly HtmlNode[], marks: readonly InlineMark[],
       case 'a': {
         const content: InlineContent[] = [];
         collectInline(n.children, marks, content);
-        const texts = content.filter((c): c is InlineText => c.type === 'text');
-        const link: InlineLink = { type: 'link', href: n.attrs.href ?? '', content: texts };
-        if (n.attrs.target === '_blank') link.target = '_blank';
-        if (texts.length) out.push(link);
+        // A link holds text only: a line break or mention inside it splits the link around itself.
+        let texts: InlineText[] = [];
+        const flush = (): void => {
+          if (!texts.length) return;
+          const link: InlineLink = { type: 'link', href: n.attrs.href ?? '', content: texts };
+          if (n.attrs.target === '_blank') link.target = '_blank';
+          out.push(link);
+          texts = [];
+        };
+        for (const c of content) {
+          if (c.type === 'text') texts.push(c);
+          else {
+            flush();
+            out.push(c);
+          }
+        }
+        flush();
         break;
       }
       case 'img':

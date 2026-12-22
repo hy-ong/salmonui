@@ -79,10 +79,10 @@ export function BlockEditor(props: BlockEditorProps): ReactElement {
     if (client && value) client.controller.syncValue(value);
   }, [client, value]);
 
-  // Editable, ARIA attributes and the engine's own text follow the props and the locale text.
+  // Editable, ARIA attributes, decorations (an inline `highlight` changes on every render: only its presence counts) and the engine's own text follow the props and the locale text.
   useEffect(() => {
     client?.controller.refresh();
-  }, [client, readOnly, props['aria-label'], props['aria-labelledby'], locale.editor, locale.uploading, locale.codeLanguage, locale.codePlainText]);
+  }, [client, readOnly, props['aria-label'], props['aria-labelledby'], props.placeholder, Boolean(props.highlight), locale.editor, locale.uploading, locale.codeLanguage, locale.codePlainText]);
 
   const [actions] = useState<BlockEditorActions>(() => {
     const c = () => controllerRef.current;

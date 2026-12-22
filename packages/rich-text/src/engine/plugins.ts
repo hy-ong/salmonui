@@ -148,18 +148,28 @@ export function painterPlugin(onApplied: () => void): Plugin<PainterState | null
   });
 }
 
+/** Whether the text block at `pos` can become a `type`. A figure never can: its node holds the image, its text is only the caption. */
+export function canBecome(doc: PMNode, pos: number, type: NodeType): boolean {
+  const $pos = doc.resolve(pos);
+  const index = $pos.index();
+  return $pos.nodeAfter?.type.name !== 'figure' && $pos.parent.canReplaceWith(index, index + 1, type);
+}
+
 export function applyPainter(state: EditorState, painter: PainterState): Transaction {
   const tr = state.tr;
-  const { from, to } = state.selection;
-  for (const name of Object.keys(state.schema.marks)) {
-    if (name !== 'link') tr.removeMark(from, to, state.schema.marks[name]);
-  }
-  for (const mark of painter.marks) if (mark.type.name !== 'link') tr.addMark(from, to, mark);
-  if (painter.block) {
+  // Every range: a cell selection has one per cell, and its `from` and `to` cover a single cell.
+  for (const { $from, $to } of state.selection.ranges) {
+    const from = $from.pos;
+    const to = $to.pos;
+    for (const name of Object.keys(state.schema.marks)) {
+      if (name !== 'link') tr.removeMark(from, to, state.schema.marks[name]);
+    }
+    for (const mark of painter.marks) if (mark.type.name !== 'link') tr.addMark(from, to, mark);
+    if (!painter.block) continue;
     const { type, attrs } = painter.block;
     state.doc.nodesBetween(from, to, (node, pos) => {
       if (!node.isTextblock || node.type.spec.code) return true;
-      if (type.validContent(node.content)) tr.setNodeMarkup(tr.mapping.map(pos), type, { ...attrs, blockId: node.attrs['blockId'] ?? null });
+      if (type.validContent(node.content) && canBecome(tr.doc, pos, type)) tr.setNodeMarkup(pos, type, { ...attrs, blockId: node.attrs['blockId'] ?? null });
       return false;
     });
   }

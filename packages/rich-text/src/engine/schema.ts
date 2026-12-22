@@ -3,7 +3,7 @@
 // array spec so ./serialize.ts can write HTML without a DOM.
 import { Schema, type AttributeSpec, type DOMOutputSpec, type MarkSpec, type Node as PMNode, type NodeSpec } from 'prosemirror-model';
 import { tableNodes } from 'prosemirror-tables';
-import { parseStyle } from '../html/policy.js';
+import { cleanLineHeight, embedAllowed, parseStyle } from '../html/policy.js';
 
 type DomLike = { getAttribute(name: string): string | null; textContent: string | null };
 const style = (dom: DomLike) => parseStyle(dom.getAttribute('style') ?? '');
@@ -13,7 +13,6 @@ const int = (value: string | null, fallback: number | null = null): number | nul
 };
 
 const ALIGN = new Set(['left', 'center', 'right', 'justify']);
-const LINE_HEIGHT = /^(?:\d+(?:\.\d+)?%?)$/;
 const BULLET = new Set(['disc', 'circle', 'square']);
 const ORDERED = new Set(['decimal', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman']);
 const TONES = new Set(['info', 'success', 'warning', 'danger', 'neutral']);
@@ -30,7 +29,7 @@ function readText(dom: DomLike) {
   const align = s.get('text-align') ?? null;
   const lh = s.get('line-height') ?? null;
   const indent = int(dom.getAttribute('data-indent'), 0)!;
-  return { textAlign: align && ALIGN.has(align) ? align : null, lineHeight: lh && LINE_HEIGHT.test(lh) ? lh : null, indent: Math.max(0, Math.min(8, indent)), ...readId(dom) };
+  return { textAlign: align && ALIGN.has(align) ? align : null, lineHeight: lh && cleanLineHeight(lh), indent: Math.max(0, Math.min(8, indent)), ...readId(dom) };
 }
 
 function idAttrs(node: PMNode): Record<string, string> {
@@ -56,11 +55,8 @@ export interface SchemaOptions {
 }
 
 export function hostAllowed(src: string | null, hosts: readonly string[]): boolean {
-  if (!src) return false;
-  const m = /^https?:\/\/([^/?#:]+)/i.exec(src);
-  if (!m) return false;
-  const host = m[1]!.toLowerCase();
-  return hosts.some((h) => host === h.toLowerCase() || host.endsWith(`.${h.toLowerCase()}`));
+  // The sanitizer's rule, so an embed it keeps is not lost in the document.
+  return src !== null && embedAllowed(src, hosts);
 }
 
 function media(tag: 'audio' | 'video'): NodeSpec {
@@ -256,6 +252,8 @@ export function createSchema(options: SchemaOptions = {}): Schema {
       inline: true,
       group: 'inline',
       selectable: false,
+      // Line breaks survive a change between text and code blocks.
+      linebreakReplacement: true,
       parseDOM: [{ tag: 'br' }],
       toDOM: () => ['br'],
       leafText: () => '\n',

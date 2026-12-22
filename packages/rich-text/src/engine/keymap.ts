@@ -1,12 +1,14 @@
 // Key bindings and input rules. `keyBindings` overrides the
 // default table.
-import { baseKeymap, chainCommands, createParagraphNear, exitCode, liftEmptyBlock, newlineInCode, splitBlock } from 'prosemirror-commands';
-import { InputRule, inputRules, textblockTypeInputRule, wrappingInputRule } from 'prosemirror-inputrules';
+import { baseKeymap, chainCommands, createParagraphNear, exitCode, liftEmptyBlock, newlineInCode, splitBlock, splitBlockAs } from 'prosemirror-commands';
+import { InputRule, inputRules, wrappingInputRule } from 'prosemirror-inputrules';
 import { keymap } from 'prosemirror-keymap';
 import { splitListItem } from 'prosemirror-schema-list';
 import { goToNextCell } from 'prosemirror-tables';
 import type { Command, Plugin } from 'prosemirror-state';
-import type { Schema } from 'prosemirror-model';
+import { canJoin, findWrapping } from 'prosemirror-transform';
+import type { NodeType, Schema } from 'prosemirror-model';
+import { canBecome } from './plugins.js';
 import type { RichTextKeyBindings } from './types.js';
 
 /** Default shortcut table: key -> command or action id. */
@@ -71,7 +73,11 @@ export function keymaps(schema: Schema, options: KeymapOptions): Plugin[] {
   };
   const listItem = schema.nodes['list_item']!;
   const taskItem = schema.nodes['task_item']!;
-  const paragraphBreak = chainCommands(newlineInCode, splitListItem(listItem), splitListItem(taskItem), createParagraphNear, liftEmptyBlock, splitBlock);
+  // Inside a caption the rest becomes a paragraph: a plain split would copy the figure with its image.
+  const splitCaption: Command = (state, dispatch) =>
+    state.selection.$from.parent.type.name === 'figure' && splitBlockAs((_node, atEnd, $from) => (atEnd || $from.parentOffset === 0 ? null : { type: schema.nodes['paragraph']! }))(state, dispatch);
+  // A new checklist item starts unchecked.
+  const paragraphBreak = chainCommands(newlineInCode, splitListItem(listItem), splitListItem(taskItem, { checked: false }), createParagraphNear, liftEmptyBlock, splitCaption, splitBlock);
   const enter = options.enterKey === 'br' ? chainCommands(newlineInCode, hardBreak) : paragraphBreak;
   const shiftEnter = options.shiftEnterKey === 'p' || options.shiftEnterKey === 'div' ? paragraphBreak : chainCommands(exitCode, hardBreak);
   const editing: Record<string, Command> = { Enter: enter, 'Shift-Enter': shiftEnter };
@@ -87,13 +93,30 @@ export function keymaps(schema: Schema, options: KeymapOptions): Plugin[] {
 
 export function rules(schema: Schema, extra: readonly InputRule[]): Plugin {
   const n = schema.nodes;
+  // Turns the text block into `type` and keeps its block id; not in a figure caption, which would lose the image.
+  const blockRule = (match: RegExp, type: NodeType, attrs: (m: RegExpMatchArray) => Record<string, unknown>): InputRule =>
+    new InputRule(match, (state, m, start, end) => {
+      const $start = state.doc.resolve(start);
+      if (!canBecome(state.doc, $start.before(), type)) return null;
+      return state.tr.delete(start, end).setBlockType(start, start, type, { ...attrs(m), blockId: $start.parent.attrs['blockId'] ?? null });
+    });
   const list: InputRule[] = [
     wrappingInputRule(/^\s*>\s$/, n['blockquote']!),
     wrappingInputRule(/^\s*([-+*])\s$/, n['bullet_list']!),
     wrappingInputRule(/^(\d+)\.\s$/, n['ordered_list']!, (m) => ({ start: Number(m[1]) }), (m, node) => node.childCount + Number(node.attrs['start']) === Number(m[1])),
-    wrappingInputRule(/^\[( |x)?\]\s$/, n['task_list']!),
-    textblockTypeInputRule(/^(#{1,6})\s$/, n['heading']!, (m) => ({ level: m[1]!.length })),
-    textblockTypeInputRule(/^```([\w+#-]*)\s$/, n['code_block']!, (m) => ({ language: m[1] || null })),
+    wrappingInputRule(/^\[ ?\]\s$/, n['task_list']!),
+    // `[x] ` starts a checked item (`wrappingInputRule` sets attributes of the list only).
+    new InputRule(/^\[x\]\s$/, (state, _match, start, end) => {
+      const tr = state.tr.delete(start, end);
+      const range = tr.doc.resolve(start).blockRange();
+      const wrapping = range && findWrapping(range, n['task_list']!);
+      if (!range || !wrapping) return null;
+      tr.wrap(range, wrapping.map((w) => (w.type === n['task_item'] ? { type: w.type, attrs: { ...w.attrs, checked: true } } : w)));
+      if (tr.doc.resolve(start - 1).nodeBefore?.type === n['task_list'] && canJoin(tr.doc, start - 1)) tr.join(start - 1);
+      return tr;
+    }),
+    blockRule(/^(#{1,6})\s$/, n['heading']!, (m) => ({ level: m[1]!.length })),
+    blockRule(/^```([\w+#-]*)\s$/, n['code_block']!, (m) => ({ language: m[1] || null })),
     ...extra,
   ];
   return inputRules({ rules: list });

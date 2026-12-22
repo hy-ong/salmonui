@@ -1,13 +1,13 @@
 // Built-in commands over ProseMirror
 // transactions. They run headless: `exec` applies a command to the engine
 // state with or without a view.
-import { lift, selectAll, setBlockType, toggleMark, wrapIn } from 'prosemirror-commands';
+import { lift, selectAll, toggleMark, wrapIn } from 'prosemirror-commands';
 import { redo } from 'prosemirror-history';
 import { liftListItem, sinkListItem, wrapInList } from 'prosemirror-schema-list';
-import { NodeSelection, TextSelection, type Command, type EditorState } from 'prosemirror-state';
+import { NodeSelection, Selection, TextSelection, type Command, type EditorState } from 'prosemirror-state';
 import { addColumnAfter, addColumnBefore, addRowAfter, addRowBefore, deleteColumn, deleteRow, deleteTable, isInTable, mergeCells, splitCell, toggleHeaderRow } from 'prosemirror-tables';
 import { Slice, type Mark, type MarkType, type Node as PMNode, type NodeType, type ResolvedPos, type Schema } from 'prosemirror-model';
-import { applyPainter, findKey, findMatches, limitedUndo, painterKey, type FindState } from './plugins.js';
+import { applyPainter, canBecome, findKey, findMatches, limitedUndo, painterKey, type FindState } from './plugins.js';
 import type { RichTextCommands } from './types.js';
 
 export interface CommandContext {
@@ -15,6 +15,8 @@ export interface CommandContext {
   state(): EditorState;
   exec(command: Command): boolean;
   parseSlice(html: string): Slice;
+  /** The URL when it may be embedded (`embedHosts`), else null. */
+  embedUrl(src: string): string | null;
 }
 
 const SAFE_URL = /^(?:https?:|mailto:|tel:|#|\/|\.{0,2}\/|[^:]*$)/i;
@@ -25,9 +27,9 @@ export function safeHref(href: string): boolean {
 }
 
 export function markActive(state: EditorState, type: MarkType): boolean {
-  const { from, $from, to, empty } = state.selection;
+  const { $from, empty, ranges } = state.selection;
   if (empty) return Boolean(type.isInSet(state.storedMarks ?? $from.marks()));
-  return state.doc.rangeHasMark(from, to, type);
+  return ranges.some((r) => state.doc.rangeHasMark(r.$from.pos, r.$to.pos, type));
 }
 
 export function markValue(state: EditorState, type: MarkType): string | null {
@@ -66,15 +68,17 @@ function linkRange($pos: ResolvedPos, type: MarkType): { from: number; to: numbe
   return { from: fromPos, to: toPos };
 }
 
+// Selections are read as ranges: a cell selection has one per cell, and its `from` and `to` cover a single cell.
 function textblocks(state: EditorState, visit: (node: PMNode, pos: number) => void): void {
-  const { from, to } = state.selection;
-  state.doc.nodesBetween(from, to, (node, pos) => {
-    if (node.isTextblock) {
-      visit(node, pos);
-      return false;
-    }
-    return true;
-  });
+  for (const { $from, $to } of state.selection.ranges) {
+    state.doc.nodesBetween($from.pos, $to.pos, (node, pos) => {
+      if (node.isTextblock) {
+        visit(node, pos);
+        return false;
+      }
+      return true;
+    });
+  }
 }
 
 function setTextAttr(name: string, value: unknown): Command {
@@ -89,16 +93,33 @@ function setTextAttr(name: string, value: unknown): Command {
   };
 }
 
+/** One indent level more or less for every selected text block, each from its own level. */
+function shiftIndent(step: 1 | -1): Command {
+  return (state, dispatch) => {
+    const tr = state.tr;
+    textblocks(state, (node, pos) => {
+      if (!('indent' in node.attrs)) return;
+      const indent = Math.max(0, Math.min(8, (node.attrs['indent'] as number) + step));
+      if (indent !== node.attrs['indent']) tr.setNodeMarkup(pos, undefined, { ...node.attrs, indent });
+    });
+    if (!tr.docChanged) return false;
+    dispatch?.(tr);
+    return true;
+  };
+}
+
 function styleMark(type: MarkType, value: string | null): Command {
   return (state, dispatch) => {
-    const { from, to, empty } = state.selection;
+    const { empty, ranges } = state.selection;
     const tr = state.tr;
     if (empty) {
       tr.removeStoredMark(type);
       if (value) tr.addStoredMark(type.create({ value }));
     } else {
-      tr.removeMark(from, to, type);
-      if (value) tr.addMark(from, to, type.create({ value }));
+      for (const { $from, $to } of ranges) {
+        tr.removeMark($from.pos, $to.pos, type);
+        if (value) tr.addMark($from.pos, $to.pos, type.create({ value }));
+      }
     }
     dispatch?.(tr);
     return true;
@@ -107,19 +128,21 @@ function styleMark(type: MarkType, value: string | null): Command {
 
 function changeCase(upper: boolean): Command {
   return (state, dispatch) => {
-    const { from, to, empty } = state.selection;
+    const { from, to, empty, ranges } = state.selection;
     if (empty) return false;
     const tr = state.tr;
-    state.doc.nodesBetween(from, to, (node, pos) => {
-      if (!node.isText) return true;
-      const start = Math.max(from, pos);
-      const end = Math.min(to, pos + node.nodeSize);
-      const text = node.text!.slice(start - pos, end - pos);
-      const next = upper ? text.toUpperCase() : text.toLowerCase();
-      if (next !== text) tr.replaceWith(tr.mapping.map(start), tr.mapping.map(end), state.schema.text(next, node.marks));
-      return false;
-    });
-    tr.setSelection(TextSelection.create(tr.doc, from, tr.mapping.map(to)));
+    for (const range of ranges) {
+      state.doc.nodesBetween(range.$from.pos, range.$to.pos, (node, pos) => {
+        if (!node.isText) return true;
+        const start = Math.max(range.$from.pos, pos);
+        const end = Math.min(range.$to.pos, pos + node.nodeSize);
+        const text = node.text!.slice(start - pos, end - pos);
+        const next = upper ? text.toUpperCase() : text.toLowerCase();
+        if (next !== text) tr.replaceWith(tr.mapping.map(start), tr.mapping.map(end), state.schema.text(next, node.marks));
+        return false;
+      });
+    }
+    if (state.selection instanceof TextSelection) tr.setSelection(TextSelection.create(tr.doc, from, tr.mapping.map(to)));
     dispatch?.(tr);
     return true;
   };
@@ -144,6 +167,18 @@ function toggleList(ctx: CommandContext, typeName: 'bullet_list' | 'ordered_list
     const sameItem = list.node.type.contentMatch.defaultType === item;
     if (sameItem) {
       return ctx.exec((state, dispatch) => (dispatch?.(state.tr.setNodeMarkup(list.pos, type, { ...(type.name === 'task_list' ? {} : { listStyle: style ?? null }), blockId: list.node.attrs['blockId'] ?? null })), true));
+    }
+    // Nested in another item: converted in place (lifting would only move the items to the outer list).
+    if (/^(?:list|task)_item$/.test(ctx.state().doc.resolve(list.pos).parent.type.name)) {
+      return ctx.exec((state, dispatch) => {
+        const items: PMNode[] = [];
+        list.node.forEach((child) => items.push(item.create({ blockId: child.attrs['blockId'] ?? null }, child.content)));
+        const next = type.create({ ...(typeName === 'task_list' ? {} : { listStyle: style ?? null }), blockId: list.node.attrs['blockId'] ?? null }, items);
+        const tr = state.tr.replaceWith(list.pos, list.pos + list.node.nodeSize, next);
+        // Same sizes, so the selection keeps its positions.
+        dispatch?.(tr.setSelection(Selection.fromJSON(tr.doc, state.selection.toJSON())));
+        return true;
+      });
     }
     ctx.exec(liftListItem(list.node.type.contentMatch.defaultType!));
   }
@@ -184,13 +219,19 @@ export function createCommands(ctx: CommandContext): RichTextCommands {
   const blockType = (type: NodeType, attrs: Record<string, unknown>) =>
     ctx.exec((state, dispatch) => {
       const tr = state.tr;
+      let codeOnly = true;
+      textblocks(state, (node) => void (codeOnly &&= Boolean(node.type.spec.code)));
       textblocks(state, (node, pos) => {
-        if (node.type.spec.code && type !== node.type) return;
+        // Code blocks among other blocks stay code.
+        if (node.type.spec.code && type !== node.type && !codeOnly) return;
+        if (!canBecome(state.doc, pos, type)) return;
         const keep = 'textAlign' in node.attrs ? { textAlign: node.attrs['textAlign'], lineHeight: node.attrs['lineHeight'], indent: node.attrs['indent'] } : {};
         const next = { ...(type.spec.code ? {} : keep), ...attrs, blockId: node.attrs['blockId'] ?? null };
-        if (type.validContent(node.content) || type.spec.code) tr.setBlockType(pos, pos + node.nodeSize, type, next);
+        // Mapped: a change to code drops inline atoms of the blocks before.
+        const at = tr.mapping.map(pos);
+        if (type.validContent(node.content) || type.spec.code) tr.setBlockType(at, at + 1, type, next);
       });
-      if (!tr.docChanged) return setBlockType(type, attrs)(state, dispatch);
+      if (!tr.docChanged) return false;
       dispatch?.(tr);
       return true;
     });
@@ -228,15 +269,13 @@ export function createCommands(ctx: CommandContext): RichTextCommands {
       const state = ctx.state();
       const item = ancestor(state, (node) => node.type === n['list_item'] || node.type === n['task_item']);
       if (item) return ctx.exec(sinkListItem(item.node.type));
-      const parent = state.selection.$from.parent;
-      return ctx.exec(setTextAttr('indent', Math.min(8, ((parent.attrs['indent'] as number) ?? 0) + 1)));
+      return ctx.exec(shiftIndent(1));
     },
     outdent: () => {
       const state = ctx.state();
       const item = ancestor(state, (node) => node.type === n['list_item'] || node.type === n['task_item']);
       if (item) return ctx.exec(liftListItem(item.node.type));
-      const indent = (state.selection.$from.parent.attrs['indent'] as number) ?? 0;
-      return indent > 0 ? ctx.exec(setTextAttr('indent', indent - 1)) : false;
+      return ctx.exec(shiftIndent(-1));
     },
     bulletList: (style) => toggleList(ctx, 'bullet_list', style),
     orderedList: (style) => toggleList(ctx, 'ordered_list', style),
@@ -249,12 +288,11 @@ export function createCommands(ctx: CommandContext): RichTextCommands {
     horizontalRule: () => ctx.exec(insertNode(n['horizontal_rule']!.create())),
     clearFormat: () =>
       ctx.exec((state, dispatch) => {
-        const { from, to } = state.selection;
         const tr = state.tr;
-        for (const [name, type] of Object.entries(m)) if (name !== 'link') tr.removeMark(from, to, type);
+        for (const { $from, $to } of state.selection.ranges) for (const [name, type] of Object.entries(m)) if (name !== 'link') tr.removeMark($from.pos, $to.pos, type);
         if (state.selection.empty) tr.setStoredMarks([]);
         textblocks(state, (node, pos) => {
-          if (node.type.spec.code) return;
+          if (node.type.spec.code || !canBecome(tr.doc, pos, n['paragraph']!)) return;
           tr.setNodeMarkup(pos, n['paragraph'], { blockId: node.attrs['blockId'] ?? null });
         });
         dispatch?.(tr);
@@ -265,7 +303,7 @@ export function createCommands(ctx: CommandContext): RichTextCommands {
       const type = m['link']!;
       const attrs = { href: link.href.trim(), title: link.title || null, target: link.target === '_blank' ? '_blank' : null };
       return ctx.exec((state, dispatch) => {
-        const { from, to, empty, $from } = state.selection;
+        const { from, to, empty, $from, ranges } = state.selection;
         const tr = state.tr;
         if (empty) {
           const range = linkRange($from, type);
@@ -283,7 +321,7 @@ export function createCommands(ctx: CommandContext): RichTextCommands {
           if (link.text !== undefined && link.text !== '' && link.text !== state.doc.textBetween(from, to)) {
             tr.insertText(link.text, from, to);
             tr.addMark(from, from + link.text.length, type.create(attrs));
-          } else tr.removeMark(from, to, type).addMark(from, to, type.create(attrs));
+          } else for (const r of ranges) tr.removeMark(r.$from.pos, r.$to.pos, type).addMark(r.$from.pos, r.$to.pos, type.create(attrs));
         }
         dispatch?.(tr);
         return true;
@@ -292,10 +330,13 @@ export function createCommands(ctx: CommandContext): RichTextCommands {
     unsetLink: () =>
       ctx.exec((state, dispatch) => {
         const type = m['link']!;
-        const { from, to, empty, $from } = state.selection;
-        const range = empty ? linkRange($from, type) : { from, to };
-        if (!range || !state.doc.rangeHasMark(range.from, range.to, type)) return false;
-        dispatch?.(state.tr.removeMark(range.from, range.to, type));
+        const { empty, $from } = state.selection;
+        const link = empty ? linkRange($from, type) : null;
+        const ranges = empty ? (link ? [link] : []) : state.selection.ranges.map((r) => ({ from: r.$from.pos, to: r.$to.pos }));
+        if (!ranges.some((r) => state.doc.rangeHasMark(r.from, r.to, type))) return false;
+        const tr = state.tr;
+        for (const r of ranges) tr.removeMark(r.from, r.to, type);
+        dispatch?.(tr);
         return true;
       }),
     insertImage: (image) => {
@@ -326,7 +367,12 @@ export function createCommands(ctx: CommandContext): RichTextCommands {
       }),
     insertAudio: (media) => ctx.exec(insertNode(n['audio']!.create({ src: media.src }))),
     insertVideo: (media) => ctx.exec(insertNode(n['video']!.create({ src: media.src, width: media.width ?? null, height: media.height ?? null }))),
-    insertEmbed: (media) => ctx.exec(insertNode(n['embed']!.create({ src: media.src, width: media.width ?? null, height: media.height ?? null }))),
+    insertEmbed: (media) => {
+      // The editor shows a live iframe: only what the sanitizer would keep in the value.
+      const src = ctx.embedUrl(media.src);
+      if (src === null) return false;
+      return ctx.exec(insertNode(n['embed']!.create({ src, width: media.width ?? null, height: media.height ?? null })));
+    },
     deleteNode: () =>
       ctx.exec((state, dispatch) => {
         if (!(state.selection instanceof NodeSelection)) return false;
@@ -389,10 +435,10 @@ export function createCommands(ctx: CommandContext): RichTextCommands {
       const state = find(ctx);
       if (!state || state.index < 0) return false;
       const match = state.matches[state.index]!;
-      const index = state.index;
       ctx.exec((s, dispatch) => (dispatch?.(s.tr.insertText(text, match.from, match.to)), true));
+      // The next match after the replacement, which may contain the query itself; else the first.
       const after = find(ctx);
-      if (after?.matches.length) selectMatch(ctx, Math.min(index, after.matches.length - 1));
+      if (after?.matches.length) selectMatch(ctx, Math.max(0, after.matches.findIndex((x) => x.from >= match.from + text.length)));
       return true;
     },
     replaceAll: (text) => {
@@ -413,7 +459,7 @@ export function createCommands(ctx: CommandContext): RichTextCommands {
         const { $from } = state.selection;
         const marks = state.selection.empty ? (state.storedMarks ?? $from.marks()) : ($from.nodeAfter?.marks ?? $from.marks());
         const parent = $from.parent;
-        const block = parent.isTextblock && !parent.type.spec.code ? { type: parent.type, attrs: { ...parent.attrs } } : null;
+        const block = parent.isTextblock && !parent.type.spec.code && parent.type.name !== 'figure' ? { type: parent.type, attrs: { ...parent.attrs } } : null;
         dispatch?.(state.tr.setMeta(painterKey, { marks, block, sticky }));
         return true;
       }),

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createEngine, createEngineSync, DEFAULT_KEY_BINDINGS, toolbarState } from '../dist/engine/load.js';
 import { loadRichTextEngine } from '@salmonui/rich-text';
+import { CellSelection } from 'prosemirror-tables';
 
 const VOCAB =
   '<h2 style="text-align:center">Title</h2>' +
@@ -45,6 +46,15 @@ describe('headless engine', () => {
     const src = '<iframe src="https://www.youtube-nocookie.com/embed/1" width="560" height="315"></iframe>';
     assert.equal(createEngineSync({ html: src }).getHtml(), '');
     assert.equal(createEngineSync({ html: src, embedHosts: ['www.youtube-nocookie.com'] }).getHtml(), '<iframe src="https://www.youtube-nocookie.com/embed/1" width="560" height="315" allowfullscreen></iframe>');
+  });
+
+  it('inserts only embeds the sanitizer keeps, and reads a *.host embed back', () => {
+    const engine = createEngineSync({ html: '<p>x</p>', embedHosts: ['*.x.dev'] });
+    assert.equal(engine.commands.insertEmbed({ src: 'javascript:alert(1)' }), false);
+    assert.equal(engine.commands.insertEmbed({ src: 'https://other.dev/1' }), false);
+    assert.equal(engine.commands.insertEmbed({ src: 'https://v.x.dev/1' }), true);
+    engine.setHtml(engine.getHtml());
+    assert.match(engine.getHtml(), /<iframe src="https:\/\/v\.x\.dev\/1"/);
   });
 
   it('getHtml({ xhtml: true }) self-closes void tags and getText joins blocks', () => {
@@ -144,6 +154,29 @@ describe('paragraph formatting commands', () => {
     assert.match(engine.getHtml(), /<hr>/);
   });
 
+  it('indents every selected paragraph from its own level', () => {
+    const engine = createEngineSync({ html: '<p>a</p><p data-indent="2">b</p>' });
+    engine.setSelection(1, 5);
+    engine.commands.indent();
+    assert.equal(engine.getHtml(), '<p data-indent="1">a</p><p data-indent="3">b</p>');
+  });
+
+  it('converts a nested list in place', () => {
+    const engine = createEngineSync({ html: '<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul>' });
+    engine.setSelection(8);
+    engine.commands.taskList();
+    assert.equal(engine.getHtml(), '<ul><li><p>a</p><ul data-type="checklist"><li data-checked="false"><p>b</p></li></ul></li></ul>');
+  });
+
+  it('keeps the image when the block type changes in a figure caption', () => {
+    const html = '<figure><img src="https://x.dev/a.png" alt="A"><figcaption>Cap</figcaption></figure>';
+    const engine = createEngineSync({ html });
+    engine.setSelection(2);
+    assert.equal(engine.commands.heading(2), false);
+    engine.commands.clearFormat();
+    assert.equal(engine.getHtml(), html);
+  });
+
   it('bulleted, numbered and checklists with styles, nesting and switching', () => {
     const engine = createEngineSync({ html: '<p>a</p><p>b</p>' });
     engine.setSelection(1, 5);
@@ -228,6 +261,23 @@ describe('links, images, media and tables', () => {
     assert.doesNotMatch(engine.getHtml(), /table/);
   });
 
+  it('formats every cell of a cell selection', () => {
+    const engine = createEngineSync({ html: '<table><tbody><tr><td><p>a</p></td><td><p>b</p></td></tr></tbody></table>' });
+    engine.dispatch(engine.state.tr.setSelection(CellSelection.create(engine.state.doc, 2, 7)));
+    engine.commands.color('red');
+    engine.commands.heading(2);
+    assert.equal(engine.getHtml(), '<table><tbody><tr><td><h2><span style="color:red">a</span></h2></td><td><h2><span style="color:red">b</span></h2></td></tr></tbody></table>');
+  });
+
+  it('line breaks survive a change to a code block and back', () => {
+    const engine = createEngineSync({ html: '<p>a<br>b</p>' });
+    engine.setSelection(2);
+    engine.commands.codeBlock();
+    assert.equal(engine.getHtml(), '<pre><code>a\nb</code></pre>');
+    engine.commands.codeBlock();
+    assert.equal(engine.getHtml(), '<p>a<br>b</p>');
+  });
+
   it('code blocks keep text only and their language', () => {
     const engine = createEngineSync({ html: '<p>let <strong>x</strong></p>' });
     engine.setSelection(2);
@@ -298,6 +348,23 @@ describe('history, maxLength, find and replace, format painter', () => {
     assert.equal(engine.getHtml(), '<p>cow cow dog</p><p>concat</p>');
     engine.commands.clearFind();
     assert.equal(toolbarState(engine).findCount, 0);
+  });
+
+  it('replace moves on when the replacement contains the query', () => {
+    const engine = createEngineSync({ html: '<p>cat cat</p>' });
+    engine.commands.find('cat');
+    engine.commands.replace('cats');
+    engine.commands.replace('cats');
+    assert.equal(engine.getHtml(), '<p>cats cats</p>');
+  });
+
+  it('format painter skips blocks that cannot take the block format', () => {
+    const engine = createEngineSync({ html: '<h2>a</h2><ul><li><p>b</p></li></ul>' });
+    engine.setSelection(1);
+    engine.commands.copyFormat();
+    engine.setSelection(6, 7);
+    engine.commands.applyFormat();
+    assert.equal(engine.getHtml(), '<h2>a</h2><ul><li><p>b</p></li></ul>');
   });
 
   it('format painter copies marks and the block format; sticky keeps applying until cancelled', () => {

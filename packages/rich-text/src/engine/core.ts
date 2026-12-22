@@ -12,6 +12,7 @@ import { columnResizing, tableEditing } from 'prosemirror-tables';
 import { createSchema } from './schema.js';
 import { parseShim } from './dom-shim.js';
 import { serializeHtml, serializeText } from './serialize.js';
+import { cleanUrl, embedAllowed } from '../html/policy.js';
 import { createCommands } from './commands.js';
 import { keymaps, rules } from './keymap.js';
 import {
@@ -39,7 +40,7 @@ import {
   type SuggestTrigger,
 } from './plugins.js';
 import { CODE_LANGUAGE_SELECT, labelCodeLanguage, nodeViews, type CodeLanguageText } from './nodeviews.js';
-import type { SanitizeHook } from '../html/index.js';
+import { parseHtml, serializeHtml as serializeNodes, type SanitizeHook } from '../html/index.js';
 import { paragraphsAsDiv, sanitizeFor } from './html-out.js';
 import type { RichTextCommandName, RichTextCommands, RichTextExtension, RichTextKeyBindings, RichTextSelection } from './types.js';
 import type { MentionEditorInsertion, MentionEditorTarget } from '@salmonui/dropdowns/mention';
@@ -132,7 +133,16 @@ export class RichTextEngine {
     const extensions = options.extensions ?? [];
     this.schema = schema ?? engineSchema(options);
     this.extensionCommands = Object.assign({}, ...extensions.map((e) => e.commands ?? {}));
-    this.commands = createCommands({ schema: this.schema, state: () => this.state, exec: (cmd) => this.exec(cmd), parseSlice: (html) => this.parseSlice(html) });
+    this.commands = createCommands({
+      schema: this.schema,
+      state: () => this.state,
+      exec: (cmd) => this.exec(cmd),
+      parseSlice: (html) => this.parseSlice(html),
+      embedUrl: (src) => {
+        const url = cleanUrl(src, 'embed');
+        return url !== null && embedAllowed(url, options.embedHosts ?? []) ? url : null;
+      },
+    });
     // An extension's history (the /collab Yjs undo manager) replaces undo and redo.
     this.historyCommands = extensions.find((e) => e.history)?.history ?? null;
     const replaced = this.historyCommands;
@@ -205,10 +215,9 @@ export class RichTextEngine {
 
   getHtml(options: { readonly xhtml?: boolean | undefined } = {}): string {
     if (isEmptyDoc(this.state.doc)) return '';
-    const div = this.#options.paragraphTag === 'div';
-    if (options.xhtml) return serializeHtml(this.state.doc, { xhtml: true, paragraphTag: div ? 'div' : 'p' });
-    const html = this.#sanitize(serializeHtml(this.state.doc));
-    return div ? paragraphsAsDiv(html) : html;
+    const clean = this.#sanitize(serializeHtml(this.state.doc));
+    const html = this.#options.paragraphTag === 'div' ? paragraphsAsDiv(clean) : clean;
+    return options.xhtml ? serializeNodes(parseHtml(html), { xhtml: true }) : html;
   }
 
   getText(): string {
@@ -348,6 +357,8 @@ export class RichTextEngine {
         tr.insert(target, kind === 'image' ? node : node);
         this.dispatch(tr);
       } catch (error) {
+        // Aborted by destroy(): the editor is gone, and a rejected fetch is not an upload error.
+        if (controller.signal.aborted) return;
         this.dispatch(this.state.tr.setMeta(uploadKey, { remove: id }));
         this.#options.onUploadError?.(error, file);
       } finally {
@@ -473,7 +484,10 @@ export class RichTextEngine {
       this.view.setProps({});
       // In place: the views and their state stay. Both DOM parts ignore mutations.
       const code = this.#codeLanguageText();
-      for (const el of this.view.dom.querySelectorAll<HTMLSelectElement>(`.${CODE_LANGUAGE_SELECT}`)) labelCodeLanguage(el, code);
+      for (const el of this.view.dom.querySelectorAll<HTMLSelectElement>(`.${CODE_LANGUAGE_SELECT}`)) {
+        labelCodeLanguage(el, code);
+        el.disabled = !this.view.editable;
+      }
       const uploading = this.#uploadLabel();
       // A status region: rewriting the same text could announce it again.
       for (const el of this.view.dom.querySelectorAll(`.${UPLOADING}`)) if (el.textContent !== uploading) el.textContent = uploading;

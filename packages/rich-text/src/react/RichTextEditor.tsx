@@ -169,7 +169,8 @@ export function RichTextEditor<TMention = MentionItem>(props: RichTextEditorProp
     }
     const text = sourceRef.current?.value ?? source;
     setSource(null);
-    engine.setHtml(text, { addToHistory: true });
+    // Read only, the source view only shows the HTML.
+    if (!readOnly && !disabled) engine.setHtml(text, { addToHistory: true });
     refocus();
   };
   const action = (actionId: string, args: readonly unknown[]): boolean => {
@@ -408,7 +409,10 @@ export function RichTextEditor<TMention = MentionItem>(props: RichTextEditorProp
     if (!callback) return;
     for (const popup of [popupId, quickItems ? quickId : null]) {
       if (!popup) continue;
-      if (!fire(callback, { popup })) setSuppressed((s) => (s ? `${s}|${popup}` : popup));
+      if (fire(callback, { popup })) continue;
+      // The picker is open until it closes itself, which one that never shows cannot do.
+      if (popup === 'emoji' && picker) setPicker(false);
+      else setSuppressed((s) => (s ? `${s}|${popup}` : popup));
     }
   }, [popupKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const blocked = (popup: string | null) => Boolean(popup && suppressed?.split('|').includes(popup));
@@ -536,7 +540,7 @@ export function RichTextEditor<TMention = MentionItem>(props: RichTextEditorProp
             suppressContentEditableWarning
             dangerouslySetInnerHTML={{ __html: initial.html }}
           />
-          {source !== null ? <textarea ref={sourceRef} className="salmon-rich-text__source" aria-label={locale.sourceCodeLabel} defaultValue={source} spellCheck={false} /> : null}
+          {source !== null ? <textarea ref={sourceRef} className="salmon-rich-text__source" aria-label={locale.sourceCodeLabel} defaultValue={source} readOnly={readOnly} disabled={disabled} spellCheck={false} /> : null}
         </div>
         {toolbarPosition === 'bottom' ? toolbarEl : null}
         {showCount || maxLength !== undefined ? (
