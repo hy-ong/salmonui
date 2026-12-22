@@ -212,6 +212,9 @@ const arraySources = new WeakMap<object, Map<string, DataSource<unknown>>>();
  */
 export function createChildDataSource<Child>(source: readonly Child[] | DataSource<Child>, scope: ChildScope): DataSource<Child> {
   const getRowId = scope.getRowId as ((row: Child, index: number) => RowId) | undefined;
+  const stamp = (row: Child): Child => (readField(row, scope.childField) === undefined ? writeField(row, scope.childField, scope.value) : row);
+  const stampAdded = (request: WriteRequest<Child>): WriteRequest<Child> =>
+    request.added.length ? { ...request, added: request.added.map((a) => ({ tempId: a.tempId, row: stamp(a.row) })) } : request;
   if (Array.isArray(source)) {
     const rows = source as readonly Child[];
     let byKey = arraySources.get(rows);
@@ -219,19 +222,16 @@ export function createChildDataSource<Child>(source: readonly Child[] | DataSour
     const key = `${scope.childField}\u0000${relationKey(scope.value)}`;
     let hit = byKey.get(key) as DataSource<Child> | undefined;
     if (!hit) {
-      hit = createLocalDataSource<Child>(childRowsOf(rows, scope.childField, scope.value), getRowId ? { getRowId } : {});
+      const local = createLocalDataSource<Child>(childRowsOf(rows, scope.childField, scope.value), getRowId ? { getRowId } : {});
+      hit = { ...local, write: (request: WriteRequest<Child>) => local.write(stampAdded(request)) };
       byKey.set(key, hit as DataSource<unknown>);
     }
     return hit;
   }
   const inner = source as DataSource<Child>;
   const filter = childRelationFilter(scope);
-  const stamp = (row: Child): Child => (readField(row, scope.childField) === undefined ? writeField(row, scope.childField, scope.value) : row);
   const write = inner.write
-    ? (request: WriteRequest<Child>) =>
-        (inner.write as (r: WriteRequest<Child>) => ReturnType<NonNullable<DataSource<Child>['write']>>)(
-          request.added.length ? { ...request, added: request.added.map((a) => ({ tempId: a.tempId, row: stamp(a.row) })) } : request,
-        )
+    ? (request: WriteRequest<Child>) => (inner.write as (r: WriteRequest<Child>) => ReturnType<NonNullable<DataSource<Child>['write']>>)(stampAdded(request))
     : undefined;
   if (inner.mode === 'remote') {
     const scoped: DataSource<Child> = {

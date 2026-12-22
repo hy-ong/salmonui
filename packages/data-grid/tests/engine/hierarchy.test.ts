@@ -159,6 +159,21 @@ describe('hierarchy', () => {
     assert.deepEqual(ids(child), ['101', '104', '107', '110', '999']);
   });
 
+  it('stamps the relation on rows added to a child array', async () => {
+    const scoped = createChildDataSource<Order>(orders.slice(), { childField: 'EmployeeID', value: 2, getRowId: (o: Order) => String(o.OrderID) });
+    const child = createDataGridEngine({ getRowId: (o: Order) => String(o.OrderID), columns: [{ field: 'OrderID' }], dataSource: scoped });
+    const result = await scoped.write?.({
+      version: 1,
+      added: [{ tempId: '999', row: { OrderID: 999, CustomerID: 'C9' } as Order }],
+      changed: [],
+      deleted: [],
+      mode: 'row',
+      signal: new AbortController().signal,
+    });
+    assert.equal(child.getRow('999')?.EmployeeID, 2);
+    assert.equal(result?.added?.[0]?.row.EmployeeID, 2);
+  });
+
   it('indexes a child array once per identity (O(1) per parent)', () => {
     const a = childRowsOf(orders, 'EmployeeID', 1);
     assert.equal(childRowsOf(orders, 'EmployeeID', 1), a);
