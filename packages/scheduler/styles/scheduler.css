@@ -547,6 +547,9 @@ textarea.salmon-scheduler__input { padding-block: var(--salmon-space-3); }
 .salmon-scheduler__resource-text { position: relative; }
 .salmon-scheduler__tooltip { position: absolute; z-index: 5; inset-block-start: 100%; inset-inline-start: 0; padding: var(--salmon-space-2) var(--salmon-space-3); background: var(--salmon-surface-overlay); border: 1px solid var(--salmon-border-subtle); box-shadow: var(--salmon-shadow-md); }
 .salmon-scheduler__resource-text:not(:hover, :focus) > .salmon-scheduler__tooltip { display: none; }
+/* The open tooltip leaves its header cell: not clipped by it, above the resource cells of the next rows. */
+.salmon-scheduler__date-header:is(:hover, :focus-within):has(.salmon-scheduler__tooltip) { overflow: visible; }
+.salmon-scheduler__tl-resource:is(:hover, :focus-within):has(.salmon-scheduler__tooltip) { z-index: 3; }
 .salmon-scheduler__tl,
 .salmon-scheduler__agenda,
 .salmon-scheduler__year { flex: 1 1 auto; min-block-size: 0; overflow: auto; }
@@ -555,7 +558,7 @@ textarea.salmon-scheduler__input { padding-block: var(--salmon-space-3); }
   grid-template-columns: var(--salmon-scheduler-resource-width, 9rem) repeat(var(--salmon-scheduler-columns), var(--salmon-scheduler-unit-width, 3rem));
   min-inline-size: max-content;
 }
-.salmon-scheduler__tl-head { position: sticky; inset-block-start: 0; z-index: 3; background: var(--salmon-surface-raised); }
+.salmon-scheduler__tl-head { position: sticky; inset-block-start: 0; z-index: 4; background: var(--salmon-surface-raised); }
 .salmon-scheduler__tl-resource,
 .salmon-scheduler__tl-corner { position: sticky; inset-inline-start: 0; z-index: 2; display: flex; align-items: center; background: var(--salmon-surface-raised); border-inline-end: 1px solid var(--salmon-border-subtle); }
 .salmon-scheduler__tl-row > * { min-inline-size: 0; padding: 2px 4px; border-block-end: 1px solid var(--salmon-border-subtle); }

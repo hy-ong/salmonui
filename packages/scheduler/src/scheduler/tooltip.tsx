@@ -147,7 +147,7 @@ export function SchedulerTooltip(props: {
   const content = cfg.render ? (
     cfg.render(shown.ctx)
   ) : (
-    <span className="salmon-scheduler__tooltip" style={{ display: 'grid' }}>
+    <span style={{ display: 'grid' }}>
       <strong>{o.event.title || t('noTitle')}</strong>
       <span>{fmt.range(o)}</span>
       {o.event.location ? <span>{o.event.location}</span> : null}
