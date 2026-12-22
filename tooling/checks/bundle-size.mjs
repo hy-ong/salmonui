@@ -862,7 +862,7 @@ const FORBIDDEN_IN_MINIMAL = [
 const FEATURE_CLOSURES = [
   { name: 'grouping', budget: 15 * KB },
   { name: 'aggregates', budget: 6.25 * KB },
-  { name: 'summary', budget: 2.25 * KB },
+  { name: 'summary', budget: 1.48 * KB }, // Measured 1.43 KB (2026-12-22).
   { name: 'detail', budget: 9.93 * KB }, // Component parity (2026-12-22): measured 9.88 KB.
   { name: 'editing', budget: 6.5 * KB },
   { name: 'persistState', budget: 3 * KB },
