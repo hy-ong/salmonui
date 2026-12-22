@@ -11,7 +11,7 @@ import type { MenuActionEvent, MenuItemData } from '@salmonui/buttons/menu';
 import type { PivotController } from './controller.js';
 import type { PivotExportWriters } from './export.js';
 import { createText, type PivotLocaleText, type PivotText } from './locale.js';
-import { rovingKeyDown } from './PivotAxisBar.js';
+import { rovingKeyDown, useTabStops } from './PivotAxisBar.js';
 import type { PivotToolbarItem, PivotToolbarItemId } from './types.js';
 import { usePivotState } from './usePivot.js';
 
@@ -68,6 +68,9 @@ export function PivotToolbar<Row = unknown>(props: PivotToolbarProps<Row>): Reac
   const anchor = useRef<HTMLElement | null>(null);
   const baseId = useId();
   const items = props.items ?? DEFAULT_ITEMS;
+  const first = items.findIndex((item) => typeof item !== 'object' || (!item.render && !item.disabled));
+  const root = useRef<HTMLDivElement>(null);
+  useTabStops(root);
 
   const run = (id: string, source: 'pointer' | 'keyboard'): void => {
     if (id === 'fieldList') pivot.openDialog({ kind: 'fieldList' }, source);
@@ -88,6 +91,7 @@ export function PivotToolbar<Row = unknown>(props: PivotToolbarProps<Row>): Reac
 
   return (
     <div
+      ref={root}
       role="toolbar"
       aria-label={props['aria-label'] ?? text('toolbar')}
       className={props.className ? `salmon-pivot-table-toolbar ${props.className}` : 'salmon-pivot-table-toolbar'}
@@ -99,7 +103,7 @@ export function PivotToolbar<Row = unknown>(props: PivotToolbarProps<Row>): Reac
         if (typeof item === 'object') {
           if (item.render) return <span key={item.id}>{item.render()}</span>;
           return (
-            <button key={item.id} type="button" className="salmon-pivot-table-button" data-pivot-field={item.id} tabIndex={i === 0 ? 0 : -1} disabled={item.disabled} onClick={item.onClick}>
+            <button key={item.id} type="button" className="salmon-pivot-table-button" data-pivot-field={item.id} tabIndex={i === first ? 0 : -1} disabled={item.disabled} onClick={item.onClick}>
               {item.label ?? item.id}
             </button>
           );
@@ -114,7 +118,7 @@ export function PivotToolbar<Row = unknown>(props: PivotToolbarProps<Row>): Reac
             className="salmon-pivot-table-button"
             data-pivot-field={item}
             data-item={item}
-            tabIndex={i === 0 ? 0 : -1}
+            tabIndex={i === first ? 0 : -1}
             ref={(el) => {
               triggers.current.set(item, el);
             }}

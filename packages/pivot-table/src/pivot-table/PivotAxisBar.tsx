@@ -6,7 +6,7 @@
 // axes; Alt+ArrowUp / ArrowDown reorders and Delete removes. Static markup
 // renders on the server; menus load on first open.
 
-import { useMemo, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import type { PivotAggregate, PivotFieldInfo, PivotModel } from '@salmonui/pivot-table/engine';
 import type { PivotController } from './controller.js';
@@ -26,6 +26,21 @@ export interface PivotAxisBarProps<Row = unknown> extends PivotAxisBarOptions {
 
 const ALL_AXES: readonly PivotAxis[] = ['filters', 'columns', 'rows', 'values'];
 
+const ITEMS = '[data-pivot-field]:not(:disabled)';
+
+/** Keeps one tab stop per toolbar and list: the item that had it may have been removed, disabled or moved away. */
+export function useTabStops(root: RefObject<HTMLElement | null>): void {
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const lists = '[role="toolbar"], [role="listbox"]';
+    for (const list of el.matches(lists) ? [el] : el.querySelectorAll<HTMLElement>(lists)) {
+      const items = [...list.querySelectorAll<HTMLElement>(ITEMS)];
+      if (items[0] && !items.some((item) => item.tabIndex === 0)) items[0].tabIndex = 0;
+    }
+  });
+}
+
 /** Roving focus between the buttons of one toolbar (ArrowLeft / ArrowRight, Home, End). */
 export function rovingKeyDown(event: KeyboardEvent<HTMLElement>, vertical = false): void {
   if (event.altKey) return;
@@ -34,9 +49,10 @@ export function rovingKeyDown(event: KeyboardEvent<HTMLElement>, vertical = fals
   const rtl = !vertical && getComputedStyle(event.currentTarget).direction === 'rtl';
   const key = rtl ? (event.key === 'ArrowLeft' ? 'ArrowRight' : event.key === 'ArrowRight' ? 'ArrowLeft' : event.key) : event.key;
   if (key !== next && key !== prev && key !== 'Home' && key !== 'End') return;
-  const items = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-pivot-field]')];
-  if (!items.length) return;
+  const items = [...event.currentTarget.querySelectorAll<HTMLElement>(ITEMS)];
   const i = items.indexOf(event.target as HTMLElement);
+  // Keys of an open menu (it bubbles here through its portal) or of an app's own control.
+  if (i < 0) return;
   const j = key === 'Home' ? 0 : key === 'End' ? items.length - 1 : Math.max(0, Math.min(items.length - 1, i + (key === next ? 1 : -1)));
   event.preventDefault();
   for (const [k, el] of items.entries()) el.tabIndex = k === j ? 0 : -1;
@@ -95,11 +111,13 @@ export function PivotAxisBar<Row = unknown>(props: PivotAxisBarProps<Row>): Reac
     aggregateOptions: props.aggregateOptions,
     show: { sort: props.showSort, filter: props.showFilter, remove: props.showRemove, aggregate: props.showAggregate, drag: props.draggable },
   };
+  const root = useRef<HTMLDivElement>(null);
+  useTabStops(root);
   const axes = props.axes ?? ALL_AXES;
   const unused = props.showFieldsPanel ? fields.filter((f) => !f.hidden && axisOf(model, f.field) === null) : [];
   const visible = (id: string): boolean => id === VALUES_FIELD || !fields.find((f) => f.field === id)?.hidden;
   return (
-    <div className={props.className ? `salmon-pivot-table-axis-bar ${props.className}` : 'salmon-pivot-table-axis-bar'} style={props.style} data-pivot-fields="">
+    <div ref={root} className={props.className ? `salmon-pivot-table-axis-bar ${props.className}` : 'salmon-pivot-table-axis-bar'} style={props.style} data-pivot-fields="">
       {props.showFieldsPanel ? (
         <div role="toolbar" aria-label={text('fields')} className="salmon-pivot-table-axis" data-axis="fields" onKeyDown={rovingKeyDown}>
           <span className="salmon-pivot-table-axis-label" aria-hidden="true">
