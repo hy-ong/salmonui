@@ -16,6 +16,7 @@ export type {
   PopoverOpenChangeEvent,
   PopoverOpenChangeReason,
   PopoverPlacement,
+  PopoverTriggerMode,
   PopoverOffset,
 } from './popover/Popover.js';
 

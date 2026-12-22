@@ -16,7 +16,7 @@ import '@salmonui/overlays/drawer/styles.css';
 import '@salmonui/inputs/form/styles.css';
 import '@salmonui/inputs/text-field/styles.css';
 import { Button } from '@salmonui/buttons/button';
-import { AlertDialog, Dialog, DialogProvider, useAlert, useConfirm, type DialogOpenChangeEvent } from '@salmonui/overlays/dialog';
+import { AlertDialog, Dialog, DialogProvider, dialog, useAlert, useConfirm, type DialogHandle, type DialogOpenChangeEvent } from '@salmonui/overlays/dialog';
 import { Drawer } from '@salmonui/overlays/drawer';
 import { Form } from '@salmonui/inputs/form';
 import { TextField } from '@salmonui/inputs/text-field';
@@ -27,6 +27,7 @@ declare global {
     __dialog?: Record<string, unknown>[];
     __renders?: number;
     __abort?: AbortController;
+    __handle?: DialogHandle<boolean>;
   }
 }
 
@@ -283,6 +284,23 @@ function Page() {
         <Dialog.Body>Full screen below 640 px.</Dialog.Body>
         <Dialog.Close>Close</Dialog.Close>
       </Dialog>
+
+      <Dialog
+        trigger={trigger('actions-trigger', 'Built-in actions')}
+        data-test="actions"
+        title="Publish orders?"
+        onOpenChange={change('actions')}
+        onConfirm={() => new Promise((resolve) => setTimeout(resolve, 500))}
+      />
+      <Button
+        id="module-confirm-trigger"
+        onClick={async () => {
+          window.__handle = dialog.confirm({ title: 'Import orders?' });
+          push({ id: 'module', kind: 'result', value: await window.__handle });
+        }}
+      >
+        Module confirm
+      </Button>
 
       <Guarded />
       <Controlled />

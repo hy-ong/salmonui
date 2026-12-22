@@ -22,7 +22,7 @@ import '@salmonui/buttons/button/styles.css';
 
 export function EditOrder() {
   return (
-    <Dialog trigger={<Dialog.Trigger render={(p) => <Button {...p}>Edit</Button>} />} closeButton>
+    <Dialog trigger={<Dialog.Trigger render={(p) => <Button {...p}>Edit</Button>} />}>
       <Dialog.Title>Edit order</Dialog.Title>
       <Dialog.Description>Changes are saved on submit.</Dialog.Description>
       <form method="dialog">
@@ -67,28 +67,76 @@ adornment is part of the heading, so it is read in the dialog's name.
   Edit order
 </Dialog.Title>
 ```
-Footer buttons are ordinary `Button` elements in `Dialog.Footer` rather
-than a button configuration array: they take every Button prop,
-their own handlers and loading state, and `Dialog.Close` wraps a cancel
-button. The application holds refs to its own footer buttons and
-measures the dialog through `ref` with `getBoundingClientRect()`, or reads
-`onResizeEnd`.
+
+Compose footer buttons in `Dialog.Footer` with `Button`, as above, when
+they need their own handlers or layout; `Dialog.Close` wraps a cancel
+button. For a confirm and cancel pair, use the
+[built-in actions](#built-in-actions). The application holds refs to its
+own footer buttons and measures the dialog through `ref` with
+`getBoundingClientRect()`, or reads `onResizeEnd`.
+
+## Built-in actions
+
+`Dialog` renders a Cancel and a confirm button after its children when
+any of `onConfirm`, `confirmLabel`, `cancelLabel`, `confirmLoading`,
+`confirmProps`, `cancelProps` or `footer` is given. `onCancel` alone adds
+no buttons. `Drawer` has none of these props.
+
+```tsx
+<Dialog title="Publish the price list?" trigger={<Dialog.Trigger>Publish</Dialog.Trigger>} confirmLabel="Publish" onConfirm={() => api.publish()}>
+  <Dialog.Body>All branches see the new prices.</Dialog.Body>
+</Dialog>
+```
+
+| Prop | Effect |
+| --- | --- |
+| `confirmLabel` / `cancelLabel` | Labels, default `localeText.ok` ("OK") and `localeText.cancel` ("Cancel") of the `alertDialog` family; `null` renders no such button |
+| `onConfirm` | The confirm button was pressed; the dialog then asks to close with the reason `'confirm'` |
+| `onCancel` | The dialog was cancelled: the Cancel button, the close button, `Dialog.Close`, Escape or a backdrop press. Called after `onOpenChange`, not if that prevented the event |
+| `confirmLoading` | Shows the confirm button as loading |
+| `confirmProps` / `cancelProps` | Button props of each button. With `confirmProps={{ type: 'submit', form }}` the button only submits that form and `onConfirm` is not called |
+| `footer` | Replaces the action row: content, `(actions, { ConfirmButton, CancelButton }) => content`, or `null` for no row |
+
+When `onConfirm` returns a promise, the confirm button shows its loading
+state, Cancel is disabled and the dialog ignores Escape, backdrop presses,
+the close button and `Dialog.Close` until it settles. Fulfilled, the
+dialog closes; rejected, it stays open with the `Error` message (else
+`localeText.error`) above the actions.
+
+## Loading
+
+`loading` shows a skeleton in place of the `Dialog.Body` content
+(`aria-busy` on the body) and hides `Dialog.Footer` and the built-in
+actions. The body's children are not mounted meanwhile. Content outside
+`Dialog.Body`, the title and the close button stay.
 
 ## Open state and dismissal
 
 - `open` / `defaultOpen` / `onOpenChange(open, event)`. `event.reason` is
   `'trigger' | 'close' | 'closeButton' | 'escape' | 'outside' | 'submit'`
-  (AlertDialog adds `'confirm'` and `'cancel'`); `event.source` is
+  (the built-in actions and AlertDialog add `'confirm'` and `'cancel'`);
+  `event.source` is
   `'pointer'`, `'keyboard'`, `'touch'` or `'api'`. `event.preventDefault()` keeps an uncontrolled dialog as it is,
   which cancels an open or a close. A controlled dialog vetoes by not
   updating `open`.
-- `dismissible` (default `{ escape: true, outside: false }`): `true` also
-  closes on a backdrop press, `false` never closes on either.
+- `dismissible` (default `true`): Escape and a backdrop press close the
+  dialog; `false` turns both off. In the object form
+  (`{ escape, outside }`) a key left out is on. A form that a backdrop
+  press must not close takes `dismissible={{ outside: false }}`.
   `onOverlayPress` reports backdrop presses either way.
 - A `<form method="dialog">` inside closes the dialog with
   `reason: 'submit'` and its submitter's `returnValue`.
-- `closeButton` adds a close button in the corner; its label is
-  `localeText.close` (default "Close").
+- `closeButton` (default `true`) is the close button in the top end
+  corner; `dismissible={false}` does not remove it. Its label is
+  `localeText.close` (default "Close") and `closeIcon` replaces its icon.
+  It comes last in the DOM; without a title it overlaps the top end
+  corner of the content.
+- `backdrop` of a modal dialog: dimmed by default, `'blur'` also blurs
+  the page, `false` is transparent (the page stays inert).
+- `renderContent(content)` wraps or replaces everything inside the
+  `<dialog>`: the title, the children, the built-in actions and the close
+  button. A wrapper element must stay a flex column or use
+  `display: contents`, otherwise `Dialog.Body` does not scroll.
 - `onAfterOpen` fires after the open transition, `onAfterClose` after the
   dialog closed. Mounting and unmounting the dialog is its lifecycle; there
   are no create or destroy events.
@@ -97,7 +145,8 @@ measures the dialog through `ref` with `getBoundingClientRect()`, or reads
 
 On open, focus moves to `initialFocus` (a ref), else to the element with
 `data-autofocus`, else to the first focusable element (the platform
-default). On close it returns to the element that opened the dialog
+default). The close button is last, so the first control of the content
+gets focus before it. On close focus returns to the element that opened the dialog
 (`returnFocus={false}` keeps it where it is). A modal dialog keeps Tab
 inside; a modeless dialog (`modal={false}`) keeps the page's Tab order, and
 Escape closes it from inside.
@@ -199,8 +248,9 @@ modeless one renders `<dialog open>`, visible without JavaScript.
 
 
 `Drawer` is a dialog docked to an edge: navigation on a phone, a filter
-panel, a details pane. It shares the dialog host, parts and props of
-Dialog and lives in its own subpath, `@salmonui/overlays/drawer`, with its
+panel, a details pane. It shares the dialog host and parts of Dialog and
+most of its props (not drag, position, placement or the built-in
+actions). It lives in its own subpath, `@salmonui/overlays/drawer`, with its
 own stylesheet (the dialog core plus the drawer rules; it does not load
 AlertDialog or Button). The Navigation category's Sidebar overlay mode
 renders the same drawer core without importing `@salmonui/overlays`, and
@@ -219,11 +269,16 @@ import '@salmonui/overlays/drawer/styles.css';
 
 | Prop | Values | Default |
 | --- | --- | --- |
-| `side` | `'start' \| 'end' \| 'top' \| 'bottom'` (`start` / `end` follow `dir`) | `'start'` |
-| `size` | inline size for start / end, block size for top / bottom (number px or CSS length); never wider or taller than the screen | 320 px |
+| `side` | `'start' \| 'end' \| 'top' \| 'bottom'` (`start` / `end` follow `dir`) | `'end'` |
+| `size` | inline size for start / end, block size for top / bottom: `'default'` (320 px), `'large'` (736 px), a number in px or a CSS length; never wider or taller than the screen | `'default'` |
 | `fullScreen` | `true` fills the screen whatever `side` and `size` are; `'mobile'` only below 640 px, as Dialog; all four edges get the safe-area padding and the panel still slides in from `side` | `false` |
 | `modal` | `true`: backdrop, inert page, focus containment; `false`: no backdrop | `true` |
 | `dismissible` | Escape and backdrop press | `true` (both) |
+| `extra` | actions at the end of the title row; use it with the `title` prop | none |
+| `resizable` | resize by dragging the inner edge or with its arrow keys (lazy chunk) | `false` |
+| `minSize` / `maxSize` | limits in px while resizing | 120 / the screen |
+| `onResizeStart` / `onResize` / `onResizeEnd` | `onResize(size)` runs per animation frame (not for React state); `onResizeEnd(size)` once, in px | none |
+| `push` | how far this drawer moves inward while a drawer inside it is open: px or a CSS length, `true` for 180 px, `false` to stay | `true` |
 
 `open` / `defaultOpen` / `onOpenChange(open, event)`, `closeButton`,
 `initialFocus`, `returnFocus`, `keepMounted`, `onAfterOpen` /

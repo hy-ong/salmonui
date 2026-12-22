@@ -69,6 +69,14 @@
   background: var(--salmon-surface-backdrop);
 }
 
+.salmon-dialog[data-backdrop='none']::backdrop {
+  background: transparent;
+}
+
+.salmon-dialog[data-backdrop='blur']::backdrop {
+  backdrop-filter: blur(4px);
+}
+
 .salmon-dialog:not([data-modal]) {
   position: fixed;
   inset: 0;
@@ -194,6 +202,29 @@
   flex-shrink: 0;
 }
 
+/* loading: three text lines in the Body, pulsing. */
+.salmon-dialog-skeleton {
+  display: grid;
+  gap: var(--salmon-space-4);
+  animation: salmon-dialog-pulse 1.5s ease-in-out infinite;
+}
+
+.salmon-dialog-skeleton > span {
+  block-size: 1em;
+  background: var(--salmon-surface-hover);
+  border-radius: var(--salmon-radius-sm);
+}
+
+.salmon-dialog-skeleton > :last-child {
+  inline-size: 60%;
+}
+
+@keyframes salmon-dialog-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
 .salmon-dialog-footer {
   display: flex;
   flex-wrap: wrap;
@@ -311,5 +342,9 @@
 @media (prefers-reduced-motion: reduce) {
   .salmon-dialog {
     transition: none;
+  }
+
+  .salmon-dialog-skeleton {
+    animation: none;
   }
 }

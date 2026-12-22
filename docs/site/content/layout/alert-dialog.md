@@ -1,6 +1,6 @@
 ---
 title: Alert Dialog
-description: Alert, confirm and prompt dialogs with async confirmation, plus DialogProvider with useConfirm and useAlert for promise-based calls.
+description: Alert, confirm and prompt dialogs with async confirmation, plus DialogProvider with useDialogs, useConfirm and useAlert for promise-based calls.
 category: Overlays
 order: 11
 demos: [alert-dialog]
@@ -43,6 +43,14 @@ import '@salmonui/overlays/dialog/styles.css';
   `onConfirm(formData)` receives its `FormData`.
 - Labels: `confirmLabel` / `cancelLabel`, defaults `localeText.ok` ("OK")
   and `localeText.cancel` ("Cancel"); `confirmIcon` / `cancelIcon`.
+- `status` (`'info'`, `'success'`, `'warning'`, `'danger'`) shows that
+  icon before the title; `icon` replaces it and `false` hides it. The icon
+  is decorative.
+- `confirmProps` / `cancelProps` are Button props of the two buttons,
+  `confirmLoading` shows the confirm button as loading and `footer`
+  replaces the action row, as in
+  [Dialog](/docs/layout/dialog#built-in-actions).
+- There is no close button unless `closeButton` is set.
 - The other Dialog options apply: `modal`, `closeButton`, `placement`,
   `position`, `draggable`, `width`, .... `dismissible` is a
   boolean here (default `true`: Escape cancels); a backdrop press never
@@ -112,9 +120,41 @@ function Orders() {
   before.
 - One `<DialogProvider>` above the callers holds the queue in its own state
   and shows one dialog at a time; it renders nothing on the server.
-- There is no library-owned global dialog utility:
-  module-level state would be shared across server requests and break the
-  React Compiler rules. Mount one provider near the root instead.
+
+### useDialogs, handles and `dialog`
+
+`useDialogs()` returns every method of the nearest provider: `confirm`,
+`alert`, `info`, `success`, `warning`, `danger` (an `alert` with that
+status icon) and `closeAll`. Each call but `closeAll` returns a handle:
+the promise, with `update` and `close`.
+
+```tsx
+const dialogs = useDialogs();
+const handle = dialogs.info({ title: 'Importing…' });
+handle.update({ title: 'Import finished' }); // or (current) => ({ ... })
+handle.close();
+```
+
+- `handle.update(options)` merges every option but `signal` into an open
+  or waiting dialog.
+- `handle.close()` closes it; the promise resolves as on cancel (`false`
+  for a confirm). `closeAll()` does that to every open and waiting dialog.
+- `<DialogProvider max={3}>` shows up to that many at once, the newest on
+  top; the others wait. The default is 1.
+
+The exported `dialog` object has the same methods for code outside React,
+such as a router guard or an API client:
+
+```ts
+import { dialog } from '@salmonui/overlays/dialog';
+
+if (await dialog.confirm({ title: 'Discard changes?' })) discard();
+```
+
+Call it only in the browser, with a `DialogProvider` mounted: it uses the
+one mounted last and throws when there is none (`closeAll()` then does
+nothing). The queue stays in the provider, so the server never writes
+module-level state.
 
 ## Accessibility
 

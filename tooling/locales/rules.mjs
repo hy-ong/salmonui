@@ -171,7 +171,7 @@ export const INLINE_FILES = {
   colorSwatchPicker: ['color-picker/ColorSwatchPicker.tsx'],
   toaster: ['toast/Toaster.tsx'],
   message: ['message'],
-  alertDialog: ['dialog/AlertDialog.tsx'],
+  alertDialog: ['dialog/AlertDialog.tsx', 'internal/confirm.tsx'],
 };
 
 const KIND = { code: 'text[t.kind] ?? t.kind', english: (key) => key };
@@ -230,5 +230,5 @@ export const INLINE_CODE = {
   'dialog.resized': { code: '`Resized to ${size.width} by ${size.height}`' },
   'dialog.resizeEdge': { code: "`${o.localeText?.resize ?? 'Resize'} (${edge.replace(/[A-Z]/, (c) => ` ${c.toLowerCase()}`)})`" },
   // AlertDialog passes the key to its Button, whose own text it replaces.
-  'alertDialog.loading': { code: 'loadingLabel={localeText?.loading}', english: () => 'Loading' },
+  'alertDialog.loading': { code: 'loadingLabel: localeText?.loading', english: () => 'Loading' },
 };

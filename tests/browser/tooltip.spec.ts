@@ -85,6 +85,22 @@ test.describe('Tooltip', () => {
     await expect(tip(page)).toHaveText('Italic', { timeout: 250 });
   });
 
+  test('trigger="click" toggles and closes on an outside press; color', async ({ page }) => {
+    await open(page);
+    await page.locator('#click').hover();
+    await page.waitForTimeout(700);
+    await expect(tip(page)).toHaveCount(0);
+    await page.locator('#click').click();
+    await expect(tip(page)).toHaveText('Click tip');
+    await expect(tip(page)).toHaveCSS('background-color', 'rgb(255, 214, 102)');
+    await page.locator('#click').click();
+    await expect(tip(page)).toHaveCount(0);
+    await page.locator('#click').click();
+    await expect(tip(page)).toBeVisible();
+    await page.mouse.click(5, 5);
+    await expect(tip(page)).toHaveCount(0);
+  });
+
   test('controlled open; the change callback proposes and the prop decides', async ({ page }) => {
     await open(page);
     await page.locator('#controlled-toggle').click();

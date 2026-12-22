@@ -272,6 +272,9 @@ function TaskDialog<Row>({ g, api }: { g: GanttInstance<Row>; api: GanttApi<Row>
       onOpenChange={(open) => {
         if (!open) close();
       }}
+      // Its footer has Cancel, and a stray backdrop press must not drop the edits.
+      closeButton={false}
+      dismissible={{ outside: false }}
       className="salmon-gantt-dialog"
       title={d.mode === 'add' ? t('addTaskTitle') : t('editTaskTitle')}
       width={560}
@@ -317,7 +320,7 @@ function ConflictDialog<Row>({ g }: { g: GanttInstance<Row> }) {
   const first = c.conflicts[0];
   const title = (id: string | null): string => (id ? String((g.getRow(id) as Values | undefined)?.[g.fields.title] ?? id) : '');
   return (
-    <Dialog open onOpenChange={(open) => !open && c.apply('cancel')} title={g.text('conflictTitle')} className="salmon-gantt-dialog" width={460}>
+    <Dialog open onOpenChange={(open) => !open && c.apply('cancel')} closeButton={false} dismissible={{ outside: false }} title={g.text('conflictTitle')} className="salmon-gantt-dialog" width={460}>
       <DialogBody>
         <p>{g.text('conflictMessage', { count: c.conflicts.length, task: title(first?.taskId ?? null), predecessor: title(first?.predecessorId ?? null) })}</p>
         <div className="salmon-gantt-dialog__choices" role="group">

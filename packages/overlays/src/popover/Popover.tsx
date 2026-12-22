@@ -10,12 +10,17 @@
 import {
   createContext,
   use,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
+  type CSSProperties,
+  type FocusEvent,
   type HTMLAttributes,
   type MouseEvent,
+  type PointerEvent,
   type ReactElement,
   type ReactNode,
   type Ref,
@@ -29,7 +34,9 @@ import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 
 export type PopoverPlacement = OverlayPlacement;
 export type PopoverOffset = OverlayOffset;
-export type PopoverOpenChangeReason = 'trigger' | 'close' | 'escape' | 'outside' | 'focus-outside' | 'api';
+export type PopoverOpenChangeReason = 'trigger' | 'close' | 'escape' | 'outside' | 'focus-outside' | 'hover' | 'leave' | 'focus' | 'contextMenu' | 'api';
+/** What opens the popover: a press, hovering, focusing or a right click (or long press) on the trigger. */
+export type PopoverTriggerMode = 'click' | 'hover' | 'focus' | 'contextMenu';
 
 /** Second argument of `onOpenChange`: frozen, allocated only when a callback is bound. */
 export interface PopoverOpenChangeEvent {
@@ -38,8 +45,20 @@ export interface PopoverOpenChangeEvent {
 }
 
 export interface PopoverProps {
-  /** `Popover.Trigger` and `Popover.Content` (any order, any depth). */
+  /** `Popover.Trigger` and `Popover.Content` (any order, any depth); with `title` or `content`, the trigger element itself. */
   readonly children?: ReactNode;
+  /** Shorthand for a `Popover.Content` with this body: `children` is then the trigger element (`<Popover content="…"><Button>Help</Button></Popover>`). */
+  readonly content?: ReactNode;
+  /** Shorthand for a `Popover.Title` above `content`. */
+  readonly title?: ReactNode;
+  /** What opens it, one or several. Default `'click'`. A popover opened by hover or focus leaves the focus on the trigger. */
+  readonly trigger?: PopoverTriggerMode | readonly PopoverTriggerMode[] | undefined;
+  /** Milliseconds before a hover opens it. Default 100. */
+  readonly delay?: number | undefined;
+  /** Milliseconds before leaving the trigger and the content closes a hovered popover. Default 100. */
+  readonly closeDelay?: number | undefined;
+  /** Background color (any CSS color) of the content and the arrow; the text turns black or white for contrast. */
+  readonly color?: string | undefined;
   readonly open?: boolean | undefined;
   /** Applied after hydration, so server and client markup stay identical. */
   readonly defaultOpen?: boolean | undefined;
@@ -62,8 +81,8 @@ export interface PopoverProps {
   readonly closeOnEscape?: boolean | undefined;
   /** Close when focus moves outside (Tab past the last control). Default true. */
   readonly closeOnFocusOutside?: boolean | undefined;
-  /** Initial focus: the first tabbable control (default), the content element, or none. */
-  readonly initialFocus?: 'first' | 'container' | false | undefined;
+  /** Initial focus: the first tabbable control (default), the content element, an element, or none. */
+  readonly initialFocus?: 'first' | 'container' | RefObject<HTMLElement | null> | false | undefined;
   /** Return focus to the trigger on close. Default true. */
   readonly returnFocus?: boolean | undefined;
 }
@@ -76,6 +95,29 @@ interface PopoverContextValue {
   readonly titleId: string;
   readonly descriptionId: string;
   readonly props: PopoverProps;
+  readonly contentRef: RefObject<HTMLDivElement | null>;
+  /** Handlers of the trigger element for `props.trigger`. */
+  readonly handlers: TriggerHandlers;
+  readonly contentHandlers: Pick<TriggerHandlers, 'onPointerEnter' | 'onPointerLeave'>;
+  /** Opened by hover or focus: the focus stays where it is. */
+  readonly passive: boolean;
+  /** The pointer position of a `contextMenu` open. */
+  readonly point: PointAnchor | null;
+}
+
+interface TriggerHandlers {
+  onClick?: (event: MouseEvent<HTMLElement>) => void;
+  onContextMenu?: (event: MouseEvent<HTMLElement>) => void;
+  onPointerDown?: (event: PointerEvent<HTMLElement>) => void;
+  onPointerEnter?: (event: PointerEvent<HTMLElement>) => void;
+  onPointerLeave?: (event: PointerEvent<HTMLElement>) => void;
+  onFocus?: (event: FocusEvent<HTMLElement>) => void;
+}
+
+/** A virtual anchor: `closest` lets the overlay find the dialog or theme scope of the trigger. */
+interface PointAnchor {
+  getBoundingClientRect(): { left: number; top: number; width: number; height: number };
+  closest(selector: string): Element;
 }
 
 const PopoverContext = createContext<PopoverContextValue | null>(null);
@@ -96,20 +138,133 @@ export function Popover(props: PopoverProps): ReactElement {
   const notify = onOpenChange && ((open: boolean, reason: PopoverOpenChangeReason, source: PressSource | 'api') => onOpenChange(open, Object.freeze({ reason, source })));
   const [open, setOpenState] = useControllableState<boolean, [PopoverOpenChangeReason, PressSource | 'api']>(openProp, defaultOpen ?? false, notify, 'Popover open');
   const triggerRef = useRef<HTMLElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [passive, setPassive] = useState(false);
+  const [point, setPoint] = useState<PointAnchor | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const openAtPress = useRef(false);
+  const returning = useRef(false);
   const base = useId();
   // The server and the hydration render show the popover closed (content is
   // client only); an initially open popover opens right after hydration.
   const hydrated = useHydrated();
+  const shown = open && hydrated;
+  useEffect(() => () => clearTimeout(timer.current), []);
+  // Closing gives the focus back to the trigger, which must not open a `focus` popover again.
+  useLayoutEffect(() => {
+    if (!shown) return;
+    return () => {
+      returning.current = true;
+      setTimeout(() => (returning.current = false));
+    };
+  }, [shown]);
+  const setOpen: PopoverContextValue['setOpen'] = (next, reason, source) => {
+    clearTimeout(timer.current);
+    if (next) {
+      setPassive(reason === 'hover' || reason === 'focus');
+      if (reason !== 'contextMenu') setPoint(null);
+    }
+    setOpenState(next, reason, source);
+  };
+  const modes: readonly PopoverTriggerMode[] = typeof props.trigger === 'string' ? [props.trigger] : (props.trigger ?? ['click']);
+  const hover = modes.includes('hover');
+  const handlers: TriggerHandlers = {};
+  if (modes.includes('click') || hover) {
+    if (modes.includes('focus')) handlers.onPointerDown = () => (openAtPress.current = shown);
+    handlers.onClick = (event) => {
+      const source = pressSource(event);
+      // Without `click`, a hover popover still opens for a tap and for Enter or Space.
+      if (source === 'pointer' && !modes.includes('click')) return;
+      // With `focus`, the press may have opened it already by focusing the trigger.
+      setOpen(handlers.onPointerDown && source !== 'keyboard' ? !openAtPress.current : !shown, 'trigger', source);
+    };
+  }
+  const later = (next: boolean, reason: PopoverOpenChangeReason, ms: number): void => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      // Working inside a hovered popover keeps it open.
+      if (next || !contentRef.current?.contains(contentRef.current.ownerDocument.activeElement)) setOpen(next, reason, 'pointer');
+    }, ms);
+  };
+  const contentHandlers: PopoverContextValue['contentHandlers'] = {};
+  if (hover) {
+    const leave = (event: PointerEvent<HTMLElement>): void => {
+      if (event.pointerType === 'touch') return;
+      if (!shown || passive) later(false, 'leave', props.closeDelay ?? 100);
+    };
+    handlers.onPointerEnter = (event) => {
+      if (event.pointerType === 'touch') return;
+      if (shown) clearTimeout(timer.current);
+      else later(true, 'hover', props.delay ?? 100);
+    };
+    handlers.onPointerLeave = leave;
+    contentHandlers.onPointerEnter = () => clearTimeout(timer.current);
+    contentHandlers.onPointerLeave = leave;
+  }
+  if (modes.includes('focus'))
+    handlers.onFocus = () => {
+      if (!returning.current && !shown) setOpen(true, 'focus', 'keyboard');
+    };
+  if (modes.includes('contextMenu'))
+    handlers.onContextMenu = (event) => {
+      event.preventDefault();
+      const el = event.currentTarget;
+      const { clientX: left, clientY: top } = event;
+      setPoint({ getBoundingClientRect: () => ({ left, top, width: 0, height: 0 }), closest: (selector) => el.closest(selector) ?? el.ownerDocument.body });
+      setOpen(true, 'contextMenu', pressSource(event));
+    };
   const value: PopoverContextValue = {
-    open: open && hydrated,
-    setOpen: setOpenState,
+    open: shown,
+    setOpen,
+    contentRef,
+    handlers,
+    contentHandlers,
+    passive,
+    point,
     triggerRef,
     contentId: `${base}-content`,
     titleId: `${base}-title`,
     descriptionId: `${base}-description`,
     props,
   };
-  return <PopoverContext value={value}>{props.children}</PopoverContext>;
+  return (
+    <PopoverContext value={value}>
+      {props.content === undefined && props.title === undefined ? (
+        props.children
+      ) : (
+        <>
+          <PopoverAnchor>{props.children}</PopoverAnchor>
+          <PopoverContent>
+            {props.title === undefined ? null : <PopoverTitle>{props.title}</PopoverTitle>}
+            {props.content}
+          </PopoverContent>
+        </>
+      )}
+    </PopoverContext>
+  );
+}
+
+/**
+ * @internal Makes its first child element the trigger without a render prop:
+ * a box-less wrapper takes the events, the element gets the ARIA attributes.
+ */
+export function PopoverAnchor({ children }: { readonly children?: ReactNode }): ReactElement {
+  const { triggerRef, open, contentId, handlers } = usePopoverContext();
+  const wrapper = useRef<HTMLSpanElement | null>(null);
+  useLayoutEffect(() => {
+    const el = (wrapper.current?.firstElementChild ?? null) as HTMLElement | null;
+    triggerRef.current = el;
+    if (!el) return;
+    el.setAttribute('aria-haspopup', 'dialog');
+    el.setAttribute('aria-expanded', String(open));
+    if (open) el.setAttribute('aria-controls', contentId);
+    else el.removeAttribute('aria-controls');
+  });
+  return (
+    <span ref={wrapper} style={{ display: 'contents' }} {...handlers}>
+      {children}
+    </span>
+  );
 }
 
 /** Props `Popover.Trigger` computes for its element (spread them in `render`). */
@@ -124,18 +279,23 @@ export interface PopoverTriggerProps extends ButtonHTMLAttributes<HTMLButtonElem
 }
 
 /** Trigger and Close: a `<button type="button">` (or `render`) that proposes an open state. */
-function popoverButton(ctx: PopoverContextValue, props: PopoverTriggerProps, part: 'trigger' | 'close', extra: object, next: boolean, ref: Ref<HTMLButtonElement>): ReactElement {
+function popoverButton(ctx: PopoverContextValue, props: PopoverTriggerProps, part: 'trigger' | 'close', extra: object, ref: Ref<HTMLButtonElement>): ReactElement {
   const { render, ref: _ref, onClick, className, type, ...rest } = props;
+  const own: TriggerHandlers = part === 'trigger' ? ctx.handlers : { onClick: (event) => ctx.setOpen(false, part, pressSource(event)) };
+  const given = { ...rest, onClick } as unknown as Record<string, ((event: { defaultPrevented: boolean }) => void) | undefined>;
+  const handlers: Record<string, unknown> = { onClick };
+  for (const [name, handler] of Object.entries(own))
+    handlers[name] = (event: { defaultPrevented: boolean }) => {
+      given[name]?.(event);
+      if (!event.defaultPrevented) (handler as (event: unknown) => void)(event);
+    };
   const computed = {
     ...rest,
     ...extra,
     type: type ?? 'button',
     className: cx(`salmon-popover-${part}`, className),
     ref,
-    onClick: (event: MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
-      if (!event.defaultPrevented) ctx.setOpen(next, part, pressSource(event));
-    },
+    ...handlers,
   } as PopoverTriggerRenderProps;
   return render ? render(computed) : <button {...computed} />;
 }
@@ -149,7 +309,7 @@ export function PopoverTrigger(props: PopoverTriggerProps): ReactElement {
   const ctx = usePopoverContext();
   const ref = useMergedRef(props.ref, ctx.triggerRef as { current: HTMLButtonElement | null });
   const extra = { 'aria-haspopup': 'dialog', 'aria-expanded': ctx.open, 'aria-controls': ctx.open ? ctx.contentId : undefined };
-  return popoverButton(ctx, props, 'trigger', extra, !ctx.open, ref);
+  return popoverButton(ctx, props, 'trigger', extra, ref);
 }
 
 /** `id` is reserved: the trigger's `aria-controls` points at it. */
@@ -166,10 +326,15 @@ export interface PopoverContentProps extends Omit<HTMLAttributes<HTMLDivElement>
  * they are rendered and no `aria-label` / `aria-labelledby` is given.
  */
 export function PopoverContent(props: PopoverContentProps): ReactNode {
+  return <PopoverSurface {...props} role="dialog" />;
+}
+
+/** @internal The panel of `Popover.Content` and `Popconfirm`. */
+export function PopoverSurface(props: PopoverContentProps & { readonly role: 'dialog' | 'alertdialog' }): ReactNode {
   const ctx = usePopoverContext();
-  const { children, className, style, ref, ...rest } = props;
+  const { children, className, style, ref, role, onPointerEnter, onPointerLeave, ...rest } = props;
   const root = ctx.props;
-  const own = useRef<HTMLDivElement | null>(null);
+  const own = ctx.contentRef;
   const wire: [string, string, boolean][] = [
     ['aria-labelledby', ctx.titleId, rest['aria-label'] !== undefined || rest['aria-labelledby'] !== undefined],
     ['aria-describedby', ctx.descriptionId, rest['aria-describedby'] !== undefined],
@@ -182,28 +347,39 @@ export function PopoverContent(props: PopoverContentProps): ReactNode {
   const setRef = useMergedRef(ref, own);
   if (!ctx.open) return null;
   const { main, cross } = splitOffset(root.offset, 8);
-  const anchor = root.anchor ?? ctx.triggerRef;
+  const anchor = ctx.point ?? root.anchor ?? ctx.triggerRef;
+  const { contentHandlers } = ctx;
   return (
     <Overlay
       {...rest}
       ref={setRef}
       id={ctx.contentId}
-      role="dialog"
+      role={role}
+      onPointerEnter={(event) => {
+        onPointerEnter?.(event);
+        contentHandlers.onPointerEnter?.(event);
+      }}
+      onPointerLeave={(event) => {
+        onPointerLeave?.(event);
+        contentHandlers.onPointerLeave?.(event);
+      }}
       anchor={anchor}
       className={cx('salmon-popover', className)}
-      style={style}
+      style={root.color === undefined ? style : ({ '--salmon-popover-color': root.color, ...style } as CSSProperties)}
+      data-color={root.color === undefined ? undefined : ''}
       data-arrow={root.arrow ? '' : undefined}
       placement={toPlacement(root.placement, 'bottom')}
       offset={main}
       crossOffset={cross}
       collisionBoundary={root.collisionBoundary}
       container={root.container}
-      insideRefs={[ctx.triggerRef, anchor]}
+      // At a pointer position the trigger is outside: a press on it closes.
+      insideRefs={ctx.point ? [] : [ctx.triggerRef, root.anchor ?? ctx.triggerRef]}
       onDismiss={(reason, event) => ctx.setOpen(false, reason, event.type === 'pointerdown' ? 'pointer' : 'keyboard')}
       dismissOnOutsidePress={root.closeOnOutsidePress !== false}
       dismissOnEscape={root.closeOnEscape !== false}
       dismissOnFocusOutside={root.closeOnFocusOutside !== false}
-      focus={{ autoFocus: root.initialFocus ?? 'first', tab: 'leave', restoreFocus: root.returnFocus !== false && ctx.triggerRef }}
+      focus={{ autoFocus: ctx.passive ? false : (root.initialFocus ?? 'first'), tab: 'leave', restoreFocus: root.returnFocus !== false && ctx.triggerRef }}
     >
       {children}
       {root.arrow ? <span className="salmon-popover-arrow" aria-hidden="true" /> : null}
@@ -243,7 +419,7 @@ export interface PopoverCloseProps extends ButtonHTMLAttributes<HTMLButtonElemen
 /** A button that closes the popover (`reason: 'close'`); `render` swaps the element. */
 export function PopoverClose(props: PopoverCloseProps): ReactElement {
   const ctx = usePopoverContext();
-  return popoverButton(ctx, props, 'close', {}, false, props.ref as Ref<HTMLButtonElement>);
+  return popoverButton(ctx, props, 'close', {}, props.ref as Ref<HTMLButtonElement>);
 }
 
 Popover.Trigger = PopoverTrigger;

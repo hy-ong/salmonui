@@ -1,4 +1,4 @@
-// Popover browser page (tests/browser/popover.spec.ts; the overlay primitives).
+// Popover and Popconfirm browser page (tests/browser/popover.spec.ts; the overlay primitives).
 //
 //   ?dir=rtl  ?scheme=dark
 //   ?placement=<OverlayPlacement>   placement of the basic popover
@@ -11,7 +11,9 @@ import { renderToString } from 'react-dom/server';
 import '@salmonui/core/styles.css';
 import '@salmonui/buttons/button/styles.css';
 import '@salmonui/overlays/popover/styles.css';
+import '@salmonui/overlays/popconfirm/styles.css';
 import { Button } from '@salmonui/buttons/button';
+import { Popconfirm, type PopconfirmOpenChangeEvent } from '@salmonui/overlays/popconfirm';
 import { Popover, type PopoverOpenChangeEvent, type PopoverPlacement } from '@salmonui/overlays/popover';
 import { ThemeProvider } from '@salmonui/core/theme';
 
@@ -25,7 +27,7 @@ const params = new URLSearchParams(location.search);
 const dir = params.get('dir') === 'rtl' ? 'rtl' : 'ltr';
 const placement = (params.get('placement') ?? 'bottom') as PopoverPlacement;
 
-const record = (id: string) => (open: boolean, event: PopoverOpenChangeEvent) => {
+const record = (id: string) => (open: boolean, event: PopoverOpenChangeEvent | PopconfirmOpenChangeEvent) => {
   (window.__popover ??= []).push({ open, reason: event.reason, source: event.source, id });
 };
 
@@ -123,6 +125,16 @@ function Page() {
           </Popover>
         </Popover.Content>
       </Popover>
+      <Popover trigger={['hover', 'focus']} title="Shipping" content="Orders over $50 ship free." onOpenChange={record('hover')}>
+        <button type="button" id="hover-trigger">
+          Help
+        </button>
+      </Popover>
+      <Popconfirm title="Delete order?" description="This cannot be undone." tone="danger" confirmLabel="Delete" onOpenChange={record('popconfirm')} onConfirm={() => new Promise((resolve) => setTimeout(resolve, 500))}>
+        <button type="button" id="popconfirm-trigger">
+          Delete
+        </button>
+      </Popconfirm>
       <button type="button" id="outside">
         Outside
       </button>

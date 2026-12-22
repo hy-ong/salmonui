@@ -420,6 +420,7 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'popover': () => import('./popover/Demo'),
   'tour': () => import('./tour/Demo'),
   'tour-options': () => import('./tour-options/Demo'),
+  'popconfirm': () => import('./popconfirm/Demo'),
   'tooltip': () => import('./tooltip/Demo'),
   'splitter-panes': () => import('./splitter-panes/Demo'),
   'dialog-options': () => import('./dialog-options/Demo'),

@@ -77,6 +77,12 @@ function Page() {
 
       <Controlled />
 
+      <Tooltip content="Click tip" trigger="click" color="#ffd666" onOpenChange={record('click')}>
+        <button type="button" id="click">
+          Click
+        </button>
+      </Tooltip>
+
       <Tooltip content="Follows the pointer" followCursor delay={0} placement="bottomStart" offset={12}>
         <div id="follow" style={{ width: 240, height: 80, background: 'var(--salmon-surface-sunken)', color: 'var(--salmon-text-primary)' }}>
           Hover area

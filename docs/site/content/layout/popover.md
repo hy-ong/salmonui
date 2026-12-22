@@ -49,11 +49,39 @@ export function Filters() {
 
 Every part is also exported flat (`PopoverTrigger`, `PopoverContent`, ...).
 
+`title` and `content` are a shorthand for a popover without parts: the
+children are then the trigger element itself, which gets the ARIA
+attributes after hydration.
+
+```tsx
+<Popover title="Shipping" content="Orders over $50 ship free.">
+  <Button variant="outline">Help</Button>
+</Popover>
+```
+
+## Triggers
+
+`trigger` takes one or several of `'click'` (default), `'hover'`,
+`'focus'` and `'contextMenu'`.
+
+- `'hover'` opens after `delay` and closes `closeDelay` after the pointer
+  left both the trigger and the content (both 100 ms by default); focus
+  inside the content keeps it open. A tap, Enter or Space on the trigger
+  also toggles it, so it is reachable without a mouse.
+- `'focus'` opens when the trigger gets focus and closes when focus moves
+  elsewhere.
+- `'contextMenu'` replaces the browser's menu and opens at the pointer.
+
+Opened by hover or focus, the popover leaves the focus on the trigger; its
+content comes after the page in Tab order, so give controls inside a click
+trigger.
+
 ## Open state
 
 `open` / `defaultOpen` / `onOpenChange(open, event)` is the usual triad.
 `event` is frozen: `{ reason, source }` with `reason` one of `'trigger'`,
-`'close'`, `'escape'`, `'outside'`, `'focus-outside'` and `source`
+`'close'`, `'escape'`, `'outside'`, `'focus-outside'`, `'hover'`,
+`'leave'`, `'focus'`, `'contextMenu'` and `source`
 `'pointer' | 'keyboard' | 'touch'`. A controlled popover vetoes a change
 by not updating `open`.
 
@@ -71,7 +99,7 @@ The popover follows the APG guidance for non-modal dialogs: no
 `aria-modal`, no focus containment.
 
 - On open, focus moves to the first tabbable control (`initialFocus`:
-  `'first'`, `'container'` for the content itself, or `false`).
+  `'first'`, `'container'` for the content itself, a ref, or `false`).
 - On close, focus returns to the trigger (`returnFocus={false}` keeps it
   where it is).
 - Escape closes the innermost open layer only, so nested popovers and menus
@@ -109,7 +137,9 @@ frame; it never re-renders React.
 `.salmon-popover`, `.salmon-popover-title`, `.salmon-popover-description`,
 `.salmon-popover-close`, `.salmon-popover-arrow` and
 `.salmon-popover-trigger`. The content carries `data-side` (the resolved
-physical side) and `data-placement`. Without the Popover API the content is
+physical side) and `data-placement`. `color` sets the background of the
+content and the arrow to any CSS color; the text turns black or white,
+whichever contrasts more. Without the Popover API the content is
 portaled into `container` (default `document.body`).
 
 ## Telling an element is inside an overlay

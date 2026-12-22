@@ -83,10 +83,24 @@ test.describe('Dialog', () => {
     await expect(dialog(page, 'guarded')).toHaveCount(0);
     expect(await log(page, 'guarded', 'overlay')).toHaveLength(1);
     expect((await log(page, 'guarded', 'change')).map((e) => e['reason'])).toEqual(['trigger', 'escape', 'outside']);
-    // Default dismissible: a backdrop press does nothing.
+    // Default dismissible: a backdrop press closes it.
     await page.locator('#basic-trigger').click();
     await page.mouse.click(5, 5);
-    await expect(dialog(page, 'basic')).toBeVisible();
+    await expect(dialog(page, 'basic')).toHaveCount(0);
+    expect((await log(page, 'basic', 'change')).at(-1)?.['reason']).toBe('outside');
+  });
+
+  test('built-in actions: a pending onConfirm keeps the dialog open, then closes it with the reason confirm', async ({ page }) => {
+    await open(page);
+    await page.locator('#actions-trigger').click();
+    const d = dialog(page, 'actions');
+    const ok = d.locator('.salmon-dialog-footer button').last();
+    await ok.click();
+    await expect(ok).toHaveAttribute('aria-busy', 'true');
+    await page.keyboard.press('Escape');
+    await expect(d).toBeVisible();
+    await expect(d).toHaveCount(0);
+    expect((await log(page, 'actions', 'change')).at(-1)?.['reason']).toBe('confirm');
   });
 
   test('controlled open; the parent vetoes an outside press by not updating open', async ({ page }) => {
@@ -325,6 +339,18 @@ test.describe('AlertDialog and useConfirm', () => {
     ]);
     expect(await log(page, 'useAlert', 'result')).toHaveLength(1);
     expect(await log(page, 'abort', 'result')).toEqual([{ id: 'abort', kind: 'result', value: false }]);
+  });
+
+  test('module-level dialog.confirm: handle.update changes the title, handle.close resolves false', async ({ page }) => {
+    await open(page);
+    await page.locator('#module-confirm-trigger').click();
+    const d = page.getByRole('alertdialog');
+    await expect(d).toHaveAccessibleName('Import orders?');
+    await page.evaluate(() => window.__handle!.update({ title: 'Import 3 orders?' }));
+    await expect(d).toHaveAccessibleName('Import 3 orders?');
+    await page.evaluate(() => window.__handle!.close());
+    await expect(d).toHaveCount(0);
+    expect(await log(page, 'module', 'result')).toEqual([{ id: 'module', kind: 'result', value: false }]);
   });
 
   test('AlertDialog accepts Dialog options (modal, placement)', async ({ page }) => {

@@ -44,17 +44,41 @@ Salmon UI does not clone children. Two forms attach the tooltip:
   press on the trigger closes it.
 - Escape closes the tooltip only: a surrounding dialog or popover stays
   open. The Escape listener exists only while a tooltip is open.
-- Touch never opens a tooltip: long press is reserved for the
-  platform. Put essential information in the label or use a
+- Touch does not open a hover or focus tooltip unless `touch` is set. Put
+  essential information in the label or use a
   [Popover](/docs/layout/popover).
 - `disabled` never opens.
 
 `open` / `defaultOpen` / `onOpenChange(open, { reason, source })` control it
-(reasons `'hover' | 'focus' | 'blur' | 'leave' | 'escape' | 'press'`,
+(reasons `'hover' | 'focus' | 'blur' | 'leave' | 'escape' | 'press' |
+'click' | 'contextMenu' | 'longPress' | 'outside'`,
 sources `'pointer' | 'keyboard'`); `onAfterOpen` and `onAfterClose` fire
 after the content is shown and removed. With a controlled `open`, the
 callback only proposes a change: apply it to open or close, or ignore it to
 cancel. To open or close the tooltip from code, set `open`.
+
+## Triggers and touch
+
+`trigger` takes one of `'hover' | 'focus' | 'click' | 'contextMenu'`, or an
+array of them (default `['hover', 'focus']`). Ways that are not listed do not
+open the tooltip.
+
+- `click` toggles it.
+- `contextMenu` opens it at the pointer and prevents the native menu.
+- `touch` (default `false`) also opens it on a 500 ms touch long press.
+  Moving more than 10 px or releasing early cancels; after a long press the
+  following context menu and click are suppressed.
+
+A tooltip opened by click, context menu or long press stays open when the
+pointer leaves, and closes on Escape or a press outside. With `render`, the
+computed props include `onClick` / `onContextMenu` only when needed: call
+your own handler and then the one from the props.
+
+```tsx
+<Tooltip content="Copied from the last order" trigger="click">
+  <button type="button">Source</button>
+</Tooltip>;
+```
 
 ## Tooltip.Provider
 
@@ -90,9 +114,8 @@ the Popover API it is portaled into `container` (default: the nearest
 ## Content and styling
 
 `content` is any `ReactNode`, rendered only while open. It must not hold
-interactive controls; use [Popover](/docs/layout/popover) for those,
-including a tooltip that opens on click or stays open. Content that loads
-data
+interactive controls; use [Popover](/docs/layout/popover) for those.
+Content that loads data
 can be a component that suspends. HTML strings are not parsed.
 
 - `className` / `style` go on the content element (`.salmon-tooltip`, with
@@ -104,6 +127,9 @@ can be a component that suspends. HTML strings are not parsed.
   element, `data-*` attributes included; its
   `id` is reserved for `aria-describedby` and its `role` is always
   `tooltip`.
+- `color` takes any CSS color for the background and arrow. The text turns
+  black or white for contrast where the browser supports relative color
+  syntax, and keeps the default color elsewhere.
 - One fade transition, off under `prefers-reduced-motion`.
 
 ## Not included

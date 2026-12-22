@@ -79,6 +79,20 @@
   outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
+/* `color`: the text is black or white, whichever contrasts more (WCAG relative
+   luminance above or below 0.179). */
+.salmon-popover[data-color] {
+  background: var(--salmon-popover-color);
+  border-color: transparent;
+}
+
+@supports (color: color(from red xyz-d65 x y z)) {
+  .salmon-popover[data-color],
+  .salmon-popover[data-color] > .salmon-popover-description {
+    color: color(from var(--salmon-popover-color) xyz-d65 clamp(0, (0.179 - y) * 10000, 0.9505) clamp(0, (0.179 - y) * 10000, 1) clamp(0, (0.179 - y) * 10000, 1.089));
+  }
+}
+
 /* Arrow: a rotated square on the anchor side, centered on the anchor
    (`--salmon-overlay-arrow` is written by the positioning primitive).
    Physical properties on purpose: `data-side` is the resolved physical side

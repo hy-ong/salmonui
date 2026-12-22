@@ -174,4 +174,46 @@ test.describe('Popover', () => {
       await expectClean(page, `popover open ${query}`, reviewed);
     }
   });
+
+  test('trigger hover and focus: the content keeps it open, focus stays on the trigger, leaving closes it', async ({ page }) => {
+    await open(page);
+    const trigger = page.locator('#hover-trigger');
+    const content = page.getByRole('dialog', { name: 'Shipping' });
+    await trigger.hover();
+    await expect(content).toBeVisible();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await content.hover();
+    await page.waitForTimeout(300);
+    await expect(content).toBeVisible();
+    await page.mouse.move(1, 1);
+    await expect(content).toHaveCount(0);
+    await trigger.focus();
+    await expect(content).toBeVisible();
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(content).toHaveCount(0);
+    expect((await log(page, 'hover')).map((e) => e.reason)).toEqual(['hover', 'leave', 'focus', 'escape']);
+  });
+});
+
+test.describe('Popconfirm', () => {
+  test('an alertdialog focused on Cancel; a pending confirm ignores Escape, then closes; focus returns', async ({ page }) => {
+    await open(page);
+    const trigger = page.locator('#popconfirm-trigger');
+    await trigger.click();
+    const panel = page.getByRole('alertdialog', { name: 'Delete order?' });
+    await expect(panel).toHaveAccessibleDescription('This cannot be undone.');
+    await expect(panel.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(panel).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    const confirm = panel.getByRole('button', { name: /Delete/ });
+    await confirm.click();
+    await expect(confirm).toHaveAttribute('aria-busy', 'true');
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveCount(0);
+    expect((await log(page, 'popconfirm')).map((e) => e.reason)).toEqual(['trigger', 'cancel', 'trigger', 'confirm']);
+  });
 });

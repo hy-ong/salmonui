@@ -272,6 +272,8 @@ function PasswordDialog({ core, reason, t }: { readonly core: ViewerCore; readon
     <Dialog
       open
       title={t.passwordTitle}
+      closeButton={false}
+      dismissible={{ outside: false }}
       className="salmon-pdf-viewer__password"
       initialFocus={input}
       onOpenChange={(open) => {

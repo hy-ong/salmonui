@@ -55,8 +55,8 @@ export function trapTab(event: TabKeyEvent, root: Element): boolean {
 export interface FocusScopeOptions {
   /** Default true; false makes the hook inert. */
   readonly enabled?: boolean | undefined;
-  /** Initial focus on mount: the first tabbable (or the scope), the scope itself, or none. Default `'first'`. */
-  readonly autoFocus?: 'first' | 'container' | false | undefined;
+  /** Initial focus on mount: the first tabbable (or the scope), the scope itself, an element, or none. Default `'first'`. */
+  readonly autoFocus?: 'first' | 'container' | RefObject<HTMLElement | null> | false | undefined;
   /** Tab policy: `'contain'` wraps inside (modal dialogs), `'leave'` lets Tab move on. Default `'leave'`. */
   readonly tab?: 'contain' | 'leave' | undefined;
   /** Called on Tab inside the scope before the policy runs (menus close on Tab); `preventDefault()` skips the policy. */
@@ -95,7 +95,7 @@ export function useFocusScope(ref: RefObject<HTMLElement | null>, options: Focus
     else if (auto === 'container') {
       if (!root.hasAttribute('tabindex')) root.tabIndex = -1;
       root.focus({ preventScroll: true });
-    }
+    } else if (auto) auto.current?.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'Tab') return;
       latest.current.onTab?.(event);
