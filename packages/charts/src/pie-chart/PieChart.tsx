@@ -62,7 +62,7 @@ export function PieChart(props: PieChartProps): ReactNode {
         const offset = explodeOpts.offset ?? 10;
         const marks: AccMark[] = [];
         const regions: ArcRegion[] = [];
-        const labelInputs: { slice: ReturnType<typeof pieLayout>[number]; width: number; height: number; text: string; key: string }[] = [];
+        const labelInputs: { slice: ReturnType<typeof pieLayout>[number]; width: number; height: number; text: string; key: string; dx: number; dy: number }[] = [];
         const lh = lineHeight('sm');
         rings.forEach((ring, r) => {
           const r0 = inner + band * r;
@@ -80,7 +80,7 @@ export function PieChart(props: PieChartProps): ReactNode {
             regions.push({ cx: cx + ex.dx, cy: cy + ex.dy, inner: r0, outer: r1, start: s.start, end: s.end });
             if (r === rings.length - 1) {
               const text = truncateText(input.labelOf(point), labelCfg.maxWidth ?? 140);
-              labelInputs.push({ slice: s, width: textWidth(text), height: lh, text, key: `${r}-${it.index}` });
+              labelInputs.push({ slice: s, width: textWidth(text), height: lh, text, key: `${r}-${it.index}`, dx: ex.dx, dy: ex.dy });
             }
           }
         });
@@ -90,13 +90,15 @@ export function PieChart(props: PieChartProps): ReactNode {
           boxes.forEach((b, k) => {
             const li = labelInputs[k];
             if (!li || b.hidden) return;
+            // An exploded slice takes its inside label and the start of its connector along.
             const c = b.connector;
+            const from = c ? `M${n2(c[0]!.x + li.dx)},${n2(c[0]!.y + li.dy)}` : '';
             const connector = c
               ? labelCfg.connector === 'curve'
-                ? `M${n2(c[0]!.x)},${n2(c[0]!.y)}Q${n2(c[1]!.x)},${n2(c[1]!.y)} ${n2(c[2]!.x)},${n2(c[2]!.y)}`
-                : `M${n2(c[0]!.x)},${n2(c[0]!.y)}L${n2(c[1]!.x)},${n2(c[1]!.y)}L${n2(c[2]!.x)},${n2(c[2]!.y)}`
+                ? `${from}Q${n2(c[1]!.x)},${n2(c[1]!.y)} ${n2(c[2]!.x)},${n2(c[2]!.y)}`
+                : `${from}L${n2(c[1]!.x)},${n2(c[1]!.y)}L${n2(c[2]!.x)},${n2(c[2]!.y)}`
               : null;
-            labels.push({ key: li.key, x: b.x, y: b.y, anchor: b.anchor, text: li.text, inside: b.inside, connector });
+            labels.push({ key: li.key, x: b.inside ? b.x + li.dx : b.x, y: b.inside ? b.y + li.dy : b.y, anchor: b.anchor, text: li.text, inside: b.inside, connector });
           });
         }
         const center = props.centerLabel;

@@ -53,6 +53,8 @@ describe('PieChart server render', () => {
     const html = render(h(PieChart, { ...base, legend: false, labels: false, explode: { offset: 12 }, defaultExplodedPoints: [0] }));
     assert.equal(count(html, /transform="translate\(/g), 1);
     assert.equal(count(render(h(PieChart, { ...base, legend: false, labels: false, explode: { all: true } })), /transform="translate\(/g), 4);
+    const labelX = (offset: number) => Number(/<text x="([\d.]+)"[^>]*salmon-accumulation-label-inside/.exec(render(h(PieChart, { ...base, legend: false, radius: 100, labels: { position: 'inside' }, explode: { offset, all: true } })))![1]);
+    assert.ok(labelX(20) > labelX(0) + 10, 'the inside label moves with its slice');
   });
   it('groups small slices into "Others"', () => {
     const html = render(h(PieChart, { ...base, legend: false, labels: false, groupSmall: { threshold: 25, label: 'Rest' } }));
@@ -83,6 +85,9 @@ describe('PieChart server render', () => {
     assert.match(render(h(PieChart, { ...base, colorField: 'tint' })), /style="fill:#aa0000"/);
     assert.match(render(h(PieChart, { ...base, palette: ['#123456'] })), /style="fill:#123456"/);
     assert.match(render(h(PieChart, { ...base, getPointStyle: (p) => (p.index === 3 ? { color: '#fedcba' } : undefined) })), /style="fill:#fedcba"/);
+    const fractions: number[] = [];
+    render(h(PieChart, { ...base, hiddenPoints: [0], getPointStyle: (p) => void fractions.push(p.fraction) }));
+    assert.deepEqual(fractions.slice(0, 4), [0, 30 / 60, 20 / 60, 10 / 60], 'the share of the visible total');
   });
   it('hides points from the hiddenPoints triad and shows them as unpressed legend buttons', () => {
     const html = render(h(PieChart, { ...base, hiddenPoints: [1] }));
@@ -133,6 +138,9 @@ describe('FunnelChart server render', () => {
     const area = render(h(FunnelChart, { ...base, shape: 'pyramid', mode: 'area', legend: false, gap: 0, labels: { position: 'outside' } }));
     assert.notEqual(paths(area)[0], lin[0]);
     assert.equal(count(area, /class="salmon-accumulation-connector"/g), 4);
+    // The apex segment: half way down, its end edge is half way out to the bottom corner.
+    const [apex, corner] = [...paths(area)[0]!.matchAll(/([\d.]+),[\d.]+/g)].slice(1, 3).map((m) => Number(m[1])) as [number, number];
+    assert.ok(Math.abs(Number(/salmon-accumulation-connector" d="M([\d.]+)/.exec(area)![1]) - (apex + corner) / 2) < 0.05, 'the connector starts on the segment edge');
     assert.match(area, /Pyramid chart, 4 segments/);
   });
 });
