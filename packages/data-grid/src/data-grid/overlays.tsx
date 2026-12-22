@@ -29,12 +29,13 @@ import type { DataGridColumnChooserContext } from './feature-types.js';
 import { barOperatorFor, conditionsCommand, editableConditions, editorClassName, filterEditorProps, filterSource, formatFilterValue, inputTypeOf, LIST_OPERATORS, NO_VALUE_OPERATORS, operatorLabel, operatorsFor, parseFilterValue, valueTypeOf, type FilterCondition } from './filter-ui.js';
 import { FilterValuesLoading } from './filter-loading.js';
 import { filteringOf, sortingOf } from './query-config.js';
+import type { DataGridErrorEvent } from './query-types.js';
 import type { DateEditorProps } from './editing/date-picker.js';
 import type { DataGridEditorContext, DataGridEditorProps } from './editing/edit-types.js';
 import { customIcon, useDataGridIcons } from './icons.js';
 import type { DataGridColumn } from './types.js';
 import type { OverlayState } from './chrome.js';
-import type { DataGridEventSource } from '@salmonui/core/internal/events';
+import { gridEvent, type DataGridEventSource } from '@salmonui/core/internal/events';
 import { columnInfo } from './column-info.js';
 import { useEngineSelector, useDataGridInstance, useDataGridText } from './context.js';
 import type { DataGridInstance } from './instance.js';
@@ -586,7 +587,8 @@ function FilterMenu({
             // Remote and not every value loaded (or those of the previous search): one more facet read for all of them, then apply.
             readRemoteFacet(engine as never, column, { search, limit: ALL_VALUES, signal: new AbortController().signal }).then(
               (all) => decide(all.values),
-              () => {},
+              // The menu is closed and the filter was not applied: report it like a rejected filter command.
+              (error: unknown) => instance.props.onError?.(gridEvent<DataGridErrorEvent>('error', 'pointer', { error: error instanceof Error ? error : new Error(String(error)), action: 'filter' })),
             );
           }
           chrome.close();
