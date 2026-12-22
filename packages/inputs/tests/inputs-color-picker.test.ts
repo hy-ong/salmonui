@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchPicker, colorName, hslColor, hsvColor, parseColor, rgbColor, type ColorFormat } from '@salmonui/inputs/color-picker';
+import { ColorArea, ColorField, colorName, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchPicker, formatGradient, hslColor, hsvColor, parseColor, parseGradient, rgbColor, type ColorFormat } from '@salmonui/inputs/color-picker';
 
 const html = (element: ReactElement) => renderToString(element);
 const count = (markup: string, re: RegExp): number => (markup.match(re) ?? []).length;
@@ -143,6 +143,18 @@ describe('ColorPicker markup', () => {
     assert.equal(count(noAlpha, /salmon-color-picker-footer/g), 0);
     assert.match(noAlpha, /value="#008000"/, 'hex field without alpha');
     assert.equal(count(html(h(ColorPicker, { inline: true, valueFormat: 'hex' })), /data-channel="alpha"/g), 0);
+  });
+
+  it('gradient parses a linear-gradient value and edits its stops', () => {
+    const value = 'linear-gradient(90deg, #ff0000ff 0%, #0000ffff 100%)';
+    assert.equal(formatGradient(parseGradient('linear-gradient(to right, #ff0000ff, #0000ffff)')!), value);
+    assert.equal(parseGradient('#ff0000'), null);
+    const out = html(h(ColorPicker, { inline: true, gradient: true, name: 'g', defaultValue: value }));
+    assert.equal(count(out, /class="salmon-color-slider-stop"/g), 2);
+    assert.match(out, /aria-label="Color stop 2"/);
+    assert.match(out, /aria-pressed="true"[^>]*>Gradient</);
+    assert.ok(out.includes(`name="g" value="${value}"`));
+    assert.equal(count(html(h(ColorPicker, { inline: true, gradient: true })), /salmon-color-slider-stop"/g), 0);
   });
 
   it('swatches mode renders the palette as a listbox grid with columns and a no-color swatch', () => {

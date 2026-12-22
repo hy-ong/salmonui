@@ -17,7 +17,7 @@ describeExportSurface('@salmonui/inputs', {
   './otp-field': ['OtpField'],
   './slider': ['Slider'],
   './signature-pad': ['SignaturePad'],
-  './color-picker': ['ColorPicker', 'ColorArea', 'ColorField', 'ColorSlider', 'ColorSwatch', 'ColorSwatchPicker', 'parseColor'],
+  './color-picker': ['ColorPicker', 'ColorArea', 'ColorField', 'ColorSlider', 'ColorSwatch', 'ColorSwatchPicker', 'parseColor', 'parseGradient', 'formatGradient'],
   './speech-to-text': ['SpeechToTextButton', 'useSpeechRecognition', 'SPEECH_TO_TEXT_DEFAULT_LOCALE_TEXT'],
   './form-renderer': ['FormRenderer'],
 });

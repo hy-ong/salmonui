@@ -99,6 +99,55 @@
   cursor: default;
 }
 
+/* Gradient stops: the gradient over a checkerboard, one thumb per stop. */
+.salmon-color-slider-stops {
+  --salmon-color-dir: calc(90deg * var(--salmon-dir, 1));
+  position: relative;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 12px;
+  border-radius: var(--salmon-radius-sm);
+  background: linear-gradient(var(--salmon-color-dir), var(--salmon-color-slider-stops-list)), repeating-conic-gradient(var(--salmon-border-default) 0 25%, var(--salmon-surface-raised) 0 50%) 0 0 / 8px 8px;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+
+.salmon-color-slider-stop {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--salmon-color-slider-position);
+  box-sizing: border-box;
+  inline-size: 16px;
+  block-size: 16px;
+  margin-block-start: -8px;
+  margin-inline-start: -8px;
+  border: 2px solid var(--salmon-surface-raised);
+  border-radius: var(--salmon-radius-full);
+  box-shadow: 0 0 0 1px var(--salmon-border-default);
+  background: linear-gradient(var(--salmon-color-slider-thumb), var(--salmon-color-slider-thumb)), var(--salmon-surface-raised);
+  cursor: grab;
+}
+
+.salmon-color-slider-stop[data-active] {
+  box-shadow: 0 0 0 2px var(--salmon-border-selected);
+  z-index: 1;
+}
+
+.salmon-color-slider-stop:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
+.salmon-color-slider-stops[data-disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.salmon-color-slider-stops[data-disabled] .salmon-color-slider-stop {
+  cursor: default;
+}
+
 .salmon-color-swatch-picker,
 .salmon-color-swatch-picker,
 .salmon-color-picker-panel {
@@ -336,4 +385,46 @@
   block-size: 16px;
   border-radius: var(--salmon-radius-sm);
   background: conic-gradient(#f00 0 25%, #0c0 0 50%, #00f 0 75%, #fc0 0) 0 0 / 8px 8px;
+}
+
+/* The solid / gradient switch: a segmented control with concentric corners. */
+.salmon-color-picker-kind {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--salmon-radius-md);
+  background: var(--salmon-surface-sunken);
+}
+
+.salmon-color-picker-kind-button {
+  flex: 1 1 0;
+  margin: 0;
+  padding: var(--salmon-space-1) var(--salmon-space-3);
+  border: 0;
+  border-radius: calc(var(--salmon-radius-md) - 2px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.salmon-color-picker-kind-button[aria-pressed='true'] {
+  background: var(--salmon-surface-overlay);
+  box-shadow: var(--salmon-shadow-sm);
+}
+
+.salmon-color-picker-kind-button:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
+.salmon-color-picker-kind-button:disabled {
+  color: var(--salmon-text-disabled);
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  .salmon-color-picker-kind-button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
 }

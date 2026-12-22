@@ -64,6 +64,22 @@ The text field has a HEX / HSB / RGB / HSL select: `format` /
 false` hides it. It only sets what the field shows and accepts; reported and
 submitted values stay in `valueFormat`.
 
+## Gradients
+
+`gradient` adds a solid / gradient switch to the panel, and
+`gradient="only"` edits gradients alone. A gradient value is a CSS string,
+`linear-gradient(90deg, #ff0000ff 0%, #0000ffff 100%)`; the angle of the
+value is kept. The bar holds one slider per color stop: a press on the bar
+adds a stop, arrow keys move it (Shift and the Page keys by 10), and Delete
+removes it down to two. The rest of the panel edits the active stop.
+`details.stops` lists the stops. Gradients do not join the recent colors, and
+`valueFormat: 'hsb'` writes stops as `rgb()`. `parseGradient(text)` and
+`formatGradient(gradient)` convert the string.
+
+```tsx
+<ColorPicker label="Background" gradient defaultValue="linear-gradient(90deg, #ff0000ff 0%, #0000ffff 100%)" />
+```
+
 ## Trigger and panel
 
 - `showText` shows the value in the trigger; a function `(color) =>
@@ -208,6 +224,7 @@ Every exported symbol and type is listed in the
 | `value`, `defaultValue` | `string \| null` | `'#008000ff'` |
 | `valueFormat` | `'hex' \| 'hexa' \| 'rgb' \| 'hsl' \| 'hsb'` | `'hexa'` |
 | `onValueChange`, `onValueCommit` | `(value, { source, reason, color }) => void` | |
+| `gradient` | `boolean \| 'only'` | `false` |
 | `commitBehavior` | `'confirm' \| 'immediate'` | `'immediate'` |
 | `format`, `defaultFormat` | `'hex' \| 'hsb' \| 'rgb' \| 'hsl'` | `'hex'` |
 | `onFormatChange` | `(format) => void` | |
