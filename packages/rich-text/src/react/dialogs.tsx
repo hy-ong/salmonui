@@ -7,6 +7,7 @@ import { formatMessage } from '@salmonui/core/internal/dates/text';
 import { Dialog, Popover } from './overlay.js';
 import type { RichTextEditorLocaleText } from './locale.js';
 import { plainTextToHtml } from '../html/index.js';
+import { linkAt } from './link-at.js';
 import type { EditorStore } from './store.js';
 import type { RichTextAiAssistant, RichTextDialogId, RichTextEditorActions, RichTextEmoji } from './types.js';
 
@@ -94,21 +95,24 @@ const num = (data: FormData, key: string) => {
 
 function LinkDialog({ locale, actions, close, linkHref: snapshot }: DialogsProps): ReactElement {
   const [invalid, setInvalid] = useState(false);
-  const [sel] = useState(() => actions.getSelection());
+  // The field shows the selected text; unchanged, the link goes on the selection as it is (images and marks stay).
+  const [text] = useState(() => actions.getSelection().text);
+  const [current] = useState(() => (snapshot ? linkAt(actions.engine.state) : null));
   return (
     <Dialog title={snapshot ? locale.editLink : locale.link} onClose={close}>
       <form
         onSubmit={(event) => {
           const data = read(event);
-          const ok = actions.commands.setLink({ href: str(data, 'href'), text: str(data, 'text') || undefined, title: str(data, 'title') || undefined, target: data.get('blank') ? '_blank' : null });
+          const label = str(data, 'text');
+          const ok = actions.commands.setLink({ href: str(data, 'href'), text: label && label !== text.replace(/\n/g, '').trim() ? label : undefined, title: str(data, 'title') || undefined, target: data.get('blank') ? '_blank' : null });
           if (!ok) setInvalid(true);
           else close();
         }}
       >
         <Field label={locale.linkUrl} name="href" type="url" defaultValue={snapshot ?? ''} autoFocus invalid={invalid} />
-        <Field label={locale.linkText} name="text" defaultValue={sel.text} />
-        <Field label={locale.linkTitle} name="title" />
-        <Check label={locale.linkNewWindow} name="blank" />
+        <Field label={locale.linkText} name="text" defaultValue={text} />
+        <Field label={locale.linkTitle} name="title" defaultValue={current?.title ?? undefined} />
+        <Check label={locale.linkNewWindow} name="blank" defaultChecked={current?.target === '_blank'} />
         <Actions locale={locale} submit={snapshot ? locale.update : locale.insert} onCancel={close} />
       </form>
     </Dialog>
@@ -187,6 +191,7 @@ function FileRow(props: {
 
 function MediaDialog(props: DialogsProps & { readonly kind: 'audio' | 'video' | 'embed' }): ReactElement {
   const { locale, actions, close, kind, onBrowseFiles } = props;
+  const [invalid, setInvalid] = useState(false);
   const form = useRef<HTMLFormElement | null>(null);
   return (
     <Dialog title={locale[kind]} onClose={close}>
@@ -205,11 +210,15 @@ function MediaDialog(props: DialogsProps & { readonly kind: 'audio' | 'video' | 
           const media = { src, width: num(data, 'width'), height: num(data, 'height') };
           if (kind === 'audio') actions.commands.insertAudio(media);
           else if (kind === 'video') actions.commands.insertVideo(media);
-          else actions.commands.insertEmbed(media);
+          else if (!actions.commands.insertEmbed(media)) {
+            // Not a host of `embedHosts`.
+            setInvalid(true);
+            return;
+          }
           close();
         }}
       >
-        <Field label={locale.mediaUrl} name="src" type="url" autoFocus />
+        <Field label={locale.mediaUrl} name="src" type="url" autoFocus invalid={invalid} />
         {kind === 'audio' ? null : (
           <div className="salmon-rich-text__row">
             <Field label={locale.width} name="width" type="number" />
@@ -333,7 +342,12 @@ function AiDialog({ locale, actions, close, aiAssistant }: DialogsProps): ReactE
           text += chunk;
           setOutput(text);
         }
-      } else setOutput(await (result as Promise<string>));
+      } else {
+        const text = await (result as Promise<string>);
+        // A newer request replaced this one.
+        if (controller.signal.aborted) return;
+        setOutput(text);
+      }
       if (!controller.signal.aborted) setPhase('done');
     } catch {
       if (!controller.signal.aborted) setPhase('error');
@@ -526,6 +540,8 @@ function EmojiPicker(props: DialogsProps): ReactElement {
   const searchRef = useRef<HTMLInputElement | null>(null);
   // After the popover is placed (a hidden element cannot take focus).
   useEffect(() => searchRef.current?.focus(), []);
+  // The grid scrolls: keep the option the arrows reach in view.
+  useEffect(() => document.getElementById(`${listId}-${clamped}`)?.scrollIntoView({ block: 'nearest' }), [listId, clamped]);
   return (
     <Popover anchor={props.anchor} subscribe={props.store.subscribe} className="salmon-rich-text__popup salmon-rich-text__emoji" data-popup="emoji" role="dialog" aria-label={locale.emoji}>
       <input
