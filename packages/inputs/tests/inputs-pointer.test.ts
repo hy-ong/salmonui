@@ -261,6 +261,9 @@ describe('SignaturePad stroke model', () => {
     assert.match(svg, /<image href="data:image\/png;base64,AA" width="200" height="100"/);
     assert.match(svg, />A&amp;&lt;B&gt;<\/text>/);
     assert.match(svg, /font-size="40"/);
+    // Measured, a long name shrinks to 90 % of the width as on the canvas.
+    const long = toSVG({ base: null, items: [{ kind: 'text', text: 'A long name', fontFamily: 'cursive', fontSize: 0, color: '#000' }] }, 200, 100, null, (_item, size) => size * 10);
+    assert.match(long, /font-size="18"/);
   });
 });
 

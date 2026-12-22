@@ -245,7 +245,9 @@ export function Slider<T extends SliderValue = number>(props: SliderProps<T>): R
     }
     if (l.isRange) {
       const gap = Math.max(0, l.props.minStepsBetweenThumbs ?? 0) * l.step;
-      v = thumb === 0 ? Math.min(v, current[1]! - gap) : Math.max(v, current[0]! + gap);
+      // Rounded like the steps: 0.3 - 0.1 is 0.19999999999999998.
+      const edge = (n: number): number => (gap ? Number(n.toPrecision(12)) : n);
+      v = thumb === 0 ? Math.min(v, edge(current[1]! - gap)) : Math.max(v, edge(current[0]! + gap));
       v = clamp(v, l.lo, l.hi);
     }
     return v;
@@ -403,7 +405,13 @@ export function Slider<T extends SliderValue = number>(props: SliderProps<T>): R
   useFormReset(inputRef, () => {
     live.current = null;
     // A controlled value belongs to the parent: a form reset leaves it alone.
-    if (!controlled) setStored(initial.current);
+    if (controlled) return;
+    const first = initial.current;
+    const next = Array.isArray(first) ? (first as readonly SliderScalar[]).map(toPos) : [toPos(first as SliderScalar)];
+    setStored(first);
+    if (next[0] === positions[0] && next[1] === positions[1]) return;
+    const cb = props.onValueChange;
+    if (cb) cb(first as SliderValueOf<T>, detailsOf(cb, 'api', 'reset', next[0] === positions[0] ? 1 : 0));
   });
 
   const setRoot = (el: HTMLDivElement | null): void => {

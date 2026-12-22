@@ -316,7 +316,8 @@ export function SignaturePad(props: SignaturePadProps): ReactNode {
     toSVG(options) {
       const [w, h] = model.current.size;
       const p = latest.current;
-      return toSVG(state(), w, h, options?.background === false ? null : { color: p.backgroundColor, image: p.backgroundImage });
+      const ctx = canvasRef.current?.getContext('2d');
+      return toSVG(state(), w, h, options?.background === false ? null : { color: p.backgroundColor, image: p.backgroundImage }, ctx ? (item, size) => textWidth(ctx, item, size) : undefined);
     },
     focus: () => canvasRef.current?.focus(),
   }));
@@ -392,11 +393,12 @@ export function SignaturePad(props: SignaturePadProps): ReactNode {
   useEffect(() => {
     const m = model.current;
     if (source === m.emitted) return;
-    m.emitted = source;
     let alive = true;
     void loadBase(source).then(
       (next) => {
         if (!alive) return;
+        // Only a load that finished counts as shown: an effect that runs again (StrictMode) loads again.
+        m.emitted = source;
         // An outside value is a new baseline: no undo back past it.
         m.history = [next];
         m.index = 0;
@@ -415,6 +417,7 @@ export function SignaturePad(props: SignaturePadProps): ReactNode {
     // A controlled value belongs to the parent: a form reset leaves it alone.
     if (controlled) return;
     const reset = initial.current;
+    const changed = shown !== reset;
     live.current = null;
     setTyped('');
     void loadBase(reset).then((next) => {
@@ -424,6 +427,7 @@ export function SignaturePad(props: SignaturePadProps): ReactNode {
       m.emitted = reset;
       redraw();
       setUrl(reset);
+      if (changed) latest.current.onValueChange?.(reset, Object.freeze({ source: 'api', reason: 'reset', action: 'reset' }));
     });
   });
 
@@ -555,15 +559,18 @@ export function SignaturePad(props: SignaturePadProps): ReactNode {
   );
 }
 
+/** Width of a text item at `size` pixels. */
+function textWidth(ctx: CanvasRenderingContext2D, item: TextItem, size: number): number {
+  ctx.font = `${size}px ${item.fontFamily}`;
+  return ctx.measureText(item.text).width;
+}
+
 function drawItem(ctx: CanvasRenderingContext2D, item: SignatureItem, w: number, h: number): void {
   if (item.kind === 'text') {
     ctx.fillStyle = item.color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const size = fontSizeOf(item, w, h, (s) => {
-      ctx.font = `${s}px ${item.fontFamily}`;
-      return ctx.measureText(item.text).width;
-    });
+    const size = fontSizeOf(item, w, h, (s) => textWidth(ctx, item, s));
     ctx.font = `${size}px ${item.fontFamily}`;
     ctx.fillText(item.text, w / 2, h / 2);
     return;
