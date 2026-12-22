@@ -284,8 +284,10 @@ export function DialogProvider(props: DialogProviderProps): ReactElement {
           }}
           // `onCancel` adds the Cancel button; an alert has one action and settles when it closes.
           onCancel={kind === 'confirm' ? () => (options.onCancel?.(), resolve(false)) : undefined}
-          onOpenChange={(open) => {
-            if (!open) resolve(false);
+          onOpenChange={(open, event) => {
+            if (open) return;
+            if (kind === 'alert' && event.reason !== 'confirm') options.onCancel?.();
+            resolve(false);
           }}
         />
       ))}

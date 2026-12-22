@@ -212,11 +212,9 @@ for (const host of ['dialog', 'drawer'] as const) {
       await page.mouse.click(x, 400);
       await expect(page.getByRole('menu')).toHaveCount(0);
       await expect(surface(page)).toBeVisible();
-      if (host === 'drawer') {
-        // Without an open popup, the dismissible drawer closes on the backdrop.
-        await page.mouse.click(x, 400);
-        await expect(surface(page)).toHaveCount(0);
-      }
+      // Without an open popup, the backdrop press closes the dialog or drawer.
+      await page.mouse.click(x, 400);
+      await expect(surface(page)).toHaveCount(0);
     });
 
     test('axe: clean with each popup open', async ({ page }) => {
