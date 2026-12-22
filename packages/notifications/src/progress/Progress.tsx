@@ -89,6 +89,7 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
   const ctx: ProgressValueContext = { value, percent: fraction == null ? null : fraction * 100, valueText: text };
   const valueText = typeof valueLabel === 'function' ? valueLabel(ctx) : (valueLabel ?? (text || undefined));
   const shown = label === true ? text : typeof label === 'function' ? label(ctx) : label === false ? null : label;
+  const buffered = buffer == null ? null : (clamp(buffer, min, max) - min) / (max - min || 1);
   const linear = shape === 'linear';
   const diameter = typeof size === 'number' ? size : SIZES[size];
   // SVG user units: the viewBox is 100 wide, so the stroke scales with the diameter.
@@ -97,12 +98,13 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
   const vars = {
     ...style,
     '--salmon-progress-value': fraction ?? undefined,
-    '--salmon-progress-buffer': buffer == null ? undefined : (clamp(buffer, min, max) - min) / (max - min || 1),
+    '--salmon-progress-buffer': buffered ?? undefined,
     '--salmon-progress-segments': segments,
     '--salmon-progress-size': typeof size === 'number' ? `${size}px` : undefined,
     '--salmon-progress-thickness': thickness == null ? undefined : `${thickness}px`,
   } as CSSProperties;
-  const circle = (part: string) => <circle className={`salmon-progress-${part}`} cx="50" cy="50" r={r} strokeWidth={stroke} pathLength={shape === 'semicircle' ? 200 : 100} />;
+  // The round line cap draws a dot on an empty arc: no cap at 0.
+  const circle = (part: string, share?: number | null) => <circle className={`salmon-progress-${part}`} style={share === 0 ? { strokeLinecap: 'butt' } : undefined} cx="50" cy="50" r={r} strokeWidth={stroke} pathLength={shape === 'semicircle' ? 200 : 100} />;
   return (
     <div
       {...rest}
@@ -129,8 +131,8 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
       ) : (
         <svg className="salmon-progress-svg" viewBox={shape === 'semicircle' ? '0 0 100 50' : '0 0 100 100'} aria-hidden="true" focusable="false">
           {circle('track')}
-          {buffer == null ? null : circle('buffer')}
-          {circle('bar')}
+          {buffer == null ? null : circle('buffer', buffered)}
+          {circle('bar', fraction)}
         </svg>
       )}
       {shown == null || shown === '' ? null : <span className="salmon-progress-label">{shown}</span>}

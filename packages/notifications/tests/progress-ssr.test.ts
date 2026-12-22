@@ -60,6 +60,12 @@ describe('Progress markup', () => {
     assert.doesNotMatch(progress(), /salmon-progress-buffer/);
   });
 
+  it('an empty arc has no round cap (it would draw a dot)', () => {
+    const out = progress({ shape: 'circular', value: 0, buffer: 0 });
+    assert.equal(out.match(/style="stroke-linecap:butt"/g)?.length, 2);
+    assert.doesNotMatch(progress({ shape: 'circular', value: 1, buffer: 1 }), /stroke-linecap/);
+  });
+
   it('segments and stripes are data hooks; the count is a custom property', () => {
     const out = progress({ segments: 5, striped: true });
     assert.equal(attr(out, 'data-segments'), '');

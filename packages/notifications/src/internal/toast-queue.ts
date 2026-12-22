@@ -189,20 +189,26 @@ export function createToastQueue(options: ToastQueueOptions = {}): ToastQueue {
     timers.delete(id);
   };
 
-  // Recomputes the snapshot, starts the timers of newly visible toasts and
-  // calls their onOpen, then notifies.
+  // Recomputes the snapshot, runs the timers of the visible toasts only (a
+  // smaller `max` sends toasts back to waiting), calls onOpen of the newly
+  // visible ones, then notifies.
   const emit = (): void => {
     const next = toasts.slice(0, max);
     const prev = snapshot.visible;
     const visible = next.length === prev.length && next.every((t, i) => t === prev[i]) ? prev : next;
     snapshot = { toasts, visible, paused: paused > 0 };
     const opened: ToastState[] = [];
+    for (const [id, timer] of timers) if (!visible.some((t) => t.id === id)) stop(timer);
     for (const t of visible) {
-      if (timers.has(t.id) || t.closing) continue;
-      const timer: Timer = { handle: undefined, left: durationOf(t), at: -1 };
-      timers.set(t.id, timer);
+      if (t.closing) continue;
+      let timer = timers.get(t.id);
+      if (!timer) {
+        timer = { handle: undefined, left: durationOf(t), at: -1 };
+        timers.set(t.id, timer);
+        // An update of `duration` drops the timer of a toast that is already open.
+        if (!prev.some((x) => x.id === t.id)) opened.push(t);
+      }
       start(t.id, timer);
-      opened.push(t);
     }
     for (const listener of [...listeners]) listener();
     for (const t of opened) t.onOpen?.(t.id);
@@ -213,7 +219,9 @@ export function createToastQueue(options: ToastQueueOptions = {}): ToastQueue {
     if (!t || t.closing) return;
     if (!snapshot.visible.includes(t)) {
       // A waiting toast never opened: it leaves silently.
+      drop(id);
       toasts = toasts.filter((x) => x !== t);
+      emit();
       return;
     }
     let prevented = false;
@@ -257,7 +265,8 @@ export function createToastQueue(options: ToastQueueOptions = {}): ToastQueue {
     update(id, opts) {
       const t = toasts.find((x) => x.id === id);
       if (!t || t.closing) return;
-      const restart = 'duration' in opts;
+      // Adding or removing actions changes the default duration too.
+      const restart = 'duration' in opts || durationOf({ ...t, ...opts }) !== durationOf(t);
       const next: ToastState = { ...t, ...opts, id, closing: false, run: t.run + (restart ? 1 : 0) };
       toasts = toasts.map((x) => (x === t ? next : x));
       // A visible toast gets a fresh timer from emit().
@@ -267,6 +276,7 @@ export function createToastQueue(options: ToastQueueOptions = {}): ToastQueue {
     dismiss(id, reason = 'programmatic') {
       if (id !== undefined) return close(id, reason);
       const waiting = new Set(toasts.slice(max));
+      for (const t of waiting) drop(t.id);
       toasts = toasts.filter((t) => !waiting.has(t));
       for (const t of snapshot.visible) close(t.id, reason);
       emit();
@@ -277,7 +287,8 @@ export function createToastQueue(options: ToastQueueOptions = {}): ToastQueue {
     },
     resume() {
       if (paused === 0) return;
-      if (--paused === 0) for (const [id, timer] of timers) start(id, timer);
+      // emit() starts the timers of the visible toasts again.
+      paused--;
       emit();
     },
     setMax(n) {

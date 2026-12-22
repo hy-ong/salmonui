@@ -114,6 +114,11 @@ export function Toaster(props: ToasterProps): ReactElement {
       }
     };
     const mirror = (): void => {
+      // Not every browser sends focusout when the focused toast is removed.
+      if (focus && !el.contains(doc.activeElement)) {
+        focus = false;
+        sync();
+      }
       el.toggleAttribute('data-paused', queue.getSnapshot().paused);
     };
     const listen = (type: string, fn: (event: Event) => void, target: EventTarget = el): void => {
@@ -161,7 +166,8 @@ export function Toaster(props: ToasterProps): ReactElement {
       ids.add(t.id);
       if (t.closing || announced.current.has(t.id)) continue;
       announced.current.add(t.id);
-      const main = region.current?.querySelector(`[data-id="${t.id}"] .salmon-toast-main`);
+      // Custom `content` replaces the main part.
+      const main = region.current?.querySelector(`[data-id="${t.id}"] .salmon-toast-${t.content == null ? 'main' : 'body'}`);
       const parts = [main?.textContent ?? '', ...(t.actions ?? []).map((a) => a.altText)].filter(Boolean);
       text[t.tone === 'danger' ? 'assertive' : 'polite'].push(parts.join('. '));
     }

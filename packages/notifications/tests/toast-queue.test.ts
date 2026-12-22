@@ -138,6 +138,33 @@ describe('toast queue', () => {
     assert.equal(q.getSnapshot().visible.length, 1);
   });
 
+  it('dismissing a waiting toast updates the snapshot and notifies', () => {
+    const q = createToastQueue({ max: 1, ...fakeClock().options });
+    q.add({ title: 'A' });
+    const waiting = q.add({ title: 'B' });
+    let calls = 0;
+    q.subscribe(() => calls++);
+    q.dismiss(waiting);
+    assert.deepEqual(ids(q), ['t1']);
+    assert.equal(calls, 1);
+  });
+
+  it('a toast sent back to waiting by a smaller max stops counting down until it is visible again', () => {
+    const clock = fakeClock();
+    const q = createToastQueue({ ...clock.options, max: 2 });
+    q.add({ title: 'A', duration: Infinity });
+    q.add({ title: 'B', duration: 1000 });
+    clock.advance(400);
+    q.setMax(1);
+    clock.advance(10_000);
+    assert.deepEqual(ids(q), ['t1', 't2']);
+    q.setMax(2);
+    clock.advance(599);
+    assert.deepEqual(visible(q), ['t1', 't2']);
+    clock.advance(1);
+    assert.deepEqual(visible(q), ['t1']);
+  });
+
   it('the visible array keeps its identity while only waiting toasts change', () => {
     const q = createToastQueue({ max: 1, ...fakeClock().options });
     q.add({ title: 'A' });
@@ -168,6 +195,26 @@ describe('toast queue', () => {
     clock.advance(EXIT_MS);
     assert.deepEqual(ids(q), [], 'dismiss() closes the visible toasts and drops the waiting ones');
     assert.equal(clock.pending(), 0);
+  });
+
+  it('an update that adds actions keeps the toast; one that removes them counts down again', () => {
+    const clock = fakeClock();
+    const q = createToastQueue(clock.options);
+    const id = q.add({ title: 'Deleted' });
+    q.update(id, { actions: [{ label: 'Undo', altText: 'Undo with F6' }] });
+    clock.advance(60_000);
+    assert.deepEqual(visible(q), [id]);
+    q.update(id, { actions: undefined });
+    clock.advance(5000);
+    assert.deepEqual(visible(q), []);
+  });
+
+  it('an update of the duration does not run onOpen again', () => {
+    const q = createToastQueue(fakeClock().options);
+    const opened: string[] = [];
+    const id = q.add({ title: 'Uploading', duration: Infinity, onOpen: (x) => opened.push(x) });
+    q.update(id, { title: 'Uploaded', duration: 1000 });
+    assert.deepEqual(opened, [id]);
   });
 
   it('onOpen runs when the toast enters the visible stack', () => {
