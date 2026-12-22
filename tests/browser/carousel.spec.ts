@@ -203,7 +203,7 @@ test.describe('Carousel', () => {
     }
   });
 
-  test('loop jumps back without clones; loop={false} disables the edge buttons', async ({ page }) => {
+  test('loop wraps without clones; loop={false} disables the edge buttons', async ({ page }) => {
     await open(page, 'index=4');
     await expectAt(page, 4);
     await page.locator('.salmon-carousel-next').click();

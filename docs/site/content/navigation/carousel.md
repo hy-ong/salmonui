@@ -25,27 +25,22 @@ which every app imports once; the package aggregate
 `Carousel` takes `CarouselSlide` children. Every slide is rendered,
 on the server too, because slides are content. A slide accepts `label`
 (prefixed to its accessible name and used by its indicator), `interval` (its
-own auto-play time), `className`, `style` and any DOM attribute. Slides from
-data are a `map` (a separate data-source and template API would
-be two APIs for one feature, and the `map` covers both):
+own auto-play time), `className`, `style` and any DOM attribute. `items` takes
+the slides as data instead, with a unique `id` and the `content` of each:
 
 ```tsx
-<Carousel aria-label="News">
-  {items.map((item) => (
-    <CarouselSlide key={item.id} label={item.title}>
-      <img src={item.src} alt={item.alt} />
-    </CarouselSlide>
-  ))}
-</Carousel>
+<Carousel
+  aria-label="News"
+  items={news.map((item) => ({ id: item.id, label: item.title, content: <img src={item.src} alt={item.alt} /> }))}
+/>
 ```
 
 The track is a native CSS scroll-snap container: touch, trackpad and wheel
 swiping come from the browser with inertia and no JavaScript per frame. One
 `IntersectionObserver` per carousel reports the snapped slide and `index`
-follows once the scroll settles (`scrollend`). Mouse-drag swiping is not
-offered: it would need pointer capture
-and a JavaScript animation on the default path. Touch swiping works by
-default, and the buttons, indicators and keys cover mouse users.
+follows once the scroll settles (`scrollend`). `draggable` adds
+dragging with a mouse: a drag past a tenth of the slide moves to the next one
+and does not click what is under it.
 
 ## Selected slide and events
 
@@ -87,15 +82,19 @@ play (`onPlayingChange` reports `source: 'reducedMotion'`).
 
 ## Loop, effects and peek
 
-`loop` (default `true`) continues from the last slide to the first and back
-by jumping (an instant scroll), without cloned slides that would duplicate
-content for assistive technology. With `loop={false}` the edge
+`loop` (default `true`) continues from the last slide to the first in the same
+direction, for swipes and `peek` too: the first slides move after the last one
+by CSS, without cloned slides that would duplicate content for assistive
+technology (with two slides, a swipe wraps forward only). With `loop={false}` the edge
 buttons are disabled and auto-play stops at the last slide.
 
 `effect` is `'slide'` (smooth scroll, default), `'none'` (instant scroll) or
 `'fade'` (slides stacked in one grid cell with an `opacity` transition;
 inactive slides are `inert`). Reduced motion makes every move
-instant. A custom effect is CSS on the `[data-active]` slide and its
+instant. `duration` (milliseconds) and `easing` (a CSS easing) set the timing
+of a move; without them a slide uses the browser's smooth scroll. A move asked
+for while another runs redirects it; `waitForAnimation` ignores it instead
+(swipes always work). A custom effect is CSS on the `[data-active]` slide and its
 `[data-position="previous" | "next"]` neighbours (a
 custom effect is a styling hook, not an API, and must respect reduced
 motion):
@@ -108,6 +107,13 @@ motion):
 `peek` shows part of the previous and next slides; a string sets the width
 (`peek="15%"`, default `10%`).
 
+`adaptiveHeight` animates the height to the selected slide; without it the
+tallest slide sets the height.
+
+`orientation="vertical"` moves the slides up and down. The height is the
+tallest slide's, measured after mount. The wheel and touch scroll the page, not
+the carousel: the buttons, indicators, keys and `draggable` move it.
+
 ## Buttons and indicators
 
 `controls` is `'visible'` (default), `'hover'` (shown on hover, on focus
@@ -118,7 +124,8 @@ and return the button; call `go(event)` from its click handler.
 `indicators` is `'dots'` (default), `'dynamic'` (dots that shrink and hide
 away from the selected one), `'fraction'` ("2 / 5"), `'progress'` (a bar) or
 `false`. `renderIndicator({ index, selected, label, go })` replaces
-each dot.
+each dot. `indicatorPlacement` is `'bottom'` (default), `'top'`, `'start'` or
+`'end'` (default when vertical).
 
 ```tsx
 <Carousel
@@ -135,12 +142,13 @@ each dot.
 
 ## Keyboard
 
-ArrowLeft / ArrowRight (mirrored in RTL), Home and End move between slides
+ArrowLeft / ArrowRight (mirrored in RTL; ArrowUp / ArrowDown when vertical), Home and End move between slides
 when focus is on the track or any control of the carousel. Keys in
 editable fields inside a slide are left alone; intercept a key with
 `onKeyDown` and `preventDefault()`. The keys cannot be turned off:
 they are part of the accessible contract. Tab order: play/pause, previous,
-next, the track, then the indicators.
+next, the track, then the indicators (first with `indicatorPlacement` `'top'`
+or `'start'`).
 
 ## Ref
 
@@ -167,6 +175,7 @@ label)` and `fraction(index, total)`; defaults are exported as
 
 `className` and `style` reach the root; DOM attributes pass through.
 Styling hooks: `.salmon-carousel` (`data-effect`, `data-controls`,
+`data-orientation`, `data-indicators` when not at the bottom,
 `data-peek`, `data-playing`, `data-ready` after mount), `-viewport`,
 `-track`, `-slide` (`data-active`, `data-position`), `-previous`, `-next`,
 `-play`, `-indicators` (`data-type`), `-indicator`, `-progress`. Colors come

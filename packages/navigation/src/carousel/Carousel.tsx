@@ -3,8 +3,9 @@
 // Carousel. The
 // track is a native scroll-snap container: swiping, inertia and `peek` are
 // CSS; once a scroll settles (`scrollend`, debounced `scroll` fallback)
-// `index` follows the slide at the track's center, measured then. Programmatic moves call `scrollTo`; there is no JavaScript
-// animation loop. Auto-play, hover and focus pauses live in an effect (no
+// `index` follows the slide at the track's center, measured then. Programmatic
+// moves call `scrollTo`; there is no JavaScript animation loop. `loop` moves the
+// first slides after the last by CSS (`arrange`), without clones. Auto-play, hover and focus pauses live in an effect (no
 // React state). SSR places the selected slide with a CSS offset until mount.
 
 import { Children, createContext, Fragment, isValidElement, use, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
@@ -117,9 +118,11 @@ export interface CarouselApi {
   pause(): void;
 }
 
-export interface CarouselProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+export interface CarouselProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'draggable'> {
   /** `CarouselSlide` elements. */
   children?: ReactNode;
+  /** The slides as data; replaces `children`. */
+  items?: readonly CarouselSlideData[] | undefined;
   /** Selected slide (controlled). */
   index?: number | undefined;
   /** Initial slide (uncontrolled). Default 0. */
@@ -134,16 +137,30 @@ export interface CarouselProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
   /** Initial `playing`. Default `true` when `autoPlay` is on, unless the user prefers reduced motion. */
   defaultPlaying?: boolean | undefined;
   onPlayingChange?: ((playing: boolean, event: CarouselPlayingChangeEvent) => void) | undefined;
-  /** Past the last slide comes the first (jump back, no clones). Default `true`. */
+  /** Past the last slide comes the first, in the same direction. Default `true`. */
   loop?: boolean | undefined;
   /** Default `'slide'`; reduced motion behaves as `'none'`. */
   effect?: CarouselEffect | undefined;
+  /** `'vertical'` moves the slides up and down; the wheel and touch then scroll the page, not the carousel. Default `'horizontal'`. */
+  orientation?: 'horizontal' | 'vertical' | undefined;
+  /** Milliseconds of a move. Default: the browser's smooth scroll, or the theme's normal duration with `'fade'`. */
+  duration?: number | undefined;
+  /** CSS easing of a move, such as `'ease-out'` or `'cubic-bezier(...)'`. */
+  easing?: string | undefined;
+  /** Ignore buttons, indicators, keys, auto-play and the API while a move runs. Default `false`: they redirect it. */
+  waitForAnimation?: boolean | undefined;
+  /** The slides can also be dragged with a mouse. Default `false`. */
+  draggable?: boolean | undefined;
+  /** The height follows the selected slide instead of the tallest one (horizontal only). Default `false`. */
+  adaptiveHeight?: boolean | undefined;
   /** Previous and next slides peek in; a string sets the peek width (CSS length). */
   peek?: boolean | string | undefined;
   /** Previous / next buttons. Default `'visible'`; `'hover'` also shows on focus and on touch devices. */
   controls?: CarouselControls | undefined;
   /** Default `'dots'`. */
   indicators?: CarouselIndicators | false | undefined;
+  /** Side of the slides the indicators are on. Default `'bottom'`, or `'end'` when vertical. */
+  indicatorPlacement?: 'top' | 'bottom' | 'start' | 'end' | undefined;
   renderPreviousButton?: ((ctx: CarouselButtonContext) => ReactNode) | undefined;
   renderNextButton?: ((ctx: CarouselButtonContext) => ReactNode) | undefined;
   renderPlayButton?: ((ctx: CarouselPlayButtonContext) => ReactNode) | undefined;
@@ -160,6 +177,13 @@ export interface CarouselSlideProps extends HTMLAttributes<HTMLDivElement> {
   interval?: number | undefined;
 }
 
+/** One slide of `Carousel items`. */
+export interface CarouselSlideData extends Omit<CarouselSlideProps, 'children' | 'content' | 'id'> {
+  /** Unique among the slides. */
+  readonly id: string | number;
+  readonly content?: ReactNode;
+}
+
 interface SlideCtx {
   readonly index: number;
   readonly total: number;
@@ -174,28 +198,44 @@ const freeze = <T extends object>(e: T): T => (DEV ? Object.freeze(e) : e);
 const srcOf = (e: SourceEvent): 'pointer' | 'keyboard' => (e && pressSource(e) === 'keyboard' ? 'keyboard' : 'pointer');
 const reducedMotion = (el: Element): boolean => !!el.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** Scrolls `track` so slide `i` is centered (the snap position); direction-agnostic. */
-function scrollToSlide(track: HTMLElement, i: number, behavior: ScrollBehavior): void {
-  const slide = track.children[i];
-  if (!slide) return;
-  const t = track.getBoundingClientRect();
-  const s = slide.getBoundingClientRect();
-  track.scrollTo({ left: track.scrollLeft + s.left + s.width / 2 - t.left - t.width / 2, behavior });
-}
+const middle = (el: Element, vertical: boolean): number => {
+  const r = el.getBoundingClientRect();
+  return vertical ? r.top + r.height / 2 : r.left + r.width / 2;
+};
+const scrollBy = (track: HTMLElement, by: number, vertical: boolean, behavior: ScrollBehavior): void => 
+  track.scrollTo(vertical ? { top: track.scrollTop + by, behavior } : { left: track.scrollLeft + by, behavior });
 
-/** The slide whose center is nearest the track's center. */
-function centered(track: HTMLElement): number {
-  const t = track.getBoundingClientRect();
-  const c = t.left + t.width / 2;
+/** The slide whose center is nearest the track's center, `bias` pixels further on. */
+function centered(track: HTMLElement, vertical: boolean, bias = 0): number {
+  const c = middle(track, vertical) + bias;
   let best = -1;
   let min = Infinity;
   [...track.children].forEach((slide, i) => {
-    const r = slide.getBoundingClientRect();
-    const d = Math.abs(r.left + r.width / 2 - c);
+    const d = Math.abs(middle(slide, vertical) - c);
     if (d < min) [min, best] = [d, i];
   });
   return best;
 }
+
+/**
+ * `loop`: places the first `count` slides after the last one (CSS on
+ * `data-wrapped`), so both neighbours of an edge slide are real slides. The
+ * scroll offset follows slide `anchor`: nothing moves on screen.
+ */
+function arrange(track: HTMLElement, count: number, anchor: number, vertical: boolean): void {
+  const slides = [...track.children];
+  const slide = slides[anchor];
+  if (!slide) return;
+  const before = middle(slide, vertical);
+  track.style.setProperty('--salmon-carousel-total', String(slides.length));
+  track.toggleAttribute('data-wrap', count > 0);
+  slides.forEach((el, i) => el.toggleAttribute('data-wrapped', i < count));
+  const by = middle(slide, vertical) - before;
+  if (Math.abs(by) >= 1) scrollBy(track, by, vertical, 'instant');
+}
+
+/** Wrapped slides while slide `i` of `n` rests. Two slides: only the one after the last. */
+const wrappedAt = (i: number, n: number): number => (i === n - 1 && n > 1 ? 1 : i === 0 && n > 2 ? 2 : 0);
 
 interface Live {
   index: number;
@@ -209,13 +249,14 @@ interface Live {
 /**
  * Carousel (APG Carousel). `ref` is a `CarouselApi`. Styling hooks:
  * `.salmon-carousel` with `data-effect`, `data-controls`, `data-peek`,
- * `data-playing`, `data-ready` (after mount); parts `-viewport`, `-track`,
+ * `data-orientation`, `data-indicators`, `data-playing`, `data-ready` (after mount); parts `-viewport`, `-track`,
  * `-slide` (`data-active`, `data-position`), `-previous`, `-next`, `-play`,
  * `-indicators` (`data-type`), `-indicator`, `-progress`.
  */
 export function Carousel(props: CarouselProps): ReactElement {
   const {
     children,
+    items,
     index: indexProp,
     defaultIndex = 0,
     onIndexChange,
@@ -226,9 +267,16 @@ export function Carousel(props: CarouselProps): ReactElement {
     onPlayingChange,
     loop = true,
     effect = 'slide',
+    orientation = 'horizontal',
+    duration,
+    easing,
+    waitForAnimation = false,
+    draggable = false,
+    adaptiveHeight = false,
     peek = false,
     controls = 'visible',
     indicators = 'dots',
+    indicatorPlacement = orientation === 'vertical' ? 'end' : 'bottom',
     renderPreviousButton,
     renderNextButton,
     renderPlayButton,
@@ -241,7 +289,13 @@ export function Carousel(props: CarouselProps): ReactElement {
     ...rest
   } = props;
   const text = { ...CAROUSEL_DEFAULT_LOCALE_TEXT, ...useLocaleText('carousel', localeText) };
-  const slides = Children.toArray(children).filter(isValidElement) as ReactElement<CarouselSlideProps>[];
+  const slides = items
+    ? items.map(({ id, content, ...slide }) => (
+        <CarouselSlide key={id} {...slide}>
+          {content}
+        </CarouselSlide>
+      ))
+    : (Children.toArray(children).filter(isValidElement) as ReactElement<CarouselSlideProps>[]);
   const total = slides.length;
   const [rawIndex, setIndex] = useControllableState<number, [CarouselIndexChangeEvent]>(indexProp, defaultIndex, onIndexChange, 'Carousel index');
   const index = total ? Math.min(Math.max(0, rawIndex), total - 1) : 0;
@@ -249,6 +303,8 @@ export function Carousel(props: CarouselProps): ReactElement {
   const [playingState, setPlayingState] = useControllableState<boolean, [CarouselPlayingChangeEvent]>(playingProp, defaultPlaying ?? !!auto, onPlayingChange, 'Carousel playing');
   const playing = !!auto && playingState && total > 1;
   const scrolling = effect !== 'fade';
+  const vertical = orientation === 'vertical';
+  const timed = duration !== undefined || easing !== undefined;
   const interval = slides[index]?.props.interval ?? auto?.interval ?? 5000;
   const pauseOnHover = auto?.pauseOnHover !== false;
   const trackId = useId();
@@ -256,16 +312,23 @@ export function Carousel(props: CarouselProps): ReactElement {
   const trackRef = useRef<HTMLDivElement>(null);
   const snapped = useRef(-1);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const jump = useRef(false);
+  /** The next move goes past the last or the first slide. */
+  const wrapping = useRef(false);
+  /** What holds the track: its scroll events are not a settled scroll. */
+  const phase = useRef<'' | 'glide' | 'drag'>('');
+  const busyUntil = useRef(0);
+  const settle = useRef<() => void>(() => {});
+  const motion = useRef<typeof import('./motion.js') | null>(null);
 
   const go = (to: number, source: CarouselChangeSource): boolean => {
     const from = live.current.index;
-    if (!total) return false;
+    if (!total || (source !== 'scroll' && (phase.current === 'drag' || (waitForAnimation && performance.now() < busyUntil.current)))) return false;
+    wrapping.current = false;
     let next = to;
     if (next < 0 || next >= total) {
       if (!loop || source === 'scroll') return false;
       next = ((next % total) + total) % total;
-      jump.current = true;
+      wrapping.current = true;
     }
     if (next === from) return false;
     if (onBeforeIndexChange) {
@@ -282,7 +345,7 @@ export function Carousel(props: CarouselProps): ReactElement {
         }),
       );
       if (prevented) {
-        jump.current = false;
+        wrapping.current = false;
         return false;
       }
     }
@@ -323,23 +386,119 @@ export function Carousel(props: CarouselProps): ReactElement {
     [],
   );
 
+  // The track's height: the tallest slide when vertical (the slides then stack in one cell,
+  // as before mount), the selected one with `adaptiveHeight`.
+  const column = vertical && scrolling;
+  const adaptive = adaptiveHeight && !vertical;
+  const measured = column ? -1 : index;
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const track = trackRef.current;
+    if (!root || !track) return;
+    if (!column && !adaptive) {
+      track.style.blockSize = '';
+      return;
+    }
+    const slide = track.children[measured] as HTMLElement | undefined;
+    const fit = (): void => {
+      if (!column) {
+        track.style.blockSize = slide?.offsetHeight ? `${slide.offsetHeight}px` : '';
+        return;
+      }
+      const ready = root.hasAttribute('data-ready');
+      root.removeAttribute('data-ready');
+      track.style.blockSize = '';
+      const height = track.offsetHeight;
+      if (height) track.style.blockSize = `${height}px`;
+      if (!ready) return;
+      root.setAttribute('data-ready', '');
+      const current = track.children[live.current.index];
+      if (current) scrollBy(track, middle(current, true) - middle(track, true), true, 'instant');
+    };
+    fit();
+    let width = track.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (column && track.clientWidth === width) return;
+      width = track.clientWidth;
+      fit();
+    });
+    observer.observe(column || !slide ? track : slide);
+    if (column) track.addEventListener('load', fit, true);
+    return () => {
+      observer.disconnect();
+      track.removeEventListener('load', fit, true);
+    };
+  }, [column, adaptive, measured, total]);
+
+  // Scrolls to slide `i` and marks the carousel as moving until the settle check.
+  const moveTo = (i: number, instant: boolean): void => {
+    const track = trackRef.current;
+    const slide = track?.children[i];
+    if (!track || !slide) return;
+    const place = (behavior: ScrollBehavior): void => scrollBy(track, middle(slide, vertical) - middle(track, vertical), vertical, behavior);
+    // Where the track is heading; the settle check measures where it arrived. A check
+    // still pending from an earlier scroll would measure this one halfway.
+    snapped.current = i;
+    clearTimeout(settleTimer.current);
+    if (instant || effect === 'none' || reducedMotion(track)) {
+      place('instant');
+      track.removeAttribute('data-moving');
+      if (loop) arrange(track, wrappedAt(i, total), i, vertical);
+      return;
+    }
+    if (Math.abs(middle(slide, vertical) - middle(track, vertical)) < 1) {
+      settle.current();
+      return;
+    }
+    // At most this long, should the browser drop the scroll without a `scrollend`.
+    busyUntil.current = performance.now() + (duration ?? 1000);
+    const m = motion.current;
+    if (!m || !timed) {
+      place('smooth');
+      return;
+    }
+    phase.current = 'glide';
+    track.setAttribute('data-moving', '');
+    m.glide(track, slide, () => place('instant'), { vertical, duration: duration ?? 300, easing: easing ?? 'ease' }, () => {
+      // A drag took over.
+      if (phase.current !== 'glide') return;
+      phase.current = '';
+      settle.current();
+    });
+  };
+  const move = useRef(moveTo);
+  useLayoutEffect(() => {
+    move.current = moveTo;
+  });
+
   // Mount and every index change: drop the SSR offset, then scroll the track to the slide.
-  const mounted = useRef(false);
+  const at = useRef<{ index: number; vertical: boolean } | null>(null);
   useLayoutEffect(() => {
     const root = rootRef.current;
     const track = trackRef.current;
     if (!root || !track) return;
     root.setAttribute('data-ready', '');
-    if (scrolling && snapped.current !== index) {
-      scrollToSlide(track, index, !mounted.current || jump.current || effect === 'none' || reducedMotion(root) ? 'instant' : 'smooth');
-      // Where the track is heading; the settle check measures where it arrived. A check
-      // still pending from an earlier scroll would measure this one halfway.
-      snapped.current = index;
-      clearTimeout(settleTimer.current);
+    const from = at.current;
+    at.current = { index, vertical };
+    const wraps = wrapping.current;
+    wrapping.current = false;
+    if (!scrolling) {
+      if (from && from.index !== index) busyUntil.current = performance.now() + (duration ?? 200);
+      return;
     }
-    mounted.current = true;
-    jump.current = false;
-  }, [index, scrolling, effect]);
+    if (!from || from.vertical !== vertical) {
+      arrange(track, 0, index, vertical);
+      move.current(index, true);
+    } else if (snapped.current !== index) {
+      const low = Math.min(from.index, index);
+      const high = Math.max(from.index, index);
+      const count = !loop ? 0 : wraps || (low === 0 && high === 1 && total > 2) ? (total > 2 ? 2 : 1) : low > 0 && high === total - 1 ? 1 : 0;
+      arrange(track, count, Math.min(from.index, total - 1), vertical);
+      move.current(index, false);
+    } else if (!phase.current) {
+      arrange(track, loop ? wrappedAt(index, total) : 0, index, vertical);
+    }
+  }, [index, scrolling, effect, vertical, loop, total]);
 
   // `index` follows the snapped slide once scrolling settles. Measured at that point: an
   // observer's report can arrive after the settle timer under load, and a stale one moved
@@ -348,25 +507,70 @@ export function Carousel(props: CarouselProps): ReactElement {
     const track = trackRef.current;
     if (!track || !scrolling) return;
     const check = (): void => {
-      const s = (snapped.current = centered(track));
-      if (s < 0 || s === live.current.index) return;
+      if (phase.current) return;
+      busyUntil.current = 0;
+      track.removeAttribute('data-moving');
+      const s = (snapped.current = centered(track, vertical));
+      if (s < 0) return;
+      if (s === live.current.index) {
+        if (loop) arrange(track, wrappedAt(s, live.current.total), s, vertical);
+        return;
+      }
       // Committed at once, so the comparison below sees the outcome: a deferred one could run
       // before React rendered the accepted slide and scroll the track back to the old one.
       flushSync(() => live.current.go(s, 'scroll'));
       // Vetoed or a controlled `index` that did not follow: return to the committed slide.
-      if (live.current.index !== s) scrollToSlide(track, live.current.index, effect === 'none' || reducedMotion(track) ? 'instant' : 'smooth');
+      if (live.current.index !== s) move.current(live.current.index, false);
     };
     const type = 'onscrollend' in track ? 'scrollend' : 'scroll';
-    const settle = (): void => {
+    const onScroll = (): void => {
       clearTimeout(settleTimer.current);
       settleTimer.current = setTimeout(check, type === 'scroll' ? 150 : 50);
     };
-    track.addEventListener(type, settle, { passive: true });
+    settle.current = onScroll;
+    track.addEventListener(type, onScroll, { passive: true });
     return () => {
       clearTimeout(settleTimer.current);
-      track.removeEventListener(type, settle);
+      track.removeEventListener(type, onScroll);
     };
-  }, [scrolling, effect]);
+  }, [scrolling, vertical, loop]);
+
+  // Timed moves and mouse dragging come with their own chunk.
+  const loadMotion = draggable || (timed && scrolling);
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!loadMotion || !track) return;
+    let detach: (() => void) | undefined;
+    let gone = false;
+    void import('./motion.js').then((m) => {
+      if (gone) return;
+      motion.current = m;
+      if (!draggable) return;
+      detach = m.attachDrag(track, {
+        vertical,
+        fade: !scrolling,
+        start: () => {
+          phase.current = 'drag';
+          track.setAttribute('data-moving', '');
+        },
+        end: (by) => {
+          phase.current = '';
+          if (!scrolling) {
+            track.removeAttribute('data-moving');
+            if (by) live.current.go(live.current.index + (!vertical && isRtl(track) ? -by : by), 'pointer');
+            return;
+          }
+          const size = vertical ? track.clientHeight : track.clientWidth;
+          move.current(centered(track, vertical, by * size * 0.4), false);
+        },
+      });
+    });
+    return () => {
+      gone = true;
+      detach?.();
+      if (phase.current === 'drag') phase.current = '';
+    };
+  }, [loadMotion, draggable, vertical, scrolling]);
 
   // Auto-play: one timer; hover (mouse only) and focus within pause it without re-rendering.
   // The pause state is tracked from mount and survives slide changes; only the timer re-arms.
@@ -429,15 +633,16 @@ export function Carousel(props: CarouselProps): ReactElement {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target as HTMLElement;
     if (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
-    const dir = isRtl(event.currentTarget) ? -1 : 1;
+    const dir = !vertical && isRtl(event.currentTarget) ? -1 : 1;
     const k = event.key;
-    const to = k === 'ArrowRight' ? index + dir : k === 'ArrowLeft' ? index - dir : k === 'Home' ? 0 : k === 'End' ? total - 1 : null;
+    const to = k === (vertical ? 'ArrowDown' : 'ArrowRight') ? index + dir : k === (vertical ? 'ArrowUp' : 'ArrowLeft') ? index - dir : k === 'Home' ? 0 : k === 'End' ? total - 1 : null;
     if (to === null) return;
     event.preventDefault();
     go(to, 'keyboard');
   };
 
   const multi = total > 1;
+  const beside = indicatorPlacement === 'start' || indicatorPlacement === 'end';
   const button = (d: 1 | -1): ReactNode => {
     const ctx: CarouselButtonContext = {
       disabled: !loop && (d < 0 ? index <= 0 : index >= total - 1),
@@ -464,7 +669,7 @@ export function Carousel(props: CarouselProps): ReactElement {
     if (indicators === 'fraction' || indicators === 'progress') {
       indicatorNode = (
         <div className="salmon-carousel-indicators" data-type={indicators} aria-hidden="true">
-          {indicators === 'fraction' ? text.fraction(index + 1, total) : <div className="salmon-carousel-progress" style={{ inlineSize: `${((index + 1) / total) * 100}%` }} />}
+          {indicators === 'fraction' ? text.fraction(index + 1, total) : <div className="salmon-carousel-progress" style={beside ? { blockSize: `${((index + 1) / total) * 100}%` } : { inlineSize: `${((index + 1) / total) * 100}%` }} />}
         </div>
       );
     } else {
@@ -483,7 +688,7 @@ export function Carousel(props: CarouselProps): ReactElement {
     }
   }
 
-  const rootStyle = { '--salmon-carousel-index': index, ...(typeof peek === 'string' ? { '--salmon-carousel-peek': peek } : null), ...style } as CSSProperties;
+  const rootStyle = { '--salmon-carousel-index': index, ...(typeof peek === 'string' ? { '--salmon-carousel-peek': peek } : null), ...(duration === undefined ? null : { '--salmon-carousel-duration': `${duration}ms` }), ...(easing === undefined ? null : { '--salmon-carousel-easing': easing }), ...style } as CSSProperties;
   return (
     <section
       {...rest}
@@ -493,10 +698,15 @@ export function Carousel(props: CarouselProps): ReactElement {
       aria-roledescription={text.carousel}
       data-effect={effect}
       data-controls={controls}
+      data-orientation={vertical ? 'vertical' : undefined}
+      data-indicators={indicatorNode && indicatorPlacement !== 'bottom' ? indicatorPlacement : undefined}
+      data-adaptive={adaptive ? '' : undefined}
+      data-draggable={draggable ? '' : undefined}
       data-peek={peek ? '' : undefined}
       data-playing={playing ? '' : undefined}
       onKeyDown={handleKeyDown}
     >
+      {indicatorPlacement === 'top' || indicatorPlacement === 'start' ? indicatorNode : null}
       <div className="salmon-carousel-viewport">
         {auto && multi
           ? (renderPlayButton?.(playCtx) ?? (
@@ -519,7 +729,7 @@ export function Carousel(props: CarouselProps): ReactElement {
           ))}
         </div>
       </div>
-      {indicatorNode}
+      {indicatorPlacement === 'bottom' || indicatorPlacement === 'end' ? indicatorNode : null}
     </section>
   );
 }

@@ -18,6 +18,7 @@ export type {
   CarouselPlayButtonContext,
   CarouselPlayingChangeEvent,
   CarouselProps,
+  CarouselSlideData,
   CarouselSlideProps,
 } from './carousel/Carousel.js';
 
