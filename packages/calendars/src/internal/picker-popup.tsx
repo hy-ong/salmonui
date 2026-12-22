@@ -9,12 +9,14 @@ import { useDismiss } from '@salmonui/core/internal/dismiss';
 import { useFocusScope } from '@salmonui/core/internal/focus-scope';
 import { closeFocusReturn, openFocusReturn, settleFocusReturn } from '@salmonui/core/internal/focus-return';
 import { useOverlayPosition, useTopLayer } from '@salmonui/core/internal/overlay';
+import type { FocusOpenFlags } from './picker.js';
 
 export interface PickerPopupProps {
   readonly mode: 'popover' | 'modal';
   readonly anchorRef: RefObject<HTMLElement | null>;
   /** Elements that count as inside (the field root). */
   readonly insideRef: RefObject<HTMLElement | null>;
+  readonly focusOpen: { readonly current: FocusOpenFlags };
   readonly id?: string | undefined;
   readonly role?: 'dialog' | undefined;
   readonly 'aria-label'?: string | undefined;
@@ -41,7 +43,7 @@ const POPOVER_BOX: CSSProperties = Object.freeze({ position: 'fixed', top: 0, le
  */
 export function PickerPopup(props: PickerPopupProps) {
   const ref = useRef<HTMLElement | null>(null);
-  const { mode, anchorRef, insideRef } = props;
+  const { mode, anchorRef, insideRef, focusOpen } = props;
   const popover = mode === 'popover';
   const dismiss = useRef(props.onDismiss);
   useLayoutEffect(() => {
@@ -74,9 +76,11 @@ export function PickerPopup(props: PickerPopupProps) {
       // field is inert); on an unmount this runs after React removed the sheet, with focus on the body.
       return () =>
         closeFocusReturn(session.current, dialog, key, previous, () => {
+          focusOpen.current.returning = true;
           if (dialog.open) dialog.close();
           const active = doc.activeElement;
           if (previous?.isConnected && (!active || active === doc.body || dialog.contains(active))) previous.focus({ preventScroll: true });
+          focusOpen.current.returning = false;
         });
     }
     settleFocusReturn(session.current);
@@ -85,7 +89,7 @@ export function PickerPopup(props: PickerPopupProps) {
     const observer = new ResizeObserver(() => place());
     observer.observe(popup);
     return () => observer.disconnect();
-  }, [popover, place]);
+  }, [popover, place, focusOpen]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLElement>): void => {
     if (e.key === 'Escape' || (e.altKey && e.key === 'ArrowUp')) {

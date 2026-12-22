@@ -61,7 +61,15 @@ function DatePickerPopupContent(props: PopupContentProps) {
   const hiKey = hi ? timeOfDayMs(hi) : -1;
   const options = useMemo(() => (withTime ? timeOptions(step, loKey >= 0 ? msTime(loKey) : null, hiKey >= 0 ? msTime(hiKey) : null) : []), [withTime, step, loKey, hiKey]);
   const time = withTime && value ? toPlainTime(value as PlainDateTime) : null;
-  const [active, setActive] = useState(() => nearestOption(options, time ?? (props.placeholderValue && withTime ? toPlainTime(props.placeholderValue as PlainDateTime) : null)));
+  const nearest = (): number => nearestOption(options, time ?? (props.placeholderValue && withTime ? toPlainTime(props.placeholderValue as PlainDateTime) : null));
+  const [active, setActive] = useState(nearest);
+  // Another day can change the time or, on a boundary day, the options: the active option follows the value.
+  const activeKey = `${step}/${loKey}/${hiKey}/${time ? timeOfDayMs(time) : ''}`;
+  const [syncedKey, setSyncedKey] = useState(activeKey);
+  if (syncedKey !== activeKey) {
+    setSyncedKey(activeKey);
+    setActive(nearest());
+  }
   const controlRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   useActiveDescendant(withTime, controlRef, props.listId, active >= 0 ? `${props.listId}-${active}` : null);
@@ -75,6 +83,8 @@ function DatePickerPopupContent(props: PopupContentProps) {
   const disabledOption = (): boolean => false;
 
   const onTimeKey = (e: KeyboardEvent<HTMLDivElement>): void => {
+    // Alt+Up closes the popup.
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     const next = timeListKey(e.key, options.length, active, disabledOption);
     if (next === null) return;
     e.preventDefault();
