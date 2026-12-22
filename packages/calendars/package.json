@@ -1,7 +1,7 @@
 {
   "name": "@salmonui/calendars",
   "version": "0.7.0",
-  "description": "Calendar, DateField, TimeField, DatePicker, DateRangePicker and TimePicker for Salmon UI.",
+  "description": "Calendar, DateField, TimeField, DatePicker, DateRangePicker, TimePicker and TimeRangePicker for Salmon UI.",
   "keywords": [
     "react",
     "react19",
@@ -13,6 +13,7 @@
     "datepicker",
     "date-range-picker",
     "time-picker",
+    "time-range-picker",
     "date-field"
   ],
   "license": "MIT",
@@ -54,11 +55,16 @@
       "types": "./dist/time-picker.d.ts",
       "import": "./dist/time-picker.js"
     },
+    "./time-range-picker": {
+      "types": "./dist/time-range-picker.d.ts",
+      "import": "./dist/time-range-picker.js"
+    },
     "./calendar/styles.css": "./dist/calendar.css",
     "./date-field/styles.css": "./dist/date-field.css",
     "./date-picker/styles.css": "./dist/date-picker.css",
     "./date-range-picker/styles.css": "./dist/date-range-picker.css",
     "./time-picker/styles.css": "./dist/time-picker.css",
+    "./time-range-picker/styles.css": "./dist/time-range-picker.css",
     "./styles.css": "./dist/styles.css",
     "./internal/*": {
       "types": "./dist/internal/*.d.ts",

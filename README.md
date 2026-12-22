@@ -30,7 +30,7 @@ Documentation, guides and live demos: **https://salmonui.dev**
 | [`@salmonui/buttons`](packages/buttons) | Button, ToggleButton, button groups, Menu, MenuButton, SplitButton, ContextMenu, Menubar, TagGroup |
 | [`@salmonui/inputs`](packages/inputs) | Form, text, masked and number fields, FileUpload, Checkbox, RadioGroup, Switch, Rating, Slider, ColorPicker, SignaturePad and more |
 | [`@salmonui/dropdowns`](packages/dropdowns) | ListBox, Select, Combobox, TreeSelect, Mention |
-| [`@salmonui/calendars`](packages/calendars) | Calendar, DateField, TimeField, DatePicker, DateRangePicker, TimePicker |
+| [`@salmonui/calendars`](packages/calendars) | Calendar, DateField, TimeField, DatePicker, DateRangePicker, TimePicker, TimeRangePicker |
 | [`@salmonui/scheduler`](packages/scheduler) | Scheduler: day, week, month, agenda and timeline views, recurrence, resources |
 | [`@salmonui/gantt`](packages/gantt) | Gantt chart: dependencies, critical path, baselines, resources |
 | [`@salmonui/kanban`](packages/kanban) | Kanban board with swimlanes and virtualized columns |

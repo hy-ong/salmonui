@@ -105,7 +105,7 @@ test('core/styles.css is the theme; control base modules are carried by the fami
   // The PDF viewer leaves the Button rules to the Button stylesheet (its budget).
   assert.ok(!has('pdf-viewer', '@salmonui/buttons:button-core') && has('pdf-viewer', '@salmonui/buttons:menu'));
   for (const name of ['dialog', 'drawer', 'scheduler', 'gantt', 'pdf-viewer']) assert.ok(has(name, '@salmonui/core:dialog-core'), `${name} carries dialog-core`);
-  for (const name of ['date-picker', 'date-range-picker', 'time-picker', 'scheduler', 'gantt']) assert.ok(has(name, '@salmonui/calendars:picker'), `${name} carries picker`);
+  for (const name of ['date-picker', 'date-range-picker', 'time-picker', 'time-range-picker', 'scheduler', 'gantt']) assert.ok(has(name, '@salmonui/calendars:picker'), `${name} carries picker`);
   assert.ok(has('drawer', '@salmonui/core:drawer'));
   assert.ok(has('data-grid', '@salmonui/core:shimmer') && has('skeleton', '@salmonui/core:shimmer'));
   assert.ok(!has('calendar', '@salmonui/calendars:picker'));
