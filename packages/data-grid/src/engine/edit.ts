@@ -556,6 +556,8 @@ export function createEditModule<Row>(): EditModule<Row> {
   const deleted = new Set<RowId>();
   const tokens = new Map<number, Token<Row>>();
   const displayCache = new Map<RowId, Map<ColumnId, EditDisplay>>();
+  /** Compiled leaves the cached displays were formatted with. */
+  let displayLeaves: readonly CompiledColumn<Row>[] | null = null;
   let validators = new WeakMap<CompiledColumn<Row>, { normal: CompiledValidator; key: CompiledValidator }>();
   const asyncRuns = new Set<Promise<void>>();
   let dirtyCount = 0;
@@ -723,6 +725,12 @@ export function createEditModule<Row>(): EditModule<Row> {
     invalidateDisplay(rowId, columnId);
   };
 
+  /** Drops every draft of a row (`setDraft` keeps the dirty count). */
+  const clearDrafts = (rowId: RowId): void => {
+    const map = drafts.get(rowId);
+    if (map) for (const columnId of [...map.keys()]) setDraft(rowId, columnId, null);
+  };
+
   const newDraft = (initial: unknown, value: unknown): Draft => ({
     value,
     initial,
@@ -743,7 +751,8 @@ export function createEditModule<Row>(): EditModule<Row> {
     const row = baseRow(ctx, rowId) as Row;
     const prev = draftOf(rowId, columnId);
     const value = column.parser(input, row);
-    const initial = prev ? prev.initial : rawOf(column, row);
+    // While a write is in flight its value is the one to differ from: typing the old value back is a change.
+    const initial = prev ? (prev.pending ? prev.value : prev.initial) : rawOf(column, row);
     const isNew = added.has(rowId);
     const errors = validatorOf(ctx, column, isNew).validate(value, row);
     if (prev && sameValue(prev.value, value)) {
@@ -1079,7 +1088,7 @@ export function createEditModule<Row>(): EditModule<Row> {
       } else if (ctx.getRow(item.rowId) === undefined) {
         item.applied = true;
         deleted.delete(item.rowId);
-        drafts.delete(item.rowId);
+        clearDrafts(item.rowId);
         rowErrors.delete(item.rowId);
       }
       if (item.applied && entry !== null) recordItem(ctx, token, item);
@@ -1335,23 +1344,42 @@ export function createEditModule<Row>(): EditModule<Row> {
     return null;
   };
 
-  const restoreItem = (item: TokenItem<Row>, errors: Map<ColumnId, readonly string[]>, rowErr: readonly string[]): void => {
+  /** The backup Escape restores, when it is the draft that a settled write covered. */
+  const backupOf = (rowId: RowId, cell: { readonly columnId: ColumnId; readonly value: unknown }): NonNullable<typeof sessionBackup> | null =>
+    sessionBackup && sessionBackup.rowId === rowId && sessionBackup.columnId === cell.columnId && sessionBackup.draft?.pending && sameValue(sessionBackup.draft.value, cell.value) ? sessionBackup : null;
+
+  const restoreItem = (ctx: ModuleContext<Row>, item: TokenItem<Row>, errors: Map<ColumnId, readonly string[]>, rowErr: readonly string[]): void => {
     if (item.kind === 'added' && item.base !== undefined && !added.has(item.rowId)) added.set(item.rowId, item.base);
     if (item.kind === 'deleted') deleted.add(item.rowId);
     for (const cell of item.cells) {
       const existing = draftOf(item.rowId, cell.columnId);
-      const d = existing && !sameValue(existing.value, cell.value) ? existing : newDraft(cell.initial, cell.value);
-      if (item.kind === 'added') d.dirty = true;
       const external = errors.get(cell.columnId) ?? NO_ERRORS;
-      d.external = external;
-      d.errors = external.length ? external : d.errors;
-      d.pending = false;
-      d.view = null;
-      setDraft(item.rowId, cell.columnId, d);
+      const failedDraft = (): Draft => {
+        const d = newDraft(cell.initial, cell.value);
+        if (item.kind === 'added') d.dirty = true;
+        d.external = external;
+        d.errors = external;
+        return d;
+      };
+      const backup = backupOf(item.rowId, cell);
+      if (backup) sessionBackup = { ...backup, draft: failedDraft() };
+      if (existing && !sameValue(existing.value, cell.value)) {
+        // Typed while the write was in flight: the stored value is the original one again. A copy, so `setDraft` still counts the old draft.
+        setDraft(item.rowId, cell.columnId, {
+          ...existing,
+          initial: cell.initial,
+          dirty: item.kind === 'added' || !sameValue(existing.value, cell.initial),
+          external,
+          errors: external.length ? external : existing.errors,
+          view: null,
+        });
+      } else setDraft(item.rowId, cell.columnId, failedDraft());
     }
     for (const [columnId, external] of errors) {
       if (draftOf(item.rowId, columnId)) continue;
-      const d = newDraft(undefined, undefined);
+      // An error on a cell the user did not change: the cell keeps its value.
+      const value = valueOf(ctx, item.rowId, columnId);
+      const d = newDraft(value, value);
       d.external = external;
       d.errors = external;
       setDraft(item.rowId, columnId, d);
@@ -1383,9 +1411,10 @@ export function createEditModule<Row>(): EditModule<Row> {
         }
         m.set(key.slice(at + 1), Object.freeze([...errs]));
       }
-      if (result.status === 'rejected' && failed.size === 0) {
+      if (result.status === 'rejected') {
+        // Nothing was stored, whichever rows the errors name.
+        if (failed.size === 0) lastError = messages.saveRejected;
         for (const item of token.items) failed.add(item.rowId);
-        lastError = messages.saveRejected;
       }
     }
     // The echo of added rows (server ids) replaces their temp ids.
@@ -1397,7 +1426,7 @@ export function createEditModule<Row>(): EditModule<Row> {
       if (failed.has(item.rowId)) {
         const rowErr = outcome.error ? Object.freeze([lastError as string]) : Object.freeze([...(result?.rowErrors?.[item.rowId] ?? [])]);
         const conflict = result?.conflicts?.some((x) => x.rowId === item.rowId);
-        restoreItem(item, cellErr.get(item.rowId) ?? new Map(), rowErr.length ? rowErr : conflict ? Object.freeze([messages.conflict]) : NO_ERRORS);
+        restoreItem(ctx, item, cellErr.get(item.rowId) ?? new Map(), rowErr.length ? rowErr : conflict ? Object.freeze([messages.conflict]) : NO_ERRORS);
         for (const cell of item.cells) touch(c, item.rowId, cell.columnId);
         continue;
       }
@@ -1406,12 +1435,11 @@ export function createEditModule<Row>(): EditModule<Row> {
         const map = drafts.get(item.rowId);
         for (const cell of item.cells) {
           const d = map?.get(cell.columnId);
-          // Keep a draft the user changed again while the write was in flight.
+          // Stored now: Escape in an editor opened meanwhile goes back to the row value.
+          const backup = backupOf(item.rowId, cell);
+          if (backup) sessionBackup = { ...backup, draft: null };
+          // Keep a draft the user changed again while the write was in flight (pending: a later write covers it).
           if (d && d.pending && sameValue(d.value, cell.value)) setDraft(item.rowId, cell.columnId, null);
-          else if (d) {
-            d.pending = false;
-            d.view = null;
-          }
           touch(c, item.rowId, cell.columnId);
         }
         if (!drafts.get(item.rowId)?.size) rowErrors.delete(item.rowId);
@@ -1421,7 +1449,7 @@ export function createEditModule<Row>(): EditModule<Row> {
         if (server !== undefined) c.rows.add(getRowId(server, -1));
       } else {
         deleted.delete(item.rowId);
-        drafts.delete(item.rowId);
+        clearDrafts(item.rowId);
         rowErrors.delete(item.rowId);
       }
       if (token.entry !== null) recordItem(ctx, token, item, echoed.get(item.rowId));
@@ -1673,7 +1701,7 @@ export function createEditModule<Row>(): EditModule<Row> {
       if (backup && backup.rowId === rowId && backup.columnId === columnId && backup.draft) {
         const restored = { ...backup.draft, view: null, display: null };
         setDraft(rowId, columnId, restored);
-      } else if (!active.isNew) setDraft(rowId, columnId, null);
+      } else setDraft(rowId, columnId, null);
       touch(c, rowId, columnId);
       return next(ctx, state, c, { active: null });
     }
@@ -1968,6 +1996,13 @@ export function createEditModule<Row>(): EditModule<Row> {
     getDisplay(ctx, rowId, columnId) {
       const d = draftOf(rowId, columnId);
       if (!d && !added.has(rowId)) return undefined;
+      const leaves = ctx.getColumns().leaves;
+      if (displayLeaves !== leaves) {
+        // Recompiled columns (locale, currency, format) show every draft with the new formatters.
+        displayLeaves = leaves;
+        displayCache.clear();
+        for (const map of drafts.values()) for (const draft of map.values()) draft.display = null;
+      }
       if (d?.display) return d.display;
       let byRow = displayCache.get(rowId);
       const cached = byRow?.get(columnId);
@@ -2269,6 +2304,8 @@ export function createEditModule<Row>(): EditModule<Row> {
                 for (const columnId of cols) checkCells.push({ rowId, columnId });
               }
               if (changed.size) {
+                // Errors of an earlier failed write do not block this one; `validateRow` sets its own again.
+                for (const rowId of changed.keys()) rowErrors.delete(rowId);
                 // Custom validators and `validateRow` gate the write like a commit does.
                 const r = runCustom(ctx, checkCells, [...changed.keys()], c);
                 if (!r.done) {
