@@ -6,6 +6,7 @@
 // themselves carry none of this code.
 
 import { use, useId, useState, type ComponentType, type FocusEvent, type MouseEvent, type ReactNode } from 'react';
+import { useConfigDefaults } from '@salmonui/core/internal/config';
 import { FieldStateContext } from '@salmonui/core/internal/field/context';
 import { requiredBy, useFormField } from '@salmonui/core/internal/field/form-field';
 import type { DropdownFieldProps } from './types.js';
@@ -42,7 +43,7 @@ interface ControlProps {
  * blur reported.
  */
 export function FieldParts<P extends object>(props: DropdownFieldProps & P & { readonly control: ComponentType<P> }): ReactNode {
-  const { label, description, errorMessage, invalid, validation, control: Control, ...rest } = props;
+  const { label, description, errorMessage, invalid, validation, control: Control, ...rest } = useConfigDefaults(props);
   const own = rest as ControlProps;
   const base = useId();
   const id = own.id ?? `${base}c`;

@@ -1,7 +1,7 @@
 {
   "name": "@salmonui/core",
   "version": "0.7.0",
-  "description": "Shared foundation of Salmon UI: theme and locale providers, server theme styles, data and query types, virtual-scroll math, validation, formatting, the export model with CSV, and the theme stylesheet.",
+  "description": "Shared foundation of Salmon UI: theme, locale and config providers, server theme styles, data and query types, virtual-scroll math, validation, formatting, the export model with CSV, and the theme stylesheet.",
   "keywords": [
     "react",
     "react19",
@@ -65,6 +65,10 @@
     "./locale": {
       "types": "./dist/locale.d.ts",
       "import": "./dist/locale.js"
+    },
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "import": "./dist/config.js"
     },
     "./styles.css": "./dist/styles.css",
     "./internal/*": {
