@@ -6,7 +6,7 @@ import { TextField } from '@salmonui/inputs/text-field';
 
 type Setter = (update: (list: string[]) => string[]) => void;
 
-// Removable labels with an add field, and two groups that exchange tags by drag and drop.
+// Single tags, removable labels with an add field, and two groups that exchange tags by drag and drop.
 export default function TagGroupDemo() {
   const [labels, setLabels] = useState(['Design', 'Docs', 'Bug', 'Performance']);
   const [draft, setDraft] = useState('');
@@ -18,6 +18,17 @@ export default function TagGroupDemo() {
   ];
   return (
     <div style={{ display: 'grid', gap: 16 }}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <Tag tone="success">Paid</Tag>
+        <Tag tone="danger" variant="outline">
+          Overdue
+        </Tag>
+        <Tag color="#eb2f96">Campaign</Tag>
+        <Tag color="#722ed1" variant="solid">
+          Partner
+        </Tag>
+        <Tag onClose={() => undefined}>Status: open</Tag>
+      </div>
       <form
         style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}
         onSubmit={(event) => {

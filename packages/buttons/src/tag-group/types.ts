@@ -8,6 +8,8 @@ import type { PressSource } from '@salmonui/core/internal/press';
 export type TagTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
 /** One of three fixed metric sets (the Button sizes). */
 export type TagSize = 'sm' | 'md' | 'lg';
+/** Weight of a tag: a subtle surface, a filled one, or an outline. */
+export type TagVariant = 'soft' | 'solid' | 'outline';
 export type TagSelectionMode = 'none' | 'single' | 'multiple';
 export type TagEventSource = PressSource | 'api';
 

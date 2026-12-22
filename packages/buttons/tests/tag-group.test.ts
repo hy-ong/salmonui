@@ -13,6 +13,27 @@ const group = (props: Partial<TagGroupProps>, values = ['a', 'b', 'c']) =>
   html(h(TagGroup, { 'aria-label': 'Labels', ...props } as TagGroupProps, ...values.map((v) => h(Tag, { key: v, value: v }, v.toUpperCase()))));
 const rows = (markup: string) => markup.split('role="row"').slice(1);
 
+describe('Tag outside a group', () => {
+  it('is an inline label without composite roles, with tone, variant, size and any color', () => {
+    const out = html(h(Tag, { tone: 'success', variant: 'solid', size: 'sm' }, 'Paid'));
+    assert.match(out, /^<span class="salmon-tag"/);
+    assert.match(out, /data-tone="success"/);
+    assert.match(out, /data-variant="solid"/);
+    assert.match(out, /data-size="sm"/);
+    assert.doesNotMatch(out, /role=|tabindex|button/);
+    const colored = html(h(Tag, { color: '#eb2f96', tone: 'info' }, 'Magenta'));
+    assert.match(colored, /style="--salmon-tag-color:#eb2f96"/);
+    assert.match(colored, /data-color=""/);
+    assert.doesNotMatch(colored, /data-tone/);
+  });
+
+  it('onClose adds a named close button, removeIcon its graphic, href a link', () => {
+    const out = html(h(Tag, { onClose: () => {}, removeIcon: h('i', null, 'x'), href: '/tag' }, 'Docs'));
+    assert.match(out, /<a class="salmon-tag-label" href="\/tag">Docs<\/a>/);
+    assert.match(out, /<button type="button" class="salmon-tag-remove" aria-label="Remove Docs"><i>x<\/i><\/button>/);
+  });
+});
+
 describe('TagGroup markup', () => {
   it('an APG grid of one-cell rows built from Tag children, one tab stop, no selection state by default', () => {
     const out = group({});
