@@ -1,6 +1,6 @@
 ---
 title: Empty State
-description: A server-component centered placeholder for a view with nothing to show, with an icon, a title, a description and an action.
+description: A server-component centered placeholder for a view with nothing to show, with an illustration or icon, a title, a description and an action.
 category: Containers
 order: 8
 demos: [layout-empty-state]
@@ -11,10 +11,18 @@ demos: [layout-empty-state]
 Server Components. Its props follow [Message](/docs/notifications/message):
 
 - `title`: the heading line.
-- `icon`: your own icon or illustration. Salmon UI ships no icons; it is
-  decorative (`aria-hidden`).
+- `image`: the illustration above the title, decorative (`aria-hidden`).
+  Without it a small built-in drawing in the theme's colors shows. A string is
+  an image URL, a node is used as is, and `image={false}` leaves it out.
+- `icon`: your own icon in place of the illustration.
+- `size`: `'sm'`, `'md'` (default) or `'lg'`.
 - `action`: usually a `Button`.
 - children: the description.
+
+Without a title and a description it says "No data": `<EmptyState />` is a
+complete empty state. The text is `localeText.noData`, or the `emptyState` entry
+of a [LocaleProvider](/docs/data-grid/locale-provider); it is the only
+part that needs JavaScript, and only when it shows.
 
 ```tsx
 import { EmptyState } from '@salmonui/layout/empty-state';
@@ -29,7 +37,7 @@ import '@salmonui/layout/empty-state/styles.css';
 <!-- demo: layout-empty-state -->
 
 The parts are `.salmon-empty-state-icon`, `-title`, `-description` and
-`-action`, each rendered only when given. The text is the secondary text
+`-action`, each rendered only when it has content. The text is the secondary text
 color, with 24px block and 12px inline padding, the same as the Data Grid's
 own empty row.
 
