@@ -29,7 +29,7 @@ const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** A time on calendar day `y-m-d` in `timeZone` (undefined: the runtime zone), so a date format shows that day. */
 function dayInZone(y: number, m: number, d: number, timeZone: string | undefined): Date {
-  // Noon UTC is that day from UTC-12 to UTC+11; midnight UTC from UTC+12 to UTC+14.
+  // Noon UTC is that day from 12 hours behind UTC to 11 ahead of it; midnight UTC from 12 to 14 ahead.
   const noon = new Date(Date.UTC(y, m - 1, d, 12));
   const day = new Intl.DateTimeFormat('en-US', { timeZone, day: 'numeric' }).format(noon);
   return Number(day) === d ? noon : new Date(Date.UTC(y, m - 1, d));
