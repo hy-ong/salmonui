@@ -10,9 +10,9 @@ import { useFocusScope } from '@salmonui/core/internal/focus-scope';
 import { closeFocusReturn, openFocusReturn, settleFocusReturn } from '@salmonui/core/internal/focus-return';
 import { keepModal } from '@salmonui/core/internal/keep-modal';
 import { useOverlayPosition, useTopLayer } from '@salmonui/core/internal/overlay';
-import type { FocusOpenFlags } from './picker.js';
+import { sourceOf, type ChangeSource, type FocusOpenFlags, type PickerPanelProps } from './picker.js';
 
-export interface PickerPopupProps {
+export interface PickerPopupProps extends PickerPanelProps {
   readonly mode: 'popover' | 'modal';
   readonly anchorRef: RefObject<HTMLElement | null>;
   /** Elements that count as inside (the field root). */
@@ -35,7 +35,7 @@ const POPOVER_BOX: CSSProperties = Object.freeze({ position: 'fixed', top: 0, le
  * The popup, on the shared overlay primitives.
  * Mounted only while open (never in server HTML) and rendered
  * inside the picker root, so focus moving into it stays inside the field
- * group. Popover mode: top layer (`useTopLayer`), placed below the field
+ * group. Popover mode: top layer (`useTopLayer`), placed at the field
  * with flip and shift (`useOverlayPosition`, re-placed when the content
  * changes size), dismissed by an outside press, focus leaving or an Escape
  * pressed outside the picker (`useDismiss`); Tab leaves (`useFocusScope`).
@@ -51,7 +51,7 @@ export function PickerPopup(props: PickerPopupProps) {
     dismiss.current = props.onDismiss;
   });
   useTopLayer(ref, popover);
-  const place = useOverlayPosition(ref, () => (popover ? anchorRef.current : null), { placement: 'bottom-start', offset: 4, margin: 4, autoUpdate: popover });
+  const place = useOverlayPosition(ref, () => (popover ? anchorRef.current : null), { placement: props.placement ?? 'bottom-start', offset: 4, margin: 4, autoUpdate: popover });
   // Escape in the popup or the field is handled by the picker's own key handlers (they call
   // preventDefault, so the layer skips it); an Escape pressed anywhere else while this popup is the
   // top layer (focus on the control that opened it through `open` or `ref.open()`) closes it here.
@@ -113,6 +113,16 @@ export function PickerPopup(props: PickerPopupProps) {
     'data-salmon-overlay': '',
     onKeyDown,
   };
+  const footer = props.renderFooter?.();
+  const panel = footer ? (
+    <>
+      {props.children}
+      <div className="salmon-picker__footer">{footer}</div>
+    </>
+  ) : (
+    props.children
+  );
+  const content = props.renderPanel ? props.renderPanel(panel) : panel;
   if (!popover) {
     return (
       <dialog
@@ -134,7 +144,7 @@ export function PickerPopup(props: PickerPopupProps) {
           if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dismiss.current('outside');
         }}
       >
-        {props.children}
+        {content}
       </dialog>
     );
   }
@@ -146,7 +156,43 @@ export function PickerPopup(props: PickerPopupProps) {
         ref.current = el;
       }}
     >
-      {props.children}
+      {content}
+    </div>
+  );
+}
+
+export interface PickerActionsProps {
+  /** Visible button texts; a button without one is not shown. */
+  readonly now?: string | undefined;
+  readonly cancel?: string | undefined;
+  readonly apply?: string | undefined;
+  readonly nowDisabled?: boolean | undefined;
+  readonly applyDisabled?: boolean | undefined;
+  readonly onNow?: ((source: ChangeSource) => void) | undefined;
+  readonly onCancel?: ((source: ChangeSource) => void) | undefined;
+  readonly onApply?: ((source: ChangeSource) => void) | undefined;
+}
+
+/** The button row of a popup: Now at the start, Cancel and Apply at the end. */
+export function PickerActions(props: PickerActionsProps) {
+  if (!props.now && !props.cancel && !props.apply) return null;
+  return (
+    <div className="salmon-picker__actions">
+      {props.now ? (
+        <button type="button" className="salmon-picker__button" data-now="" disabled={props.nowDisabled} onClick={(e) => props.onNow?.(sourceOf(e))}>
+          {props.now}
+        </button>
+      ) : null}
+      {props.cancel ? (
+        <button type="button" className="salmon-picker__button" onClick={(e) => props.onCancel?.(sourceOf(e))}>
+          {props.cancel}
+        </button>
+      ) : null}
+      {props.apply ? (
+        <button type="button" className="salmon-picker__button" data-primary="" disabled={props.applyDisabled} onClick={(e) => props.onApply?.(sourceOf(e))}>
+          {props.apply}
+        </button>
+      ) : null}
     </div>
   );
 }

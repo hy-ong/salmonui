@@ -41,9 +41,11 @@ import {
   type SegmentSpec,
   type SegmentType,
   type SegmentValues,
+  type WeekRule,
 } from '@salmonui/core/internal/dates/index';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
+import { isPeriod, parsePeriod, periodDate, periodFormat, periodSegments, periodStart, weeksIn, weekSettings, type PeriodGranularity } from '../internal/period.js';
 import { formatText } from '../internal/text.js';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
@@ -51,14 +53,18 @@ import type { FieldBaseProps, FieldChangeDetails, FieldLocaleText } from './type
 
 export const FIELD_TEXT: FieldLocaleText = {
   yearPlaceholder: 'yyyy',
+  quarterPlaceholder: '–',
   monthPlaceholder: 'mm',
+  weekPlaceholder: '––',
   dayPlaceholder: 'dd',
   hourPlaceholder: '––',
   minutePlaceholder: '––',
   secondPlaceholder: '––',
   dayPeriodPlaceholder: 'AM',
   yearLabel: 'year',
+  quarterLabel: 'quarter',
   monthLabel: 'month',
+  weekLabel: 'week',
   dayLabel: 'day',
   hourLabel: 'hour',
   minuteLabel: 'minute',
@@ -72,7 +78,10 @@ type Edit = Extract<SegmentSpec, { style: string }>;
 
 export interface SegmentedFieldProps extends FieldBaseProps {
   readonly kind: 'date' | 'time';
-  readonly granularity: Granularity;
+  readonly granularity: Granularity | PeriodGranularity;
+  /** Week fields: how weeks are cut and numbered. */
+  readonly firstDayOfWeek?: number | undefined;
+  readonly weekRule?: WeekRule | undefined;
   readonly value?: unknown;
   readonly defaultValue?: unknown;
   readonly onValueChange?: (value: never, details: FieldChangeDetails) => void;
@@ -84,7 +93,7 @@ export interface SegmentedFieldProps extends FieldBaseProps {
 }
 
 const TIME_TYPES = new Set<SegmentType>(['hour', 'minute', 'second', 'dayPeriod']);
-const STEP: Partial<Record<SegmentType, number>> = { year: 10, month: 3, day: 7, hour: 2, minute: 15, second: 15 };
+const STEP: Partial<Record<SegmentType, number>> = { year: 10, month: 3, week: 4, day: 7, hour: 2, minute: 15, second: 15 };
 
 /** Segment values of a value (12-hour hours as 1-12 plus the day period). */
 function segsOf(v: Value | null, h12: boolean): SegmentValues {
@@ -113,13 +122,24 @@ function valueOf(s: SegmentValues, field: FieldFormat, kind: 'date' | 'time', g:
   return TIME_TYPES.has(g as SegmentType) ? plainDateTime({ year: y, month: m, day: d }, time) : plainDate(y, m, d);
 }
 
-function isoOf(v: Value | null, kind: 'date' | 'time', g: Granularity): string {
+function isoOf(v: Value | null, kind: 'date' | 'time', g: Granularity | PeriodGranularity): string {
   if (!v) return '';
   const o = v as PlainDateTime;
   const t = kind === 'time' || TIME_TYPES.has(g as SegmentType) ? isoTime({ hour: o.hour, minute: o.minute, second: g === 'second' ? o.second : 0 }).slice(0, g === 'second' ? 8 : 5) : '';
   if (kind === 'time') return t;
   const date = isoDate(o).slice(0, g === 'year' ? 4 : g === 'month' ? 7 : 10);
   return t ? `${date}T${t}` : date;
+}
+
+/** Accessible name of a segment: the `localeText` one, else `Intl.DisplayNames`. */
+export function segmentName(locale: string, localeText: Partial<FieldLocaleText> | undefined, t: SegmentType): string {
+  const own = formatText(localeText?.[`${t}Label`] ?? FIELD_TEXT[`${t}Label`], undefined, locale);
+  if (localeText?.[`${t}Label`] !== undefined || t === 'dayPeriod') return own;
+  try {
+    return new Intl.DisplayNames(locale, { type: 'dateTimeField' }).of(t === 'week' ? 'weekOfYear' : t) ?? own;
+  } catch {
+    return own;
+  }
 }
 
 const pad = (n: number): string => String(Math.abs(n)).padStart(2, '0');
@@ -134,6 +154,8 @@ export function SegmentedField(props: SegmentedFieldProps) {
     min: minProp,
     max: maxProp,
     isDisabled,
+    firstDayOfWeek,
+    weekRule,
     placeholderValue,
     label,
     description,
@@ -166,23 +188,21 @@ export function SegmentedField(props: SegmentedFieldProps) {
   const id = useId();
   const hydrated = useHydrated();
   const zoneReady = timeZone !== undefined || hydrated;
-  const field = fieldFormat(locale, granularity, { format, hourCycle, time: kind === 'time' });
+  // A week or quarter field edits a year and a week or quarter; its value is the first day of the period.
+  const period = isPeriod(granularity) ? { g: granularity, w: weekSettings(locale, firstDayOfWeek, weekRule) } : null;
+  const field = period ? periodFormat(period.g, format) : fieldFormat(locale, granularity as Granularity, { format, hourCycle, time: kind === 'time' });
+  const toSegs = (v: Value | null): SegmentValues => (period && v ? periodSegments(v as PlainDate, period.g, period.w) : segsOf(v, field.h12));
+  const toValue = (s: SegmentValues): Value | null => (period ? periodDate(s, period.g, period.w) : valueOf(s, field, kind, granularity as Granularity));
+  const limits = (t: SegmentType, s: SegmentValues): readonly [number, number] => (period && t === 'week' && s.year !== undefined ? [1, weeksIn(s.year, period.w)] : segmentLimits(t, s, field.h12));
   const text = (key: keyof FieldLocaleText): string => formatText(localeText?.[key] ?? FIELD_TEXT[key], undefined, locale);
-  const segName = (t: SegmentType): string => {
-    const own = text(`${t}Label`);
-    if (localeText?.[`${t}Label`] !== undefined || t === 'dayPeriod') return own;
-    try {
-      return new Intl.DisplayNames(locale, { type: 'dateTimeField' }).of(t) ?? own;
-    } catch {
-      return own;
-    }
-  };
+  const segName = (t: SegmentType): string => segmentName(locale, localeText, t);
 
   const normalize = (input: unknown): Value | null => {
     if (input === null || input === undefined || input === '' || (!zoneReady && isInstant(input))) return null;
     if (kind === 'time') return toPlainTime(input, timeZone);
     const dt = toPlainDateTime(input, timeZone);
-    return dt && valueOf(segsOf(dt, false), fieldFormat('en-US', granularity, { hourCycle: 'h23' }), 'date', granularity);
+    if (period) return dt && periodStart(dt, period.g, period.w.firstDay);
+    return dt && valueOf(segsOf(dt, false), fieldFormat('en-US', granularity as Granularity, { hourCycle: 'h23' }), 'date', granularity as Granularity);
   };
 
   const [raw, setRaw] = useControllableState<unknown>(valueProp, () => defaultValue ?? null, undefined, 'field value');
@@ -191,15 +211,16 @@ export function SegmentedField(props: SegmentedFieldProps) {
   const min = normalize(minProp);
   const max = normalize(maxProp);
 
-  // Typed segments and the value they were synced with.
-  const [state, setState] = useState(() => ({ segs: segsOf(value, field.h12), key: valueIso, valid: valueIso, h12: field.h12 }));
+  // Typed segments and the value they were synced with; another clock or week numbering shows the value anew.
+  const show = period ? `${period.g}/${period.w.firstDay}/${period.w.rule}` : field.h12;
+  const [state, setState] = useState(() => ({ segs: toSegs(value), key: valueIso, valid: valueIso, show }));
   let segs = state.segs;
-  if (state.key !== valueIso || state.h12 !== field.h12) {
-    segs = segsOf(value, field.h12);
-    setState({ segs, key: valueIso, valid: valueIso || state.valid, h12: field.h12 });
+  if (state.key !== valueIso || state.show !== show) {
+    segs = toSegs(value);
+    setState({ segs, key: valueIso, valid: valueIso || state.valid, show });
   }
 
-  const current = valueOf(segs, field, kind, granularity);
+  const current = toValue(segs);
   const cmp = (a: Value, b: Value): number => (kind === 'time' ? compare({ year: 2000, month: 1, day: 1, ...(a as PlainTime) }, { year: 2000, month: 1, day: 1, ...(b as PlainTime) }) : compare(a as PlainDate, b as PlainDate));
   const outOfRange = (v: Value): boolean => (min !== null && cmp(v, min) < 0) || (max !== null && cmp(v, max) > 0);
   const rejected = (v: Value): boolean => outOfRange(v) || ((isDisabled as ((v: Value) => boolean) | undefined)?.(v) ?? false);
@@ -223,9 +244,9 @@ export function SegmentedField(props: SegmentedFieldProps) {
   };
 
   const commit = (next: SegmentValues, source: FieldChangeDetails['source'], reason: FieldChangeDetails['reason']): void => {
-    const v = valueOf(next, field, kind, granularity);
+    const v = toValue(next);
     const iso = isoOf(v, kind, granularity);
-    setState({ segs: next, key: iso, valid: v && !rejected(v) ? iso : state.valid, h12: field.h12 });
+    setState({ segs: next, key: iso, valid: v && !rejected(v) ? iso : state.valid, show });
     if (iso !== state.key) {
       setRaw(v);
       (onValueChange as ((v: Value | null, d: FieldChangeDetails) => void) | undefined)?.(v, details(source, reason, v));
@@ -246,18 +267,20 @@ export function SegmentedField(props: SegmentedFieldProps) {
   /** Seed of an empty segment: `placeholderValue`, else now (in an event handler, never in render). */
   const seed = (t: SegmentType): number => {
     const p = placeholderValue === undefined ? null : kind === 'time' ? toPlainTime(placeholderValue, timeZone) : toPlainDateTime(placeholderValue, timeZone);
-    const base = segsOf((p as Value | null) ?? (wallOf(Date.now(), timeZone) as Value | null), field.h12);
+    const base = toSegs((p as Value | null) ?? (wallOf(Date.now(), timeZone) as Value | null));
     if (p === null && (t === 'minute' || t === 'second')) return 0;
-    return base[t] ?? segmentLimits(t, segs, field.h12)[0];
+    return base[t] ?? limits(t, segs)[0];
   };
 
   const onSegmentKey = (event: KeyboardEvent<HTMLElement>, spec: Edit, index: number): void => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const t = spec.type;
-    const [lo, hi] = segmentLimits(t, segs, field.h12);
+    const [lo, hi] = limits(t, segs);
     const set = (v: number | undefined, reason: FieldChangeDetails['reason'] = 'input', day = segs.day): void => {
       const next = { ...segs, [t]: v };
       // Keep the day valid when the month or year changes.
+      // A year still being typed (`2`, `20`) does not cut week 53.
+      if (t === 'year' && next.week !== undefined && (v ?? 0) > 999) next.week = Math.min(next.week, limits('week', next)[1]);
       if ((t === 'month' || t === 'year') && day !== undefined && next.month !== undefined) next.day = Math.min(day, segmentLimits('day', next, field.h12)[1]);
       commit(next, 'keyboard', reason);
     };
@@ -297,8 +320,10 @@ export function SegmentedField(props: SegmentedFieldProps) {
         const going = pending.current.type === t && /^\d+$/.test(pending.current.text);
         const p = going ? pending.current.text : '';
         const day = going ? pending.current.day : segs.day;
-        const width = t === 'year' ? 4 : 2;
+        const width = t === 'year' ? 4 : t === 'quarter' ? 1 : 2;
         const r = typeDigit(p, digit, hi, width);
+        // A digit no quarter has.
+        if (r.value > hi) return event.preventDefault();
         pending.current = { type: t, text: r.text, day };
         if (r.done) pending.current = { type: '', text: '' };
         // `00` is no month, day or year; on a 12-hour clock it is hour 12.
@@ -334,7 +359,16 @@ export function SegmentedField(props: SegmentedFieldProps) {
   const onPaste = (event: ClipboardEvent<HTMLDivElement>): void => {
     if (readOnly || disabled) return;
     event.preventDefault();
-    const parsed = parseFieldText(event.clipboardData.getData('text'), { locale, field, inputFormats, parse });
+    const pasted = event.clipboardData.getData('text');
+    if (period) {
+      // `2026-W12` / `2026-Q1`, else any date of the period in the formats of a date field.
+      const own = parsePeriod(pasted, period.g, period.w);
+      const day = own ? null : parseFieldText(pasted, { locale, field: fieldFormat(locale, 'day'), inputFormats, parse });
+      const d = own ?? (day && periodStart(plainDate(day.year as number, day.month as number, day.day as number), period.g, period.w.firstDay));
+      if (d) commit(toSegs(d), 'keyboard', 'paste');
+      return;
+    }
+    const parsed = parseFieldText(pasted, { locale, field, inputFormats, parse });
     if (!parsed) return;
     const next: SegmentValues = { ...parsed };
     if (parsed.hour !== undefined) {
@@ -353,14 +387,14 @@ export function SegmentedField(props: SegmentedFieldProps) {
     const valid = state.valid;
     if (current && outOfRange(current)) {
       const bound = min !== null && cmp(current, min) < 0 ? min : (max as Value);
-      return commit(segsOf(bound, field.h12), 'api', 'blur');
+      return commit(toSegs(bound), 'api', 'blur');
     }
     const complete = editable.every((s) => segs[s.type] !== undefined);
     const bad = (complete && !current) || (current && rejected(current)) || (!complete && editable.some((s) => segs[s.type] !== undefined));
     if (bad) {
       // A year value is `YYYY`, which is no ISO date.
       const back = normalize(valid && granularity === 'year' ? `${valid}-01-01` : valid || null);
-      commit(segsOf(back, field.h12), 'api', 'blur');
+      commit(toSegs(back), 'api', 'blur');
     }
   };
 
@@ -381,7 +415,7 @@ export function SegmentedField(props: SegmentedFieldProps) {
     const index = ++editIndex;
     const t = spec.type;
     const v = segs[t];
-    const [lo, hi] = segmentLimits(t, segs, field.h12);
+    const [lo, hi] = limits(t, segs);
     const shown = v === undefined ? '' : segmentText(locale, spec, segs, field.h12);
     const numeric = t !== 'dayPeriod' && !(t === 'month' && (spec.style === 'short' || spec.style === 'long' || spec.style === 'narrow'));
     return (

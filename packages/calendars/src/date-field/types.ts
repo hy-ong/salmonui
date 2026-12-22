@@ -5,7 +5,7 @@ import type { DateFormat, Granularity, HourCycle, LocaleMessage, ParseFn, Segmen
 export interface FieldChangeDetails {
   readonly source: 'keyboard' | 'pointer' | 'api';
   readonly reason: 'input' | 'paste' | 'clear' | 'blur';
-  /** ISO form value (`YYYY-MM-DD`, `YYYY-MM`, `YYYY`, `YYYY-MM-DDTHH:mm[:ss]`, `HH:mm[:ss]`); `''` when empty. */
+  /** ISO form value (`YYYY-MM-DD`, the first day for a week or quarter, `YYYY-MM`, `YYYY`, `YYYY-MM-DDTHH:mm[:ss]`, `HH:mm[:ss]`); `''` when empty. */
   readonly iso: string;
   /** The instant of a date-time value when `timeZone` is given. */
   readonly epochMilliseconds?: number;
@@ -40,7 +40,7 @@ export interface FieldBaseProps extends GroupProps {
   readonly description?: ReactNode;
   /** Shown when `invalid` (or a complete value is out of range / disabled). */
   readonly errorMessage?: ReactNode;
-  /** Display format: `Intl` options, a CLDR skeleton (`'yMMMd'`) or a pattern (`'dd/MM/yyyy'`, `'HH:mm'`); the segments follow it. */
+  /** Display format: `Intl` options, a CLDR skeleton (`'yMMMd'`) or a pattern (`'dd/MM/yyyy'`, `'HH:mm'`); the segments follow it. Week and quarter fields take a pattern of `yyyy` and `w` / `ww` or `Q` only. */
   readonly format?: DateFormat;
   /** `'h12'` or `'h23'`; default from the locale. */
   readonly hourCycle?: HourCycle;
