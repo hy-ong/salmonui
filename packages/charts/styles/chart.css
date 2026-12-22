@@ -43,7 +43,8 @@
   pointer-events: none;
 }
 
-.salmon-chart .salmon-viz-grid {
+.salmon-chart .salmon-viz-grid,
+.salmon-chart .salmon-viz-tick {
   fill: none;
 }
 

@@ -6,7 +6,8 @@
 // (`curve`), area, spline area, column, range column (`lowField` /
 // `highField`), scatter, and the stacking variants (`stack`).
 
-import { arcPath, createScale, lineHeight, linePath, n2, paletteColor, polar as at, resolveDomain, stack, symbolPath, type SymbolShape } from '#viz';
+import { arcPath, createScale, lineHeight, linePath, n2, paletteColor, polar as at, resolveDomain, stackByX, symbolPath, type SymbolShape } from '#viz';
+import { makeNumberFormat, makeTimeFormat } from '../internal/viz/format.js';
 import { buildModel, hideAxes, type ChartModel, type ChartSpec, type MarkLabel, type MarkPath, type SeriesModel, type ViewState } from './model.js';
 import type { ChartProps } from './types.js';
 
@@ -41,8 +42,8 @@ export function buildPolarModel(props: ChartProps, spec: ChartSpec, view: ViewSt
   const step = band ? TAU / n : TAU / Math.max(1, Math.max(...visible.map((s) => s.x.length)));
 
   // y: stacks per series group, then one radial scale from the center.
-  const inputs = visible.filter((s) => s.options.stack).map((s) => ({ id: s.id, values: s.y, group: `${s.type === 'column' ? 'c' : 'l'}:${s.options.stackGroup ?? ''}`, mode: s.options.stack === 'percent' ? ('percent' as const) : ('normal' as const) }));
-  const stacked = inputs.length ? stack(inputs, Math.max(...visible.map((s) => s.y.length))).series : new Map<string, { y0: Float64Array; y1: Float64Array }>();
+  const inputs = visible.filter((s) => s.options.stack).map((s) => ({ id: s.id, x: s.x, values: s.y, group: `${s.type === 'column' ? 'c' : 'l'}:${s.options.stackGroup ?? ''}`, mode: s.options.stack === 'percent' ? ('percent' as const) : ('normal' as const) }));
+  const stacked = inputs.length ? stackByX(inputs).series : new Map<string, { y0: Float64Array; y1: Float64Array }>();
   let yLo = 0;
   let yHi = Number.NEGATIVE_INFINITY;
   for (const s of visible) {
@@ -63,8 +64,11 @@ export function buildPolarModel(props: ChartProps, spec: ChartSpec, view: ViewSt
   for (const t of rTicks) if (rOf(t) > 0) grid += ring(rOf(t));
   for (const a of spokes) grid += `M${n2(cx)},${n2(cy)}L${n2(at(cx, cy, R, a).x)},${n2(at(cx, cy, R, a).y)}`;
   const labels: MarkLabel[] = [];
-  const xFmt = (i: number) => (band ? (cats[i] ?? '') : String(Math.round(i * 100) / 100));
-  const yFmt = (v: number) => String(Math.round(v * 100) / 100);
+  const fmtCtx = { locale: props.locale, timeZone: props.timeZone };
+  const plain = (v: number) => String(Math.round(v * 100) / 100);
+  const xNumber = xAxis?.scale === 'time' ? makeTimeFormat(xo.format, fmtCtx, 'day') : xo.format ? makeNumberFormat(xo.format, fmtCtx, 0) : plain;
+  const xFmt = (i: number) => (band ? (cats[i] ?? '') : xNumber(i));
+  const yFmt = yo.format ? makeNumberFormat(yo.format, fmtCtx, 0) : plain;
   const xTicks = band ? cats.map((_, i) => i) : (xScale?.ticks(8) ?? []).filter((t) => (xScale?.map(t) ?? 0) < TAU - 1e-6);
   for (const t of xTicks) {
     const a = angleOf(t);

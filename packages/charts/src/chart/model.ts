@@ -6,6 +6,7 @@
 import type { IndicatorLayout } from './indicators.js';
 import {
   aggregateOhlc,
+  alignByX,
   areaPath,
   bandScale,
   binPoints,
@@ -30,7 +31,7 @@ import {
   resolveDomain,
   SEMANTIC,
   seriesStats,
-  stack,
+  stackByX,
   symbolPath,
   tableModel,
   textWidth,
@@ -180,6 +181,20 @@ export interface ChartSpec {
   readonly series: readonly CompiledSeries[];
   readonly axes: ReadonlyMap<string, CompiledAxis>;
   readonly horizontal: boolean;
+  /** The effective hidden ids: generated series (trendlines, indicators, the Pareto line) are looked up here. */
+  readonly hidden: ReadonlySet<string>;
+}
+
+/** The category of a point: its x value, or its position without an `xField`. */
+const categoryOf = (raw: unknown, xField: string | undefined, index: number): string => (!xField ? String(index + 1) : raw instanceof Date ? raw.toISOString() : String(raw ?? ''));
+
+/** An x data value (a category, date, date string or number) on an axis; NaN when it is not on it. */
+export function axisValue(scale: Scale, raw: unknown): number {
+  if (scale.kind === 'category' || scale.kind === 'timeCategory') {
+    const i = scale.domain.indexOf(categoryOf(raw, 'x', 0));
+    return i < 0 ? Number.NaN : i;
+  }
+  return scale.kind === 'time' ? toTime(raw) : toNumber(raw);
 }
 
 /** @internal The id of series `i`: its `id`, `name` or `yField`, else `series-<i>`. */
@@ -201,17 +216,23 @@ export function compileSpec(props: ChartProps, seriesList: readonly ChartSeriesO
   const kinds = new Map<string, ChartScale>();
   const ids = new Set<string>();
   const ordered = seriesList.map((s, i) => ({ s, i })).sort((a, b) => (a.s.order ?? 0) - (b.s.order ?? 0) || a.i - b.i);
+  // The first series with data decides the scale kind of its x axis.
+  const sampleOf = (s: ChartSeriesOptions) => (s.xField ? readField((s.data ?? props.data ?? []).find((d) => readField(d, s.xField) != null), s.xField) : undefined);
   for (const { s } of ordered) {
     const axisId = s.xAxis ?? 'x';
     const def = axisDefs.get(axisId) ?? axisDefs.get('x');
     let kind = kinds.get(axisId) ?? def?.options.scale;
     const data = s.data ?? props.data ?? [];
-    const type = s.type ?? 'line';
     if (!kind) {
-      const sample = data.find((d) => readField(d, s.xField) != null);
-      const v = readField(sample, s.xField);
-      kind = type === 'histogram' ? 'linear' : typeof v === 'number' ? 'linear' : isDateLike(v) ? 'time' : 'category';
-      if (type === 'boxPlot' || type === 'pareto' || type === 'waterfall' || type === 'bullet') kind = kind === 'linear' ? 'category' : kind;
+      const lead = ordered.find((o) => (o.s.xAxis ?? 'x') === axisId && (o.s.type === 'histogram' || sampleOf(o.s) != null))?.s ?? s;
+      const type = lead.type ?? 'line';
+      const v = sampleOf(lead);
+      // Without `xField` the points of a line or scatter series count along a linear axis; bars get numbered categories.
+      const counted = !lead.xField && data.length > 0 && (type === 'line' || type === 'area' || type === 'scatter' || type === 'bubble');
+      kind = type === 'histogram' || counted ? 'linear' : typeof v === 'number' ? 'linear' : isDateLike(v) ? 'time' : 'category';
+      if (type === 'boxPlot' || type === 'waterfall' || type === 'bullet') kind = kind === 'linear' ? 'category' : kind;
+      // Pareto bars stand in value order, never on a time line.
+      else if (type === 'pareto') kind = 'category';
     }
     kinds.set(axisId, kind);
     if (kind === 'category' || kind === 'timeCategory') {
@@ -219,8 +240,7 @@ export function compileSpec(props: ChartProps, seriesList: readonly ChartSeriesO
       if (!list) categories.set(axisId, (list = []));
       const seen = new Set(list);
       for (const [k, d] of data.entries()) {
-        const raw = readField(d, s.xField);
-        const label = raw instanceof Date ? raw.toISOString() : String(raw ?? '');
+        const label = categoryOf(readField(d, s.xField), s.xField, k);
         // Indexed: one category per point index, duplicates kept.
         if (def?.options.indexed) list[k] ??= label;
         else if (!seen.has(label)) {
@@ -259,7 +279,7 @@ export function compileSpec(props: ChartProps, seriesList: readonly ChartSeriesO
         axis.options.indexed
           ? k
           : axis.scale === 'category' || axis.scale === 'timeCategory'
-          ? (catIndex.get(raw instanceof Date ? raw.toISOString() : String(raw ?? '')) ?? k)
+          ? (catIndex.get(categoryOf(raw, s.xField, k)) ?? k)
           : axis.scale === 'time'
             ? toTime(raw)
             : s.xField
@@ -294,7 +314,7 @@ export function compileSpec(props: ChartProps, seriesList: readonly ChartSeriesO
     });
     slot++;
   }
-  return { series: out, axes, horizontal };
+  return { series: out, axes, horizontal, hidden };
 }
 
 // ---------------------------------------------------------------------------
@@ -347,6 +367,13 @@ export interface SeriesModel {
   readonly inTable: boolean;
   /** x pixel order is ascending (binary search for shared tooltips). */
   readonly sortedX: boolean;
+  /** Numeric x per point and its axis (points of several series match by x). */
+  readonly x: Float64Array;
+  readonly xAxis: string;
+  /** Values the summary describes: y, or the close, high or median of a series without one. */
+  readonly values: ArrayLike<number>;
+  /** The record of a point in drawing order (a Pareto series sorts its bars); generated series have none. */
+  readonly datum: (index: number) => ChartDatum | undefined;
   /** Drawn color of a point (data colors, ranges, segments). */
   readonly colorAt: (index: number) => string;
 }
@@ -422,9 +449,11 @@ const isBandType = (t: ChartSeriesType): boolean => t === 'column' || t === 'bar
 interface Extent {
   lo: number;
   hi: number;
+  /** Logarithmic axis: zero and negative values have no place on it. */
+  readonly log: boolean;
 }
 const grow = (e: Extent, v: number) => {
-  if (!Number.isFinite(v)) return;
+  if (!Number.isFinite(v) || (e.log && v <= 0)) return;
   if (v < e.lo) e.lo = v;
   if (v > e.hi) e.hi = v;
 };
@@ -455,14 +484,11 @@ function interval(options: ChartAxisOptions): TimeInterval | undefined {
   return typeof options.interval === 'object' ? options.interval : undefined;
 }
 
-/** Builds the full layout model for a size and view state. */
-/** The y values of a series as a column (a plain loop: `Float64Array.from` with a map function is slow on 1,000,000 points). */
-function yColumn(m: SeriesModel): Float64Array {
-  const out = new Float64Array(m.count);
-  for (let i = 0; i < m.count; i++) out[i] = m.yValue(i);
-  return out;
-}
+/** Options a generated line does not take over from its source series: they describe the source's own points. */
+const LINE_ONLY = { stack: undefined, errorBars: undefined, segments: undefined, lastValue: undefined, inlineLabel: undefined, colorField: undefined, tooltipField: undefined, getPointStyle: undefined, labels: false } as const satisfies Partial<ChartSeriesOptions>;
+const NO_PRICES = { open: undefined, high: undefined, low: undefined, close: undefined } as const;
 
+/** Builds the full layout model for a size and view state. */
 export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, indicators?: IndicatorLayout | null): ChartModel {
   const extra = props.indicators?.length ? indicators?.(props, spec) : undefined;
   const width = Math.max(1, view.width);
@@ -480,77 +506,78 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
   const extraAxes: CompiledAxis[] = [];
   const allSeries: CompiledSeries[] = [];
   for (const s of spec.series) {
+    let base = s;
     if (s.type === 'pareto') {
       const { order, cumulativePercent } = paretoOrder(s.y);
       const axisId = `${s.id}-pareto`;
       const x = Float64Array.from(order.map((_, k) => k));
       const sorted: CompiledSeries = { ...s, type: 'column', x, y: Float64Array.from(order, (i) => s.y[i] as number), data: order.map((i) => s.data[i] as ChartDatum) };
+      base = sorted;
       const pareto = s.options.pareto ?? {};
       // The cumulative line takes the next palette color so it stays visible over the bars.
-      const line: CompiledSeries = { ...s, id: `${s.id}-cumulative`, name: `${s.name} %`, type: 'line', yAxis: axisId, x, y: cumulativePercent, generated: true, color: pareto.color ?? seriesColor(s.slot + 1, props.palette), options: { ...s.options, markers: pareto.markers ?? true, labels: false } };
+      const line: CompiledSeries = { ...s, ...NO_PRICES, id: `${s.id}-cumulative`, name: `${s.name} %`, type: 'line', yAxis: axisId, x, y: cumulativePercent, generated: true, color: pareto.color ?? seriesColor(s.slot + 1, props.palette), options: { ...s.options, ...LINE_ONLY, markers: pareto.markers ?? true } };
       allSeries.push(sorted);
       if (pareto.line !== false) allSeries.push(line);
       const xAxis = spec.axes.get(s.xAxis);
       if (xAxis && xAxis.categories.length) {
-        const cats = order.map((i) => {
-          const raw = readField(s.data[i], s.options.xField);
-          return String(raw ?? '');
-        });
+        const cats = order.map((i) => categoryOf(readField(s.data[i], s.options.xField), s.options.xField, i));
         extraAxes.push({ ...xAxis, categories: cats });
       }
       extraAxes.push({ id: axisId, direction: 'y', options: { id: axisId, min: 0, max: 100, format: '{value}%', gridLines: false }, scale: 'linear', categories: [], position: 'end' });
     } else allSeries.push(s);
-    // Trendlines as generated line series on the same axes.
+    // Trendlines as generated line series on the same axes; a price series without `yField` fits its close.
+    const fitted = s.options.yField ? base.y : (s.close ?? s.high ?? base.y);
     for (const [k, t] of (s.options.trendlines ?? []).entries()) {
-      const pts = trendlinePoints(s.x, s.y, { kind: t.kind, order: t.order, period: t.period, intercept: t.intercept, forecast: t.forecast, samples: t.markers ? Math.min(s.x.length, 256) : undefined });
-      allSeries.push({ ...s, id: `${s.id}-trend-${k}`, name: t.name ?? say(text.trendline, { series: s.name, kind: text[t.kind] ?? t.kind }), type: 'line', x: pts.xs, y: pts.ys, color: t.color ?? s.color, generated: true, options: { ...s.options, type: 'line', curve: 'linear', lineStyle: 'dashed', markers: t.markers ?? false, tooltip: t.tooltip ?? s.options.tooltip, tooltipField: undefined, getPointStyle: undefined, labels: false, trendlines: undefined, data: undefined } });
+      const pts = trendlinePoints(base.x, fitted, { kind: t.kind, order: t.order, period: t.period, intercept: t.intercept, forecast: t.forecast, samples: t.markers ? Math.min(s.x.length, 256) : undefined });
+      allSeries.push({ ...s, ...NO_PRICES, id: `${s.id}-trend-${k}`, name: t.name ?? say(text.trendline, { series: s.name, kind: text[t.kind] ?? t.kind }), type: 'line', x: pts.xs, y: pts.ys, color: t.color ?? s.color, generated: true, options: { ...s.options, ...LINE_ONLY, type: 'line', curve: 'linear', lineStyle: 'dashed', markers: t.markers ?? false, tooltip: t.tooltip ?? s.options.tooltip, trendlines: undefined, data: undefined } });
     }
   }
   // Indicators (the opt-in `chart/indicators.ts` feature) come after every series.
   allSeries.push(...(extra?.series ?? []));
+  // Legend toggles of generated series.
+  allSeries.forEach((s, i) => {
+    if (s.generated && !s.hidden && spec.hidden.has(s.id)) allSeries[i] = { ...s, hidden: true };
+  });
   const axes = new Map(spec.axes);
   for (const a of [...extraAxes, ...(extra?.axes ?? [])]) axes.set(a.id, a);
 
   // Stacks per (y axis, group, mode).
-  const stackInputs = new Map<string, { id: string; values: Float64Array; group: string; mode: 'normal' | 'percent' }[]>();
+  const stackInputs = new Map<string, { id: string; x: Float64Array; values: Float64Array; group: string; mode: 'normal' | 'percent' }[]>();
   for (const s of allSeries) {
     if (s.hidden || !s.options.stack) continue;
     const key = `${s.xAxis}|${s.yAxis}`;
     let list = stackInputs.get(key);
     if (!list) stackInputs.set(key, (list = []));
-    list.push({ id: s.id, values: s.y, group: `${s.type === 'column' || s.type === 'bar' ? 'b' : 'l'}:${s.options.stackGroup ?? ''}`, mode: s.options.stack === 'percent' ? 'percent' : 'normal' });
+    list.push({ id: s.id, x: s.x, values: s.y, group: `${s.type === 'column' || s.type === 'bar' ? 'b' : 'l'}:${s.options.stackGroup ?? ''}`, mode: s.options.stack === 'percent' ? 'percent' : 'normal' });
   }
   const stacked = new Map<string, { y0: Float64Array; y1: Float64Array }>();
-  const stackTotals: { xAxis: string; yAxis: string; totals: Float64Array; top: ArrayLike<number>; x: Float64Array }[] = [];
+  const stackTotals: { xAxis: string; yAxis: string; totals: Float64Array; end: Float64Array; x: Float64Array }[] = [];
   for (const [key, list] of stackInputs) {
-    const length = Math.max(...list.map((l) => l.values.length));
-    // Align by x index: series share category positions, so index k is the same x.
-    const r = stack(list, length);
+    const r = stackByX(list);
     for (const [id, v] of r.series) stacked.set(id, v);
     const [xAxis, yAxis] = key.split('|') as [string, string];
-    const first = allSeries.find((s) => s.id === list[0]?.id);
-    for (const t of r.totals.values()) stackTotals.push({ xAxis, yAxis, totals: Float64Array.from(t.positive, (p, i) => p + (t.negative[i] as number)), top: t.positive, x: first?.x ?? new Float64Array(length) });
+    for (const t of r.totals.values()) stackTotals.push({ xAxis, yAxis, totals: Float64Array.from(t.positive, (p, i) => p + (t.negative[i] as number)), end: t.top.map((v, i) => v || (t.bottom[i] as number)), x: r.x });
   }
 
   const xExt = new Map<string, Extent>();
   const yExt = new Map<string, Extent>();
   const ext = (m: Map<string, Extent>, id: string) => {
     let e = m.get(id);
-    if (!e) m.set(id, (e = { lo: Number.POSITIVE_INFINITY, hi: Number.NEGATIVE_INFINITY }));
+    if (!e) m.set(id, (e = { lo: Number.POSITIVE_INFINITY, hi: Number.NEGATIVE_INFINITY, log: axes.get(id)?.scale === 'log' }));
     return e;
   };
   for (const s of allSeries) {
     const p: Prepared = { s, y1: s.y };
-    // Point styles: one call per point; `hidden` points leave a gap.
-    const gps = s.options.getPointStyle;
-    if (gps) {
-      p.styles = Array.from(s.y, (y, i) => gps({ seriesId: s.id, seriesName: s.name, index: i, datum: s.data[i] ?? {}, x: readField(s.data[i], s.options.xField), y, xText: '', yText: '', color: s.color }) ?? null);
-      if (p.styles.some((st) => st?.hidden)) p.y1 = Float64Array.from(s.y, (y, i) => (p.styles?.[i]?.hidden ? Number.NaN : y));
-    }
     const st = stacked.get(s.id);
     if (st) {
       p.y0 = st.y0;
       p.y1 = st.y1;
+    }
+    // Point styles: one call per point; `hidden` points leave a gap.
+    const gps = s.options.getPointStyle;
+    if (gps) {
+      p.styles = Array.from(s.y, (y, i) => gps({ seriesId: s.id, seriesName: s.name, index: i, datum: s.data[i] ?? {}, x: readField(s.data[i], s.options.xField), y, xText: '', yText: '', color: s.color }) ?? null);
+      if (p.styles.some((st) => st?.hidden)) p.y1 = p.y1.map((y, i) => (p.styles?.[i]?.hidden ? Number.NaN : y));
     }
     if (s.type === 'waterfall') {
       const w = waterfall(s.y, { totals: s.options.totals, subtotals: s.options.subtotals });
@@ -762,8 +789,10 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
       const m = a.options.minorTicks as number;
       for (let k = 0; k < ticks.length - 1; k++) for (let j = 1; j <= m; j++) minor.push(scale.map((ticks[k] as number) + (((ticks[k + 1] as number) - (ticks[k] as number)) * j) / (m + 1)));
     }
-    const lineMarks = (a.options.lines ?? []).map((l, k) => {
+    const lineMarks = (a.options.lines ?? []).flatMap((l, k) => {
       const p = scale.map(l.value);
+      // A value outside the (zoomed) domain has no line.
+      if (!onScale(scale, p)) return [];
       return horizontalSide
         ? { key: `${a.id}-line-${k}`, d: `M${n2(p)},${n2(plot.y)}V${n2(plot.y + plot.height)}`, label: l.label, lx: p + 4, ly: plot.y + 12, color: l.color, dash: DASH[l.lineStyle ?? 'dashed'] }
         : { key: `${a.id}-line-${k}`, d: `M${n2(plot.x)},${n2(p)}H${n2(plot.x + plot.width)}`, label: l.label, lx: plot.x + plot.width - 4, ly: p - 4, color: l.color, dash: DASH[l.lineStyle ?? 'dashed'] };
@@ -799,7 +828,7 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
     for (const [bi, b] of (m.options.bands ?? []).entries()) {
       const reps: [number, number][] = [];
       if (b.every && b.every > 0) {
-        const until = b.until ?? Math.max(scale.domain[0] as number, scale.domain[1] as number);
+        const until = b.until ?? (scale.kind === 'category' || scale.kind === 'timeCategory' ? scale.domain.length - 1 : Math.max(scale.domain[0] as number, scale.domain[1] as number));
         for (let from = b.from, j = 0; from <= until && j < 500; from += b.every, j++) reps.push([from, from + (b.to - b.from)]);
       } else reps.push([b.from, b.to]);
       const cross = crossOf(m);
@@ -808,12 +837,15 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
       if (cross && (b.crossFrom !== undefined || b.crossTo !== undefined)) {
         const q0 = b.crossFrom === undefined ? c0 : cross.map(b.crossFrom);
         const q1 = b.crossTo === undefined ? c1 : cross.map(b.crossTo);
-        [c0, c1] = [Math.min(q0, q1), Math.max(q0, q1)];
+        [c0, c1] = [Math.max(c0, Math.min(q0, q1)), Math.min(c1, Math.max(q0, q1))];
       }
       for (const [j, [f, t]] of reps.entries()) {
-        const p0 = scale.map(f);
-        const p1 = scale.map(t);
-        const d = horizontalSide ? rectPath(Math.min(p0, p1), c0, Math.abs(p1 - p0), c1 - c0) : rectPath(c0, Math.min(p0, p1), c1 - c0, Math.abs(p1 - p0));
+        const [r0, r1] = scale.range;
+        // Clipped to the axis: a zoomed domain can start or end inside the band.
+        const p0 = Math.max(Math.min(r0, r1), Math.min(scale.map(f), scale.map(t)));
+        const p1 = Math.min(Math.max(r0, r1), Math.max(scale.map(f), scale.map(t)));
+        if (!(p1 > p0) || !(c1 > c0)) continue;
+        const d = horizontalSide ? rectPath(p0, c0, p1 - p0, c1 - c0) : rectPath(c0, p0, c1 - c0, p1 - p0);
         bands.push({ key: `${m.id}-band-${bi}-${j}`, d, fill: b.color ?? 'var(--salmon-surface-sunken)', opacity: b.color ? 0.25 : 1, className: b.layer === 'over' ? 'over' : 'behind' });
       }
     }
@@ -822,13 +854,17 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
     if (ca) {
       const cross = crossOf(m, ca.axis);
       const q = cross ? cross.map(toTime(ca.value)) : Number.NaN;
-      if (Number.isFinite(q)) line = q;
+      if (cross && onScale(cross, q)) line = q;
     }
     axisModels[k] = { ...m, bands, line, labelLine: ca && m.options.labelsAtCross ? line : m.line };
   }
 
   // Marks.
   const toPx = (xs: Scale, ys: Scale, x: number, y: number): [number, number] => (spec.horizontal ? [ys.map(y), xs.map(x)] : [xs.map(x), ys.map(y)]);
+  // Labels sit outside the clipped marks: a point zoomed out of the plot has none.
+  const inPlot = (x: number, y: number) => x >= plot.x - 1 && x <= plot.x + plot.width + 1 && y >= plot.y - 1 && y <= plot.y + plot.height + 1;
+  // Lines and areas are built along the x axis, then turned for a horizontal chart.
+  const turned = (d: string) => (spec.horizontal ? d.replace(/([-\d.]+),([-\d.]+)/g, '$2,$1') : d);
   // Column slots per x axis: side-by-side groups.
   const bandSeries = prepared.filter((p) => !p.s.hidden && (p.s.type === 'column' || p.s.type === 'bar' || p.s.type === 'waterfall'));
   const slotKeys: string[] = [];
@@ -919,28 +955,27 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
         let to = n;
         if (sorted && !xCat) [from, to] = visibleRange(s.x, xs.domain[0] as number, xs.domain[1] as number);
         const along = spec.horizontal ? py : px;
+        const across = spec.horizontal ? px : py;
         const idx = sorted ? decimateLine(s.x, yTop, (x) => xs.map(x), spec.horizontal ? plot.height : plot.width, props.decimation ?? 'auto', from, to) : null;
         const pick = (arr: ArrayLike<number>): Float64Array => (idx ? Float64Array.from(idx, (i) => arr[i] as number) : Float64Array.from({ length: to - from }, (_, k) => arr[from + k] as number));
         const dx = pick(along);
-        const dy = pick(spec.horizontal ? px : py);
+        const dy = pick(across);
         drawn += dx.length;
         const curve = { curve: s.options.curve, tension: s.options.tension, stepPosition: s.options.stepPosition, risers: s.options.risers };
-        const xsP = spec.horizontal ? dy : dx;
-        const ysP = spec.horizontal ? dx : dy;
         const hasRange = Boolean(s.low && s.high);
         if (s.type === 'area') {
           let base: number | Float64Array;
           if (hasRange) {
             const lo = pick(Float64Array.from({ length: n }, (_, i) => toPx(xs, ys, s.x[i] as number, s.low?.[i] as number)[spec.horizontal ? 0 : 1]));
             const hi = pick(Float64Array.from({ length: n }, (_, i) => toPx(xs, ys, s.x[i] as number, s.high?.[i] as number)[spec.horizontal ? 0 : 1]));
-            marks.push({ key: 'area', d: spec.horizontal ? areaPathH(dx, hi, lo) : areaPath(dx, hi, lo, curve), fill: s.color, opacity: opacity ?? 0.35 });
-            marks.push({ key: 'line-hi', d: spec.horizontal ? linePath(hi, dx, curve) : linePath(dx, hi, curve), stroke: s.color, strokeWidth: 2, dash: lineStyle });
-            marks.push({ key: 'line-lo', d: spec.horizontal ? linePath(lo, dx, curve) : linePath(dx, lo, curve), stroke: s.color, strokeWidth: 2, dash: lineStyle });
+            marks.push({ key: 'area', d: turned(areaPath(dx, hi, lo, curve)), fill: s.color, opacity: opacity ?? 0.35 });
+            marks.push({ key: 'line-hi', d: turned(linePath(dx, hi, curve)), stroke: s.color, strokeWidth: 2, dash: lineStyle });
+            marks.push({ key: 'line-lo', d: turned(linePath(dx, lo, curve)), stroke: s.color, strokeWidth: 2, dash: lineStyle });
           } else {
             if (yBase) base = pick(Float64Array.from({ length: n }, (_, i) => toPx(xs, ys, s.x[i] as number, yBase[i] as number)[spec.horizontal ? 0 : 1]));
             else base = toPx(xs, ys, 0, Math.max(Math.min(0, Math.max(ys.domain[0] as number, ys.domain[1] as number)), Math.min(ys.domain[0] as number, ys.domain[1] as number)))[spec.horizontal ? 0 : 1];
-            marks.push({ key: 'area', d: spec.horizontal ? areaPathH(dx, dy, base) : areaPath(dx, dy, base, curve), fill: s.color, opacity: opacity ?? 0.35 });
-            marks.push({ key: 'line', d: linePath(xsP, ysP, curve), stroke: s.color, strokeWidth: 2, dash: lineStyle });
+            marks.push({ key: 'area', d: turned(areaPath(dx, dy, base, curve)), fill: s.color, opacity: opacity ?? 0.35 });
+            marks.push({ key: 'line', d: turned(linePath(dx, dy, curve)), stroke: s.color, strokeWidth: 2, dash: lineStyle });
           }
         } else if (s.options.segments?.length && !idx) {
           // Multi-colored line: one path per run of equal color.
@@ -948,14 +983,14 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
           for (let i = from + 1; i <= to; i++) {
             if (i < to && pointColor(i) === pointColor(start)) continue;
             const end = Math.min(to - 1, i);
-            const sx = Float64Array.from({ length: end - start + 1 }, (_, k) => px[start + k] as number);
-            const sy = Float64Array.from({ length: end - start + 1 }, (_, k) => py[start + k] as number);
+            const sx = Float64Array.from({ length: end - start + 1 }, (_, k) => along[start + k] as number);
+            const sy = Float64Array.from({ length: end - start + 1 }, (_, k) => across[start + k] as number);
             const seg = s.options.segments.find((g) => g.color === pointColor(start));
-            marks.push({ key: `seg-${start}`, d: linePath(sx, sy, curve), stroke: pointColor(start), strokeWidth: 2, dash: DASH[seg?.lineStyle ?? s.options.lineStyle ?? 'solid'] });
+            marks.push({ key: `seg-${start}`, d: turned(linePath(sx, sy, curve)), stroke: pointColor(start), strokeWidth: 2, dash: DASH[seg?.lineStyle ?? s.options.lineStyle ?? 'solid'] });
             start = i;
           }
         } else {
-          marks.push({ key: 'line', d: linePath(xsP, ysP, curve), stroke: s.color, strokeWidth: 2, dash: lineStyle, opacity });
+          marks.push({ key: 'line', d: turned(linePath(dx, dy, curve)), stroke: s.color, strokeWidth: 2, dash: lineStyle, opacity });
         }
         if (s.options.markers && n <= 2000) addMarkers(marks, s, px, py, pointColor, from, to);
       } else if (s.type === 'scatter' || s.type === 'bubble') {
@@ -972,6 +1007,8 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
         const shape: SymbolShape = (markerOpt.shape as SymbolShape | undefined) ?? 'circle';
         const groups = new Map<string, string>();
         for (let i = 0; i < n; i++) {
+          // Hidden points and bubbles without a size have no anchor either.
+          if (p.styles?.[i]?.hidden || (s.type === 'bubble' && s.size && !Number.isFinite(s.size[i] as number))) continue;
           const [a, b] = toPx(xs, ys, s.x[i] as number, s.y[i] as number);
           px[i] = a;
           py[i] = b;
@@ -992,14 +1029,17 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
       } else if (p.hist) {
         const h = p.hist;
         for (let i = 0; i < h.count.length; i++) {
-          const [x0, y0] = toPx(xs, ys, h.x0[i] as number, 0);
-          const [x1, y1] = toPx(xs, ys, h.x1[i] as number, h.count[i] as number);
-          marks.push({ key: `b${i}`, d: rectPath(x0 + 0.5, y1, x1 - x0 - 1, y0 - y1), fill: s.color, opacity, index: i });
+          const a0 = xs.map(h.x0[i] as number);
+          const a1 = xs.map(h.x1[i] as number);
+          const v0 = ys.map(0);
+          const v1 = ys.map(h.count[i] as number);
+          const [at, size, from, length] = [Math.min(a0, a1) + 0.5, Math.abs(a1 - a0) - 1, Math.min(v0, v1), Math.abs(v1 - v0)];
+          marks.push({ key: `b${i}`, d: spec.horizontal ? rectPath(from, at, length, size) : rectPath(at, from, size, length), fill: s.color, opacity, index: i });
         }
         if (h.curve && h.curveX) {
           const cx = Float64Array.from(h.curveX, (x) => xs.map(x));
           const cy = Float64Array.from(h.curve, (y) => ys.map(y));
-          marks.push({ key: 'normal', d: linePath(cx, cy, { curve: 'natural' }), stroke: SEMANTIC.neutral, strokeWidth: 2 });
+          marks.push({ key: 'normal', d: turned(linePath(cx, cy, { curve: 'natural' })), stroke: SEMANTIC.neutral, strokeWidth: 2 });
         }
         drawn += h.count.length;
       } else if (isBandType(s.type)) {
@@ -1020,12 +1060,17 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
         const vf = isOhlc ? s.options.volumeField : undefined;
         const vol = vf ? Float64Array.from(s.data, (d) => toNumber(readField(d, vf))) : null;
         const vMax = vol ? Math.max(0, ...Array.from(vol).filter(Number.isFinite)) : 0;
+        // Merged candles keep an anchor per data point.
+        if (agg) for (let i = 0; i < n; i++) [px[i], py[i]] = toPx(xs, ys, s.x[i] as number, s.close?.[i] as number);
         for (let k = 0; k < count; k++) {
           const i = agg ? (agg.source[k] as number) : k;
           const center = xs.map(agg ? (agg.x[k] as number) : (s.x[i] as number));
           const start = center - groupWidth / 2 + slotIndex * one + (one * gap) / 2;
           const w = one * (1 - gap);
           const mid = start + w / 2;
+          // The position along the axis stays for a missing value, so the anchors keep their order.
+          if (!agg) (spec.horizontal ? py : px)[i] = mid;
+          if (p.styles?.[i]?.hidden) continue;
           const rectBetween = (v0: number, v1: number, key: string, fill: string, extra: Partial<MarkPath> = {}) => {
             const a = ys.map(v0);
             const b = ys.map(v1);
@@ -1061,7 +1106,8 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
             }
             marks.push({ key: `w${i}`, d, stroke: col, strokeWidth: 1.5, index: i });
             if (s.type === 'candle') rectBetween(o, c === o ? c + 1e-9 : c, `c${i}`, s.options.hollow && up ? 'none' : col, { stroke: col, strokeWidth: 1 });
-            anchorAt(c);
+            // A high-low series can come without a close.
+            if (!agg) anchorAt(s.close ? c : hi);
           } else if (s.type === 'boxPlot' && p.boxes) {
             const b = p.boxes[i];
             if (!b || !Number.isFinite(b.median)) continue;
@@ -1133,11 +1179,12 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
         const whisker = (a: number, b: number, alongY: boolean, i: number) => {
           const vertical = alongY !== spec.horizontal;
           const c = vertical ? (px[i] as number) : (py[i] as number);
+          if (!Number.isFinite(a) || !Number.isFinite(b)) return;
           d += vertical ? `M${n2(c)},${n2(a)}V${n2(b)}` : `M${n2(a)},${n2(c)}H${n2(b)}`;
           if (caps) d += vertical ? `M${n2(c - 4)},${n2(a)}H${n2(c + 4)}M${n2(c - 4)},${n2(b)}H${n2(c + 4)}` : `M${n2(a)},${n2(c - 4)}V${n2(c + 4)}M${n2(b)},${n2(c - 4)}V${n2(c + 4)}`;
         };
         for (let i = 0; i < n; i++) {
-          if (!Number.isFinite(px[i] as number)) continue;
+          if (!Number.isFinite(px[i] as number) || !Number.isFinite(py[i] as number)) continue;
           if (p.errLow && p.errHigh) whisker(ys.map(p.errLow[i] as number), ys.map(p.errHigh[i] as number), true, i);
           if (p.errXLow && p.errXHigh) whisker(xs.map(p.errXLow[i] as number), xs.map(p.errXHigh[i] as number), false, i);
         }
@@ -1152,7 +1199,7 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
           const x = px[i] as number;
           const y = py[i] as number;
           const v = valueAt(i);
-          if (!Number.isFinite(x) || !Number.isFinite(y) || (!Number.isFinite(v) && !p.boxes)) continue;
+          if (!inPlot(x, y) || (!Number.isFinite(v) && !p.boxes)) continue;
           if (v === 0 && opt.showZero === false) continue;
           const label = typeof opt.format === 'function' ? opt.format({ seriesId: s.id, seriesName: s.name, index: i, datum: s.data[i] ?? {}, x: readField(s.data[i], s.options.xField), y: v, xText: xFmt(i), yText: yTextOf(i), color: s.color }) : (f as ValueFormatter)(v);
           const pos = opt.position ?? 'auto';
@@ -1165,14 +1212,14 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
       if (s.options.lastValue && n > 0) {
         let last = n - 1;
         while (last >= 0 && !Number.isFinite(s.y[last] as number)) last--;
-        if (last >= 0) {
+        if (last >= 0 && (spec.horizontal ? inPlot(px[last] as number, plot.y) : inPlot(plot.x, py[last] as number))) {
           const fmtL = typeof s.options.lastValue === 'object' ? valueFmt(s.options.lastValue.format) : (yAxisModel?.format ?? yFmt);
           labels.push({ key: 'last', x: spec.horizontal ? (px[last] as number) : plot.x + plot.width + 4, y: spec.horizontal ? plot.y - 4 : (py[last] as number) + 4, text: fmtL(s.y[last] as number), anchor: 'start' });
         }
       }
       if (s.options.inlineLabel && n > 0) {
         let last = n - 1;
-        while (last >= 0 && !Number.isFinite(py[last] as number)) last--;
+        while (last >= 0 && !inPlot(px[last] as number, py[last] as number)) last--;
         if (last >= 0) labels.push({ key: 'inline', x: (px[last] as number) + 6, y: (py[last] as number) + 4, text: s.name, anchor: 'start' });
       }
     }
@@ -1196,6 +1243,10 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
       yText: yTextOf,
       yValue: (i) => s.y[i] as number,
       inTable: !s.generated,
+      x: s.x,
+      xAxis: s.xAxis,
+      values: p.boxes ? p.boxes.map((b) => b?.median ?? Number.NaN) : s.options.yField ? s.y : (s.close ?? s.high ?? s.y),
+      datum: (i) => (s.generated ? undefined : s.data[i]),
       sortedX: isSorted(spec.horizontal ? py : px),
       colorAt: pointColor,
     });
@@ -1241,8 +1292,8 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
       if (!xs || !ys) continue;
       for (let i = 0; i < t.totals.length; i++) {
         // The label sits past the end of the positive stack (negative parts hang below zero).
-        const [x, y] = toPx(xs, ys, t.x[i] as number, (t.top[i] as number) || (t.totals[i] as number));
-        if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+        const [x, y] = toPx(xs, ys, t.x[i] as number, t.end[i] as number);
+        if (!inPlot(x, y)) continue;
         stackLabels.push(spec.horizontal ? { key: `st${k}-${i}`, x: x + 6, y: y + 4, text: f(t.totals[i] as number), anchor: 'start' } : { key: `st${k}-${i}`, x, y: y - 6, text: f(t.totals[i] as number), anchor: 'middle' });
       }
     }
@@ -1262,7 +1313,7 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
   const axis = xAxisModel?.title ?? text.xAxis;
   // "Line chart, 2 series, x from Jan to Dec. Sales: 12 points, minimum 3, maximum 9, trending up."
   const describe = (): string => {
-    const stats = tableSeries.map((m) => seriesStats(yColumn(m)));
+    const stats = tableSeries.map((m) => seriesStats(m.values));
     return [
       say(!stats.some((s) => s.count) ? text.summaryEmpty : firstX ? text.summaryRange : text.summary, { chart: props.title ? `${kindName}: ${props.title}` : kindName, noData: text.noData, count: stats.length, axis, from: `${firstX?.text.join(' ')}`, to: `${lastX?.text.join(' ')}` }),
       // Detail of the first five series.
@@ -1274,7 +1325,16 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
   let table: TableModel | null = null;
   if (props.accessibleTable !== false && tableSeries.length > 0) {
     const longest = tableSeries.reduce((a, b) => (b.count > a.count ? b : a));
-    table = tableModel(seriesText ? `${props.title ?? text.table}. ${seriesText}` : (props.title ?? text.table), [axis, ...tableSeries.map((m) => m.name)], longest.count, (r, c) => (c === 0 ? longest.xText(r) : (tableSeries[c - 1]?.yText(r) ?? '')));
+    // One row per x: series with their own `data` can have other x values. Several x axes have no common x.
+    const rows = tableSeries.every((m) => m.xAxis === longest.xAxis) ? alignByX(tableSeries.map((m) => m.x)) : { length: longest.count, at: (_: number, row: number) => row };
+    const lead = tableSeries.indexOf(longest);
+    const cell = (r: number, c: number): string => {
+      const k = c > 0 ? c - 1 : rows.at(lead, r) >= 0 ? lead : tableSeries.findIndex((_, j) => rows.at(j, r) >= 0);
+      const m = tableSeries[k] as SeriesModel;
+      const i = rows.at(k, r);
+      return i < 0 || i >= m.count ? '' : c > 0 ? m.yText(i) : m.xText(i);
+    };
+    table = tableModel(seriesText ? `${props.title ?? text.table}. ${seriesText}` : (props.title ?? text.table), [axis, ...tableSeries.map((m) => m.name)], rows.length, cell);
   }
   const legend = props.legend === false ? [] : legendItems(props, allSeries, seriesModels);
   return {
@@ -1298,6 +1358,9 @@ export function buildModel(props: ChartProps, spec: ChartSpec, view: ViewState, 
 }
 
 const GROUP_ROW = lineHeight('sm') + 6;
+
+/** Whether pixel `p` lies on the axis (half a pixel of tolerance). */
+const onScale = (scale: Scale, p: number): boolean => p >= Math.min(...scale.range) - 0.5 && p <= Math.max(...scale.range) + 0.5;
 
 /** Pixel spans of the multi-level label cells; `from` / `to` are categories or axis values. */
 function labelGroupCells(a: CompiledAxis, scale: Scale, horizontalSide: boolean): AxisModel['groups'] {
@@ -1413,17 +1476,6 @@ function estimateBand(xs: ArrayLike<number>, scale: ContinuousScale): number {
   }
   const length = Math.abs(scale.range[1] - scale.range[0]);
   return Number.isFinite(min) ? min : length / Math.max(1, xs.length);
-}
-
-function areaPathH(along: Float64Array, top: ArrayLike<number> | number, base: ArrayLike<number> | number): string {
-  // Horizontal areas: swap coordinates of a vertical area path.
-  const n = along.length;
-  let d = '';
-  const topAt = (i: number) => (typeof top === 'number' ? top : (top[i] as number));
-  const baseAt = (i: number) => (typeof base === 'number' ? base : (base[i] as number));
-  for (let i = 0; i < n; i++) d += `${i ? 'L' : 'M'}${n2(topAt(i))},${n2(along[i] as number)}`;
-  for (let i = n - 1; i >= 0; i--) d += `L${n2(baseAt(i))},${n2(along[i] as number)}`;
-  return n ? `${d}Z` : '';
 }
 
 function addMarkers(marks: MarkPath[], s: CompiledSeries, px: Float64Array, py: Float64Array, color: (i: number) => string, from: number, to: number): void {
