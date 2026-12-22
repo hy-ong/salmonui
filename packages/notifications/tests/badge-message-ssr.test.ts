@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { Badge, type BadgeProps } from '@salmonui/notifications/badge';
+import { Badge, BadgeRibbon, type BadgeProps } from '@salmonui/notifications/badge';
 import { Message, type MessageProps } from '@salmonui/notifications/message';
 
 const html = (element: ReactElement) => renderToString(element);
@@ -76,7 +76,8 @@ describe('Badge markup', () => {
     assert.equal(out, '<span class="salmon-badge-host"><button type="button">Inbox</button><span class="salmon-badge">5</span></span>');
     assert.match(badge({ content: 120, max: 99, children: 'x' }), /<span class="salmon-badge">99\+<\/span>/);
     assert.match(badge({ content: 99, max: 99, children: 'x' }), /<span class="salmon-badge">99<\/span>/);
-    assert.match(badge({ content: 1500, children: 'x' }), /<span class="salmon-badge">1,500<\/span>/);
+    assert.match(badge({ content: 1500, children: 'x' }), /<span class="salmon-badge">99\+<\/span>/);
+    assert.match(badge({ content: 1500, max: Infinity, children: 'x' }), /<span class="salmon-badge">1,500<\/span>/);
     assert.match(badge({ content: 120, max: 99, locale: 'ar-EG', children: 'x' }), /<span class="salmon-badge">٩٩\+<\/span>/);
     assert.match(badge({ content: 'new', children: 'x' }), /<span class="salmon-badge">new<\/span>/);
     // Overlay props reach the host, not the indicator.
@@ -126,8 +127,44 @@ describe('Badge markup', () => {
     assert.match(invisible, /<span class="salmon-badge" hidden="" aria-hidden="true">5<\/span><\/span>$/);
     assert.doesNotMatch(invisible, /5 unread/);
     for (const content of [null, undefined, false, '']) assert.match(badge({ content, children: 'x' }), /<span class="salmon-badge" hidden="">/);
-    assert.match(badge({ content: 0, children: 'x' }), /<span class="salmon-badge">0<\/span>/);
+    assert.match(badge({ content: 0, children: 'x' }), /<span class="salmon-badge" hidden="">0<\/span>/);
+    assert.match(badge({ content: 0, showZero: true, children: 'x' }), /<span class="salmon-badge">0<\/span>/);
+    assert.match(badge({ content: '0', children: 'x' }), /<span class="salmon-badge">0<\/span>/);
     assert.match(dist('badge.css'), /\.salmon-badge\[hidden\] \{ display: none; \}/);
+  });
+
+  it('color is a data-color hook with the custom property, on the badge in both modes', () => {
+    assert.equal(badge({ color: 'rebeccapurple', children: 'x' }), '<span class="salmon-badge" data-color="" style="--salmon-badge-c:rebeccapurple">x</span>');
+    assert.match(badge({ color: 'teal', content: 1, children: 'x' }), /<span class="salmon-badge" data-color="" style="--salmon-badge-c:teal">1<\/span>/);
+    assert.match(dist('badge.css'), /\.salmon-badge\[data-color\]/);
+  });
+
+  it('size is a data-size hook', () => {
+    assert.equal(attr(badge({ size: 'sm', children: 'x' }), 'data-size'), 'sm');
+    assert.match(dist('badge.css'), /\.salmon-badge\[data-size='sm'\]/);
+  });
+
+  it('offset is two custom properties on the overlay badge', () => {
+    assert.match(badge({ content: 1, offset: [4, -2], children: 'x' }), /<span class="salmon-badge" style="--salmon-badge-dx:4px;--salmon-badge-dy:-2px">1<\/span>/);
+  });
+
+  it('processing is a data-processing hook', () => {
+    assert.equal(attr(badge({ dot: true, label: 'Syncing', processing: true, children: 'x' }), 'data-processing'), 'true');
+    assert.match(dist('badge.css'), /@keyframes salmon-badge-processing/);
+  });
+
+  it('without children the overlay badge stands alone', () => {
+    assert.equal(badge({ content: 5 }), '<span class="salmon-badge-host" data-standalone=""><span class="salmon-badge">5</span></span>');
+  });
+
+  it('a dot without label uses a string title as its text, else it is decorative', () => {
+    assert.match(badge({ dot: true, title: 'Online', children: 'x' }), /aria-hidden="true"><\/span><span class="salmon-visually-hidden">Online<\/span>/);
+    assert.match(badge({ dot: true, children: 'x' }), /<span class="salmon-badge" data-dot="true" aria-hidden="true"><\/span><\/span>$/);
+  });
+
+  it('BadgeRibbon puts a ribbon next to its children; DOM props reach the host', () => {
+    const out = html(h(BadgeRibbon, { text: 'New', tone: 'danger', placement: 'start', id: 'card', children: 'Card' }));
+    assert.equal(out, '<div id="card" class="salmon-badge-ribbon-host">Card<div class="salmon-badge-ribbon" data-tone="danger" data-placement="start">New</div></div>');
   });
 });
 

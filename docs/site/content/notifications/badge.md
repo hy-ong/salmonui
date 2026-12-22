@@ -1,6 +1,6 @@
 ---
 title: Badge
-description: A server-component label for statuses and counts that also overlays a count or dot on any element, with logical placement, a locale-aware max and a hidden label for assistive technology.
+description: A server-component label for statuses and counts that also overlays a count or dot on any element, with logical placement, a locale-aware max, a hidden label for assistive technology and a card ribbon.
 category: Components
 order: 20
 demos: [badge-basic, badge-status]
@@ -40,6 +40,12 @@ directly. It has two modes, chosen by its props:
   [Status dots](#status-dots)).
 - `shape`: `'rounded'` (default inline), `'pill'` (default in overlay mode),
   `'circle'` for a single character or digit.
+- `size`: `'md'` (default, 20px high) or `'sm'` (16px high, 10px text; an
+  overlay dot shrinks from 10px to 6px). It does not change the text of a
+  status dot.
+- `color`: any CSS color, winning over the color of `tone`, in every variant
+  and on overlay dots. Solid fills get black or white text by the lightness of
+  the color; soft fills are a 14% tint with the primary text color.
 
 A tag in regular weight (a channel or category label rather than a count)
 sets the `--salmon-badge-font-weight` custom property, read by every
@@ -47,7 +53,8 @@ variant: `style={{ '--salmon-badge-font-weight': 400 }}` or a class that
 sets it. Unset, badges keep the semibold default.
 
 Every choice is a `data-*` styling hook on `.salmon-badge` (`data-tone`,
-`data-variant`, `data-shape`, `data-dot`). To keep the subpath small a hook is
+`data-variant`, `data-shape`, `data-size`, `data-color`, `data-dot`,
+`data-processing`). To keep the subpath small a hook is
 written only when its prop is set; the stylesheet applies the defaults when it
 is absent. `className`, `style`, `ref` and every other DOM prop go to the root:
 the badge inline, the host wrapper in overlay mode.
@@ -83,11 +90,12 @@ cell.
 
 `content` is the count or a short text. A number renders with locale digits
 (`locale`, default `'en-US'` so server and client agree) and, above `max`, as
-`` `${max}+` ``: `content={120} max={99}` shows `99+`. `content` of
-`null`, `undefined`, `false` or `''` hides the badge; `0` shows.
+`` `${max}+` ``. `max` defaults to `99`, so `content={120}` shows `99+`;
+`max={Infinity}` removes the cap. `content` of `0`, `null`, `undefined`,
+`false` or `''` hides the badge; `showZero` shows the `0`. The text `'0'` is
+text and shows.
 
-`dot` renders a small dot without text. A dot carries no visible
-text, so its props type requires `label`:
+`dot` renders a small dot without text. Name it with `label`:
 
 ```tsx
 <Badge dot label="Online" tone="success" overlap="circular" placement="bottomEnd">
@@ -95,9 +103,17 @@ text, so its props type requires `label`:
 </Badge>
 ```
 
-The requirement is enforced by the types, not by a runtime warning: the
-component is a server component without effects, and a render-time warning
-would run on every server render.
+Without `label`, a string `title` is used as the visually hidden text. With
+neither, the dot is decorative (`aria-hidden`): the name of the host element
+has to carry the meaning itself, for example
+`<Button aria-label="Inbox, new messages">`.
+
+`processing` pulses a ring around an overlay dot, or around the dot of
+`variant="dot"`. It is CSS only and is off under `prefers-reduced-motion:
+reduce` and in forced-colors mode.
+
+Without `children` an overlay badge stands on its own, in the flow of the
+text, for example `<Badge content={5} />`.
 
 ## Placement and overlap
 
@@ -107,6 +123,29 @@ with logical insets, so in a `dir="rtl"` container `'topEnd'` is the top-left
 corner. `overlap="circular"` pulls the badge 14% inward so it sits on the edge
 of a round host such as an avatar; the default `'rectangular'` uses the box
 corner.
+
+`offset={[inline, block]}` moves the badge by pixels from there: positive
+values go towards the inline end (mirrored under `dir="rtl"`) and down.
+
+## Ribbons
+
+`BadgeRibbon` hangs a ribbon across a top corner of its `children`, such as a
+card. It is a named export, server-safe like `Badge`, and uses the same
+stylesheet.
+
+```tsx
+import { BadgeRibbon } from '@salmonui/notifications/badge';
+
+<BadgeRibbon text="New" tone="success" placement="start">
+  <Card>…</Card>
+</BadgeRibbon>;
+```
+
+`text` is the ribbon text, `tone` defaults to `'primary'`, `color` works as on
+`Badge`, and `placement` is `'end'` (default) or `'start'`, mirrored under
+`dir="rtl"`. The ribbon sits 8px below the top edge and reaches 8px outside
+the host, so leave that room beside it. `className`, `style`, `ref` and every
+other DOM prop go to the host (`.salmon-badge-ribbon-host`).
 
 ## Links
 
