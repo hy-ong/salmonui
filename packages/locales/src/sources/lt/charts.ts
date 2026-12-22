@@ -315,4 +315,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked segmentsPerRow reikšmė turi būti lyginis skaičius nuo 2 iki 22',
   dotCodeColumns: 'DotCode stulpelių skaičius turi būti nuo 5 iki 200',
   dotCapacity: 'DotCode duomenys netelpa į 200 × 200 taškų',
+  qrLoading: 'Įkeliama',
+  qrExpired: 'QR kodo galiojimas baigėsi',
+  qrRefresh: 'Atnaujinti',
+  qrScanned: 'Nuskaityta',
 });

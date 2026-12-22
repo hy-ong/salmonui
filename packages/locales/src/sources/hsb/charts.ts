@@ -365,4 +365,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'segmentsPerRow za GS1 DataBar Expanded Stacked dyrbi runa ličba wot 2 do 22 być',
   dotCodeColumns: 'ličba špaltow za DotCode dyrbi wot 5 do 200 być',
   dotCapacity: 'daty su přewulke za DotCode z 200 × 200 dypkami',
+  qrLoading: 'Začituje so',
+  qrExpired: 'QR-kod je spadnył',
+  qrRefresh: 'Aktualizować',
+  qrScanned: 'Skenowany',
 });

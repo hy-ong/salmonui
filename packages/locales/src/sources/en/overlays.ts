@@ -7,3 +7,10 @@ export const alertDialog = /* @__PURE__ */ Object.freeze({
   loading: 'Loading',
   error: 'Something went wrong. Try again.',
 });
+
+export const tour = /* @__PURE__ */ Object.freeze({
+  previous: 'Previous',
+  next: 'Next',
+  finish: 'Done',
+  close: 'Close',
+});

@@ -301,4 +301,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'dapat ay even number mula 2 hanggang 22 ang segmentsPerRow ng GS1 DataBar Expanded Stacked',
   dotCodeColumns: 'dapat ay 5 hanggang 200 ang mga column ng DotCode',
   dotCapacity: 'hindi kasya ang data ng DotCode sa 200 x 200 tuldok',
+  qrLoading: 'Naglo-load',
+  qrExpired: 'Nag-expire na ang QR code',
+  qrRefresh: 'I-refresh',
+  qrScanned: 'Na-scan na',
 });

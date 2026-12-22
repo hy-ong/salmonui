@@ -303,4 +303,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked खातीर segmentsPerRow ही 2 ते 22 मदली सम संख्या आसूंक जाय',
   dotCodeColumns: 'DotCode चे स्तंभ 5 ते 200 आसूंक जाय',
   dotCapacity: 'DotCode चो डेटा 200 x 200 बिंदूंनी बसना',
+  qrLoading: 'लोड जाता',
+  qrExpired: 'QR कोडाची मुदत सोंपली',
+  qrRefresh: 'रिफ्रेश करात',
+  qrScanned: 'स्कॅन जालें',
 });

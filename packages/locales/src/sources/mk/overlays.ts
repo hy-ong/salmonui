@@ -8,3 +8,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Се вчитува',
   error: 'Настана грешка. Обидете се повторно.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Претходно',
+  next: 'Следно',
+  finish: 'Готово',
+  close: 'Затвори',
+});

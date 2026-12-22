@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Зареждане',
   error: 'Нещо се обърка. Опитайте отново.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Назад',
+  next: 'Напред',
+  finish: 'Готово',
+  close: 'Затваряне',
+});

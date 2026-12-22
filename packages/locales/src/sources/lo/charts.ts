@@ -299,4 +299,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'segmentsPerRow ຂອງ GS1 DataBar Expanded Stacked ຕ້ອງເປັນເລກຄູ່ແຕ່ 2 ຫາ 22',
   dotCodeColumns: 'ຈຳນວນຖັນຂອງ DotCode ຕ້ອງເປັນ 5 ຫາ 200',
   dotCapacity: 'ຂໍ້ມູນ DotCode ໃຫຍ່ເກີນໄປສຳລັບ 200 x 200 ຈຸດ',
+  qrLoading: 'ກຳລັງໂຫຼດ',
+  qrExpired: 'ຄິວອາໂຄດໝົດອາຍຸແລ້ວ',
+  qrRefresh: 'ໂຫຼດຄືນໃໝ່',
+  qrScanned: 'ສະແກນແລ້ວ',
 });

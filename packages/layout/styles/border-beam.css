@@ -1,0 +1,59 @@
+/* @salmonui/layout/border-beam: a light running along a border. Self-contained;
+   each layer covers the container and its mask keeps only a ring at the edge. */
+
+.salmon-border-beam {
+  position: relative;
+}
+
+.salmon-border-beam[data-overlay] {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.salmon-border-beam[data-radius='sm'] { border-radius: var(--salmon-radius-sm); }
+.salmon-border-beam[data-radius='md'] { border-radius: var(--salmon-radius-md); }
+.salmon-border-beam[data-radius='lg'] { border-radius: var(--salmon-radius-lg); }
+.salmon-border-beam[data-radius='full'] { border-radius: var(--salmon-radius-full); }
+.salmon-border-beam[data-radius='inherit'] { border-radius: inherit; }
+
+/* The ring is the layer's padding: `exclude` cuts the content box out of the
+   mask. `overflow: clip` keeps the light from adding scrollable overflow. */
+.salmon-border-beam-layer {
+  box-sizing: border-box;
+  position: absolute;
+  inset: calc(-1 * var(--salmon-border-beam-outset));
+  padding: var(--salmon-border-beam-width);
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
+  mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+}
+
+/* `top` and `left` are physical: the offset path starts at the physical top left corner in both directions. */
+.salmon-border-beam-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  inline-size: var(--salmon-border-beam-size);
+  aspect-ratio: 1;
+  offset-path: rect(0 auto auto 0 round var(--salmon-border-beam-size));
+  background: var(--salmon-border-beam-gradient);
+  animation: salmon-border-beam-move var(--salmon-border-beam-duration) linear var(--salmon-border-beam-delay) infinite;
+}
+
+@keyframes salmon-border-beam-move {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salmon-border-beam-layer { display: none; }
+}
+
+@media (forced-colors: active) {
+  .salmon-border-beam-layer { display: none; }
+}

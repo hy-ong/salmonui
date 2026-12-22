@@ -302,4 +302,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked: segmentsPerRow duhet të jetë numër çift nga 2 deri në 22',
   dotCodeColumns: 'DotCode: numri i kolonave duhet të jetë nga 5 deri në 200',
   dotCapacity: 'DotCode: të dhënat nuk nxënë në 200 x 200 pika',
+  qrLoading: 'Po ngarkohet',
+  qrExpired: 'Kodi QR ka skaduar',
+  qrRefresh: 'Rifresko',
+  qrScanned: 'U skanua',
 });

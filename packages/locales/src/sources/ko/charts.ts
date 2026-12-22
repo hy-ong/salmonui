@@ -302,4 +302,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked의 segmentsPerRow는 2에서 22 사이의 짝수여야 합니다',
   dotCodeColumns: 'DotCode 열 수는 5에서 200 사이여야 합니다',
   dotCapacity: '데이터가 200 × 200 도트 DotCode에 들어가지 않습니다',
+  qrLoading: '로딩 중',
+  qrExpired: 'QR 코드가 만료됨',
+  qrRefresh: '새로고침',
+  qrScanned: '스캔됨',
 });

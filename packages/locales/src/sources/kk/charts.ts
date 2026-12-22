@@ -299,4 +299,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked segmentsPerRow мәні 2–22 аралығындағы жұп сан болуы керек',
   dotCodeColumns: 'DotCode бағандарының саны 5–200 аралығында болуы керек',
   dotCapacity: 'DotCode деректері 200 x 200 нүктеге сыймайды',
+  qrLoading: 'Жүктелуде',
+  qrExpired: 'QR кодының мерзімі өтті',
+  qrRefresh: 'Жаңарту',
+  qrScanned: 'Сканерленді',
 });

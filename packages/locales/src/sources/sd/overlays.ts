@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'لوڊ ٿي رهيو آهي',
   error: 'ڪو مسئلو ٿي پيو. ٻيهر ڪوشش ڪريو.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'پويون',
+  next: 'اڳيون',
+  finish: 'ٿي ويو',
+  close: 'بند ڪريو',
+});

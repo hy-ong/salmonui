@@ -8,3 +8,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'लोड हो रहा है',
   error: 'कोई गड़बड़ी हुई। फिर कोशिश करें।',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'पिछला',
+  next: 'अगला',
+  finish: 'हो गया',
+  close: 'बंद करें',
+});

@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'ஏற்றப்படுகிறது',
   error: 'ஏதோ தவறு ஏற்பட்டது. மீண்டும் முயலவும்.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'முந்தையது',
+  next: 'அடுத்தது',
+  finish: 'முடிந்தது',
+  close: 'மூடு',
+});

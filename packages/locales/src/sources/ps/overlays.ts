@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'بارېږي',
   error: 'ستونزه رامنځته شوه. بیا هڅه وکړئ.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'مخکینی',
+  next: 'بل',
+  finish: 'بشپړ شو',
+  close: 'بندول',
+});

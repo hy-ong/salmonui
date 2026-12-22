@@ -8,3 +8,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Po ngarkohet',
   error: 'Ndodhi një gabim. Provoni përsëri.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'E mëparshmja',
+  next: 'Tjetra',
+  finish: 'U krye',
+  close: 'Mbyll',
+});

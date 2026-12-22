@@ -117,7 +117,7 @@ portaled into `container` (default `document.body`).
 Every open Salmon overlay carries `data-salmon-overlay` on its root
 element. This is a public contract, kept across releases; the overlay
 classes (`.salmon-dropdown-popup`, `.salmon-picker__popup`, ...) are not.
-It covers the Popover, Tooltip, Dialog, Drawer and AlertDialog; the menus
+It covers the Popover, Tooltip, Tour, Dialog, Drawer and AlertDialog; the menus
 of MenuButton, SplitButton, ContextMenu and Menubar; the popups of Select,
 Combobox, TreeSelect, Mention, the date and time pickers and ColorPicker;
 the Data Grid column menu, filter, sheet, date and confirm popups; and the

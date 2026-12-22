@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Yuklanmoqda',
   error: 'Xatolik yuz berdi. Qayta urinib koʻring.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Oldingi',
+  next: 'Keyingi',
+  finish: 'Tayyor',
+  close: 'Yopish',
+});

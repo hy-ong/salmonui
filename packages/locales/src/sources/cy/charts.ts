@@ -380,4 +380,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'rhaid i segmentsPerRow GS1 DataBar Expanded Stacked fod yn eilrif rhwng 2 a 22',
   dotCodeColumns: 'rhaid i nifer colofnau DotCode fod rhwng 5 a 200',
   dotCapacity: 'nid yw data DotCode yn ffitio mewn 200 × 200 dot',
+  qrLoading: 'Yn llwytho',
+  qrExpired: 'Mae’r cod QR wedi dod i ben',
+  qrRefresh: 'Adnewyddu',
+  qrScanned: 'Wedi’i sganio',
 });

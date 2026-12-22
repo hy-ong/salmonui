@@ -10,7 +10,8 @@ import type { BarcodeApi, BarcodeInvalidEvent } from './SymbolSvg.js';
 
 /**
  * Text of the barcode components (`localeText` prop; the `barcode` entry of a `LocaleProvider`
- * catalog): the accessible name of a value that cannot be encoded, and the `{reason}` in it.
+ * catalog): the accessible name of a value that cannot be encoded, the `{reason}` in it, and the
+ * QRCode status texts.
  * A key left out keeps the English text; `onInvalid` always reports the English reason.
  * Parameters: `{type}` the symbology, `{character}`, `{min}` and `{count}` the allowed lengths (`{count}` picks the plural form),
  * `{ai}` a GS1 application identifier, `{codeSet}`, `{version}`, `{size}`, `{rows}`, `{columns}`.
@@ -20,6 +21,14 @@ export interface BarcodeText extends Readonly<Record<BarcodeReason, LocaleMessag
   readonly invalidBarcode: string;
   /** `{reason}`. Default `"Invalid QR code: {reason}"`. */
   readonly invalidQRCode: string;
+  /** QRCode `status="loading"`, read by screen readers. Default `"Loading"`. */
+  readonly qrLoading: string;
+  /** QRCode `status="expired"`. Default `"QR code expired"`. */
+  readonly qrExpired: string;
+  /** Button of an expired QRCode with `onRefresh`. Default `"Refresh"`. */
+  readonly qrRefresh: string;
+  /** QRCode `status="scanned"`. Default `"Scanned"`. */
+  readonly qrScanned: string;
 }
 
 export type {} from '@salmonui/core/locale';
@@ -36,7 +45,7 @@ export interface SymbolTextProps {
   readonly invalidLabel?: string | undefined;
   /** BCP 47 locale for the plural forms of `localeText`; default the nearest `LocaleProvider`'s. */
   readonly locale?: string | undefined;
-  /** Text of an invalid value, over the nearest `LocaleProvider`'s `barcode` entry. */
+  /** Text of an invalid value and of the QRCode statuses, over the nearest `LocaleProvider`'s `barcode` entry. */
   readonly localeText?: Partial<BarcodeText> | undefined;
 }
 

@@ -301,4 +301,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'segmentsPerRow for GS1 DataBar Expanded Stacked must be even number from 2 reach 22',
   dotCodeColumns: 'di columns for DotCode must dey from 5 reach 200',
   dotCapacity: 'di DotCode data no fit enter 200 x 200 dots',
+  qrLoading: 'E dey load',
+  qrExpired: 'Dis QR code don expire',
+  qrRefresh: 'Refresh am',
+  qrScanned: 'Dem don scan am',
 });

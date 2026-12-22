@@ -259,50 +259,50 @@ export const PACKAGES = [
   {
     name: '@salmonui/overlays',
     dir: 'packages/overlays',
-    description: 'Dialog, AlertDialog, Drawer, Popover and Tooltip for Salmon UI.',
+    description: 'Dialog, AlertDialog, Drawer, Popover, Tooltip and Tour for Salmon UI.',
     deps: ['@salmonui/core', '@salmonui/buttons'],
     optionalPeers: [],
     react: 'required',
-    families: [family('dialog', [DIALOG_CORE, 'dialog'], { carries: ['button'] }), family('drawer', [DIALOG_CORE, '@salmonui/core:drawer']), family('popover', ['popover']), family('tooltip', ['tooltip'])],
+    families: [family('dialog', [DIALOG_CORE, 'dialog'], { carries: ['button'] }), family('drawer', [DIALOG_CORE, '@salmonui/core:drawer']), family('popover', ['popover']), family('tooltip', ['tooltip']), family('tour', ['tour'], { carries: ['button'] })],
     extra: {},
-    classes: { dialog: ['salmon-alert-dialog'], popover: ['salmon-popover'], tooltip: ['salmon-tooltip'] },
+    classes: { dialog: ['salmon-alert-dialog'], popover: ['salmon-popover'], tooltip: ['salmon-tooltip'], tour: ['salmon-tour'] },
     thirdParty: [],
   },
   {
     name: '@salmonui/layout',
     dir: 'packages/layout',
-    description: 'Container, PageLayout, Stack, Compact, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions, Statistic, Typography, DashboardLayout, Image, Result, Watermark and Masonry for Salmon UI.',
+    description: 'Container, PageLayout, Stack, Compact, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions, Statistic, Typography, DashboardLayout, Image, Result, Watermark, Masonry, Affix and BorderBeam for Salmon UI.',
     deps: ['@salmonui/core'],
     optionalPeers: [],
     react: 'required',
     // container carries stack: `fill` gives a Stack directly inside the height left.
     // card and list carry the shimmer keyframes for their `loading` skeleton.
     families: [
-      ...['container', 'page-layout', 'stack', 'compact', 'grid', 'empty-state', 'section', 'table', 'splitter', 'card', 'avatar', 'timeline', 'list', 'dashboard-layout', 'image', 'result', 'watermark', 'masonry'].map((n) => family(n, n === 'dashboard-layout' ? [A11Y, n] : n === 'image' ? ['@salmonui/core:shimmer', n] : n === 'container' ? ['stack', n] : n === 'card' || n === 'list' ? ['@salmonui/core:shimmer', n] : [n])),
+      ...['container', 'page-layout', 'stack', 'compact', 'grid', 'empty-state', 'section', 'table', 'splitter', 'card', 'avatar', 'timeline', 'list', 'dashboard-layout', 'image', 'result', 'watermark', 'masonry', 'affix', 'border-beam'].map((n) => family(n, n === 'dashboard-layout' ? [A11Y, n] : n === 'image' ? ['@salmonui/core:shimmer', n] : n === 'container' ? ['stack', n] : n === 'card' || n === 'list' ? ['@salmonui/core:shimmer', n] : [n])),
       family('divider', ['divider']),
       family('descriptions', ['descriptions']),
       family('statistic', ['@salmonui/core:shimmer', 'statistic']),
       family('typography', [A11Y, 'typography']),
     ],
     extra: { './use-breakpoint': 'use-breakpoint.ts' },
-    classes: { container: ['salmon-container'], 'page-layout': ['salmon-page-layout'], stack: ['salmon-stack'], compact: ['salmon-compact'], grid: ['salmon-grid'], 'empty-state': ['salmon-empty-state'], section: ['salmon-section'], table: ['salmon-table'], splitter: ['salmon-splitter'], card: ['salmon-card'], avatar: ['salmon-avatar'], timeline: ['salmon-timeline'], list: ['salmon-list'], divider: ['salmon-divider'], descriptions: ['salmon-descriptions'], statistic: ['salmon-statistic'], typography: ['salmon-typography'], 'dashboard-layout': ['salmon-dashboard'], image: ['salmon-image'], result: ['salmon-result'], watermark: ['salmon-watermark'], masonry: ['salmon-masonry'] },
+    classes: { container: ['salmon-container'], 'page-layout': ['salmon-page-layout'], stack: ['salmon-stack'], compact: ['salmon-compact'], grid: ['salmon-grid'], 'empty-state': ['salmon-empty-state'], section: ['salmon-section'], table: ['salmon-table'], splitter: ['salmon-splitter'], card: ['salmon-card'], avatar: ['salmon-avatar'], timeline: ['salmon-timeline'], list: ['salmon-list'], divider: ['salmon-divider'], descriptions: ['salmon-descriptions'], statistic: ['salmon-statistic'], typography: ['salmon-typography'], 'dashboard-layout': ['salmon-dashboard'], image: ['salmon-image'], result: ['salmon-result'], watermark: ['salmon-watermark'], masonry: ['salmon-masonry'], affix: ['salmon-affix'], 'border-beam': ['salmon-border-beam'] },
     thirdParty: [],
   },
   {
     name: '@salmonui/navigation',
     dir: 'packages/navigation',
-    description: 'Accordion, Breadcrumbs, Carousel, SidebarLayout, SidebarMenu, Tabs, Toolbar, TreeView, Stepper and Pager for Salmon UI.',
+    description: 'Accordion, Breadcrumbs, Carousel, SidebarLayout, SidebarMenu, Tabs, Toolbar, TreeView, Stepper, Pager and Anchor for Salmon UI.',
     deps: ['@salmonui/core', '@salmonui/buttons'],
     optionalPeers: [],
     react: 'required',
     // The lazy overlay presentation of sidebar-layout renders the core dialog
     // and drawer markup; its rules are not carried (the sidebar budget), the
     // application imports @salmonui/overlays/drawer/styles.css with it.
-    families: ['accordion', 'breadcrumbs', 'carousel', 'sidebar-layout', 'sidebar-menu', 'tabs', 'toolbar', 'tree-view', 'stepper', 'pager'].map((n) =>
+    families: ['accordion', 'breadcrumbs', 'carousel', 'sidebar-layout', 'sidebar-menu', 'tabs', 'toolbar', 'tree-view', 'stepper', 'pager', 'anchor'].map((n) =>
       family(n, [n], ['breadcrumbs', 'tabs', 'toolbar'].includes(n) ? { notCarried: { menu: LAZY_MENU }, alsoImport: { menu: OVERFLOW_MENU } } : n === 'sidebar-layout' ? { alsoImport: { drawer: 'with the overlay presentation (`mode="overlay"` or below `collapseBelow`)', toolbar: 'with `SidebarHeader appBar`' } } : {}),
     ),
     extra: {},
-    classes: { accordion: ['salmon-accordion'], breadcrumbs: ['salmon-breadcrumbs'], carousel: ['salmon-carousel'], 'sidebar-layout': ['salmon-sidebar'], 'sidebar-menu': ['salmon-sidebar-menu'], tabs: ['salmon-tabs', 'salmon-tab'], toolbar: ['salmon-toolbar', 'salmon-app-bar'], 'tree-view': ['salmon-tree-view'], stepper: ['salmon-stepper'], pager: ['salmon-pager'] },
+    classes: { accordion: ['salmon-accordion'], breadcrumbs: ['salmon-breadcrumbs'], carousel: ['salmon-carousel'], 'sidebar-layout': ['salmon-sidebar'], 'sidebar-menu': ['salmon-sidebar-menu'], tabs: ['salmon-tabs', 'salmon-tab'], toolbar: ['salmon-toolbar', 'salmon-app-bar'], 'tree-view': ['salmon-tree-view'], stepper: ['salmon-stepper'], pager: ['salmon-pager'], anchor: ['salmon-anchor'] },
     thirdParty: [],
   },
   {

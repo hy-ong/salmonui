@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Iyalayisha',
   error: 'Kukhona okungahambanga kahle. Zama futhi.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Okudlule',
+  next: 'Okulandelayo',
+  finish: 'Kwenziwe',
+  close: 'Vala',
+});

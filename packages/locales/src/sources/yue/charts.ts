@@ -301,4 +301,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked 嘅 segmentsPerRow 一定要係 2 到 22 之間嘅雙數',
   dotCodeColumns: 'DotCode 欄數一定要喺 5 到 200 之間',
   dotCapacity: '200 × 200 點嘅 DotCode 放唔落呢啲資料',
+  qrLoading: '載入緊',
+  qrExpired: 'QR Code 已過期',
+  qrRefresh: '重新整理',
+  qrScanned: '已掃描',
 });

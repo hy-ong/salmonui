@@ -302,4 +302,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked: caithfidh segmentsPerRow a bheith ina ré-uimhir idir 2 agus 22',
   dotCodeColumns: 'DotCode: caithfidh líon na gcolún a bheith idir 5 agus 200',
   dotCapacity: 'DotCode: tá an iomarca sonraí ann do 200 x 200 ponc',
+  qrLoading: 'Á lódáil',
+  qrExpired: 'Tá an cód QR as feidhm',
+  qrRefresh: 'Athnuaigh',
+  qrScanned: 'Scanta',
 });

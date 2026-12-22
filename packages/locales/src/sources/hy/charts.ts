@@ -301,4 +301,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked ձևաչափի segmentsPerRow արժեքը պետք է լինի զույգ թիվ 2–22 միջակայքում',
   dotCodeColumns: 'DotCode ձևաչափի սյունակների թիվը պետք է լինի 5–200 միջակայքում',
   dotCapacity: 'տվյալները չեն տեղավորվում 200 × 200 կետ ունեցող DotCode կոդում',
+  qrLoading: 'Բեռնվում է',
+  qrExpired: 'QR կոդի ժամկետը սպառվել է',
+  qrRefresh: 'Թարմացնել',
+  qrScanned: 'Սկանավորված է',
 });

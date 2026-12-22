@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Ɛreba',
   error: 'Biribi ankɔ yie. Sɔ hwɛ bio.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Deɛ atwam',
+  next: 'Deɛ ɛdi hɔ',
+  finish: 'Awie',
+  close: 'To mu',
+});

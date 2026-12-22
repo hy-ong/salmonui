@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'S’està carregant',
   error: 'S’ha produït un error. Torneu-ho a provar.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Anterior',
+  next: 'Següent',
+  finish: 'Fet',
+  close: 'Tanca',
+});

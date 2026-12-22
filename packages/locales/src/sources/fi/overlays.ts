@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Ladataan',
   error: 'Jokin meni pieleen. Yritä uudelleen.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Edellinen',
+  next: 'Seuraava',
+  finish: 'Valmis',
+  close: 'Sulje',
+});

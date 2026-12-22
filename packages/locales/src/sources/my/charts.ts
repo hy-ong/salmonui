@@ -300,4 +300,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked ၏ segmentsPerRow သည် 2 မှ 22 အထိ စုံကိန်း ဖြစ်ရမည်',
   dotCodeColumns: 'DotCode ကော်လံအရေအတွက်သည် 5 မှ 200 အထိ ဖြစ်ရမည်',
   dotCapacity: 'DotCode ဒေတာသည် အစက် 200 x 200 တွင် မဆံ့ပါ',
+  qrLoading: 'ဖွင့်နေသည်',
+  qrExpired: 'QR ကုဒ် သက်တမ်းကုန်သွားပါပြီ',
+  qrRefresh: 'ပြန်လည်စတင်ရန်',
+  qrScanned: 'စကင်ဖတ်ပြီးပါပြီ',
 });

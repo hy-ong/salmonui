@@ -8,3 +8,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Apamukuchkan',
   error: 'Imapas pantarqun. Yapamanta kallpachakuy.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Ñawpaq',
+  next: 'Qatiq',
+  finish: 'Tukusqa',
+  close: 'Wichqay',
+});

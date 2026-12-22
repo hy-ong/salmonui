@@ -1,6 +1,6 @@
 # @salmonui/layout
 
-Container, PageLayout, Stack, Compact, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions, Statistic, Typography, DashboardLayout, Image, Result, Watermark and Masonry for Salmon UI.
+Container, PageLayout, Stack, Compact, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions, Statistic, Typography, DashboardLayout, Image, Result, Watermark, Masonry, Affix and BorderBeam for Salmon UI.
 
 ```sh
 npm install @salmonui/layout @salmonui/core react react-dom
@@ -60,6 +60,8 @@ Public entry points:
 - `@salmonui/layout/watermark`
 - `@salmonui/layout/masonry`
 - `@salmonui/layout/use-breakpoint`
+- `@salmonui/layout/affix`
+- `@salmonui/layout/border-beam`
 
 ## Documentation
 

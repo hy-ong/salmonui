@@ -1,7 +1,7 @@
 {
   "name": "@salmonui/navigation",
   "version": "0.7.0",
-  "description": "Accordion, Breadcrumbs, Carousel, SidebarLayout, SidebarMenu, Tabs, Toolbar, TreeView, Stepper and Pager for Salmon UI.",
+  "description": "Accordion, Breadcrumbs, Carousel, SidebarLayout, SidebarMenu, Tabs, Toolbar, TreeView, Stepper, Pager and Anchor for Salmon UI.",
   "keywords": [
     "react",
     "react19",
@@ -17,7 +17,8 @@
     "toolbar",
     "tree-view",
     "stepper",
-    "pager"
+    "pager",
+    "anchor"
   ],
   "license": "MIT",
   "repository": {
@@ -74,6 +75,10 @@
       "types": "./dist/pager.d.ts",
       "import": "./dist/pager.js"
     },
+    "./anchor": {
+      "types": "./dist/anchor.d.ts",
+      "import": "./dist/anchor.js"
+    },
     "./accordion/styles.css": "./dist/accordion.css",
     "./breadcrumbs/styles.css": "./dist/breadcrumbs.css",
     "./carousel/styles.css": "./dist/carousel.css",
@@ -84,6 +89,7 @@
     "./tree-view/styles.css": "./dist/tree-view.css",
     "./stepper/styles.css": "./dist/stepper.css",
     "./pager/styles.css": "./dist/pager.css",
+    "./anchor/styles.css": "./dist/anchor.css",
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },

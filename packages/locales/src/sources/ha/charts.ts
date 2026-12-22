@@ -304,4 +304,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'dole ne segmentsPerRow na GS1 DataBar Expanded Stacked ya zama lamba mai rabuwa biyu daga 2 zuwa 22',
   dotCodeColumns: 'dole ne yawan ginshiƙan DotCode ya kasance daga 5 zuwa 200',
   dotCapacity: 'bayanan DotCode ba su shiga cikin ɗigogi 200 x 200 ba',
+  qrLoading: 'Ana lodawa',
+  qrExpired: 'Lambar QR ta ƙare aiki',
+  qrRefresh: 'Sabunta',
+  qrScanned: 'An yi sikanin',
 });

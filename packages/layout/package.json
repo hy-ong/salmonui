@@ -1,7 +1,7 @@
 {
   "name": "@salmonui/layout",
   "version": "0.7.0",
-  "description": "Container, PageLayout, Stack, Compact, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions, Statistic, Typography, DashboardLayout, Image, Result, Watermark and Masonry for Salmon UI.",
+  "description": "Container, PageLayout, Stack, Compact, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions, Statistic, Typography, DashboardLayout, Image, Result, Watermark, Masonry, Affix and BorderBeam for Salmon UI.",
   "keywords": [
     "react",
     "react19",
@@ -30,7 +30,9 @@
     "image",
     "result",
     "watermark",
-    "masonry"
+    "masonry",
+    "affix",
+    "border-beam"
   ],
   "license": "MIT",
   "repository": {
@@ -139,6 +141,14 @@
       "types": "./dist/use-breakpoint.d.ts",
       "import": "./dist/use-breakpoint.js"
     },
+    "./affix": {
+      "types": "./dist/affix.d.ts",
+      "import": "./dist/affix.js"
+    },
+    "./border-beam": {
+      "types": "./dist/border-beam.d.ts",
+      "import": "./dist/border-beam.js"
+    },
     "./container/styles.css": "./dist/container.css",
     "./page-layout/styles.css": "./dist/page-layout.css",
     "./stack/styles.css": "./dist/stack.css",
@@ -161,6 +171,8 @@
     "./result/styles.css": "./dist/result.css",
     "./watermark/styles.css": "./dist/watermark.css",
     "./masonry/styles.css": "./dist/masonry.css",
+    "./affix/styles.css": "./dist/affix.css",
+    "./border-beam/styles.css": "./dist/border-beam.css",
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },

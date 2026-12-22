@@ -8,3 +8,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Hleður',
   error: 'Eitthvað fór úrskeiðis. Reyndu aftur.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Fyrra',
+  next: 'Næsta',
+  finish: 'Lokið',
+  close: 'Loka',
+});

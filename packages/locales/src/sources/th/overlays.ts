@@ -9,3 +9,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'กำลังโหลด',
   error: 'เกิดข้อผิดพลาด กรุณาลองอีกครั้ง',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'ก่อนหน้า',
+  next: 'ถัดไป',
+  finish: 'เสร็จสิ้น',
+  close: 'ปิด',
+});

@@ -299,4 +299,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'segmentsPerRow ya GS1 DataBar Expanded Stacked lazima iwe nambari shufwa kuanzia 2 hadi 22',
   dotCodeColumns: 'idadi ya safu wima za DotCode lazima iwe kati ya 5 na 200',
   dotCapacity: 'data ya DotCode haitoshei katika nukta 200 x 200',
+  qrLoading: 'Inapakia',
+  qrExpired: 'Muda wa msimbo wa QR umeisha',
+  qrRefresh: 'Onyesha upya',
+  qrScanned: 'Imechanganuliwa',
 });

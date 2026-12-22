@@ -300,4 +300,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked segmentsPerRow අගය 2 සිට 22 දක්වා ඉරට්ටේ සංඛ්‍යාවක් විය යුතුය',
   dotCodeColumns: 'DotCode තීරු ගණන 5 සිට 200 දක්වා විය යුතුය',
   dotCapacity: 'DotCode දත්ත තිත් 200 x 200 තුළ ඇතුළත් කළ නොහැක',
+  qrLoading: 'පූරණය වෙමින්',
+  qrExpired: 'QR කේතය කල් ඉකුත් වී ඇත',
+  qrRefresh: 'නැවුම් කරන්න',
+  qrScanned: 'ස්කෑන් කරන ලදි',
 });

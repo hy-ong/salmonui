@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'लोड हुँदै छ',
   error: 'केही समस्या आयो। फेरि प्रयास गर्नुहोस्।',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'अघिल्लो',
+  next: 'अर्को',
+  finish: 'सम्पन्न',
+  close: 'बन्द गर्नुहोस्',
+});

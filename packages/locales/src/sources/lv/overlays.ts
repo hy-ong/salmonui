@@ -8,3 +8,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Notiek ielāde',
   error: 'Radās kļūda. Mēģiniet vēlreiz.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Iepriekšējais',
+  next: 'Nākamais',
+  finish: 'Gatavs',
+  close: 'Aizvērt',
+});

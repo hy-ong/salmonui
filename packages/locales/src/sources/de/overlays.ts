@@ -9,3 +9,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Wird geladen',
   error: 'Ein Fehler ist aufgetreten. Versuchen Sie es erneut.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Zurück',
+  next: 'Weiter',
+  finish: 'Fertig',
+  close: 'Schließen',
+});

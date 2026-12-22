@@ -219,6 +219,7 @@ const SERVER_COMPONENT_ENTRIES = {
   '@salmonui/layout/descriptions': 'server-safe',
   '@salmonui/layout/statistic': 'island',
   '@salmonui/layout/typography': 'island',
+  '@salmonui/layout/border-beam': 'server-safe',
   '@salmonui/layout/avatar': 'island',
   '@salmonui/layout/result': 'island',
 };

@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Ana lodawa',
   error: 'An sami matsala. A sake gwadawa.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Na baya',
+  next: 'Na gaba',
+  finish: 'An gama',
+  close: 'Rufe',
+});

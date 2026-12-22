@@ -303,4 +303,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'η τιμή segmentsPerRow του GS1 DataBar Expanded Stacked πρέπει να είναι άρτιος αριθμός από 2 έως 22',
   dotCodeColumns: 'οι στήλες DotCode πρέπει να είναι από 5 έως 200',
   dotCapacity: 'τα δεδομένα DotCode δεν χωρούν σε 200 × 200 κουκκίδες',
+  qrLoading: 'Φόρτωση',
+  qrExpired: 'Ο κωδικός QR έληξε',
+  qrRefresh: 'Ανανέωση',
+  qrScanned: 'Σαρώθηκε',
 });

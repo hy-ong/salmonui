@@ -300,4 +300,8 @@ export const barcode = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked 的 segmentsPerRow 必須是 2 到 22 的偶數',
   dotCodeColumns: 'DotCode 欄數必須介於 5 到 200',
   dotCapacity: '資料無法放入 200 × 200 點的 DotCode',
+  qrLoading: '載入中',
+  qrExpired: 'QR Code 已過期',
+  qrRefresh: '重新整理',
+  qrScanned: '已掃描',
 });

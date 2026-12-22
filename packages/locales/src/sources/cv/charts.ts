@@ -299,4 +299,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked: segmentsPerRow 2 тата 22 хушшинчи мӑшӑр хисеп пулмалла',
   dotCodeColumns: 'DotCode: колонкӑсен шучӗ 5 тата 200 хушшинче пулмалла',
   dotCapacity: 'DotCode: даннӑйсем 200 × 200 пӑнчӑна кӗмеҫҫӗ',
+  qrLoading: 'Тиенет',
+  qrExpired: 'QR код вӑхӑчӗ тухнӑ',
+  qrRefresh: 'Ҫӗнет',
+  qrScanned: 'Сканерланӑ',
 });

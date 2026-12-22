@@ -8,3 +8,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'በመጫን ላይ',
   error: 'የሆነ ችግር ተፈጥሯል። እንደገና ይሞክሩ።',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'ቀዳሚ',
+  next: 'ቀጣይ',
+  finish: 'ተከናውኗል',
+  close: 'ዝጋ',
+});

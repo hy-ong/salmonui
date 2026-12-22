@@ -9,3 +9,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Indlæser',
   error: 'Noget gik galt. Prøv igen.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Forrige',
+  next: 'Næste',
+  finish: 'Færdig',
+  close: 'Luk',
+});

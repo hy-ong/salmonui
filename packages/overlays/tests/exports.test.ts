@@ -7,4 +7,5 @@ describeExportSurface('@salmonui/overlays', {
   './drawer': ['Drawer', 'DrawerTrigger', 'DrawerTitle', 'DrawerDescription', 'DrawerBody', 'DrawerFooter', 'DrawerSpacer', 'DrawerClose'],
   './popover': ['Popover', 'PopoverTrigger', 'PopoverContent', 'PopoverTitle', 'PopoverDescription', 'PopoverClose'],
   './tooltip': ['Tooltip', 'TooltipProvider'],
+  './tour': ['Tour', 'TOUR_DEFAULT_LOCALE_TEXT'],
 });

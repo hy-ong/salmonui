@@ -26,4 +26,6 @@ describeExportSurface('@salmonui/layout', {
   './watermark': ['Watermark'],
   './masonry': ['Masonry', 'MasonryItem'],
   './use-breakpoint': ['useBreakpoint'],
+  './affix': ['Affix'],
+  './border-beam': ['BorderBeam'],
 });

@@ -299,4 +299,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'GS1 DataBar Expanded Stacked segmentsPerRow ٴمانى 2 مەن 22 ارالىعىنداعى جۇپ سان بولۋى كەرەك',
   dotCodeColumns: 'DotCode باعاندارىنىڭ سانى 5 پەن 200 ارالىعىندا بولۋى كەرەك',
   dotCapacity: 'DotCode دەرەكتەرى 200 x 200 نۇكتەگە سىيمايدى',
+  qrLoading: 'جۇكتەلۋدە',
+  qrExpired: 'QR كودىنىڭ مەرزىمى ٴوتتى',
+  qrRefresh: 'جاڭارتۋ',
+  qrScanned: 'سكانەرلەندى',
 });

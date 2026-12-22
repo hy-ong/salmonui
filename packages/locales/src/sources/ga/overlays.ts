@@ -8,3 +8,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Á lódáil',
   error: 'Tharla fadhb. Bain triail eile as.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Siar',
+  next: 'Ar aghaidh',
+  finish: 'Críochnaithe',
+  close: 'Dún',
+});

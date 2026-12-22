@@ -446,4 +446,36 @@ describe('Barcode and QRCode components', () => {
     assert.ok(html.includes(`d="${drawing.d}"`));
     assert.ok(svg.includes(`d="${drawing.d}"`));
   });
+
+  it('status and bordered wrap the svg; the default output stays a bare svg', () => {
+    assert.match(render(createElement(QRCode, { value: 'A' })), /^<svg/);
+    const expired = render(createElement(QRCode, { value: 'A', status: 'expired', onRefresh: () => {}, className: 'mine' }));
+    assert.match(expired, /^<div class="salmon-qr-code-frame mine" data-status="expired"><svg/);
+    assert.match(expired, /role="status"><span>QR code expired<\/span><button type="button" class="salmon-qr-code-refresh">Refresh</);
+    assert.doesNotMatch(render(createElement(QRCode, { value: 'A', status: 'expired' })), /<button/);
+    assert.match(render(createElement(QRCode, { value: 'A', status: 'loading' })), /class="salmon-qr-code-sr">Loading</);
+    const bordered = render(createElement(QRCode, { value: 'A', bordered: true }));
+    assert.match(bordered, /^<div class="salmon-qr-code-frame" data-bordered="" data-status="active">/);
+    assert.doesNotMatch(bordered, /role="status"/);
+  });
+
+  it('logoSrc draws an image, loses to logo and is escaped without a DOM', () => {
+    const html = render(createElement(QRCode, { value: 'API', logoSrc: '/a.png?x=1&y=2' }));
+    assert.match(html, /<image [^>]*href="\/a.png\?x=1&amp;y=2"/);
+    assert.match(html, /data-error-correction="h"/);
+    assert.doesNotMatch(render(createElement(QRCode, { value: 'API', logo: 'L', logoSrc: '/a.png' })), /<image/);
+    const r = encodeQR('API');
+    assert.ok(r.ok);
+    const drawing = layoutMatrix(r.symbol, { logoSize: 1000, text: null });
+    // 21 modules: 30 % is 6.3, the next odd count is 5 modules of 4 px.
+    assert.deepEqual([drawing.logo?.size, drawing.logo?.clamped], [20, true]);
+    assert.match(drawingToSvg(drawing, 'API', '#000', '#fff', '/a"b.png'), /<image [^>]*href="\/a&quot;b.png"/);
+  });
+
+  it('boostErrorCorrection raises within the version, or turns the logo raise off', () => {
+    const boosted = render(createElement(QRCode, { value: 'HELLO', boostErrorCorrection: true }));
+    assert.match(boosted, /data-version="1"/);
+    assert.match(boosted, /data-error-correction="h"/);
+    assert.match(render(createElement(QRCode, { value: 'HELLO', logo: 'L', boostErrorCorrection: false })), /data-error-correction="m"/);
+  });
 });

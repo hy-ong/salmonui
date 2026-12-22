@@ -364,4 +364,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'вредност segmentsPerRow за GS1 DataBar Expanded Stacked мора бити паран број од 2 до 22',
   dotCodeColumns: 'број колона за DotCode мора бити од 5 до 200',
   dotCapacity: 'подаци не могу да стану у DotCode величине 200 × 200 тачака',
+  qrLoading: 'Учитавање',
+  qrExpired: 'QR код је истекао',
+  qrRefresh: 'Освежи',
+  qrScanned: 'Скенирано',
 });

@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Įkeliama',
   error: 'Įvyko klaida. Bandykite dar kartą.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Ankstesnis',
+  next: 'Kitas',
+  finish: 'Baigta',
+  close: 'Uždaryti',
+});

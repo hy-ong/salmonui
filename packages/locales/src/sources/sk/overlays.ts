@@ -8,3 +8,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Načítava sa',
   error: 'Niečo sa pokazilo. Skúste to znova.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Predchádzajúce',
+  next: 'Nasledujúce',
+  finish: 'Hotovo',
+  close: 'Zavrieť',
+});

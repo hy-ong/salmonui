@@ -9,3 +9,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Cargando',
   error: 'Se produjo un error. Inténtelo de nuevo.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Anterior',
+  next: 'Siguiente',
+  finish: 'Listo',
+  close: 'Cerrar',
+});

@@ -126,7 +126,8 @@ export const BUDGETS = [
   { name: '@salmonui/core/locale', exports: ['@salmonui/core/locale'], budget: 0.55 * KB, external: REACT },
   // The whole zh-Hant pack (every family); an application that imports single families pays only those
   // (`pager` alone measured 0.26 KB, `dataGrid` 3.16 KB). Measured 18.19 KB (2026-12-01) + 5 %.
-  { name: '@salmonui/locales/zh-Hant (whole pack)', exports: ['@salmonui/locales/zh-Hant'], budget: 19.1 * KB, external: [] },
+  // 19.4 KB (2026-12-22): the QRCode status and Tour texts. An estimate, not measured yet.
+  { name: '@salmonui/locales/zh-Hant (whole pack)', exports: ['@salmonui/locales/zh-Hant'], budget: 19.4 * KB, external: [] },
   { name: "import { pager } from '@salmonui/locales/zh-Hant'", source: "export { pager } from '@salmonui/locales/zh-Hant';\n", budget: 0.3 * KB, external: [] },
   // Standalone SVG of server-rendered visualizations: the theme derivation and the chart palette in JS.
   // Measured 4.55 KB (2026-11-24; the /server theme code is 3.99 KB of it) plus about 5 %.
@@ -393,6 +394,9 @@ export const BUDGETS = [
   { name: '@salmonui/navigation/pager', exports: ['@salmonui/navigation/pager'], scope: 'initial', budget: 3.5 * KB, external: [...CORE, ...REACT] },
   // 0.5.0 (2026-12-08): the size select's hover, disabled and field focus, measured 1.06 KB + 5 %.
   { name: '@salmonui/navigation/pager/styles.css', css: ['@salmonui/navigation/pager/styles.css'], budget: 1.12 * KB, external: [] },
+  // Anchor: estimates (2026-12-22), not measured yet.
+  { name: '@salmonui/navigation/anchor', exports: ['@salmonui/navigation/anchor'], scope: 'initial', budget: 2.4 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/navigation/anchor/styles.css', css: ['@salmonui/navigation/anchor/styles.css'], budget: 0.9 * KB, external: [] },
   // Kanban: measured 13.18 KB first load
   // (20 KB cap; drag and drop and the editor are lazy, 4.21 KB together), 17.39 KB all chunks, CSS 2.40 KB
   // (3 KB cap), each gated at the measured size plus about 5 % (2026-11-24).
@@ -561,15 +565,17 @@ export const BUDGETS = [
   { name: '@salmonui/charts/sankey-chart/styles.css', css: ['@salmonui/charts/sankey-chart/styles.css'], budget: 1.85 * KB, external: [] },
   // Data Visualization, Barcode: every symbology, QRCode alone
   // (tree-shaken from the 1D and Data Matrix encoders) and the stylesheet. Export is a lazy chunk.
-  { name: '@salmonui/charts/barcode', exports: ['@salmonui/charts/barcode'], budget: 15.5 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(pdf417|databar|dotcode)/, /barcode\/rows/] },
-  { name: "import { QRCode } from '@salmonui/charts/barcode'", source: "export { QRCode } from '@salmonui/charts/barcode';\n", scope: 'initial', budget: 6.51 * KB, external: REACT, forbid: [/encode\/(linear|datamatrix|pdf417|databar|dotcode)/] },
+  // 16.5 KB, QRCode alone 7.6 KB, stylesheet 1.1 KB (2026-12-22): the QRCode status layer, logo image and
+  // error-correction boost. Estimates, not measured yet.
+  { name: '@salmonui/charts/barcode', exports: ['@salmonui/charts/barcode'], budget: 16.5 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(pdf417|databar|dotcode)/, /barcode\/rows/] },
+  { name: "import { QRCode } from '@salmonui/charts/barcode'", source: "export { QRCode } from '@salmonui/charts/barcode';\n", scope: 'initial', budget: 7.6 * KB, external: REACT, forbid: [/encode\/(linear|datamatrix|pdf417|databar|dotcode)/] },
   // PDF417, GS1 DataBar and DotCode are subpaths of their own, so
   // `/barcode` never carries their encoders and each one never carries the others or the 1D / Data Matrix code.
   { name: '@salmonui/charts/barcode/pdf417', exports: ['@salmonui/charts/barcode/pdf417'], budget: 9.62 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(linear|datamatrix|qr|databar|dotcode|index)/] },
   // 10.1 KB (2026-12-22): component review fixes, measured 10.07 KB.
   { name: '@salmonui/charts/barcode/gs1-databar', exports: ['@salmonui/charts/barcode/gs1-databar'], budget: 10.1 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(datamatrix|qr|pdf417|dotcode|index)/] },
   { name: '@salmonui/charts/barcode/dotcode', exports: ['@salmonui/charts/barcode/dotcode'], budget: 9.09 * KB, external: REACT, forbid: [/\/dist\/viz\//, /data-grid/, /encode\/(datamatrix|qr|pdf417|databar|index)/, /barcode\/rows/] },
-  { name: '@salmonui/charts/barcode/styles.css', css: ['@salmonui/charts/barcode/styles.css'], budget: 0.25 * KB, external: [] },
+  { name: '@salmonui/charts/barcode/styles.css', css: ['@salmonui/charts/barcode/styles.css'], budget: 1.1 * KB, external: [] },
   // Data Visualization, Gauge: the #viz and internal/viz code it pulls
   // in is counted; export and print are a lazy chunk. The stylesheet carries the shared styles/viz.css.
   { name: '@salmonui/charts/gauge', exports: ['@salmonui/charts/gauge'], scope: 'initial', budget: 13.87 * KB, external: REACT, forbid: [/data-grid/, /\/dist\/barcode/] },
@@ -665,6 +671,10 @@ export const BUDGETS = [
   { name: '@salmonui/overlays/drawer/styles.css', css: ['@salmonui/overlays/drawer/styles.css'], budget: 1.95 * KB, external: [] },
   { name: '@salmonui/overlays/tooltip', exports: ['@salmonui/overlays/tooltip'], budget: 4 * KB, external: REACT },
   { name: '@salmonui/overlays/tooltip/styles.css', css: ['@salmonui/overlays/tooltip/styles.css'], budget: 1 * KB, external: [] },
+  // Tour (Button external, as in the dialog rows; the stylesheet carries the Button rules): estimates
+  // (2026-12-22), not measured yet.
+  { name: '@salmonui/overlays/tour', exports: ['@salmonui/overlays/tour'], budget: 7.5 * KB, external: [...REACT, familyEntry('button')] },
+  { name: '@salmonui/overlays/tour/styles.css', css: ['@salmonui/overlays/tour/styles.css'], budget: 4 * KB, external: [] },
   // Container (frame + stepped box + fill): measured 0.34 KB JS and 0.34 KB CSS, plus about 5 % (2026-12-10).
   // 0.40 KB (2026-12-10): minHeight, measured 0.38 KB + 5 %.
   { name: '@salmonui/layout/container', exports: ['@salmonui/layout/container'], budget: 0.4 * KB, external: REACT },
@@ -731,6 +741,12 @@ export const BUDGETS = [
   { name: '@salmonui/layout/watermark/styles.css', css: ['@salmonui/layout/watermark/styles.css'], budget: 0.15 * KB, external: [] },
   { name: '@salmonui/layout/masonry', exports: ['@salmonui/layout/masonry'], budget: 2.5 * KB, external: REACT },
   { name: '@salmonui/layout/masonry/styles.css', css: ['@salmonui/layout/masonry/styles.css'], budget: 0.7 * KB, external: [] },
+  // Affix: estimates (2026-12-22), not measured yet.
+  { name: '@salmonui/layout/affix', exports: ['@salmonui/layout/affix'], budget: 1.6 * KB, external: REACT },
+  { name: '@salmonui/layout/affix/styles.css', css: ['@salmonui/layout/affix/styles.css'], budget: 0.4 * KB, external: [] },
+  // BorderBeam: estimates (2026-12-22), not measured yet.
+  { name: '@salmonui/layout/border-beam', exports: ['@salmonui/layout/border-beam'], budget: 1.1 * KB, external: REACT },
+  { name: '@salmonui/layout/border-beam/styles.css', css: ['@salmonui/layout/border-beam/styles.css'], budget: 0.8 * KB, external: [] },
   { name: '@salmonui/export/xlsx (own code)', exports: ['@salmonui/export/xlsx'], budget: 15 * KB, external: 'third-party' },
   // 15.15 KB (2026-12-22): component review fixes, measured 15.10 KB.
   { name: '@salmonui/export/pdf (own code)', exports: ['@salmonui/export/pdf'], budget: 15.15 * KB, external: 'third-party' },

@@ -302,4 +302,8 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   segmentsPerRow: 'segmentsPerRow GS1 DataBar Expanded Stacked mestilah nombor genap dari 2 hingga 22',
   dotCodeColumns: 'bilangan lajur DotCode mestilah antara 5 hingga 200',
   dotCapacity: 'data tidak muat dalam DotCode 200 x 200 titik',
+  qrLoading: 'Memuatkan',
+  qrExpired: 'Kod QR telah tamat tempoh',
+  qrRefresh: 'Muat semula',
+  qrScanned: 'Telah diimbas',
 });
