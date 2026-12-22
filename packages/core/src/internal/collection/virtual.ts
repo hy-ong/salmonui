@@ -26,6 +26,15 @@ export function revealOffset(index: number, itemHeight: number, scrollTop: numbe
 }
 
 /**
+ * The block-start padding of a scrolling list: the inset around its rows. It scrolls with them, so row
+ * `i` starts at `inset + i * itemHeight`; with the viewport less the inset on both sides, `revealOffset`
+ * keeps the inset around the first and the last row.
+ */
+export function blockInset(list: Element): number {
+  return parseFloat(getComputedStyle(list).paddingBlockStart) || 0;
+}
+
+/**
  * Hysteresis for the mounted window: keeps `current` while the visible
  * items `[start, start + visible)` stay inside it with at least half an
  * overscan of slack on each side that can still grow, so the list commits

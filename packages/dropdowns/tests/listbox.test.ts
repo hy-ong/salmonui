@@ -152,7 +152,7 @@ describe('Listbox server rendering', () => {
   });
 
   it('maxVisibleItems sets the list height', () => {
-    assert.match(render({ data: fruits, maxVisibleItems: 3, 'aria-label': 'Fruit' }), /max-block-size:96px/);
+    assert.match(render({ data: fruits, maxVisibleItems: 3, 'aria-label': 'Fruit' }), /max-block-size:calc\(96px \+ 2 \* var\(--salmon-space-2, 4px\)\)/);
     assert.doesNotMatch(render({ data: fruits, style: { height: 300 }, 'aria-label': 'Fruit' }), /max-block-size/);
   });
 

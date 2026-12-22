@@ -1417,7 +1417,7 @@ select.salmon-data-grid-input {
 
 [data-salmon-popover].salmon-data-grid-filter-menu:not([data-sheet]) > .salmon-data-grid-facet-list {
   flex: 0 1 auto;
-  min-block-size: calc(3 * var(--salmon-control-height-md, 32px) + 2px);
+  min-block-size: calc(3 * var(--salmon-control-height-md, 32px) + 2 * var(--salmon-space-2) + 2px);
 }
 
 .salmon-data-grid-filter-menu__search,
@@ -1437,7 +1437,8 @@ select.salmon-data-grid-input {
 }
 
 .salmon-data-grid-filter-menu__all {
-  padding-inline-start: calc(1px + var(--salmon-space-2));
+  /* The checkboxes of the list below: its border, its inset and its rows' padding. */
+  padding-inline-start: calc(1px + 2 * var(--salmon-space-2));
 }
 
 .salmon-data-grid-filter-menu__condition {
@@ -1553,8 +1554,10 @@ select.salmon-data-grid-input {
   margin-block-start: var(--salmon-space-4);
 }
 
+/* The list inset: values 4px from the frame, as a menu's items; it scrolls with them. */
 .salmon-data-grid-facet-list {
   position: relative;
+  padding: var(--salmon-space-2);
   overflow-y: auto;
   overflow-x: hidden;
   contain: strict;
@@ -1568,6 +1571,7 @@ select.salmon-data-grid-input {
   gap: var(--salmon-space-3);
   height: var(--salmon-control-height-md, 32px);
   padding: 0 var(--salmon-space-2);
+  border-radius: var(--salmon-radius-sm);
   cursor: pointer;
 }
 

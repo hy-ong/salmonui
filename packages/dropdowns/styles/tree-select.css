@@ -203,7 +203,7 @@
 /* Tree rows: indentation by level, a twisty, then the shared option parts. */
 .salmon-tree-select-item {
   gap: var(--salmon-space-2);
-  padding-inline: calc(var(--salmon-tree-select-level, 0) * 20px + var(--salmon-space-3)) var(--salmon-space-4);
+  padding-inline: calc(var(--salmon-tree-select-level, 0) * 20px + var(--salmon-space-2)) var(--salmon-space-3);
 }
 
 .salmon-tree-select-tree[data-virtual] .salmon-tree-select-item {

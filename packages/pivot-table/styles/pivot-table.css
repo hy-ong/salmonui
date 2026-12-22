@@ -485,8 +485,12 @@ textarea.salmon-pivot-table-input {
 }
 
 /* Member editor. */
+/* The list inset: members 4px from the frame, as a menu's items; it scrolls with them. */
 .salmon-pivot-table-member-list {
   position: relative;
+  /* The height set in dialogs.tsx (MEMBER_VIEWPORT) is the rows' viewport, without the inset. */
+  box-sizing: content-box;
+  padding: var(--salmon-space-2);
   overflow: auto;
   border: 1px solid var(--salmon-border-subtle, GrayText);
   border-radius: var(--salmon-radius-md);
@@ -499,6 +503,7 @@ textarea.salmon-pivot-table-input {
   align-items: center;
   gap: var(--salmon-space-3);
   padding: 0 var(--salmon-space-3);
+  border-radius: var(--salmon-radius-sm);
   cursor: pointer;
 }
 

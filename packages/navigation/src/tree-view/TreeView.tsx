@@ -41,7 +41,7 @@ import {
   type TreeStore,
 } from '@salmonui/core/internal/tree-store';
 import { createCollectionStore, type CollectionStore } from '@salmonui/core/internal/collection/store';
-import { nextWindow, OVERSCAN, revealOffset, windowRange } from '@salmonui/core/internal/collection/virtual';
+import { blockInset, nextWindow, OVERSCAN, revealOffset, windowRange } from '@salmonui/core/internal/collection/virtual';
 import { isTypeaheadKey, useTypeahead } from '@salmonui/core/internal/roving';
 import { isRtl } from '@salmonui/core/internal/position';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
@@ -440,8 +440,9 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     if (!el || !virtualize) return;
     const s = win.getState();
     const mtx = metricsRef.current;
-    const start = mtx.indexAt(el.scrollTop);
-    const end = mtx.indexAt(el.scrollTop + el.clientHeight) + 1;
+    const inset = blockInset(el);
+    const start = mtx.indexAt(el.scrollTop - inset);
+    const end = mtx.indexAt(el.scrollTop + el.clientHeight - inset) + 1;
     const visible = Math.max(1, end - start);
     const next = nextWindow({ first: s.first, last: s.last }, mtx.count, start, visible);
     win.set({ first: next.first, last: next.last, active: Math.max(visible, 1) });
@@ -521,10 +522,12 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     const mtx = metricsRef.current;
     const top = mtx.offsetOf(pos);
     const h = mtx.offsetOf(pos + 1) - top;
+    // Offsets count from the first row; the list inset stays around the revealed row.
+    const viewport = el.clientHeight - 2 * blockInset(el);
     let next: number | null = null;
     if (top < el.scrollTop) next = top;
-    else if (top + h > el.scrollTop + el.clientHeight) next = top + h - el.clientHeight;
-    if (next === null && !textWrap) next = revealOffset(pos, itemHeight, el.scrollTop, el.clientHeight);
+    else if (top + h > el.scrollTop + viewport) next = top + h - viewport;
+    if (next === null && !textWrap) next = revealOffset(pos, itemHeight, el.scrollTop, viewport);
     if (next !== null) {
       el.scrollTop = next;
       // The rows just expanded (scrollToItem, focusItem) are not in the DOM yet, so the
