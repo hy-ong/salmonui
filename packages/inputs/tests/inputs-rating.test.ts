@@ -103,6 +103,13 @@ describe('Rating markup', () => {
     assert.match(out, />2 pts</);
   });
 
+  it('tooltips draw one bubble per step of an item with an entry and describe the radio', () => {
+    const out = html(h(Rating, { label: 'R', count: 2, precision: 'half', tooltips: ['Bad'] }));
+    assert.equal(count(out, /<span class="salmon-rating-tooltip" aria-hidden="true">Bad<\/span>/g), 2);
+    assert.equal(count(out, /salmon-rating-tooltip/g), 2);
+    assert.equal(count(out, /aria-description="Bad"/g), 2);
+  });
+
   it('the radios carry name, form and required', () => {
     const radios = inputs(html(h(Rating, { label: 'R', name: 'stars', form: 'f', required: true })));
     assert.ok(radios.every((r) => r.includes('name="stars"') && r.includes('form="f"') && r.includes('required=""')));

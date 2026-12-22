@@ -30,6 +30,7 @@ export function RatingSection() {
         <Rating id="rat-exact" label="Average" readOnly precision="exact" defaultValue={3.7} showLabel />
         <Rating id="rat-quarter" label="Quarter" readOnly precision="quarter" defaultValue={2.4} />
         <Rating id="rat-disabled" label="Disabled" disabled defaultValue={2} />
+        <Rating id="rat-nokeys" label="No keys" keyboard={false} defaultValue={2} count={3} />
         <button type="submit" id="rat-submit">
           Submit ratings
         </button>
