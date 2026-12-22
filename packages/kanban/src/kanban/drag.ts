@@ -28,8 +28,9 @@ export interface KanbanDragController {
   placeRef(key: string): KanbanCellRef;
   cellKeys(lane: number, col: number): readonly string[];
   canDrop(keys: readonly string[], lane: number, col: number, foreign: boolean): boolean;
-  drop(keys: readonly string[], lane: number, col: number, index: number, source: KanbanEventSource, from?: KanbanDragController): boolean;
-  /** Called on the source board by a receiving board; false keeps the cards. */
+  /** The WIP limit text to announce after the drop (`''` without one), or null when nothing was dropped. */
+  drop(keys: readonly string[], lane: number, col: number, index: number, source: KanbanEventSource, from?: KanbanDragController): string | null;
+  /** Called on the source board by a receiving board; false (a prevented `onCardMove`) keeps the cards. */
   release(keys: readonly string[], to: KanbanCellRef, index: number, source: KanbanEventSource): boolean;
   targets(): readonly KanbanDropTarget<never>[];
   externalDrop(target: number, keys: readonly string[], hit: Element, x: number, y: number): void;
@@ -179,8 +180,10 @@ export function attachKanbanDrag(root: HTMLElement, controller: () => KanbanDrag
   };
 
   const update = (): void => {
-    const next = columnDrag ? locateColumn(last.x, last.y) : locateCard(last.x, last.y);
     const prevDenied = denied;
+    // `locateCard` sets it again while the pointer is over a cell that refuses the cards.
+    denied = null;
+    const next = columnDrag ? locateColumn(last.x, last.y) : locateCard(last.x, last.y);
     if (next?.marker !== target?.marker || (next?.kind === 'cell' && target?.kind === 'cell' && next.position !== target.position) || next?.kind !== target?.kind) {
       const keepDenied = denied;
       clearTarget();
@@ -314,7 +317,8 @@ export function attachKanbanDrag(root: HTMLElement, controller: () => KanbanDrag
     if (t.kind === 'external') c.externalDrop(t.index, moved, t.hit, event.clientX, event.clientY);
     else {
       const dest = boards.get(t.board)?.();
-      dest?.drop(moved, t.lane, t.col, t.index, p.source, t.board === root ? undefined : c);
+      const limit = dest?.drop(moved, t.lane, t.col, t.index, p.source, t.board === root ? undefined : c);
+      if (limit) dest?.announce(limit);
     }
   };
   const onClickCapture = (event: MouseEvent): void => {
@@ -382,7 +386,8 @@ export function startKeyboardDrag(root: HTMLElement, controller: () => KanbanDra
     marker = null;
     const c = controller();
     const list = others(lane, col);
-    c.reveal(lane, col, Math.min(index, Math.max(0, list.length - 1)));
+    // `index` counts the other cards; the cell also holds the moving ones.
+    c.reveal(lane, col, Math.max(0, c.cellKeys(lane, col).indexOf(list[Math.min(index, list.length - 1)] ?? '')));
     const cell = root.querySelector<HTMLElement>(`.salmon-kanban-cell[data-li="${lane}"][data-ci="${col}"]`);
     if (cell) {
       const m = markerFor(cell, list, index);
@@ -391,7 +396,14 @@ export function startKeyboardDrag(root: HTMLElement, controller: () => KanbanDra
     }
     mark(true);
   };
+  // A virtual window unmounts the lifted card once it is scrolled away; the focus
+  // falls to the body, outside the board that passes the keys on.
+  const doc = root.ownerDocument;
+  const onBodyKey = (event: KeyboardEvent): void => {
+    if (event.target === doc.body && drag.key(event)) event.preventDefault();
+  };
   const finish = (): void => {
+    doc.removeEventListener('keydown', onBodyKey);
     marker?.removeAttribute('data-drop');
     marker = null;
     mark(false);
@@ -423,17 +435,17 @@ export function startKeyboardDrag(root: HTMLElement, controller: () => KanbanDra
     return false;
   };
 
-  return {
+  const drag: KeyboardDrag = {
     key(event) {
       const c = controller();
       let moved = false;
       switch (event.key) {
         case 'ArrowUp':
-          moved = index > 0;
+          moved = index > 0 && c.canDrop(keys, lane, col, false);
           if (moved) index--;
           break;
         case 'ArrowDown':
-          moved = index < others(lane, col).length;
+          moved = index < others(lane, col).length && c.canDrop(keys, lane, col, false);
           if (moved) index++;
           break;
         case 'ArrowLeft':
@@ -448,7 +460,12 @@ export function startKeyboardDrag(root: HTMLElement, controller: () => KanbanDra
         case 'Enter': {
           const at = position();
           finish();
-          if (c.drop(keys, lane, col, index, 'keyboard')) c.announce(fmt(c.text.dropped, { card: label, position: at }));
+          if (!c.canDrop(keys, lane, col, false)) c.announce(fmt(c.text.cancelled, { card: label }));
+          else {
+            const limit = c.drop(keys, lane, col, index, 'keyboard');
+            // One text: a second announcement would replace the first.
+            if (limit !== null) c.announce([fmt(c.text.dropped, { card: label, position: at }), limit].filter(Boolean).join('. '));
+          }
           c.focus(key);
           return true;
         }
@@ -475,4 +492,6 @@ export function startKeyboardDrag(root: HTMLElement, controller: () => KanbanDra
       if (say) controller().announce(fmt(controller().text.cancelled, { card: label }));
     },
   };
+  doc.addEventListener('keydown', onBodyKey);
+  return drag;
 }

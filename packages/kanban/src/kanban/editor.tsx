@@ -21,6 +21,7 @@ export interface KanbanEditorProps {
   onDelete(): void;
 }
 
+const textOf = (value: unknown): string => (value === undefined || value === null ? '' : String(value));
 const valueOf = (card: unknown, field: string): unknown => (card !== null && typeof card === 'object' ? (card as Record<string, unknown>)[field] : undefined);
 
 export default function KanbanEditor({ text, isNew, card, fields, renderEditor, onSave, onCancel, onDelete }: KanbanEditorProps): ReactNode {
@@ -64,7 +65,11 @@ export default function KanbanEditor({ text, isNew, card, fields, renderEditor, 
       const raw = el.value;
       let value: unknown = raw;
       if (f.kind === 'number') value = raw === '' ? null : Number(raw);
-      else if (f.kind === 'select') value = f.options?.find((o) => String(o.value) === raw)?.value ?? raw;
+      else if (f.kind === 'select') {
+        // An unchanged selection keeps the value of the card (`null` stays `null`).
+        const own = valueOf(card, f.field);
+        value = textOf(own) === raw ? own : (f.options?.find((o) => String(o.value) === raw)?.value ?? raw);
+      }
       next = { ...next, [f.field]: value };
     }
     const found: Record<string, string> = {};
@@ -108,7 +113,7 @@ export default function KanbanEditor({ text, isNew, card, fields, renderEditor, 
             const common = {
               id: fid,
               name: f.field,
-              defaultValue: current === undefined || current === null ? '' : String(current),
+              defaultValue: textOf(current),
               'aria-invalid': err ? true : undefined,
               'aria-describedby': err ? `${fid}-error` : undefined,
               'aria-required': f.required || undefined,
@@ -121,6 +126,8 @@ export default function KanbanEditor({ text, isNew, card, fields, renderEditor, 
                   <textarea {...common} rows={3} />
                 ) : f.kind === 'select' ? (
                   <select {...common}>
+                    {/* Without an option for the card's value the browser would select, and Save write, the first one. */}
+                    {!isNew && !f.options?.some((o) => String(o.value) === common.defaultValue) ? <option value={common.defaultValue}>{common.defaultValue}</option> : null}
                     {(f.options ?? []).map((o) => (
                       <option key={String(o.value)} value={String(o.value)}>
                         {o.label}

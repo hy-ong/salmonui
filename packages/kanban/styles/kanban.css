@@ -170,6 +170,8 @@
 
 .salmon-kanban-grip {
   cursor: grab;
+  /* A touch drag reorders the column instead of panning the board. */
+  touch-action: none;
 }
 
 /* Icon buttons at the sm control metrics: square, 14px glyph. */
@@ -319,10 +321,6 @@
   user-select: none;
 }
 
-.salmon-kanban-card[data-accent] {
-  border-inline-start: 4px solid var(--salmon-kanban-accent);
-}
-
 .salmon-kanban-card:hover {
   border-color: var(--salmon-border-default);
 }
@@ -330,6 +328,11 @@
 .salmon-kanban-card[aria-selected='true'] {
   border-color: var(--salmon-color-primary-border);
   background: var(--salmon-surface-selected);
+}
+
+/* After hover and selection: their border color leaves the accent edge alone. */
+.salmon-kanban-card[data-accent] {
+  border-inline-start: 4px solid var(--salmon-kanban-accent);
 }
 
 .salmon-kanban[data-drag-active],
