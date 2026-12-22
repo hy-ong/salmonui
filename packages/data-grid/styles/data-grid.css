@@ -902,7 +902,7 @@
   height: calc(var(--salmon-data-grid-row-height) - 9px);
   padding: 0;
   border: 0;
-  border-radius: var(--salmon-radius-md);
+  border-radius: var(--salmon-radius-sm);
   color: var(--salmon-text-secondary);
   background: transparent;
   cursor: pointer;

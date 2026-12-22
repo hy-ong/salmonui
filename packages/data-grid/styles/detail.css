@@ -46,8 +46,22 @@
   color: var(--salmon-text-secondary);
 }
 
-.salmon-data-grid-child > .salmon-data-grid {
+/* A child grid and its chrome: one radius level lower. :where() keeps these
+   below the rules that square the corners where two parts meet. */
+:where(.salmon-data-grid-child, .salmon-data-grid-child > .salmon-data-grid-fill) > .salmon-data-grid {
   border-radius: var(--salmon-radius-md);
+}
+
+:where(.salmon-data-grid-child, .salmon-data-grid-child > .salmon-data-grid-fill) > .salmon-data-grid-toolbar,
+:where(.salmon-data-grid-child, .salmon-data-grid-child > .salmon-data-grid-fill) > .salmon-data-grid-adaptive-bar,
+:where(.salmon-data-grid-child, .salmon-data-grid-child > .salmon-data-grid-fill) > .salmon-data-grid-group-panel {
+  border-start-start-radius: var(--salmon-radius-md);
+  border-start-end-radius: var(--salmon-radius-md);
+}
+
+:where(.salmon-data-grid-child, .salmon-data-grid-child > .salmon-data-grid-fill) > .salmon-data-grid-pager {
+  border-end-start-radius: var(--salmon-radius-md);
+  border-end-end-radius: var(--salmon-radius-md);
 }
 
 /* Expand / collapse toggle: a disclosure triangle, like group captions. */

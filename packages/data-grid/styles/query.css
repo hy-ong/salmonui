@@ -257,7 +257,7 @@
   margin: 0;
   z-index: 1000;
   box-sizing: border-box;
-  padding: var(--salmon-space-1);
+  padding: var(--salmon-space-2);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
   line-height: var(--salmon-line-height-tight);

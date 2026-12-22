@@ -2,4 +2,4 @@
    list. The shell and the time list are picker.css; the field is
    date-field.css. */
 
-.salmon-time-picker__popup { padding: var(--salmon-space-1); }
+.salmon-time-picker__popup { padding: var(--salmon-space-2); }

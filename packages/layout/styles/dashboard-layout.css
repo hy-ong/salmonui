@@ -169,8 +169,8 @@
 .salmon-dashboard-resize[data-edge='bottom-end']::after {
   content: '';
   position: absolute;
-  inset-block-end: 2px;
-  inset-inline-end: 2px;
+  inset-block-end: var(--salmon-space-2);
+  inset-inline-end: var(--salmon-space-2);
   inline-size: 6px;
   block-size: 6px;
   border-block-end: 2px solid var(--salmon-border-strong);

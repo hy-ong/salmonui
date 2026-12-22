@@ -83,6 +83,11 @@
   cursor: pointer;
 }
 
+/* Next to an md input (filter and edit dialogs); sm in a cell. */
+.salmon-data-grid-date__button {
+  border-radius: var(--salmon-radius-md);
+}
+
 .salmon-data-grid-date__button:hover,
 .salmon-data-grid-date-picker__nav:hover,
 .salmon-data-grid-date-picker__day:hover {
@@ -92,6 +97,7 @@
 .salmon-data-grid-cell .salmon-data-grid-date__button {
   width: calc(var(--salmon-data-grid-row-height) - 5px);
   height: calc(var(--salmon-data-grid-row-height) - 5px);
+  border-radius: var(--salmon-radius-sm);
 }
 
 /* Calendar glyph: a box with a heavier top edge. */

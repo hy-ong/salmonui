@@ -127,6 +127,9 @@
 }
 
 .salmon-dialog[data-draggable] .salmon-dialog-title {
+  /* The focus ring of the drag handle follows the dialog's top corners. */
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
   cursor: move;
   touch-action: none;
   user-select: none;
@@ -257,10 +260,10 @@
   touch-action: none;
 }
 
-.salmon-dialog-resize-handle[data-edge='bottomEnd'] { inset-block-end: 0; inset-inline-end: 0; cursor: nwse-resize; }
-.salmon-dialog-resize-handle[data-edge='bottomStart'] { inset-block-end: 0; inset-inline-start: 0; cursor: nesw-resize; }
-.salmon-dialog-resize-handle[data-edge='topEnd'] { inset-block-start: 0; inset-inline-end: 0; cursor: nesw-resize; }
-.salmon-dialog-resize-handle[data-edge='topStart'] { inset-block-start: 0; inset-inline-start: 0; cursor: nwse-resize; }
+.salmon-dialog-resize-handle[data-edge='bottomEnd'] { border-end-end-radius: inherit; inset-block-end: 0; inset-inline-end: 0; cursor: nwse-resize; }
+.salmon-dialog-resize-handle[data-edge='bottomStart'] { border-end-start-radius: inherit; inset-block-end: 0; inset-inline-start: 0; cursor: nesw-resize; }
+.salmon-dialog-resize-handle[data-edge='topEnd'] { border-start-end-radius: inherit; inset-block-start: 0; inset-inline-end: 0; cursor: nesw-resize; }
+.salmon-dialog-resize-handle[data-edge='topStart'] { border-start-start-radius: inherit; inset-block-start: 0; inset-inline-start: 0; cursor: nwse-resize; }
 .salmon-dialog-resize-handle:is([data-edge='top'], [data-edge='bottom']) { inset-inline: 12px; inline-size: auto; cursor: ns-resize; }
 .salmon-dialog-resize-handle[data-edge='top'] { inset-block-start: 0; }
 .salmon-dialog-resize-handle[data-edge='bottom'] { inset-block-end: 0; }

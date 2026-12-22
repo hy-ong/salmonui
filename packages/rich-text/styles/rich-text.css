@@ -52,6 +52,11 @@
 .salmon-rich-text[data-toolbar-position='bottom'] > .salmon-rich-text__toolbar {
   border-block-end: 0;
   border-block-start: 1px solid var(--salmon-border-subtle);
+  border-radius: 0;
+}
+.salmon-rich-text[data-toolbar-position='bottom'] > .salmon-rich-text__toolbar:not(:has(+ .salmon-rich-text__status)) {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
 }
 .salmon-rich-text__toolbar[data-overflow='wrap'] {
   flex-wrap: wrap;
@@ -85,6 +90,15 @@
   flex-direction: column;
   min-block-size: 0;
   overflow: auto;
+}
+/* The body clips its content (the source textarea) to the editor's corners where it is the first or last part. */
+.salmon-rich-text__body:first-child {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.salmon-rich-text__body:not(:has(+ :is(.salmon-rich-text__toolbar, .salmon-rich-text__status))) {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
 }
 .salmon-rich-text[data-resizable] > .salmon-rich-text__body {
   resize: vertical;

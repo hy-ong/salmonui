@@ -113,7 +113,7 @@
   block-size: 24px;
   padding: 0;
   border: 1px solid var(--salmon-border-default);
-  border-radius: var(--salmon-radius-sm);
+  border-radius: var(--salmon-radius-md);
   background: none;
 }
 
@@ -145,7 +145,7 @@
   inset-inline-start: 0;
   padding: 2px;
   border: 1px solid var(--salmon-border-subtle);
-  border-radius: var(--salmon-radius-md);
+  border-radius: var(--salmon-radius-lg);
   background: var(--salmon-surface-raised, var(--salmon-surface-base));
   box-shadow: var(--salmon-shadow-md);
   visibility: hidden;

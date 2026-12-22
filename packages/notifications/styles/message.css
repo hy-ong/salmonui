@@ -85,7 +85,7 @@
   margin-inline-end: -4px;
   padding: 0;
   border: 0;
-  border-radius: var(--salmon-radius-sm);
+  border-radius: var(--salmon-radius-md);
   background: transparent;
   color: inherit;
   cursor: pointer;
