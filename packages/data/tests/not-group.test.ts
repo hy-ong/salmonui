@@ -30,3 +30,20 @@ describe('not on filter groups', () => {
     assert.deepEqual(res.rows.map((r) => r[at]), [2, 3]);
   });
 });
+
+describe('blank and open values', () => {
+  it('a blank checklist entry covers every blank cell, a null between bound is open, min skips blanks', () => {
+    const rows = [
+      { id: 1, city: 'Tokyo', qty: 2 },
+      { id: 2, city: '', qty: null },
+      { id: 3, city: null, qty: 5 },
+    ];
+    const server = createJsonQueryHandler(rows, { key: 'id', types: { id: 'number', city: 'string', qty: 'number' } });
+    const read = (q: Record<string, unknown>) => server.handle({ v: 1, id: 'r', query: q }) as WireReadResponse;
+    const ids = (where: unknown) => read({ where }).rows.map((r) => r[0]);
+    assert.deepEqual(ids({ field: 'city', op: 'in', value: [null] }), [2, 3]);
+    assert.deepEqual(ids({ field: 'city', op: 'notIn', value: [null] }), [1]);
+    assert.deepEqual(ids({ field: 'qty', op: 'between', value: [3, null] }), [3]);
+    assert.deepEqual(read({ aggregates: [{ field: 'qty', type: 'min' }] }).aggregates, { qty: { min: 2 } });
+  });
+});

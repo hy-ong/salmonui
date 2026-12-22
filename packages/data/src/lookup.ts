@@ -4,7 +4,7 @@
 // the cache, only uncached keys reach the loader, identical in-flight keys
 // are joined, and entries expire after `ttl` by the injected scheduler.
 
-import { systemScheduler } from './scheduler.js';
+import { abortError, createAbortController, systemScheduler, type AbortControllerLike } from './scheduler.js';
 import { postJson, ProtocolError, type FetchTransportOptions } from './transport.js';
 import type { AbortSignalLike, Json, Scheduler } from './types.js';
 
@@ -40,6 +40,14 @@ interface Entry {
   readonly at: number;
 }
 
+/** One loader call, shared by every `load` waiting for one of its keys. */
+interface Batch {
+  /** Row per requested key (null when the loader did not return it). */
+  readonly rows: Promise<ReadonlyMap<string, unknown>>;
+  readonly controller: AbortControllerLike;
+  consumers: number;
+}
+
 function readPath(row: unknown, path: string): unknown {
   let current = row;
   for (const part of path.split('.')) {
@@ -56,50 +64,94 @@ export function createLookup(options: LookupOptions): CachedLookup {
   const scheduler = options.scheduler ?? systemScheduler();
   const ttl = options.ttl ?? Infinity;
   const cache = new Map<string, Entry>();
-  const inFlight = new Map<string, Promise<void>>();
+  const inFlight = new Map<string, Batch>();
   let loads = 0;
+  let generation = 0;
 
   const fresh = (entry: Entry | undefined): entry is Entry => entry !== undefined && (ttl === Infinity || scheduler.now() - entry.at < ttl);
 
-  async function fetchKeys(keys: Json[], request: LookupRequest): Promise<void> {
+  async function fetchKeys(keys: Json[], request: LookupRequest): Promise<ReadonlyMap<string, unknown>> {
     loads++;
+    const gen = generation;
     const rows = await options.load({ ...request, keys });
     const keyField = options.keyField ?? request.keyField;
     const at = scheduler.now();
+    const found = new Map<string, unknown>();
     for (const row of Array.isArray(rows) ? rows : []) {
       const key = readPath(row, keyField);
-      if (key != null) cache.set(cacheKey(key), { row, at });
+      if (key != null) found.set(cacheKey(key), row);
     }
-    for (const key of keys) {
-      const k = cacheKey(key);
-      if (!fresh(cache.get(k))) cache.set(k, { row: null, at });
-    }
+    for (const key of keys) if (!found.has(cacheKey(key))) found.set(cacheKey(key), null);
+    // Rows requested before an `invalidate()` answer their callers but are not kept.
+    if (gen === generation) for (const [k, row] of found) cache.set(k, { row, at });
+    return found;
   }
+
+  const release = (batch: Batch): void => {
+    for (const [k, b] of inFlight) if (b === batch) inFlight.delete(k);
+  };
+
+  /** Waits for a batch; the loader is aborted only when every waiting caller has aborted. */
+  const join = (batch: Batch, signal: AbortSignalLike): Promise<ReadonlyMap<string, unknown>> => {
+    batch.consumers++;
+    return new Promise((resolve, reject) => {
+      const onAbort = (): void => {
+        signal.removeEventListener('abort', onAbort);
+        reject(abortError(signal));
+        if (--batch.consumers === 0) {
+          release(batch);
+          batch.controller.abort();
+        }
+      };
+      if (signal.aborted) {
+        onAbort();
+        return;
+      }
+      signal.addEventListener('abort', onAbort);
+      batch.rows.then(
+        (rows) => {
+          signal.removeEventListener('abort', onAbort);
+          resolve(rows);
+        },
+        (error: unknown) => {
+          signal.removeEventListener('abort', onAbort);
+          reject(error);
+        },
+      );
+    });
+  };
 
   return {
     async load(request) {
+      const rows = new Map<string, unknown>();
       const missing: Json[] = [];
-      const waits = new Set<Promise<void>>();
+      const waits = new Set<Batch>();
       for (const key of request.keys) {
         const k = cacheKey(key);
-        if (fresh(cache.get(k))) continue;
+        const entry = cache.get(k);
+        if (fresh(entry)) {
+          rows.set(k, entry.row);
+          continue;
+        }
         const pending = inFlight.get(k);
         if (pending) waits.add(pending);
         else missing.push(key);
       }
       if (missing.length) {
-        const promise = fetchKeys(missing, request);
-        const settled = promise.finally(() => {
-          for (const key of missing) if (inFlight.get(cacheKey(key)) === settled) inFlight.delete(cacheKey(key));
-        });
-        for (const key of missing) inFlight.set(cacheKey(key), settled);
-        waits.add(settled);
+        const controller = createAbortController();
+        const batch: Batch = { rows: fetchKeys(missing, { ...request, signal: controller.signal }), controller, consumers: 0 };
+        for (const key of missing) inFlight.set(cacheKey(key), batch);
+        const settled = (): void => release(batch);
+        batch.rows.then(settled, settled);
+        waits.add(batch);
       }
-      await Promise.all(waits);
+      for (const found of await Promise.all([...waits].map((batch) => join(batch, request.signal)))) {
+        for (const [k, row] of found) if (!rows.has(k)) rows.set(k, row);
+      }
       const out: unknown[] = [];
       for (const key of request.keys) {
-        const entry = cache.get(cacheKey(key));
-        if (entry && entry.row !== null) out.push(entry.row);
+        const row = rows.get(cacheKey(key));
+        if (row != null) out.push(row);
       }
       return out;
     },
@@ -108,6 +160,8 @@ export function createLookup(options: LookupOptions): CachedLookup {
       return fresh(entry) ? entry.row : undefined;
     },
     invalidate(key) {
+      generation++;
+      inFlight.clear();
       if (key === undefined) cache.clear();
       else cache.delete(cacheKey(key));
     },

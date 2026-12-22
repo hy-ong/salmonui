@@ -104,15 +104,18 @@ export function predicates(typeOf: (field: string) => WireType): { comparable: (
         return (row) => row[field] != null && cmp(row) <= 0;
       case 'between': {
         const [lo, hi] = value as [unknown, unknown];
-        const ge = condition({ field, op: 'greaterThanOrEqual', value: lo as Json, matchCase, ignoreAccent: accent });
-        const le = condition({ field, op: 'lessThanOrEqual', value: hi as Json, matchCase, ignoreAccent: accent });
-        return (row) => ge(row) && le(row);
+        // A null bound is open.
+        const ge = lo == null ? null : condition({ field, op: 'greaterThanOrEqual', value: lo as Json, matchCase, ignoreAccent: accent });
+        const le = hi == null ? null : condition({ field, op: 'lessThanOrEqual', value: hi as Json, matchCase, ignoreAccent: accent });
+        return (row) => row[field] != null && (!ge || ge(row)) && (!le || le(row));
       }
       case 'in':
       case 'notIn': {
         const list = (Array.isArray(value) ? value : [value]) as unknown[];
         const want = c.op === 'in';
-        return (row) => list.some((v) => eq(row, v)) === want;
+        // One blank entry stands for every blank cell, like the blank facet key.
+        const blanks = list.some(isBlank);
+        return (row) => (isBlank(row[field]) ? blanks : list.some((v) => eq(row, v))) === want;
       }
       case 'like':
       case 'wildcard': {

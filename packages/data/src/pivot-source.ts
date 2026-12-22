@@ -534,6 +534,8 @@ function createRemotePivotEngine(source: JsonPivotSource, options: RemotePivotEn
   let error: unknown = null;
   let destroyed = false;
   let channel: AbortControllerLike | null = null;
+  /** The current model and where have not been answered yet: the next load asks for them, whatever superseded it. */
+  let unanswered = false;
   const listeners = new Set<() => void>();
   const formatters = new Map<string, Intl.NumberFormat>();
   // The engine's defaults: `formats[measure]` (or the calculated field's), else 2 fraction digits, percent for percent show-as kinds.
@@ -569,15 +571,24 @@ function createRemotePivotEngine(source: JsonPivotSource, options: RemotePivotEn
   };
 
   /** Loads a window into the current state (`fresh`: a new model or where). */
-  const load = async (fresh: boolean): Promise<RemotePivotResult> => {
+  const load = async (reload: boolean): Promise<RemotePivotResult> => {
     if (destroyed) return current;
+    const fresh = reload || unanswered;
+    unanswered = fresh;
     channel?.abort();
     const controller = createAbortController();
     channel = controller;
     const target = fresh ? newState(model) : state;
     const w = clamp(view, !fresh && state.resultVersion !== '');
     const headers = fresh || !covers(target.rows.held, w.rows[0], w.rows[1]) || !covers(target.columns.held, w.columns[0], w.columns[1]);
-    if (!headers && target.blocks.some((b) => b.r0 <= w.rows[0] && w.rows[1] <= b.r1 && b.c0 <= w.columns[0] && w.columns[1] <= b.c1)) return current;
+    if (!headers && target.blocks.some((b) => b.r0 <= w.rows[0] && w.rows[1] <= b.r1 && b.c0 <= w.columns[0] && w.columns[1] <= b.c1)) {
+      channel = null;
+      if (status !== 'error') return current;
+      // The window that failed to load is no longer shown.
+      status = 'ready';
+      error = null;
+      return publish();
+    }
     if (fresh) {
       status = 'computing';
       publish();
@@ -594,6 +605,7 @@ function createRemotePivotEngine(source: JsonPivotSource, options: RemotePivotEn
       applyResponse(state, response, w, maxBlocks);
       status = 'ready';
       error = null;
+      unanswered = false;
     } catch (e) {
       if (controller.signal.aborted) return current;
       status = 'error';

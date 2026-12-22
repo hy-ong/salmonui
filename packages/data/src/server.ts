@@ -104,7 +104,7 @@ export function createJsonQueryHandler(initial: readonly Obj[], options: JsonQue
 
   const compareValues = (a: unknown, b: unknown): number => {
     if (a === b) return 0;
-    if (a === null || a === undefined) return -1;
+    if (a === null || a === undefined) return b === null || b === undefined ? 0 : -1;
     if (b === null || b === undefined) return 1;
     if (a instanceof Date) a = a.getTime();
     if (b instanceof Date) b = b.getTime();
@@ -163,7 +163,7 @@ export function createJsonQueryHandler(initial: readonly Obj[], options: JsonQue
           v = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
           break;
         case 'min':
-          v = values.reduce((a, b) => (a === undefined || compareValues(b, a) < 0 ? b : a), undefined as unknown) ?? null;
+          v = values.reduce((a, b) => (b !== null && b !== undefined && (a === undefined || compareValues(b, a) < 0) ? b : a), undefined as unknown) ?? null;
           break;
         case 'max':
           v = values.reduce((a, b) => (a === undefined || compareValues(b, a) > 0 ? b : a), undefined as unknown) ?? null;
@@ -361,10 +361,13 @@ export function createJsonQueryHandler(initial: readonly Obj[], options: JsonQue
     const find = (key: Json): number => data.findIndex((r) => String(r[options.key]) === String(key));
     const next = data.slice();
     const pf = options.parentField;
+    /** Dates arrive as epoch milliseconds. */
+    const revive = (f: string, v: unknown): unknown => (typeOf(f) === 'date' && typeof v === 'number' ? new Date(v) : v);
+    const removedKeys: string[] = [];
 
     w.added.forEach((t, index) => {
       const row: Obj = {};
-      fields.forEach((f, i) => (row[f] = t[i]));
+      fields.forEach((f, i) => (row[f] = revive(f, t[i])));
       if (row[options.key] === null || row[options.key] === undefined) row[options.key] = options.nextKey ? options.nextKey() : `k${++keySeq}`;
       if (vf) row[vf] = 1;
       const parent = w.parents?.[index];
@@ -389,10 +392,7 @@ export function createJsonQueryHandler(initial: readonly Obj[], options: JsonQue
         continue;
       }
       const row: Obj = { ...current };
-      for (const f of Object.keys(c.set)) {
-        const v = c.set[f];
-        row[f] = typeOf(f) === 'date' && typeof v === 'number' ? new Date(v) : v;
-      }
+      for (const f of Object.keys(c.set)) row[f] = revive(f, c.set[f]);
       if (vf) row[vf] = Number(current[vf] ?? 0) + 1;
       const problems = options.validate?.(row) ?? [];
       if (problems.length) {
@@ -414,12 +414,13 @@ export function createJsonQueryHandler(initial: readonly Obj[], options: JsonQue
         continue;
       }
       next.splice(next.indexOf(current), 1);
+      removedKeys.push(String(r.key));
       ok.push({ key: r.key });
     }
-    if (pf && w.removed.length) {
+    if (pf && removedKeys.length) {
       // Deleting a parent deletes its subtree, also for descendants the request did not list.
-      const gone = new Set(data.filter((r) => !next.includes(r)).map((r) => String(r[options.key])));
-      for (let grew = gone.size > 0; grew; ) {
+      const gone = new Set(removedKeys);
+      for (let grew = true; grew; ) {
         grew = false;
         for (let i = next.length - 1; i >= 0; i--) {
           const p = parentKeyOf(next[i] as Obj, pf);

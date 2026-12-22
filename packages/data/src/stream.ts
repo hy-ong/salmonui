@@ -202,6 +202,7 @@ export function createLiveDataSource<Row>(options: LiveDataSourceOptions<Row>): 
     stream = { controller, cleanup: undefined, generation: gen };
     const cleanup = options.connect(query, emitter, controller.signal);
     if (stream && stream.generation === gen) stream.cleanup = cleanup;
+    else if (typeof cleanup === 'function') cleanup(); // failed or closed while connecting
   };
 
   const closeStream = (): void => {
@@ -216,18 +217,30 @@ export function createLiveDataSource<Row>(options: LiveDataSourceOptions<Row>): 
     mode: 'live',
     capabilities: Object.freeze({ ...(options.initial.capabilities ?? {}), reload: true }),
     async read(request) {
-      const version = ++snapshotVersion;
+      // Checklist values are not rows of the grid.
+      if (request.facet) return options.initial.read(request);
+      // Lazy group levels and tree children are parts of the view: patches apply to the main result only.
+      const main = !request.groupPath && request.parentRowId === undefined;
+      const version = main ? ++snapshotVersion : snapshotVersion;
       const key = structuralQueryKey(request.query);
       if (key !== streamKey) {
         closeStream();
         generation++;
         streamKey = key;
+        if (!main) {
+          // Rows of the previous query are not part of this view.
+          rows = [];
+          index = null;
+          total = undefined;
+        }
       }
       const result = await options.initial.read(request);
       if (version === snapshotVersion) {
-        rows = result.rows;
-        index = null;
-        total = result.totalRowCount;
+        if (main) {
+          rows = result.rows;
+          index = null;
+          total = result.totalRowCount;
+        }
         if (!stream && streamKey === key) open(request.query, 0);
       }
       return result;

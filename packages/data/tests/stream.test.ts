@@ -45,6 +45,17 @@ describe('live source', () => {
     return { source, emitters, events, scheduler, errors };
   }
 
+  it('facet and group reads leave the live rows in place', async () => {
+    const { source, emitters } = live();
+    await source.read(request(query()));
+    await source.read(request(query(), { facet: { columnId: 'ShipCity' } }));
+    await source.read(request(query({ grouping: [{ columnId: 'ShipCity', direction: 'asc' }] as never }), { groupPath: [] }));
+    await source.read(request(query()));
+    await source.read(request(query(), { facet: { columnId: 'ShipCity' } }));
+    assert.equal(source.getRows().length, 20);
+    assert.equal(emitters.at(-1)!.closed, false);
+  });
+
   it('applies tuple patch messages by id and adjusts totalRowCount by the delta', async () => {
     const { source, emitters, events } = live();
     await source.read(request(query()));
@@ -143,6 +154,18 @@ describe('grid-state storage (single state)', () => {
     assert.equal(stale.status, 'conflict');
     await storage.remove('orders');
     assert.equal(map.size, 0);
+  });
+
+  it('JSON-protocol storage rejects when the server answers with an error', async () => {
+    const fetch = async () => ({
+      ok: true,
+      status: 200,
+      statusText: 'OK',
+      headers: { get: () => 'application/json' },
+      json: async () => ({ v: 1, error: { code: 'forbidden', message: 'No access' } }),
+      text: async () => '',
+    });
+    await assert.rejects(createJsonStateStorage({ url: '/api/state', fetch }).save('orders', state), /No access/);
   });
 
   it('JSON-protocol storage against the reference handler', async () => {

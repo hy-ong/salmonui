@@ -123,12 +123,19 @@ export function createBatchingTransport(send: (batch: WireBatchRequest, ctx: Tra
       if (--live === 0) controller.abort();
     };
     for (const p of items) (p as Pending & { onAbort?: () => void }).onAbort = () => settle(p);
-    send({ v: 1, batch: items.map((p) => p.request) }, { signal: controller.signal }).then(
-      (response) => {
+    send({ v: 1, batch: items.map((p) => p.request) }, { signal: controller.signal }).then((response) => {
+      const answer = response as Partial<WireBatchResponse> & Pick<WireResponse, 'error'>;
+      // The server refused the batch as a whole.
+      if (answer.error) throw new ProtocolError(answer.error.code, answer.error.message);
+      const batch = answer.batch;
+      if (!Array.isArray(batch)) throw new ProtocolError('batch-mismatch', 'The response has no batch array.');
+      return batch as WireBatchResponse['batch'];
+    }).then(
+      (batch) => {
         items.forEach((p, i) => {
           if (p.done) return;
           p.done = true;
-          const r = response.batch[i];
+          const r = batch[i];
           if (!r) p.reject(new ProtocolError('batch-mismatch', `Batch response has no entry ${i}.`));
           else {
             try {

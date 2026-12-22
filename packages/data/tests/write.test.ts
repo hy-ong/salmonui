@@ -55,7 +55,7 @@ describe('optimistic writes', () => {
     const pending = source.write(writeRequest({ mode: 'cell', changed: [change(row, 'Freight', 5)] }));
 
     assert.equal(events.length, 1, 'optimistic patch emitted synchronously');
-    assert.deepEqual(events[0], { type: 'patch', rows: source.getRows(), updated: ['10248'], added: [], removed: [] });
+    assert.deepEqual(events[0], { type: 'patch', rows: source.getRows(), updated: ['10248'], added: [], removed: [], totalRowCount: 240 });
     assert.equal((source.getRows()[0] as Tuple)[F('Freight')], 5);
     assert.deepEqual(writes[0], { rows: ['10248'], cells: ['10248:Freight'] });
     assert.deepEqual([...source.getWriteState().pending], ['10248']);
@@ -149,6 +149,44 @@ describe('optimistic writes', () => {
     assert.equal(events.at(-1)!.type, 'reset');
     assert.equal(source.getWriteState().pending.size, 0);
   });
+
+  it('a new query while a write is in flight neither aborts the write nor receives its rows', async () => {
+    const { transport, calls } = manualTransport(orderServer());
+    const { source } = setup(transport);
+    const read = source.read(request(query({ paging: { page: 1, pageSize: 5 } })));
+    await settle();
+    calls[0]!.resolve();
+    const page = await read;
+    const pending = source.write(writeRequest({ deleted: [{ rowId: '10248', row: page.rows[0] as Tuple }] }));
+    await settle();
+    const sorted = source.read(request(query({ paging: { page: 1, pageSize: 5 }, sorting: [{ columnId: 'OrderID', direction: 'desc' }] })));
+    await settle();
+    assert.equal(calls[1]!.signal.aborted, false);
+    calls[2]!.resolve();
+    await sorted;
+    const shown = source.getRows().map((r) => (r as Tuple)[0]);
+    calls[1]!.reject(new TypeError('offline'));
+    await assert.rejects(pending, TypeError);
+    assert.deepEqual(source.getRows().map((r) => (r as Tuple)[0]), shown, 'the rollback leaves the new page alone');
+  });
+
+  it('write events keep the total of the paged result', async () => {
+    const { source, events } = setup();
+    const page = await source.read(request(query({ paging: { page: 1, pageSize: 10 }, filters: [{ columnId: 'OrderID', operator: 'lessThan', value: 10288, predicate: 'and', source: 'api' }] })));
+    await source.write(writeRequest({ deleted: [{ rowId: '10248', row: page.rows[0] as Tuple }] }));
+    assert.deepEqual(events.map((e) => (e as { totalRowCount?: number }).totalRowCount), [39]);
+  });
+
+  it('identical writes in flight are sent separately', async () => {
+    const { transport, calls } = manualTransport(orderServer());
+    const { source } = setup(transport);
+    const row = ORDER_FIELDS.map(() => null);
+    const writes = ['t1', 't2'].map((tempId) => source.write(writeRequest({ mode: 'dialog', added: [{ tempId, row }] })));
+    await settle();
+    assert.equal(calls.length, 2);
+    for (const call of calls) call.resolve();
+    await Promise.all(writes);
+  });
 });
 
 describe('pessimistic writes', () => {
@@ -180,5 +218,13 @@ describe('pessimistic writes', () => {
       { key: 10249, set: { ShipName: 'X' }, version: '1' },
     ]);
     assert.equal(sent.length, 2, 'one read + one write');
+  });
+
+  it('sends Date values as epoch milliseconds', async () => {
+    const { server, source } = setup();
+    const page = await source.read(request(query({ paging: { page: 1, pageSize: 3 } })));
+    const date = new Date(Date.UTC(2025, 5, 1));
+    await source.write(writeRequest({ changed: [change(page.rows[0] as Tuple, 'OrderDate', date)] }));
+    assert.deepEqual(server.rows()[0]!['OrderDate'], date);
   });
 });
