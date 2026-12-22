@@ -116,7 +116,8 @@ export function QuickInfo(props: QuickInfoProps) {
   const [title, setTitle] = useState('');
   const o = props.occurrence;
   const ctx: SchedulerQuickInfoContext<unknown> = { kind: o ? 'event' : 'cell', row: o?.event.row ?? null, start: new Date(props.start), end: new Date(props.end), allDay: props.allDay, close: props.onClose };
-  const rangeText = o ? fmt.range(o) : props.allDay ? fmt.fullDate(zone.day(props.start)) : `${fmt.fullDate(zone.day(props.start))}, ${fmt.time(zone.wall(props.start))} – ${fmt.time(zone.wall(props.end))}`;
+  const several = zone.day(props.start) !== zone.day(Math.max(props.start, props.end - 1));
+  const rangeText = o || several ? fmt.range(o ?? props) : props.allDay ? fmt.fullDate(zone.day(props.start)) : `${fmt.fullDate(zone.day(props.start))}, ${fmt.time(zone.wall(props.start))} – ${fmt.time(zone.wall(props.end))}`;
   const c = props.config;
   return (
     <SchedulerPopover anchor={props.anchor} onClose={props.onClose} className="salmon-scheduler__quick-info" kind={o ? 'event' : 'cell'}>
@@ -144,7 +145,7 @@ export function QuickInfo(props: QuickInfoProps) {
               value={title}
               onChange={(e) => setTitle(e.currentTarget.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
                   e.preventDefault();
                   props.onSaveTitle(title);
                 }

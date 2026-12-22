@@ -254,7 +254,7 @@ export function Scheduler<Row = Record<string, unknown>>(props: SchedulerProps<R
     const dayNum = make({ day: 'numeric' });
     const full = make({ dateStyle: 'full' });
     const md = make({ month: 'short', day: 'numeric' });
-    const dateFmt = make(props.dateFormat ?? { dateStyle: 'medium' });
+    const dateFmt = make(entry.dateFormat ?? props.dateFormat ?? { dateStyle: 'medium' });
     // ICU versions (Node on the server, the browser on the client) differ in thin, narrow no-break and
     // no-break spaces; `n` (`intlSpaces`) normalizes them so server and client text match on hydration.
     return {
@@ -277,7 +277,7 @@ export function Scheduler<Row = Record<string, unknown>>(props: SchedulerProps<R
         return n(`${dateFmt.format(ws)} ${time.format(ws)} – ${dateFmt.format(we)} ${time.format(we)}`);
       },
     };
-  }, [locale, props.calendar, props.hourCycle, JSON.stringify(props.dateFormat ?? null), zone]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [locale, props.calendar, props.hourCycle, JSON.stringify(entry.dateFormat ?? props.dateFormat ?? null), zone]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rangeText = n((() => {
     if (!page || anchor === null) return '';
@@ -289,7 +289,7 @@ export function Scheduler<Row = Record<string, unknown>>(props: SchedulerProps<R
         const f = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC', ...(props.calendar ? { calendar: props.calendar } : {}) });
         return months === 1 ? f.format(anchor * DAY_MS) : f.formatRange(anchor * DAY_MS, addMonthsDay(anchor, months - 1) * DAY_MS);
       }
-      const f = new Intl.DateTimeFormat(locale, { ...(props.dateFormat ?? { month: 'short', day: 'numeric', year: 'numeric' }), timeZone: 'UTC', ...(props.calendar ? { calendar: props.calendar } : {}) });
+      const f = new Intl.DateTimeFormat(locale, { ...(entry.dateFormat ?? props.dateFormat ?? { month: 'short', day: 'numeric', year: 'numeric' }), timeZone: 'UTC', ...(props.calendar ? { calendar: props.calendar } : {}) });
       return first === last ? new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC', calendar: props.calendar } as Intl.DateTimeFormatOptions).format(first * DAY_MS) : f.formatRange(first * DAY_MS, last * DAY_MS);
     } catch {
       return `${fromDays(first)} – ${fromDays(last)}`;
@@ -313,7 +313,11 @@ export function Scheduler<Row = Record<string, unknown>>(props: SchedulerProps<R
     // The read runs in the interaction chunk (asynchronous either way).
     const req = { range, view: entry.type, signal: ctrl.signal, ...(lazyKey !== null ? { resourceIds: store.getSnapshot().rendered?.ids ?? [] } : {}) };
     void withInteract().then((m) => m.remoteRead(store, latest, source, req));
-    return () => ctrl.abort();
+    return () => {
+      ctrl.abort();
+      // The aborted read reports nothing; the next read (if any) sets it again.
+      store.set({ loading: false });
+    };
   }, [remote, props.data, rangeKey, entry.type, reloadToken, lazyKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const writes = useRef(new Set<AbortController>());
   useEffect(() => {
@@ -390,12 +394,13 @@ export function Scheduler<Row = Record<string, unknown>>(props: SchedulerProps<R
   const findOccurrence = (key: string): Occurrence<Row> | null => {
     const recs = currentRecords();
     if (!recs || !zone || !rctx) return null;
+    // An id may contain `@` itself (iCalendar UIDs): the whole key first, then `id@start`.
     const at = key.lastIndexOf('@');
-    const idText = at > 0 ? key.slice(0, at) : key;
-    const rec = recs.records.find((r) => String(r.id) === idText);
+    const whole = recs.records.find((r) => String(r.id) === key);
+    const rec = whole ?? (at > 0 ? recs.records.find((r) => String(r.id) === key.slice(0, at)) : undefined);
     if (!rec) return null;
-    if (at > 0 && rec.recurrenceRule) return occurrenceAt(rec, Number(key.slice(at + 1)), { zone, zoneFor: rctx.zoneFor });
-    return { key: idText, eventId: rec.id, start: rec.start, end: rec.end, allDay: rec.allDay, generated: false, seriesId: rec.recurrenceId, event: rec };
+    if (!whole && rec.recurrenceRule) return occurrenceAt(rec, Number(key.slice(at + 1)), { zone, zoneFor: rctx.zoneFor });
+    return { key: String(rec.id), eventId: rec.id, start: rec.start, end: rec.end, allDay: rec.allDay, generated: false, seriesId: rec.recurrenceId, event: rec };
   };
 
   /** Applies a write set: local copy, after-event, remote write with pending state and revert. */
@@ -463,7 +468,7 @@ export function Scheduler<Row = Record<string, unknown>>(props: SchedulerProps<R
       }
     }
     const draft = { ...(rec.row as object) } as Row;
-    if (!overlapCheck(draft, start, end, rec.id, target.generated ? target.start : undefined, source, changes.resources ?? rec.resources)) return { status: 'rejected', rows: [], reason: 'overlap' };
+    if (!overlapCheck(draft, start, end, rec.id, scope === 'occurrence' && target.generated ? target.start : undefined, source, changes.resources ?? rec.resources)) return { status: 'rejected', rows: [], reason: 'overlap' };
     if (p.onBeforeSave) {
       const e = makeEvent('beforeSave', source, {
         row: draft,
@@ -516,6 +521,8 @@ export function Scheduler<Row = Record<string, unknown>>(props: SchedulerProps<R
     const p = latest.current;
     const ed = typeof p.editing === 'object' ? p.editing : {};
     if (ed.dialog === false) return;
+    // The error of an earlier editor (its alert replaced the dialog) is not this one's.
+    setEditorError(null);
     const start = o ? o.start : (cells?.start ?? 0);
     const end = o ? o.end : (cells?.end ?? 0);
     openPopup({ kind: 'editor', key: o?.key, cells: cells ?? undefined, mode, payload: { scope, title, rule }, returnFocus: globalThis.document?.activeElement ?? null }, (o?.event.row as Row | undefined) ?? null, start, end, source);
@@ -640,7 +647,7 @@ export function Scheduler<Row = Record<string, unknown>>(props: SchedulerProps<R
       if ('key' in target) {
         const occ = findOccurrence(target.key);
         if (!occ || !can.edit || occ.event.readOnly || occ.event.block) return false;
-        store.set({ inline: { key: target.key, text }, popup: null });
+        store.set({ inline: { key: target.key, part: target.part, text }, popup: null });
         return true;
       }
       if (!can.add) return false;
@@ -776,10 +783,18 @@ export function Scheduler<Row = Record<string, unknown>>(props: SchedulerProps<R
   const [clip] = useState((): { current: import('./interact.js').SchedulerClipboard<Row> | null } => ({ current: null }));
   const hostRef = useRef(interactHost);
   const selectedIdsKey = props.selectedEventIds === undefined ? null : JSON.stringify(props.selectedEventIds);
+  // The prop is re-applied when it or the visible occurrences change, not on every render (user selections stay).
+  const appliedSelection = useRef('');
   useLayoutEffect(() => {
-    if (selectedIdsKey === null) return;
+    if (selectedIdsKey === null) {
+      appliedSelection.current = '';
+      return;
+    }
     const ids = new Set((JSON.parse(selectedIdsKey) as EventId[]).map(String));
     const keys = (occurrences as Occurrence<Row>[]).filter((o) => ids.has(String(o.eventId)) || (o.seriesId !== undefined && ids.has(String(o.seriesId)))).map((o) => o.key);
+    const signature = JSON.stringify([selectedIdsKey, keys]);
+    if (signature === appliedSelection.current) return;
+    appliedSelection.current = signature;
     const cur = store.getSnapshot().selectedEventKeys;
     if (keys.length !== cur.length || keys.some((k, i) => k !== cur[i])) store.set({ selectedEventKeys: keys.length ? keys : EMPTY });
   }, [selectedIdsKey, occurrences]); // eslint-disable-line react-hooks/exhaustive-deps

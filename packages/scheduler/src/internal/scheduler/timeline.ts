@@ -45,7 +45,7 @@ export function layoutTimelineRow<Row>(occs: readonly Occurrence<Row>[], columns
     const s = positionOf(columns, ws);
     let e = positionOf(columns, we);
     // An event inside a gap (hidden hours) has no length on the axis.
-    if (e <= s && ws < we) continue;
+    if (e <= s && (ws < we || ws < (columns[Math.floor(s)]?.start ?? Infinity))) continue;
     if (e < s + MIN_SPAN) e = Math.min(n, s + MIN_SPAN);
     if (s >= n) continue;
     items.push({ o, s, e, cb: ws < first.start, ca: we > last.end });

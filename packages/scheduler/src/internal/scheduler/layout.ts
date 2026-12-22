@@ -145,6 +145,8 @@ export function layoutDays<Row>(occs: readonly Occurrence<Row>[], options: DayLa
       const dayStart = d * DAY_MS;
       let top = Math.max(0, (ws - dayStart) / MINUTE_MS) - startMinute;
       let bottom = Math.min(1440, (we - dayStart) / MINUTE_MS) - startMinute;
+      // Over before the visible hours: the minimum height must not bring it back.
+      if (top < 0 && bottom <= 0) continue;
       const cb = d > sd || top < 0;
       const ca = d < ed || bottom > endMinute - startMinute;
       top = Math.max(0, top);

@@ -34,16 +34,16 @@ export function instantOf(value: unknown, zone: ZoneConverter, eventZone?: ZoneC
   return null;
 }
 
-/** Writes an instant in the style of `previous` (a `Date`, an ISO instant string, a plain object or epoch ms). */
-export function writeTime(epochMs: number, previous: unknown, zone: ZoneConverter): unknown {
+/** Writes an instant in the style of `previous` (a `Date`, an ISO instant string, a plain object or epoch ms); a date-only string gets a time when the value needs one. */
+export function writeTime(epochMs: number, previous: unknown, zone: ZoneConverter, allDay: boolean): unknown {
   if (previous instanceof Date || previous === undefined || previous === null) return new Date(epochMs);
   if (typeof previous === 'number') return epochMs;
   if (typeof previous === 'string') {
     const p = parseIso(previous);
     if (p && p.offset === null) {
-      const d = new Date(zone.wall(epochMs));
-      const iso = d.toISOString().slice(0, 19);
-      return p.time ? iso : iso.slice(0, 10);
+      const wall = zone.wall(epochMs);
+      const iso = new Date(wall).toISOString().slice(0, 19);
+      return p.time || (!allDay && wall % DAY_MS !== 0) ? iso : iso.slice(0, 10);
     }
     return new Date(epochMs).toISOString();
   }
@@ -135,7 +135,7 @@ export function normalizeEvent<Row>(row: Row, ctx: NormalizeContext): EventRecor
     endTimeZone,
     recurrenceRule: optStr(r[f.recurrenceRule]),
     recurrenceId: optId(r[f.recurrenceId]),
-    recurrenceExceptions: exceptionsOf(r[f.recurrenceExceptions], ctx.zone, sz),
+    recurrenceExceptions: exceptionsOf(r[f.recurrenceExceptions], ctx.zone, allDay ? undefined : sz),
     followingId: optId(r[f.followingId]),
     resources: Object.freeze(resources),
     row,
@@ -180,16 +180,19 @@ export function writeRow<Row>(base: Row, changes: EventChanges, ctx: NormalizeCo
   set(f.description, changes.description);
   set(f.allDay, changes.allDay);
   const allDay = bool(r[f.allDay]);
-  if (changes.start !== undefined) r[f.start] = writeTime(changes.start, r[f.start], ctx.zone);
+  set(f.startTimeZone, changes.startTimeZone);
+  set(f.endTimeZone, changes.endTimeZone);
+  // Floating values are written in the zone `normalizeEvent` reads them in.
+  const startZone = allDay ? undefined : optStr(r[f.startTimeZone]);
+  const endZone = allDay ? undefined : (optStr(r[f.endTimeZone]) ?? startZone);
+  if (changes.start !== undefined) r[f.start] = writeTime(changes.start, r[f.start], startZone ? ctx.zoneFor(startZone) : ctx.zone, allDay);
   if (changes.end !== undefined) {
     // All-day ends are written as the exclusive midnight, as they are read.
-    r[f.end] = writeTime(allDay ? ctx.zone.dayStart(Math.ceil((ctx.zone.wall(changes.end) - 1) / DAY_MS)) : changes.end, r[f.end] ?? r[f.start], ctx.zone);
+    r[f.end] = writeTime(allDay ? ctx.zone.dayStart(Math.ceil((ctx.zone.wall(changes.end) - 1) / DAY_MS)) : changes.end, r[f.end] ?? r[f.start], endZone ? ctx.zoneFor(endZone) : ctx.zone, allDay);
   }
   set(f.recurrenceRule, changes.recurrenceRule);
   set(f.recurrenceId, changes.recurrenceId);
   set(f.followingId, changes.followingId);
-  set(f.startTimeZone, changes.startTimeZone);
-  set(f.endTimeZone, changes.endTimeZone);
   if (changes.recurrenceExceptions !== undefined) {
     const prev = r[f.recurrenceExceptions];
     r[f.recurrenceExceptions] = Array.isArray(prev) ? changes.recurrenceExceptions.map((t) => new Date(t)) : changes.recurrenceExceptions.map(exceptionStamp).join(',');
