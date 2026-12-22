@@ -55,6 +55,18 @@ frame; React does not render. `onResizeStart([idA, idB])` fires first,
 `onSizesChange(sizes)` once on release, with each pane in its own unit (a
 percent pane stays a percent). Escape cancels a drag.
 
+With `lazy` the panes stay put during a drag and only the separator moves, as
+a preview held within the limits; the sizes apply on release, with one
+`onSizesChange` and no `onResize`. Keyboard resizing is unchanged.
+
+`onSeparatorDoubleClick(paneIds, event)` fires on a double click on a
+separator that can resize. `resetOnDoubleClick` then puts both panes back to
+their `defaultSizes` / `defaultSize` (a pane with neither shares the rest
+again) and calls `onSizesChange`; `event.preventDefault()` in your handler
+skips the reset.
+
+`handleIcon` puts a grip in the middle of every separator; it is decorative.
+
 The separator is a 1 px line with a 24 px touch hit area (there is
 the size is not configurable). Pointer events cover mouse, touch and pen.
 
@@ -124,7 +136,7 @@ the Tab order when their separator is focusable, and in it when it is not.
   `.salmon-splitter[data-orientation]`, `.salmon-splitter-pane[data-pane]`
   (`data-collapsed`), `.salmon-splitter-separator` (`data-dragging`,
   `data-disabled`), `.salmon-splitter-collapse` (`data-side`,
-  `data-pane-id`). Content is `ReactNode`; React owns the
+  `data-pane-id`), `.salmon-splitter-handle`. Content is `ReactNode`; React owns the
   lifecycle.
 
 API reference: [`@salmonui/layout/splitter`](/docs/reference/layout/splitter).

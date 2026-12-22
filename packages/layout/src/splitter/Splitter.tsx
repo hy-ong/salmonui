@@ -6,7 +6,7 @@
 // writes `flex-basis` once per frame through internal/pointer-drag.ts and
 // calls `onResize`; React state changes once, on release (`onSizesChange`).
 
-import { Children, isValidElement, useId, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode, type Ref, type TransitionEvent } from 'react';
+import { Children, isValidElement, useId, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode, type Ref, type TransitionEvent } from 'react';
 import { startPointerDrag } from '@salmonui/core/internal/pointer-drag';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
@@ -94,6 +94,14 @@ export interface SplitterProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onR
   readonly disabled?: boolean | undefined;
   /** Icons of the collapse buttons: `start` points to the previous side, `end` to the next one. */
   readonly collapseIcon?: { readonly start?: ReactNode; readonly end?: ReactNode } | undefined;
+  /** Drag only a preview of the separator and resize the panes on release. Default false. */
+  readonly lazy?: boolean | undefined;
+  /** A grip centered on every separator. Default: none, the separator is a line. */
+  readonly handleIcon?: ReactNode;
+  /** A double click on a separator that can resize. */
+  readonly onSeparatorDoubleClick?: ((paneIds: readonly [string, string], event: MouseEvent<HTMLDivElement>) => void) | undefined;
+  /** A double click puts both panes back to `defaultSizes` / `defaultSize`. Default false. */
+  readonly resetOnDoubleClick?: boolean | undefined;
   /** Do not render the content of collapsed panes. Default false. */
   readonly unmountCollapsed?: boolean | undefined;
   /** Transition pane sizes on collapse and expand. Default false. */
@@ -150,7 +158,7 @@ const CHEVRONS = { horizontal: ['M10 4 6 8l4 4', 'm6 4 4 4-4 4'], vertical: ['m4
 
 /** Splitter (`.salmon-splitter`, `data-orientation`). */
 export function Splitter(props: SplitterProps): ReactElement {
-  const { children, panes: panesProp, orientation = 'horizontal', sizes: sizesProp, defaultSizes, onSizesChange, onResizeStart, onResize, disabled, collapseIcon, unmountCollapsed, animated, localeText: ownText, className, ref, ...rest } = props;
+  const { children, panes: panesProp, orientation = 'horizontal', sizes: sizesProp, defaultSizes, onSizesChange, onResizeStart, onResize, disabled, collapseIcon, unmountCollapsed, animated, lazy, handleIcon, onSeparatorDoubleClick, resetOnDoubleClick, localeText: ownText, className, ref, ...rest } = props;
   const localeText = useLocaleText('splitter', ownText);
   const panes: Pane[] = panesProp
     ? [...panesProp]
@@ -249,8 +257,10 @@ export function Splitter(props: SplitterProps): ReactElement {
       eb.style.flex = fb;
     };
     let last = { [a.id]: a0, [b.id]: b0 };
+    /** The size of the first pane after moving `delta` px, within both panes' limits. */
+    const clamp = (delta: number): number => Math.min(Math.max(a0 + delta, lo), Math.max(lo, hi));
     const apply = (delta: number): Record<string, number> => {
-      const na = Math.min(Math.max(a0 + delta, lo), Math.max(lo, hi));
+      const na = clamp(delta);
       const nb = a0 + b0 - na;
       if (setA) ea.style.flex = `0 0 ${na}px`;
       if (setB) eb.style.flex = `0 0 ${nb}px`;
@@ -267,7 +277,7 @@ export function Splitter(props: SplitterProps): ReactElement {
       // After the callback, so it can still measure the resized panes; React renders the new sizes next.
       restore();
     };
-    return { apply, commit, a0, lo, hi, cancel: restore, ids: [a.id, b.id] as const };
+    return { clamp, apply, commit, a0, lo, hi, cancel: restore, ids: [a.id, b.id] as const };
   };
   const logical = (dx: number, dy: number): number => {
     if (!horizontal) return dy;
@@ -283,13 +293,24 @@ export function Splitter(props: SplitterProps): ReactElement {
     const r = begin(i);
     const started = startPointerDrag(e.nativeEvent, sep, {
       onMove: (d) => {
-        const next = r.apply(logical(d.dx, d.dy));
-        latest.current.onResize?.(next);
+        const delta = logical(d.dx, d.dy);
+        if (!lazy) {
+          latest.current.onResize?.(r.apply(delta));
+          return;
+        }
+        // Only the separator moves; `logical` turns the offset back into a physical one under RTL.
+        const offset = r.clamp(delta) - r.a0;
+        sep.style.transform = horizontal ? `translateX(${logical(offset, 0)}px)` : `translateY(${offset}px)`;
       },
       onEnd: (d, cancelled) => {
         sep.removeAttribute('data-dragging');
-        if (!cancelled && (d.dx || d.dy)) r.commit();
-        else r.cancel();
+        if (lazy) sep.style.transform = '';
+        if (cancelled || !(d.dx || d.dy)) {
+          r.cancel();
+          return;
+        }
+        if (lazy) r.apply(logical(d.dx, d.dy));
+        r.commit();
       },
     });
     if (started) {
@@ -323,6 +344,21 @@ export function Splitter(props: SplitterProps): ReactElement {
     if (horizontal && (e.key === fwd || e.key === back)) delta = logical(delta, 0);
     r.apply(delta);
     r.commit();
+  };
+
+  const onDoubleClick = (i: number) => (e: MouseEvent<HTMLDivElement>) => {
+    const pair = [panes[i] as Pane, panes[i + 1] as Pane] as const;
+    onSeparatorDoubleClick?.([pair[0].id, pair[1].id], e);
+    if (!resetOnDoubleClick || e.defaultPrevented) return;
+    root.current?.removeAttribute('data-animating');
+    const next: Record<string, SplitterSize> = { ...sizes };
+    for (const p of pair) {
+      const size = defaultSizes?.[p.id] ?? p.defaultSize;
+      if (size === undefined) delete next[p.id];
+      else next[p.id] = size;
+    }
+    if (sizesProp === undefined) setInnerSizes(next);
+    onSizesChange?.(next);
   };
 
   const label = localeText?.resizePane ?? 'Resize';
@@ -389,8 +425,16 @@ export function Splitter(props: SplitterProps): ReactElement {
           tabIndex={active ? 0 : undefined}
           data-disabled={active ? undefined : ''}
           onPointerDown={active ? onPointerDown(i - 1) : undefined}
+          data-lazy={lazy ? '' : undefined}
           onKeyDown={active ? onKeyDown(i - 1) : undefined}
-        />,
+          onDoubleClick={active && (onSeparatorDoubleClick || resetOnDoubleClick) ? onDoubleClick(i - 1) : undefined}
+        >
+          {handleIcon === undefined || handleIcon === null ? null : (
+            <span className="salmon-splitter-handle" aria-hidden="true">
+              {handleIcon}
+            </span>
+          )}
+        </div>,
       );
       const before = collapseButton(prev, 'start', p, active);
       const after = collapseButton(p, 'end', prev, active);

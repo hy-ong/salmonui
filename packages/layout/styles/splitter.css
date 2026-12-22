@@ -66,6 +66,24 @@
   box-shadow: 0 0 0 var(--salmon-state-focus-ring-width) var(--salmon-state-focus-ring);
 }
 
+.salmon-splitter-handle {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  display: flex;
+  translate: calc(-50% * var(--salmon-dir, 1)) -50%;
+  pointer-events: none;
+}
+
+/* `lazy`: the separator is the preview, above the panes; the buttons would stay behind. */
+.salmon-splitter-separator[data-lazy][data-dragging] {
+  z-index: 3;
+}
+
+.salmon-splitter-separator[data-lazy][data-dragging] + .salmon-splitter-controls {
+  visibility: hidden;
+}
+
 /* Collapse buttons: a zero-size sibling after the separator, the buttons on either side of the line. */
 .salmon-splitter-controls {
   position: relative;
