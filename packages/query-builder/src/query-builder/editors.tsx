@@ -53,6 +53,7 @@ function ScalarEditor(props: EditorProps): ReactNode {
         getItemLabel={labelOf}
         value={asDropdown(value)}
         placeholder={label}
+        invalid={invalid || undefined}
         disabled={disabled}
         onValueChange={(v) => onChange(v === null ? undefined : (v as Json))}
       />
@@ -101,7 +102,7 @@ function ScalarEditor(props: EditorProps): ReactNode {
 
 /** The value editor of a rule: none, one, two (`between`) or a list. */
 export function ValueEditor(props: EditorProps): ReactNode {
-  const { field, operator, value, onChange, label, disabled, text, extra } = props;
+  const { field, operator, value, onChange, label, invalid, disabled, text, extra } = props;
   if (operator === 'between') {
     const pair = Array.isArray(value) ? value : [];
     const set = (i: number) => (v: Json | undefined) => {
@@ -121,7 +122,7 @@ export function ValueEditor(props: EditorProps): ReactNode {
     const values = field?.def.values;
     const commit = (next: readonly DropdownValue[]) => onChange(next.length ? (next as Json) : undefined);
     if (values?.length) {
-      return <Select {...propsOf(extra, 's')} multiple aria-label={label} data={values} getItemValue={valueOf} getItemLabel={labelOf} value={list} placeholder={label} disabled={disabled} onValueChange={commit} />;
+      return <Select {...propsOf(extra, 's')} multiple aria-label={label} data={values} getItemValue={valueOf} getItemLabel={labelOf} value={list} placeholder={label} invalid={invalid || undefined} disabled={disabled} onValueChange={commit} />;
     }
     const type = field?.type ?? 'string';
     return (
@@ -132,6 +133,7 @@ export function ValueEditor(props: EditorProps): ReactNode {
         aria-label={label}
         data={list}
         value={list}
+        invalid={invalid || undefined}
         disabled={disabled}
         placeholder={label}
         onValueChange={(next: readonly DropdownValue[]) => commit(next.map((v) => (type === 'string' ? v : (parseText(type, String(v)) as DropdownValue | undefined) ?? v)))}

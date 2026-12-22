@@ -136,7 +136,11 @@ export function toSql(value: QueryGroup, options: ToSqlOptions = {}): SqlResult 
         return `${field} ${COMPARE[op]} ${param(v ?? null)}`;
       }
       const like = LIKE[op];
-      if (like) return `${field} ${like[0] ? 'NOT LIKE' : 'LIKE'} ${param(like[1](String(v ?? '')))} ESCAPE '!'`;
+      if (like) {
+        const pattern = like[1](String(v ?? ''));
+        // SQL Server also reads `[...]` as a character class.
+        return `${field} ${like[0] ? 'NOT LIKE' : 'LIKE'} ${param(dialect === 'mssql' ? pattern.replace(/\[/g, '![') : pattern)} ESCAPE '!'`;
+      }
       throw new TypeError(`toSql: no SQL for operator "${rule.operator}" (pass options.operators)`);
     },
     (group, members, root) => {
