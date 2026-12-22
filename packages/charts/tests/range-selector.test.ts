@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h } from 'react';
 import { renderToString } from 'react-dom/server';
 import { PeriodSelector, periodRange, RangeSelector } from '../dist/range-selector.js';
-import { clampRange, keyStep, rangeModel, snapValue } from '../dist/range-selector/model.js';
+import { clampRange, keyStep, rangeModel, snapMove, snapValue } from '../dist/range-selector/model.js';
 import { textWidth } from '../dist/viz/index.js';
 import { indicatorSeries, StockChart } from '../dist/stock-chart.js';
 
@@ -71,11 +71,18 @@ describe('RangeSelector', () => {
     assert.equal(snapValue(lin, 33, 'interval', 'start'), 30);
     assert.equal(snapValue(lin, 33, 'interval', 'end'), 40);
     assert.equal(snapValue(lin, 33, false, 'end'), 33);
+    // A key press always reaches the next boundary, whatever the length of the month.
+    const month = 29 * DAY;
+    assert.equal(snapMove(monthly, T0, month, false, 'interval', 'start'), Date.UTC(2024, 1, 1));
+    assert.equal(snapMove(monthly, Date.UTC(2024, 1, 1), -month, false, 'interval', 'end'), T0);
+    assert.equal(snapMove(m, T0 + DAY, 0.2 * DAY, false, true, 'start'), T0 + 2 * DAY);
   });
   it('tooltip always shows the thumb values', () => {
     const out = renderToString(h(RangeSelector, { scale: 'linear', min: 0, max: 10, defaultValue: [2, 8], tooltip: 'always' }));
     assert.match(out, /class="salmon-viz-tooltip salmon-range-selector-tooltip">2</);
     assert.ok(!renderToString(h(RangeSelector, { scale: 'linear', min: 0, max: 10, tooltip: true })).includes('salmon-range-selector-tooltip'));
+    const formatted = renderToString(h(RangeSelector, { scale: 'linear', min: 0, max: 1, locale: 'en-US', defaultValue: [0.2, 0.8], tooltip: { format: { style: 'percent' } } }));
+    assert.match(formatted, /aria-valuetext="20%"/, 'a format object formats the thumb values');
   });
   it('periods render a period selector; PeriodSelector alone is an APG radio group', () => {
     const periods = [
@@ -85,6 +92,8 @@ describe('RangeSelector', () => {
     const out = renderToString(h(RangeSelector, { data: daily, xField: 'd', yField: 'c', periods }));
     assert.match(out, /role="radiogroup"/);
     assert.match(out, /role="radio" aria-checked="true" data-pressed="" data-value="all"/);
+    const year = renderToString(h(RangeSelector, { data: daily, xField: 'd', yField: 'c', periods: [{ id: '1y', unit: 'year', count: 1, label: '1Y' }, ...periods] }));
+    assert.match(year, /aria-checked="true" data-pressed="" data-value="all"/, 'the full range is All, not the long period that clamps to it');
     const alone = renderToString(h(PeriodSelector, { periods, defaultValue: '1m' }));
     assert.match(alone, /role="radiogroup" aria-orientation="horizontal" aria-label="Period"/);
     assert.match(alone, /role="radio" aria-checked="true" data-pressed="" data-value="1m"/);
@@ -180,6 +189,11 @@ describe('StockChart', () => {
     assert.match(out, /class="salmon-stock-chart-event"[^>]*>Split</);
     assert.match(out, /<li>2024-03-01: Split. 2:1<\/li>/);
     assert.match(out, /data-series="volume"/);
+    const top = (date: string) => {
+      const html = renderToString(h(StockChart, { ...base, data: daily.filter((r) => r.d !== '2024-03-02'), events: [{ date, label: 'E' }] }));
+      return /class="salmon-chart-annotation" style="left:[\d.]+%;top:(-?[\d.]+)%"/.exec(html)?.[1];
+    };
+    assert.equal(top('2024-03-02'), top('2024-03-01'), 'a date without a record takes the value of the last one before it');
   });
   it('event shapes are drawn per shape and placed on every series in seriesIds', () => {
     const shapes = ['circle', 'square', 'flag', 'pin', 'triangle', 'invertedTriangle', 'triangleRight', 'triangleLeft', 'arrowUp', 'arrowDown', 'arrowLeft', 'arrowRight', 'text'] as const;

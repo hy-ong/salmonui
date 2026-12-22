@@ -15,8 +15,9 @@ import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { useAnimateAttribute } from '../internal/viz/animate.js';
 import { initialSize, useMeasuredSize } from '../internal/viz/size.js';
 import { useVizSelector, useVizStore } from '../internal/viz/store.js';
+import { makeNumberFormat, makeTimeFormat } from '../internal/viz/format.js';
 import type { ChartDatum, ChartFormat } from '../chart/types.js';
-import { clampRange, keyStep, rangeModel, snapValue, type RangeModelInput, type RangeSeries } from './model.js';
+import { clampRange, keyStep, rangeModel, snapMove, snapValue, type RangeModelInput, type RangeSeries } from './model.js';
 import { matchPeriod, periodRange, type Period } from './period.js';
 import { PeriodSelector } from './PeriodSelector.js';
 
@@ -89,12 +90,16 @@ interface RangeState {
   readonly height: number;
   readonly live: RangeValue | null;
   readonly active: 'start' | 'end' | 'band' | null;
+  /** A thumb or the band has the focus. */
+  readonly focused: boolean;
 }
 
+/** `inline-size` of a thumb in range-selector.css. */
+const THUMB_WIDTH = 12;
 
 export function RangeSelector(props: RangeSelectorProps): ReactNode {
   const id = useId();
-  const store = useVizStore<RangeState>(() => ({ ...initialSize(props, 80), live: null, active: null }));
+  const store = useVizStore<RangeState>(() => ({ ...initialSize(props, 80), live: null, active: null, focused: false }));
   const rootRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const startRef = useRef<HTMLDivElement>(null);
@@ -104,18 +109,21 @@ export function RangeSelector(props: RangeSelectorProps): ReactNode {
   const height = useVizSelector(store, (s) => s.height);
   const live = useVizSelector(store, (s) => s.live);
   const active = useVizSelector(store, (s) => s.active);
+  const focused = useVizSelector(store, (s) => s.focused);
   const locale = useLocale(props.locale);
   const model = useMemo(
     () => rangeModel(props, width, height, locale),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [props.data, props.series, props.xField, props.yField, props.scale, props.min, props.max, props.interval, props.base, props.format, props.formatLabel, props.labelPosition, props.labelOverlap, props.groupLabels, locale, props.timeZone, width, height],
   );
-  const initial: RangeValue = props.defaultValue ?? [model.domain[0], model.domain[1]];
-  const [committed, setCommitted] = useControllableState<RangeValue, [RangeChangeEvent]>(props.value, initial, props.onValueCommit, 'RangeSelector value');
-  const value = clampRange(model, live ?? committed);
+  // `null` (no default, nothing selected yet) is the whole domain, so data that loads or grows later stays selected.
+  const initial = props.defaultValue ?? null;
+  const [committed, setCommitted] = useControllableState<RangeValue | null, [RangeChangeEvent]>(props.value, initial, (v, event) => props.onValueCommit?.(v ?? model.domain, event), 'RangeSelector value');
+  const value = clampRange(model, live ?? committed ?? model.domain);
   const text = { start: 'Start', end: 'End', band: 'Selected range', range: (a: string, b: string) => `${a} to ${b}`, period: 'Period', ...useLocaleText('rangeSelector', props.text) };
   const tipFormat = typeof props.tooltip === 'object' ? props.tooltip.format : undefined;
-  const fmt = typeof tipFormat === 'function' ? tipFormat : model.format;
+  const tipContext = { locale, timeZone: props.timeZone };
+  const fmt = typeof tipFormat === 'function' ? tipFormat : tipFormat === undefined ? model.format : model.kind === 'time' ? makeTimeFormat(tipFormat, tipContext, 'day') : makeNumberFormat(tipFormat, tipContext, 0);
 
   const latest = useRef({ model, value, props, committed });
   useEffect(() => {
@@ -217,24 +225,26 @@ export function RangeSelector(props: RangeSelectorProps): ReactNode {
     if (props.disabled) return;
     const m = latest.current.model;
     const [a, b] = latest.current.value;
-    const step = keyStep(m, event.key === 'PageUp' || event.key === 'PageDown' || event.shiftKey);
+    const large = event.key === 'PageUp' || event.key === 'PageDown' || event.shiftKey;
+    const step = keyStep(m, large);
+    const move = (from: number, by: number, edge: 'start' | 'end') => snapMove(m, from, by, large, props.snap, edge, props.timeZone);
     let delta = 0;
     if (event.key === 'ArrowRight' || event.key === 'ArrowUp' || event.key === 'PageUp') delta = step;
     else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown' || event.key === 'PageDown') delta = -step;
     let next: [number, number] | null = null;
     if (delta) {
-      if (part === 'start') next = [Math.min(b, a + delta), b];
-      else if (part === 'end') next = [a, Math.max(a, b + delta)];
+      if (part === 'start') next = [Math.min(b, move(a, delta, 'start')), b];
+      else if (part === 'end') next = [a, Math.max(a, move(b, delta, 'end'))];
       else {
-        const span = b - a;
-        const s = Math.min(m.domain[1] - span, Math.max(m.domain[0], a + delta));
-        next = [s, s + span];
+        // The band moves by what is left on its side of the domain.
+        const by = Math.min(m.domain[1] - b, Math.max(m.domain[0] - a, delta));
+        next = by ? [move(a, by, 'start'), move(b, by, 'end')] : [a, b];
       }
     } else if (event.key === 'Home') next = part === 'start' ? [m.domain[0], b] : part === 'end' ? [a, a] : [m.domain[0], m.domain[0] + (b - a)];
     else if (event.key === 'End') next = part === 'start' ? [b, b] : part === 'end' ? [a, m.domain[1]] : [m.domain[1] - (b - a), m.domain[1]];
     if (!next) return;
     event.preventDefault();
-    if (props.snap) next = [snapValue(m, next[0], props.snap, 'start', props.timeZone), snapValue(m, next[1], props.snap, 'end', props.timeZone)];
+    if (props.snap && !delta) next = [snapValue(m, next[0], props.snap, 'start', props.timeZone), snapValue(m, next[1], props.snap, 'end', props.timeZone)];
     commit(next, { source: 'keyboard', reason: 'keyboard' });
   };
 
@@ -245,12 +255,12 @@ export function RangeSelector(props: RangeSelectorProps): ReactNode {
     focus() {
       startRef.current?.focus();
     },
-  }));
+  }), []);
 
   const { track } = model;
   const x0 = model.scale.map(value[0]);
   const x1 = model.scale.map(value[1]);
-  const showTips = props.tooltip === 'always' || (props.tooltip && active !== null);
+  const showTips = props.tooltip === 'always' || (props.tooltip && (active !== null || focused));
   const valueText = (v: number) => fmt(v);
   const periods = props.periods ?? [];
   const periodPos = typeof props.periodSelector === 'object' ? (props.periodSelector.position ?? 'top') : 'top';
@@ -287,7 +297,7 @@ export function RangeSelector(props: RangeSelectorProps): ReactNode {
       data-disabled={props.disabled ? '' : undefined}
     >
       {periodPos === 'top' ? periodBar : null}
-      <div ref={surfaceRef} className="salmon-viz-surface salmon-range-selector-surface" style={{ height: props.height, width: props.width }} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+      <div ref={surfaceRef} className="salmon-viz-surface salmon-range-selector-surface" style={{ height: props.height, width: props.width }} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onFocus={() => store.set({ focused: true })} onBlur={() => store.set({ focused: false })}>
         <svg viewBox={`0 0 ${model.width} ${model.height}`} width={model.width} height={model.height} aria-hidden="true" focusable="false">
           {props.gridLines !== false ? <path className="salmon-viz-grid" d={model.ticks.map((t) => `M${n2(t.pos)},${n2(track.y)}V${n2(track.y + track.height)}`).join('')} /> : null}
           <g className="salmon-range-selector-series">
@@ -345,7 +355,8 @@ export function RangeSelector(props: RangeSelectorProps): ReactNode {
               aria-valuemax={part === 'start' ? value[1] : model.domain[1]}
               aria-valuetext={valueText(v)}
               aria-describedby={showTips ? `${id}-${part}-tip` : undefined}
-              style={{ left: pct(x, model.width), top: pct(track.y, model.height), height: pct(track.height, model.height) }}
+              // Thumbs on top of each other in the end half: the start thumb is the one with room to move away.
+              style={{ left: pct(x, model.width), top: pct(track.y, model.height), height: pct(track.height, model.height), zIndex: part === 'start' && x1 - x0 < THUMB_WIDTH && x0 > track.x + track.width / 2 ? 1 : undefined }}
               onPointerDown={onPointerDown(part)}
               onKeyDown={onKeyDown(part)}
             >

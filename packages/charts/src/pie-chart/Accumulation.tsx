@@ -149,16 +149,18 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
   const pct = numberFormatter(locale, 1, { style: 'percent', maximumFractionDigits: 1 });
   let rings = readRings(base, props.series, text.seriesName);
   if (props.prepare) rings = props.prepare(rings);
+  const hidden = new Set(hiddenList);
+  const shown = (it: AccItem) => (hidden.has(it.index) || !(it.value > 0) ? 0 : it.value);
+  const totals = rings.map((ring) => ring.items.reduce((s, it) => s + shown(it), 0));
   if (base.getPointStyle) {
     rings = rings.map((ring, r) => ({
       ...ring,
       items: ring.items.map((it) => {
-        const c = base.getPointStyle?.({ series: r, index: it.index, label: it.label, value: it.value, fraction: 0, color: it.color, datum: it.datum })?.color;
+        const c = base.getPointStyle?.({ series: r, index: it.index, label: it.label, value: it.value, fraction: shown(it) / (totals[r] || 1), color: it.color, datum: it.datum })?.color;
         return c ? { ...it, color: c } : it;
       }),
     }));
   }
-  const hidden = new Set(hiddenList);
   const legendOn = !small && base.legend !== false;
   const legendOptions = typeof base.legend === 'object' ? base.legend : {};
   const outer = rings[rings.length - 1] ?? { name: '', items: [] };
@@ -176,7 +178,8 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
   const marks = geo.marks;
   const highlight = base.highlight !== false;
   const isSelected = (p: AccumulationPoint) => selected.some((s) => s.series === p.series && s.index === p.index);
-  const legendIndex = legendHover;
+  // A hidden point has no mark to highlight, so its legend item dims nothing.
+  const legendIndex = marks.some((m) => m.point.index === legendHover) ? legendHover : -1;
   const dimmed = (m: AccMark, i: number) => {
     if (!highlight) return false;
     if (legendIndex >= 0) return m.point.index !== legendIndex;
@@ -234,7 +237,7 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
       case 'PageDown':
       case 'PageUp': {
         // Next / previous ring at the same category.
-        const m = marks[Math.max(0, cur)] as AccMark;
+        const m = marks[Math.min(n - 1, Math.max(0, cur))] as AccMark;
         const ring = m.point.series + (event.key === 'PageDown' ? 1 : -1);
         const j = marks.findIndex((x) => x.point.series === ring && x.point.index >= m.point.index);
         const k = j >= 0 ? j : marks.findIndex((x) => x.point.series === ring);
@@ -258,10 +261,11 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
     }
     event.preventDefault();
     const m = marks[next] as AccMark;
+    // The keyboard target replaces the pointer's: the tooltip and center label read the hover first.
+    setHover(-1, 0, 0);
     store.set({ focus: next, tip: { x: m.ax, y: m.ay } });
   };
 
-  const total = (ring: number) => (rings[ring]?.items ?? []).reduce((s, it) => s + (hidden.has(it.index) || !(it.value > 0) ? 0 : it.value), 0);
   const describe = (p: AccumulationPoint) => `${p.label}: ${format(p.value)}, ${pct(p.fraction)}`;
   const visibleCount = outer.items.filter((it) => it.value > 0 && !hidden.has(it.index)).length;
   const multi = rings.length > 1;
@@ -284,7 +288,7 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
     allItems.length,
     (row, col) => {
       const { ring, it } = allItems[row] as { ring: number; it: AccItem };
-      const t = total(ring);
+      const t = totals[ring];
       const cells = [it.label, ...(multi ? [rings[ring]?.name ?? ''] : []), Number.isFinite(it.value) ? format(it.value) : text.noValue, hidden.has(it.index) || !(it.value > 0) || !t ? '' : pct(it.value / t)];
       return cells[col] ?? '';
     },

@@ -26,7 +26,9 @@ const PARENT_BAND = lineHeight('sm') + 8;
 
 /** Color (range, value) or opacity (opacity) of a node on the scale; undefined keeps the group color. */
 function scaleOf(scale: TreeMapColorScale, node: TreeNode<unknown>): { color?: string; opacity?: number } {
-  const raw = scale.field && node.item ? readField(node.item, scale.field) : node.value;
+  // A group made by `levels` has no record to read the field from.
+  if (scale.field && node.item === null) return {};
+  const raw = scale.field ? readField(node.item, scale.field) : node.value;
   if (scale.kind === 'value') {
     const color = scale.stops.find((s) => String(s.value) === String(raw))?.color;
     return color ? { color } : {};
@@ -118,6 +120,8 @@ export function TreeMap(props: TreeMapProps): ReactNode {
   const drillTo = (p: TreeMapPath, source: VizChangeSource, reason: 'drill' | 'breadcrumb' | 'keyboard') => {
     setPath(p, changeEvent(source, reason));
     store.set({ focus: -1, hover: -1, tip: null });
+    // The pressed breadcrumb is gone after the drill: the map takes the focus.
+    if (reason === 'breadcrumb') frame.surfaceRef.current?.querySelector<HTMLElement>('.salmon-viz-plot')?.focus({ preventScroll: true });
   };
   const activate = (i: number, source: VizChangeSource, viaKeyboard = false) => {
     const r = rects[i];
@@ -187,17 +191,21 @@ export function TreeMap(props: TreeMapProps): ReactNode {
         return;
       case 'Backspace':
       case 'Escape':
-        // Drill out; at the root Escape only closes the tooltip.
-        event.preventDefault();
+        // Drill out; at the root the key only closes the tooltip, and without one it is left to the page (a dialog around the map).
         if (currentPath.length) drillTo(currentPath.slice(0, -1), 'keyboard', 'keyboard');
-        else store.set({ tip: null });
+        else if (store.get().tip) store.set({ tip: null });
+        else return;
+        event.preventDefault();
         return;
       default:
         return;
     }
     event.preventDefault();
     const r = rects[next];
-    if (r) store.set({ focus: next, hover: -1, tip: { x: r.x + r.width / 2, y: r.y + Math.min(r.height / 2, 20) } });
+    if (!r) return;
+    // The keyboard target replaces the pointer's.
+    hoverAt(-1, 0, 0);
+    store.set({ focus: next, tip: { x: r.x + r.width / 2, y: r.y + Math.min(r.height / 2, 20) } });
   };
 
   const summary =
@@ -312,7 +320,7 @@ export function TreeMap(props: TreeMapProps): ReactNode {
           page={0}
           label={legendCfg.title ?? text.legend}
           toggle={false}
-          onHighlight={legendCfg.mode === 'interactive' ? (id) => store.set({ legendHover: id === null ? -1 : current.children.findIndex((c) => c.key === id) }) : undefined}
+          onHighlight={legendCfg.mode === 'interactive' ? (id) => store.set({ legendHover: id === null ? -1 : siblings.findIndex((i) => rects[i]?.node.key === id) }) : undefined}
         />
       ) : null}
       {props.tooltip !== false ? <TreeTooltip frame={frame} rects={rects} idBase={idBase} render={typeof props.tooltip === 'object' ? props.tooltip.render : undefined} item={(r) => toItem(r.node, colorOf(r.node))} format={valueFmt} /> : null}
@@ -328,7 +336,8 @@ function TreeRect({ r, item, opacity, props, selected, format, level }: { readon
   const leaf = r.leaf;
   const cls = leaf ? 'salmon-tree-map-leaf' : 'salmon-tree-map-group';
   let label: ReactNode = null;
-  if (!leaf && r.header > 0 && !(typeof level === 'object' && level.render)) {
+  // A band squeezed below a text line keeps no title: it would run into the tiles.
+  if (!leaf && r.header >= lh && !(typeof level === 'object' && level.render)) {
     const text = typeof level === 'object' && level.format ? level.format(item) : item.label;
     const align = typeof level === 'object' ? (level.align ?? 'start') : 'start';
     const t = truncateText(text, Math.max(0, r.width - LABEL_PAD * 2));

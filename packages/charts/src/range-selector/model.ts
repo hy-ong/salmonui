@@ -168,6 +168,12 @@ export function rangeModel(input: RangeModelInput, width: number, height: number
   return { width, height, track, scale, kind, domain, ticks, groups, paths, xs, format: kind === 'time' ? makeTimeFormat(input.format ?? (unit === 'hour' || unit === 'minute' || unit === 'second' || unit === 'millisecond' ? { dateStyle: 'medium', timeStyle: 'short' } : { year: 'numeric', month: 'short', day: 'numeric' }), fmtCtx, unit) : format, interval: interval ?? (typeof input.interval === 'number' ? input.interval : null) };
 }
 
+/** The interval `snap="interval"` works with: the given one, else the calendar interval or tick distance of the domain. */
+function snapInterval(model: RangeModel): TimeInterval | number {
+  if (model.kind === 'time') return typeof model.interval === 'object' && model.interval ? model.interval : timeInterval(model.domain[0], model.domain[1], 6);
+  return typeof model.interval === 'number' ? model.interval : model.ticks.length > 1 ? Math.abs((model.ticks[1]?.value as number) - (model.ticks[0]?.value as number)) : 1;
+}
+
 /**
  * Snaps a value: `true` to the nearest data x, `'interval'` to the interval
  * boundary (`'start'` floors, `'end'` ceils).
@@ -175,20 +181,45 @@ export function rangeModel(input: RangeModelInput, width: number, height: number
 export function snapValue(model: RangeModel, value: number, snap: boolean | 'interval' | undefined, edge: 'start' | 'end', timeZone?: string): number {
   if (!snap) return value;
   if (snap === 'interval') {
-    if (model.kind === 'time') {
-      const iv = typeof model.interval === 'object' && model.interval ? model.interval : timeInterval(model.domain[0], model.domain[1], 6);
+    const iv = snapInterval(model);
+    if (typeof iv === 'object') {
       const f = floorTime(value, iv, timeZone);
       if (edge === 'start' || f === value) return f;
       return offsetTime(f, iv, 1, timeZone);
     }
-    const step = typeof model.interval === 'number' ? model.interval : model.ticks.length > 1 ? Math.abs((model.ticks[1]?.value as number) - (model.ticks[0]?.value as number)) : 1;
-    return edge === 'start' ? Math.floor(value / step) * step : Math.ceil(value / step) * step;
+    return edge === 'start' ? Math.floor(value / iv) * iv : Math.ceil(value / iv) * iv;
   }
   const xs = model.xs;
   if (xs.length === 0) return value;
   let best = xs[0] as number;
   for (const x of xs) if (Math.abs(x - value) < Math.abs(best - value)) best = x;
   return best;
+}
+
+/** The snap position next to `from` in the direction of `dir`; `from` when there is none. */
+function nextSnap(model: RangeModel, from: number, dir: number, snap: true | 'interval', timeZone?: string): number {
+  if (snap === 'interval') {
+    const iv = snapInterval(model);
+    if (typeof iv === 'object') {
+      const f = floorTime(from, iv, timeZone);
+      return dir > 0 ? offsetTime(f, iv, 1, timeZone) : f < from ? f : offsetTime(f, iv, -1, timeZone);
+    }
+    // The tolerance keeps a boundary that floating point moved a little (0.3 / 0.1) on its own index.
+    return dir > 0 ? (Math.floor(from / iv + 1e-9) + 1) * iv : (Math.ceil(from / iv - 1e-9) - 1) * iv;
+  }
+  return (dir > 0 ? model.xs.find((x) => x > from) : model.xs.filter((x) => x < from).at(-1)) ?? from;
+}
+
+/**
+ * A keyboard move of `from` by `delta` under `snap`. A small step goes to the next interval boundary:
+ * months differ in length, so a fixed step would snap back or skip one. Any step that snapping would
+ * undo goes to the next snap position instead.
+ */
+export function snapMove(model: RangeModel, from: number, delta: number, large: boolean, snap: boolean | 'interval' | undefined, edge: 'start' | 'end', timeZone?: string): number {
+  if (!snap) return from + delta;
+  if (snap === 'interval' && !large) return nextSnap(model, from, delta, snap, timeZone);
+  const to = snapValue(model, from + delta, snap, edge, timeZone);
+  return (to - from) * delta > 0 ? to : nextSnap(model, from, delta, snap, timeZone);
 }
 
 /** Keyboard step: the interval, else 1 % of the span; `large` is 10 %. */

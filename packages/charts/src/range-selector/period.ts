@@ -30,9 +30,10 @@ export function periodRange(period: Period, end: number, min: number, timeZone?:
   return [Math.max(min, start), end];
 }
 
-/** The period whose range equals `range` (within 1 ms), or null. */
+/** The period whose range equals `range` (within 1 ms), or null. The full range is the `all` period even when a long period (1Y) clamps to it. */
 export function matchPeriod(periods: readonly Period[], range: readonly [number, number], end: number, min: number, timeZone?: string): string | null {
-  for (const p of periods) {
+  const all = periods.filter((p) => p.unit === 'all');
+  for (const p of [...all, ...periods]) {
     const r = periodRange(p, end, min, timeZone);
     if (Math.abs(r[0] - range[0]) <= 1 && Math.abs(r[1] - range[1]) <= 1) return p.id;
   }

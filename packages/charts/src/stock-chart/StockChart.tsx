@@ -293,7 +293,16 @@ export function StockChart(props: StockChartProps): ReactNode {
     ...(props.annotations ?? []).map((a) => (typeof a.x === 'string' && a.units !== 'pixel' && (a.xAxis ?? 'x') === 'x' && (props.xAxis?.scale ?? 'time') === 'time' ? { ...a, x: toTime(a.x) } : a)),
     ...(props.events ?? []).flatMap((e) => {
       const t = toTime(e.date);
-      const datum = props.data.find((d) => toTime(d[props.xField]) === t);
+      // The record of the date, else (a weekend, a holiday) the last one before it, else the first one.
+      let datum = props.data[0];
+      let best = Number.NEGATIVE_INFINITY;
+      for (const d of props.data) {
+        const at = toTime(d[props.xField]);
+        if (at <= t && at > best) {
+          best = at;
+          datum = d;
+        }
+      }
       // One marker per series the event names, at that series' value.
       return (e.seriesIds ?? ['price']).map((id) => {
         const volume = id === 'volume' && props.volumeField;
@@ -330,7 +339,7 @@ export function StockChart(props: StockChartProps): ReactNode {
                   max={isoDay(extent[1])}
                   value={{ start: isoDay(range[0]), end: isoDay(range[1]) }}
                   onValueChange={(v, d) => {
-                    if (v) setRange([Date.UTC(v.start.year, v.start.month - 1, v.start.day), Math.min(extent[1], Date.UTC(v.end.year, v.end.month - 1, v.end.day) + DAY_MS - 1)], { source: d.source, reason: 'customRange' });
+                    if (v) setRange([Math.max(extent[0], Date.UTC(v.start.year, v.start.month - 1, v.start.day)), Math.min(extent[1], Date.UTC(v.end.year, v.end.month - 1, v.end.day) + DAY_MS - 1)], { source: d.source, reason: 'customRange' });
                   }}
                 />
               </Suspense>

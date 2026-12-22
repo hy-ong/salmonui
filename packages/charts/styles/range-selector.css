@@ -74,7 +74,8 @@
 
 .salmon-range-selector-tooltip {
   inset-block-end: calc(100% + 4px);
-  inset-inline-start: 50%;
+  /* Physical, as the translate that centers it. */
+  left: 50%;
   transform: translateX(-50%);
 }
 

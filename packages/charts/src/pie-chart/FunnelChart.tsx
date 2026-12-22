@@ -48,8 +48,13 @@ export function FunnelChart(props: FunnelChartProps): ReactNode {
           const segW = Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x));
           if (outside) {
             const x = plot.x + W + 12;
-            const right = Math.max(...pts.filter((p) => Math.abs(p.y - (s.top + plot.y)) < 0.01).map((p) => p.x));
-            labels.push({ key: String(it.index), x, y: s.cy + plot.y, anchor: 'start', text: truncateText(text, plot.width - W - 16), inside: false, connector: `M${n2(right)},${n2(s.cy + plot.y)}H${n2(x - 4)}` });
+            const y = s.cy + plot.y;
+            // The connector starts on the segment's end edge at the label height.
+            const right = pts.reduce((max, p, k) => {
+              const q = pts[(k + 1) % pts.length] ?? p;
+              return p.y !== q.y && y >= Math.min(p.y, q.y) && y <= Math.max(p.y, q.y) ? Math.max(max, p.x + ((q.x - p.x) * (y - p.y)) / (q.y - p.y)) : max;
+            }, s.cx + plot.x);
+            labels.push({ key: String(it.index), x, y, anchor: 'start', text: truncateText(text, plot.width - W - 16), inside: false, connector: `M${n2(right)},${n2(y)}H${n2(x - 4)}` });
           } else if (s.bottom - s.top >= lh && textWidth(text) <= segW * 0.9) {
             labels.push({ key: String(it.index), x: s.cx + plot.x, y: s.cy + plot.y, anchor: 'middle', text, inside: true, connector: null });
           }
