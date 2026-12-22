@@ -5,8 +5,8 @@
 // operations reach React through `engine.host`.
 
 import type { EngineState, ImageEditorEngine, View } from './engine.js';
-import { centerOf, clamp, clampPan, clampRect, cropOf, orientedSize, outputSize, type Point, type Rect } from './geometry.js';
-import { fitRatio, HANDLES, panForZoom, resizeFromHandle, rotateAround, roundRect, type Handle } from './transform.js';
+import { centerOf, clamp, clampPan, clampRect, cropOf, normRotation, orientedSize, outputSize, type Point, type Rect } from './geometry.js';
+import { fitRatio, HANDLES, panForZoom, resizeFromHandle, rotateAround, roundRect, shrinkInto, type Handle } from './transform.js';
 import type { ImageEditorAnnotation, ImageEditorAnnotationKind, ImageEditorCrop, ImageEditorCropShape, ImageEditorInputSource } from './types.js';
 
 type Gesture =
@@ -20,6 +20,8 @@ type Gesture =
 
 const CURSOR: Readonly<Record<Handle, string>> = { n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', ne: 'nesw-resize', sw: 'nesw-resize', nw: 'nwse-resize', se: 'nwse-resize' };
 const DRAG_KINDS: ReadonlySet<string> = new Set(['rectangle', 'ellipse', 'line', 'arrow', 'freehand', 'redact']);
+/** The transform values the crop draft is drawn over. */
+const cropKey = (s: EngineState): string => JSON.stringify([normRotation(s.transform.rotation), s.transform.crop ?? null]);
 const r10 = (v: number): number => Math.round(v * 10) / 10;
 
 /** Committed annotations use tenths of a pixel. */
@@ -58,6 +60,8 @@ export class EngineUI {
 
   sync(prev: EngineState | null, s: EngineState): void {
     if (s.tool === 'crop' && (!prev || prev.tool !== 'crop' || !this.cropRect)) this.beginCrop();
+    // Rotate, undo and reset stay usable in the crop tool; the draft of the old orientation no longer fits.
+    else if (s.tool === 'crop' && prev && cropKey(prev) !== cropKey(s)) this.restartCrop();
     if (s.tool !== 'crop') this.cropRect = null;
     if (s.tool !== 'path' && this.pathPoints) this.setPath(null);
   }
@@ -248,7 +252,9 @@ export class EngineUI {
     const model = this.e.mods.annotations;
     if (t && s?.editing && model) {
       const a = model.findAnnotation(s.annotations, s.editing);
-      const p = a?.kind === 'text' ? this.toView(a) : null;
+      const b = a?.kind === 'text' ? model.boundsOf(a, this.e.measure) : null;
+      // The annotation turns around its center, the text box around its top-left corner.
+      const p = a && b ? this.toView(rotateAround(b, centerOf(b), a.rotation ?? 0)) : null;
       if (a?.kind === 'text' && p) {
         const tx = this.rtl(t) ? p.x + t.offsetWidth - vp.width : p.x;
         t.style.transform = `translate(${Math.round(tx)}px, ${Math.round(p.y)}px)${a.rotation ? ` rotate(${a.rotation}deg)` : ''}`;
@@ -266,7 +272,19 @@ export class EngineUI {
     const c = cropOf(s.transform, orientedSize(size, s.transform.rotation));
     this.cropRect = { x: c.x, y: c.y, width: c.width, height: c.height };
     this.cropShape = c.shape ?? 'rect';
+    // The panel opens with Circle or Free chosen, whatever the last crop used.
+    this.cropRatio = this.cropShape === 'circle' ? 1 : null;
     this.e.invalidate();
+  }
+
+  /** Starts over from the committed crop, keeping the preset chosen in the panel. */
+  private restartCrop(): void {
+    const { cropRatio, cropShape } = this;
+    this.beginCrop();
+    this.cropRatio = cropRatio;
+    this.cropShape = cropShape;
+    const s = this.e.state;
+    if (this.cropRect && s && this.e.size) this.cropRect = fitRatio(this.cropRect, cropRatio, orientedSize(this.e.size, s.transform.rotation));
   }
 
   /** Applies a ratio preset to the crop draft (the largest centered rect of that ratio). */
@@ -301,9 +319,12 @@ export class EngineUI {
     const s = this.e.state;
     const size = this.e.size;
     if (!r || !s || !size) return;
-    let next: Rect = resize ? { ...r, width: r.width + dx, height: r.height + dy } : { ...r, x: r.x + dx, y: r.y + dy };
-    if (resize && this.cropRatio) next = { ...next, height: next.width / this.cropRatio };
-    this.cropRect = clampRect(next, orientedSize(size, s.transform.rotation));
+    const o = orientedSize(size, s.transform.rotation);
+    const ratio = this.cropRatio;
+    if (resize && ratio) {
+      const width = Math.max(r.width + dx + dy * ratio, 4, 4 * ratio);
+      this.cropRect = shrinkInto({ ...r, width, height: width / ratio }, 0, 0, o);
+    } else this.cropRect = clampRect(resize ? { ...r, width: r.width + dx, height: r.height + dy } : { ...r, x: r.x + dx, y: r.y + dy }, o);
     this.e.host.cropDraft();
     this.e.invalidate();
   }
@@ -504,14 +525,29 @@ export class EngineUI {
     if (!q) return;
     if (g.type === 'crop') {
       const o = orientedSize(this.e.size!, s.transform.rotation);
+      const inside = (at: Point): Point => ({ x: clamp(at.x, 0, o.width), y: clamp(at.y, 0, o.height) });
+      const to = inside(q);
+      const ratio = this.cropRatio;
       let r: Rect;
+      // The side that stays fixed while the size changes (0 start, 0.5 center, 1 end).
+      let fx = 0;
+      let fy = 0;
       if (g.handle === 'move') r = { ...g.rect, x: g.rect.x + q.x - g.start.x, y: g.rect.y + q.y - g.start.y };
       else if (g.handle === 'new') {
-        const w = q.x - g.start.x;
-        const h = this.cropRatio ? (Math.sign(q.y - g.start.y || 1) * Math.abs(w)) / this.cropRatio : q.y - g.start.y;
-        r = { x: Math.min(g.start.x, g.start.x + w), y: Math.min(g.start.y, g.start.y + h), width: Math.abs(w), height: Math.abs(h) };
-      } else r = resizeFromHandle(g.rect, 0, g.handle, { x: clamp(q.x, 0, o.width), y: clamp(q.y, 0, o.height) }, this.cropRatio, 4);
-      this.cropRect = clampRect(r, o, g.handle === 'new' ? 1 : 4);
+        const from = inside(g.start);
+        const w = to.x - from.x;
+        const h = ratio ? (Math.sign(to.y - from.y || 1) * Math.abs(w)) / ratio : to.y - from.y;
+        r = { x: Math.min(from.x, from.x + w), y: Math.min(from.y, from.y + h), width: Math.abs(w), height: Math.abs(h) };
+        fx = w < 0 ? 1 : 0;
+        fy = h < 0 ? 1 : 0;
+      } else {
+        r = resizeFromHandle(g.rect, 0, g.handle, to, ratio, 4);
+        fx = g.handle.includes('e') ? 0 : g.handle.includes('w') ? 1 : 0.5;
+        fy = g.handle.includes('s') ? 0 : g.handle.includes('n') ? 1 : 0.5;
+      }
+      // A locked ratio shrinks at the image edge; clamping one side alone would break it.
+      if (ratio && g.handle !== 'move' && r.width && r.height) r = shrinkInto(r, fx, fy, o);
+      this.cropRect = clampRect(r, o, g.handle === 'new' || ratio ? 1 : 4);
       this.e.invalidate();
       return;
     }
@@ -573,7 +609,8 @@ export class EngineUI {
     if (g?.type === 'pinch') {
       if (!this.pointers.size) {
         this.gesture = null;
-        if (!canceled) this.commitZoom(source);
+        if (canceled) this.revert(g);
+        else this.commitZoom(source);
       }
       return;
     }
@@ -592,10 +629,7 @@ export class EngineUI {
     const draft = this.e.draft;
     this.e.draft = null;
     this.e.invalidate();
-    if (canceled) {
-      if (g.type === 'crop') this.cropRect = g.rect;
-      return;
-    }
+    if (canceled) return this.revert(g);
     if (g.type === 'pan') return host.panEnd(this.e.pan, source);
     if (g.type === 'crop') {
       if (this.cropRect && (this.cropRect.width < 4 || this.cropRect.height < 4)) this.cropRect = g.rect;
@@ -611,6 +645,17 @@ export class EngineUI {
     }
     if (g.type === 'move' && !g.moved) return;
     if (draft) host.annotations(draft.map((a) => (a.id === g.id ? roundAnnotation(a) : a)), 'update', source);
+  }
+
+  /** Puts back what a dropped gesture changed live. */
+  private revert(g: Gesture): void {
+    if (g.type === 'crop') this.cropRect = g.rect;
+    else if (g.type === 'pan') this.e.pan = g.pan;
+    else if (g.type === 'pinch') {
+      this.e.zoom = g.zoom;
+      this.e.pan = g.pan;
+    }
+    this.e.invalidate();
   }
 
   private setPath(points: number[] | null): void {
@@ -644,11 +689,10 @@ export class EngineUI {
     }
     const g = this.gesture;
     if (!g) return false;
-    if (g.type === 'crop') this.cropRect = g.rect;
     this.gesture = null;
     this.e.draft = null;
     this.pointers.clear();
-    this.e.invalidate();
+    this.revert(g);
     return true;
   }
 }

@@ -5,7 +5,7 @@
 // function runs from an event handler and receives the latest render (`c`).
 
 import type { Ctx } from './ImageEditor.js';
-import { normRotation, normStraighten, orientedSize, outputSize, type Point, type Size } from './geometry.js';
+import { centerOf, cropOf, normRotation, normStraighten, orientedSize, outputSize, type Point, type Rect, type Size } from './geometry.js';
 import { flipRect, rotateRect90 } from './transform.js';
 import type { ImageEditorAnnotation, ImageEditorAnnotationKind, ImageEditorExportOptions, ImageEditorInputSource, ImageEditorQuickItemId, ImageEditorTransform } from './types.js';
 
@@ -13,6 +13,12 @@ type AnyCanvas = HTMLCanvasElement | OffscreenCanvas;
 const DRAWING: ReadonlySet<string> = new Set(['rectangle', 'ellipse', 'line', 'arrow', 'path', 'freehand', 'text', 'image', 'redact']);
 
 const oriented = (c: Ctx): Size | null => (c.natural ? orientedSize(c.natural, c.transform.rotation) : null);
+
+/** The visible part of the image (the crop) in oriented pixels. */
+const visible = (c: Ctx): Rect | null => {
+  const o = oriented(c);
+  return o && cropOf(c.transform, o);
+};
 
 /** A fresh `kind-n` id. */
 export function freshId(list: readonly ImageEditorAnnotation[], kind: string): string {
@@ -59,7 +65,7 @@ export function applyCrop(c: Ctx, source: ImageEditorInputSource): void {
 
 /** A new annotation of `kind` with the current style defaults. */
 export function create(c: Ctx, kind: ImageEditorAnnotationKind, at: Point, list: readonly ImageEditorAnnotation[], sized: boolean): ImageEditorAnnotation | null {
-  const o = oriented(c);
+  const o = visible(c);
   if (!o || kind === 'image') return null;
   const d = c.styleDefaults;
   const id = freshId(list, kind);
@@ -87,11 +93,11 @@ export function create(c: Ctx, kind: ImageEditorAnnotationKind, at: Point, list:
   }
 }
 
-/** Keyboard (or API) insertion of a tool's annotation at the image center, selected. */
+/** Keyboard (or API) insertion of a tool's annotation at the center of the visible image, selected. */
 export function insertAt(c: Ctx, kind: ImageEditorAnnotationKind, source: ImageEditorInputSource): void {
-  const o = oriented(c);
+  const o = visible(c);
   if (!o) return;
-  const center = { x: o.width / 2, y: o.height / 2 };
+  const center = centerOf(o);
   if (kind === 'image') return c.pickFile({ kind: 'image', at: center });
   const a = create(c, kind, center, c.annotations, true);
   if (a && c.changeAnnotations([...c.annotations, a], 'add', source, a.id) && kind === 'text') c.setEditing(a.id);
@@ -106,12 +112,12 @@ export function addImage(c: Ctx, file: Blob, at: Point | null): void {
     const img = new Image();
     img.onload = () => {
       const latest = c.latest();
-      const o = oriented(latest);
+      const o = visible(latest);
       if (!o) return;
       const k = Math.min(1, Math.min(o.width, o.height) / 2 / Math.max(img.naturalWidth, img.naturalHeight));
       const width = Math.max(1, Math.round(img.naturalWidth * k));
       const height = Math.max(1, Math.round(img.naturalHeight * k));
-      const p = at ?? { x: o.width / 2, y: o.height / 2 };
+      const p = at ?? centerOf(o);
       const list = latest.annotations;
       const a: ImageEditorAnnotation = { id: freshId(list, 'image'), kind: 'image', x: Math.round(p.x - width / 2), y: Math.round(p.y - height / 2), width, height, src: url };
       latest.changeAnnotations([...list, a], 'add', 'pointer', a.id);
@@ -188,8 +194,9 @@ export function canvasKey(c: Ctx, event: KeyboardEvent): boolean {
     return true;
   }
   if (k === 'Escape' && ui.cancelGesture()) return true;
-  if (k === '+' || k === '=') zoomBy(c, 1.25, 'keyboard');
-  else if (k === '-' || k === '_') zoomBy(c, 0.8, 'keyboard');
+  // With Mod these keys are the browser's (page zoom, reload).
+  if ((k === '+' || k === '=') && !isMod(event)) zoomBy(c, 1.25, 'keyboard');
+  else if ((k === '-' || k === '_') && !isMod(event)) zoomBy(c, 0.8, 'keyboard');
   else if (k === '0' && !isMod(event)) zoomBy(c, 1 / c.engine.zoom, 'keyboard');
   else if ((k === ']' || k === '[') && !isMod(event)) {
     const list = c.annotations;
@@ -213,7 +220,7 @@ export function canvasKey(c: Ctx, event: KeyboardEvent): boolean {
       quickAction(c, event.shiftKey ? (up ? 'bringToFront' : 'sendToBack') : up ? 'bringForward' : 'sendBackward', 'keyboard');
     } else if (k === 'Enter') {
       if (c.annotations.find((x) => x.id === sel)?.kind === 'text') c.setEditing(sel);
-    } else if (arrow || k === 'r' || k === 'R') {
+    } else if (arrow || ((k === 'r' || k === 'R') && !isMod(event))) {
       void c.engine.model$().then((m) => {
         const s = c.latest();
         const a = m.findAnnotation(s.annotations, sel);
@@ -240,7 +247,8 @@ export function commitText(c: Ctx, value: string, source: ImageEditorInputSource
   if (!a || a.kind !== 'text') return;
   if (!value.trim()) c.changeAnnotations(c.annotations.filter((x) => x.id !== id), 'delete', source, null);
   else if (value !== a.text) c.changeAnnotations(c.annotations.map((x) => (x.id === id ? { ...a, text: value } : x)), 'update', source);
-  c.canvas()?.focus();
+  // After a blur the focus belongs to whatever was pressed.
+  if (source === 'keyboard') c.canvas()?.focus();
 }
 
 /** Renders the export canvas after `onBeforeExport`; `null` when cancelled or empty. */
