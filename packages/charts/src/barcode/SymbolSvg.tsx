@@ -4,8 +4,9 @@
 // mirrored in RTL (`direction: ltr` on the root: a mirrored symbol does not
 // scan). Export code is a lazy chunk (`internal/viz/export.ts`).
 
-import { useEffect, useImperativeHandle, useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
+import type { EncodeFailure } from './encode/fail.js';
 import { drawingToSvg, FONT_SIZE, hexContrast, type Drawing } from './render.js';
 
 export type BarcodeImageFormat = 'png' | 'jpeg' | 'svg';
@@ -40,7 +41,8 @@ export interface SymbolSvgProps {
   readonly family: 'salmon-barcode' | 'salmon-qr-code';
   readonly drawing: Drawing | null;
   readonly label: string;
-  readonly invalidReason: string | null;
+  /** The failed encode of the current value (memoized by the component), or null. */
+  readonly failure: EncodeFailure | null;
   readonly color: string;
   readonly background: string;
   readonly logo?: ReactNode;
@@ -56,7 +58,7 @@ export interface SymbolSvgProps {
 export const MIN_SCAN_CONTRAST = 3;
 
 export function SymbolSvg(props: SymbolSvgProps): ReactNode {
-  const { drawing: dr, invalidReason, color, background, onInvalid } = props;
+  const { drawing: dr, failure, color, background, onInvalid } = props;
   const svgRef = useRef<SVGSVGElement | null>(null);
   const markup = () => (dr ? drawingToSvg(dr, props.label, color, background) : `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${props.label.replace(/"/g, '&quot;')}"/>`);
   useImperativeHandle(props.apiRef, () => {
@@ -84,12 +86,18 @@ export function SymbolSvg(props: SymbolSvgProps): ReactNode {
       },
     };
   });
+  // One report per failed encode: an inline handler that sets state must not fire again on its own render.
+  const handler = useRef(onInvalid);
+  useLayoutEffect(() => {
+    handler.current = onInvalid;
+  });
   useEffect(() => {
-    if (invalidReason === null) return;
-    onInvalid?.({ reason: invalidReason });
+    if (!failure) return;
+    const { reason } = failure;
+    handler.current?.({ reason });
     // An application that handles `onInvalid` gets no console noise.
-    if (DEV && !onInvalid) warnOnce(`barcode-invalid:${props.idHint}:${invalidReason}`, `${props.family === 'salmon-qr-code' ? 'QRCode' : 'Barcode'}: ${invalidReason}`);
-  }, [invalidReason, onInvalid, props.family, props.idHint]);
+    if (DEV && !handler.current) warnOnce(`barcode-invalid:${props.idHint}:${reason}`, `${props.family === 'salmon-qr-code' ? 'QRCode' : 'Barcode'}: ${reason}`);
+  }, [failure, props.family, props.idHint]);
   useEffect(() => {
     if (!DEV) return;
     const c = hexContrast(color, background);

@@ -65,7 +65,9 @@ export function layoutLinear(symbol: LinearSymbol, o: LinearLayoutOptions): Draw
   const barTop = (o.text !== null && o.textPosition === 'top' ? textH : 0) + bearer;
   const barH = Math.max(1, total - textH - bearer * 2);
   const x0 = (o.bearerBar === 'frame' ? bearer : 0) + quiet * m;
-  const guards = o.segmented && o.text !== null && o.textPosition === 'bottom' ? symbol.guards : undefined;
+  // Without the quiet zone, digits beside the bars (EAN-13, UPC) have no room: the whole text goes under them.
+  const segments = o.segmented && o.text !== null && o.textPosition === 'bottom' && symbol.textSegments?.every(([, a, b]) => a >= -quiet && b <= symbol.modules.length + quiet) ? symbol.textSegments : undefined;
+  const guards = segments ? symbol.guards : undefined;
   const guardExtra = guards ? (FONT_SIZE + TEXT_GAP) / 2 : 0;
   const height = (start: number) => (guards && guards.some(([a, b]) => start >= a && start < b) ? barH + guardExtra : barH);
   const d = barsPath(symbol.modules, x0, barTop, m, (start) => height(start));
@@ -73,8 +75,8 @@ export function layoutLinear(symbol: LinearSymbol, o: LinearLayoutOptions): Draw
   const texts: DrawText[] = [];
   if (o.text !== null) {
     const baseline = o.textPosition === 'top' ? FONT_SIZE : barTop + barH + bearer + TEXT_GAP + FONT_SIZE - 2;
-    if (o.segmented && symbol.textSegments && o.textPosition === 'bottom') {
-      for (const [text, a, b] of symbol.textSegments) texts.push({ x: r2(x0 + ((a + b) / 2) * m), y: r2(baseline), anchor: 'middle', text });
+    if (segments) {
+      for (const [text, a, b] of segments) texts.push({ x: r2(x0 + ((a + b) / 2) * m), y: r2(baseline), anchor: 'middle', text });
     } else {
       const start = x0;
       const end = x0 + symbol.modules.length * m;

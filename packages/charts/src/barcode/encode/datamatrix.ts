@@ -231,7 +231,8 @@ function interleaveBlocks(data: readonly number[], spec: SizeSpec): number[] {
     for (let i = b; i < data.length; i += blocks) block.push(data[i]!);
     ecc.push(dataMatrixEcc(block, eccPer));
   }
-  for (let j = 0; j < eccPer; j++) for (let b = 0; b < blocks; b++) out.push(ecc[b]![j]!);
+  // Error correction goes on from the block after the last data codeword (144x144: 1558 data codewords in 10 blocks).
+  for (let k = 0; k < spec.ecc; k++) out.push(ecc[(data.length + k) % blocks]![Math.floor(k / blocks)]!);
   return out;
 }
 
@@ -259,7 +260,9 @@ export function encodeDataMatrix(value: string, options: DataMatrixOptions = {})
     let consumed = 0;
     for (let m = re.exec(value); m; m = re.exec(value)) {
       if (m.index !== consumed) return fail('gs1Syntax', '{type} needs application identifiers written as (AI)data', { type: 'GS1 Data Matrix' });
-      for (const ch of m[1]! + m[2]!) input.push(ch.charCodeAt(0));
+      const element = bytesOf(m[1]! + m[2]!);
+      if (!element) return fail('latin1Only', '{type} encodes ISO 8859-1 characters only', { type: 'GS1 Data Matrix' });
+      input.push(...element);
       if (re.lastIndex < value.length && !fixed.test(m[1]!)) input.push(29);
       consumed = re.lastIndex;
     }

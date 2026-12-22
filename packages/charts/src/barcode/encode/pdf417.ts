@@ -145,7 +145,11 @@ function encodeText(bytes: readonly number[], start: number, end: number, sub: n
     } else if (punctIndex(c) >= 0) v.push(punctIndex(c)), i++;
     else v.push(29), (sub = ALPHA);
   }
-  if (v.length % 2) v.push(29);
+  if (v.length % 2) {
+    v.push(29);
+    // In Punctuation the pad value is the latch to Alpha; in the other sub-modes it is a shift with nothing to shift.
+    if (sub === PUN) sub = ALPHA;
+  }
   for (let i = 0; i < v.length; i += 2) out.push(v[i]! * 30 + v[i + 1]!);
   return sub;
 }
@@ -317,7 +321,7 @@ export function encodePdf417(value: string, options: Pdf417Options = {}): Encode
     let best = Infinity;
     for (let c = 1; c <= 30; c++) {
       const r = Math.max(3, Math.ceil(total / c));
-      if (r > 90) continue;
+      if (r > 90 || r * c > 928) continue;
       const score = Math.abs(Math.log(((17 * c + 69) / (r * ratio)) / 2));
       if (score < best) (best = score), (cols = c);
     }
@@ -326,6 +330,8 @@ export function encodePdf417(value: string, options: Pdf417Options = {}): Encode
   if (cols === undefined) cols = Math.ceil(total / rows!);
   if (rows === undefined) rows = Math.max(3, Math.ceil(total / cols));
   if (cols > 30 || rows > 90 || rows * cols < total) return fail('gridCapacity', 'PDF417 data does not fit {rows} rows x {columns} columns', { rows, columns: cols });
+  // The padded symbol counts too: its length descriptor is a codeword below 929.
+  if (rows * cols > 928) return fail('codewordCount', 'PDF417 holds at most 928 codewords (needs {count})', { count: rows * cols });
   const cw = [rows * cols - ec, ...data];
   while (cw.length < rows * cols - ec) cw.push(900);
   cw.push(...pdf417ErrorCodewords(cw, level));
