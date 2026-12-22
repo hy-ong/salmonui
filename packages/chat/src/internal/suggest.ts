@@ -306,7 +306,13 @@ export function attachSuggest(textarea: HTMLTextAreaElement, options: SuggestOpt
     hide();
   };
 
+  /** The value was replaced without an `input` event (a send clears the field): the suggestion no longer belongs to it. */
+  const dropStale = (): void => {
+    if (text !== null && textarea.value !== anchorValue) stop();
+  };
+
   const accept = (): void => {
+    dropStale();
     if (text === null) return;
     const accepted = text;
     stop();
@@ -349,6 +355,7 @@ export function attachSuggest(textarea: HTMLTextAreaElement, options: SuggestOpt
 
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.isComposing || composing) return;
+    dropStale();
     const { key } = event;
     if (key === 'Tab') {
       if (text !== null && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
@@ -399,6 +406,7 @@ export function attachSuggest(textarea: HTMLTextAreaElement, options: SuggestOpt
     update(next) {
       options = next;
       applyOptions();
+      dropStale();
       if (text !== null && isPopover()) live.textContent = text;
     },
     dispose() {
