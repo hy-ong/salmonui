@@ -11,12 +11,18 @@ export function sma(values: ArrayLike<number>, period: number): Float64Array {
   const n = values.length;
   const out = nan(n);
   let sum = 0;
-  let count = 0;
+  // Missing values inside the window: they leave a gap, never a NaN running sum.
+  let missing = 0;
   for (let i = 0; i < n; i++) {
-    sum += at(values, i);
-    count++;
-    if (count > period) sum -= at(values, i - period);
-    if (i >= period - 1) out[i] = sum / period;
+    const v = at(values, i);
+    if (Number.isFinite(v)) sum += v;
+    else missing++;
+    if (i >= period) {
+      const old = at(values, i - period);
+      if (Number.isFinite(old)) sum -= old;
+      else missing--;
+    }
+    if (i >= period - 1 && !missing) out[i] = sum / period;
   }
   return out;
 }
@@ -24,14 +30,18 @@ export function sma(values: ArrayLike<number>, period: number): Float64Array {
 export function ema(values: ArrayLike<number>, period: number): Float64Array {
   const n = values.length;
   const out = nan(n);
-  if (n < period) return out;
   const k = 2 / (period + 1);
   let prev = 0;
-  for (let i = 0; i < period; i++) prev += at(values, i);
-  prev /= period;
-  out[period - 1] = prev;
-  for (let i = period; i < n; i++) {
-    prev = at(values, i) * k + prev * (1 - k);
+  let count = 0;
+  for (let i = 0; i < n; i++) {
+    const v = at(values, i);
+    if (!Number.isFinite(v)) continue;
+    if (++count > period) prev = v * k + prev * (1 - k);
+    else {
+      prev += v;
+      if (count < period) continue;
+      prev /= period;
+    }
     out[i] = prev;
   }
   return out;
@@ -39,11 +49,7 @@ export function ema(values: ArrayLike<number>, period: number): Float64Array {
 
 /** Triangular moving average: the SMA of the SMA. */
 export function tma(values: ArrayLike<number>, period: number): Float64Array {
-  const first = sma(values, period);
-  const out = nan(values.length);
-  const inner = sma(Array.from(first, (v) => (Number.isFinite(v) ? v : 0)), period);
-  for (let i = 2 * period - 2; i < values.length; i++) out[i] = inner[i] as number;
-  return out;
+  return sma(sma(values, period), period);
 }
 
 /** close / close[i - period] * 100. */
@@ -53,59 +59,69 @@ export function momentum(close: ArrayLike<number>, period: number): Float64Array
   return out;
 }
 
-/** Relative strength index with Wilder smoothing. */
+/** Relative strength index with Wilder smoothing (over the present values). */
 export function rsi(close: ArrayLike<number>, period: number): Float64Array {
   const n = close.length;
   const out = nan(n);
-  if (n <= period) return out;
   let gain = 0;
   let loss = 0;
-  for (let i = 1; i <= period; i++) {
-    const d = at(close, i) - at(close, i - 1);
-    if (d > 0) gain += d;
-    else loss -= d;
-  }
-  gain /= period;
-  loss /= period;
-  out[period] = loss === 0 ? 100 : 100 - 100 / (1 + gain / loss);
-  for (let i = period + 1; i < n; i++) {
-    const d = at(close, i) - at(close, i - 1);
-    gain = (gain * (period - 1) + Math.max(0, d)) / period;
-    loss = (loss * (period - 1) + Math.max(0, -d)) / period;
+  let last = Number.NaN;
+  let count = 0;
+  for (let i = 0; i < n; i++) {
+    const v = at(close, i);
+    if (!Number.isFinite(v)) continue;
+    const d = v - last;
+    last = v;
+    if (Number.isNaN(d)) continue;
+    const up = Math.max(0, d);
+    const down = Math.max(0, -d);
+    if (++count > period) {
+      gain = (gain * (period - 1) + up) / period;
+      loss = (loss * (period - 1) + down) / period;
+    } else {
+      gain += up;
+      loss += down;
+      if (count < period) continue;
+      gain /= period;
+      loss /= period;
+    }
     out[i] = loss === 0 ? 100 : 100 - 100 / (1 + gain / loss);
   }
   return out;
 }
 
-/** Average true range (Wilder). */
+/** Average true range (Wilder); bars without a high or low are skipped. */
 export function atr(high: ArrayLike<number>, low: ArrayLike<number>, close: ArrayLike<number>, period: number): Float64Array {
   const n = close.length;
-  const tr = new Float64Array(n);
+  const out = nan(n);
+  let last = Number.NaN;
+  let prev = 0;
+  let count = 0;
   for (let i = 0; i < n; i++) {
     const h = at(high, i);
     const l = at(low, i);
-    tr[i] = i === 0 ? h - l : Math.max(h - l, Math.abs(h - at(close, i - 1)), Math.abs(l - at(close, i - 1)));
-  }
-  const out = nan(n);
-  if (n < period) return out;
-  let prev = 0;
-  for (let i = 0; i < period; i++) prev += tr[i] as number;
-  prev /= period;
-  out[period - 1] = prev;
-  for (let i = period; i < n; i++) {
-    prev = (prev * (period - 1) + (tr[i] as number)) / period;
+    const tr = Number.isNaN(last) ? h - l : Math.max(h - l, Math.abs(h - last), Math.abs(l - last));
+    if (Number.isFinite(at(close, i))) last = at(close, i);
+    if (!Number.isFinite(tr)) continue;
+    if (++count > period) prev = (prev * (period - 1) + tr) / period;
+    else {
+      prev += tr;
+      if (count < period) continue;
+      prev /= period;
+    }
     out[i] = prev;
   }
   return out;
 }
 
 export function accumulationDistribution(high: ArrayLike<number>, low: ArrayLike<number>, close: ArrayLike<number>, volume: ArrayLike<number>): Float64Array {
-  const out = new Float64Array(close.length);
+  const out = nan(close.length);
   let sum = 0;
   for (let i = 0; i < close.length; i++) {
     const h = at(high, i);
     const l = at(low, i);
     const mfm = h === l ? 0 : (at(close, i) - l - (h - at(close, i))) / (h - l);
+    if (!Number.isFinite(mfm)) continue;
     sum += mfm * (at(volume, i) || 0);
     out[i] = sum;
   }

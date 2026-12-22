@@ -28,8 +28,8 @@ export function initialSize(options: SizeOptions, nominalHeight = NOMINAL_HEIGHT
 }
 
 /**
- * Observes `ref` and writes its content-box size into `store` unless both
- * dimensions are fixed. `onResize` is called after a committed change.
+ * Observes `ref` and writes its content-box size into `store`; fixed
+ * dimensions are written as given. `onResize` is called after a committed change.
  */
 export function useMeasuredSize<S extends SizeState>(ref: RefObject<HTMLElement | null>, store: VizStore<S>, options: SizeOptions, onResize?: (size: SizeState) => void): void {
   const fixedW = options.width;
@@ -43,7 +43,7 @@ export function useMeasuredSize<S extends SizeState>(ref: RefObject<HTMLElement 
     // the development-only data-color contrast check of the measured families, on mount (dropped from
     // production builds).
     if (process.env.NODE_ENV !== 'production') warnLowContrastDataColors(el?.closest('.salmon-viz'));
-    if (!el || (fixedW !== undefined && fixedH !== undefined)) return;
+    if (!el) return;
     const apply = (w: number, h: number) => {
       const width = fixedW ?? Math.max(1, Math.round(w));
       const height = fixedH ?? Math.max(1, Math.round(h || store.get().height));
@@ -52,6 +52,8 @@ export function useMeasuredSize<S extends SizeState>(ref: RefObject<HTMLElement 
       store.set({ width, height } as Partial<S>);
       cb.current?.({ width, height });
     };
+    // Nothing to measure, but a changed `width` / `height` prop still has to reach the store.
+    if (fixedW !== undefined && fixedH !== undefined) return apply(fixedW, fixedH);
     const rect = el.getBoundingClientRect();
     if (rect.width > 0) apply(rect.width, rect.height);
     if (typeof ResizeObserver === 'undefined') return;

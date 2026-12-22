@@ -17,7 +17,11 @@ export function r2(value: number): number {
 export function stepPrecision(step: number): number {
   if (!Number.isFinite(step) || step === 0) return 0;
   const abs = Math.abs(step);
-  if (abs >= 1) return 0;
+  if (abs >= 1) {
+    // 2.5 needs one decimal; a step without a short decimal form (a logarithmic base e) keeps none.
+    for (let p = 0; p <= 4; p++) if (Math.abs(Math.round(abs * 10 ** p) - abs * 10 ** p) <= 1e-6) return p;
+    return 0;
+  }
   const exp = Math.ceil(-Math.log10(abs) - 1e-9);
   let p = Math.max(0, exp);
   // 0.25 has more digits than its magnitude suggests.
@@ -104,7 +108,8 @@ export function logTicks(min: number, max: number, base = 10, count = 5): number
       if (m >= lo * (1 - 1e-9) && m <= hi * (1 + 1e-9)) out.push(m);
     }
   }
-  return out;
+  // A zoomed span between two of these values (22 to 48) takes linear ticks.
+  return out.length > 1 ? out : niceTicks(lo, hi, count);
 }
 
 /** `perInterval` evenly spaced minor ticks between consecutive major ticks. */

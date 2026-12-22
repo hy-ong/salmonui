@@ -59,6 +59,37 @@ function polyfit(xs: number[], ys: number[], order: number, intercept?: number):
   return fixed ? [intercept as number, ...sol] : sol;
 }
 
+/**
+ * `polyfit` in centered and scaled x, so powers of large x values (epoch
+ * milliseconds) keep their precision. An intercept fixes the value at x = 0,
+ * so x is only scaled then.
+ */
+function fitScaled(xs: number[], ys: number[], order: number, intercept?: number): { coefficients: number[]; predict: (x: number) => number } {
+  const x0 = intercept === undefined && xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0;
+  const k = xs.reduce((a, x) => Math.max(a, Math.abs(x - x0)), 0) || 1;
+  const c = polyfit(xs.map((x) => (x - x0) / k), ys, order, intercept);
+  // The coefficients in x itself, expanded from the highest power down.
+  let coefficients: number[] = [];
+  for (let i = c.length - 1; i >= 0; i--) {
+    const next = new Array<number>(coefficients.length + 1).fill(0);
+    coefficients.forEach((v, j) => {
+      next[j] = (next[j] as number) - (v * x0) / k;
+      next[j + 1] = (next[j + 1] as number) + v / k;
+    });
+    next[0] = (next[0] as number) + (c[i] as number);
+    coefficients = next;
+  }
+  return {
+    coefficients,
+    predict: (x) => {
+      const u = (x - x0) / k;
+      let y = 0;
+      for (let i = c.length - 1; i >= 0; i--) y = y * u + (c[i] as number);
+      return y;
+    },
+  };
+}
+
 export function fitTrendline(xs: ArrayLike<number>, ys: ArrayLike<number>, options: { kind: TrendlineKind; order?: number | undefined; intercept?: number | undefined }): TrendlineFit {
   const px: number[] = [];
   const py: number[] = [];
@@ -72,33 +103,21 @@ export function fitTrendline(xs: ArrayLike<number>, ys: ArrayLike<number>, optio
     py.push(y);
   }
   const kind = options.kind;
+  // Nothing to fit: no line, instead of one along zero.
+  if (!px.length) return { kind, coefficients: [], predict: () => Number.NaN };
   if (kind === 'exponential') {
-    const c = polyfit(px, py.map(Math.log), 1, options.intercept !== undefined ? Math.log(options.intercept) : undefined);
-    const a = Math.exp(c[0] as number);
-    const b = c[1] as number;
-    return { kind, coefficients: [a, b], predict: (x) => a * Math.exp(b * x) };
+    const f = fitScaled(px, py.map(Math.log), 1, options.intercept !== undefined ? Math.log(options.intercept) : undefined);
+    return { kind, coefficients: [Math.exp(f.coefficients[0] as number), f.coefficients[1] as number], predict: (x) => Math.exp(f.predict(x)) };
   }
   if (kind === 'power') {
-    const c = polyfit(px.map(Math.log), py.map(Math.log), 1);
-    const a = Math.exp(c[0] as number);
-    const b = c[1] as number;
-    return { kind, coefficients: [a, b], predict: (x) => a * x ** b };
+    const f = fitScaled(px.map(Math.log), py.map(Math.log), 1);
+    return { kind, coefficients: [Math.exp(f.coefficients[0] as number), f.coefficients[1] as number], predict: (x) => Math.exp(f.predict(Math.log(x))) };
   }
   if (kind === 'logarithmic') {
-    const c = polyfit(px.map(Math.log), py, 1);
-    return { kind, coefficients: c, predict: (x) => (c[0] as number) + (c[1] as number) * Math.log(x) };
+    const f = fitScaled(px.map(Math.log), py, 1);
+    return { kind, coefficients: f.coefficients, predict: (x) => f.predict(Math.log(x)) };
   }
-  const order = kind === 'polynomial' ? Math.min(6, Math.max(2, options.order ?? 2)) : 1;
-  const c = polyfit(px, py, order, options.intercept);
-  return {
-    kind,
-    coefficients: c,
-    predict: (x) => {
-      let y = 0;
-      for (let i = c.length - 1; i >= 0; i--) y = y * x + (c[i] as number);
-      return y;
-    },
-  };
+  return { kind, ...fitScaled(px, py, kind === 'polynomial' ? Math.min(6, Math.max(2, options.order ?? 2)) : 1, options.intercept) };
 }
 
 /**
