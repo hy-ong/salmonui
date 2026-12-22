@@ -38,6 +38,8 @@ const DANGEROUS_VALUE = /[\\<>{}@;]|\/\*|url\s*\(|expression|javascript|vbscript
 const IMPORTANT = /\s*!\s*important\s*$/i;
 
 function base(value: string): string | null {
+  // Before the patterns: they are quadratic on a long run of spaces, and no valid value is this long.
+  if (value.length > 1000) return null;
   const v = value.replace(IMPORTANT, '').trim().replace(/\s+/g, ' ');
   if (v === '' || v.length > 200 || DANGEROUS_VALUE.test(v)) return null;
   return v;
@@ -51,7 +53,8 @@ const LENGTH = /^(?:\d+(?:\.\d+)?|\.\d+)(?:px|em|rem|pt|%)$/i;
 const FONT_SIZE_KEYWORD = /^(?:xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|smaller|larger)$/i;
 const LINE_HEIGHT = /^(?:normal|(?:\d+(?:\.\d+)?|\.\d+)(?:px|em|rem|pt|%)?)$/i;
 const FONT_FAMILY = /^[a-z0-9 _\-"',.]+$/i;
-const FUNC_ARGS_UNITS = /^(?:rgba?|hsla?)\(\s*(?:[-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:%|deg|turn|rad)?|none|[\s,/])*\)$/i;
+// A number ends where its digits end (the lookahead), so a rejected value is not retried digit by digit.
+const FUNC_ARGS_UNITS = /^(?:rgba?|hsla?)\(\s*(?:[-+]?(?:\d+(?:\.\d+)?|\.\d+)(?![\d.])(?:%|deg|turn|rad)?|none|[\s,/])*\)$/i;
 
 /** Validates a CSS color: hex, rgb()/rgba()/hsl()/hsla(), named color or `var(--salmon-*)`. */
 export function cleanColor(value: string): string | null {
@@ -125,7 +128,12 @@ const SCHEME = /^[a-z][a-z0-9+.-]*$/i;
  * checked by {@link embedAllowed}.
  */
 export function cleanUrl(raw: string, use: UrlUse): string | null {
-  const v = raw.replace(/^[\u0000- ]+|[\u0000- ]+$/g, '').replace(/[\t\n\r]/g, '');
+  // Trimmed by hand: a `[ ]+$` pattern is quadratic on a long run of spaces inside the value.
+  let start = 0;
+  let end = raw.length;
+  while (start < end && raw.charCodeAt(start) <= 32) start++;
+  while (end > start && raw.charCodeAt(end - 1) <= 32) end--;
+  const v = raw.slice(start, end).replace(/[\t\n\r]/g, '');
   if (v.length > 100_000 && !v.startsWith('data:')) return null;
   if (CONTROL.test(v)) return null;
   const colon = v.indexOf(':');

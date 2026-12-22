@@ -413,8 +413,13 @@ function orderMedia(attrs: Record<string, string>): Record<string, string> {
   return out;
 }
 
+/** Children of an element that becomes one paragraph, or unwraps when it holds blocks (which then stay separate). */
+function paragraphChildren(node: HtmlElement, ctx: Ctx): HtmlNode[] {
+  return sanitizeChildren(node.children, hasBlockChild(node.children) ? ctx : child(ctx, 'p'));
+}
+
 function asParagraph(node: HtmlElement, ctx: Ctx): HtmlNode[] {
-  const kids = sanitizeChildren(node.children, child(ctx, 'p'));
+  const kids = paragraphChildren(node, ctx);
   if (hasBlockChild(kids)) return kids;
   return [el('p', {}, kids)];
 }
@@ -552,10 +557,12 @@ function sanitizeFigure(node: HtmlElement, ctx: Ctx): HtmlNode[] {
     }
   };
   find(kids);
-  if (!img) return kids;
+  // A caption outside a figure is not in the vocabulary: its text becomes a paragraph.
+  const plain = (nodes: HtmlNode[]): HtmlNode[] => nodes.flatMap((n) => (n.type === 'element' && n.tag === 'figcaption' ? (hasBlockChild(n.children) ? n.children : [el('p', {}, n.children)]) : [n]));
+  if (!img) return plain(kids);
   const out: HtmlNode[] = [img];
   if (caption) out.push(caption);
-  return [el('figure', cleanAttrs('figure', node.attrs, ctx), out), ...rest];
+  return [el('figure', cleanAttrs('figure', node.attrs, ctx), out), ...plain(rest)];
 }
 
 function sanitizeDiv(node: HtmlElement, ctx: Ctx): HtmlNode[] {
@@ -567,7 +574,7 @@ function sanitizeDiv(node: HtmlElement, ctx: Ctx): HtmlNode[] {
   }
   // A plain div is a paragraph when it holds only inline content, else unwrapped.
   if (ctx.parent === 'p' || HEADINGS.has(ctx.parent ?? '') || ctx.parent === 'summary' || ctx.parent === 'figcaption') return sanitizeChildren(node.children, ctx);
-  const kids = sanitizeChildren(node.children, child(ctx, 'p'));
+  const kids = paragraphChildren(node, ctx);
   if (hasBlockChild(kids) || kids.every(isWhitespace)) return kids;
   // A paragraph written as <div> (RichTextEditor `enterKey: 'div'`) keeps its paragraph attributes.
   return [el('p', cleanAttrs('p', node.attrs, ctx), kids)];
@@ -595,7 +602,7 @@ function sanitizeTable(node: HtmlElement, ctx: Ctx): HtmlNode[] {
         else if (c.tag === 'tbody' || c.tag === 'thead' || c.tag === 'tfoot') walk(c.children);
         else if (c.tag === 'td' || c.tag === 'th') addRow(el('tr', {}, [c]));
         else if (c.tag === 'caption') {
-          const kids = sanitizeChildren(c.children, child(ctx, 'p'));
+          const kids = paragraphChildren(c, ctx);
           if (kids.length) fostered.push(hasBlockChild(kids) ? el('div', {}, kids) : el('p', {}, kids));
         } else if (c.tag === 'colgroup' || c.tag === 'col') continue;
         else pushAll(fostered, sanitizeElement(c, ctx));

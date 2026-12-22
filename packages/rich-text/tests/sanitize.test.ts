@@ -197,6 +197,14 @@ describe('sanitizeHtml: vocabulary', () => {
     assert.equal(s('<span data-type="mention">@nobody</span>'), '@nobody');
   });
 
+  it('nested divs stay separate paragraphs', () => {
+    assert.equal(sanitizeHtml('<div><div>a</div><div>b</div></div>'), '<p>a</p><p>b</p>');
+  });
+
+  it('a figcaption without an image becomes a paragraph', () => {
+    assert.equal(sanitizeHtml('<figure><figcaption>Cap</figcaption></figure>'), '<p>Cap</p>');
+  });
+
   it('spans: one validated style property each, mark styles become marks, plain spans unwrap', () => {
     assert.equal(
       s('<span style="font-family:\'Segoe UI\', Arial;font-size:14px;color:#ff0000;background-color:rgb(1, 2, 3);font-weight:700;font-style:italic;text-decoration:underline line-through;vertical-align:super;margin:0">x</span>'),
@@ -320,5 +328,8 @@ describe('sanitizeHtml performance', () => {
     const l1 = time(lt(50_000));
     const l4 = time(lt(200_000));
     assertBudget(l4, l1 * 10 + 20, 'sanitize long token runs 4x vs 10x 1x plus 20 ms', { strict: true });
+    // Rejected values: a long digit run in a color, long space runs in a style value and in a URL.
+    const spaces = ' '.repeat(200_000);
+    assertBudget(time(`<span style="color:rgb(${'1'.repeat(150)}x)">a</span><p style="text-align:a${spaces}b">b</p><a href="x${spaces}y">c</a>`), 200, 'sanitize rejected attribute values', { strict: true });
   });
 });

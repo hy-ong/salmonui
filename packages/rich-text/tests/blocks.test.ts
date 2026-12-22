@@ -122,6 +122,11 @@ describe('blocksToHtml / htmlToBlocks', () => {
     ]);
   });
 
+  it('keeps a line break inside a link', () => {
+    const link = (text: string) => ({ type: 'link', href: 'https://x.dev', content: [{ type: 'text', text }] });
+    assert.deepEqual(htmlToBlocks('<p><a href="https://x.dev">a<br>b</a></p>'), [{ id: 'b0', type: 'paragraph', content: [link('a'), { type: 'hardBreak' }, link('b')] }]);
+  });
+
   it('is sanitized in both directions', () => {
     const html = blocksToHtml([
       { id: 'x', type: 'paragraph', content: [{ type: 'link', href: 'javascript:alert(1)', content: [{ type: 'text', text: 'click' }] }, { type: 'text', text: 'red', marks: [{ type: 'color', value: 'expression(alert(1))' }] }] },
