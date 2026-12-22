@@ -38,19 +38,19 @@ export function tokenize(text: string): string[] {
 }
 
 /** Query-side expansions of common abbreviations (stems of `tokenize`). */
-const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
-  ssr: ['server', 'render', 'hydration'],
-  rtl: ['right', 'left', 'direction'],
-  a11y: ['accessibility', 'aria'],
-  i18n: ['locale', 'localization'],
-  l10n: ['locale', 'localization'],
-  dnd: ['drag', 'drop'],
-};
+const SYNONYMS: ReadonlyMap<string, readonly string[]> = new Map([
+  ['ssr', ['server', 'render', 'hydration']],
+  ['rtl', ['right', 'left', 'direction']],
+  ['a11y', ['accessibility', 'aria']],
+  ['i18n', ['locale', 'localization']],
+  ['l10n', ['locale', 'localization']],
+  ['dnd', ['drag', 'drop']],
+]);
 
 /** Query terms: `tokenize` plus the expansions of known abbreviations. */
 export function queryTerms(query: string): string[] {
   const terms = tokenize(query);
-  return [...new Set(terms.flatMap((t) => [t, ...(SYNONYMS[t] ?? [])]))];
+  return [...new Set(terms.flatMap((t) => [t, ...(SYNONYMS.get(t) ?? [])]))];
 }
 
 export interface SearchField {

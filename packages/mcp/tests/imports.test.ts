@@ -50,6 +50,14 @@ describe('parseImports', () => {
     assert.deepEqual(parsed[7]!.names.map((n) => n.imported), ['multi', 'line']);
   });
 
+  it('does not run a clause into the next statement without semicolons', () => {
+    const parsed = parseImports("export { local }\nexport { Button } from 'a'\nexport { other }\nimport { Menu } from 'b'");
+    assert.deepEqual(parsed.map((p) => [p.line, p.form, p.specifier, p.names.map((n) => n.imported)]), [
+      [2, 'export-from', 'a', ['Button']],
+      [4, 'import', 'b', ['Menu']],
+    ]);
+  });
+
   it('ignores imports inside comments and keeps strings intact', () => {
     const code = "// import { a } from 'commented';\n/* import 'block';\n*/ const s = '// not a comment';\nimport { b } from 'real';";
     const parsed = parseImports(code);
@@ -67,6 +75,7 @@ describe('checkImports', () => {
     assert.equal(p!.severity, 'error');
     assert.match(p!.message, /`Menu` is not exported by `@salmonui\/buttons\/button`\. It is exported by `@salmonui\/buttons\/menu`\./);
     assert.equal(p!.fix, "import { Menu } from '@salmonui/buttons/menu';");
+    assert.equal(problems("export { Menu as M } from '@salmonui/buttons/button';")[0]!.fix, "export { Menu as M } from '@salmonui/buttons/menu';");
   });
 
   it('flags default imports', () => {

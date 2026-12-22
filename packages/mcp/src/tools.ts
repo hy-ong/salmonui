@@ -109,7 +109,7 @@ export function validateArguments(tool: ToolDefinition, args: Readonly<Record<st
     if (args[key] === undefined) throw new ToolInputError(`Missing required argument \`${key}\`.`);
   }
   for (const [key, value] of Object.entries(args)) {
-    const prop = props[key];
+    const prop = Object.hasOwn(props, key) ? props[key] : undefined;
     if (!prop) {
       if (schema.additionalProperties === false) throw new ToolInputError(`Unknown argument \`${key}\`. Allowed: ${Object.keys(props).map((k) => `\`${k}\``).join(', ') || 'none'}.`);
       continue;
@@ -499,7 +499,7 @@ export class SalmonTools {
     const lines = [errors.length === 0 && warnings.length === 0 ? `OK: all ${report.checked} \`@salmonui/*\` imports resolve.` : `${errors.length} error(s), ${warnings.length} warning(s) in ${report.checked} \`@salmonui/*\` import(s).`];
     for (const p of report.problems) {
       lines.push('', `- ${p.severity.toUpperCase()}${p.line !== null ? ` line ${p.line}` : ''}${p.specifier ? ` ${code(p.specifier)}` : ''}: ${p.message}`);
-      if (p.fix) lines.push(p.fix.includes('\n') || p.fix.startsWith('import') ? `  Fix:\n  \`\`\`ts\n${p.fix.split('\n').map((l) => `  ${l}`).join('\n')}\n  \`\`\`` : `  Fix: ${p.fix}`);
+      if (p.fix) lines.push(p.fix.includes('\n') || /^(import|export) /.test(p.fix) ? `  Fix:\n  \`\`\`ts\n${p.fix.split('\n').map((l) => `  ${l}`).join('\n')}\n  \`\`\`` : `  Fix: ${p.fix}`);
     }
     return text(lines.join('\n'));
   }
