@@ -262,3 +262,36 @@ describe('SSR determinism', () => {
     assert.throws(() => render(h(Tab, { value: 'a' }, 'A')), /must be rendered inside <Tabs>/);
   });
 });
+
+describe('items and list options', () => {
+  const items = [
+    { value: 'a', label: 'Alpha', content: 'Panel A' },
+    { value: 'b', label: 'Bravo', content: 'Panel B', panelMount: 'eager' as const, closable: false },
+    { value: 'c', label: 'Charlie', content: 'Panel C' },
+  ];
+
+  it('renders tabs and panels from items, with a panelMount per panel', () => {
+    const html = render(h(Tabs, { defaultValue: 'a', items, tabListProps: { 'aria-label': 'Sections' } }));
+    assert.equal(attr(tag(html, /<div[^>]*role="tablist"[^>]*>/), 'aria-label'), 'Sections');
+    assert.equal(tags(html, /<button[^>]*role="tab"[^>]*>/).length, 3);
+    assert.match(html, /Panel A/);
+    assert.match(html, /Panel B/);
+    assert.doesNotMatch(html, /Panel C/);
+  });
+
+  it('onTabClose closes every tab but closable={false}, and onAdd shows a named button outside the tablist', () => {
+    const html = render(h(Tabs, { defaultValue: 'a', items, variant: 'card', onTabClose: () => {}, onAdd: () => {} }));
+    assert.equal(tags(html, /class="salmon-tab-close"/).length, 2);
+    assert.equal(attr(tag(html, /<button[^>]*class="salmon-tab-add"[^>]*>/), 'aria-label'), TABS_DEFAULT_LOCALE_TEXT.addTab);
+    const list = tag(html, /<div[^>]*class="salmon-tab-list"[^>]*>/);
+    assert.equal(attr(list, 'data-variant'), 'card');
+  });
+
+  it('renderTabList wraps the list; tabGap and indicator reach it as custom properties', () => {
+    const html = render(h(Tabs, { defaultValue: 'a', items, tabGap: 8, indicator: { size: '50%', align: 'start' }, renderTabList: (list) => h('header', null, list) }));
+    assert.match(html, /<header><div[^>]*class="salmon-tab-list"/);
+    const list = tag(html, /<div[^>]*class="salmon-tab-list"[^>]*>/);
+    assert.match(attr(list, 'style')!, /--salmon-tab-gap:8px;--salmon-tab-line-size:50%/);
+    assert.equal(attr(list, 'data-line-align'), 'start');
+  });
+});

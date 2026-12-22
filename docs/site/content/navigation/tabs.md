@@ -1,6 +1,6 @@
 ---
 title: Tabs
-description: Tabs, TabList, Tab and TabPanel implement the APG Tabs pattern with controlled selection, a cancellable before-event, four placements, lazy panels, scroll or menu overflow, closable tabs and lazy drag reordering.
+description: Tabs, TabList, Tab and TabPanel implement the APG Tabs pattern with controlled selection, a cancellable before-event, four placements, lazy panels, scroll or menu overflow, card tabs, closable and new tabs and lazy drag reordering.
 category: Tabs
 order: 40
 demos: [tabs-basics, tabs-editor, tabs-options]
@@ -29,14 +29,35 @@ lazy chunk the first time the **More tabs** menu opens; import
 stylesheet needs nothing besides `@salmonui/core/styles.css`, which every
 app imports once.
 
+## Tabs as data
+
+`items` renders the list and the panels from an array instead of children.
+Each entry takes the props of a `Tab` plus `label`, `content` (the panel),
+`panelMount`, `fill` and `panelProps`; `tabListProps` reaches the `TabList`.
+
+```tsx
+<Tabs
+  defaultValue="general"
+  tabListProps={{ 'aria-label': 'Settings', endContent: <Button size="sm">Export</Button> }}
+  items={[
+    { value: 'general', label: 'General', content: <General /> },
+    { value: 'billing', label: 'Billing', icon: <CardIcon />, content: <Billing />, panelMount: 'eager' },
+    { value: 'audit', label: 'Audit log', content: <Audit />, disabled: true },
+  ]}
+/>
+```
+
+`renderTabList(list)` wraps or replaces the `TabList` of `items`, for example
+in a sticky container.
+
 ## Parts
 
 | Component | Element | Notes |
 | --- | --- | --- |
 | `Tabs` | `<div class="salmon-tabs">` | Owns the selection and the options; `ref` is this element. Arranges the list and the panels in a CSS grid. |
-| `TabList` | `<div class="salmon-tab-list">` around `<div role="tablist">` | `className` / `style` reach the wrapper (which also holds the scroll buttons and the More tabs button); `aria-label`, `aria-labelledby`, other DOM props and `ref` reach the `role="tablist"` element. |
-| `Tab` | `<button role="tab" type="button">` | `value` (stable key, matches its panel), children as label, `icon` (decorative `ReactNode`), `iconPlacement`, `disabled`, `hidden`, `onClose`, `render`. |
-| `TabPanel` | `<div role="tabpanel">` | `value` of its tab; labelled by the tab, `tabIndex={0}`; `fill` (see [Panels](#panels)). |
+| `TabList` | `<div class="salmon-tab-list">` around `<div role="tablist">` | `className` / `style` reach the wrapper (which also holds the scroll buttons, the More tabs and new-tab buttons, `startContent` and `endContent`); `aria-label`, `aria-labelledby`, other DOM props and `ref` reach the `role="tablist"` element. |
+| `Tab` | `<button role="tab" type="button">` | `value` (stable key, matches its panel), children as label, `icon` (decorative `ReactNode`), `iconPlacement`, `disabled`, `hidden`, `onClose`, `closable`, `closeIcon`, `render`. |
+| `TabPanel` | `<div role="tabpanel">` | `value` of its tab; labelled by the tab, `tabIndex={0}`; `fill` and `panelMount` (see [Panels](#panels)). |
 
 Each `Tab` is one tab: its children are the label, and any JSX
 works there; `icon` adds a decorative icon;
@@ -48,11 +69,10 @@ direction.
 
 Tabs come from children, so adding, removing, hiding and enabling a tab is a
 change to the array the children render from, and `value` selects a tab.
-There are no imperative methods or add events for the tab collection:
+There are no imperative methods for the tab collection:
 the tab collection belongs to the application, methods
 that mutate an internal copy would let the UI and the application state
-disagree, and adding a tab is your own action, so it needs no event to
-observe it. Insert a `Tab` and its `TabPanel` into the array (then select it
+disagree. Insert a `Tab` and its `TabPanel` into the array (then select it
 with `value`) and use `Tab disabled` / `hidden`; no refresh call is needed,
 because overflow and the selection indicator update by themselves. Render a
 router link as a tab with `render`: it receives every computed prop (role,
@@ -112,6 +132,21 @@ second interactive element.
 (`aria-orientation="vertical"`, Up / Down keys) and are logical sides, so
 the list moves to the right in RTL.
 
+## Appearance
+
+| Prop | Values |
+| --- | --- |
+| `variant` | `'line'` (default) marks the selected tab with a line; `'card'` draws bordered tabs that join the panel |
+| `size` | `'sm'`, `'md'` (default), `'lg'` |
+| `align` | `'start'` (default), `'center'`, `'end'`: position of the tabs along a list they do not fill |
+| `tabGap` | Space between the tabs, px or a CSS length |
+| `indicator` | `{ size, align }` of the line: a length along the tab (px or CSS, a percentage is of the tab) and `'start'`, `'center'` (default) or `'end'` |
+| `animated` | `{ indicator: true, panel: false }` by default: the line slides to the new tab and panels switch at once; a boolean sets both. Reduced motion turns both off. |
+
+`TabList startContent` and `endContent` place content before the tabs and at
+the end of the list, outside the `role="tablist"` element, so buttons and
+fields there keep their own Tab stops.
+
 ## Overflow
 
 `overflow="scroll"` (default) scrolls the
@@ -130,6 +165,11 @@ only, so hydration is unaffected. The measurer and the menu are lazy chunks
 loaded only when `overflow="menu"` is used, and one `ResizeObserver` per
 document serves every overflow container.
 
+`moreIcon` replaces the icon of the **More tabs** button.
+`renderMoreMenu(menu, { tabs, close })` wraps or replaces the content of its
+popup. `onListScroll({ direction })` reports a scroll of the strip
+(`'left'`, `'right'`, `'up'` or `'down'`).
+
 ## Closing tabs
 
 `onClose` on a `Tab` shows a close button and makes Delete on the focused
@@ -142,6 +182,30 @@ neighbor is selected with `source: 'api'`.
 <Tab value={file} onClose={() => setFiles((list) => list.filter((f) => f !== file))}>
   {file}
 </Tab>
+```
+
+`onTabClose` on `Tabs` makes every tab closable with one handler;
+`closable={false}` on a `Tab` keeps that tab open, and a tab's own `onClose`
+wins. `closeIcon`, on `Tabs` or on a `Tab`, replaces the icon.
+
+## Adding tabs
+
+`onAdd` shows a new-tab button after the tabs (named `localeText.addTab`,
+`addIcon` replaces its icon). The application adds the tab and selects it.
+
+```tsx
+<Tabs
+  variant="card"
+  value={value}
+  onValueChange={setValue}
+  onAdd={() => {
+    const id = crypto.randomUUID();
+    setFiles((list) => [...list, { value: id, label: 'Untitled', content: <Editor /> }]);
+    setValue(id);
+  }}
+  onTabClose={({ value }) => setFiles((list) => list.filter((f) => f.value !== value))}
+  items={files}
+/>
 ```
 
 ## Reordering
@@ -166,6 +230,9 @@ other components, handle native drag events on your own elements.
 | `'lazy'` (default) | A panel's content mounts on its first selection and stays mounted (state kept). |
 | `'active'` | Only the selected panel's content is mounted. |
 | `'eager'` | Every panel's content is mounted, also in server HTML, hidden while not selected. |
+
+`panelMount` on a `TabPanel` (or on an entry of `items`) overrides it for that
+panel.
 
 Every `TabPanel` element is always rendered (so `aria-controls` resolves);
 only its children follow `panelMount`. The server renders the selected
@@ -239,7 +306,8 @@ arrow keys switch panels.
 
 `localeText` overrides any of `TABS_DEFAULT_LOCALE_TEXT`:
 `scrollBackward`, `scrollForward` (scroll button titles), `moreTabs` (the
-menu button's name and the menu label) and `close` (the close button title).
+menu button's name and the menu label), `close` (the close button title) and
+`addTab` (the new-tab button's name).
 
 ```tsx
 <Tabs localeText={{ moreTabs: 'Weitere Tabs', close: 'Schließen' }}>…</Tabs>
@@ -249,7 +317,8 @@ menu button's name and the menu label) and `close` (the close button title).
 
 Classes are `.salmon-tabs`, `.salmon-tab-list`, `.salmon-tab-list-strip`,
 `.salmon-tab`, `.salmon-tab-icon`, `.salmon-tab-label`, `.salmon-tab-close`,
-`.salmon-tab-scroll`, `.salmon-tab-more` and `.salmon-tab-panel`; state is in
+`.salmon-tab-scroll`, `.salmon-tab-more`, `.salmon-tab-add`,
+`.salmon-tab-list-extra` and `.salmon-tab-panel`; state is in
 `data-*` attributes (`data-selected`, `data-disabled`, `data-placement`,
 `data-orientation`, `data-icon-placement`, `data-overflow-hidden`,
 `data-dragging`). `className` and `style` pass through on every part.
