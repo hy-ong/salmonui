@@ -1,7 +1,7 @@
 /* @salmonui/react/stepper/styles.css: Stepper.
    Self-contained; colors from --salmon-* theme variables only, logical properties.
    Connectors are a ::after line on every step but the last, filled when the step
-   is completed (data-status). */
+   is completed (data-status). data-variant redraws indicators and connectors. */
 
 .salmon-stepper {
   --salmon-stepper-size: 28px;
@@ -42,6 +42,10 @@
 }
 .salmon-stepper-step[data-status='completed']:not(:last-child)::after {
   background: var(--salmon-color-primary);
+}
+/* The connector leading into a step with an error. */
+.salmon-stepper-step:has(+ [data-invalid]):not(:last-child)::after {
+  background: var(--salmon-color-danger);
 }
 .salmon-stepper[data-orientation='horizontal'] > .salmon-stepper-step:not(:last-child)::after {
   min-inline-size: var(--salmon-space-5);
@@ -152,10 +156,201 @@ button.salmon-stepper-step-button[aria-disabled='true'] {
   color: var(--salmon-text-disabled);
 }
 .salmon-stepper-description,
-.salmon-stepper-optional {
+.salmon-stepper-optional,
+.salmon-stepper-sub-label {
   color: var(--salmon-text-secondary);
   font-size: var(--salmon-font-size-sm);
 }
+.salmon-stepper-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--salmon-space-2);
+}
+.salmon-stepper-step[data-disabled] .salmon-stepper-sub-label {
+  color: var(--salmon-text-disabled);
+}
+
+.salmon-stepper[data-size='sm'] {
+  --salmon-stepper-size: 24px;
+  font-size: var(--salmon-font-size-sm);
+}
+
+/* Progress of the step in progress: a ring just outside the indicator. */
+.salmon-stepper-indicator[data-progress] {
+  position: relative;
+}
+.salmon-stepper-indicator[data-progress]::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: var(--salmon-radius-full);
+  background: conic-gradient(var(--salmon-color-primary) var(--salmon-stepper-percent), var(--salmon-stepper-line) 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+}
+
+/* dot and inline: small dots, the active one larger. The box keeps one size,
+   so connectors meet every dot's center. */
+.salmon-stepper:is([data-variant='dot'], [data-variant='inline']) {
+  --salmon-stepper-size: 12px;
+}
+.salmon-stepper:is([data-variant='dot'], [data-variant='inline'])[data-size='sm'] {
+  --salmon-stepper-size: 10px;
+}
+.salmon-stepper:is([data-variant='dot'], [data-variant='inline']) .salmon-stepper-step:not([data-active]) .salmon-stepper-indicator {
+  transform: scale(0.67);
+}
+.salmon-stepper:is([data-variant='dot'], [data-variant='inline']) .salmon-stepper-step[data-invalid] .salmon-stepper-indicator {
+  background: var(--salmon-color-danger);
+}
+
+.salmon-stepper[data-variant='inline'] {
+  isolation: isolate;
+  font-size: var(--salmon-font-size-sm);
+}
+.salmon-stepper[data-variant='inline'] > .salmon-stepper-step {
+  position: relative;
+  flex: 1 1 0;
+}
+.salmon-stepper[data-variant='inline'] .salmon-stepper-step-button {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--salmon-space-1);
+  padding: var(--salmon-space-1);
+  text-align: center;
+}
+.salmon-stepper[data-variant='inline'][data-orientation] > .salmon-stepper-step:not(:last-child)::after {
+  position: absolute;
+  inset-block-start: calc(var(--salmon-space-1) + var(--salmon-stepper-size) / 2 - 1px);
+  inset-inline-start: 50%;
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+/* navigation and panel: equal-width steps. */
+.salmon-stepper:is([data-variant='navigation'], [data-variant='panel'])[data-orientation] > .salmon-stepper-step {
+  position: relative;
+  flex: 1 1 0;
+  align-items: stretch;
+}
+.salmon-stepper:is([data-variant='navigation'], [data-variant='panel'])[data-orientation='vertical'] > .salmon-stepper-step {
+  flex: none;
+}
+.salmon-stepper:is([data-variant='navigation'], [data-variant='panel']) .salmon-stepper-step-button {
+  position: relative;
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: var(--salmon-space-3) var(--salmon-space-4);
+  border-radius: var(--salmon-radius-sm);
+}
+.salmon-stepper:is([data-variant='navigation'], [data-variant='panel']):is([data-label-placement='bottom'], [data-label-placement='top']) .salmon-stepper-step-button {
+  align-items: center;
+  text-align: center;
+}
+
+/* navigation: chevrons between the steps, a line under (beside) the active one. */
+.salmon-stepper[data-variant='navigation'] .salmon-stepper-step[data-active] > .salmon-stepper-step-button::after {
+  content: '';
+  position: absolute;
+  inset-block: auto 0;
+  inset-inline: 0;
+  border-block-end: 2px solid var(--salmon-color-primary);
+}
+.salmon-stepper[data-variant='navigation'][data-orientation='vertical'] .salmon-stepper-step[data-active] > .salmon-stepper-step-button::after {
+  inset-block: 0;
+  inset-inline: auto 0;
+  border-block-end: 0;
+  border-inline-end: 2px solid var(--salmon-color-primary);
+}
+.salmon-stepper[data-variant='navigation'][data-orientation] > .salmon-stepper-step:not(:last-child)::after {
+  box-sizing: border-box;
+  flex: none;
+  align-self: center;
+  inline-size: var(--salmon-space-2);
+  block-size: var(--salmon-space-2);
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin: 0;
+  background: none;
+  border-block-start: 2px solid var(--salmon-stepper-line);
+  border-inline-end: 2px solid var(--salmon-stepper-line);
+  transform: rotate(calc(135deg * var(--salmon-dir, 1)));
+}
+.salmon-stepper[data-variant='navigation'][data-orientation='horizontal'] > .salmon-stepper-step:not(:last-child)::after {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: calc(var(--salmon-space-2) / -2);
+  margin-block-start: calc(var(--salmon-space-2) / -2);
+  transform: rotate(calc(45deg * var(--salmon-dir, 1)));
+}
+
+/* panel: filled blocks joined as arrows; --salmon-stepper-in / -out are the
+   depth of the notch and of the point. */
+.salmon-stepper[data-variant='panel'] > .salmon-stepper-step {
+  --salmon-stepper-in: var(--salmon-space-3);
+  --salmon-stepper-out: var(--salmon-space-3);
+  background: var(--salmon-surface-sunken);
+}
+.salmon-stepper[data-variant='panel'] > .salmon-stepper-step:first-child {
+  --salmon-stepper-in: 0px;
+}
+.salmon-stepper[data-variant='panel'] > .salmon-stepper-step:last-child {
+  --salmon-stepper-out: 0px;
+}
+.salmon-stepper[data-variant='panel'] > .salmon-stepper-step[data-status='completed'] {
+  background: var(--salmon-surface-header);
+}
+.salmon-stepper[data-variant='panel'] > .salmon-stepper-step[data-active] {
+  background: var(--salmon-color-primary-subtle);
+}
+.salmon-stepper[data-variant='panel'] > .salmon-stepper-step[data-invalid] {
+  background: var(--salmon-color-danger-subtle);
+}
+.salmon-stepper[data-variant='panel'] > .salmon-stepper-step:not(:last-child)::after {
+  display: none;
+}
+.salmon-stepper[data-variant='panel'] .salmon-stepper-step-button:focus-visible {
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
+}
+.salmon-stepper[data-variant='panel'][data-orientation='horizontal'] > .salmon-stepper-step {
+  padding-inline: var(--salmon-stepper-in) var(--salmon-stepper-out);
+  clip-path: polygon(
+    calc(50% - 50% * var(--salmon-dir, 1)) 0,
+    calc(50% + (50% - var(--salmon-stepper-out)) * var(--salmon-dir, 1)) 0,
+    calc(50% + 50% * var(--salmon-dir, 1)) 50%,
+    calc(50% + (50% - var(--salmon-stepper-out)) * var(--salmon-dir, 1)) 100%,
+    calc(50% - 50% * var(--salmon-dir, 1)) 100%,
+    calc(50% - (50% - var(--salmon-stepper-in)) * var(--salmon-dir, 1)) 50%
+  );
+}
+.salmon-stepper[data-variant='panel'][data-orientation='horizontal'] > .salmon-stepper-step:not(:first-child) {
+  margin-inline-start: calc(var(--salmon-space-1) - var(--salmon-space-3));
+}
+.salmon-stepper[data-variant='panel'][data-orientation='vertical'] > .salmon-stepper-step {
+  padding-block: var(--salmon-stepper-in) var(--salmon-stepper-out);
+  clip-path: polygon(0 0, 50% var(--salmon-stepper-in), 100% 0, 100% calc(100% - var(--salmon-stepper-out)), 50% 100%, 0 calc(100% - var(--salmon-stepper-out)));
+}
+.salmon-stepper[data-variant='panel'][data-orientation='vertical'] > .salmon-stepper-step:not(:first-child) {
+  margin-block-start: calc(var(--salmon-space-1) - var(--salmon-space-3));
+}
+.salmon-stepper[data-variant='panel'] > .salmon-stepper-step:first-child {
+  border-start-start-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+}
+.salmon-stepper[data-variant='panel'] > .salmon-stepper-step:last-child {
+  border-end-end-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+}
+.salmon-stepper[data-variant='panel'][data-orientation='horizontal'] > .salmon-stepper-step:first-child,
+.salmon-stepper[data-variant='panel'][data-orientation='vertical'] > .salmon-stepper-step:last-child {
+  border-end-start-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+}
+.salmon-stepper[data-variant='panel'][data-orientation='horizontal'] > .salmon-stepper-step:last-child,
+.salmon-stepper[data-variant='panel'][data-orientation='vertical'] > .salmon-stepper-step:first-child {
+  border-start-end-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+}
+:where([dir='rtl']) { --salmon-dir: -1; }
 
 /* Announced status text, visually hidden. */
 .salmon-stepper-status {
@@ -173,5 +368,32 @@ button.salmon-stepper-step-button[aria-disabled='true'] {
 @media (prefers-reduced-motion: reduce) {
   .salmon-stepper-step::after {
     transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .salmon-stepper-indicator[data-progress]::after {
+    forced-color-adjust: none;
+    background: conic-gradient(Highlight var(--salmon-stepper-percent), GrayText 0);
+  }
+  .salmon-stepper:is([data-variant='dot'], [data-variant='inline']) .salmon-stepper-step:is([data-status='completed'], [data-invalid]) .salmon-stepper-indicator {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+  .salmon-stepper[data-variant='navigation'] .salmon-stepper-step[data-active] > .salmon-stepper-step-button::after {
+    border-color: Highlight;
+  }
+  /* Fills and clipped edges are lost: bordered boxes instead. */
+  .salmon-stepper[data-variant='panel'][data-orientation] > .salmon-stepper-step {
+    margin: 0;
+    border: 2px solid Canvas;
+    outline: 1px solid CanvasText;
+    outline-offset: -2px;
+    clip-path: none;
+  }
+  .salmon-stepper[data-variant='panel'][data-orientation] > .salmon-stepper-step[data-active] {
+    border-color: Highlight;
+    outline: 0;
   }
 }

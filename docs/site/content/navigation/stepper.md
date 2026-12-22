@@ -26,21 +26,36 @@ list).
 
 ## Steps
 
-Each `Step` has `label`, `description`, `icon` (replaces the step
-number), `optional` (shows "Optional"), `disabled`, `invalid` (marks
-a step whose fields fail validation; the Stepper does not validate) and
-`status`. `className` and `style` reach the `<li>`, other attributes too; on
+Each `Step` has `label`, `subLabel` (secondary text beside the label),
+`description`, `icon` (replaces the step number), `optional` (shows
+"Optional"), `disabled`, `invalid` (marks a step whose fields fail
+validation; the Stepper does not validate) and `status`. `className` and `style` reach the `<li>`, other attributes too; on
 `Stepper` they reach the `<ol>`, which is also the `ref`. Steps are
 the direct children of `Stepper` (arrays are fine).
 
+Steps can also be data: `items` takes `Step` props per entry, plus `key` and
+`content` (what `children` is on a `Step`). `items` wins over `children`.
+
+```tsx
+<Stepper
+  items={[
+    { label: 'Account', subLabel: '2 min', description: 'Sign in' },
+    { key: 'pay', label: 'Billing', optional: true },
+  ]}
+/>
+```
+
 ## Active step and events
 
-`value` / `defaultValue` / `onValueChange` hold the 0-based active step.
+`value` / `defaultValue` / `onValueChange` hold the active step, counted from
+`startIndex` (default `0`, so 0-based). With `startIndex={3}` the first step is
+index `3` and shows the number 4, which continues a sequence split over
+several Steppers.
 A click or Enter / Space on a step calls `onStepClick({ index,
 source })`, then `onBeforeValueChange({ value, previousValue,
 source })`, whose `preventDefault()` cancels the change, then
 `onValueChange(value, { source })`. Without `value` the Stepper is uncontrolled and starts at
-`defaultValue` (default `0`); with `value`, as in the example above, only
+`defaultValue` (default `startIndex`); with `value`, as in the example above, only
 the prop moves the active step.
 
 The Stepper has no next, previous, reset or refresh methods: the
@@ -54,7 +69,26 @@ Without `status`, a step before the active one is `completed`, the active
 one `inProgress` and later ones `notStarted`. The status is the
 `data-status` attribute: the indicator shows a check when completed and `!`
 when invalid, and the connector line after a completed step is filled, all
-in CSS.
+in CSS. The connector leading into an invalid step is drawn in the danger
+color.
+
+`status` on `Stepper` applies to the active step; a `Step`'s own `status` or
+`invalid` wins. `'error'`, on either, is the same as `invalid`. `percent` (0
+to 100) draws a progress ring around the indicator of the step in progress
+(`default` and `navigation` variants) and announces the number.
+
+## Variants and sizes
+
+| `variant` | Look |
+| --- | --- |
+| `'default'` | Numbered indicators joined by connectors |
+| `'dot'` | Small dots, the active one larger; no number or check |
+| `'inline'` | A compact one-row indicator for list rows: dot over a small label on one line; always horizontal; a string `description` becomes the step's `title` |
+| `'navigation'` | Equal-width steps with chevrons and a line under the active one (beside it when vertical) |
+| `'panel'` | Equal-width filled blocks joined as arrows |
+
+`size="sm"` makes the indicators and text smaller. `navigation` and `panel`
+place labels at the `end` by default.
 
 ## Modes
 
@@ -63,7 +97,8 @@ in CSS.
 - `readOnly`: the steps are plain content, not buttons.
 - `orientation: 'horizontal' | 'vertical'` and
   `labelPlacement: 'top' | 'bottom' | 'start' | 'end'` (default
-  `'bottom'` horizontally and `'end'` vertically). `start` and `end` are
+  `'bottom'` horizontally and `'end'` vertically; `'end'` for `navigation`
+  and `panel`; `inline` is always horizontal with `'bottom'`). `start` and `end` are
   logical and follow `dir`.
 - There is no step type prop: the `Step` content already says what
   a step shows. Omit `label` for indicator-only steps; for label-only steps,
@@ -73,9 +108,14 @@ in CSS.
 ## Custom rendering
 
 `renderStep(context)` replaces the content of every step. The
-context is `{ index, status, active, label, description, icon, optional,
-invalid, disabled }`; it is called during render for each step, so it also
+context is `{ index, status, active, label, subLabel, description, icon,
+optional, invalid, disabled }`; it is called during render for each step, so it also
 covers per-step render customization without a separate event. A `Step` with children renders those instead, for one step.
+
+`renderIndicator(context, defaultIndicator)` replaces only the indicator of the
+default content. Return `defaultIndicator` for the steps to leave alone; a
+replacement should be `aria-hidden` like the default when it only repeats the
+step number or status.
 
 ## Keyboard and ARIA
 
@@ -99,11 +139,11 @@ and invalid steps include a visually hidden "Completed" / "Error" text.
 ## Styling
 
 `.salmon-stepper` (`data-orientation`, `data-label-placement`,
-`data-readonly`), `.salmon-stepper-step` (`data-status`, `data-active`,
+`data-variant`, `data-size`, `data-readonly`), `.salmon-stepper-step` (`data-status`, `data-active`,
 `data-invalid`, `data-optional`, `data-disabled`),
 `.salmon-stepper-step-button`, `.salmon-stepper-indicator`,
-`.salmon-stepper-text`, `.salmon-stepper-label`,
-`.salmon-stepper-description`, `.salmon-stepper-optional`. The connector is
+`.salmon-stepper-text`, `.salmon-stepper-title`, `.salmon-stepper-label`,
+`.salmon-stepper-sub-label`, `.salmon-stepper-description`, `.salmon-stepper-optional`. The connector is
 the step's `::after`.
 
 ## Step tooltips
@@ -147,5 +187,5 @@ hydrates without warnings.
 ## API reference
 
 [`@salmonui/navigation/stepper`](/docs/reference/navigation/stepper): `Stepper`,
-`Step`, `STEPPER_DEFAULT_LOCALE_TEXT` and the context, event and locale
+`Step`, `STEPPER_DEFAULT_LOCALE_TEXT` and the item, status, context, event and locale
 types.
