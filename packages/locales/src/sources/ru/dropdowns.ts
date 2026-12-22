@@ -34,6 +34,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Загрузка…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Нет элементов',
   noResults: 'Совпадений не найдено',
@@ -58,4 +60,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Нет результатов',
   loading: 'Загрузка…',
   loadError: 'Не удалось загрузить подсказки',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Доступные',
+  targetList: 'Выбранные',
+  moveToTarget: 'Переместить в выбранные',
+  moveToSource: 'Вернуть в доступные',
+  remove: 'Удалить: {label}',
+  selectAll: 'Выбрать все',
+  searchLabel: 'Поиск',
+  noData: 'Нет элементов',
+  noResults: 'Совпадений не найдено',
+  previousPage: 'Предыдущая страница',
+  nextPage: 'Следующая страница',
 });

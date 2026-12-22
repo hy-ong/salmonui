@@ -3,10 +3,13 @@
 // server renders the triggers, the selected labels, the hidden form elements
 // and the Listbox lists, never a popup. tests/ssr/next-dropdowns.spec.ts
 // asserts the server HTML and hydration.
+import { AutoComplete } from '@salmonui/dropdowns/auto-complete';
+import { Cascader } from '@salmonui/dropdowns/cascader';
 import { Combobox } from '@salmonui/dropdowns/combobox';
 import { Listbox } from '@salmonui/dropdowns/listbox';
 import { Mention } from '@salmonui/dropdowns/mention';
 import { Select } from '@salmonui/dropdowns/select';
+import { Transfer } from '@salmonui/dropdowns/transfer';
 import { TreeSelect } from '@salmonui/dropdowns/tree-select';
 
 export const metadata = { title: 'Salmon UI Dropdowns · Next.js App Router' };
@@ -33,6 +36,9 @@ export default function DropdownsPage() {
         <textarea aria-label="Comment" defaultValue="Hi" />
       </Mention>
       <TreeSelect aria-label="File" data={tree} defaultValue="cv" defaultExpanded={['docs']} />
+      <AutoComplete aria-label="Suggestions" data={fruits} defaultValue="any text" />
+      <Cascader aria-label="Path" data={tree} defaultValue={['docs', 'cv']} />
+      <Transfer aria-label="Transfer" data={fruits} defaultValue={['mango']} />
     </main>
   );
 }

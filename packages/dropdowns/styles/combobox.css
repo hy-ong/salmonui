@@ -87,6 +87,21 @@
   min-inline-size: 0;
 }
 
+/* `maxVisibleValues="responsive"`: chips and input on one line. */
+.salmon-combobox-field[data-fit-line] {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.salmon-combobox-field[data-fit-line] .salmon-combobox-chip {
+  flex: none;
+}
+
+/* `renderInput` of AutoComplete draws its own frame. */
+.salmon-combobox[data-custom-input] > .salmon-combobox-field {
+  display: contents;
+}
+
 .salmon-combobox-field:hover {
   border-color: var(--salmon-border-strong);
 }
@@ -95,6 +110,10 @@
   border-color: var(--salmon-border-selected);
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
   outline-offset: -1px;
+}
+
+.salmon-combobox-field[data-variant='borderless']:focus-within {
+  outline: none;
 }
 
 .salmon-combobox[data-open] .salmon-combobox-field {

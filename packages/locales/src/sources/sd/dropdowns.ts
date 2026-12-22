@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'لوڊ ٿي رهيو آهي…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'ڪوبه آئٽم ناهي',
   noResults: 'ڪوبه نتيجو نه مليو',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'ڪوبه نتيجو ناهي',
   loading: 'لوڊ ٿي رهيو آهي…',
   loadError: 'تجويزون لوڊ نه ٿي سگهيون',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'موجود',
+  targetList: 'چونڊيل',
+  moveToTarget: 'چونڊيل ڏانهن منتقل ڪريو',
+  moveToSource: 'موجود ڏانهن واپس منتقل ڪريو',
+  remove: 'هٽايو: {label}',
+  selectAll: 'سڀ چونڊيو',
+  searchLabel: 'ڳولا',
+  noData: 'ڪوبه آئٽم ناهي',
+  noResults: 'ڪوبه نتيجو نه مليو',
+  previousPage: 'پويون صفحو',
+  nextPage: 'اڳيون صفحو',
 });

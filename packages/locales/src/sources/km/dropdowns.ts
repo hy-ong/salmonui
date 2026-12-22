@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'កំពុងផ្ទុក…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'គ្មានធាតុ',
   noResults: 'រកមិនឃើញលទ្ធផលត្រូវគ្នា',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'គ្មានលទ្ធផល',
   loading: 'កំពុងផ្ទុក…',
   loadError: 'មិនអាចផ្ទុកការណែនាំបានទេ',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'ដែលមាន',
+  targetList: 'បានជ្រើសរើស',
+  moveToTarget: 'ផ្លាស់ទីទៅបញ្ជីដែលបានជ្រើសរើស',
+  moveToSource: 'ផ្លាស់ទីត្រឡប់ទៅបញ្ជីដែលមាន',
+  remove: 'ដក {label} ចេញ',
+  selectAll: 'ជ្រើសរើសទាំងអស់',
+  searchLabel: 'ស្វែងរក',
+  noData: 'គ្មានធាតុ',
+  noResults: 'រកមិនឃើញលទ្ធផលត្រូវគ្នា',
+  previousPage: 'ទំព័រមុន',
+  nextPage: 'ទំព័របន្ទាប់',
 });

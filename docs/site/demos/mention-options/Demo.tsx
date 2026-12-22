@@ -24,7 +24,7 @@ const PEOPLE: readonly Person[] = [
 ];
 
 // Inserts the handle ("@ana.lima") instead of the display name.
-const insertHandle = (person: Person) => `@${person.handle}`;
+const insertHandle = (person: Person) => person.handle;
 
 export default function MentionOptionsDemo() {
   const [log, push] = useEventLog();
@@ -52,7 +52,6 @@ export default function MentionOptionsDemo() {
         multiWord={multiWord}
         minSearchLength={minSearchLength}
         getInsertText={insertHandle}
-        triggers={[{ char: '@', suffix: ' ' }]}
         renderItem={({ item, label }) => (
           <span>
             {label} <small>@{item.handle}</small>

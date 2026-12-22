@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Ana lodawa…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Babu komai a nan',
   noResults: 'Ba a sami abin da ya dace ba',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Babu sakamako',
   loading: 'Ana lodawa…',
   loadError: 'An kasa loda shawarwari',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Akwai su',
+  targetList: 'Waɗanda aka zaɓa',
+  moveToTarget: 'Matsar zuwa waɗanda aka zaɓa',
+  moveToSource: 'Mayar zuwa waɗanda ake da su',
+  remove: 'Cire {label}',
+  selectAll: 'Zaɓi duka',
+  searchLabel: 'Bincika',
+  noData: 'Babu komai a nan',
+  noResults: 'Ba a sami abin da ya dace ba',
+  previousPage: 'Shafin baya',
+  nextPage: 'Shafi na gaba',
 });

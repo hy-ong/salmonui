@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Laadimine…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Üksusi pole',
   noResults: 'Vasteid ei leitud',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Tulemusi pole',
   loading: 'Laadimine…',
   loadError: 'Soovitusi ei saanud laadida',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Saadaval',
+  targetList: 'Valitud',
+  moveToTarget: 'Teisalda valitute hulka',
+  moveToSource: 'Teisalda tagasi saadavalolevate hulka',
+  remove: 'Eemalda: {label}',
+  selectAll: 'Vali kõik',
+  searchLabel: 'Otsi',
+  noData: 'Üksusi pole',
+  noResults: 'Vasteid ei leitud',
+  previousPage: 'Eelmine leht',
+  nextPage: 'Järgmine leht',
 });

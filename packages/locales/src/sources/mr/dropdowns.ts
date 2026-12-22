@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'लोड होत आहे…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'कोणतेही आयटम नाहीत',
   noResults: 'कोणतीही जुळणी आढळली नाही',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'कोणतेही परिणाम नाहीत',
   loading: 'लोड होत आहे…',
   loadError: 'सुचवलेले पर्याय लोड करता आले नाहीत',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'उपलब्ध',
+  targetList: 'निवडलेले',
+  moveToTarget: 'निवडलेल्यांमध्ये हलवा',
+  moveToSource: 'उपलब्धमध्ये परत हलवा',
+  remove: 'काढून टाका: {label}',
+  selectAll: 'सर्व निवडा',
+  searchLabel: 'शोधा',
+  noData: 'कोणतेही आयटम नाहीत',
+  noResults: 'कोणतीही जुळणी आढळली नाही',
+  previousPage: 'मागील पृष्ठ',
+  nextPage: 'पुढील पृष्ठ',
 });

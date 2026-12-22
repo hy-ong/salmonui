@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'E dey load…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'No item dey',
   noResults: 'We no see anytin wey match',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'No result dey',
   loading: 'E dey load…',
   loadError: 'Wetin you fit choose no fit load',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Wetin dey',
+  targetList: 'Wetin you choose',
+  moveToTarget: 'Move am go wetin you choose',
+  moveToSource: 'Move am go back wetin dey',
+  remove: 'Comot {label}',
+  selectAll: 'Choose all of dem',
+  searchLabel: 'Find am',
+  noData: 'No item dey',
+  noResults: 'We no see anytin wey match',
+  previousPage: 'Di page before',
+  nextPage: 'Di next page',
 });

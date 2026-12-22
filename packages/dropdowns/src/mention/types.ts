@@ -1,5 +1,6 @@
-import type { CSSProperties, ReactNode, Ref, RefObject } from 'react';
+import type { CSSProperties, ReactNode, Ref, RefObject, UIEvent } from 'react';
 import type { DataSource } from '@salmonui/core/data';
+import type { DropdownPlacement } from '../dropdown/types.js';
 import type { SearchOperator } from '../internal/collection/search.js';
 
 /** `'startsWith' | 'contains' | 'endsWith'` or a predicate; Mention defaults to `'contains'`. */
@@ -27,9 +28,9 @@ export interface MentionTrigger<T = MentionItem> {
   readonly char: string;
   /** Suggestions for this trigger; defaults to the `Mention` `data`. */
   readonly data?: MentionData<T>;
-  /** Keep the trigger character in the inserted text. */
+  /** Keep the trigger character in the inserted text. Default `true` (an `editor` target: `false`). */
   readonly keepChar?: boolean;
-  /** Text appended after the insertion, such as `' '` or `'\n'`. */
+  /** Text appended after the insertion. Default `' '`, or nothing before a space that is already there (an `editor` target: none). */
   readonly suffix?: string;
 }
 
@@ -70,6 +71,12 @@ export interface MentionRenderItemContext<T = MentionItem> {
   readonly disabled: boolean;
   /** Matched range of `label` when `highlightMatches` is on, else null. */
   readonly matches: readonly [number, number] | null;
+  readonly trigger: string;
+}
+
+export interface MentionRenderPopupContext {
+  readonly content: ReactNode;
+  readonly text: string;
   readonly trigger: string;
 }
 
@@ -154,6 +161,8 @@ export interface MentionProps<T = MentionItem> {
   readonly requireLeadingSpace?: boolean;
   /** The search text may contain spaces. */
   readonly multiWord?: boolean;
+  /** `false` for a search text that is ordinary text: no list opens. */
+  readonly validateSearch?: ((text: string, trigger: string) => boolean) | undefined;
   /** Characters typed after the trigger before the list opens. */
   readonly minSearchLength?: number;
   /** Suggestions shown at most. */
@@ -171,7 +180,7 @@ export interface MentionProps<T = MentionItem> {
   readonly getItemValue?: (item: T) => string | number;
   readonly getItemLabel?: (item: T) => string;
   readonly isItemDisabled?: (item: T) => boolean;
-  /** Text inserted for an item (default its label). */
+  /** Text inserted for an item. Default its value (an `editor` target, whose chip carries the value: its label). */
   readonly getInsertText?: (item: T, trigger: MentionTrigger<T>) => string;
   readonly onBeforeInsert?: (event: MentionBeforeInsertEvent<T>) => void;
   readonly onInsert?: (event: MentionInsertEvent<T>) => void;
@@ -179,6 +188,14 @@ export interface MentionProps<T = MentionItem> {
   readonly onSearchChange?: (event: MentionSearchChangeEvent) => void;
   readonly onLoadError?: (error: unknown) => void;
   readonly renderItem?: (context: MentionRenderItemContext<T>) => ReactNode;
+  /** Renders the popup around its content (the list, or the loading, empty or error text). */
+  readonly renderPopup?: ((context: MentionRenderPopupContext) => ReactNode) | undefined;
+  /** Where the list opens at the caret; it flips when there is no room. Default `'bottom-start'`. */
+  readonly placement?: DropdownPlacement | undefined;
+  /** Scroll events of the popup. */
+  readonly onPopupScroll?: ((event: UIEvent<HTMLElement>) => void) | undefined;
+  /** The popup was scrolled to its end; once per list length, so it can append the next page to `data`. */
+  readonly onScrollToEnd?: (() => void) | undefined;
   readonly renderEmpty?: () => ReactNode;
   readonly renderLoading?: () => ReactNode;
   readonly renderError?: (context: { readonly error: unknown }) => ReactNode;

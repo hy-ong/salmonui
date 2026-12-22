@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Зареждане…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Няма елементи',
   noResults: 'Няма намерени съвпадения',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Няма резултати',
   loading: 'Зареждане…',
   loadError: 'Предложенията не можаха да бъдат заредени',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Налични',
+  targetList: 'Избрани',
+  moveToTarget: 'Преместване към избраните',
+  moveToSource: 'Връщане към наличните',
+  remove: 'Премахване на {label}',
+  selectAll: 'Избиране на всички',
+  searchLabel: 'Търсене',
+  noData: 'Няма елементи',
+  noResults: 'Няма намерени съвпадения',
+  previousPage: 'Предишна страница',
+  nextPage: 'Следваща страница',
 });

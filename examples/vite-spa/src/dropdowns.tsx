@@ -19,6 +19,7 @@ import '@salmonui/dropdowns/tree-select/styles.css';
 import './app.css';
 import { Select, type SelectValue, type SelectValueChangeEvent } from '@salmonui/dropdowns/select';
 import { Combobox, type ComboboxColumn } from '@salmonui/dropdowns/combobox';
+import { AutoComplete } from '@salmonui/dropdowns/auto-complete';
 import { TreeSelect } from '@salmonui/dropdowns/tree-select';
 import type { DataSourceRequest, DataSourceResult } from '@salmonui/core/data';
 
@@ -324,6 +325,22 @@ function Gallery() {
         <Combobox id="cbx-remote" aria-labelledby="cbx-remote-label" data={remote} debounce={50} searchOperator="contains" onValueChange={log('cbx-remote')} />
       </Field>
       <Filtering />
+      <Field id="cbx-tokens" label="Tokens">
+        <Combobox id="cbx-tokens" aria-labelledby="cbx-tokens-label" multiple creatable tokenSeparators={[',', '\n']} data={FRUITS} onValueChange={log('cbx-tokens')} />
+      </Field>
+      <Field id="cbx-fit" label="One line">
+        <Combobox id="cbx-fit" aria-labelledby="cbx-fit-label" multiple maxVisibleValues="responsive" data={FRUITS} defaultValue={['apple', 'kiwi', 'lime', 'apricot']} style={{ inlineSize: 240 }} />
+      </Field>
+      <Paged />
+      <Field id="ac" label="Suggestions">
+        <AutoComplete
+          id="ac"
+          aria-labelledby="ac-label"
+          data={FRUITS}
+          backfill
+          onValueChange={(text, event) => window.__dd.events.push({ id: 'ac', value: text, reason: event.reason, source: event.source })}
+        />
+      </Field>
       <div dir="rtl" className="dd-rtl">
         <Field id="cbx-rtl" label="RTL">
           <Combobox id="cbx-rtl" aria-labelledby="cbx-rtl-label" multiple data={FRUITS} defaultValue={['apple', 'kiwi', 'lime']} />
@@ -333,6 +350,16 @@ function Gallery() {
         </Field>
       </div>
     </main>
+  );
+}
+
+// Pages appended by onScrollToEnd; the popup above the trigger, as wide as it.
+function Paged() {
+  const [count, setCount] = useState(20);
+  return (
+    <Field id="select-paged" label="Paged">
+      <Select id="select-paged" aria-labelledby="select-paged-label" data={LARGE.slice(0, count)} placement="top-end" matchTriggerWidth style={{ inlineSize: 180 }} onScrollToEnd={() => setCount((c) => c + 20)} />
+    </Field>
   );
 }
 

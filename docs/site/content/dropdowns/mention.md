@@ -51,7 +51,7 @@ the `data` prop:
 <Mention
   triggers={[
     { char: '@', data: people },
-    { char: '#', data: tags, keepChar: true, suffix: ' ' },
+    { char: '#', data: tags, suffix: '\n' },
   ]}
 >
   <textarea aria-label="Comment" />
@@ -59,9 +59,9 @@ the `data` prop:
 ```
 
 - `keepChar` keeps the trigger character in the inserted text (default
-  `false`).
-- `suffix` is appended after the insertion, such as `' '` or `'\n'`
-  (default `''`).
+  `true`).
+- `suffix` is appended after the insertion (default `' '`, or nothing when
+  a space already follows the caret).
 - `requireLeadingSpace` (default `true`) only counts a trigger at the start
   of the text or after whitespace, so `name@example.com` opens nothing.
 - `multiWord` lets the search text contain spaces (default
@@ -80,6 +80,8 @@ The text typed after the trigger filters the list.
   trigger (default 0: the list opens on the trigger
   itself).
 - `maxResults` caps the list (default 25).
+- `validateSearch(text, trigger)` returns `false` for a search text that is
+  ordinary text: no list opens.
 - `highlightMatches` wraps the matched text of each suggestion in
   `<mark class="salmon-mention-mark">` (the row closes with the shared highlight);
   with a function `searchOperator` it marks the first occurrence of the
@@ -95,10 +97,11 @@ shown but skipped by the arrow keys and cannot be inserted.
 ## Inserting
 
 Enter, Tab or a click inserts the active suggestion: the trigger and the
-search text are replaced by `getInsertText(item, trigger)` (the item label
-by default), with the trigger kept
-when `keepChar` is set and the `suffix` after it, and the caret moves after
-the inserted text. The text is inserted as if typed
+search text are replaced by the trigger character, `getInsertText(item,
+trigger)` (the item value by default) and the `suffix`, so picking
+`{ value: 'ana', label: 'Ana Lima' }` inserts `@ana `; the caret moves after
+the inserted text. To insert the name instead, pass
+`getInsertText={(item) => item.label}`. The text is inserted as if typed
 (`execCommand('insertText')`, with a `setRangeText` fallback), so the
 field fires `input`, a controlled field's `onChange` sees the new value, and
 Ctrl+Z (Cmd+Z) undoes the insertion. The inserted text is plain;
@@ -145,7 +148,9 @@ same combobox attributes as on a field while the list is open. The chip is a
 `<span class="salmon-mention-chip" contenteditable="false"
 data-mention-value data-mention-trigger>` followed by the trigger's `suffix`
 (a no-break space when it has none, so the caret has somewhere to sit);
-Backspace removes the chip as one unit. The second argument of
+Backspace removes the chip as one unit. The chip carries the value in
+`data-mention-value` and shows the label: with an editor target `getInsertText`
+defaults to the item label, `keepChar` to `false` and `suffix` to none. The second argument of
 `createContentEditableMentionTarget` changes the chip: `chipClassName`,
 `spacer` (the text used when there is no suffix) or `createChip(insertion,
 document)` to build the element yourself. Keys the open list handles are taken in the capture phase, so
@@ -166,9 +171,15 @@ trigger sits, once per trigger, and the list is placed below that line, or
 above it when there is no room below, then shifted to stay on screen. It
 does not move while the search text grows, follows the field when the page
 or the field scrolls, and aligns to the right edge of the caret under
-`dir="rtl"`. With an `<input>` the list opens below the field, at the
+`dir="rtl"`. `placement` (`'bottom-start'` by default, `'bottom-end'`,
+`'top-start'` or `'top-end'`) picks the preferred side. With an `<input>` the list opens below the field, at the
 trigger's horizontal position. The list renders in a portal inside the
 closest theme scope (or `container`); it never takes focus.
+
+`renderPopup({ content, text, trigger })` renders the popup around its list or
+status text. `onPopupScroll` reports its scroll events, and `onScrollToEnd`
+fires once per list length when the end is reached, to append the next page
+to `data` (raise `maxResults` with it).
 
 ## Keyboard and accessibility
 

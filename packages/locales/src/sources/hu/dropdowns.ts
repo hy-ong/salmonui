@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Betöltés…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Nincsenek elemek',
   noResults: 'Nincs találat',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Nincs találat',
   loading: 'Betöltés…',
   loadError: 'Nem sikerült betölteni a javaslatokat',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Elérhető',
+  targetList: 'Kijelölt',
+  moveToTarget: 'Áthelyezés a kijelöltekhez',
+  moveToSource: 'Visszahelyezés az elérhetőkhöz',
+  remove: 'Eltávolítás: {label}',
+  selectAll: 'Az összes kijelölése',
+  searchLabel: 'Keresés',
+  noData: 'Nincsenek elemek',
+  noResults: 'Nincs találat',
+  previousPage: 'Előző oldal',
+  nextPage: 'Következő oldal',
 });

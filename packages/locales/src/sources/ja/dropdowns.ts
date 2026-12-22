@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: '読み込み中…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: '項目がありません',
   noResults: '一致する項目がありません',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: '結果がありません',
   loading: '読み込み中…',
   loadError: '候補を読み込めませんでした',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: '選択可能',
+  targetList: '選択済み',
+  moveToTarget: '選択済みに移動',
+  moveToSource: '選択可能に戻す',
+  remove: '{label} を削除',
+  selectAll: 'すべて選択',
+  searchLabel: '検索',
+  noData: '項目がありません',
+  noResults: '一致する項目がありません',
+  previousPage: '前のページ',
+  nextPage: '次のページ',
 });

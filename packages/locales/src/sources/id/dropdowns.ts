@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Memuat…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Tidak ada item',
   noResults: 'Tidak ada yang cocok',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Tidak ada hasil',
   loading: 'Memuat…',
   loadError: 'Saran tidak dapat dimuat',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Tersedia',
+  targetList: 'Dipilih',
+  moveToTarget: 'Pindahkan ke yang dipilih',
+  moveToSource: 'Pindahkan ke yang tersedia',
+  remove: 'Keluarkan {label}',
+  selectAll: 'Pilih semua',
+  searchLabel: 'Cari',
+  noData: 'Tidak ada item',
+  noResults: 'Tidak ada yang cocok',
+  previousPage: 'Halaman sebelumnya',
+  nextPage: 'Halaman berikutnya',
 });

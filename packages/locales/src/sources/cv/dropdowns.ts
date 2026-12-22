@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Тиенет…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Элементсем ҫук',
   noResults: 'Нимӗн те тупӑнмарӗ',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Нимӗн те тупӑнмарӗ',
   loading: 'Тиенет…',
   loadError: 'Сӗнӳсене тиеме май килмерӗ',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Пурри',
+  targetList: 'Суйланӑ',
+  moveToTarget: 'Суйланисем патне куҫар',
+  moveToSource: 'Пуррисем патне тавӑр',
+  remove: 'Кӑлар: {label}',
+  selectAll: 'Пурне те суйла',
+  searchLabel: 'Шыра',
+  noData: 'Элементсем ҫук',
+  noResults: 'Нимӗн те тупӑнмарӗ',
+  previousPage: 'Умӗнхи страница',
+  nextPage: 'Тепӗр страница',
 });

@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Kargatzen…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Ez dago elementurik',
   noResults: 'Ez da bat datorrenik aurkitu',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Emaitzarik ez',
   loading: 'Kargatzen…',
   loadError: 'Ezin izan dira iradokizunak kargatu',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Erabilgarriak',
+  targetList: 'Hautatutakoak',
+  moveToTarget: 'Eraman hautatutakoetara',
+  moveToSource: 'Itzuli erabilgarrietara',
+  remove: 'Kendu: {label}',
+  selectAll: 'Hautatu dena',
+  searchLabel: 'Bilatu',
+  noData: 'Ez dago elementurik',
+  noResults: 'Ez da bat datorrenik aurkitu',
+  previousPage: 'Aurreko orria',
+  nextPage: 'Hurrengo orria',
 });

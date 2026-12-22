@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Ó ń kó wọlé…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Kò sí ohun kankan',
   noResults: 'A kò rí èyí tó bá a mu',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Kò sí èsì',
   loading: 'Ó ń kó wọlé…',
   loadError: 'A kò lè kó àwọn àbá wọlé',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Èyí tó wà',
+  targetList: 'Èyí tí a yàn',
+  moveToTarget: 'Gbé lọ sí èyí tí a yàn',
+  moveToSource: 'Gbé padà sí èyí tó wà',
+  remove: 'Yọ {label} kúrò',
+  selectAll: 'Yan gbogbo rẹ̀',
+  searchLabel: 'Ṣàwárí',
+  noData: 'Kò sí ohun kankan',
+  noResults: 'A kò rí èyí tó bá a mu',
+  previousPage: 'Ojú ìwé tó ṣáájú',
+  nextPage: 'Ojú ìwé tó kàn',
 });

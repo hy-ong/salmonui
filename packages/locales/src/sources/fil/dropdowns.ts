@@ -37,6 +37,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Naglo-load…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Walang item',
   noResults: 'Walang nakitang tugma',
@@ -55,4 +57,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Walang resulta',
   loading: 'Naglo-load…',
   loadError: 'Hindi ma-load ang mga suhestyon',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Mga available',
+  targetList: 'Mga napili',
+  moveToTarget: 'Ilipat sa napili',
+  moveToSource: 'Ibalik sa available',
+  remove: 'Alisin ang {label}',
+  selectAll: 'Piliin lahat',
+  searchLabel: 'Maghanap',
+  noData: 'Walang item',
+  noResults: 'Walang nakitang tugma',
+  previousPage: 'Nakaraang page',
+  nextPage: 'Susunod na page',
 });

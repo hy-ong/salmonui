@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Laai tans…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Geen items nie',
   noResults: 'Geen passings gevind nie',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Geen resultate nie',
   loading: 'Laai tans…',
   loadError: 'Kon nie voorstelle laai nie',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Beskikbaar',
+  targetList: 'Gekies',
+  moveToTarget: 'Skuif na gekies',
+  moveToSource: 'Skuif terug na beskikbaar',
+  remove: 'Verwyder {label}',
+  selectAll: 'Kies alles',
+  searchLabel: 'Soek',
+  noData: 'Geen items nie',
+  noResults: 'Geen passings gevind nie',
+  previousPage: 'Vorige bladsy',
+  nextPage: 'Volgende bladsy',
 });

@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Na-ebunye…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'E nweghị ihe ọ bụla',
   noResults: 'A hụghị nke dabara',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'E nweghị nsonaazụ',
   loading: 'Na-ebunye…',
   loadError: 'E nweghị ike ibunye aro',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Ndị dịnụ',
+  targetList: 'Ndị a họọrọ',
+  moveToTarget: 'Bugharịa gaa na ndị a họọrọ',
+  moveToSource: 'Bughachi na ndị dịnụ',
+  remove: 'Wepụ {label}',
+  selectAll: 'Họrọ ha niile',
+  searchLabel: 'Chọọ',
+  noData: 'E nweghị ihe ọ bụla',
+  noResults: 'A hụghị nke dabara',
+  previousPage: 'Peeji bu ụzọ',
+  nextPage: 'Peeji na-eso',
 });

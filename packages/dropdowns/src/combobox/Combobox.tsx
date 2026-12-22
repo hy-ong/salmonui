@@ -7,14 +7,14 @@
 // chips, `creatable`, `commitOnBlur`) and MultiColumn ComboBox (`columns`,
 // a lazy `role="grid"` popup).
 
-import { lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref } from 'react';
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref } from 'react';
 import type { SortDescriptor } from '@salmonui/core/data';
 import { foldText } from '../internal/collection/fold.js';
 import type { DropdownValue } from '../dropdown/types.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { isRtl } from '@salmonui/core/internal/position';
 import { DEV } from '@salmonui/core/internal/dev';
-import { changeEvent, isImeKey, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, ICON_CHEVRON, ICON_X, partClass, partStyle, preventFocusLoss, rootClass, sourceOf, useDropdownController } from '../dropdown/core.js';
+import { Adornment, changeEvent, controlClass, controlData, isImeKey, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, ICON_CHEVRON, ICON_X, partClass, partStyle, preventFocusLoss, rootClass, sourceOf, Spinner, useDropdownController, useFitCount } from '../dropdown/core.js';
 import { DROPDOWN_DEFAULT_LOCALE_TEXT } from '../dropdown/locale.js';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
@@ -55,6 +55,12 @@ interface ComboboxOwnProps<Item> extends DropdownCommonProps<Item>, DropdownFiel
   readonly openOnClick?: boolean;
   /** Typed text is committed (created) when focus leaves. */
   readonly commitOnBlur?: boolean;
+  /** Characters that split typed or pasted text into values (`multiple`): each part selects the item with that label, or is created with `creatable`. */
+  readonly tokenSeparators?: readonly string[] | undefined;
+  /** Longer chip labels are cut to this many characters and an ellipsis; the whole label stays in `title`. */
+  readonly maxChipLength?: number | undefined;
+  /** The first match becomes active while typing, so Enter picks it. Default `false`. */
+  readonly autoHighlight?: boolean | undefined;
   /** Table popup (MultiColumn ComboBox): a lightweight `role="grid"`. */
   readonly columns?: readonly ComboboxColumn<Item>[];
   /** Fixed row height of the `columns` popup in px. */
@@ -83,9 +89,28 @@ export interface ComboboxMultipleProps<Item> extends ComboboxOwnProps<Item> {
 
 export type ComboboxProps<Item = unknown> = ComboboxSingleProps<Item> | ComboboxMultipleProps<Item>;
 
+export type AutoCompleteInputProps = ComponentPropsWithRef<'input'>;
+
+/** Internal: `AutoComplete` on the same control. The text is the value, so typed text is never matched, created or reverted. */
+export interface FreeText {
+  /** Arrow keys show the active option's value in the input. */
+  readonly backfill: boolean;
+  readonly renderInput?: ((props: AutoCompleteInputProps) => ReactNode) | undefined;
+  onReset(): void;
+}
+
+/** The parts of `text` between `separators`, or null when it holds none. */
+export function splitTokens(text: string, separators: readonly string[]): string[] | null {
+  const used = separators.filter((s) => s !== '' && text.includes(s));
+  if (!used.length) return null;
+  let parts = [text];
+  for (const s of used) parts = parts.flatMap((part) => part.split(s));
+  return parts.map((part) => part.trim()).filter(Boolean);
+}
+
 const toArray = (value: DropdownValue | null | readonly DropdownValue[] | undefined): readonly DropdownValue[] => (value == null ? EMPTY : Array.isArray(value) ? (value as readonly DropdownValue[]) : [value as DropdownValue]);
 
-export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
+export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly freeText?: FreeText | undefined }) {
   const {
     open: openProp,
     defaultOpen,
@@ -111,6 +136,20 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
     style,
     size,
     fullWidth,
+    startAdornment,
+    endAdornment,
+    icons,
+    status,
+    variant: _variant,
+    placement: _placement,
+    matchTriggerWidth: _matchTriggerWidth,
+    onPopupScroll: _onPopupScroll,
+    onScrollToEnd: _onScrollToEnd,
+    searchSort: _searchSort,
+    tokenSeparators,
+    maxChipLength,
+    autoHighlight = false,
+    freeText,
     inputValue: inputValueProp,
     defaultInputValue,
     onInputChange,
@@ -174,6 +213,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const chipsRef = useRef<HTMLSpanElement | null>(null);
+  const fieldRef = useRef<HTMLDivElement | null>(null);
   const composing = useRef(false);
   // Search text held while an IME composes: the list keeps its results until composition ends.
   const [heldSearch, setHeldSearch] = useState<string | null>(null);
@@ -197,6 +237,8 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
   const [typed, setTyped] = useState<string | null>(defaultInputValue ?? null);
   // Inline completion of `autofill` (shown, not searched).
   const [completion, setCompletion] = useState<string | null>(null);
+  // Value of the option the arrow keys reached (`backfill`): shown, not searched or reported.
+  const [preview, setPreview] = useState<string | null>(null);
   const [extraItems, setExtraItems] = useState<ReadonlyMap<DropdownValue, Item>>(() => new Map());
   const [sortBy, setSortBy] = useState<readonly SortDescriptor[]>(() => (typeof sorting === 'object' && sorting.sortBy ? sorting.sortBy : []));
   const sortByProp = typeof sorting === 'object' ? sorting.sortBy : undefined;
@@ -232,7 +274,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
   const { store, text } = ctl;
 
   const selectedLabel = !multiple && values.length ? ctl.labelFor(values[0] as DropdownValue) : '';
-  const shown = inputValueProp ?? completion ?? typed ?? (multiple ? '' : selectedLabel);
+  const shown = preview ?? inputValueProp ?? completion ?? typed ?? (multiple ? '' : selectedLabel);
 
   // Inline completion: select the completed part after render (never while composing).
   useLayoutEffect(() => {
@@ -256,7 +298,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
     if (open && popupContext && popupModule && !wasOpen.current) {
       wasOpen.current = true;
       store.set({ first: 0, last: 0 });
-      if (store.getState().active === -1 && typed === null) ctl.setActive(ctl.initialActive());
+      if (store.getState().active === -1 && (freeText ? autoHighlight : typed === null)) ctl.setActive(ctl.initialActive());
       else ctl.setActive(store.getState().active);
     } else if (!open && wasOpen.current) {
       wasOpen.current = false;
@@ -281,12 +323,12 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
     };
   }, [open, popupContext, popupModule, store, ctl.listId]);
 
-  // A new search resets the window; the first match becomes active with autofill.
+  // A new search resets the window; the first match becomes active with autofill or `autoHighlight`.
   useLayoutEffect(() => {
     if (!open || !popupContext || typed === null) return;
     store.set({ active: -1, first: 0, last: 0 });
     if (ctl.listRef.current) ctl.listRef.current.scrollTop = 0;
-    if (autofill || (columns !== undefined && typed !== '')) ctl.setActive(ctl.move('first'));
+    if (autofill || autoHighlight || (columns !== undefined && typed !== '')) ctl.setActive(ctl.move('first'));
     // Only when a new result set arrives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctl.resultKey]);
@@ -296,7 +338,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
     if (next) {
       if (disabled || readOnly) return;
       if (rootRef.current) setPopupContext(resolvePopupContext('popover', rootRef.current));
-    }
+    } else setPreview(null);
     setOpenState(next, Object.freeze({ source, reason }));
   };
 
@@ -304,13 +346,14 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
   const setText = (next: string | null, source: DropdownEventSource, reason: ComboboxInputChangeReason, label = selectedLabel): void => {
     setTyped(next);
     setCompletion(null);
+    setPreview(null);
     onInputChange?.(next ?? label, Object.freeze({ source, reason }));
   };
 
   /** Creates (or finds) the item for `raw` text and commits it. Returns its label, or null when nothing matches. */
   const create = (raw: string, source: DropdownEventSource): string | null => {
     const t = raw.trim();
-    if (!t) return null;
+    if (!t || freeText) return null;
     // An existing label (case-insensitive) selects that item instead.
     const i = findLabel(t, true);
     if (i >= 0) {
@@ -329,6 +372,29 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
       if (!values.includes(value)) ctl.commit([...values, value], 'create', source, [item]);
     } else ctl.commit([value], 'create', source, [item]);
     return ctl.labelOf(item);
+  };
+
+  /** Adds the parts of `text` as values (`tokenSeparators`); false when it holds no separator. */
+  const addTokens = (raw: string): boolean => {
+    const tokens = multiple && tokenSeparators ? splitTokens(raw, tokenSeparators) : null;
+    if (!tokens) return false;
+    const next = values.slice();
+    const map = new Map(extraItems);
+    const created: Item[] = [];
+    for (const token of tokens) {
+      if (maxSelected !== undefined && next.length >= maxSelected) break;
+      const i = findLabel(token, true);
+      const item = i >= 0 ? (ctl.collection.items[i] as Item) : creatable ? (onCreateItem ? onCreateItem(token) : (token as unknown as Item)) : null;
+      if (item === null || item === undefined) continue;
+      const value = ctl.valueOf(item);
+      if (next.includes(value)) continue;
+      next.push(value);
+      if (i < 0) map.set(value, item), created.push(item);
+    }
+    if (created.length) setExtraItems(map);
+    if (next.length > values.length) ctl.commit(next, created.length ? 'create' : 'add', 'keyboard', created);
+    setText('', 'keyboard', 'select');
+    return true;
   };
 
   /** First enabled item whose folded label equals (`exact`) or starts with `text`, or -1. */
@@ -364,7 +430,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
 
   /** Focus left the control: commit or revert the typed text, close. */
   const settle = (source: DropdownEventSource): void => {
-    if (typed !== null) {
+    if (typed !== null && !freeText) {
       if (multiple) {
         if (commitOnBlur && typed.trim()) create(typed, source);
         setText(multiple ? '' : null, source, 'blur');
@@ -383,11 +449,27 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
   /** Whether `node` is inside the popup (a portal: outside the root in the DOM). */
   const inPopup = (node: Node | null): boolean => !!node && !!ctl.listRef.current?.closest('.salmon-dropdown-popup')?.contains(node);
 
+  // Chips.
+  const items = values.map((v) => ctl.itemFor(v));
+  const labels = values.map((v, i) => {
+    const it = items[i];
+    return it === undefined ? String(v) : ctl.labelOf(it);
+  });
+  const responsive = multiple && maxVisibleValues === 'responsive';
+  const fit = useFitCount(fieldRef, values.length, responsive ? `${size}|${maxChipLength}|${labels.join('|')}` : '', responsive);
+  const maxChips = typeof maxVisibleValues === 'number' ? maxVisibleValues : responsive ? fit.count : values.length;
+
   const focusChip = (index: number): void => {
     const buttons = chipsRef.current?.querySelectorAll<HTMLButtonElement>('.salmon-combobox-chip-remove');
     if (!buttons?.length) return;
     const i = Math.max(0, Math.min(buttons.length - 1, index));
     buttons[i]?.focus();
+  };
+
+  const move = (to: 'next' | 'prev' | 'pageDown' | 'pageUp'): void => {
+    const row = ctl.move(to);
+    const item = freeText?.backfill && row >= 0 ? ctl.rowInfo(row).item : undefined;
+    if (item !== undefined) setPreview(String(ctl.valueOf(item)));
   };
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>): void => {
@@ -402,22 +484,22 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
         if (!open) {
           setOpen(true, 'keyboard', 'keyboard');
           if (!altKey && store.getState().active === -1) store.set({ active: -1 });
-        } else if (!altKey) ctl.move('next');
+        } else if (!altKey) move('next');
         break;
       case 'ArrowUp':
         if (!open) {
           if (altKey) break;
           setOpen(true, 'keyboard', 'keyboard');
         } else if (altKey) setOpen(false, 'keyboard', 'keyboard');
-        else ctl.move('prev');
+        else move('prev');
         break;
       case 'PageDown':
         if (!open) return;
-        ctl.move('pageDown');
+        move('pageDown');
         break;
       case 'PageUp':
         if (!open) return;
-        ctl.move('pageUp');
+        move('pageUp');
         break;
       case 'Enter': {
         const active = store.getState().active;
@@ -427,15 +509,15 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
           if (label !== null) {
             setText(multiple ? '' : null, 'keyboard', 'select', label);
             if (closeOnSelect ?? !multiple) setOpen(false, 'keyboard', 'select');
-          } else handled = open;
-        } else handled = open;
+          } else handled = showing;
+        } else handled = showing;
         if (open && !multiple && active === -1) setOpen(false, 'keyboard', 'keyboard');
         break;
       }
       case 'Escape': {
         const clears = !multiple && values.length > 0 && clearable;
-        const rest = clears ? '' : selectedLabel;
-        if (open) {
+        const rest = freeText ? (clearable ? '' : shown) : clears ? '' : selectedLabel;
+        if (showing) {
           setOpen(false, 'keyboard', 'escape');
           if (completion !== null) setCompletion(null);
         } else if (!readOnly && shown !== rest) {
@@ -477,8 +559,8 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
     let handled = true;
     if (event.key === prev) focusChip(index - 1);
     else if (event.key === next) {
-      // Only the first `maxVisibleValues` chips have a button.
-      if (index >= Math.min(values.length, maxVisibleValues ?? values.length) - 1) inputRef.current?.focus();
+      // Only the shown chips have a button.
+      if (index >= Math.min(values.length, maxChips) - 1) inputRef.current?.focus();
       else focusChip(index + 1);
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       ctl.remove(value, 'keyboard');
@@ -496,21 +578,16 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
 
   const setRef = useMergedRef(ref, inputRef);
 
-  // Chips and the other multiple displays.
-  const items = values.map((v) => ctl.itemFor(v));
-  const labels = values.map((v, i) => {
-    const it = items[i];
-    return it === undefined ? String(v) : ctl.labelOf(it);
-  });
   let valuesNode: ReactNode = null;
   if (multiple && values.length) {
     {
-      const max = maxVisibleValues ?? values.length;
+      const max = maxChips;
       valuesNode = (
         <span ref={chipsRef} role="list" aria-label={text.selectedValues} className="salmon-combobox-chips">
           {values.slice(0, max).map((v, i) => {
             const it = items[i];
             const label = labels[i] as string;
+            const cut = maxChipLength !== undefined && label.length > maxChipLength ? `${label.slice(0, maxChipLength)}…` : label;
             const extra = it !== undefined ? getChipProps?.(it) : undefined;
             const { className: extraClass, style: extraStyle, ...dataProps } = extra ?? {};
             const remove = (): void => ctl.remove(v, 'api');
@@ -519,10 +596,11 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
                 {...dataProps}
                 key={String(v)}
                 role="listitem"
+                data-fit={responsive ? '' : undefined}
                 className={partClass(`salmon-combobox-chip${extraClass ? ` ${extraClass}` : ''}`, props as never, 'chip')}
                 style={extraStyle || props.styles?.chip ? { ...props.styles?.chip, ...extraStyle } : undefined}
               >
-                <span className="salmon-combobox-chip-label">{renderChip && it !== undefined ? renderChip({ item: it, label, remove, disabled }) : label}</span>
+                <span className="salmon-combobox-chip-label" title={cut === label ? undefined : label}>{renderChip && it !== undefined ? renderChip({ item: it, label, remove, disabled }) : cut}</span>
                 {!disabled && !readOnly ? (
                   <button
                     type="button"
@@ -536,15 +614,15 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
                     }}
                     onKeyDown={(event) => onChipKeyDown(event, i, v)}
                   >
-                    <Icon d={ICON_X} size={14} />
+                    {icons?.remove ?? <Icon d={ICON_X} size={14} />}
                   </button>
                 ) : null}
               </span>
             );
           })}
-          {values.length > max ? (
-            <span role="listitem" className="salmon-combobox-chip salmon-combobox-more">
-              {text.moreValues(values.length - max)}
+          {values.length > max || fit.measuring ? (
+            <span role="listitem" data-fit-more={responsive ? '' : undefined} className="salmon-combobox-chip salmon-combobox-more">
+              {text.moreValues(values.length > max ? values.length - max : values.length)}
             </span>
           ) : null}
         </span>
@@ -575,6 +653,79 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
     </Suspense>
   ) : undefined;
 
+  // Free text without a match (or without options) shows no popup, unless `renderEmpty` has something to say.
+  const showing = open && !(freeText && ctl.count === 0 && !ctl.loading && ctl.remoteState.status !== 'error' && !props.renderEmpty);
+  const custom = freeText?.renderInput;
+  const inputProps: AutoCompleteInputProps = {
+    ...dom,
+    ref: setRef,
+    id,
+    ...(custom ? null : { type: 'text' }),
+    role: 'combobox',
+    'aria-autocomplete': autofill ? 'both' : 'list',
+    'aria-haspopup': hasPopup,
+    'aria-expanded': showing,
+    'aria-controls': showing && popupContext ? listId : undefined,
+    'aria-readonly': readOnly ? true : undefined,
+    'aria-required': required ? true : undefined,
+    'aria-invalid': dom['aria-invalid'] ?? (status === 'error' ? true : undefined),
+    autoComplete: 'off',
+    autoCapitalize: 'none',
+    spellCheck: false,
+    disabled,
+    readOnly,
+    autoFocus,
+    placeholder: multiple && !empty ? undefined : placeholder,
+    value: shown,
+    onChange: (event) => {
+      const t = event.currentTarget.value;
+      const native = event.nativeEvent as InputEvent;
+      if (!composing.current && addTokens(t)) return;
+      setText(t, 'keyboard', 'input');
+      let nextCompletion: string | null = null;
+      if (autofill && !composing.current && t && native.inputType?.startsWith('insert')) {
+        // Inline completion from the first enabled match.
+        const i = findLabel(t, false);
+        const l = i >= 0 ? ctl.collection.label(i) : '';
+        if (l.length > t.length) nextCompletion = t + l.slice(t.length);
+      }
+      setCompletion(nextCompletion);
+      if (!composing.current) {
+        if (t.length >= minSearchLength) setOpen(true, 'keyboard', 'type');
+        else if (open) setOpen(false, 'keyboard', 'type');
+      }
+    },
+    onPaste: (event) => {
+      dom.onPaste?.(event as never);
+      // A single-line input drops the line breaks of pasted text, so text split at them is read here.
+      const pasted = event.clipboardData.getData('text');
+      if (event.defaultPrevented || readOnly || !tokenSeparators || !/[\r\n]/.test(pasted)) return;
+      const el = event.currentTarget;
+      if (addTokens(el.value.slice(0, el.selectionStart ?? 0) + pasted.replace(/\r\n?/g, '\n') + el.value.slice(el.selectionEnd ?? 0))) event.preventDefault();
+    },
+    onCompositionStart: () => {
+      composing.current = true;
+      setHeldSearch(searchText);
+    },
+    onCompositionEnd: (event) => {
+      composing.current = false;
+      // The search runs once composition ends.
+      const t = event.currentTarget.value;
+      setHeldSearch(null);
+      if (addTokens(t)) return;
+      setTyped(t);
+      if (t.length >= minSearchLength) setOpen(true, 'keyboard', 'type');
+    },
+    onClick: (event) => {
+      dom.onClick?.(event as never);
+      if (!event.defaultPrevented && openOnClick && !open && shown.length >= minSearchLength) setOpen(true, sourceOf(event), 'trigger');
+    },
+    onKeyDown: (event) => {
+      dom.onKeyDown?.(event as never);
+      onKeyDown(event);
+    },
+  };
+
   return (
     <div
       ref={rootRef}
@@ -587,6 +738,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
       data-readonly={readOnly ? '' : undefined}
       data-multiple={multiple ? '' : undefined}
       data-empty={empty ? '' : undefined}
+      data-custom-input={custom ? '' : undefined}
       onPointerDown={(event) => {
         // A press on the field chrome (not the input or a chip button) focuses the input. Presses in the popup
         // bubble here through the portal: they keep focus in the input too, except on a form field of the
@@ -605,69 +757,12 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
         settle('keyboard');
       }}
     >
-      <div className={partClass('salmon-combobox-field', props as never, 'trigger')} style={partStyle(props as never, 'trigger')}>
+      <div ref={fieldRef} {...controlData(props)} data-fit-line={responsive ? '' : undefined} className={partClass(controlClass('salmon-combobox-field', props), props as never, 'trigger')} style={partStyle(props as never, 'trigger')}>
+        {custom ? null : <Adornment>{startAdornment}</Adornment>}
         {valuesNode}
-        <input
-          {...dom}
-          ref={setRef}
-          id={id}
-          type="text"
-          role="combobox"
-          aria-autocomplete={autofill ? 'both' : 'list'}
-          aria-haspopup={hasPopup}
-          aria-expanded={open}
-          aria-controls={open && popupContext ? listId : undefined}
-          aria-readonly={readOnly ? true : undefined}
-          aria-required={required ? true : undefined}
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          disabled={disabled}
-          readOnly={readOnly}
-          autoFocus={autoFocus}
-          placeholder={multiple && !empty ? undefined : placeholder}
-          className={partClass('salmon-combobox-input', props as never, 'input')}
-          style={partStyle(props as never, 'input')}
-          value={shown}
-          onChange={(event) => {
-            const t = event.currentTarget.value;
-            const native = event.nativeEvent as InputEvent;
-            setText(t, 'keyboard', 'input');
-            let nextCompletion: string | null = null;
-            if (autofill && !composing.current && t && native.inputType?.startsWith('insert')) {
-              // Inline completion from the first enabled match.
-              const i = findLabel(t, false);
-              const l = i >= 0 ? ctl.collection.label(i) : '';
-              if (l.length > t.length) nextCompletion = t + l.slice(t.length);
-            }
-            setCompletion(nextCompletion);
-            if (!composing.current) {
-              if (t.length >= minSearchLength) setOpen(true, 'keyboard', 'type');
-              else if (open) setOpen(false, 'keyboard', 'type');
-            }
-          }}
-          onCompositionStart={() => {
-            composing.current = true;
-            setHeldSearch(searchText);
-          }}
-          onCompositionEnd={(event) => {
-            composing.current = false;
-            // The search runs once composition ends.
-            const t = event.currentTarget.value;
-            setHeldSearch(null);
-            setTyped(t);
-            if (t.length >= minSearchLength) setOpen(true, 'keyboard', 'type');
-          }}
-          onClick={(event) => {
-            dom.onClick?.(event as never);
-            if (!event.defaultPrevented && openOnClick && !open && shown.length >= minSearchLength) setOpen(true, sourceOf(event), 'trigger');
-          }}
-          onKeyDown={(event) => {
-            dom.onKeyDown?.(event as never);
-            onKeyDown(event);
-          }}
-        />
-        {clearable && !disabled && !readOnly && (!empty || shown !== '') ? (
+        {custom ? custom(inputProps) : <input {...inputProps} className={partClass('salmon-combobox-input', props as never, 'input')} style={partStyle(props as never, 'input')} />}
+        {custom ? null : <Adornment end>{endAdornment}</Adornment>}
+        {clearable && !custom && !disabled && !readOnly && (!empty || shown !== '') ? (
           <button
             type="button"
             tabIndex={-1}
@@ -680,10 +775,10 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
               inputRef.current?.focus({ preventScroll: true });
             }}
           >
-            <Icon d={ICON_X} />
+            {icons?.clear ?? <Icon d={ICON_X} />}
           </button>
         ) : null}
-        {showTrigger ? (
+        {showTrigger && icons?.trigger !== null ? (
           <button
             type="button"
             tabIndex={-1}
@@ -699,7 +794,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
               setOpen(!open, sourceOf(event), 'trigger');
             }}
           >
-            <Icon d={ICON_CHEVRON} />
+            {ctl.loading && icons?.loading !== undefined ? <Spinner icon={icons.loading} /> : (icons?.trigger ?? <Icon d={ICON_CHEVRON} />)}
           </button>
         ) : null}
       </div>
@@ -712,6 +807,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
           disabled={disabled}
           form={form}
           onReset={() => {
+            if (freeText) return freeText.onReset();
             const same = initial.length === values.length && initial.every((v, i) => v === values[i]);
             if (!same && valueProp === undefined) setValues(initial, changeEvent<Item>('api', 'reset', values, () => ctl.itemsFor(initial)));
             const back = valueProp === undefined ? initial : values;
@@ -720,7 +816,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
           onInvalid={(event) => (event.preventDefault(), inputRef.current?.focus())}
         />
       ) : null}
-      {open && popupContext && popupModule ? (
+      {showing && popupContext && popupModule ? (
         <popupModule.DropdownPopup
           ctl={ctl}
           base="salmon-combobox"

@@ -34,6 +34,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Waa la soo rarayaa…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Waxba kuma jiraan',
   noResults: 'Wax u dhigma lama helin',
@@ -52,4 +54,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Natiijo ma jirto',
   loading: 'Waa la soo rarayaa…',
   loadError: 'Talooyinka waa la soo rari waayay',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'La heli karo',
+  targetList: 'La doortay',
+  moveToTarget: 'U rar kuwa la doortay',
+  moveToSource: 'Ku celi kuwa la heli karo',
+  remove: 'Ka saar: {label}',
+  selectAll: 'Dooro dhammaan',
+  searchLabel: 'Raadi',
+  noData: 'Waxba kuma jiraan',
+  noResults: 'Wax u dhigma lama helin',
+  previousPage: 'Bogga ka horreeya',
+  nextPage: 'Bogga xiga',
 });

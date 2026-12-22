@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'ဖွင့်နေသည်…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'မည်သည့်အရာမျှ မရှိပါ',
   noResults: 'ကိုက်ညီမှု ရှာမတွေ့ပါ',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'ရလဒ် မရှိပါ',
   loading: 'ဖွင့်နေသည်…',
   loadError: 'အကြံပြုချက်များကို ဖွင့်၍မရပါ',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'ရနိုင်သော',
+  targetList: 'ရွေးထားသော',
+  moveToTarget: 'ရွေးထားသည့်စာရင်းသို့ ရွှေ့ရန်',
+  moveToSource: 'ရနိုင်သည့်စာရင်းသို့ ပြန်ရွှေ့ရန်',
+  remove: 'ဖယ်ရှားရန်: {label}',
+  selectAll: 'အားလုံး ရွေးရန်',
+  searchLabel: 'ရှာရန်',
+  noData: 'မည်သည့်အရာမျှ မရှိပါ',
+  noResults: 'ကိုက်ညီမှု ရှာမတွေ့ပါ',
+  previousPage: 'ယခင်စာမျက်နှာ',
+  nextPage: 'နောက်စာမျက်နှာ',
 });

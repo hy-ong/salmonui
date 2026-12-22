@@ -8,8 +8,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
 import { windowRange } from '@salmonui/core/internal/collection/virtual';
-import { OVERSCAN, partClass, partStyle, preventFocusLoss, SELECT_ALL_ROW, useStoreField, type DropdownController, type PopupContext } from './core.js';
-import { Popup } from './overlay.js';
+import { OVERSCAN, partClass, partStyle, preventFocusLoss, SELECT_ALL_ROW, Spinner, useStoreField, type DropdownController, type PopupContext } from './core.js';
+import { Popup, useListScroll } from './overlay.js';
 import type { DropdownCommonProps, DropdownPartProps } from './types.js';
 
 // ---------------------------------------------------------------------------
@@ -66,6 +66,7 @@ export function DropdownPopup<Item>(props: DropdownPopupProps<Item>) {
     <Popup
       anchorRef={props.anchorRef}
       context={context}
+      control={p}
       className={partClass(`${base}-popup salmon-dropdown-popup`, p as DropdownCommonProps<unknown>, 'popup')}
       style={partStyle(p as DropdownCommonProps<unknown>, 'popup')}
       onOutsidePress={props.onOutsidePress}
@@ -83,7 +84,7 @@ export function DropdownPopup<Item>(props: DropdownPopupProps<Item>) {
         <div className="salmon-dropdown-loading" role="status">
           {p.renderLoading ? p.renderLoading() : (
             <>
-              <span className="salmon-dropdown-spinner" aria-hidden="true" />
+              <Spinner icon={p.icons?.loading} />
               {text.loading}
             </>
           )}
@@ -134,10 +135,16 @@ function ListBody<Item>(props: ListBodyProps<Item>) {
   );
   const outsideInfo = outside >= 0 ? ctl.rowInfo(outside) : null;
   const remote = ctl.remote;
-  const onScroll = (): void => {
-    const el = listRef.current;
-    if (el && virtual) ctl.scrolled(el.scrollTop);
-  };
+  const onScroll = useListScroll(
+    count,
+    p,
+    virtual
+      ? () => {
+          const el = listRef.current;
+          if (el) ctl.scrolled(el.scrollTop);
+        }
+      : undefined,
+  );
   const rows: ReactNode[] = [];
   let groupRun: ReactNode[] | null = null;
   let groupLabel = '';
@@ -200,7 +207,7 @@ function ListBody<Item>(props: ListBodyProps<Item>) {
         className={partClass(`${base}-list salmon-dropdown-list`, p as DropdownCommonProps<unknown>, 'list')}
         style={listStyle}
         data-virtual={virtual ? '' : undefined}
-        onScroll={virtual ? onScroll : undefined}
+        onScroll={onScroll}
         onPointerDown={preventFocusLoss}
       >
         {virtual ? (
@@ -299,7 +306,14 @@ function TriOption<Item>(props: { readonly ctl: DropdownController<Item>; readon
 }
 
 /** Check mark or checkbox of an option, drawn in CSS (`data-state`). */
-export function Indicator({ kind, state }: { readonly kind: 'check' | 'checkbox'; readonly state: 'all' | 'some' | 'none' }) {
+export function Indicator({ kind, state, icon }: { readonly kind: 'check' | 'checkbox'; readonly state: 'all' | 'some' | 'none'; readonly icon?: ReactNode }) {
+  if (kind === 'check' && icon !== undefined) {
+    return (
+      <span className="salmon-dropdown-check" data-state={state === 'all' ? 'custom' : 'unchecked'} aria-hidden="true">
+        {state === 'all' ? icon : null}
+      </span>
+    );
+  }
   return <span className={`salmon-dropdown-${kind}`} data-state={state === 'all' ? 'checked' : state === 'some' ? 'mixed' : 'unchecked'} aria-hidden="true" />;
 }
 
@@ -346,14 +360,14 @@ function Option<Item>({ ctl, row, item, position, onChoose }: OptionProps<Item>)
       onClick={disabled ? undefined : (event) => onChoose(row, event)}
       onPointerMove={disabled || active ? undefined : () => ctl.store.set({ active: row })}
     >
-      {ctl.multiple || indicator === 'checkbox' ? <Indicator kind={indicator} state={selected ? 'all' : 'none'} /> : null}
+      {ctl.multiple || indicator === 'checkbox' ? <Indicator kind={indicator} state={selected ? 'all' : 'none'} icon={p.icons?.selected} /> : null}
       {icon != null ? (
         <span className="salmon-dropdown-option-icon" aria-hidden="true">
           {icon}
         </span>
       ) : null}
       <span className="salmon-dropdown-option-label">{content}</span>
-      {!ctl.multiple && indicator === 'check' ? <Indicator kind="check" state={selected ? 'all' : 'none'} /> : null}
+      {!ctl.multiple && indicator === 'check' ? <Indicator kind="check" state={selected ? 'all' : 'none'} icon={p.icons?.selected} /> : null}
     </div>
   );
 }

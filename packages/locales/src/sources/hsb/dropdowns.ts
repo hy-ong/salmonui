@@ -36,6 +36,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Začituje so…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Žane zapiski',
   noResults: 'Ničo namakane',
@@ -54,4 +56,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Žane wuslědki',
   loading: 'Začituje so…',
   loadError: 'Namjety njedachu so začitać',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'K dispoziciji',
+  targetList: 'Wubrane',
+  moveToTarget: 'K wubranym přesunyć',
+  moveToSource: 'Wróćo k dispoziciji přesunyć',
+  remove: 'Wotstronić: {label}',
+  selectAll: 'Wšo wubrać',
+  searchLabel: 'Pytać',
+  noData: 'Žane zapiski',
+  noResults: 'Ničo namakane',
+  previousPage: 'Předchadna strona',
+  nextPage: 'Přichodna strona',
 });

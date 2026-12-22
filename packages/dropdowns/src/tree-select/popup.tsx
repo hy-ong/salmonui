@@ -11,7 +11,7 @@
 
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { preventFocusLoss, type PopupContext } from '../dropdown/core.js';
-import { Popup } from '../dropdown/overlay.js';
+import { Popup, useListScroll } from '../dropdown/overlay.js';
 import type { DropdownEventSource, DropdownValue } from '../dropdown/types.js';
 import { matchRanges } from '../internal/collection/search.js';
 import { nextWindow, OVERSCAN, revealOffset, windowRange } from '@salmonui/core/internal/collection/virtual';
@@ -67,12 +67,14 @@ interface RowProps {
   readonly posinset: number;
   readonly flags: number;
   readonly selectable: boolean;
+  /** `maxSelected` is reached: the node cannot be chosen, only expanded. */
+  readonly blocked: boolean;
   /** Search results show every matching branch open: `true` / `false` overrides the store's expansion. */
   readonly openInView: boolean | null;
   readonly top: number | null;
 }
 
-const TreeRow = memo(function TreeRow({ rc, id, node, item, label, level, setsize, posinset, flags, selectable, openInView, top }: RowProps): ReactNode {
+const TreeRow = memo(function TreeRow({ rc, id, node, item, label, level, setsize, posinset, flags, selectable, blocked, openInView, top }: RowProps): ReactNode {
   const { store, props: p, text } = rc;
   const bits = useSyncExternalStore(
     store.subscribe,
@@ -110,20 +112,22 @@ const TreeRow = memo(function TreeRow({ rc, id, node, item, label, level, setsiz
       aria-expanded={parent ? expanded : undefined}
       aria-selected={rc.checkbox ? undefined : selectable || selected ? selected : undefined}
       aria-checked={rc.checkbox ? checked : undefined}
-      aria-disabled={disabled || undefined}
+      aria-disabled={disabled || blocked || undefined}
       aria-busy={loading || undefined}
       className={extraClass ? `${base} ${extraClass}` : base}
       style={style}
       data-row={node}
       data-active={active ? '' : undefined}
       data-selected={selected || checked === true ? '' : undefined}
-      data-disabled={disabled ? '' : undefined}
+      data-disabled={disabled || blocked ? '' : undefined}
       data-expanded={expanded ? '' : undefined}
       onClick={(event) => rc.actions.current.click(node, event)}
       onDoubleClick={(event) => rc.actions.current.doubleClick(node, event)}
       onPointerMove={active || disabled ? undefined : () => rc.actions.current.hover(node)}
     >
-      <span className="salmon-tree-select-twisty" aria-hidden="true" data-part="twisty" data-leaf={parent ? undefined : ''} />
+      <span className="salmon-tree-select-twisty" aria-hidden="true" data-part="twisty" data-leaf={parent ? undefined : ''} data-custom={parent && p.renderExpandIcon ? '' : undefined}>
+        {parent ? p.renderExpandIcon?.({ item, expanded }) : null}
+      </span>
       {rc.checkbox ? <span className="salmon-dropdown-checkbox" data-state={state} aria-hidden="true" /> : null}
       {icon != null && icon !== false ? (
         <span className="salmon-dropdown-option-icon" aria-hidden="true">
@@ -146,7 +150,7 @@ const TreeRow = memo(function TreeRow({ rc, id, node, item, label, level, setsiz
           )}
         </span>
       ) : null}
-      {!rc.multiple ? <span className="salmon-dropdown-check" data-state={selected ? 'checked' : 'unchecked'} aria-hidden="true" /> : null}
+      {!rc.multiple ? <span className="salmon-dropdown-check" data-state={p.icons?.selected !== undefined ? 'custom' : selected ? 'checked' : 'unchecked'} aria-hidden="true">{selected ? p.icons?.selected : null}</span> : null}
     </div>
   );
 });
@@ -211,6 +215,7 @@ export function TreeSelectPopup(props: TreeSelectPopupProps): ReactNode {
     const next = nextWindow({ first: s.first, last: s.last }, count, Math.floor(el.scrollTop / s.itemHeight), visible);
     win.set(next);
   };
+  const onScroll = useListScroll(count, p, virtual ? scrolled : undefined);
   const reveal = (pos: number): void => {
     const el = listRef.current;
     if (!el || pos < 0) return;
@@ -335,7 +340,7 @@ export function TreeSelectPopup(props: TreeSelectPopupProps): ReactNode {
     () => ({ store, listId: ctl.listId, checkbox: ctl.checkbox, multiple: ctl.multiple, text, props: p, searchText, actions }),
     // `p` changes every parent render; rows follow the render-affecting props only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [store, ctl.listId, ctl.checkbox, ctl.multiple, text, searchText, p.renderItem, p.getItemIcon, p.getItemProps, p.highlightMatches, p.renderLoading, p.renderError, p.disabled, p.classNames, p.styles, p.matchCase, p.ignoreAccents, p.searchOperator],
+    [store, ctl.listId, ctl.checkbox, ctl.multiple, text, searchText, p.renderItem, p.renderExpandIcon, p.icons?.selected, p.getItemIcon, p.getItemProps, p.highlightMatches, p.renderLoading, p.renderError, p.disabled, p.classNames, p.styles, p.matchCase, p.ignoreAccents, p.searchOperator],
   );
 
   const row = (pos: number, node: number): ReactNode => {
@@ -356,6 +361,7 @@ export function TreeSelectPopup(props: TreeSelectPopupProps): ReactNode {
         posinset={filter ? (filter.posinset[node] as number) : (model.rank[node] as number) + 1}
         flags={model.flags[node] as number}
         selectable={ctl.isSelectable(node)}
+        blocked={ctl.isBlocked(node)}
         openInView={openInView}
         top={virtual ? pos * h : null}
       />
@@ -375,6 +381,7 @@ export function TreeSelectPopup(props: TreeSelectPopupProps): ReactNode {
   const listStyle: CSSProperties = { maxBlockSize: maxVisible * h, ...p.styles?.tree };
   return (
     <Popup
+      control={p}
       anchorRef={ctl.anchorRef}
       context={context}
       className={partClass('salmon-tree-select-popup salmon-dropdown-popup', p.classNames, 'popup')}
@@ -414,7 +421,8 @@ export function TreeSelectPopup(props: TreeSelectPopupProps): ReactNode {
         className={partClass('salmon-tree-select-tree salmon-dropdown-list', p.classNames, 'tree')}
         style={listStyle}
         data-virtual={virtual ? '' : undefined}
-        onScroll={virtual ? scrolled : undefined}
+        data-lines={p.showLines ? '' : undefined}
+        onScroll={onScroll}
         onPointerDown={preventFocusLoss}
       >
         {virtual ? (

@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'ലോഡ് ചെയ്യുന്നു…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'ഇനങ്ങളൊന്നുമില്ല',
   noResults: 'പൊരുത്തപ്പെടുന്നവയൊന്നും കണ്ടെത്തിയില്ല',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'ഫലങ്ങളൊന്നുമില്ല',
   loading: 'ലോഡ് ചെയ്യുന്നു…',
   loadError: 'നിർദ്ദേശങ്ങൾ ലോഡ് ചെയ്യാനായില്ല',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'ലഭ്യമായവ',
+  targetList: 'തിരഞ്ഞെടുത്തവ',
+  moveToTarget: 'തിരഞ്ഞെടുത്തവയിലേക്ക് നീക്കുക',
+  moveToSource: 'ലഭ്യമായവയിലേക്ക് തിരികെ നീക്കുക',
+  remove: '{label} നീക്കം ചെയ്യുക',
+  selectAll: 'എല്ലാം തിരഞ്ഞെടുക്കുക',
+  searchLabel: 'തിരയുക',
+  noData: 'ഇനങ്ങളൊന്നുമില്ല',
+  noResults: 'പൊരുത്തപ്പെടുന്നവയൊന്നും കണ്ടെത്തിയില്ല',
+  previousPage: 'മുമ്പത്തെ പേജ്',
+  nextPage: 'അടുത്ത പേജ്',
 });

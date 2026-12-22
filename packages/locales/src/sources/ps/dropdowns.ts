@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'بارېږي…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'هېڅ توکی نشته',
   noResults: 'هېڅ پایله ونه موندل شوه',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'هېڅ پایله نشته',
   loading: 'بارېږي…',
   loadError: 'وړاندیزونه ونه شول بارېدلی',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'شته',
+  targetList: 'ټاکل شوي',
+  moveToTarget: 'ټاکل شویو ته لېږدول',
+  moveToSource: 'شته توکو ته بېرته لېږدول',
+  remove: 'لرې کول: {label}',
+  selectAll: 'ټول ټاکل',
+  searchLabel: 'لټون',
+  noData: 'هېڅ توکی نشته',
+  noResults: 'هېڅ پایله ونه موندل شوه',
+  previousPage: 'مخکینی مخ',
+  nextPage: 'بل مخ',
 });

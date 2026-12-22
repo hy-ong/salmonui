@@ -112,6 +112,7 @@ export const SAMPLES = {
   ...family('select', dropdown),
   ...family('combobox', dropdown),
   ...family('treeSelect', dropdown),
+  ...family('cascader', dropdown),
   'imageEditor.announce': ['crop', 'rotate', 'flip', 'resize', 'zoom', 'pan', 'annotation', 'filter', 'adjustment', 'frame', 'selection', 'undo', 'redo', 'reset', 'open'].flatMap((operation) => [
     { args: [operation] },
     { args: [operation, '50%'], has: ['50%'] },

@@ -285,7 +285,7 @@ test.describe('TreeSelect', () => {
     await expect(popup(page).locator('[role="treeitem"][aria-selected="true"]')).toHaveAttribute('aria-level', '3');
   });
 
-  test('checkbox cascade: a parent checks its subtree, a child makes its parent mixed, the value holds every checked node', async ({ page }) => {
+  test('checkbox cascade: a parent checks its subtree, a child makes its parent mixed, the value holds the checked leaves', async ({ page }) => {
     await load(page);
     await openBy(page, 'checkbox');
     const tax = row(page, 'Taxes');
@@ -298,15 +298,12 @@ test.describe('TreeSelect', () => {
     await expect(row(page, 'Documents')).toHaveAttribute('aria-checked', 'mixed');
     await expect(popup(page)).toBeVisible();
     let last = (await values(page, 'checkbox')).pop() as string[];
-    expect(last).toEqual(expect.arrayContaining(['tax', 't2025', 't2026']));
-    expect(last).not.toContain('docs');
+    expect(last).toEqual(['t2025', 't2026']);
     // A child unchecked: the parent turns mixed.
     await row(page, '2025.pdf').click();
     await expect(tax).toHaveAttribute('aria-checked', 'mixed');
     last = (await values(page, 'checkbox')).pop() as string[];
-    expect(last).toEqual(expect.arrayContaining(['t2026']));
-    expect(last).not.toContain('tax');
-    expect(last).not.toContain('t2025');
+    expect(last).toEqual(['t2026']);
     // A child checked in a collapsed parent.
     await twisty(page, 'Music').click();
     await row(page, 'Jazz').click();
@@ -314,8 +311,21 @@ test.describe('TreeSelect', () => {
     await row(page, 'Rock').click();
     await expect(row(page, 'Music')).toHaveAttribute('aria-checked', 'true');
     last = (await values(page, 'checkbox')).pop() as string[];
-    expect(last).toEqual(expect.arrayContaining(['music', 'jazz', 'rock', 't2026']));
+    expect(last).toEqual(['t2026', 'jazz', 'rock']);
     await expect(trigger(page, 'checkbox').locator('.salmon-tree-select-chip').first()).toBeVisible();
+  });
+
+  test('checkedStrategy="parent" reports a full branch as its top node; maxSelected blocks further checks', async ({ page }) => {
+    await load(page);
+    await openBy(page, 'strategy');
+    // defaultExpandAll: every parent starts expanded.
+    await expect(row(page, 'Jazz')).toBeVisible();
+    await row(page, 'Jazz').click();
+    await row(page, 'Rock').click();
+    await row(page, 'Notes').click();
+    await row(page, 'Beach.png').click();
+    expect(await values(page, 'strategy')).toEqual([['jazz'], ['music'], ['music', 'notes']]);
+    await expect(row(page, 'Beach.png')).toHaveAttribute('aria-checked', 'false');
   });
 
   test('multiple toggles nodes and keeps the popup open; Shift+click selects the range', async ({ page }) => {
@@ -355,7 +365,7 @@ test.describe('TreeSelect', () => {
     await expect(row(page, 'Documents')).toHaveAttribute('aria-checked', 'true');
     await expect(row(page, 'Notes')).toHaveAttribute('aria-checked', 'true');
     const checked = (await values(page, 'checkbox')).pop() as string[];
-    expect(checked).toEqual(expect.arrayContaining(['docs', 'cv', 'music', 'jazz', 'rock', 'pics', 'notes']));
+    expect(checked).toEqual(expect.arrayContaining(['cv', 'jazz', 'rock', 'beach', 'snow', 'notes']));
     await all.click();
     await expect(all).toHaveText('Select all');
     await expect(row(page, 'Documents')).toHaveAttribute('aria-checked', 'false');

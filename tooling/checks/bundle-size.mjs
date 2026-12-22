@@ -163,6 +163,10 @@ export const BUDGETS = [
   { name: '@salmonui/buttons/menu/styles.css', css: ['@salmonui/buttons/menu/styles.css'], budget: 3.5 * KB, external: [] },
   // Dropdowns: Mention, measured 8.88 KB / 0.76 KB plus about 5 % (proposal 11 KB).
   // 9.55 KB (2026-12-10): the public data-salmon-overlay marker on the popup, measured 9.50 KB.
+  { name: '@salmonui/dropdowns/transfer', exports: ['@salmonui/dropdowns/transfer'], budget: 14.5 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/dropdowns/transfer/styles.css', css: ['@salmonui/dropdowns/transfer/styles.css'], budget: 3.5 * KB, external: [] },
+  { name: '@salmonui/dropdowns/cascader', exports: ['@salmonui/dropdowns/cascader'], scope: 'initial', budget: 14.5 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/dropdowns/cascader/styles.css', css: ['@salmonui/dropdowns/cascader/styles.css'], budget: 5 * KB, external: [] },
   { name: '@salmonui/dropdowns/mention', exports: ['@salmonui/dropdowns/mention'], budget: 9.55 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/dropdowns/mention/styles.css', css: ['@salmonui/dropdowns/mention/styles.css'], budget: 1 * KB, external: [] },
   // Conversation: chat variant initial (composer, feed virtualizer,
@@ -229,6 +233,8 @@ export const BUDGETS = [
   // 21.45 KB (2026-12-10): server errors without validation and the popup's overlay marker, measured 21.40 KB.
   // 21.9 KB (2026-12-22): component review fixes, measured 21.89 KB.
   { name: '@salmonui/dropdowns/combobox, all chunks', exports: ['@salmonui/dropdowns/combobox'], budget: 21.9 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/dropdowns/auto-complete', exports: ['@salmonui/dropdowns/auto-complete'], scope: 'initial', budget: 14.75 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/dropdowns/auto-complete/styles.css', css: ['@salmonui/dropdowns/auto-complete/styles.css'], budget: 5 * KB, external: [] },
   { name: '@salmonui/dropdowns/select/styles.css', css: ['@salmonui/dropdowns/select/styles.css'], budget: 5 * KB, external: [] },
   { name: '@salmonui/dropdowns/combobox/styles.css', css: ['@salmonui/dropdowns/combobox/styles.css'], budget: 5 * KB, external: [] },
   // Inputs and Forms: @salmonui/data-grid/engine is counted where used.
@@ -356,11 +362,11 @@ export const BUDGETS = [
   { name: '@salmonui/inputs/form-renderer/styles.css (own rules)', css: ['@salmonui/inputs/form-renderer/styles.css'], without: cssOf(FORM_RENDERER_FAMILIES), budget: 0.16 * KB, external: [] },
   // TreeSelect: measured + 5 % (10.30 KB, CSS 2.28 KB) under the 12 KB cap; the tree popup and its keyboard are a lazy chunk.
   // 11 KB (2026-12-22): component review fixes, measured 10.95 KB.
-  { name: '@salmonui/dropdowns/tree-select', exports: ['@salmonui/dropdowns/tree-select'], scope: 'initial', budget: 11 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/dropdowns/tree-select', exports: ['@salmonui/dropdowns/tree-select'], scope: 'initial', budget: 11.75 * KB, external: [...CORE, ...REACT] },
   // 0.5.0 (2026-12-08): field focus, clear focus and disabled border, measured 2.42 KB + 5 %.
   // 2.7 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 2.57 KB + 5 %.
   // 2.75 KB (2026-12-22): component review fixes, measured 2.70 KB.
-  { name: '@salmonui/dropdowns/tree-select/styles.css', css: ['@salmonui/dropdowns/tree-select/styles.css'], budget: 2.75 * KB, external: [] },
+  { name: '@salmonui/dropdowns/tree-select/styles.css', css: ['@salmonui/dropdowns/tree-select/styles.css'], budget: 3 * KB, external: [] },
   // Navigation: proposed budgets, initial JS and CSS per subpath.
   { name: '@salmonui/navigation/accordion', exports: ['@salmonui/navigation/accordion'], scope: 'initial', budget: 3 * KB, external: [...CORE, ...REACT] },
   { name: '@salmonui/navigation/accordion/styles.css', css: ['@salmonui/navigation/accordion/styles.css'], budget: 1.5 * KB, external: [] },

@@ -151,6 +151,19 @@
   padding-inline-end: var(--salmon-control-box, 24px);
 }
 
+/* The clear button sits before the chevron: an end adornment moves out of its way, and without a chevron it takes its place. */
+.salmon-select:has(> .salmon-select-clear) .salmon-select-value:has(+ .salmon-dropdown-adornment) {
+  padding-inline-end: 0;
+}
+
+.salmon-select:has(> .salmon-select-clear) .salmon-dropdown-adornment[data-position='end'] {
+  margin-inline-end: var(--salmon-control-box, 24px);
+}
+
+.salmon-select:not(:has(.salmon-select-chevron)) > .salmon-select-clear {
+  inset-inline-end: calc(var(--salmon-control-px, 12px) - 4px);
+}
+
 .salmon-select-search {
   padding: var(--salmon-space-2) var(--salmon-space-3) var(--salmon-space-3);
   border-block-end: 1px solid var(--salmon-border-subtle);

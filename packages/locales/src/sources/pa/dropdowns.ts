@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'ਕੋਈ ਆਈਟਮ ਨਹੀਂ',
   noResults: 'ਕੋਈ ਮੇਲ ਨਹੀਂ ਮਿਲਿਆ',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'ਕੋਈ ਨਤੀਜਾ ਨਹੀਂ',
   loading: 'ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…',
   loadError: 'ਸੁਝਾਅ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'ਉਪਲਬਧ',
+  targetList: 'ਚੁਣੇ ਗਏ',
+  moveToTarget: 'ਚੁਣੇ ਗਏ ਵਿੱਚ ਲਿਜਾਓ',
+  moveToSource: 'ਉਪਲਬਧ ਵਿੱਚ ਵਾਪਸ ਲਿਜਾਓ',
+  remove: 'ਹਟਾਓ: {label}',
+  selectAll: 'ਸਭ ਚੁਣੋ',
+  searchLabel: 'ਖੋਜੋ',
+  noData: 'ਕੋਈ ਆਈਟਮ ਨਹੀਂ',
+  noResults: 'ਕੋਈ ਮੇਲ ਨਹੀਂ ਮਿਲਿਆ',
+  previousPage: 'ਪਿਛਲਾ ਸਫ਼ਾ',
+  nextPage: 'ਅਗਲਾ ਸਫ਼ਾ',
 });

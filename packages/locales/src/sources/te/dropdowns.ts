@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'లోడ్ అవుతోంది…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'అంశాలు లేవు',
   noResults: 'సరిపోలేవి ఏవీ కనుగొనబడలేదు',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'ఫలితాలు లేవు',
   loading: 'లోడ్ అవుతోంది…',
   loadError: 'సూచనలను లోడ్ చేయడం సాధ్యపడలేదు',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'అందుబాటులో ఉన్నవి',
+  targetList: 'ఎంచుకున్నవి',
+  moveToTarget: 'ఎంచుకున్నవాటికి తరలించండి',
+  moveToSource: 'అందుబాటులో ఉన్నవాటికి తిరిగి తరలించండి',
+  remove: 'తీసివేయండి: {label}',
+  selectAll: 'అన్నీ ఎంచుకోండి',
+  searchLabel: 'వెతకండి',
+  noData: 'అంశాలు లేవు',
+  noResults: 'సరిపోలేవి ఏవీ కనుగొనబడలేదు',
+  previousPage: 'మునుపటి పేజీ',
+  nextPage: 'తర్వాతి పేజీ',
 });

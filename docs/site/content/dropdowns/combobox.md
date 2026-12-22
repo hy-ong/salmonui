@@ -9,7 +9,7 @@ demos: [combobox-basics, combobox-options]
 `Combobox` is the WAI-ARIA APG editable combobox with list autocomplete:
 an `<input role="combobox" aria-autocomplete="list">` keeps DOM
 focus while the popup is driven through `aria-activedescendant`. It is the
-base of [AutoComplete](/docs/dropdowns/autocomplete), the typing
+control under [AutoComplete](/docs/dropdowns/autocomplete), the typing
 [MultiSelect](/docs/dropdowns/combobox-multiple) and
 [MultiColumn ComboBox](/docs/dropdowns/multicolumn-combobox).
 
@@ -35,6 +35,7 @@ Its own props:
 | `autofill` | Completes the first match inline with the completed part selected, `aria-autocomplete="both"` |
 | `showTrigger` | The dropdown button, default `true`; it is not in the tab order |
 | `openOnClick` | A click in the input opens the popup (default `true`) |
+| `autoHighlight` | The first match becomes active while typing, so Enter picks it; default `false` |
 | `clearable` | The clear button, default `true` |
 | `ref` | The `<input role="combobox">`; DOM props such as `onFocus` and `aria-label` reach it too |
 

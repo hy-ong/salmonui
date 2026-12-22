@@ -14,6 +14,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
 import type { SortDescriptor } from '@salmonui/core/data';
 import { createCollection, defaultItemDisabled, defaultItemLabel, defaultItemValue, type Collection } from '../internal/collection/collection.js';
+import { flattenGroups } from '../internal/collection/groups.js';
 import type { RemoteCollection, RemoteSnapshot } from '../internal/collection/remote.js';
 import type { SearchOperatorName } from '../internal/collection/search.js';
 import { selectAllValues } from '../internal/collection/selection.js';
@@ -25,7 +26,7 @@ import { portalScopeOf } from '@salmonui/core/internal/modal-host';
 import { pressSource } from '@salmonui/core/internal/press';
 import { DROPDOWN_DEFAULT_LOCALE_TEXT } from './locale.js';
 import { isRtl } from '@salmonui/core/internal/position';
-import type { DropdownCommonProps, DropdownEventSource, DropdownLocaleText, DropdownPart, DropdownPartProps, DropdownValue, DropdownValueChangeEvent, DropdownValueChangeReason, RemoteSource } from './types.js';
+import type { DropdownCommonProps, DropdownControlProps, DropdownEventSource, DropdownLocaleText, DropdownPart, DropdownPartProps, DropdownValue, DropdownValueChangeEvent, DropdownValueChangeReason, RemoteSource } from './types.js';
 
 export { OVERSCAN };
 /** Above this many entries the list is windowed unless `virtualization={false}`. */
@@ -83,6 +84,85 @@ export function rootClass(base: string, part: string | undefined, className: str
 
 export function partStyle(props: DropdownCommonProps<unknown>, part: DropdownPart): CSSProperties | undefined {
   return props.styles?.[part];
+}
+
+/** Class of the element that carries the frame; `variant` and `status` rules are in dropdown.css. */
+export function controlClass(base: string, props: DropdownControlProps): string {
+  return props.variant || props.status ? `${base} salmon-dropdown-control` : base;
+}
+
+export function controlData(props: DropdownControlProps): { 'data-variant': string | undefined; 'data-status': string | undefined } {
+  return { 'data-variant': props.variant, 'data-status': props.status };
+}
+
+/** `startAdornment` / `endAdornment` (`end`). */
+export function Adornment({ children, end }: { readonly children: ReactNode; readonly end?: boolean }): ReactNode {
+  return children == null || children === false ? null : (
+    <span className="salmon-dropdown-adornment" data-position={end ? 'end' : 'start'}>
+      {children}
+    </span>
+  );
+}
+
+export function Spinner({ icon }: { readonly icon?: ReactNode }): ReactNode {
+  return icon !== undefined ? icon : <span className="salmon-dropdown-spinner" aria-hidden="true" />;
+}
+
+/** Chips measured for `maxVisibleValues="responsive"`. */
+const FIT_LIMIT = 100;
+
+interface Fit {
+  readonly key: string;
+  readonly count: number;
+}
+
+/**
+ * How many chips fit on one line of `ref` (`maxVisibleValues="responsive"`).
+ * A new `key` (values, labels, size) renders every chip (`[data-fit]`) and the
+ * "+N" chip (`[data-fit-more]`) once, measured before paint; a resize only
+ * recomputes from those widths. The server renders every chip.
+ */
+export function useFitCount(ref: RefObject<HTMLElement | null>, total: number, key: string, enabled: boolean): { readonly count: number; readonly measuring: boolean } {
+  const [state, setState] = useState<Fit | null>(null);
+  const widths = useRef<{ readonly key: string; readonly chips: readonly number[]; readonly more: number } | null>(null);
+  const measured = state?.key === key;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el) return;
+    const fit = (): void => {
+      // Hidden (no box): measured when it shows.
+      if (!el.clientWidth) return;
+      const css = getComputedStyle(el);
+      const gap = Number.parseFloat(css.columnGap) || 0;
+      const sizeOf = (node: Element): number => node.getBoundingClientRect().width + gap;
+      if (widths.current?.key !== key) {
+        const more = el.querySelector('[data-fit-more]');
+        widths.current = { key, chips: Array.from(el.querySelectorAll('[data-fit]'), sizeOf), more: more ? sizeOf(more) : 0 };
+      }
+      const { chips, more } = widths.current;
+      let room = el.clientWidth - (Number.parseFloat(css.paddingInlineStart) || 0) - (Number.parseFloat(css.paddingInlineEnd) || 0) + gap;
+      for (const child of el.children) {
+        if (child.matches('[data-fit], [data-fit-more]') || child.querySelector('[data-fit], [data-fit-more]')) continue;
+        // The text input shrinks to its minimum width.
+        room -= child instanceof HTMLInputElement ? (Number.parseFloat(getComputedStyle(child).minInlineSize) || 0) + gap : sizeOf(child);
+      }
+      let count = 0;
+      let used = 0;
+      while (count < chips.length) {
+        used += chips[count] as number;
+        if (used + (count + 1 < total ? more : 0) > room + 0.5) break;
+        count++;
+      }
+      setState((prev) => (prev?.key === key && prev.count === count ? prev : { key, count }));
+    };
+    fit();
+    const RO = el.ownerDocument.defaultView?.ResizeObserver;
+    if (!RO) return;
+    const observer = new RO(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref, enabled, key, total]);
+  return { count: enabled && measured ? (state as Fit).count : Math.min(total, FIT_LIMIT), measuring: enabled && !measured };
 }
 
 /** Change source of a click (shared `pressSource`: `detail === 0` is keyboard, `pointerType` decides touch). */
@@ -203,8 +283,10 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
   const listRef = useRef<HTMLDivElement | null>(null);
   const operator: SearchOperatorName = typeof props.searchOperator === 'string' ? props.searchOperator : config.defaultOperator;
   const source = isRemoteSource(props.data) ? (props.data as RemoteSource<Item>) : null;
-  const localItems = source ? (EMPTY_VALUES as unknown as readonly Item[]) : (props.data as readonly Item[]);
-  const { getItemValue, getItemLabel, getItemGroup, isItemDisabled } = props;
+  const { getItemValue, getItemLabel, isItemDisabled } = props;
+  const flat = useMemo(() => (source ? null : flattenGroups<Item>(props.data as readonly Item[])), [source, props.data]);
+  const localItems = flat ? flat.items : (EMPTY_VALUES as unknown as readonly Item[]);
+  const getItemGroup = flat?.groupOf ?? props.getItemGroup;
   const collection = useMemo(() => createCollection<Item>(localItems, { getItemValue, getItemLabel, getItemGroup, isItemDisabled }), [localItems, getItemValue, getItemLabel, getItemGroup, isItemDisabled]);
   const valueOf = (getItemValue ?? defaultItemValue) as (item: Item) => DropdownValue;
   const labelOf = (getItemLabel ?? defaultItemLabel) as (item: Item) => string;
@@ -284,15 +366,28 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
   const hideSelected = multiple && props.hideSelected === true;
   const fnOperator = typeof props.searchOperator === 'function' ? props.searchOperator : null;
   const compare = config.compare;
+  const searchSort = props.searchSort;
   const view = useMemo<ListView<Item>>(() => {
     if (source) return remoteView(snapshot, valueOf, labelOf, disabledOf);
     let subset: Int32Array | null = null;
     if (searchText && searchText.length >= minSearch && index) subset = index.search(searchText, fnOperator ?? operator);
     const hidden = hideSelected && selected.size > 0;
     const sorted = compare && !collection.grouped;
-    if (hidden || sorted || (maxResults !== undefined && (subset ? subset.length : collection.size) > maxResults)) {
+    const ranked = searchSort && subset;
+    if (hidden || sorted || ranked || (maxResults !== undefined && (subset ? subset.length : collection.size) > maxResults)) {
       let order: number[] = subset ? Array.from(subset) : Array.from({ length: collection.size }, (_, i) => i);
       if (hidden) order = order.filter((i) => !selected.has(collection.value(i)));
+      if (ranked) {
+        // Groups keep their data order: the comparator orders the matches inside each.
+        const ranks = new Map<string | undefined, number>();
+        const rank = (i: number): number => {
+          const g = collection.group(i);
+          if (!ranks.has(g)) ranks.set(g, ranks.size);
+          return ranks.get(g) as number;
+        };
+        order.forEach(rank);
+        order.sort((a, b) => rank(a) - rank(b) || searchSort(collection.items[a] as Item, collection.items[b] as Item, searchText) || a - b);
+      }
       if (sorted) order.sort((a, b) => compare(collection.items[a] as Item, collection.items[b] as Item) || a - b);
       if (maxResults !== undefined && order.length > maxResults) order.length = maxResults;
       subset = Int32Array.from(order);
@@ -300,7 +395,7 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
     return localView(collection, collection.entries(subset), disabledOf);
     // valueOf / labelOf / disabledOf follow the accessor props already in the deps through `collection`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source, snapshot, collection, searchText, minSearch, index, fnOperator, operator, hideSelected, selected, compare, maxResults]);
+  }, [source, snapshot, collection, searchText, minSearch, index, fnOperator, operator, hideSelected, selected, compare, searchSort, maxResults]);
   const count = view.count;
   const virtual = props.virtualization !== false && count > VIRTUAL_THRESHOLD;
   const maxVisible = Math.max(1, props.maxVisibleItems ?? 8);

@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Ýüklenýär…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Element ýok',
   noResults: 'Gabat gelýän element tapylmady',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Netije ýok',
   loading: 'Ýüklenýär…',
   loadError: 'Teklipleri ýükläp bolmady',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Elýeterli',
+  targetList: 'Saýlanan',
+  moveToTarget: 'Saýlananlara geçir',
+  moveToSource: 'Elýeterlilere gaýtar',
+  remove: 'Aýyr: {label}',
+  selectAll: 'Hemmesini saýla',
+  searchLabel: 'Gözle',
+  noData: 'Element ýok',
+  noResults: 'Gabat gelýän element tapylmady',
+  previousPage: 'Öňki sahypa',
+  nextPage: 'Indiki sahypa',
 });

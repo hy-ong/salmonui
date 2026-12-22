@@ -1,0 +1,331 @@
+/* @salmonui/dropdowns/transfer: Transfer. Two framed lists (the Listbox
+   inside loses its own frame) with the move buttons between them. */
+
+.salmon-transfer {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) auto minmax(0, 15rem);
+  gap: var(--salmon-space-3);
+  color: var(--salmon-text-primary);
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-md);
+  line-height: var(--salmon-line-height-tight);
+}
+
+.salmon-transfer[data-full-width] {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  inline-size: 100%;
+}
+
+.salmon-transfer-panel {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow: hidden;
+  border: 1px solid var(--salmon-border-subtle);
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+  background: var(--salmon-surface-raised);
+}
+
+.salmon-transfer[data-status='error'] .salmon-transfer-panel {
+  border-color: var(--salmon-state-invalid);
+}
+
+.salmon-transfer[data-status='warning'] .salmon-transfer-panel {
+  border-color: var(--salmon-color-warning-border);
+}
+
+.salmon-transfer[data-disabled] .salmon-transfer-panel {
+  background: var(--salmon-surface-disabled);
+  color: var(--salmon-text-disabled);
+}
+
+@media (prefers-contrast: more) {
+  .salmon-transfer:not([data-status]) .salmon-transfer-panel {
+    border-color: var(--salmon-border-default);
+  }
+}
+
+.salmon-transfer-header {
+  display: flex;
+  align-items: center;
+  gap: var(--salmon-space-3);
+  min-block-size: var(--salmon-control-height-lg, 40px);
+  padding-inline: var(--salmon-space-4);
+  border-block-end: 1px solid var(--salmon-border-subtle);
+}
+
+.salmon-transfer-count {
+  flex: none;
+  color: var(--salmon-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.salmon-transfer-title {
+  min-inline-size: 0;
+  margin-inline-start: auto;
+  overflow: hidden;
+  font-weight: var(--salmon-font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.salmon-transfer-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The box is drawn by the wrapper; the native input covers it. */
+.salmon-transfer-checkbox {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 16px;
+  block-size: 16px;
+  border: 1px solid var(--salmon-border-default);
+  border-radius: var(--salmon-radius-sm);
+  background: var(--salmon-surface-raised);
+  color: var(--salmon-color-primary-on);
+}
+
+.salmon-transfer-checkbox:is([data-state='checked'], [data-state='mixed']) {
+  border-color: var(--salmon-color-primary);
+  background: var(--salmon-color-primary);
+}
+
+.salmon-transfer-checkbox[data-state='checked']::after {
+  content: '';
+  box-sizing: border-box;
+  inline-size: 5px;
+  block-size: 9px;
+  margin-block-start: -2px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.salmon-transfer-checkbox[data-state='mixed']::after {
+  content: '';
+  inline-size: 8px;
+  block-size: 2px;
+  background: currentColor;
+}
+
+.salmon-transfer-checkbox:has(:disabled) {
+  opacity: 0.5;
+}
+
+.salmon-transfer-checkbox:has(:focus-visible) {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
+.salmon-transfer-checkbox-input {
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  inline-size: 16px;
+  block-size: 16px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.salmon-transfer-checkbox-input:disabled {
+  cursor: not-allowed;
+}
+
+.salmon-transfer-search {
+  padding: var(--salmon-space-3) var(--salmon-space-4) 0;
+}
+
+.salmon-transfer-search-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--salmon-control-height-md, 32px);
+  padding-inline: var(--salmon-space-4);
+  border: 1px solid var(--salmon-border-default);
+  border-radius: var(--salmon-radius-md);
+  background: var(--salmon-surface-raised);
+  color: inherit;
+  font: inherit;
+}
+
+.salmon-transfer-search-input::placeholder {
+  color: var(--salmon-text-placeholder);
+}
+
+.salmon-transfer-search-input:focus-visible {
+  border-color: var(--salmon-border-selected);
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: -1px;
+}
+
+/* Both lists keep the height of maxVisibleItems rows, so moving items does not resize them. */
+.salmon-transfer-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: calc(var(--salmon-transfer-rows) * var(--salmon-control-height-md, 32px) + 2 * var(--salmon-space-2));
+}
+
+.salmon-transfer-body[data-custom] {
+  display: block;
+  max-block-size: calc(var(--salmon-transfer-rows) * var(--salmon-control-height-md, 32px) + 2 * var(--salmon-space-2));
+  overflow: auto;
+}
+
+/* The panel is the frame. */
+.salmon-transfer .salmon-transfer-list {
+  flex: 1 1 auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.salmon-transfer .salmon-transfer-list-items[data-count='0'] {
+  flex: none;
+}
+
+/* One-way rows have no selection mark. */
+.salmon-transfer .salmon-transfer-option[role='gridcell'] > [aria-hidden='true']:first-child {
+  display: none;
+}
+
+.salmon-transfer-row {
+  display: flex;
+  align-items: center;
+  gap: var(--salmon-space-3);
+}
+
+.salmon-transfer-row-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.salmon-transfer-remove,
+.salmon-transfer-page {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--salmon-text-secondary);
+  cursor: pointer;
+}
+
+.salmon-transfer-remove {
+  border-radius: var(--salmon-radius-sm);
+}
+
+.salmon-transfer-page {
+  border-radius: var(--salmon-radius-md);
+}
+
+:is(.salmon-transfer-remove, .salmon-transfer-page):hover:not(:disabled) {
+  background: var(--salmon-surface-hover);
+  color: var(--salmon-text-primary);
+}
+
+:is(.salmon-transfer-remove, .salmon-transfer-page):disabled {
+  color: var(--salmon-text-disabled);
+  cursor: not-allowed;
+}
+
+.salmon-transfer-pagination,
+.salmon-transfer-footer {
+  border-block-start: 1px solid var(--salmon-border-subtle);
+  padding: var(--salmon-space-3) var(--salmon-space-4);
+}
+
+.salmon-transfer-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--salmon-space-3);
+}
+
+.salmon-transfer-page-status {
+  font-variant-numeric: tabular-nums;
+}
+
+.salmon-transfer-actions {
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  gap: var(--salmon-space-3);
+}
+
+/* A neutral button: gray fill, no outline. */
+.salmon-transfer-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--salmon-space-3);
+  min-inline-size: var(--salmon-control-height-md, 32px);
+  min-block-size: var(--salmon-control-height-md, 32px);
+  padding-inline: var(--salmon-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--salmon-radius-md);
+  background: color-mix(in srgb, var(--salmon-text-primary) 10%, transparent);
+  color: var(--salmon-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.salmon-transfer-action:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent);
+}
+
+.salmon-transfer-action:disabled {
+  background: var(--salmon-surface-disabled);
+  color: var(--salmon-text-disabled);
+  cursor: not-allowed;
+}
+
+:is(.salmon-transfer-action, .salmon-transfer-page, .salmon-transfer-remove):focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
+}
+
+.salmon-transfer-icon {
+  flex: none;
+}
+
+[dir='rtl'] .salmon-transfer-icon {
+  transform: scaleX(-1);
+}
+
+@media (forced-colors: active) {
+  .salmon-transfer-checkbox:is([data-state='checked'], [data-state='mixed']) {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .salmon-transfer-action {
+    border-color: ButtonText;
+  }
+
+  .salmon-transfer-action:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  :is(.salmon-transfer-page, .salmon-transfer-remove):disabled {
+    color: GrayText;
+  }
+}

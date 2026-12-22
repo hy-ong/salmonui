@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Iyalayisha…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Azikho izinto',
   noResults: 'Akukho okufanayo okutholakele',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Ayikho imiphumela',
   loading: 'Iyalayisha…',
   loadError: 'Yehlulekile ukulayisha iziphakamiso',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Okutholakalayo',
+  targetList: 'Okukhethiwe',
+  moveToTarget: 'Hambisa kokukhethiwe',
+  moveToSource: 'Buyisela kokutholakalayo',
+  remove: 'Susa: {label}',
+  selectAll: 'Khetha konke',
+  searchLabel: 'Sesha',
+  noData: 'Azikho izinto',
+  noResults: 'Akukho okufanayo okutholakele',
+  previousPage: 'Ikhasi elidlule',
+  nextPage: 'Ikhasi elilandelayo',
 });

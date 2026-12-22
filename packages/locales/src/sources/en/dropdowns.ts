@@ -32,6 +32,8 @@ export const treeSelect = /* @__PURE__ */ Object.freeze({
   loadingChildren: 'Loading…',
 });
 
+export const cascader = treeSelect;
+
 export const listbox = /* @__PURE__ */ Object.freeze({
   noData: 'No items',
   noResults: 'No matches found',
@@ -50,4 +52,18 @@ export const mention = /* @__PURE__ */ Object.freeze({
   noResults: 'No results',
   loading: 'Loading…',
   loadError: 'Could not load suggestions',
+});
+
+export const transfer = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Available',
+  targetList: 'Selected',
+  moveToTarget: 'Move to selected',
+  moveToSource: 'Move to available',
+  remove: 'Remove {label}',
+  selectAll: 'Select all',
+  searchLabel: 'Search',
+  noData: 'No items',
+  noResults: 'No matches found',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
 });

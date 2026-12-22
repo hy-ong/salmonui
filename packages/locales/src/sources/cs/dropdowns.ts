@@ -34,6 +34,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Načítání…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Žádné položky',
   noResults: 'Nebyly nalezeny žádné shody',
@@ -52,4 +54,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Žádné výsledky',
   loading: 'Načítání…',
   loadError: 'Návrhy se nepodařilo načíst',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Dostupné',
+  targetList: 'Vybrané',
+  moveToTarget: 'Přesunout do vybraných',
+  moveToSource: 'Vrátit do dostupných',
+  remove: 'Odebrat: {label}',
+  selectAll: 'Vybrat vše',
+  searchLabel: 'Hledat',
+  noData: 'Žádné položky',
+  noResults: 'Nebyly nalezeny žádné shody',
+  previousPage: 'Předchozí stránka',
+  nextPage: 'Další stránka',
 });

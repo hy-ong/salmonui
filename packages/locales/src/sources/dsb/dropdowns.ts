@@ -35,6 +35,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Zacytujo se…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Žedne elementy',
   noResults: 'Žedne wuslědki namakane',
@@ -53,4 +55,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Žedne wuslědki',
   loading: 'Zacytujo se…',
   loadError: 'Naraźenja njedaju se zacytaś',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'K dispoziciji',
+  targetList: 'Wubrane',
+  moveToTarget: 'K wubranym pśesunuś',
+  moveToSource: 'Slědk k dispoziciji pśesunuś',
+  remove: 'Wótwónoźeś: {label}',
+  selectAll: 'Wšykno wubraś',
+  searchLabel: 'Pytaś',
+  noData: 'Žedne elementy',
+  noResults: 'Žedne wuslědki namakane',
+  previousPage: 'Pjerwjejšny bok',
+  nextPage: 'Pśiducy bok',
 });

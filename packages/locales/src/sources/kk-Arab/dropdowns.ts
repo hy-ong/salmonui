@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'جۇكتەلۋدە…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'ەلەمەنتتەر جوق',
   noResults: 'سايكەستىك تابىلمادى',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'ناتيجە جوق',
   loading: 'جۇكتەلۋدە…',
   loadError: 'ۇسىنىستاردى جۇكتەۋ مۇمكىن بولمادى',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'قولجەتىمدى',
+  targetList: 'تاڭدالعان',
+  moveToTarget: 'تاڭدالعاندارعا جىلجىتۋ',
+  moveToSource: 'قولجەتىمدىلەرگە قايتارۋ',
+  remove: 'الىپ تاستاۋ: {label}',
+  selectAll: 'بارلىعىن تاڭداۋ',
+  searchLabel: 'ىزدەۋ',
+  noData: 'ەلەمەنتتەر جوق',
+  noResults: 'سايكەستىك تابىلمادى',
+  previousPage: 'الدىڭعى بەت',
+  nextPage: 'كەلەسى بەت',
 });

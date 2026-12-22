@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'لوڈ ہو رہا ہے…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'کوئی آئٹم نہیں',
   noResults: 'کوئی مماثل آئٹم نہیں ملا',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'کوئی نتیجہ نہیں',
   loading: 'لوڈ ہو رہا ہے…',
   loadError: 'تجاویز لوڈ نہیں ہو سکیں',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'دستیاب',
+  targetList: 'منتخب',
+  moveToTarget: 'منتخب میں منتقل کریں',
+  moveToSource: 'دستیاب میں واپس منتقل کریں',
+  remove: 'ہٹائیں: {label}',
+  selectAll: 'سب منتخب کریں',
+  searchLabel: 'تلاش کریں',
+  noData: 'کوئی آئٹم نہیں',
+  noResults: 'کوئی مماثل آئٹم نہیں ملا',
+  previousPage: 'پچھلا صفحہ',
+  nextPage: 'اگلا صفحہ',
 });

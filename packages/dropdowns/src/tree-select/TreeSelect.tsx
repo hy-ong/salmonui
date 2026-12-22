@@ -11,11 +11,12 @@
 // a lazy chunk loaded after mount.
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
-import { changeEvent, HiddenSelect, Icon, ICON_CHEVRON, isImeKey, TriggerSizer, ICON_X, joinLabels, preventFocusLoss, resolvePopupContext, rootClass, sourceOf, type PopupContext } from '../dropdown/core.js';
+import { Adornment, changeEvent, controlClass, controlData, HiddenSelect, Icon, ICON_CHEVRON, isImeKey, TriggerSizer, ICON_X, joinLabels, preventFocusLoss, resolvePopupContext, rootClass, sourceOf, useFitCount, type PopupContext } from '../dropdown/core.js';
 import type { DropdownEventSource, DropdownOpenChangeEvent, DropdownOpenChangeReason, DropdownValueChangeEvent, DropdownValueChangeReason } from '../dropdown/types.js';
+import { checkedByStrategy } from '../internal/checked-strategy.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { createCollectionStore, type CollectionStore } from '@salmonui/core/internal/collection/store';
-import { createTreeStore, DISABLED, HAS_CHILDREN, type TreeKey, type TreeStore } from '@salmonui/core/internal/tree-store';
+import { createTreeStore, DISABLED, HAS_CHILDREN, UNKNOWN, type TreeKey, type TreeStore } from '@salmonui/core/internal/tree-store';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import type { TypeaheadState } from '@salmonui/core/internal/typeahead';
@@ -81,6 +82,8 @@ export interface TreeSelectController<Item> {
   optionId(node: number): string;
   isDisabled(node: number): boolean;
   isSelectable(node: number): boolean;
+  /** `maxSelected` is reached and choosing `node` would exceed it. */
+  isBlocked(node: number): boolean;
   /** Chooses a node: select, toggle (multiple) or check (checkbox). Returns false when nothing changed. */
   choose(node: number, source: DropdownEventSource, range?: boolean): boolean;
   toggleAll(source: DropdownEventSource): void;
@@ -128,6 +131,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
     selectedItems,
     expanded: expandedProp,
     defaultExpanded,
+    defaultExpandAll = false,
     onExpandedChange: _onExpandedChange,
     expandOn: _expandOn,
     open: openProp,
@@ -142,10 +146,24 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
     onSearchChange,
     indicator = 'check',
     checkPropagation = 'cascade',
+    checkedStrategy = 'child',
+    maxSelected,
     showSelectAll = false,
     closeOnSelect,
     valueDisplay = 'text',
     maxVisibleValues,
+    maxChipLength,
+    showLines: _showLines,
+    renderExpandIcon: _renderExpandIcon,
+    placement: _placement,
+    matchTriggerWidth: _matchTriggerWidth,
+    onPopupScroll: _onPopupScroll,
+    onScrollToEnd: _onScrollToEnd,
+    startAdornment,
+    endAdornment,
+    icons,
+    variant: _variant,
+    status,
     valueSeparator,
     showTrigger = true,
     clearable = false,
@@ -241,6 +259,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
     });
     const exp = expandedProp ?? defaultExpanded;
     if (exp) s.setExpandedIds(exp, false);
+    else if (defaultExpandAll) s.setExpandedIds(s.model.ids.filter((_, i) => ((s.model.flags[i] as number) & (HAS_CHILDREN | UNKNOWN)) === HAS_CHILDREN), false);
     if (checkbox) s.setCheckedIds(initialValues(valueProp, defaultValue));
     else s.setSelected(initialValues(valueProp, defaultValue));
     return s;
@@ -361,8 +380,9 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
     }
     setValues(frozen, changeEvent<Item>(source, reason, previous, () => itemsFor(frozen)));
   };
-  /** The store's checks plus the current values whose nodes are not loaded (`selectedItems`). */
-  const checkedValues = (): DropdownValue[] => [...values.filter((v) => store.nodeOf(v) < 0), ...store.checkedIds()];
+  /** The store's checks (as `checkedStrategy` reports them) plus the current values whose nodes are not loaded (`selectedItems`). */
+  const checkedValues = (): DropdownValue[] => [...values.filter((v) => store.nodeOf(v) < 0), ...checkedByStrategy(store, checkedStrategy)];
+  const limit = multiple ? (maxSelected ?? Infinity) : Infinity;
   const emitExpanded = (id: DropdownValue | null, source: DropdownEventSource): void => {
     const handler = latest.current.onExpandedChange;
     if (!handler) return;
@@ -444,6 +464,12 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
         optionId: (node) => (node === SELECT_ALL_NODE ? `${listId}-all` : `${listId}-${node}`),
         isDisabled,
         isSelectable,
+        isBlocked(node) {
+          if (values.length < limit) return false;
+          // A checked branch may count as one value: known only once it is checked.
+          if (checkbox) return checkedStrategy !== 'parent' && store.checkState(node) !== 1;
+          return !selected.has(store.model.ids[node] as DropdownValue);
+        },
         choose(node, source, range = false) {
           if (node === SELECT_ALL_NODE) {
             ctl?.toggleAll(source);
@@ -454,7 +480,12 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
           if (checkbox) {
             const on = store.checkState(node) !== 1;
             store.setChecked(node, on);
-            commit(checkedValues(), on ? 'select' : 'deselect', source);
+            const next = checkedValues();
+            if (on && next.length > limit) {
+              store.setCheckedIds(values);
+              return false;
+            }
+            commit(next, on ? 'select' : 'deselect', source);
             return true;
           }
           if (!multiple) {
@@ -471,7 +502,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
             if (a >= 0 && b >= 0) {
               const next = values.slice();
               const seen = new Set(values);
-              for (let p = Math.min(a, b); p <= Math.max(a, b); p++) {
+              for (let p = Math.min(a, b); p <= Math.max(a, b) && next.length < limit; p++) {
                 const x = order[p] as number;
                 const id = store.model.ids[x] as DropdownValue;
                 if (isSelectable(x) && !seen.has(id)) next.push(id), seen.add(id);
@@ -482,6 +513,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
           }
           rangeAnchor.current = v;
           if (selected.has(v)) commit(values.filter((x) => x !== v), 'deselect', source);
+          else if (values.length >= limit) return false;
           else commit([...values, v], 'select', source);
           if (closeAfterSelect) setOpen(false, source, 'select');
           return true;
@@ -511,8 +543,19 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
           const all = ctl?.allState() === 'all';
           if (checkbox) {
             if (all) store.uncheckAll();
-            else store.checkAll();
-            commit(all ? store.checkedIds() : checkedValues(), 'selectAll', source);
+            else if (limit === Infinity) store.checkAll();
+            else {
+              // Nodes without children (every node with independent checks) in tree order, up to the limit.
+              const add: DropdownValue[] = [];
+              for (let i = 0; i < store.model.count && values.length + add.length < limit; i++) {
+                if (isSelectable(i) && store.checkState(i) !== 1 && (checkPropagation === 'none' || store.model.childCount[i] === 0)) add.push(store.model.ids[i] as DropdownValue);
+              }
+              if (!add.length) return;
+              store.checkAll(add);
+              // `'all'` counts the parents these complete too.
+              while (add.length && checkedValues().length > limit) store.uncheckAll([add.pop() as DropdownValue]);
+            }
+            commit(all ? checkedByStrategy(store, checkedStrategy) : checkedValues(), 'selectAll', source);
             return;
           }
           if (all) {
@@ -521,7 +564,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
           }
           const next = values.slice();
           const seen = new Set(values);
-          for (let i = 0; i < store.model.count; i++) {
+          for (let i = 0; i < store.model.count && next.length < limit; i++) {
             const id = store.model.ids[i] as DropdownValue;
             if (isSelectable(i) && !seen.has(id)) next.push(id), seen.add(id);
           }
@@ -625,6 +668,9 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
   const sizerLabel = useCallback((i: number) => labelOf(model.items[i] as Item), [model, labelOf]);
 
   // --- value display (labels of the shown values only) ---------------------------
+  const valueRef = useRef<HTMLSpanElement | null>(null);
+  const responsive = multiple && valueDisplay === 'chips' && maxVisibleValues === 'responsive' && !renderValue;
+  const fit = useFitCount(valueRef, values.length, responsive ? `${size}|${maxChipLength}|${values.slice(0, 100).map(labelFor).join('|')}` : '', responsive);
   let display: ReactNode;
   const empty = values.length === 0;
   if (renderValue && !empty) display = renderValue({ items: itemsFor(values), labels: values.map(labelFor) });
@@ -632,18 +678,26 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
   else if (!multiple) display = labelFor(values[0] as DropdownValue);
   else if (valueDisplay === 'count') display = text.selectedCount(values.length, new Intl.PluralRules(locale).select(values.length));
   else {
-    const max = maxVisibleValues ?? 100;
+    const max = typeof maxVisibleValues === 'number' ? maxVisibleValues : responsive ? fit.count : 100;
     const shown = values.slice(0, max);
-    const more = values.length > max ? text.moreValues(values.length - max) : null;
+    const more = values.length > max ? text.moreValues(values.length - max) : responsive && fit.measuring ? text.moreValues(values.length) : null;
     if (valueDisplay === 'chips') {
       display = (
         <>
-          {shown.map((v) => (
-            <span key={`${typeof v}:${String(v)}`} className={partClass('salmon-tree-select-chip', classNames, 'chip')} style={styles?.chip}>
-              {labelFor(v)}
+          {shown.map((v) => {
+            const chip = labelFor(v);
+            const cut = maxChipLength !== undefined && chip.length > maxChipLength;
+            return (
+              <span key={`${typeof v}:${String(v)}`} title={cut ? chip : undefined} data-fit={responsive ? '' : undefined} className={partClass('salmon-tree-select-chip', classNames, 'chip')} style={styles?.chip}>
+                {cut ? `${chip.slice(0, maxChipLength)}…` : chip}
+              </span>
+            );
+          })}
+          {more !== null ? (
+            <span className="salmon-tree-select-more" data-fit-more={responsive ? '' : undefined}>
+              {more}
             </span>
-          ))}
-          {more !== null ? <span className="salmon-tree-select-more">{more}</span> : null}
+          ) : null}
         </>
       );
     } else {
@@ -706,9 +760,11 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
         aria-controls={open && popupContext ? listId : undefined}
         aria-readonly={readOnly ? true : undefined}
         aria-required={required ? true : undefined}
+        aria-invalid={dom['aria-invalid'] ?? (status === 'error' ? true : undefined)}
+        {...controlData(props)}
         disabled={disabled}
         autoFocus={autoFocus}
-        className={partClass('salmon-tree-select-trigger', classNames, 'trigger')}
+        className={partClass(controlClass('salmon-tree-select-trigger', props), classNames, 'trigger')}
         style={styles?.trigger}
         onClick={(event) => {
           dom.onClick?.(event as never);
@@ -727,19 +783,21 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
           if (open && next && !rootRef.current?.contains(next) && !listRef.current?.closest('.salmon-dropdown-popup')?.contains(next)) setOpen(false, 'keyboard', 'blur');
         }}
       >
-        <span className={partClass('salmon-tree-select-value', classNames, 'value')} style={styles?.value}>
+        <Adornment>{startAdornment}</Adornment>
+        <span ref={valueRef} data-fit-line={responsive ? '' : undefined} className={partClass('salmon-tree-select-value', classNames, 'value')} style={styles?.value}>
           {display}
         </span>
-        {showTrigger ? (
+        <Adornment end>{endAdornment}</Adornment>
+        {showTrigger && icons?.trigger !== null ? (
           <span className="salmon-tree-select-chevron" aria-hidden="true">
-            <Icon d={ICON_CHEVRON} />
+            {icons?.trigger ?? <Icon d={ICON_CHEVRON} />}
           </span>
         ) : null}
       </button>
       <TriggerSizer className="salmon-tree-select-sizer" count={model.count} labelAt={sizerLabel} placeholder={placeholder} clearable={clearable} />
       {clearable && !empty && !disabled && !readOnly ? (
         <button type="button" tabIndex={-1} className="salmon-tree-select-clear" aria-label={text.clear} onPointerDown={preventFocusLoss} onClick={(event) => clear(sourceOf(event))}>
-          <Icon d={ICON_X} />
+          {icons?.clear ?? <Icon d={ICON_X} />}
         </button>
       ) : null}
       {name !== undefined ? (

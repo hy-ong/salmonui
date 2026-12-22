@@ -33,7 +33,20 @@ node. `checkPropagation` sets how checks spread:
   be toggled itself.
 - `'none'`: every node checks on its own.
 
-The value is every checked node, parents included. A click or Space
+`checkedStrategy` sets which checked nodes the value holds with cascading
+checks:
+
+| `checkedStrategy` | Value after checking Fruit |
+| --- | --- |
+| `'child'` (default) | The checked nodes without children: `['apple', 'banana', 'cherry']` |
+| `'parent'` | A fully checked branch as its topmost node: `['fruit']` |
+| `'all'` | Every checked node, parents included |
+
+`value` and `defaultValue` accept any of them: a parent checks its
+descendants. With `checkPropagation="none"` the value is every checked node.
+
+`maxSelected` caps the number of values: once it is reached, nodes that would
+add one cannot be chosen, and select all stops at the limit. A click or Space
 toggles the checkbox of the active node; the tree marks rows with
 `aria-checked` (`true`, `false` or `'mixed'`).
 
@@ -70,8 +83,9 @@ a value by unchecking it in the popup, or clear everything with
 `clearable`.
 
 Chips wrap onto more lines as the value grows, and the trigger grows with
-them. To keep one line, use
-`valueDisplay="count"` or a `maxVisibleValues`.
+them. To keep one line, use `maxVisibleValues="responsive"` (as many chips as
+fit, then "+N") or `valueDisplay="count"`. `maxChipLength` cuts long chip
+labels and keeps the whole label in `title`.
 
 ```tsx
 <TreeSelect

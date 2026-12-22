@@ -35,6 +35,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Caricamento in corso…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Nessun elemento',
   noResults: 'Nessuna corrispondenza trovata',
@@ -53,4 +55,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Nessun risultato',
   loading: 'Caricamento in corso…',
   loadError: 'Impossibile caricare i suggerimenti',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Disponibili',
+  targetList: 'Selezionati',
+  moveToTarget: 'Sposta nei selezionati',
+  moveToSource: 'Sposta nei disponibili',
+  remove: 'Rimuovi {label}',
+  selectAll: 'Seleziona tutto',
+  searchLabel: 'Cerca',
+  noData: 'Nessun elemento',
+  noResults: 'Nessuna corrispondenza trovata',
+  previousPage: 'Pagina precedente',
+  nextPage: 'Pagina successiva',
 });

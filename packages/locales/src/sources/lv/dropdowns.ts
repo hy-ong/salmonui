@@ -34,6 +34,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Notiek ielāde…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Nav vienumu',
   noResults: 'Atbilstības nav atrastas',
@@ -53,4 +55,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Nav rezultātu',
   loading: 'Notiek ielāde…',
   loadError: 'Neizdevās ielādēt ieteikumus',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Pieejamie',
+  targetList: 'Atlasītie',
+  moveToTarget: 'Pārvietot uz atlasītajiem',
+  moveToSource: 'Atgriezt pie pieejamajiem',
+  remove: 'Noņemt: {label}',
+  selectAll: 'Atlasīt visu',
+  searchLabel: 'Meklēt',
+  noData: 'Nav vienumu',
+  noResults: 'Atbilstības nav atrastas',
+  previousPage: 'Iepriekšējā lapa',
+  nextPage: 'Nākamā lapa',
 });

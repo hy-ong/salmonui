@@ -17,6 +17,7 @@ export type {
   MentionPart,
   MentionProps,
   MentionRenderItemContext,
+  MentionRenderPopupContext,
   MentionSearchChangeEvent,
   MentionSearchOperator,
   MentionTrigger,

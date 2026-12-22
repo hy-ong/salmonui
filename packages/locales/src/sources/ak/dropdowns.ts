@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Ɛreba…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Adeɛ biara nni hɔ',
   noResults: 'Hwee nhyia',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Wɔanhunu hwee',
   loading: 'Ɛreba…',
   loadError: 'Nsusuiɛ no antumi amma',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Deɛ ɛwɔ hɔ',
+  targetList: 'Deɛ wɔapaw',
+  moveToTarget: 'Fa kɔ deɛ wɔapaw mu',
+  moveToSource: 'Fa san kɔ deɛ ɛwɔ hɔ mu',
+  remove: 'Yi {label} firi hɔ',
+  selectAll: 'Paw ne nyinaa',
+  searchLabel: 'Hwehwɛ',
+  noData: 'Adeɛ biara nni hɔ',
+  noResults: 'Hwee nhyia',
+  previousPage: 'Krataafa a atwam',
+  nextPage: 'Krataafa a ɛdi hɔ',
 });

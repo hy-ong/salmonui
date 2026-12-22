@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Բեռնվում է…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Տարրեր չկան',
   noResults: 'Համընկնումներ չեն գտնվել',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Արդյունքներ չկան',
   loading: 'Բեռնվում է…',
   loadError: 'Չհաջողվեց բեռնել առաջարկները',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Հասանելի',
+  targetList: 'Ընտրված',
+  moveToTarget: 'Տեղափոխել ընտրվածների մեջ',
+  moveToSource: 'Վերադարձնել հասանելիների մեջ',
+  remove: 'Հեռացնել «{label}»',
+  selectAll: 'Ընտրել բոլորը',
+  searchLabel: 'Որոնել',
+  noData: 'Տարրեր չկան',
+  noResults: 'Համընկնումներ չեն գտնվել',
+  previousPage: 'Նախորդ էջ',
+  nextPage: 'Հաջորդ էջ',
 });

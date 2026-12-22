@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Apamukuchkan…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Manam imapas kanchu',
   noResults: 'Manam imapas tarikunchu',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Manam imapas tarikunchu',
   loading: 'Apamukuchkan…',
   loadError: 'Yuyaychaykunaqa manam apamukurqanchu',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Kaqkuna',
+  targetList: 'Akllasqakuna',
+  moveToTarget: 'Akllasqakunaman astay',
+  moveToSource: 'Kaqkunaman kutichiy',
+  remove: 'Hurquy: {label}',
+  selectAll: 'Llapanta akllay',
+  searchLabel: 'Maskay',
+  noData: 'Manam imapas kanchu',
+  noResults: 'Manam imapas tarikunchu',
+  previousPage: 'Ñawpaq panqa',
+  nextPage: 'Qatiq panqa',
 });

@@ -9,6 +9,7 @@
 import { useLayoutEffect, useState, useSyncExternalStore, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import type { SortDescriptor } from '@salmonui/core/data';
 import { preventFocusLoss, type DropdownController } from '../dropdown/core.js';
+import { useListScroll } from '../dropdown/overlay.js';
 import { useWindow } from '../dropdown/popup.js';
 import { fieldValue, nextSort, type ComboboxColumn } from './columns.js';
 
@@ -91,11 +92,16 @@ export default function ColumnsGrid<Item>(props: ColumnsGridProps<Item>) {
     const info = ctl.rowInfo(r);
     if (info.kind !== 'group') rows.push(gridRow(r, info.item));
   }
-  const onScroll = (): void => {
-    const el = listRef.current;
-    if (!el || !virtual) return;
-    ctl.scrolled(el.scrollTop);
-  };
+  const onScroll = useListScroll(
+    count,
+    ctl.props,
+    virtual
+      ? () => {
+          const el = listRef.current;
+          if (el) ctl.scrolled(el.scrollTop);
+        }
+      : undefined,
+  );
   return (
     <div
       id={ctl.listId}
@@ -112,7 +118,7 @@ export default function ColumnsGrid<Item>(props: ColumnsGridProps<Item>) {
       data-grid-lines={props.gridLines}
       data-striped={props.striped ? '' : undefined}
       data-virtual={virtual ? '' : undefined}
-      onScroll={virtual ? onScroll : undefined}
+      onScroll={onScroll}
       onPointerDown={preventFocusLoss}
     >
       {/* The theme's table header surface (the primary seed by default) paints the column headings. */}

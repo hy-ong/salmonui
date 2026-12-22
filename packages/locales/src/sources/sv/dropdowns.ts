@@ -33,6 +33,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Läser in…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Inga objekt',
   noResults: 'Inga matchningar hittades',
@@ -51,4 +53,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Inga resultat',
   loading: 'Läser in…',
   loadError: 'Det gick inte att läsa in förslagen',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Tillgängliga',
+  targetList: 'Valda',
+  moveToTarget: 'Flytta till valda',
+  moveToSource: 'Flytta till tillgängliga',
+  remove: 'Ta bort {label}',
+  selectAll: 'Markera alla',
+  searchLabel: 'Sök',
+  noData: 'Inga objekt',
+  noResults: 'Inga matchningar hittades',
+  previousPage: 'Föregående sida',
+  nextPage: 'Nästa sida',
 });

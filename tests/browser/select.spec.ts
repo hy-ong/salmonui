@@ -22,6 +22,20 @@ const activeLabel = (page: Page) => page.evaluate(() => {
 });
 
 test.describe('Select', () => {
+  test('placement and matchTriggerWidth place the popup above at the trigger width; onScrollToEnd appends pages', async ({ page }) => {
+    await open(page);
+    const trigger = page.locator('#select-paged');
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.click();
+    const list = page.getByRole('listbox');
+    await expect(list.getByRole('option')).toHaveCount(20);
+    const [a, b] = [(await trigger.boundingBox())!, (await page.locator('.salmon-dropdown-popup').boundingBox())!];
+    expect(Math.abs(a.width - b.width)).toBeLessThan(1);
+    expect(b.y + b.height).toBeLessThanOrEqual(a.y);
+    await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
+    await expect(list.getByRole('option')).toHaveCount(40);
+  });
+
   test('APG select-only combobox: click opens a labelled listbox, Escape closes without change', async ({ page }) => {
     const problems = collectProblems(page);
     await open(page);

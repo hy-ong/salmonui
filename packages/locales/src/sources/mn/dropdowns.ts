@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Ачаалж байна…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Зүйл алга',
   noResults: 'Тохирох зүйл олдсонгүй',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Илэрц алга',
   loading: 'Ачаалж байна…',
   loadError: 'Санал болголтуудыг ачаалж чадсангүй',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Боломжтой',
+  targetList: 'Сонгосон',
+  moveToTarget: 'Сонгосон руу зөөх',
+  moveToSource: 'Боломжтой руу буцаах',
+  remove: 'Хасах: {label}',
+  selectAll: 'Бүгдийг сонгох',
+  searchLabel: 'Хайх',
+  noData: 'Зүйл алга',
+  noResults: 'Тохирох зүйл олдсонгүй',
+  previousPage: 'Өмнөх хуудас',
+  nextPage: 'Дараагийн хуудас',
 });

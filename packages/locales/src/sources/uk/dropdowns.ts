@@ -34,6 +34,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Завантаження…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Немає елементів',
   noResults: 'Збігів не знайдено',
@@ -58,4 +60,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Немає результатів',
   loading: 'Завантаження…',
   loadError: 'Не вдалося завантажити підказки',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Доступні',
+  targetList: 'Вибрані',
+  moveToTarget: 'Перемістити до вибраних',
+  moveToSource: 'Повернути до доступних',
+  remove: 'Вилучити: {label}',
+  selectAll: 'Вибрати все',
+  searchLabel: 'Пошук',
+  noData: 'Немає елементів',
+  noResults: 'Збігів не знайдено',
+  previousPage: 'Попередня сторінка',
+  nextPage: 'Наступна сторінка',
 });

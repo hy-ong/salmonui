@@ -32,6 +32,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'Жүктелуде…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'Элементтер жоқ',
   noResults: 'Сәйкестік табылмады',
@@ -50,4 +52,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'Нәтиже жоқ',
   loading: 'Жүктелуде…',
   loadError: 'Ұсыныстарды жүктеу мүмкін болмады',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'Қолжетімді',
+  targetList: 'Таңдалған',
+  moveToTarget: 'Таңдалғандарға жылжыту',
+  moveToSource: 'Қолжетімділерге қайтару',
+  remove: 'Алып тастау: {label}',
+  selectAll: 'Барлығын таңдау',
+  searchLabel: 'Іздеу',
+  noData: 'Элементтер жоқ',
+  noResults: 'Сәйкестік табылмады',
+  previousPage: 'Алдыңғы бет',
+  nextPage: 'Келесі бет',
 });

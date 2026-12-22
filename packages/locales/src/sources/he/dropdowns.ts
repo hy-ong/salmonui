@@ -34,6 +34,8 @@ export const treeSelect: LocalePack['treeSelect'] = /* @__PURE__ */ Object.freez
   loadingChildren: 'בטעינה…',
 });
 
+export const cascader: LocalePack['cascader'] = treeSelect;
+
 export const listbox: LocalePack['listbox'] = /* @__PURE__ */ Object.freeze({
   noData: 'אין פריטים',
   noResults: 'לא נמצאו התאמות',
@@ -52,4 +54,18 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
   noResults: 'אין תוצאות',
   loading: 'בטעינה…',
   loadError: 'לא ניתן לטעון את ההצעות',
+});
+
+export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
+  sourceList: 'זמינים',
+  targetList: 'נבחרים',
+  moveToTarget: 'העברה לנבחרים',
+  moveToSource: 'החזרה לזמינים',
+  remove: 'הסרה: {label}',
+  selectAll: 'בחירת הכול',
+  searchLabel: 'חיפוש',
+  noData: 'אין פריטים',
+  noResults: 'לא נמצאו התאמות',
+  previousPage: 'הדף הקודם',
+  nextPage: 'הדף הבא',
 });

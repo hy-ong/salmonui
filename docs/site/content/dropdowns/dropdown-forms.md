@@ -105,6 +105,12 @@ no wrapping `Field` or hand-written `<label>`:
 
 ## Appearance
 
+- `variant` is `'outlined'` (default), `'filled'`, `'borderless'` or
+  `'underlined'`, as on `TextField`. `status` colors the control:
+  `'warning'`, or `'error'`, which also sets `aria-invalid`.
+- `startAdornment` and `endAdornment` hold content before the value and after
+  it. `icons` replaces the built-in ones: `trigger` (`null` removes it),
+  `clear`, `remove` (chips), `selected` (the check mark) and `loading`.
 - `className` and `style` reach the root; `classNames` / `styles` reach the
   parts `root`, `trigger`, `input`, `value`, `popup`, `list`, `option`,
   `group`, `chip` and `search`. Width is `style` or a class.
