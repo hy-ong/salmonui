@@ -60,8 +60,8 @@ test.describe('resource view', () => {
     await expect(s.locator('.salmon-gantt__row[data-row-key="2"] [data-part="taskbar"][data-over-allocated]')).toHaveCount(1);
     await expect(s.locator('.salmon-gantt__row[data-row-key="3"] [data-part="taskbar"][data-over-allocated]')).toHaveCount(1);
     await expect(s.locator('.salmon-gantt__row[data-row-key="5"] [data-over-allocated]')).toHaveCount(0);
-    // Moving Research after Design clears the over-allocation.
-    await call(page, 'resources', 'updateTask', 3, { start: new Date('2026-03-05T08:00:00Z') });
+    // Moving Research after Design, and off Build's first day, clears the over-allocation.
+    await call(page, 'resources', 'updateTask', 3, { start: new Date('2026-03-05T08:00:00Z'), duration: 2 });
     await expect(ana.locator('[data-part="overAllocation"]')).toHaveCount(0);
   });
 
