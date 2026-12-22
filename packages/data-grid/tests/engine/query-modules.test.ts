@@ -698,3 +698,31 @@ describe('search notEqual', () => {
     assert.equal(engine.getSnapshot().rows.count, 8);
   });
 });
+
+describe('regressions: filter caches', () => {
+  it('rows that pass after a column change come back under an unchanged filter', () => {
+    const priced = (rate: number): ColumnDef<Item>[] => [{ field: 'id', primaryKey: true }, { id: 'price', type: 'number', valueGetter: (r) => (r.qty ?? 0) * rate }];
+    const { engine, ids } = make({ columns: priced(1) });
+    engine.dispatch({ type: 'filter.byColumn', columnId: 'price', operator: 'greaterThan', value: 6 });
+    assert.deepEqual(ids(), ['e', 'f']);
+    engine.setColumns(priced(2));
+    assert.deepEqual(ids(), ['a', 'c', 'e', 'f']);
+  });
+
+  it('facets follow a runtime caseSensitive change', () => {
+    const { engine } = make();
+    engine.dispatch({ type: 'filter.byColumn', columnId: 'name', operator: 'contains', value: 'apple' });
+    const facet = () => (engine as unknown as { filter: { getFacet(id: string): { rowCount: number } } }).filter.getFacet('city');
+    assert.equal(facet().rowCount, 2);
+    engine.dispatch({ type: 'filter.setOptions', caseSensitive: true });
+    assert.equal(facet().rowCount, 1);
+  });
+
+  it('filter.byColumn with an empty value list removes the column filter', () => {
+    const { engine, ids } = make();
+    engine.dispatch({ type: 'filter.byColumn', columnId: 'city', operator: 'equal', value: ['Tokyo'] });
+    assert.equal(ids().length, 3);
+    assert.equal(engine.dispatch({ type: 'filter.byColumn', columnId: 'city', operator: 'equal', value: [] }).status, 'applied');
+    assert.equal(ids().length, items.length);
+  });
+});
