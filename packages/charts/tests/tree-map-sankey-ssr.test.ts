@@ -60,6 +60,7 @@ describe('TreeMap server render', () => {
     assert.match(rect(tree({ palette: ['#111111', '#222222'] }), 'B')?.style ?? '', /fill:#222222/);
     assert.match(rect(tree({ colorScale: { kind: 'value', field: 'kind', stops: [{ value: 'y', color: '#00ff00' }] } }), 'A\\/a2')?.style ?? '', /fill:#00ff00/);
     assert.match(rect(tree({ colorScale: { kind: 'range', field: 'score', stops: [{ value: 0, color: '#000001' }, { value: 4, color: '#000004' }] } }), 'B\\/b2')?.style ?? '', /fill:#000004/);
+    assert.match(rect(tree({ palette: ['#111111'], colorScale: { kind: 'range', field: 'score', stops: [{ value: 0, color: '#000001' }] } }), 'A')?.style ?? '', /fill:#111111/, 'a group has no record: it keeps its own color');
     assert.match(rect(tree({ colorScale: { kind: 'opacity', field: 'score', stops: [{ value: 1, color: '#123456' }, { value: 9, color: '#123456' }] } }), 'A\\/a1')?.style ?? '', /fill:#123456;fill-opacity:0.3/);
     assert.match(rect(tree({ getItemStyle: (it) => (it.label === 'c1' ? { color: '#ababab' } : undefined) }), 'C\\/c1')?.style ?? '', /fill:#ababab/);
   });
