@@ -428,6 +428,12 @@ describe('stacked headers', () => {
     assert.match(html, /role="row" aria-rowindex="4"[^>]*data-row-id="p0"/);
   });
 
+  it('group cells take styles.headerCell like leaf header cells', () => {
+    const html = render({ rows: 1, columns: stacked, styles: { headerCell: { letterSpacing: 3 } } });
+    assert.match(tag(html, 'data-group-id="person"'), /letter-spacing:3px/);
+    assert.match(tag(html, 'data-column-id="name"'), /letter-spacing:3px/);
+  });
+
   it('group cells carry aria-colspan over their leaves; shallow leaves span the rows below', () => {
     const html = render({ rows: 1, columns: stacked });
     assert.match(html, /role="columnheader" aria-colindex="2" aria-colspan="3" class="salmon-data-grid-header-cell salmon-data-grid-header-group"[^>]*data-group-id="person"/);

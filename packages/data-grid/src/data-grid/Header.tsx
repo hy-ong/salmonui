@@ -211,7 +211,8 @@ function DataGridHeaderGroupCell({ group, leaves, colIndex }: { group: CompiledC
   const leafKey = leaves.map((c) => c.leafIndex).join(',');
   const spanned = useMemo(() => spanWidthStyle(leafKey), [leafKey]);
   const base = leaves.length === 1 ? columnWidthStyle(leaves[0] as CompiledColumn<unknown>) : spanned;
-  const style = extraStyle ? { ...extraStyle, ...base } : base;
+  const partStyle = render.styles?.headerCell;
+  const style = partStyle || extraStyle ? { ...partStyle, ...extraStyle, ...base } : base;
   const content = def.renderHeader ? (
     def.renderHeader({ column: columnInfo(group), sortDirection: null, sortIndex: -1, filtered: false, grouped: false })
   ) : (
