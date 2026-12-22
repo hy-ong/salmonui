@@ -45,6 +45,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'पुसात',
   showPassword: 'पासवर्ड दाखयात',
+  search: 'सोदात',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -70,6 +71,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'उण्यांत उणें',
   end: 'चडांत चड',
+  thumb: 'मोल {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -91,6 +93,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: '{0} परस चड फायली', other: '{0} परस चड फायली' },
   upload: 'अपलोड जावंक ना',
   remove: 'काडूंक जालें ना',
+  previewFile: 'पूर्वदृश्य पळयात: {0}',
+  downloadFile: 'डावनलोड करात: {0}',
+  rejected: 'फायल न्हयकारली',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -120,6 +125,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'उजवाड',
   hue: 'रंगछटा',
   alpha: 'अल्फा',
+  format: 'रंगाचें स्वरूप',
+  solid: 'एकूच रंग',
+  gradient: 'ग्रेडियंट',
+  stop: 'रंग थांबो {0}',
   colorName,
   hueName,
 });

@@ -43,6 +43,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'മായ്ക്കുക',
   showPassword: 'പാസ്‌വേഡ് കാണിക്കുക',
+  search: 'തിരയുക',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -68,6 +69,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'ഏറ്റവും കുറവ്',
   end: 'ഏറ്റവും കൂടുതൽ',
+  thumb: 'മൂല്യം {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -89,6 +91,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'ഫയലുകളുടെ എണ്ണം കൂടുതലാണ് (പരമാവധി {0})',
   upload: 'അപ്‌ലോഡ് പരാജയപ്പെട്ടു',
   remove: 'നീക്കം ചെയ്യാനായില്ല',
+  previewFile: 'പ്രിവ്യൂ ചെയ്യുക: {0}',
+  downloadFile: 'ഡൗൺലോഡ് ചെയ്യുക: {0}',
+  rejected: 'ഫയൽ നിരസിച്ചു',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -118,6 +123,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'തെളിച്ചം',
   hue: 'വർണ്ണഭേദം',
   alpha: 'ആൽഫ',
+  format: 'നിറത്തിന്റെ ഫോർമാറ്റ്',
+  solid: 'ഒറ്റ നിറം',
+  gradient: 'ഗ്രേഡിയന്റ്',
+  stop: 'കളർ സ്റ്റോപ്പ് {0}',
   colorName,
   hueName,
 });

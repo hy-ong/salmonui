@@ -44,6 +44,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'ລ້າງ',
   showPassword: 'ສະແດງລະຫັດຜ່ານ',
+  search: 'ຄົ້ນຫາ',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -69,6 +70,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'ຄ່າຕ່ຳສຸດ',
   end: 'ຄ່າສູງສຸດ',
+  thumb: 'ຄ່າທີ {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -90,6 +92,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'ຫຼາຍກວ່າ {0} ໄຟລ໌',
   upload: 'ອັບໂຫຼດບໍ່ສຳເລັດ',
   remove: 'ເອົາອອກບໍ່ສຳເລັດ',
+  previewFile: 'ເບິ່ງຕົວຢ່າງ {0}',
+  downloadFile: 'ດາວໂຫຼດ {0}',
+  rejected: 'ໄຟລ໌ຖືກປະຕິເສດ',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -119,6 +124,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'ຄວາມສະຫວ່າງ',
   hue: 'ໂທນສີ',
   alpha: 'ຄວາມທຶບ',
+  format: 'ຮູບແບບສີ',
+  solid: 'ສີດຽວ',
+  gradient: 'ໄລ່ລະດັບສີ',
+  stop: 'ຈຸດສີ {0}',
   colorName,
   hueName,
 });

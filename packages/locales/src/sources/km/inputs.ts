@@ -44,6 +44,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'សម្អាត',
   showPassword: 'បង្ហាញពាក្យសម្ងាត់',
+  search: 'ស្វែងរក',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -69,6 +70,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'អប្បបរមា',
   end: 'អតិបរមា',
+  thumb: 'តម្លៃ {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -90,6 +92,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'ឯកសារលើសពីចំនួន {0}',
   upload: 'ផ្ទុកឡើងមិនបាន',
   remove: 'ដកចេញមិនបាន',
+  previewFile: 'មើល {0} ជាមុន',
+  downloadFile: 'ទាញយក {0}',
+  rejected: 'ឯកសារត្រូវបានបដិសេធ',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -119,6 +124,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'ពន្លឺ',
   hue: 'គុណពណ៌',
   alpha: 'ភាពស្រអាប់',
+  format: 'ទម្រង់ពណ៌',
+  solid: 'ពណ៌តែមួយ',
+  gradient: 'ពណ៌ជម្រាល',
+  stop: 'ចំណុចពណ៌ {0}',
   colorName,
   hueName,
 });

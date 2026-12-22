@@ -44,6 +44,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'پاکول',
   showPassword: 'پټنوم ښکاره کړئ',
+  search: 'لټون',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -69,6 +70,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'اصغري ارزښت',
   end: 'اعظمي ارزښت',
+  thumb: '{0} ارزښت',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -90,6 +92,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'له {0} فایل څخه زیات دي', other: 'له {0} فایلونو څخه زیات دي' },
   upload: 'اپلوډول ناکام شول',
   remove: 'لرې کول ناکام شول',
+  previewFile: 'مخکتنه: {0}',
+  downloadFile: 'ډاونلوډ کول: {0}',
+  rejected: 'فایل رد شو',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -119,6 +124,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'روښانتیا',
   hue: 'د رنګ ډول',
   alpha: 'الفا',
+  format: 'د رنګ بڼه',
+  solid: 'یو رنګ',
+  gradient: 'تدریجي رنګ',
+  stop: 'د رنګ ټکی {0}',
   colorName,
   hueName,
 });

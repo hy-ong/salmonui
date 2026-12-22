@@ -43,6 +43,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'හිස් කරන්න',
   showPassword: 'මුරපදය පෙන්වන්න',
+  search: 'සොයන්න',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -68,6 +69,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'අවම',
   end: 'උපරිම',
+  thumb: 'අගය {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -89,6 +91,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'ගොනු ගණන වැඩියි, උපරිම {0}',
   upload: 'උඩුගත කිරීම අසාර්ථක විය',
   remove: 'ඉවත් කිරීම අසාර්ථක විය',
+  previewFile: 'පෙරදසුන: {0}',
+  downloadFile: 'බාගන්න: {0}',
+  rejected: 'ගොනුව ප්‍රතික්ෂේප විය',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -118,6 +123,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'දීප්තිය',
   hue: 'වර්ණ පැහැය',
   alpha: 'පාරාන්ධතාව',
+  format: 'වර්ණ ආකෘතිය',
+  solid: 'තනි වර්ණය',
+  gradient: 'අනුක්‍රමණය',
+  stop: 'වර්ණ නැවතුම {0}',
   colorName,
   hueName,
 });

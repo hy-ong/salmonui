@@ -51,6 +51,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Nù kúrò',
   showPassword: 'Fi ọ̀rọ̀ aṣínà hàn',
+  search: 'Ṣàwárí',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -76,6 +77,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Iye tó kéré jù',
   end: 'Iye tó pọ̀ jù',
+  thumb: 'Iye {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +99,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Fáìlì ti ju {0} lọ',
   upload: 'Gbígbé sókè kùnà',
   remove: 'Yíyọ kúrò kùnà',
+  previewFile: 'Ṣàyẹ̀wò {0}',
+  downloadFile: 'Gba {0} sílẹ̀',
+  rejected: 'A kọ fáìlì náà',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -126,6 +131,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Ìmọ́lẹ̀',
   hue: 'Irú àwọ̀',
   alpha: 'Ìdí àwọ̀',
+  format: 'Ọ̀nà ìkọ̀wé àwọ̀',
+  solid: 'Àwọ̀ kan ṣoṣo',
+  gradient: 'Àwọ̀ àdàpọ̀ ìsọ̀kalẹ̀',
+  stop: 'Ibi ìdúró àwọ̀ {0}',
   colorName,
   hueName,
 });

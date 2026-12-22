@@ -53,6 +53,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'ล้าง',
   showPassword: 'แสดงรหัสผ่าน',
+  search: 'ค้นหา',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -78,6 +79,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'ค่าต่ำสุด',
   end: 'ค่าสูงสุด',
+  thumb: 'ค่าที่ {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -99,6 +101,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'เกิน {0} ไฟล์',
   upload: 'อัปโหลดไม่สำเร็จ',
   remove: 'นำออกไม่สำเร็จ',
+  previewFile: 'ดูตัวอย่าง {0}',
+  downloadFile: 'ดาวน์โหลด {0}',
+  rejected: 'ไฟล์ถูกปฏิเสธ',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -128,6 +133,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'ความสว่าง',
   hue: 'เฉดสี',
   alpha: 'ความทึบ',
+  format: 'รูปแบบสี',
+  solid: 'สีเดียว',
+  gradient: 'ไล่ระดับสี',
+  stop: 'จุดสีที่ {0}',
   colorName,
   hueName,
 });

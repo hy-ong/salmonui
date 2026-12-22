@@ -53,6 +53,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: '지우기',
   showPassword: '비밀번호 표시',
+  search: '검색',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -78,6 +79,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: '최솟값',
   end: '최댓값',
+  thumb: '값 {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -99,6 +101,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: '파일 {0}개 초과',
   upload: '업로드 실패',
   remove: '제거 실패',
+  previewFile: '{0} 미리보기',
+  downloadFile: '{0} 다운로드',
+  rejected: '파일이 거부됨',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -128,6 +133,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: '밝기',
   hue: '색조',
   alpha: '불투명도',
+  format: '색상 형식',
+  solid: '단색',
+  gradient: '그라데이션',
+  stop: '색상 정지점 {0}',
   colorName,
   hueName,
 });

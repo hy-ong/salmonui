@@ -46,6 +46,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Glan',
   showPassword: 'Taispeáin an pasfhocal',
+  search: 'Cuardaigh',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -71,6 +72,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Íosluach',
   end: 'Uasluach',
+  thumb: 'Luach {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -92,6 +94,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Níos mó ná {0} chomhad', two: 'Níos mó ná {0} chomhad', few: 'Níos mó ná {0} chomhad', many: 'Níos mó ná {0} gcomhad', other: 'Níos mó ná {0} comhad' },
   upload: 'Theip ar an uaslódáil',
   remove: 'Theip ar an mbaint',
+  previewFile: 'Réamhamharc ar {0}',
+  downloadFile: 'Íoslódáil {0}',
+  rejected: 'Diúltaíodh don chomhad',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -121,6 +126,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Gile',
   hue: 'Lí',
   alpha: 'Teimhneacht',
+  format: 'Formáid datha',
+  solid: 'Aondathach',
+  gradient: 'Grádán',
+  stop: 'Stad datha {0}',
   colorName,
   hueName,
 });

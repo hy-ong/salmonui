@@ -44,6 +44,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Tozalash',
   showPassword: 'Parolni ko‘rsatish',
+  search: 'Qidirish',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -69,6 +70,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Minimum',
   end: 'Maksimum',
+  thumb: '{0}-qiymat',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -90,6 +92,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Fayllar soni chegarasi: {0}',
   upload: 'Yuklab boʻlmadi',
   remove: 'Olib tashlab boʻlmadi',
+  previewFile: 'Oldindan ko‘rish: {0}',
+  downloadFile: 'Yuklab olish: {0}',
+  rejected: 'Fayl rad etildi',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -119,6 +124,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Yorqinlik',
   hue: 'Rang tusi',
   alpha: 'Alfa',
+  format: 'Rang formati',
+  solid: 'Bir rangli',
+  gradient: 'Gradiyent',
+  stop: '{0}-rang nuqtasi',
   colorName,
   hueName,
 });

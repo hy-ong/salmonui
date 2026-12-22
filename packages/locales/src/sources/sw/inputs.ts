@@ -44,6 +44,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Safisha',
   showPassword: 'Onyesha nenosiri',
+  search: 'Tafuta',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -69,6 +70,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Kima cha chini',
   end: 'Kima cha juu',
+  thumb: 'Thamani ya {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -90,6 +92,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Idadi ya faili imezidi {0}',
   upload: 'Imeshindwa kupakia',
   remove: 'Imeshindwa kuondoa',
+  previewFile: 'Hakiki {0}',
+  downloadFile: 'Pakua {0}',
+  rejected: 'Faili imekataliwa',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -119,6 +124,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Mwangaza',
   hue: 'Aina ya rangi',
   alpha: 'Kutopitisha mwanga',
+  format: 'Muundo wa rangi',
+  solid: 'Rangi moja',
+  gradient: 'Mteremko wa rangi',
+  stop: 'Kituo cha rangi {0}',
   colorName,
   hueName,
 });

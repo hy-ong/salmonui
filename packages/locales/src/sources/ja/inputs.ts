@@ -53,6 +53,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'クリア',
   showPassword: 'パスワードを表示',
+  search: '検索',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -78,6 +79,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: '最小値',
   end: '最大値',
+  thumb: '値 {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -99,6 +101,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'ファイルが {0} 個を超えています',
   upload: 'アップロードに失敗しました',
   remove: '削除に失敗しました',
+  previewFile: '{0} をプレビュー',
+  downloadFile: '{0} をダウンロード',
+  rejected: 'ファイルは受け付けられませんでした',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -128,6 +133,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: '明るさ',
   hue: '色相',
   alpha: '不透明度',
+  format: 'カラー形式',
+  solid: '単色',
+  gradient: 'グラデーション',
+  stop: 'カラー分岐点 {0}',
   colorName,
   hueName,
 });

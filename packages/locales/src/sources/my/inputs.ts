@@ -50,6 +50,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'ရှင်းရန်',
   showPassword: 'စကားဝှက်ကို ပြရန်',
+  search: 'ရှာရန်',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -75,6 +76,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'အနည်းဆုံး',
   end: 'အများဆုံး',
+  thumb: 'တန်ဖိုး {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -96,6 +98,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'ဖိုင် {0} ခုထက် ပိုနေသည်',
   upload: 'အပ်လုဒ်လုပ်၍မရပါ',
   remove: 'ဖယ်ရှား၍မရပါ',
+  previewFile: 'အစမ်းကြည့်ရန်: {0}',
+  downloadFile: 'ဒေါင်းလုဒ်လုပ်ရန်: {0}',
+  rejected: 'ဖိုင်ကို လက်မခံပါ',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -125,6 +130,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'အလင်းအမှောင်',
   hue: 'အရောင်အသွေး',
   alpha: 'အလင်းပိတ်နှုန်း',
+  format: 'အရောင်ဖော်မတ်',
+  solid: 'တစ်ရောင်တည်း',
+  gradient: 'အရောင်စပ်ကူးပြောင်းမှု',
+  stop: 'အရောင်မှတ် {0}',
   colorName,
   hueName,
 });

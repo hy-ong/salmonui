@@ -45,6 +45,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Notīrīt',
   showPassword: 'Rādīt paroli',
+  search: 'Meklēt',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -70,6 +71,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Minimums',
   end: 'Maksimums',
+  thumb: 'Vērtība {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -91,6 +93,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Pārsniegts atļautais failu skaits: {0}',
   upload: 'Augšupielāde neizdevās',
   remove: 'Noņemšana neizdevās',
+  previewFile: 'Priekšskatīt: {0}',
+  downloadFile: 'Lejupielādēt: {0}',
+  rejected: 'Fails noraidīts',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -120,6 +125,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Spilgtums',
   hue: 'Nokrāsa',
   alpha: 'Alfa',
+  format: 'Krāsas formāts',
+  solid: 'Vienkrāsaina',
+  gradient: 'Gradients',
+  stop: 'Krāsas pietura {0}',
   colorName,
   hueName,
 });

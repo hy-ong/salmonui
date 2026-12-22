@@ -39,6 +39,7 @@ function colorName(color: Color): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Ачысьціць',
   showPassword: 'Паказаць пароль',
+  search: 'Пошук',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -64,6 +65,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Мінімум',
   end: 'Максымум',
+  thumb: 'Значэньне {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -85,6 +87,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Больш за {0} файл', few: 'Больш за {0} файлы', many: 'Больш за {0} файлаў', other: 'Больш за {0} файлу' },
   upload: 'Не атрымалася запампаваць',
   remove: 'Не атрымалася выдаліць',
+  previewFile: 'Папярэдні прагляд: {0}',
+  downloadFile: 'Спампаваць: {0}',
+  rejected: 'Файл адхілены',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -114,6 +119,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Яркасьць',
   hue: 'Адценьне',
   alpha: 'Альфа-канал',
+  format: 'Фармат колеру',
+  solid: 'Суцэльны',
+  gradient: 'Градыент',
+  stop: 'Кропка колеру {0}',
   colorName,
   hueName,
 });

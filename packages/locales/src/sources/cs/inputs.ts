@@ -54,6 +54,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Vymazat',
   showPassword: 'Zobrazit heslo',
+  search: 'Hledat',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -80,6 +81,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Minimum',
   end: 'Maximum',
+  thumb: 'Hodnota {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -101,6 +103,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Více než {0} soubor', few: 'Více než {0} soubory', other: 'Více než {0} souborů' },
   upload: 'Nahrání se nezdařilo',
   remove: 'Odebrání se nezdařilo',
+  previewFile: 'Zobrazit náhled: {0}',
+  downloadFile: 'Stáhnout: {0}',
+  rejected: 'Soubor byl odmítnut',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -130,6 +135,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Jas',
   hue: 'Odstín',
   alpha: 'Krytí',
+  format: 'Formát barvy',
+  solid: 'Plná barva',
+  gradient: 'Přechod',
+  stop: 'Barevná zarážka {0}',
   colorName,
   hueName,
 });

@@ -52,6 +52,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'پاک کردن',
   showPassword: 'نمایش گذرواژه',
+  search: 'جستجو',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -77,6 +78,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'حداقل',
   end: 'حداکثر',
+  thumb: 'مقدار {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -98,6 +100,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'بیش از {0} فایل',
   upload: 'بارگذاری ناموفق بود',
   remove: 'برداشتن ناموفق بود',
+  previewFile: 'پیش‌نمایش {0}',
+  downloadFile: 'دانلود {0}',
+  rejected: 'فایل رد شد',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -127,6 +132,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'روشنایی',
   hue: 'فام',
   alpha: 'ماتی',
+  format: 'قالب رنگ',
+  solid: 'یکدست',
+  gradient: 'گرادیان',
+  stop: 'ایست رنگ {0}',
   colorName,
   hueName,
 });

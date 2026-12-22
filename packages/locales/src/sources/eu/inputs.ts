@@ -54,6 +54,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Garbitu',
   showPassword: 'Erakutsi pasahitza',
+  search: 'Bilatu',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -79,6 +80,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Minimoa',
   end: 'Maximoa',
+  thumb: '{0}. balioa',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -100,6 +102,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Fitxategi gehiegi (gehienez {0})',
   upload: 'Ezin izan da igo',
   remove: 'Ezin izan da kendu',
+  previewFile: 'Aurreikusi: {0}',
+  downloadFile: 'Deskargatu: {0}',
+  rejected: 'Fitxategia baztertu da',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -129,6 +134,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Distira',
   hue: 'Ñabardura',
   alpha: 'Alfa',
+  format: 'Kolore-formatua',
+  solid: 'Solidoa',
+  gradient: 'Gradientea',
+  stop: '{0}. kolore-puntua',
   colorName,
   hueName,
 });

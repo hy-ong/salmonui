@@ -43,6 +43,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Մաքրել',
   showPassword: 'Ցուցադրել գաղտնաբառը',
+  search: 'Որոնել',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -68,6 +69,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Նվազագույնը',
   end: 'Առավելագույնը',
+  thumb: 'Արժեք {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -89,6 +91,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Ֆայլերը չափազանց շատ են։ Առավելագույն քանակը՝ {0}',
   upload: 'Չհաջողվեց վերբեռնել',
   remove: 'Չհաջողվեց հեռացնել',
+  previewFile: 'Նախադիտել «{0}» ֆայլը',
+  downloadFile: 'Ներբեռնել «{0}» ֆայլը',
+  rejected: 'Ֆայլը մերժվել է',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -118,6 +123,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Պայծառություն',
   hue: 'Երանգ',
   alpha: 'Ալֆա',
+  format: 'Գույնի ձևաչափ',
+  solid: 'Միագույն',
+  gradient: 'Գրադիենտ',
+  stop: 'Գունային կետ {0}',
   colorName,
   hueName,
 });

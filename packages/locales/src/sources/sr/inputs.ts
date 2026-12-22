@@ -44,6 +44,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Обриши',
   showPassword: 'Прикажи лозинку',
+  search: 'Претражи',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -69,6 +70,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Минимум',
   end: 'Максимум',
+  thumb: 'Вредност {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -98,6 +100,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   },
   upload: 'Отпремање није успело',
   remove: 'Уклањање није успело',
+  previewFile: 'Прегледај: {0}',
+  downloadFile: 'Преузми: {0}',
+  rejected: 'Датотека је одбијена',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -127,6 +132,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Осветљеност',
   hue: 'Нијанса',
   alpha: 'Алфа',
+  format: 'Формат боје',
+  solid: 'Једнобојно',
+  gradient: 'Прелив',
+  stop: 'Тачка боје {0}',
   colorName,
   hueName,
 });

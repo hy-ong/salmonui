@@ -44,6 +44,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Тазалоо',
   showPassword: 'Сырсөздү көрсөтүү',
+  search: 'Издөө',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -69,6 +70,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Минимум',
   end: 'Максимум',
+  thumb: '{0}-маани',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -90,6 +92,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Файлдар өтө көп, эң көп саны: {0}',
   upload: 'Жүктөлүп берилген жок',
   remove: 'Алып салынган жок',
+  previewFile: 'Алдын ала көрүү: {0}',
+  downloadFile: 'Жүктөп алуу: {0}',
+  rejected: 'Файл кабыл алынган жок',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -119,6 +124,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Жарыктыгы',
   hue: 'Өңү',
   alpha: 'Альфа',
+  format: 'Түс форматы',
+  solid: 'Бир түстүү',
+  gradient: 'Градиент',
+  stop: '{0}-түс чекити',
   colorName,
   hueName,
 });

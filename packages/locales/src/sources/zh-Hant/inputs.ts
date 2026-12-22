@@ -51,6 +51,7 @@ function colorName(color: ColorLike): string {
 export const textField = /* @__PURE__ */ Object.freeze({
   clear: '清除',
   showPassword: '顯示密碼',
+  search: '搜尋',
 });
 
 export const maskedField = /* @__PURE__ */ Object.freeze({
@@ -76,6 +77,7 @@ export const rating = /* @__PURE__ */ Object.freeze({
 export const slider = /* @__PURE__ */ Object.freeze({
   start: '最小值',
   end: '最大值',
+  thumb: '第 {0} 個值',
 });
 
 export const fileUpload = /* @__PURE__ */ Object.freeze({
@@ -97,6 +99,9 @@ export const fileUpload = /* @__PURE__ */ Object.freeze({
   tooMany: '超過 {0} 個檔案',
   upload: '上傳失敗',
   remove: '移除失敗',
+  previewFile: '預覽 {0}',
+  downloadFile: '下載 {0}',
+  rejected: '檔案未被接受',
 });
 
 export const signaturePad = /* @__PURE__ */ Object.freeze({
@@ -126,6 +131,10 @@ export const colorPicker = /* @__PURE__ */ Object.freeze({
   brightness: '亮度',
   hue: '色相',
   alpha: '不透明度',
+  format: '色彩格式',
+  solid: '單色',
+  gradient: '漸層',
+  stop: '色標 {0}',
   colorName,
   hueName,
 });

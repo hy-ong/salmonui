@@ -52,6 +52,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'مسح',
   showPassword: 'إظهار كلمة المرور',
+  search: 'بحث',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -91,6 +92,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'الحد الأدنى',
   end: 'الحد الأقصى',
+  thumb: 'القيمة {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -126,6 +128,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   },
   upload: 'تعذّر التحميل',
   remove: 'تعذّرت الإزالة',
+  previewFile: 'معاينة {0}',
+  downloadFile: 'تنزيل {0}',
+  rejected: 'تم رفض الملف',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -155,6 +160,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'السطوع',
   hue: 'تدرج اللون',
   alpha: 'العتامة',
+  format: 'تنسيق اللون',
+  solid: 'لون خالص',
+  gradient: 'تدرج لوني',
+  stop: 'نقطة اللون {0}',
   colorName,
   hueName,
 });

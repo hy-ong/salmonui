@@ -51,6 +51,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Kpochapụ',
   showPassword: 'Gosi okwuntughe',
+  search: 'Chọọ',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -76,6 +77,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Nke kacha nta',
   end: 'Nke kacha ukwuu',
+  thumb: 'Uru {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +99,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Ha karịrị faịlụ {0}',
   upload: 'Mbulite dara',
   remove: 'Mwepụ dara',
+  previewFile: 'Hụchaa {0}',
+  downloadFile: 'Budata {0}',
+  rejected: 'A jụrụ faịlụ ahụ',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -126,6 +131,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Nchapụta',
   hue: 'Ụdị agba',
   alpha: 'Ike mkpuchi',
+  format: 'Usoro agba',
+  solid: 'Otu agba',
+  gradient: 'Ngwakọta agba',
+  stop: 'Nkwụsị agba {0}',
   colorName,
   hueName,
 });

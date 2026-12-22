@@ -50,6 +50,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Hreinsa',
   showPassword: 'Sýna lykilorð',
+  search: 'Leita',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -75,6 +76,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Lágmark',
   end: 'Hámark',
+  thumb: 'Gildi {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -96,6 +98,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Fleiri en {0} skrá', other: 'Fleiri en {0} skrár' },
   upload: 'Upphleðsla mistókst',
   remove: 'Ekki tókst að fjarlægja',
+  previewFile: 'Forskoða: {0}',
+  downloadFile: 'Sækja: {0}',
+  rejected: 'Skrá hafnað',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -125,6 +130,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Birta',
   hue: 'Litblær',
   alpha: 'Ógagnsæi',
+  format: 'Litasnið',
+  solid: 'Heill litur',
+  gradient: 'Litstigull',
+  stop: 'Litapunktur {0}',
   colorName,
   hueName,
 });

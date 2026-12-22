@@ -43,6 +43,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'খালি করুন',
   showPassword: 'পাসওয়ার্ড দেখান',
+  search: 'খুঁজুন',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -68,6 +69,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'সর্বনিম্ন',
   end: 'সর্বোচ্চ',
+  thumb: 'মান {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -89,6 +91,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: '{0}টির বেশি ফাইল',
   upload: 'আপলোড ব্যর্থ হয়েছে',
   remove: 'সরানো যায়নি',
+  previewFile: 'প্রিভিউ করুন: {0}',
+  downloadFile: 'ডাউনলোড করুন: {0}',
+  rejected: 'ফাইল প্রত্যাখ্যান করা হয়েছে',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -118,6 +123,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'উজ্জ্বলতা',
   hue: 'হিউ',
   alpha: 'আলফা',
+  format: 'রঙের ফরম্যাট',
+  solid: 'একরঙা',
+  gradient: 'গ্রেডিয়েন্ট',
+  stop: 'রঙের বিন্দু {0}',
   colorName,
   hueName,
 });

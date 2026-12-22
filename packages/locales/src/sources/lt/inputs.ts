@@ -45,6 +45,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Išvalyti',
   showPassword: 'Rodyti slaptažodį',
+  search: 'Ieškoti',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -70,6 +71,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Mažiausia reikšmė',
   end: 'Didžiausia reikšmė',
+  thumb: 'Reikšmė {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -91,6 +93,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Daugiau nei {0} failas', few: 'Daugiau nei {0} failai', other: 'Daugiau nei {0} failų' },
   upload: 'Nepavyko įkelti',
   remove: 'Nepavyko pašalinti',
+  previewFile: 'Peržiūrėti: {0}',
+  downloadFile: 'Atsisiųsti: {0}',
+  rejected: 'Failas atmestas',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -120,6 +125,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Ryškumas',
   hue: 'Atspalvis',
   alpha: 'Nepermatomumas',
+  format: 'Spalvos formatas',
+  solid: 'Vientisa',
+  gradient: 'Gradientas',
+  stop: 'Spalvos taškas {0}',
   colorName,
   hueName,
 });
