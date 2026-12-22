@@ -7,7 +7,7 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 
 export { TimeRangePicker, TIME_RANGE_PICKER_DEFAULT_LOCALE_TEXT } from './time-range-picker/TimeRangePicker.js';
 export type { TimeRangePickerLocaleText, TimeRangePickerProps, TimeRangePickerValueChangeDetails, TimeRangeValue } from './time-range-picker/TimeRangePicker.js';
-export type { ChangeSource, PickerHandle, PickerOpenChangeDetails, PickerMessage, PopupMode } from './internal/picker.js';
+export type { ChangeSource, PickerHandle, PickerOpenChangeDetails, PickerMessage, PickerPlacement, PickerVariant, PopupMode } from './internal/picker.js';
 export { getRangeDays, toDate, toPlainDate, toPlainDateTime, toPlainTime } from '@salmonui/core/dates';
 export type { DateInput, DateRange, DateTimeInput, PlainDate, PlainDateLike, PlainDateTime, PlainDateTimeLike, PlainTime, PlainTimeLike, TimeInput, WeekRule, WeekdayFormat } from '@salmonui/core/dates';
 

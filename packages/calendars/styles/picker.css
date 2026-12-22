@@ -196,6 +196,17 @@
   transform: none;
 }
 
+.salmon-picker__adornment:first-child { order: -2; }
+
+/* One watermark over two fields: a zero-width item between the adornment and the start field. */
+.salmon-picker__adornment:first-child ~ [class*='__separator'] ~ .salmon-picker__placeholder {
+  position: static;
+  order: -1;
+  inline-size: 0;
+  margin-inline-end: calc(-1 * var(--salmon-space-2));
+  transform: none;
+}
+
 .salmon-picker__trigger,
 .salmon-picker__clear {
   flex: none;
