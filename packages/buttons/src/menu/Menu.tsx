@@ -219,7 +219,7 @@ interface ItemCommonProps extends ItemDomProps {
   readonly className?: string;
   readonly style?: CSSProperties;
   readonly ref?: Ref<HTMLElement>;
-  readonly onClick?: (event: MouseEvent<HTMLElement>) => void;
+  readonly onClick?: ((event: MouseEvent<HTMLElement>) => void) | undefined;
 }
 
 export interface MenuItemProps extends ItemCommonProps {

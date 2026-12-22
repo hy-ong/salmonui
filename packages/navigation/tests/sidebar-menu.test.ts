@@ -58,7 +58,9 @@ describe('SidebarMenu model', () => {
   const index = model.indexSidebarMenu(ITEMS);
 
   it('indexes items with their submenu parent and level; groups are not levels', () => {
-    assert.deepEqual(index.nodes.get('overview'), { item: ITEMS[0]!.children![0], parentId: null, level: 1 });
+    const group = ITEMS[0];
+    assert.ok(group && 'children' in group && group.children);
+    assert.deepEqual(index.nodes.get('overview'), { item: group.children[0], parentId: null, level: 1 });
     assert.equal(index.nodes.get('products')?.parentId, 'commerce');
     assert.equal(index.nodes.get('cases')?.level, 3);
     assert.equal(index.nodes.get('help')?.level, 1);
