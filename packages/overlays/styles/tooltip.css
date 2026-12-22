@@ -21,6 +21,17 @@
   transition: opacity 100ms ease-out;
 }
 
+.salmon-tooltip[data-color] {
+  background: var(--salmon-tooltip-color);
+}
+
+/* Black or white text, whichever contrasts more with the color (relative luminance y). */
+@supports (color: color(from red xyz-d65 x y z)) {
+  .salmon-tooltip[data-color] {
+    color: color(from var(--salmon-tooltip-color) xyz-d65 clamp(0, (0.179 - y) * 10000, 0.9505) clamp(0, (0.179 - y) * 10000, 1) clamp(0, (0.179 - y) * 10000, 1.089));
+  }
+}
+
 .salmon-tooltip:not([data-placed]) {
   visibility: hidden;
 }
