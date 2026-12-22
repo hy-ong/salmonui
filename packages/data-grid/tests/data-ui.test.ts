@@ -182,6 +182,27 @@ describe('row and cell click events', () => {
   });
 });
 
+describe('clicks in a child grid', () => {
+  it('a child row whose id equals a parent row id does not raise the parent events', () => {
+    const rows: string[] = [];
+    const m = make({ onRowClick: (e) => rows.push(e.rowId) });
+    const root = {} as HTMLDivElement;
+    m.root = root;
+    const s = stubBody();
+    const off = m.dataUi.mount(s.body);
+    const click = (grid: unknown) => {
+      const row = { dataset: { rowId: 'p1' }, contains: () => true, closest: () => grid };
+      const target = { closest: (selector: string) => (selector === '[data-row-id]' ? row : null) };
+      s.listeners.get('click')?.({ type: 'click', button: 0, target, preventDefault: () => {} } as unknown as MouseEvent);
+    };
+    click({});
+    assert.deepEqual(rows, []);
+    click(root);
+    assert.deepEqual(rows, ['p1']);
+    off();
+  });
+});
+
 describe('save events after the write settles', () => {
   it('onBeforeSave fires before the write, onSave after it with the result; failures raise onError (save)', async () => {
     const host = (await import(new URL('../dist/data-grid/editing/edit-host.js', import.meta.url).href)) as { loadEditChunk(): Promise<unknown> };

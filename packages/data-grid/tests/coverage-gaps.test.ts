@@ -481,6 +481,22 @@ describe('lazy group toggle events', () => {
   });
 });
 
+describe('scrollToRow with sticky rows', () => {
+  it('stops below the sticky top rows and above the sticky bottom rows', () => {
+    const m = make({ data: people(100), rowHeight: 40, stickyRows: 2, stickyBottomRows: 1 });
+    m.layout.setViewportSize(800, 400);
+    const viewport = { scrollTop: 0, scrollLeft: 0 };
+    Object.defineProperty(m, 'getViewport', { value: () => viewport });
+    m.api.scrollToRow('p50', { align: 'start' });
+    assert.equal(viewport.scrollTop, 48 * 40);
+    m.api.scrollToRow('p50', { align: 'end' });
+    assert.equal(viewport.scrollTop, 52 * 40 - m.layout.bodyExtent());
+    const before = viewport.scrollTop;
+    m.api.scrollToRow('p0');
+    assert.equal(viewport.scrollTop, before, 'a sticky row is always in view');
+  });
+});
+
 describe('DOM lookups before a DOM exists', () => {
   it('getRowElement and getCellElement are null without rendered rows; getRowInfo(rowId) still resolves', () => {
     const m = make();

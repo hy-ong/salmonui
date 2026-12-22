@@ -234,6 +234,9 @@ export class DataGridDataUi<Row> {
     const target = event.target as Element | null;
     const rowEl = target?.closest?.<HTMLElement>('[data-row-id]');
     if (!rowEl || !this.body?.contains(rowEl)) return;
+    // A click in a child grid (inside a detail row) is a click on the child's row; its id may equal one of this grid's.
+    const root = this.instance.root;
+    if (root && rowEl.closest('.salmon-data-grid') !== root) return;
     const rowId = rowEl.dataset['rowId'] as RowId;
     if (isSyntheticRow(rowId)) return;
     const engine = this.instance.engine;
