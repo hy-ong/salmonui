@@ -189,13 +189,15 @@ export function normalizeKeyCombo(combo: string, platform: KeyPlatform = 'other'
 
 /**
  * Canonical combo of a key event. Letters are read from `code` when Alt is
- * held (macOS Option produces composed characters: Alt+J is `∆`) and from
- * `key` otherwise, so Ctrl+A follows the keyboard layout.
+ * held (macOS Option produces composed characters: Alt+J is `∆`) or when a
+ * Ctrl/Cmd combo types a non-Latin letter (Ctrl+A is `ф` on a Russian
+ * layout), and from `key` otherwise, so Ctrl+A follows the keyboard layout.
  */
 export function keyComboFromEvent(event: KeyEventLike): string {
   let key = event.key;
   const code = event.code ?? '';
-  if (event.altKey && code.startsWith('Key') && code.length === 4) key = code.slice(3);
+  const nonLatin = (event.ctrlKey || event.metaKey) && key.length === 1 && key > '\x7f';
+  if ((event.altKey || nonLatin) && code.startsWith('Key') && code.length === 4) key = code.slice(3);
   else if (event.altKey && code.startsWith('Digit') && code.length === 6) key = code.slice(5);
   key = normalizeKey(key);
   let out = '';
