@@ -9,6 +9,7 @@ import {
   type DataSourceRequest,
   type DataSourceResult,
   type DataSource,
+  type DataSourceEvent,
   type DataGridModule,
 } from '@salmonui/data-grid/engine';
 import { collectWarnings, people, personColumns, type Person } from './fixtures.ts';
@@ -179,6 +180,26 @@ describe('remote reads', () => {
     assert.equal(engine.getSnapshot().data.status, 'ready');
     assert.equal(engine.getSnapshot().data.totalRowCount, 99);
     assert.equal(engine.getSnapshot().columns.byId.get('age')?.type, 'number');
+  });
+
+  it('a patch event without a total keeps the known total of a paged source', () => {
+    let emit: (event: DataSourceEvent<Person>) => void = () => {};
+    const rows = people(3);
+    const source: DataSource<Person> = {
+      mode: 'remote',
+      read: (request) => ({ version: request.version, rows: rows.slice(0, 2), totalRowCount: 10 }),
+      subscribe(listener) {
+        emit = listener;
+        return () => {};
+      },
+    };
+    const engine = createDataGridEngine<Person>({ getRowId, columns: personColumns, dataSource: source, defaultQuery: { paging: { page: 1, pageSize: 2 } } });
+    const [first, second] = rows as [Person, Person];
+    const renamed = { ...first, name: 'Renamed' };
+    emit({ type: 'patch', rows: [renamed, second], updated: [first.id], added: [], removed: [] });
+    assert.equal(engine.getSnapshot().data.totalRowCount, 10);
+    emit({ type: 'patch', rows: [renamed], updated: [], added: [], removed: [second.id] });
+    assert.equal(engine.getSnapshot().data.totalRowCount, 9);
   });
 
   it('resolves pending column types once async rows arrive', async () => {
