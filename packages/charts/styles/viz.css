@@ -230,7 +230,7 @@
   outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
-.salmon-viz-legend-page:disabled {
+.salmon-viz-legend-page[aria-disabled='true'] {
   color: var(--salmon-text-disabled);
   cursor: default;
 }

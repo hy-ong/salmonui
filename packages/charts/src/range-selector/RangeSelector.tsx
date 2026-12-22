@@ -13,6 +13,7 @@ import { useFormReset } from '@salmonui/core/internal/form';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { useAnimateAttribute } from '../internal/viz/animate.js';
+import { isShortcut } from '../internal/viz/keyboard.js';
 import { initialSize, useMeasuredSize } from '../internal/viz/size.js';
 import { useVizSelector, useVizStore } from '../internal/viz/store.js';
 import { makeNumberFormat, makeTimeFormat } from '../internal/viz/format.js';
@@ -222,7 +223,7 @@ export function RangeSelector(props: RangeSelectorProps): ReactNode {
   };
 
   const onKeyDown = (part: 'start' | 'end' | 'band') => (event: KeyboardEvent<HTMLDivElement>) => {
-    if (props.disabled) return;
+    if (props.disabled || isShortcut(event)) return;
     const m = latest.current.model;
     const [a, b] = latest.current.value;
     const large = event.key === 'PageUp' || event.key === 'PageDown' || event.shiftKey;

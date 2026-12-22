@@ -12,8 +12,10 @@ import {
   colorScale,
   dataColorContrastOk,
   fitTrendline,
+  macd,
   sma,
   stepPrecision,
+  stochastic,
   midHue,
   PALETTE_LIGHTNESS,
   paletteHues,
@@ -50,6 +52,7 @@ import {
   visibleRange,
   wrapText,
 } from '../dist/viz/index.js';
+import { movePointFocus } from '../dist/internal/viz/keyboard.js';
 import { layoutFrame as frameOf, layoutTitles, LEGEND_PAGER_WIDTH } from '../dist/viz/index.js';
 import { contrastRatio, gamutMap, parseHex, type Rgb } from '../../core/dist/internal/theme/color.js';
 import { resolveTheme } from '../../core/dist/internal/theme/derive.js';
@@ -356,6 +359,15 @@ describe('viz:summary', () => {
 });
 
 describe('viz:layout paged legend rows', () => {
+  it('a paged column keeps a row for its pager inside the frame', () => {
+    const items = Array.from({ length: 40 }, (_, i) => ({ label: `City ${i}` }));
+    const l = frameOf({ width: 360, height: 300, legend: { position: 'end', items } }).legend!;
+    const first = l.items.filter((b) => b.page === 0);
+    const last = first[first.length - 1]!;
+    assert.ok(l.pages > 1);
+    assert.ok(last.y + last.height <= l.y + l.height - last.height, 'the pager row is free');
+    assert.ok(l.y + l.height <= 300 && l.x + LEGEND_PAGER_WIDTH - 4 <= 360);
+  });
   it('a paged row legend leaves room for its pager inside the frame', () => {
     const items = Array.from({ length: 12 }, (_, i) => ({ label: `City number ${i}` }));
     const f = frameOf({ width: 360, height: 300, legend: { position: 'bottom', overflow: 'page', items } });
@@ -379,6 +391,13 @@ describe('viz: regressions', () => {
   });
   it('a missing value leaves a gap in a moving average, not the rest of the line', () => {
     assert.deepEqual(Array.from(sma([1, 3, Number.NaN, 5, 7], 2)), [Number.NaN, 2, Number.NaN, Number.NaN, 6]);
+  });
+  it('MACD and stochastic of fewer values than their periods are all missing', () => {
+    const few = [1, 2, 3, 4, 5];
+    assert.ok([...macd(few).signal, ...macd(few).histogram, ...stochastic(few, few, few).d].every(Number.isNaN));
+  });
+  it('End without a focused point goes to the last point', () => {
+    assert.deepEqual(movePointFocus(null, 'last', [0, 4]), { series: 1, index: 3 });
   });
   it('a polynomial trendline fits epoch milliseconds', () => {
     const t0 = Date.UTC(2024, 0, 1);

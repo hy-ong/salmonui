@@ -12,7 +12,8 @@ import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { VizFigure } from '../internal/viz/figure.js';
 import { changeEvent, FocusAnnouncement, FrameTitles, pointerSource, surfaceStyle, toDrawing, toggleIn, useFrame, useVizInstance, type Frame, type VizChangeSource } from '../internal/viz/frame.js';
-import { LegendButtons, LegendSvg, type VizLegendItem } from '../internal/viz/legend.js';
+import { isShortcut } from '../internal/viz/keyboard.js';
+import { LegendButtons, LegendSvg, useLegendPager, type VizLegendItem } from '../internal/viz/legend.js';
 import { useVizSelector } from '../internal/viz/store.js';
 import { VizTooltip } from '../internal/viz/tooltip.js';
 import { buildMatrix, cellAt, cellColors, cellOf, EMPTY_COLOR, heatLayout, type HeatColors, type HeatLayout } from './model.js';
@@ -61,6 +62,7 @@ export function HeatMap(props: HeatMapProps): ReactNode {
         })
       : [];
   const layout = heatLayout(m, props, size, legendOn && colors.kind === 'steps' ? stepItems : null, legendOn && colors.kind === 'gradient', locale);
+  const legendPager = useLegendPager(layout.frame.legend, size.width, size.height);
   const cellsOpt = props.cells ?? {};
   const cellFmt = typeof cellsOpt.format === 'function' ? cellsOpt.format : numberFormatter(locale, 1, cellsOpt.format ?? { maximumFractionDigits: 2 });
   const total = m.columns * m.rows;
@@ -111,6 +113,8 @@ export function HeatMap(props: HeatMapProps): ReactNode {
     if (!total) return;
     const cur = store.get().focus;
     const key = event.key;
+    // Ctrl + Home / End are the map's own (the first and last cell); the other shortcuts pass.
+    if (isShortcut(event) && !(event.ctrlKey && (key === 'Home' || key === 'End'))) return;
     if (key === 'Enter' || key === ' ') {
       event.preventDefault();
       if (cur >= 0) activate(cur, 'keyboard');
@@ -171,7 +175,7 @@ export function HeatMap(props: HeatMapProps): ReactNode {
         {canvas ? null : <HeatCells m={m} colors={colors} layout={layout} props={props} labelOf={labelOf} />}
         <HeatAxes m={m} layout={layout} props={props} />
         {legendOn && colors.kind === 'gradient' && layout.gradient ? <GradientLegend id={`${idBase}-grad`} layout={layout} colors={colors} props={props} format={legendFmt} /> : null}
-        {layout.frame.legend ? <LegendSvg layout={layout.frame.legend} items={stepItems} page={0} /> : null}
+        {layout.frame.legend ? <LegendSvg layout={layout.frame.legend} items={stepItems} page={legendPager.page} /> : null}
         <SelectionMarks selected={selected} layout={layout} />
         <HoverMark frame={frame} layout={layout} m={m} highlight={cellsOpt.highlight !== false} />
       </svg>
@@ -196,7 +200,7 @@ export function HeatMap(props: HeatMapProps): ReactNode {
           items={stepItems}
           width={size.width}
           height={size.height}
-          page={0}
+          {...legendPager}
           label={legendOpts.title ?? text.legend}
           toggle={legendOpts.toggle !== false}
           onToggle={legendOpts.toggle === false ? undefined : (id, event) => setHidden(toggleIn(hiddenList, Number(id)), changeEvent((event as MouseEvent).detail === 0 ? 'keyboard' : 'pointer', 'legend'))}

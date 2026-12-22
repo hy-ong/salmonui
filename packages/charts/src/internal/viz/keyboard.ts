@@ -18,6 +18,9 @@ export type PlotKeyAction =
   | 'zoomOut'
   | 'zoomReset';
 
+/** A Ctrl, Alt or Cmd shortcut of the browser or the system, left alone; with Enter or Space the modifier is part of the selection. */
+export const isShortcut = (e: { readonly key: string; readonly ctrlKey: boolean; readonly altKey: boolean; readonly metaKey: boolean }): boolean => (e.ctrlKey || e.altKey || e.metaKey) && e.key !== 'Enter' && e.key !== ' ';
+
 export interface PlotKeyOptions {
   readonly reversedX?: boolean | undefined;
   /** Horizontal charts move along y with Up / Down. */
@@ -78,7 +81,10 @@ export interface PointTarget {
 export function movePointFocus(current: PointTarget | null, action: PlotKeyAction, counts: readonly number[], visible: (series: number) => boolean = () => true): PointTarget | null {
   const series = counts.map((_, i) => i).filter((i) => visible(i) && (counts[i] as number) > 0);
   if (series.length === 0) return null;
-  if (!current || !series.includes(current.series)) return { series: series[0] as number, index: 0 };
+  if (!current || !series.includes(current.series)) {
+    const s = series[0] as number;
+    return { series: s, index: action === 'last' ? (counts[s] as number) - 1 : 0 };
+  }
   const count = counts[current.series] as number;
   const pos = series.indexOf(current.series);
   switch (action) {

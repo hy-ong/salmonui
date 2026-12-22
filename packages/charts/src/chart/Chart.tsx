@@ -16,7 +16,7 @@ import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { useStableHandle } from '../internal/handle.js';
 import { VizCanvas, type CanvasMark } from '../internal/viz/canvas.js';
 import { NamedVizFigure, SENTENCE_END } from '../internal/viz/figure.js';
-import { movePointFocus, plotKeyAction, type PointTarget } from '../internal/viz/keyboard.js';
+import { isShortcut, movePointFocus, plotKeyAction, type PointTarget } from '../internal/viz/keyboard.js';
 import { LegendButtons, LegendPager, type VizLegendItem } from '../internal/viz/legend.js';
 import { svgMarkup } from '../internal/viz/instance.js';
 import { initialSize, useMeasuredSize } from '../internal/viz/size.js';
@@ -464,7 +464,7 @@ export function Chart(props: ChartProps): ReactNode {
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const m = latest.current.model;
     // Browser and system shortcuts (Ctrl + 0, Alt + Left) pass; Ctrl or Cmd + Enter adds to the selection.
-    if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== 'Enter' && event.key !== ' ') return;
+    if (isShortcut(event)) return;
     if (fx.current?.key(ctx(), event)) return;
     const action = plotKeyAction(event.key, { horizontal: m.horizontal, reversedX: m.axes.find((a) => a.id === m.xAxisId)?.options.reversed, zoom: Boolean(zoomOpt) });
     if (!action) return;
@@ -667,7 +667,7 @@ export function Chart(props: ChartProps): ReactNode {
           onToggle={onLegendToggle}
           onHighlight={(id) => store.set({ highlight: id })}
         >
-          <LegendPager layout={model.frame.legend} width={model.width} height={model.height} page={legendPage} text={text} onPage={(page) => store.set({ legendPage: page })} />
+          {(active) => <LegendPager layout={model.frame.legend as LegendLayout} width={model.width} height={model.height} page={legendPage} active={active} text={text} onPage={(page) => store.set({ legendPage: page })} />}
         </LegendButtons>
       ) : null}
     </NamedVizFigure>

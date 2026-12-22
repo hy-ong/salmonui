@@ -13,7 +13,8 @@ import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { VizFigure } from '../internal/viz/figure.js';
 import { changeEvent, FocusAnnouncement, FrameTitles, pointerSource, surfaceStyle, toDrawing, toggleIn, useFrame, useVizInstance, type Frame, type VizChangeSource } from '../internal/viz/frame.js';
-import { LegendButtons, LegendSvg, type VizLegendItem } from '../internal/viz/legend.js';
+import { isShortcut } from '../internal/viz/keyboard.js';
+import { LegendButtons, LegendSvg, useLegendPager, type VizLegendItem } from '../internal/viz/legend.js';
 import { useVizSelector } from '../internal/viz/store.js';
 import { VizTooltip } from '../internal/viz/tooltip.js';
 import type { TreeMapColorScale, TreeMapHeaderOptions, TreeMapItem, TreeMapPath, TreeMapProps } from './types.js';
@@ -92,6 +93,7 @@ export function TreeMap(props: TreeMapProps): ReactNode {
   const legendCfg = typeof legendOpt === 'object' ? legendOpt : {};
   const legendItems: VizLegendItem[] = legendOpt ? current.children.map((c) => ({ id: c.key, label: c.key, color: colorOf(c), shape: 'rectangle', hidden: false })) : [];
   const layout = layoutFrame({ width: size.width, height: size.height, title: props.title, subtitle: props.subtitle, legend: legendItems.length ? { position: legendCfg.position ?? 'bottom', items: legendItems, title: legendCfg.title } : null });
+  const legendPager = useLegendPager(layout.legend, size.width, size.height);
   const top = layout.plot.y + (props.breadcrumbs ? BREADCRUMB : 0);
   const parents = props.showParentLevels ? currentPath.length : 0;
   const plot = { x: layout.plot.x, y: top + parents * PARENT_BAND, width: layout.plot.width, height: Math.max(1, layout.plot.height - (top - layout.plot.y) - parents * PARENT_BAND) };
@@ -159,6 +161,7 @@ export function TreeMap(props: TreeMapProps): ReactNode {
     if (i >= 0) activate(i, pointerSource((event.nativeEvent as globalThis.PointerEvent).pointerType));
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (isShortcut(event)) return;
     const cur = store.get().focus;
     const pos = siblings.indexOf(cur);
     let next = -1;
@@ -269,7 +272,7 @@ export function TreeMap(props: TreeMapProps): ReactNode {
           })}
         </g>
         <TreeFocus frame={frame} rects={rects} siblings={siblings} highlight={props.highlight !== false} />
-        {layout.legend ? <LegendSvg layout={layout.legend} items={legendItems} page={0} /> : null}
+        {layout.legend ? <LegendSvg layout={layout.legend} items={legendItems} page={legendPager.page} /> : null}
       </svg>
       {rects.map((r) => {
         // HTML content: leaf `render` over the leaf, header `render` over the header band.
@@ -317,7 +320,7 @@ export function TreeMap(props: TreeMapProps): ReactNode {
           items={legendItems}
           width={size.width}
           height={size.height}
-          page={0}
+          {...legendPager}
           label={legendCfg.title ?? text.legend}
           toggle={false}
           onHighlight={legendCfg.mode === 'interactive' ? (id) => store.set({ legendHover: id === null ? -1 : siblings.findIndex((i) => rects[i]?.node.key === id) }) : undefined}

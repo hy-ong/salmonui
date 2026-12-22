@@ -3,10 +3,12 @@
 // Toolbar of toggle buttons laid over the drawn items: one tab stop, roving
 // arrows mirrored in RTL, `aria-pressed`, the full label as accessible name.
 
-import { useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { LEGEND_SYMBOL, LEGEND_SYMBOL_GAP, lineHeight, n2, pct, symbolPath, type LegendLayout, type SymbolShape } from '#viz';
 import { isRtl } from '@salmonui/core/internal/position';
+import { useLocaleText } from '@salmonui/core/internal/locale';
 import { applyRovingMove, rovingMove } from '@salmonui/core/internal/roving';
+import { isShortcut } from './keyboard.js';
 
 export type LegendShape = SymbolShape | 'line' | 'area' | 'column' | 'seriesType';
 
@@ -84,39 +86,40 @@ export interface LegendButtonsProps {
   readonly toggle: boolean;
   readonly onToggle?: ((id: string, event: MouseEvent | KeyboardEvent) => void) | undefined;
   readonly onHighlight?: ((id: string | null) => void) | undefined;
-  /** After the item buttons: the `LegendPager` of a paged legend. */
-  readonly children?: ReactNode;
+  /** After the item buttons: the `LegendPager` of a paged legend, given the toolbar's tab stop. */
+  readonly children?: ((active: number) => ReactNode) | undefined;
 }
 
 
 /** HTML toolbar over the drawn legend. */
 export function LegendButtons(props: LegendButtonsProps): ReactNode {
   const { layout, items, width, height, page } = props;
+  // The tab stop: an item of the page, or -1 / -2 for the previous / next page button.
   const [active, setActive] = useState(0);
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const visible = layout.items.filter((b) => b.page === page);
   const count = visible.length;
-  const current = Math.min(active, Math.max(0, count - 1));
+  const current = active < 0 && layout.pages > 1 ? active : Math.max(0, Math.min(active, count - 1));
   const orientation = layout.position === 'start' || layout.position === 'end' ? 'vertical' : 'horizontal';
+  // The arrows walk every button of the toolbar: the items, then the page buttons.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const move = rovingMove(event.key, { orientation, rtl: isRtl(event.currentTarget) });
+    const move = isShortcut(event) ? null : rovingMove(event.key, { orientation, rtl: isRtl(event.currentTarget) });
     if (!move) return;
     event.preventDefault();
-    const next = applyRovingMove(move, count, current, () => true);
-    setActive(next);
-    refs.current[next]?.focus();
+    const all = [...event.currentTarget.querySelectorAll('button')];
+    all[applyRovingMove(move, all.length, all.indexOf(event.target as HTMLButtonElement), () => true)]?.focus();
+  };
+  const onFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const i = [...event.currentTarget.querySelectorAll('button')].indexOf(event.target as HTMLButtonElement);
+    setActive(i < count ? i : count - 1 - i);
   };
   return (
-    <div role="toolbar" aria-label={props.label} aria-orientation={orientation} className="salmon-viz-legend" onKeyDown={onKeyDown}>
+    <div role="toolbar" aria-label={props.label} aria-orientation={orientation} className="salmon-viz-legend" onKeyDown={onKeyDown} onFocus={onFocus}>
       {visible.map((box, i) => {
         const item = items[box.index];
         if (!item) return null;
         return (
           <button
             key={item.id}
-            ref={(el) => {
-              refs.current[i] = el;
-            }}
             type="button"
             className="salmon-viz-legend-button"
             tabIndex={i === current ? 0 : -1}
@@ -125,10 +128,7 @@ export function LegendButtons(props: LegendButtonsProps): ReactNode {
             // the item gaps: the item width is the deterministic text estimate, and a font wider than it
             // (DejaVu or Noto Sans for system-ui) still draws the label end under the button.
             style={{ left: pct(box.x - 6, width), top: pct(box.y - 1, height), width: pct(box.width + 12, width), height: pct(box.height + 2, height) }}
-            onFocus={() => {
-              setActive(i);
-              props.onHighlight?.(item.id);
-            }}
+            onFocus={() => props.onHighlight?.(item.id)}
             onBlur={() => props.onHighlight?.(null)}
             onPointerEnter={() => props.onHighlight?.(item.id)}
             onPointerLeave={() => props.onHighlight?.(null)}
@@ -138,7 +138,7 @@ export function LegendButtons(props: LegendButtonsProps): ReactNode {
           </button>
         );
       })}
-      {props.children}
+      {props.children?.(current)}
     </div>
   );
 }
@@ -148,25 +148,40 @@ export interface LegendPagerProps {
   readonly width: number;
   readonly height: number;
   readonly page: number;
+  /** The tab stop of the toolbar (-1 / -2: the previous / next button). */
+  readonly active: number;
   readonly text: { readonly previousLegendPage: string; readonly nextLegendPage: string };
   readonly onPage: (page: number) => void;
 }
 
 /**
- * Page buttons of a paged legend (legend `overflow: 'page'`), passed as the
- * `children` of `LegendButtons`. A separate component, so the families
- * without paged legends do not carry it.
+ * Page buttons of a paged legend (legend `overflow: 'page'`, or a side legend
+ * taller than the drawing), rendered by the `children` of `LegendButtons`:
+ * after the rows, or under the column. A separate component, so a family
+ * without paged legends does not carry it.
  */
-export function LegendPager({ layout, width, height, page, text, onPage }: LegendPagerProps): ReactNode {
-  return layout.pages > 1 ? (
-    <span className="salmon-viz-legend-pager" style={{ left: pct(layout.x + layout.width + 4, width), top: pct(layout.y, height) }}>
-      <button type="button" className="salmon-viz-legend-page" tabIndex={-1} aria-label={text.previousLegendPage} disabled={page <= 0} onClick={() => onPage(page - 1)}>
-        ‹
-      </button>
+export function LegendPager({ layout, width, height, page, active, text, onPage }: LegendPagerProps): ReactNode {
+  if (layout.pages < 2) return null;
+  const side = layout.position === 'start' || layout.position === 'end';
+  // `aria-disabled` keeps the focus on the button that reached the last page.
+  const button = (label: string, glyph: string, stop: number, to: number) => (
+    <button type="button" className="salmon-viz-legend-page" tabIndex={active === stop ? 0 : -1} aria-label={label} aria-disabled={to < 0 || to >= layout.pages ? 'true' : undefined} onClick={() => to >= 0 && to < layout.pages && onPage(to)}>
+      {glyph}
+    </button>
+  );
+  return (
+    <span className="salmon-viz-legend-pager" style={{ left: pct(side ? layout.x : layout.x + layout.width + 4, width), top: pct(side ? layout.y + layout.height - (layout.items[0]?.height ?? 0) : layout.y, height) }}>
+      {button(text.previousLegendPage, '‹', -1, page - 1)}
       <span aria-live="polite">{`${page + 1}/${layout.pages}`}</span>
-      <button type="button" className="salmon-viz-legend-page" tabIndex={-1} aria-label={text.nextLegendPage} disabled={page >= layout.pages - 1} onClick={() => onPage(page + 1)}>
-        ›
-      </button>
+      {button(text.nextLegendPage, '›', -2, page + 1)}
     </span>
-  ) : null;
+  );
+}
+
+/** Page state and pager of a family's legend, named by the `chart` entry of the nearest `LocaleProvider`. */
+export function useLegendPager(layout: LegendLayout | undefined, width: number, height: number): { readonly page: number; readonly children: LegendButtonsProps['children'] } {
+  const [stored, setPage] = useState(0);
+  const text = { previousLegendPage: 'Previous legend page', nextLegendPage: 'Next legend page', ...useLocaleText<Partial<LegendPagerProps['text']>>('chart', undefined) };
+  const page = Math.min(stored, (layout?.pages ?? 1) - 1);
+  return { page, children: layout && ((active) => <LegendPager layout={layout} width={width} height={height} page={page} active={active} text={text} onPage={setPage} />) };
 }

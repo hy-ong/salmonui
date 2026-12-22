@@ -17,6 +17,7 @@ import { warnLowContrastDataColors } from '../internal/data-colors.js';
 import { childProps } from '../internal/viz/children.js';
 import { VizFigure } from '../internal/viz/figure.js';
 import { FrameTitles } from '../internal/viz/frame.js';
+import { isShortcut } from '../internal/viz/keyboard.js';
 import { LegendButtons, LegendSvg, type VizLegendItem } from '../internal/viz/legend.js';
 import { useVizSelector, useVizStore } from '../internal/viz/store.js';
 import { snap, stepOf, valueAtPoint } from './drag.js';
@@ -350,7 +351,7 @@ export function Gauge(props: GaugeProps): ReactNode {
   };
   const onThumbKeyDown = (t: Thumb) => (event: KeyboardEvent<HTMLDivElement>) => {
     // Arrow keys follow the data direction, which never mirrors.
-    const steps = KEY_STEPS[event.key];
+    const steps = isShortcut(event) ? undefined : KEY_STEPS[event.key];
     if (steps === undefined) return;
     event.preventDefault();
     const next = snap(steps === 1e9 ? t.hi : steps === -1e9 ? t.lo : t.value + steps * t.step, t.step, axisRange(axes[t.axis]!).min, t.lo, t.hi);

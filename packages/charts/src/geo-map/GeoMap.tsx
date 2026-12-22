@@ -19,7 +19,8 @@ import { formatMessage, type LocaleMessage } from '../internal/message.js';
 import { warnLowContrastDataColors } from '../internal/data-colors.js';
 import { childProps } from '../internal/viz/children.js';
 import { VizFigure } from '../internal/viz/figure.js';
-import { LegendButtons, LegendSvg, type VizLegendItem } from '../internal/viz/legend.js';
+import { isShortcut } from '../internal/viz/keyboard.js';
+import { LegendButtons, LegendSvg, useLegendPager, type VizLegendItem } from '../internal/viz/legend.js';
 import { useVizSelector, useVizStore } from '../internal/viz/store.js';
 import { VizTooltip } from '../internal/viz/tooltip.js';
 import {
@@ -563,6 +564,7 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
     } else drag.current = null;
   };
 
+  const legendPager = useLegendPager(legendLayout, width, height);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = Math.min(width, mapH) / 4;
     const arrow = ARROWS[event.key];
@@ -571,8 +573,9 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
       panBy(-arrow[0] * step, -arrow[1] * step, freeze('keyboard', 'pan'));
       return;
     }
-    // Ctrl / Cmd with + - 0 is the browser's page zoom.
-    const zk = zoomOpts && !event.ctrlKey && !event.metaKey ? ZOOM_KEYS[event.key] : undefined;
+    // The other shortcuts pass (Ctrl / Cmd with + - 0 is the browser's page zoom).
+    if (isShortcut(event)) return;
+    const zk = zoomOpts ? ZOOM_KEYS[event.key] : undefined;
     if (zk !== undefined) {
       event.preventDefault();
       zoomBy(zk, 'keyboard');
@@ -918,7 +921,7 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
             </g>
           </g>
           {zoomOpts?.selection ? <path ref={selRef} className="salmon-geo-map-selection" d="" /> : null}
-          {legendLayout ? <LegendSvg layout={legendLayout} items={legendItems} page={0} /> : null}
+          {legendLayout ? <LegendSvg layout={legendLayout} items={legendItems} page={legendPager.page} /> : null}
         </svg>
       </div>
       {props.title || props.subtitle ? (
@@ -945,6 +948,7 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
                 aria-roledescription={text.movableMarker}
                 style={{ left: pct(mk.x, width), top: pct(mk.y, height) }}
                 onKeyDown={(e) => {
+                  if (isShortcut(e)) return;
                   const a = ARROWS[e.key];
                   if (a) moveMarker(`${g.groupId}:${mk.index}`, a[0] * 8, a[1] * 8, freeze('keyboard', 'move'));
                   else if (e.key === 'Enter' || e.key === ' ') clickMarker(g, mk);
@@ -963,7 +967,7 @@ export function GeoMap<T = unknown>(props: GeoMapProps<T>): ReactNode {
           items={legendItems}
           width={width}
           height={height}
-          page={0}
+          {...legendPager}
           label={legendOpts?.title ?? text.legend}
           toggle={legendOpts?.mode !== 'list'}
           onToggle={legendOpts?.mode === 'list' ? undefined : (id) => setHiddenItems((h) => (h.includes(Number(id)) ? h.filter((x) => x !== Number(id)) : [...h, Number(id)]))}
@@ -1012,7 +1016,7 @@ function ZoomToolbar(props: { readonly text: GeoMapText; readonly onZoom: (facto
       aria-orientation="vertical"
       className="salmon-geo-map-toolbar"
       onKeyDown={(e) => {
-        const move = rovingMove(e.key, { orientation: 'vertical' });
+        const move = isShortcut(e) ? null : rovingMove(e.key, { orientation: 'vertical' });
         if (!move) return;
         e.preventDefault();
         const next = applyRovingMove(move, buttons.length, active, () => true);
