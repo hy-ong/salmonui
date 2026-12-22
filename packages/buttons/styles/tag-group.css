@@ -168,14 +168,19 @@
 .salmon-tag-remove:disabled {
   cursor: not-allowed;
 }
+/* The display of these classes would override the native hidden attribute. */
+.salmon-tag-group[hidden],
+.salmon-tag[hidden] {
+  display: none;
+}
 .salmon-tag-group-empty {
   color: var(--salmon-text-secondary);
 }
 .salmon-tag-group-ghost {
   position: fixed;
   z-index: 2147483647;
-  inset-block-start: 0;
-  inset-inline-start: 0;
+  /* Physical: the drag translates it to viewport coordinates, in RTL too. */
+  inset: 0 auto auto 0;
   padding: var(--salmon-space-1) var(--salmon-space-3);
   border: 1px solid var(--salmon-border-selected);
   border-radius: var(--salmon-radius-sm);

@@ -8,7 +8,7 @@
 // `targetRef`), so events from the portaled menu never reach them; the
 // long-press timer and start point live in refs, never React state.
 
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react';
 import { MenuRootContext } from './context.js';
 import { MenuList, type MenuPopupConfig } from './list.js';
 import { useMenuRootValue } from './Menu.js';
@@ -102,6 +102,9 @@ export const LONG_PRESS_MS = 500;
 /** Movement beyond this many px cancels a long-press. */
 export const LONG_PRESS_SLOP = 8;
 
+/** Presses whose long-press a nested ContextMenu answered: the ones around it stay closed. */
+const answered = new WeakSet<Event>();
+
 type Point = ContextMenuPoint & { readonly rtl?: boolean | undefined };
 
 function frozen<T extends object>(event: T): T {
@@ -193,9 +196,19 @@ export function ContextMenu(props: ContextMenuProps): ReactElement | null {
   });
   const { content, menu } = usePopupMenuContent(menuNode, items, renderItem, 'ContextMenu');
 
-  // Input listeners on the target (native: the portaled menu's events never reach them).
-  useLayoutEffect(() => {
+  // Input listeners on the target (native: the portaled menu's events never reach them). Checked after
+  // every commit, in a passive effect: the ref of a target that follows or contains this component is
+  // attached after its layout effects, and `targetRef` may get its element later.
+  const bound = useRef<{ readonly el: HTMLElement; readonly off: () => void } | null>(null);
+  useEffect(() => () => {
+    bound.current?.off();
+    bound.current = null;
+  }, []);
+  useEffect(() => {
     const el = target.current;
+    if (el === (bound.current?.el ?? null)) return;
+    bound.current?.off();
+    bound.current = null;
     if (!el) return;
     const press = { timer: undefined as ReturnType<typeof setTimeout> | undefined, x: 0, y: 0, fired: false };
     const cancelPress = (): void => {
@@ -227,11 +240,13 @@ export function ContextMenu(props: ContextMenuProps): ReactElement | null {
         return;
       }
       cancelPress();
+      // A ContextMenu inside this one (or the application) handled it.
+      if (event.defaultPrevented) return;
       const source = (event as PointerEvent).pointerType === 'touch' ? 'touch' : 'pointer';
       if (request(event.target as Element, { x: event.clientX, y: event.clientY }, source)) event.preventDefault();
     };
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (!((event.key === 'F10' && event.shiftKey) || event.key === 'ContextMenu')) return;
+      if (event.defaultPrevented || !((event.key === 'F10' && event.shiftKey) || event.key === 'ContextMenu')) return;
       const from = event.target as Element;
       if (request(from, keyboardPoint(from), 'keyboard')) event.preventDefault();
     };
@@ -244,7 +259,9 @@ export function ContextMenu(props: ContextMenuProps): ReactElement | null {
       const from = event.target as Element;
       press.timer = setTimeout(() => {
         press.timer = undefined;
+        if (answered.has(event)) return;
         press.fired = request(from, { x: press.x, y: press.y }, 'touch');
+        if (press.fired) answered.add(event);
       }, LONG_PRESS_MS);
     };
     const onPointerMove = (event: PointerEvent): void => {
@@ -256,16 +273,19 @@ export function ContextMenu(props: ContextMenuProps): ReactElement | null {
     el.addEventListener('pointermove', onPointerMove, { passive: true });
     el.addEventListener('pointerup', cancelPress);
     el.addEventListener('pointercancel', cancelPress);
-    return () => {
-      cancelPress();
-      el.removeEventListener('contextmenu', onContextMenu);
-      el.removeEventListener('keydown', onKeyDown);
-      el.removeEventListener('pointerdown', onPointerDown);
-      el.removeEventListener('pointermove', onPointerMove);
-      el.removeEventListener('pointerup', cancelPress);
-      el.removeEventListener('pointercancel', cancelPress);
+    bound.current = {
+      el,
+      off: () => {
+        cancelPress();
+        el.removeEventListener('contextmenu', onContextMenu);
+        el.removeEventListener('keydown', onKeyDown);
+        el.removeEventListener('pointerdown', onPointerDown);
+        el.removeEventListener('pointermove', onPointerMove);
+        el.removeEventListener('pointerup', cancelPress);
+        el.removeEventListener('pointercancel', cancelPress);
+      },
     };
-  }, [target]);
+  });
 
   // Opened through `open` without a pointer: place at the target (or `anchorPoint`) and remember
   // the focus to restore. Closed: forget the point and restore focus once the popup is gone.
@@ -317,15 +337,20 @@ export function ContextMenu(props: ContextMenuProps): ReactElement | null {
   ) : null;
 
   if (targetRef && children == null) return popupElement;
-  const setRef = (el: HTMLDivElement | null): void => {
+  const setRef = (el: HTMLDivElement | null) => {
     own.current = el;
-    if (typeof ref === 'function') ref(el);
-    else if (ref) ref.current = el;
+    // A callback ref's cleanup (React 19) is passed through.
+    if (typeof ref === 'function') return ref(el);
+    if (ref) ref.current = el;
   };
+  // The popup is a sibling: React events bubble through portals, so inside the wrapper a chosen item
+  // would also run the wrapper's own `onClick`.
   return (
-    <div {...rest} ref={setRef} className={className ? `salmon-context-menu ${className}` : 'salmon-context-menu'} data-open={open ? '' : undefined}>
-      {children}
+    <>
+      <div {...rest} ref={setRef} className={className ? `salmon-context-menu ${className}` : 'salmon-context-menu'} data-open={open ? '' : undefined}>
+        {children}
+      </div>
       {popupElement}
-    </div>
+    </>
   );
 }

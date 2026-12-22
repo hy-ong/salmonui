@@ -124,9 +124,11 @@ export function Menubar(props: MenubarProps): ReactElement {
   const highlighted = useRef<HTMLElement | null>(null);
   const typeahead = useTypeahead();
   const labels = useRef<WeakMap<Element, string>>(new WeakMap());
-  const latest = useRef({ value, onBeforeValueChange, onAction, setValue });
+  const controlled = valueProp !== undefined;
+  const latest = useRef({ value, committed: value, controlled, onBeforeValueChange, onAction, setValue });
   useLayoutEffect(() => {
-    latest.current = { value, onBeforeValueChange, onAction, setValue };
+    latest.current = { value, committed: value, controlled, onBeforeValueChange, onAction, setValue };
+    labels.current = new WeakMap();
   });
 
   const ctx = useMemo<MenubarContextValue>(
@@ -156,6 +158,8 @@ export function Menubar(props: MenubarProps): ReactElement {
         }
         setEdge(nextEdge);
         l.value = next;
+        // A parent that ignores the proposal commits nothing: after this event the committed value counts again.
+        if (l.controlled) queueMicrotask(() => void (l.value = l.committed));
         l.setValue(next, DEV ? Object.freeze({ reason, source }) : { reason, source });
         return true;
       },
@@ -180,7 +184,7 @@ export function Menubar(props: MenubarProps): ReactElement {
     highlighted.current = first ?? null;
   });
 
-  // overflow: 'scroll' indicators.
+  // overflow: 'scroll' indicators; new children change the scroll width without a resize or scroll.
   useLayoutEffect(() => {
     const el = own.current;
     if (overflow !== 'scroll' || !el) return;
@@ -197,7 +201,7 @@ export function Menubar(props: MenubarProps): ReactElement {
       el.removeEventListener('scroll', update);
       observer?.disconnect();
     };
-  }, [overflow]);
+  }, [overflow, children]);
 
   const focusEl = (el: HTMLElement | undefined): void => {
     if (el && el.ownerDocument.activeElement !== el) el.focus();
@@ -311,10 +315,11 @@ export function Menubar(props: MenubarProps): ReactElement {
     el.scrollBy({ left: direction * (isRtl(el) ? -1 : 1) * el.clientWidth * 0.8, behavior: 'smooth' });
   };
   const text = { ...MENUBAR_DEFAULT_LOCALE_TEXT, ...useLocaleText('menubar', localeText) };
-  const setRef = (el: HTMLDivElement | null): void => {
+  const setRef = (el: HTMLDivElement | null) => {
     own.current = el;
-    if (typeof ref === 'function') ref(el);
-    else if (ref) ref.current = el;
+    // A callback ref's cleanup (React 19) is passed through.
+    if (typeof ref === 'function') return ref(el);
+    if (ref) ref.current = el;
   };
   return (
     <div
@@ -415,10 +420,10 @@ export function MenubarMenu(props: MenubarMenuProps): ReactElement {
     hoverDelay: bar.hoverDelay,
   });
   const popup = useMemo(() => ({ anchorRef: triggerRef as { current: HTMLElement | null }, side: 'block' as const, placement: 'bottom-start' as const, onOutside: () => root.close('outside', 'pointer') }), [root]);
-  const setRef = (el: HTMLDivElement | null): void => {
+  const setRef = (el: HTMLDivElement | null) => {
     triggerRef.current = el;
-    if (typeof ref === 'function') ref(el);
-    else if (ref) ref.current = el;
+    if (typeof ref === 'function') return ref(el);
+    if (ref) ref.current = el;
   };
   return (
     <>
@@ -439,8 +444,9 @@ export function MenubarMenu(props: MenubarMenuProps): ReactElement {
         data-disabled={disabled ? '' : undefined}
         data-text-value={textValue}
         onClick={(event: MouseEvent<HTMLDivElement>) => {
+          if (disabled) return;
           onClick?.(event);
-          if (event.defaultPrevented || disabled) return;
+          if (event.defaultPrevented) return;
           const source = pressSource(event);
           if (open) close('trigger', source);
           else bar.request(value, 'trigger', source, 'first');
@@ -507,12 +513,12 @@ export function MenubarItem(props: MenubarItemProps): ReactElement {
     'data-disabled': disabled ? '' : undefined,
     'data-text-value': textValue,
     onClick: (event: MouseEvent<HTMLElement>) => {
-      onClick?.(event);
-      if (event.defaultPrevented) return;
       if (disabled) {
         event.preventDefault();
         return;
       }
+      onClick?.(event);
+      if (event.defaultPrevented) return;
       const action = createActionEvent(id, undefined, pressSource(event));
       onAction?.(action);
       bar.onAction(action);

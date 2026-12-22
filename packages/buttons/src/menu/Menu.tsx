@@ -257,12 +257,12 @@ export function MenuItem(props: MenuItemProps): ReactElement {
   const root = useMenuRoot('MenuItem');
   const { id, item, icon, disabled, textValue, href, target, tone, onAction, render, className, style, ref, onClick, children, ...rest } = props;
   const handleClick = (event: MouseEvent<HTMLElement>): void => {
-    onClick?.(event);
-    if (event.defaultPrevented) return;
     if (disabled) {
       event.preventDefault();
       return;
     }
+    onClick?.(event);
+    if (event.defaultPrevented) return;
     root.takeKey();
     if (root.act(id, item, clickSource(event), onAction, false) && href !== undefined) event.preventDefault();
   };
@@ -286,9 +286,10 @@ export function MenuItem(props: MenuItemProps): ReactElement {
   return href !== undefined ? <a {...(itemProps as HTMLAttributes<HTMLAnchorElement>)} /> : <div {...(itemProps as HTMLAttributes<HTMLDivElement>)} />;
 }
 
-function assignRef<T>(ref: Ref<T> | undefined, value: T | null): void {
-  if (typeof ref === 'function') ref(value);
-  else if (ref) ref.current = value;
+/** Sets a ref; the cleanup of a callback ref (React 19) is passed through. */
+function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === 'function') return ref(value);
+  if (ref) ref.current = value;
 }
 
 function dataAttrs(disabled: boolean | undefined, checked: boolean | undefined, textValue: string | undefined): Record<string, string | undefined> {
@@ -319,8 +320,9 @@ export function MenuCheckboxItem(props: MenuCheckboxItemProps): ReactElement {
   const { id, checked: checkedProp, defaultChecked, onCheckedChange, onAction, icon, disabled, textValue, className, style, ref, onClick, children, ...rest } = props;
   const [checked, setChecked] = useControllableState(checkedProp, defaultChecked ?? false, onCheckedChange, 'MenuCheckboxItem checked');
   const handleClick = (event: MouseEvent<HTMLElement>): void => {
+    if (disabled) return;
     onClick?.(event);
-    if (event.defaultPrevented || disabled) return;
+    if (event.defaultPrevented) return;
     const key = root.takeKey();
     const source = clickSource(event);
     setChecked(!checked, changeEvent(source));
@@ -386,8 +388,9 @@ export function MenuRadioItem(props: MenuRadioItemProps): ReactElement {
   const { value, id, onAction, icon, disabled, textValue, className, style, ref, onClick, children, ...rest } = props;
   const checked = group.value === value;
   const handleClick = (event: MouseEvent<HTMLElement>): void => {
+    if (disabled) return;
     onClick?.(event);
-    if (event.defaultPrevented || disabled) return;
+    if (event.defaultPrevented) return;
     const key = root.takeKey();
     const source = clickSource(event);
     if (!checked) group.select(value, source);
@@ -516,10 +519,9 @@ export function Submenu(props: SubmenuProps): ReactElement {
       if (list.openSub.current === controller) list.openSub.current = null;
     };
   }, [list, controller]);
-  const setRefs = (el: HTMLDivElement | null): void => {
+  const setRefs = (el: HTMLDivElement | null) => {
     triggerRef.current = el;
-    if (typeof ref === 'function') ref(el);
-    else if (ref) ref.current = el;
+    return assignRef(ref, el);
   };
   const anchorRef = triggerRef as { current: HTMLElement | null };
   const popup = useMemo(() => ({ anchorRef, side: 'inline' as const }), [anchorRef]);
@@ -566,6 +568,7 @@ export function Submenu(props: SubmenuProps): ReactElement {
           labelledBy={triggerId}
           popup={popup}
           autoFocus={open.focus ? 'first' : null}
+          focusKey={open}
           closeSelf={() => controller.close(true)}
           onPointerInside={list?.cancelHover}
         >

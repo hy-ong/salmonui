@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { Button, ButtonGroup } from '@salmonui/buttons/button';
-import { ContextMenu, Menu, MenuButton, Menubar, MenubarMenu, MenuCheckboxItem, MenuGroup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuSeparator, SplitButton, Submenu, type MenuItemData } from '@salmonui/buttons/menu';
+import { ContextMenu, Menu, MenuButton, Menubar, MenubarItem, MenubarMenu, MenuCheckboxItem, MenuGroup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuSeparator, SplitButton, Submenu, type MenuItemData } from '@salmonui/buttons/menu';
 
 // Server markup of the Menu family and the pure helpers behind its
 // keyboard model. Interaction is covered by tests/browser/menu.spec.ts; the
@@ -199,6 +199,21 @@ describe('Menu entries', () => {
     assert.equal(received['tabIndex'], -1);
     assert.equal(received['href'], '/settings');
     assert.equal(typeof received['onClick'], 'function');
+  });
+
+  it('a disabled item never runs its onClick, in a menu or on a menubar', () => {
+    let clicks = 0;
+    let prevented = 0;
+    const press = (props: object) => {
+      const click = (props as { onClick: (event: unknown) => void }).onClick;
+      click({ defaultPrevented: false, detail: 1, preventDefault: () => prevented++ });
+      return h('a', null);
+    };
+    const item = { id: 'x', disabled: true, onClick: () => clicks++, render: press };
+    render(h(Menu, { 'aria-label': 'M' }, h(MenuItem, item, 'X')));
+    render(h(Menubar, { 'aria-label': 'B' }, h(MenubarItem, item, 'X')));
+    assert.equal(clicks, 0);
+    assert.equal(prevented, 2, 'a disabled link does not navigate either');
   });
 
   it('checkbox and radio items carry their roles and aria-checked', () => {

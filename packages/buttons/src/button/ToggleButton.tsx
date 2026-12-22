@@ -3,11 +3,11 @@
 import { use, useCallback, useEffect, useRef, type MouseEvent, type ReactElement } from 'react';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { Button, type ButtonAccessibleName, type ButtonBaseProps, type ButtonProps } from './Button.js';
-import { compose } from './context.js';
+import { ButtonGroupContext, compose } from './context.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { pressSource } from '@salmonui/core/internal/press';
 import type { ChangeEvent, ChangeSource } from './context.js';
-import { assignRef, useFormReset } from './form.js';
+import { useFormReset } from './form.js';
 import { ToggleGroupContext } from './toggle-context.js';
 
 /** Event of `onPressedChange` and `onValueChange`: `reason` is `'toggle'` or `'reset'` (form reset). */
@@ -51,7 +51,9 @@ export function ToggleButton(props: ToggleButtonProps): ReactElement {
   const setRef = useCallback(
     (el: HTMLButtonElement | null) => {
       node.current = el;
-      assignRef<HTMLButtonElement>(ref as never, el);
+      // A callback ref's cleanup (React 19) is passed through.
+      if (typeof ref === 'function') return ref(el);
+      if (ref) ref.current = el;
     },
     [ref],
   );
@@ -82,7 +84,8 @@ export function ToggleButton(props: ToggleButtonProps): ReactElement {
       />
     );
   }
-  const disabled = rest.disabled;
+  // As the Button resolves it: a disabled group disables the field too.
+  const disabled = rest.disabled ?? use(ButtonGroupContext)?.disabled;
   return (
     <>
       <Button
@@ -93,7 +96,7 @@ export function ToggleButton(props: ToggleButtonProps): ReactElement {
         onFocus={onFocus}
         onClick={compose(onClick, (event) => setPressed(!isPressed, clickSource(event), 'toggle'))}
       />
-      {name && isPressed && !disabled ? <input type="hidden" name={name} value={value ?? 'on'} /> : null}
+      {name && isPressed && !disabled ? <input type="hidden" name={name} value={value ?? 'on'} form={rest.form} /> : null}
     </>
   );
 }

@@ -137,10 +137,11 @@ export function MenuButton(props: MenuButtonProps): ReactElement {
   const autoId = useId();
   const triggerId = id ?? autoId;
   const popup = useMenuPopup(props, triggerRef, 'MenuButton');
-  const setRef = (el: HTMLButtonElement | null): void => {
+  const setRef = (el: HTMLButtonElement | null) => {
     triggerRef.current = el;
-    if (typeof ref === 'function') ref(el);
-    else if (ref) ref.current = el;
+    // A callback ref's cleanup (React 19) is passed through.
+    if (typeof ref === 'function') return ref(el);
+    if (ref) ref.current = el;
   };
   return (
     <>
@@ -169,7 +170,8 @@ export function MenuButton(props: MenuButtonProps): ReactElement {
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
-          if (!event.defaultPrevented) popup.onTriggerKeyDown(event);
+          // A loading button ignores activation; it keeps focus, so the keys still arrive.
+          if (!event.defaultPrevented && !button.loading) popup.onTriggerKeyDown(event);
         }}
       >
         {children}
