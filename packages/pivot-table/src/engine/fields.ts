@@ -108,6 +108,8 @@ export interface Level {
   /** Base member id -> level member id for base members added later (incremental data). */
   readonly of: (baseId: number) => number;
   readonly signature: string;
+  /** A number grouping without `start`: its ranges begin at the smallest value of the data. */
+  readonly autoStart: boolean;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -220,12 +222,19 @@ export function buildLevel(env: LabelEnv, name: string, index: FieldIndex, group
     const step = grouping.interval > 0 ? grouping.interval : 1;
     const end = grouping.end;
     const ints = Number.isInteger(s) && Number.isInteger(step);
+    // Fractional steps: 0.3 / 0.1 is 2.9999999999999996 and 3 * 0.1 is 0.30000000000000004.
+    const clean = (n: number) => (ints ? n : Number(n.toPrecision(15)));
+    const rangeOf = (k: number) => {
+      const q = (k - s) / step;
+      const near = Math.round(q);
+      return !ints && Math.abs(q - near) <= (4 * Number.EPSILON * (Math.abs(k) + Math.abs(s))) / step ? near : Math.floor(q);
+    };
     transform = (k) => {
       if (typeof k !== 'number') return add(null, BLANK_LABEL, null);
       if (k < s) return add(`<${s}`, `< ${s}`, -Infinity);
       if (end !== undefined && k > end) return add(`>${end}`, `> ${end}`, Infinity);
-      const b = s + Math.floor((k - s) / step) * step;
-      return add(b, `${b}-${ints ? b + step - 1 : b + step}`, b);
+      const b = clean(s + rangeOf(k) * step);
+      return add(b, `${b}-${ints ? b + step - 1 : clean(b + step)}`, b);
     };
   } else if (grouping?.kind === 'date') {
     const p = part ?? grouping.parts[0] ?? 'years';
@@ -265,6 +274,7 @@ export function buildLevel(env: LabelEnv, name: string, index: FieldIndex, group
     sortKeys,
     byKey,
     signature: `${name}\u0000${index.type}\u0000${JSON.stringify(grouping ?? null)}\u0000${part ?? ''}`,
+    autoStart: grouping?.kind === 'number' && grouping.start === undefined,
     of: (b) => {
       if (!transform) {
         // Ungrouped: level members mirror the base dictionary.

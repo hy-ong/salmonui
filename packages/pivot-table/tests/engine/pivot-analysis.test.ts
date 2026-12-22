@@ -195,6 +195,12 @@ describe('label filters', () => {
     assert.equal(total({ date: { label: { operator: 'lessThan', value: '2024-02-01' } } }, byDate), 100);
   });
 
+  it('number members compare by value with the text typed in the filter dialog', () => {
+    const data = [{ n: 1.25 }, { n: 1.5 }, { n: -2 }, { n: 10 }];
+    const r = computePivot({ data, model: { rows: [{ field: 'n' }], values: [{ field: 'n', aggregate: 'count' }], filterBy: { n: { label: { operator: 'lessThan', value: '1.3' } } } } });
+    assert.deepEqual(table(r).map((x) => x[0]), ['-2', '1.25', 'Grand Total']);
+  });
+
   it('member include and exclude filters', () => {
     assert.equal(total({ region: { include: ['Asia', 'America'] } }), 600);
     assert.equal(total({ region: { exclude: ['Asia'] } }), 1100);
@@ -377,6 +383,20 @@ describe('data compression', () => {
   });
 });
 
+describe('names and labels with special characters', () => {
+  it('value sort finds the column of a measure whose name holds a bracket', () => {
+    const data = [{ g: 'a', y: 1, 'Price [USD]': 1 }, { g: 'b', y: 1, 'Price [USD]': 2 }, { g: 'a', y: 2, 'Price [USD]': 9 }];
+    const r = computePivot({ data, model: { rows: [{ field: 'g' }], columns: [{ field: 'y' }], values: [{ field: 'Price [USD]', aggregate: 'sum' }], valueSort: { columnKey: '[1]|Price [USD]', measure: 'Price [USD]', direction: 'desc' } } });
+    assert.deepEqual(table(r).map((x) => x[0]), ['b', 'a', 'Grand Total']);
+  });
+
+  it('subtotal labels take the blank text and the member label as it is', () => {
+    const data = [{ g: null, k: 'x', v: 1 }, { g: 'US$$', k: 'x', v: 2 }];
+    const r = computePivot({ data, text: { blank: 'n/a' }, model: { rows: [{ field: 'g' }, { field: 'k' }], values: [{ field: 'v', aggregate: 'sum' }], expanded: 'all', totals: { subPosition: 'end' } } });
+    assert.deepEqual(r.rowTree.flatMap((h) => h.children ?? []).filter((h) => h.kind === 'subtotal').map((h) => h.label), ['n/a Total', 'US$$ Total']);
+  });
+});
+
 describe('grouping (engine half)', () => {
   it('number ranges with an interval', () => {
     const r = computePivot({ data: SALES, model: { rows: [{ field: 'amount' }], values: [{ field: 'units', aggregate: 'sum' }], groups: { amount: { kind: 'number', start: 0, interval: 200 } } } });
@@ -411,6 +431,21 @@ describe('grouping (engine half)', () => {
     assert.equal(r.memberAt('rows', 1).field, 'date_quarters');
     const one = computePivot({ data: SALES, fields: [{ field: 'date', type: 'date' }, { field: 'amount' }], model: { rows: [{ field: 'date' }], values: [{ field: 'amount', aggregate: 'sum' }], groups: { date: { kind: 'date', parts: ['quarterYear'] } } } });
     assert.deepEqual(table(one).map((x) => x[0]), ['Q1 2024', 'Q2 2024', 'Q1 2025', 'Q2 2025', 'Grand Total']);
+  });
+
+  it('fractional number ranges start on the step', () => {
+    const data = [0.1, 0.2, 0.3, 0.6, 0.7].map((n) => ({ n }));
+    const r = computePivot({ data, model: { rows: [{ field: 'n' }], values: [{ field: 'n', aggregate: 'count' }], groups: { n: { kind: 'number', start: 0, interval: 0.1 } } } });
+    assert.deepEqual(table(r).map((x) => x[0]), ['0.1-0.2', '0.2-0.3', '0.3-0.4', '0.6-0.7', '0.7-0.8', 'Grand Total']);
+  });
+
+  it('a filter on a date field grouped by several parts filters its first level', () => {
+    const r = computePivot({
+      data: SALES,
+      fields: [{ field: 'date', type: 'date' }, { field: 'amount' }],
+      model: { rows: [{ field: 'date' }], values: [{ field: 'amount', aggregate: 'sum' }], groups: { date: { kind: 'date', parts: ['years', 'months'] } }, filterBy: { date: { include: [2024] } } },
+    });
+    assert.deepEqual(table(r), [['2024', 850], ['Grand Total', 850]]);
   });
 
   it('custom groups', () => {

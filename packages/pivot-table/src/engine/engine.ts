@@ -338,7 +338,12 @@ export function createPivotCore<Row>(options: PivotEngineOptions<Row>): PivotCor
     for (const f of fields) for (const l of yield* levelsOf(f.field)) levels.push(l), owners.push(f);
     const sig = levels.map((l) => l.signature).join('\u0001');
     const cached = axisCache.get(sig);
-    if (cached && cached.leaf.length === rows.length && levels.every((l, i) => cached.levels[i] === l)) return cached;
+    if (cached && cached.leaf.length === rows.length && levels.every((l, i) => cached.levels[i] === l)) {
+      // Most recently used last: the axes in use must stay cached, since `incremental()` updates the cached axes only.
+      axisCache.delete(sig);
+      axisCache.set(sig, cached);
+      return cached;
+    }
     const n = rows.length;
     const ax: Axis = { sig, levels, fields: owners, D: levels.length, leaf: new Int32Array(n), parent: [-1], member: [-1], depth: [0], kids: [], map: createPairMap(), top: [] };
     const ids = levels.map((l) => l.ids);
@@ -592,7 +597,11 @@ export function createPivotCore<Row>(options: PivotEngineOptions<Row>): PivotCor
       return op.startsWith('doesNot') ? !hit : hit;
     }
     const cmp = (x: Json): number => {
-      if (typeof key === 'number' && typeof x === 'number') return key - x;
+      if (typeof key === 'number') {
+        // The filter dialog keeps what the user typed, so a number may arrive as text.
+        const n = typeof x === 'string' && x.trim() !== '' ? Number(x) : x;
+        if (typeof n === 'number' && !Number.isNaN(n)) return key - n;
+      }
       if (level.base.type === 'date' && typeof key === 'string' && typeof x === 'string' && level.remap === null) return Date.parse(key) - Date.parse(x);
       return collator.compare(cs ? label : label.toLowerCase(), cs ? String(x) : String(x).toLowerCase());
     };
@@ -632,7 +641,8 @@ export function createPivotCore<Row>(options: PivotEngineOptions<Row>): PivotCor
   /** Levels of the fields placed on any axis; filters on fields that are not placed are ignored. */
   function* filterLevel(name: string): Generator<number, Level | null> {
     for (const l of [...rowAx.levels, ...colAx.levels]) if (l.name === name) return l;
-    const f = model.filters.find((x) => x.field === name) ?? [...model.rows, ...model.columns].find((x) => levelNames(x.field, model.groups[x.field])[0] === name);
+    // A date grouping with several parts names its levels `field_part`; the field's own name filters its first level.
+    const f = [...model.filters, ...model.rows, ...model.columns].find((x) => x.field === name);
     if (!f) return null;
     return (yield* levelsOf(f.field))[0] ?? null;
   }
@@ -1332,7 +1342,7 @@ export function createPivotCore<Row>(options: PivotEngineOptions<Row>): PivotCor
   // --- result
 
   let version = 0;
-  const text2 = (s: string | undefined, label: string, fallback: string) => (s ?? fallback).replace('{label}', label);
+  const text2 = (s: string | undefined, label: string, fallback: string) => (s ?? fallback).replace('{label}', () => label);
 
   function makeResult(): PivotResult {
     const rl = layoutAxis(rowAx, true);
@@ -1357,6 +1367,8 @@ export function createPivotCore<Row>(options: PivotEngineOptions<Row>): PivotCor
       if (kind === 3 && L.dc[d]) return `${base}||${meas}`;
       if (leafish && meas !== null) return `${base}|${meas}`;
       if (kind === 1) return `${base}|total`;
+      // An expanded member under a value header repeats once per measure.
+      if (kind === 0) for (let up = L.dpar[d]!; up !== -1; up = L.dpar[up]!) if (L.dk[up] === 3) return `${base}||${meas}`;
       return base;
     };
     const nodesCache = [new Map<number, PivotHeaderNode>(), new Map<number, PivotHeaderNode>()];
@@ -1370,7 +1382,8 @@ export function createPivotCore<Row>(options: PivotEngineOptions<Row>): PivotCor
       const node = L.dn[d]!;
       const depth = ax.depth[node]!;
       const level = depth > 0 ? ax.levels[depth - 1]! : null;
-      const memberLabel = level ? level.labels[ax.member[node]!]! : '';
+      const engineLabel = level ? level.labels[ax.member[node]!]! : '';
+      const memberLabel = engineLabel === BLANK_LABEL && text.blank ? text.blank : engineLabel;
       const label =
         kind === 3
           ? vals[L.dm[d]!]!.caption
@@ -1378,9 +1391,7 @@ export function createPivotCore<Row>(options: PivotEngineOptions<Row>): PivotCor
             ? text2(text.grandTotal, '', ENGINE_LABELS.grandTotalLabel)
             : kind === 1
               ? text2(text.total, memberLabel, ENGINE_LABELS.subtotalLabel)
-              : memberLabel === BLANK_LABEL && text.blank
-                ? text.blank
-                : memberLabel;
+              : memberLabel;
       const kids = L.dc[d];
       const obj = {
         key: descKey(L, ax, d),
@@ -1516,6 +1527,8 @@ export function createPivotCore<Row>(options: PivotEngineOptions<Row>): PivotCor
       live = null;
       core.progress = 0;
       env = { locale, formats: model.formats, cache: fmtCache };
+      const prevRowAx = rowAx;
+      const prevColAx = colAx;
       rowAx = yield* buildAxis(model.rows);
       core.progress = 0.25;
       colAx = yield* buildAxis(model.columns);
@@ -1524,7 +1537,9 @@ export function createPivotCore<Row>(options: PivotEngineOptions<Row>): PivotCor
       const msig = `${measures.map((x) => x.key).join('|')}`;
       const maskSig = `${rowAx.sig}\u0002${colAx.sig}\u0002${json(model.filterBy)}\u0002${json(model.filters)}\u0002${msig}\u0002${json(model.calculatedFields)}`;
       const baseSig = maskSig.replace(json(model.filterBy), '');
-      if (maskSig !== sigs.mask || !view) {
+      // A rebuilt axis (a new member format) numbers its nodes again, so nothing keyed by node survives.
+      const rebuilt = rowAx !== prevRowAx || colAx !== prevColAx;
+      if (maskSig !== sigs.mask || !view || rebuilt) {
         // A member or label filter change on row fields only: keep the profiles of
         // row nodes below an unchanged member of every changed level.
         const prevLevels = filterLevels;
@@ -1533,6 +1548,7 @@ export function createPivotCore<Row>(options: PivotEngineOptions<Row>): PivotCor
         const rowLevel = (name: string) => rowAx.levels.findIndex((l) => l.name === name);
         const reuse =
           view !== null &&
+          !rebuilt &&
           baseSig === sigs.base &&
           ![...Object.values(prevBy), ...Object.values(model.filterBy)].some((f) => 'value' in f) &&
           [...names].every((n) => rowLevel(n) !== -1);
@@ -1634,7 +1650,7 @@ export function createPivotCore<Row>(options: PivotEngineOptions<Row>): PivotCor
       const prev = rows;
       rows = next;
       if (!incremental(prev, next)) {
-        if (!options.fields && (prev.length === 0 || next.length === 0)) setDefs();
+        if (!options.fields) setDefs();
         reset();
       }
     },
@@ -1664,6 +1680,8 @@ export function createPivotCore<Row>(options: PivotEngineOptions<Row>): PivotCor
   /** Applies a small row delta in place; returns false when a full recompute is needed. */
   function incremental(prev: readonly unknown[], next: readonly unknown[]): boolean {
     if (!view || !rowAx || !prev.length || next.length < prev.length || Object.values(model.filterBy).some((f) => 'value' in f)) return false;
+    // Ranges that start at the smallest value move with the data.
+    for (const level of levelCache.values()) if (level.autoStart) return false;
     const changed: number[] = [];
     const limit = Math.max(32, prev.length >> 6);
     for (let i = 0; i < prev.length; i++) if (prev[i] !== next[i] && changed.push(i) > limit) return false;
@@ -1784,9 +1802,10 @@ export function measureId(values: readonly PivotValueField[], k: number): string
 }
 
 const safePath = (key: string): Json[] => {
-  const end = key.lastIndexOf(']');
+  // Only the leading JSON array: the measure name after it may hold a `]` of its own.
+  const path = /^\[(?:"(?:[^"\\]|\\.)*"|[^"\]])*\]/.exec(key)?.[0];
   try {
-    const v = JSON.parse(end === -1 ? key : key.slice(0, end + 1)) as unknown;
+    const v = JSON.parse(path ?? key) as unknown;
     return Array.isArray(v) ? (v as Json[]) : [];
   } catch {
     return [];
