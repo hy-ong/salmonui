@@ -349,25 +349,41 @@ function proposedFilters<Row>(filters: readonly EntryLike[], command: DataGridCo
   }
 }
 
-function proposedPage(info: PageInfo, command: DataGridCommand): { page: number; pageSize: number } {
+/** The page and size a paging command leads to; null when it changes nothing or the engine rejects it (no before-event then). */
+function proposedPage(info: PageInfo, state: PagingState, command: DataGridCommand): { page: number; pageSize: number } | null {
+  const known = info.totalKnown !== false;
+  let pageSize = state.pageSize;
+  let last = known ? info.pageCount : Infinity;
+  // A page past the end of a known total steps from the last page, like the engine.
+  const current = Math.min(state.page, last);
+  let page: number;
   switch (command.type) {
     case 'paging.goToPage':
-      return { page: Number(command['page']), pageSize: info.pageSize };
+      page = command['page'] as number;
+      break;
     case 'paging.next':
-      return { page: info.page + 1, pageSize: info.pageSize };
+      page = current + 1;
+      break;
     case 'paging.previous':
-      return { page: info.page - 1, pageSize: info.pageSize };
+      page = current - 1;
+      break;
     case 'paging.first':
-      return { page: 1, pageSize: info.pageSize };
+      page = 1;
+      break;
     case 'paging.last':
-      return { page: info.pageCount, pageSize: info.pageSize };
-    case 'paging.setPageSize': {
-      const pageSize = Number(command['pageSize']);
-      return { page: Math.floor(info.start / pageSize) + 1, pageSize };
-    }
+      page = last;
+      break;
+    case 'paging.setPageSize':
+      pageSize = command['pageSize'] as number;
+      if (!Number.isInteger(pageSize) || pageSize < 1) return null;
+      if (known) last = Math.max(1, Math.ceil(info.totalRowCount / pageSize));
+      page = Math.min(Math.floor(((info.page - 1) * state.pageSize) / pageSize) + 1, last);
+      break;
     default:
-      return { page: info.page, pageSize: info.pageSize };
+      return null;
   }
+  if (!Number.isInteger(page) || page < 1 || page > last) return null;
+  return page === state.page && pageSize === state.pageSize ? null : { page, pageSize };
 }
 
 // ---------------------------------------------------------------------------
@@ -547,7 +563,8 @@ export class DataGridQueryUi<Row> {
           const [previousPage, previousPageSize] = ((before as string | undefined) ?? `${state.page}:${state.pageSize}`).split(':').map(Number) as [number, number];
           return gridEvent<DataGridPageChangeEvent>(type, source, { page: state.page, previousPage, pageSize: state.pageSize, previousPageSize });
         }
-        const next = proposedPage(info, command);
+        const next = proposedPage(info, state, command);
+        if (!next) return null;
         return gridEvent<DataGridPageChangeEvent>(type, source, { page: next.page, previousPage: state.page, pageSize: next.pageSize, previousPageSize: state.pageSize });
       }
     }

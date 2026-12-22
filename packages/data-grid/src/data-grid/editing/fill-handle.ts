@@ -317,9 +317,8 @@ export class DataGridFillHandle<Row> {
       return;
     }
     const u = fillUnion(drag.rect, drag.target);
-    const rows = this.instance.getRowsElement();
     const rowEdge = (index: number, side: 'top' | 'bottom'): number => {
-      const el = rows?.querySelector<HTMLElement>(`:scope > [data-row-index="${index}"]`);
+      const el = this.instance.findRowElement(`[data-row-index="${index}"]`);
       if (el) {
         const rect = el.getBoundingClientRect();
         return side === 'top' ? rect.top : rect.bottom;

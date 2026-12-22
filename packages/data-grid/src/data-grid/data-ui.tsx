@@ -97,7 +97,7 @@ export class DataGridDataUi<Row> {
     if (loading) this.announceLoading();
     else if (this.announced) {
       this.announced = false;
-      this.instance.interaction.announce(this.instance.text('loaded', { count: this.instance.engine.getSnapshot().rows.count }));
+      this.instance.interaction.announce(this.instance.text('loaded', { count: this.instance.interaction.dataCount() }));
     }
   }
 

@@ -261,3 +261,13 @@ describe('save events after the write settles', () => {
     unmount();
   });
 });
+
+describe('loaded announcement', () => {
+  it('counts data rows, not group captions', () => {
+    const m = make({ grouping: { groupBy: ['active'] } });
+    const unmount = m.mount();
+    assert.ok(m.engine.getSnapshot().rows.count > 5, 'captions are rows of the view');
+    assert.equal(m.interaction.dataCount(), 5);
+    unmount();
+  });
+});

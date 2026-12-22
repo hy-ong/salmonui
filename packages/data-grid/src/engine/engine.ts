@@ -853,8 +853,13 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
     }
     setBaseModel();
     resolvePendingTypes();
-    setData({ status: 'ready', error: null, totalRowCount: event.totalRowCount ?? event.rows.length });
+    setData({ status: 'ready', error: null, totalRowCount: event.totalRowCount ?? eventTotal(event) });
     flush();
+  }
+
+  /** Total of an event that leaves it out. The rows of a source that pages are one page: a patch moves the known total by its rows. */
+  function eventTotal(event: DataSourceEvent<Row>): number {
+    return event.type === 'patch' && data.paging !== null ? Math.max(event.rows.length, data.totalRowCount + event.added.length - event.removed.length) : event.rows.length;
   }
 
   /** Largest change (rows touched) still applied incrementally; beyond it a full recompute is cheaper. */

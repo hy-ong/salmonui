@@ -357,7 +357,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   // The adaptive bar is a sibling of role="grid" (a grid may own rows and rowgroups only).
   // The `adaptive` render feature owns the bar and the sheet slot (inert `null` without it).
   const { AdaptiveBar, AdaptiveOverlays } = instance.features.parts;
-  const adaptiveBar: ReactNode = adaptive?.active && AdaptiveBar ? <AdaptiveBar view={adaptive} /> : null;
+  const adaptiveBar: ReactNode = adaptive?.active && AdaptiveBar ? <AdaptiveBar view={adaptive} dir={direction} /> : null;
   // The group drop area is a sibling before role="grid" too (a region owned by a grid fails aria-required-children);
   // DOM order keeps the Tab flow (toolbar, group chips, then the grid's single tab stop).
   // The `grouping` render feature owns the part (inert `null` without it).

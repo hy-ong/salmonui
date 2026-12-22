@@ -495,7 +495,7 @@ export class DataGridEditController<Row> {
     const target = event.target as Element;
     if (this.ownTarget(target) !== target) return;
     if (target.closest('.salmon-data-grid-editor, .salmon-data-grid-command')) return;
-    const cell = target.closest<HTMLElement>('.salmon-data-grid-rows .salmon-data-grid-cell, .salmon-data-grid-added-rows .salmon-data-grid-cell');
+    const cell = target.closest<HTMLElement>('.salmon-data-grid-rows .salmon-data-grid-cell, .salmon-data-grid-frozen-rows .salmon-data-grid-cell, .salmon-data-grid-added-rows .salmon-data-grid-cell');
     const rowId = cell?.closest<HTMLElement>('[data-row-id]')?.dataset['rowId'];
     const columnId = cell?.dataset['columnId'];
     if (!cell || rowId === undefined || columnId === undefined || rowId.startsWith('__g')) return;

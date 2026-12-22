@@ -1003,7 +1003,7 @@ export class DataGridInteraction<Row> {
   readonly onMouseDown = (event: ReactMouseEvent<HTMLElement>): void => {
     if (!event.shiftKey || event.button !== 0) return;
     const target = event.target as Element;
-    if (target.closest('.salmon-data-grid-rows [data-row-id]') && !isEditable(target)) {
+    if (target.closest('.salmon-data-grid-rows [data-row-id], .salmon-data-grid-frozen-rows [data-row-id]') && !isEditable(target)) {
       event.preventDefault();
       const cell = target.closest<HTMLElement>('.salmon-data-grid-cell');
       cell?.focus({ preventScroll: true });
@@ -1014,7 +1014,7 @@ export class DataGridInteraction<Row> {
   readonly onClick = (event: ReactMouseEvent<HTMLElement>): void => {
     if (event.defaultPrevented || event.button !== 0) return;
     const target = event.target as Element;
-    const rowEl = target.closest<HTMLElement>('.salmon-data-grid-rows [data-row-id]');
+    const rowEl = target.closest<HTMLElement>('.salmon-data-grid-rows [data-row-id], .salmon-data-grid-frozen-rows [data-row-id]');
     const root = this.instance.root;
     if (!rowEl || !root || !root.contains(rowEl)) return;
     const rowId = rowEl.dataset['rowId'] as RowId;
@@ -1272,7 +1272,7 @@ export class DataGridInteraction<Row> {
             }, LOADING_DELAY);
           } else if (status === 'ready' && this.announcedLoading) {
             this.announcedLoading = false;
-            this.announce(this.text('loaded', { count: engine.getSnapshot().rows.count }));
+            this.announce(this.text('loaded', { count: this.dataCount() }));
           } else if (status === 'error') {
             const snap = engine.getSnapshot();
             const error = snap.data.error;
@@ -1302,13 +1302,17 @@ export class DataGridInteraction<Row> {
     };
   }
 
-  private filteredCount(): number {
-    const info = (this.engine as unknown as { paging?: { getInfo(): { totalRowCount: number } } }).paging?.getInfo();
-    if (info) return info.totalRowCount;
-    // Grouped rows: the captions and footers of the view are not rows the filter found.
+  /** Data rows of the view, for announcements: without group captions, group footers and detail rows, with the pinned rows. */
+  dataCount(): number {
     const rows = this.engine.getSnapshot().rows;
     let view = rows.view;
     while (view?.inner) view = view.inner;
-    return view?.kind === 'grouped' ? view.dataCount : rows.count;
+    return view?.kind === 'grouped' || view?.kind === 'plain' ? view.dataCount + (rows.pinned?.length ?? 0) : rows.count;
+  }
+
+  private filteredCount(): number {
+    const info = (this.engine as unknown as { paging?: { getInfo(): { totalRowCount: number } } }).paging?.getInfo();
+    if (info) return info.totalRowCount;
+    return this.dataCount();
   }
 }

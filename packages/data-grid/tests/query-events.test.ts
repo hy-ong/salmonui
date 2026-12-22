@@ -182,6 +182,17 @@ describe('page events', () => {
     m.unmount();
   });
 
+  it('a paging command that leads nowhere (previous on the first page, next on the last) raises no before-event', () => {
+    const before: number[] = [];
+    const m = make({ paging: { pageSize: 10 }, onBeforePageChange: (e) => before.push(e.page) });
+    m.instance.dispatchFrom('pointer', { type: 'paging.previous' });
+    m.instance.dispatchFrom('pointer', { type: 'paging.last' });
+    m.instance.dispatchFrom('pointer', { type: 'paging.next' });
+    assert.deepEqual(before, [3]);
+    assert.equal(m.api.getPageInfo()?.page, 3);
+    m.unmount();
+  });
+
   it('a cancelled paging command keeps the page and fires no onPageChange', () => {
     let after = 0;
     let errors = 0;

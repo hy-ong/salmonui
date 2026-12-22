@@ -65,6 +65,7 @@ import { catalogOf, createDataGridText, localeTextOverrides, resolveDir, syncGlo
 import { DataGridStatePersistence } from './state-api.js';
 import { resolveLocaleText } from '@salmonui/data-grid/engine/locale';
 import { rowNumberColumnDef } from './row-number.js';
+import { hasChildRelation, withChildRelation } from './child-relation.js';
 import { mountDataErrorEvents } from './data-errors.js';
 import { DataGridDataUi } from './data-ui.js';
 import type { DataGridApi, DataGridColumn, DataGridProps, DataGridSelection, DataGridVirtualization } from './types.js';
@@ -343,6 +344,12 @@ export class DataGridInstance<Row> {
       // source is subscribed and read in mount(), never here.
       deferDataSource: true,
     }) as DataGridOptions<Row>;
+    if (!isDataSource(data) && hasChildRelation(data)) {
+      // An array child grid: rows added to it get the relation field, as a child data source gives them.
+      const local = options.dataSource as LocalDataSource<Row>;
+      const write = local.write;
+      local.write = (request) => write(withChildRelation(this.props.data, request));
+    }
     this.engine = createDataGridEngine(options);
     const autoHeight = props.height === 'auto';
     const virtualization = virtualizationOf(props.virtualization);
@@ -607,6 +614,11 @@ export class DataGridInstance<Row> {
 
   getRowsElement(): HTMLDivElement | null {
     return this.rowsElement;
+  }
+
+  /** The rendered row of this grid that matches `selector`: a scrolling row, or a pinned or sticky row in the rowgroups beside them. */
+  findRowElement(selector: string): HTMLElement | null {
+    return this.rowsElement?.parentElement?.querySelector<HTMLElement>(`:scope > [role="rowgroup"] > ${selector}`) ?? null;
   }
 
   /** getServerSnapshot for fine-grained reads: the value the server rendered for `key`, frozen until mount. */

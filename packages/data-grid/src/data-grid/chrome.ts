@@ -938,8 +938,11 @@ export class DataGridChrome<Row> {
       const id = headerId();
       const column = this.column(id);
       if (!column || id === null || interaction.isSelectionColumn(column)) return false;
+      const visible = this.engine.getSnapshot().columns.visible;
       this.instance.focusAfterCommit = id;
       this.pin(id, pinned, 'keyboard');
+      // Cancelled or without effect: no commit follows, and a later one must not take the focus.
+      if (this.engine.getSnapshot().columns.visible === visible) this.instance.focusAfterCommit = null;
       return true;
     };
     // Key command names are engine keymap ids (keyboard.ts).

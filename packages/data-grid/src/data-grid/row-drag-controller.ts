@@ -321,9 +321,7 @@ export class RowDragController<Row> {
   }
 
   private markDragged(rowIds: readonly RowId[], on: boolean): void {
-    const rows = this.instance.getRowsElement();
-    if (!rows) return;
-    for (const id of rowIds) rows.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(id)}"]`)?.toggleAttribute('data-dragging', on);
+    for (const id of rowIds) this.instance.findRowElement(`[data-row-id="${CSS.escape(id)}"]`)?.toggleAttribute('data-dragging', on);
   }
 
   /** One animation frame: hit test, at most one `over` dispatch, indicator and preview writes, auto-scroll, `onRowDrag`. */
@@ -429,12 +427,12 @@ export class RowDragController<Row> {
     if (!indicator || !root) return;
     const over = show ? (this.facade().getSession()?.over ?? null) : null;
     const rows = this.instance.getRowsElement();
-    rows?.querySelector('[data-drop-into]')?.removeAttribute('data-drop-into');
+    this.instance.findRowElement('[data-drop-into]')?.removeAttribute('data-drop-into');
     if (!over) {
       delete indicator.dataset['visible'];
       return;
     }
-    const rowEl = rows?.querySelector<HTMLElement>(`:scope > [data-row-index="${over.index}"]`) ?? null;
+    const rowEl = this.instance.findRowElement(`[data-row-index="${over.index}"]`);
     indicator.dataset['invalid'] = over.valid ? 'false' : 'true';
     if (over.position === 'into') {
       rowEl?.setAttribute('data-drop-into', over.valid ? '' : 'invalid');

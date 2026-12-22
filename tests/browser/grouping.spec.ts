@@ -73,6 +73,15 @@ test.describe('grouping', () => {
     await expect(page.locator('.salmon-data-grid-group-chip')).toHaveCount(1);
     await expect(page.locator('.salmon-data-grid-group-caption').first()).toBeVisible();
     expect(await groupEvents(page)).toContainEqual(expect.objectContaining({ type: 'change', action: 'group', field: 's1', groupBy: ['s1'] }));
+    // A press released outside the chip leaves no drag behind when the pointer comes back.
+    const chip = page.locator('.salmon-data-grid-group-chip[data-column-id="s1"]');
+    const cb = (await chip.locator('.salmon-data-grid-group-chip__label').boundingBox())!;
+    await page.mouse.move(cb.x + 3, cb.y + cb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(cb.x + 3, cb.y + 200);
+    await page.mouse.up();
+    await page.mouse.move(cb.x + cb.width - 3, cb.y + cb.height / 2, { steps: 3 });
+    await expect(chip).not.toHaveAttribute('data-dragging');
     // Ctrl+Space on the focused "Text 2" header groups by it.
     await page.locator('.salmon-data-grid-header-cell[data-column-id="s2"]').focus();
     await page.keyboard.press('Control+Space');

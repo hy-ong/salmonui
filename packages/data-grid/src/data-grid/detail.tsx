@@ -22,8 +22,9 @@ import {
 } from 'react';
 import type { FocusTarget, DataSource, RowId, RowSnapshot } from '@salmonui/data-grid/engine';
 import { detailParentId, type DetailLoadSnapshot } from '@salmonui/data-grid/engine/expansion';
-import { childRowsOf, createChildDataSource, readField } from '@salmonui/data-grid/engine/hierarchy';
+import { childRowsOf, createChildDataSource, readField, stampRelation } from '@salmonui/data-grid/engine/hierarchy';
 import { useEngineSelector, useDataGridInstance, useDataGridRender, useDataGridText } from './context.js';
+import { setChildRelation } from './child-relation.js';
 import { childRowIdOf, DETAIL_COLUMN_ID, detailUiOf, type DataGridDetailUi } from './detail-config.js';
 import { customIcon, useDataGridIcons } from './icons.js';
 import type { DataGridChildGrid, DataGridDetailContext, DataGridDetailStatus } from './detail-types.js';
@@ -284,10 +285,13 @@ function DataGridChildGridHostImpl({ parentRowId, row, childGrid }: ChildHostPro
   const raw = typeof data === 'function' ? data({ rowId: parentRowId, row, depth }) : data;
   const getRowId = useMemo(() => childRowIdOf(childGrid), [childGrid]);
   // Arrays are indexed once by join value (O(1) per parent); sources are scoped by the relation filter.
-  const childData = useMemo(
-    () => (Array.isArray(raw) ? childRowsOf(raw as readonly unknown[], cf, value) : createChildDataSource(raw as DataSource<unknown>, { childField: cf, value, getRowId: getRowId as never })),
-    [raw, cf, value, getRowId],
-  );
+  const childData = useMemo(() => {
+    const scope = { childField: cf, value, getRowId: getRowId as never };
+    if (!Array.isArray(raw)) return createChildDataSource(raw as DataSource<unknown>, scope);
+    const rows = childRowsOf(raw as readonly unknown[], cf, value);
+    setChildRelation(rows, (request) => stampRelation(request, scope));
+    return rows;
+  }, [raw, cf, value, getRowId]);
   const ui = uiOf(instance);
   const ref = useCallback(
     (api: DataGridApi<unknown> | null) => {
