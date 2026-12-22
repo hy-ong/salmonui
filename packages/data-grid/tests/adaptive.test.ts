@@ -81,6 +81,9 @@ describe('adaptive SSR', () => {
     const sorted = render({ rows: 3, adaptive: { rowLayout: 'vertical' }, modules: [createSortModule()] as never, sorting: true });
     assert.match(sorted, /role="toolbar" aria-label="Data Grid actions" class="salmon-data-grid-adaptive-bar"/);
     assert.match(sorted, /salmon-data-grid-adaptive-bar__sort/);
+    // The bar is outside the root: it carries the grid direction itself.
+    const rtl = render({ rows: 3, adaptive: { rowLayout: 'vertical' }, modules: [createSortModule()] as never, sorting: true, dir: 'rtl' });
+    assert.match(rtl, /class="salmon-data-grid-adaptive-bar" dir="rtl"/);
     assert.doesNotMatch(sorted, /salmon-data-grid-adaptive-bar__multi/, 'the multi-select toggle appears after a touch selection');
   });
 });

@@ -98,8 +98,8 @@ export interface DataGridFeatureParts {
   readonly rowDragColumn: ((header: string, pinned: boolean) => DataGridColumn<unknown>) | null;
   /** Vertical (card) row of the adaptive layout (`adaptive`), rendered by the body in place of a row. */
   readonly CardRow: ComponentType<DataGridCardRowProps<unknown>> | null;
-  /** Adaptive action bar (`adaptive`), a sibling before `role="grid"`. */
-  readonly AdaptiveBar: ComponentType<{ readonly view: AdaptiveView }> | null;
+  /** Adaptive action bar (`adaptive`), a sibling before `role="grid"` (`dir` of the grid). */
+  readonly AdaptiveBar: ComponentType<{ readonly view: AdaptiveView; readonly dir?: 'ltr' | 'rtl' | undefined }> | null;
   /** Slot of the adaptive sort and filter sheets (`adaptive`; the sheets are the lazy adaptive chunk). */
   readonly AdaptiveOverlays: ComponentType | null;
   /** Row of a block that is not loaded yet (`infiniteScroll`), rendered by the body for `kind: 'loading'` rows. */

@@ -94,7 +94,8 @@ export const DataGridCardRow = memo(DataGridCardRowImpl) as <Row>(props: DataGri
 // Adaptive bar
 // ---------------------------------------------------------------------------
 
-function DataGridAdaptiveBarImpl({ view }: { view: AdaptiveView }) {
+/** `dir`: the resolved grid direction (the bar is outside the root's `dir`). */
+function DataGridAdaptiveBarImpl({ view, dir }: { view: AdaptiveView; dir?: 'ltr' | 'rtl' | undefined }) {
   const instance = useDataGridInstance<unknown>();
   // The `adaptive` feature that renders these parts sets the controller at creation.
   const adaptive = instance.adaptive as DataGridAdaptiveController<unknown>;
@@ -120,6 +121,7 @@ function DataGridAdaptiveBarImpl({ view }: { view: AdaptiveView }) {
       role="toolbar"
       aria-label={text('adaptiveBarLabel')}
       className="salmon-data-grid-adaptive-bar"
+      dir={dir}
       // F6 / Shift+F6 move to the next grid region.
       onKeyDown={(event) => {
         if (instance.interaction.regionKey(event.nativeEvent)) event.preventDefault();
