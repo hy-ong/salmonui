@@ -15,6 +15,7 @@ export const stars = (
     ref={(el: HTMLElement | null) => void el}
   />
 );
+export const tips = <Rating clearOnReselect={false} keyboard={false} tooltips={['Bad', <b key="2">Good</b>]} />;
 // @ts-expect-error labelPlacement is top, bottom, start or end
 export const badPlacement = <Rating labelPlacement="left" />;
 // @ts-expect-error precision is full, half, quarter or exact

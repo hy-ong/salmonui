@@ -43,6 +43,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'تازالاۋ',
   showPassword: 'قۇپيا سٶزدٸ كٶرسەتۋ',
+  search: 'ىزدەۋ',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -68,6 +69,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'مينيمۋم',
   end: 'ماكسيمۋم',
+  thumb: '{0}-ٴمان',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -89,6 +91,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'فايلدار تىم كوپ (ەڭ كوبى: {0})',
   upload: 'جۇكتەپ سالۋ مۇمكىن بولمادى',
   remove: 'الىپ تاستاۋ مۇمكىن بولمادى',
+  previewFile: 'الدىن الا قاراۋ: {0}',
+  downloadFile: 'جۇكتەپ الۋ: {0}',
+  rejected: 'فايل قابىلدانبادى',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -118,6 +123,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'جارىقتىق',
   hue: 'رەڭك',
   alpha: 'الفا',
+  format: 'ٴتۇس ٴپىشىمى',
+  solid: 'ٴبىرتۇستى',
+  gradient: 'گراديەنت',
+  stop: '{0}-ٴتۇس نۇكتەسى',
   colorName,
   hueName,
 });

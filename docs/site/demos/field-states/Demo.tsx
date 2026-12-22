@@ -91,7 +91,7 @@ export default function FieldStatesDemo() {
         />
         <TextField label="Nickname (uncontrolled)" placeholder="Optional" defaultValue="" endAdornment=".dev" size={size} disabled={disabled} readOnly={readOnly} />
         <NumberField label="Budget" locale={locale} currency="EUR" defaultValue={1234.5} size={size} disabled={disabled} readOnly={readOnly} description="Formatted with the chosen locale on blur" />
-        <Slider label="Balance" defaultValue={30} fill valueLabel={{ show: 'focus' }} disabled={disabled} readOnly={readOnly} description="Arrow keys follow the direction: in RTL, ArrowLeft increases" />
+        <Slider label="Balance" defaultValue={30} valueLabel={{ show: 'focus' }} disabled={disabled} readOnly={readOnly} description="Arrow keys follow the direction: in RTL, ArrowLeft increases" />
         <Rating label="Mood" defaultValue={3} disabled={disabled} readOnly={readOnly} size={size} />
       </div>
       <p className="demo-status">Name: {JSON.stringify(name)}</p>

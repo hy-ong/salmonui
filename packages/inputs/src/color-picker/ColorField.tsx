@@ -7,7 +7,7 @@ import { NULL_CONTROL, useFormControl } from '@salmonui/core/internal/field/form
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
-import { clearOnEscape, InputGroup } from '../internal/input-group/input-group.js';
+import { clearOnEscape, InputGroup, type FieldAppearanceProps } from '../internal/input-group/input-group.js';
 import { isColor, toColor, type Color, type ColorFormat, type ColorInput } from './color.js';
 import type { ColorChangeSource } from './control.js';
 import { ColorSwatch } from './ColorSwatch.js';
@@ -32,7 +32,7 @@ declare module '@salmonui/core/locale' {
 
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'size' | 'type' | 'className' | 'style' | 'children'>;
 
-export interface ColorFieldProps extends FieldCommonProps, FieldWidthProps, NativeInput {
+export interface ColorFieldProps extends FieldCommonProps, FieldWidthProps, FieldAppearanceProps, NativeInput {
   readonly value?: ColorInput | null | undefined;
   readonly defaultValue?: ColorInput | null | undefined;
   /** Called with the entry in `valueFormat` after it parses (blur or Enter), or null when emptied. */
@@ -51,11 +51,11 @@ export interface ColorFieldProps extends FieldCommonProps, FieldWidthProps, Nati
   readonly ref?: Ref<HTMLInputElement> | undefined;
 }
 
-const OWN = new Set(['fullWidth', 'value', 'defaultValue', 'onValueChange', 'valueFormat', 'clearable', 'showSwatch', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'name', 'form', 'onBlur', 'onKeyDown', 'onChange']);
+const OWN = new Set(['fullWidth', 'variant', 'warning', 'value', 'defaultValue', 'onValueChange', 'valueFormat', 'clearable', 'showSwatch', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'name', 'form', 'onBlur', 'onKeyDown', 'onChange']);
 
 /**
- * A text field for a color: accepts hex, `rgb()` and
- * `hsl()` text and parses it on blur or Enter (`parseColor`); text that
+ * A text field for a color: accepts hex, `rgb()`,
+ * `hsl()` and `hsb()` text and parses it on blur or Enter (`parseColor`); text that
  * does not parse is reverted. Shows the value in `valueFormat`, a swatch
  * preview and the shared field parts. A hidden input with `name` submits the
  * value.
@@ -90,9 +90,10 @@ export function ColorField(ownProps: ColorFieldProps): ReactNode {
 
   return (
     <FieldStateContext value={field}>
-      <div className={cx('salmon-field salmon-color-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} {...field.rootProps}>
+      <div className={cx('salmon-field salmon-color-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} data-warning={props.warning ? '' : undefined} {...field.rootProps}>
         <FieldLabel field={field} className={props.classNames?.label}>{props.label}</FieldLabel>
         <InputGroup
+          variant={props.variant}
           size={props.size}
           start={props.showSwatch === false ? null : <ColorSwatch color={color} aria-label="" />}
           end={props.endAdornment}

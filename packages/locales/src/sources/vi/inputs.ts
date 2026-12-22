@@ -44,6 +44,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Xóa',
   showPassword: 'Hiện mật khẩu',
+  search: 'Tìm kiếm',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -69,6 +70,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Tối thiểu',
   end: 'Tối đa',
+  thumb: 'Giá trị {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -90,6 +92,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Nhiều hơn {0} tệp',
   upload: 'Tải lên thất bại',
   remove: 'Gỡ bỏ thất bại',
+  previewFile: 'Xem trước {0}',
+  downloadFile: 'Tải xuống {0}',
+  rejected: 'Tệp bị từ chối',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -119,6 +124,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Độ sáng',
   hue: 'Sắc độ',
   alpha: 'Alpha',
+  format: 'Định dạng màu',
+  solid: 'Đơn sắc',
+  gradient: 'Chuyển màu',
+  stop: 'Điểm dừng màu {0}',
   colorName,
   hueName,
 });

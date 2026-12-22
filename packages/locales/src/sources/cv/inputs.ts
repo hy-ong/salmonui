@@ -43,6 +43,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Тасат',
   showPassword: 'Паролĕ кăтарт',
+  search: 'Шыра',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -68,6 +69,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Чи пӗчӗкки',
   end: 'Чи пысӑкки',
+  thumb: 'Пӗлтерӗш {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -89,6 +91,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Файл ытла нумай, чи нумаййи: {0}',
   upload: 'Тиеме май килмерӗ',
   remove: 'Кӑларса пӑрахма май килмерӗ',
+  previewFile: 'Умкурӑм: {0}',
+  downloadFile: 'Тиесе ил: {0}',
+  rejected: 'Файла йышӑнман',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -118,6 +123,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Ҫутӑлӑх',
   hue: 'Тӗс сӗмӗ',
   alpha: 'Витӗр курӑнманни',
+  format: 'Тӗс форматӗ',
+  solid: 'Пӗр тӗслӗ',
+  gradient: 'Градиент',
+  stop: 'Тӗс пӑнчӗ {0}',
   colorName,
   hueName,
 });

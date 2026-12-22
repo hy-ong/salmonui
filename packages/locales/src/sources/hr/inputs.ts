@@ -45,6 +45,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Očisti',
   showPassword: 'Prikaži lozinku',
+  search: 'Pretraži',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -70,6 +71,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Najmanja vrijednost',
   end: 'Najveća vrijednost',
+  thumb: 'Vrijednost {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -91,6 +93,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Više od {0} datoteke', few: 'Više od {0} datoteke', other: 'Više od {0} datoteka' },
   upload: 'Prijenos nije uspio',
   remove: 'Uklanjanje nije uspjelo',
+  previewFile: 'Pretpregledaj: {0}',
+  downloadFile: 'Preuzmi: {0}',
+  rejected: 'Datoteka je odbijena',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -120,6 +125,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Svjetlina',
   hue: 'Nijansa',
   alpha: 'Alfa',
+  format: 'Format boje',
+  solid: 'Jednobojno',
+  gradient: 'Gradijent',
+  stop: 'Točka boje {0}',
   colorName,
   hueName,
 });

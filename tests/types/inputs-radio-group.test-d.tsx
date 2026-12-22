@@ -9,6 +9,8 @@ export const group = (
     <Radio value="a">A</Radio>
   </RadioGroup>
 );
+export const numbers = <RadioGroup appearance="button" fullWidth options={[1, 2]} onValueChange={(v) => v satisfies number} />;
+export const fallback = <RadioGroup defaultValue="a" onValueChange={(v) => expectType<Equal<typeof v, string>>(true)} />;
 // @ts-expect-error Radio needs a value
 export const noValue = <Radio />;
 // @ts-expect-error orientation is vertical or horizontal

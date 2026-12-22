@@ -53,6 +53,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Borrar',
   showPassword: 'Mostrar contraseña',
+  search: 'Buscar',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -78,6 +79,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Mínimo',
   end: 'Máximo',
+  thumb: 'Valor {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -99,6 +101,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Más de {0} archivo', many: 'Más de {0} de archivos', other: 'Más de {0} archivos' },
   upload: 'Error al subir',
   remove: 'Error al quitar',
+  previewFile: 'Previsualizar {0}',
+  downloadFile: 'Descargar {0}',
+  rejected: 'Archivo rechazado',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -128,6 +133,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Brillo',
   hue: 'Tono',
   alpha: 'Opacidad',
+  format: 'Formato de color',
+  solid: 'Sólido',
+  gradient: 'Degradado',
+  stop: 'Punto de color {0}',
   colorName,
   hueName,
 });

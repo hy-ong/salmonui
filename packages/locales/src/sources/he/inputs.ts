@@ -52,6 +52,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'ניקוי',
   showPassword: 'הצגת הסיסמה',
+  search: 'חיפוש',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -77,6 +78,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'מינימום',
   end: 'מקסימום',
+  thumb: 'ערך {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -98,6 +100,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'יותר מקובץ אחד ({0})', two: 'יותר מ-{0} קבצים', other: 'יותר מ-{0} קבצים' },
   upload: 'ההעלאה נכשלה',
   remove: 'ההסרה נכשלה',
+  previewFile: 'תצוגה מקדימה: {0}',
+  downloadFile: 'הורדה: {0}',
+  rejected: 'הקובץ נדחה',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -127,6 +132,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'בהירות',
   hue: 'גוון',
   alpha: 'אטימות',
+  format: 'תבנית צבע',
+  solid: 'אחיד',
+  gradient: 'מעבר צבעים',
+  stop: 'נקודת צבע {0}',
   colorName,
   hueName,
 });

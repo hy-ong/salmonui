@@ -38,6 +38,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Variants, as the input group draws them. */
+.salmon-otp-field[data-variant='filled'] .salmon-otp-cell {
+  border-color: transparent;
+  background: var(--salmon-surface-sunken);
+}
+
+.salmon-otp-field[data-variant='borderless'] .salmon-otp-cell {
+  border-color: transparent;
+  background: transparent;
+}
+
+.salmon-otp-field[data-variant='underlined'] .salmon-otp-cell {
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+}
+
 .salmon-otp-cell[data-placeholder] {
   color: var(--salmon-text-placeholder);
 }
@@ -60,6 +77,19 @@
 .salmon-field[data-size='lg'] .salmon-otp-cell {
   inline-size: var(--salmon-control-height-lg, 40px);
   block-size: var(--salmon-control-height-lg, 40px);
+}
+
+.salmon-otp-field[data-variant='filled'] .salmon-otp:focus-within .salmon-otp-cell[data-active] {
+  border-color: var(--salmon-border-selected);
+}
+
+.salmon-otp-field[data-variant='underlined'] .salmon-otp:focus-within .salmon-otp-cell[data-active] {
+  outline: none;
+  box-shadow: 0 1px 0 0 var(--salmon-border-selected);
+}
+
+.salmon-field[data-warning] .salmon-otp-cell {
+  border-color: var(--salmon-color-warning-border);
 }
 
 .salmon-field[data-invalid] .salmon-otp-cell {

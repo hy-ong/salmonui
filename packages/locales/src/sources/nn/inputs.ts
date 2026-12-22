@@ -45,6 +45,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Tøm',
   showPassword: 'Vis passord',
+  search: 'Søk',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -70,6 +71,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Minimum',
   end: 'Maksimum',
+  thumb: 'Verdi {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -91,6 +93,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Meir enn {0} fil', other: 'Meir enn {0} filer' },
   upload: 'Kunne ikkje laste opp',
   remove: 'Kunne ikkje fjerne',
+  previewFile: 'Førehandsvis {0}',
+  downloadFile: 'Last ned {0}',
+  rejected: 'Fila vart avvist',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -120,6 +125,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Lysstyrke',
   hue: 'Fargetone',
   alpha: 'Dekkevne',
+  format: 'Fargeformat',
+  solid: 'Einsfarga',
+  gradient: 'Gradient',
+  stop: 'Fargestopp {0}',
   colorName,
   hueName,
 });

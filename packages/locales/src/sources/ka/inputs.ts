@@ -43,6 +43,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'გასუფთავება',
   showPassword: 'პაროლის ჩვენება',
+  search: 'ძიება',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -68,6 +69,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'მინიმუმი',
   end: 'მაქსიმუმი',
+  thumb: 'მნიშვნელობა {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -89,6 +91,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'დასაშვებია მაქსიმუმ {0} ფაილი',
   upload: 'ატვირთვა ვერ მოხერხდა',
   remove: 'მოცილება ვერ მოხერხდა',
+  previewFile: 'გადახედვა: {0}',
+  downloadFile: 'ჩამოტვირთვა: {0}',
+  rejected: 'ფაილი უარყოფილია',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -118,6 +123,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'სიკაშკაშე',
   hue: 'ფერის ტონი',
   alpha: 'ალფა',
+  format: 'ფერის ფორმატი',
+  solid: 'ერთფეროვანი',
+  gradient: 'გრადიენტი',
+  stop: 'ფერის წერტილი {0}',
   colorName,
   hueName,
 });

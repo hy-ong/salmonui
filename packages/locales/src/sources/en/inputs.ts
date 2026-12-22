@@ -43,6 +43,7 @@ function colorName(color: ColorLike): string {
 export const textField = /* @__PURE__ */ Object.freeze({
   clear: 'Clear',
   showPassword: 'Show password',
+  search: 'Search',
 });
 
 export const maskedField = /* @__PURE__ */ Object.freeze({
@@ -68,6 +69,7 @@ export const rating = /* @__PURE__ */ Object.freeze({
 export const slider = /* @__PURE__ */ Object.freeze({
   start: 'Minimum',
   end: 'Maximum',
+  thumb: 'Value {0}',
 });
 
 export const fileUpload = /* @__PURE__ */ Object.freeze({
@@ -89,6 +91,9 @@ export const fileUpload = /* @__PURE__ */ Object.freeze({
   tooMany: { other: 'More than {0} files' },
   upload: 'Upload failed',
   remove: 'Remove failed',
+  previewFile: 'Preview {0}',
+  downloadFile: 'Download {0}',
+  rejected: 'File rejected',
 });
 
 export const signaturePad = /* @__PURE__ */ Object.freeze({
@@ -118,6 +123,10 @@ export const colorPicker = /* @__PURE__ */ Object.freeze({
   brightness: 'Brightness',
   hue: 'Hue',
   alpha: 'Alpha',
+  format: 'Color format',
+  solid: 'Solid',
+  gradient: 'Gradient',
+  stop: 'Color stop {0}',
   colorName,
   hueName,
 });

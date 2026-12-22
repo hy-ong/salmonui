@@ -44,6 +44,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'அழி',
   showPassword: 'கடவுச்சொல்லைக் காட்டு',
+  search: 'தேடு',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -69,6 +70,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'குறைந்தபட்சம்',
   end: 'அதிகபட்சம்',
+  thumb: 'மதிப்பு {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -90,6 +92,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'கோப்புகளின் எண்ணிக்கை வரம்பைத் தாண்டியது: {0}',
   upload: 'பதிவேற்றம் தோல்வியடைந்தது',
   remove: 'அகற்ற முடியவில்லை',
+  previewFile: 'முன்னோட்டம் காட்டு: {0}',
+  downloadFile: 'பதிவிறக்கு: {0}',
+  rejected: 'கோப்பு நிராகரிக்கப்பட்டது',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -119,6 +124,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'ஒளிர்வு',
   hue: 'நிறச்சாயல்',
   alpha: 'ஒளிபுகாமை',
+  format: 'நிற வடிவம்',
+  solid: 'ஒற்றை நிறம்',
+  gradient: 'சாய்வுநிறம்',
+  stop: 'நிற நிறுத்தம் {0}',
   colorName,
   hueName,
 });

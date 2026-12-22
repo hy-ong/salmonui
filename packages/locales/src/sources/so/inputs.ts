@@ -52,6 +52,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Nadiifi',
   showPassword: 'Muuji erayga sirta ah',
+  search: 'Raadi',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -77,6 +78,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Ugu yaraan',
   end: 'Ugu badnaan',
+  thumb: 'Qiimaha {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -98,6 +100,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Tirada ugu badan ee faylasha: {0}',
   upload: 'Kor u rariddu way fashilantay',
   remove: 'Ka saariddu way fashilantay',
+  previewFile: 'Horu-eeg: {0}',
+  downloadFile: 'Soo deji: {0}',
+  rejected: 'Faylka waa la diiday',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -127,6 +132,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Iftiin',
   hue: 'Nooca midabka',
   alpha: 'Daahnaan',
+  format: 'Qaabka midabka',
+  solid: 'Hal midab',
+  gradient: 'Midab isbeddel',
+  stop: 'Barta midabka {0}',
   colorName,
   hueName,
 });

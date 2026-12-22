@@ -45,6 +45,9 @@ form reset).
 
 ## Clearing, highlighting and labels
 
+- Picking the selected step again (a click or Space) clears to `min` with
+  `details.reason` `'clear'`; `clearOnReselect={false}` keeps the value.
+  The hover preview stays filled until the pointer leaves.
 - `clearable` adds a clear button (named by `localeText.clear`, default
   "Clear rating") while the value is above `min`; clearing sets
   `min` and focuses the first radio.
@@ -73,6 +76,15 @@ pointer listeners exist only while the callback is bound.
 the Rating stylesheet (the Layout Tooltip component is not required) and is
 decorative: the radio's name already carries the value.
 
+`tooltips` gives one bubble per item (both halves of an item share it) and
+shows the bubble without `showTooltip`; an item without an entry has none.
+A string entry is also the radio's `aria-description`. `renderTooltip`
+takes precedence over `tooltips`.
+
+```tsx
+<Rating label="Service" tooltips={['Bad', 'Poor', 'Fair', 'Good', 'Great']} />
+```
+
 ## Form submission
 
 Give `name` to submit the value: the checked radio submits
@@ -89,8 +101,11 @@ forwarded.
 | Tab / Shift+Tab | Enters and leaves the rating (one tab stop) |
 | Arrow Right / Arrow Up | Next step (in RTL, Arrow Left is next) |
 | Arrow Left / Arrow Down | Previous step (in RTL, Arrow Right is previous) |
-| Space | Selects the focused step |
+| Space | Selects the focused step; on the selected one, clears to `min` |
 | Enter or Space on the clear button | Clears to `min` |
+
+`keyboard={false}` makes the arrow keys and Space leave the value; the
+rating stays in the tab order.
 
 `readOnly` keeps the radios focusable and ignores changes (`aria-readonly`).
 Screen readers hear "3 of 5 stars, radio, 3 of 5" in the group named by
@@ -110,7 +125,8 @@ is final; the radios work and submit before hydration.
 - no visibility prop: React already renders conditionally. Use
   `{show && <Rating />}` or the `hidden` attribute.
 - no reset method: resetting is a value change of the owner. Call
-  `setValue(min)` on a controlled `value`; users clear with `clearable`.
+  `setValue(min)` on a controlled `value`; users clear by picking the selected
+  step again or with `clearable`.
 
 ## API
 
@@ -124,6 +140,8 @@ is final; the radios work and submit before hydration.
 | `readOnly`, `disabled`, `required` | `boolean` | `false` |
 | `clearable`, `highlightSelectedOnly`, `showLabel`, `showTooltip` | `boolean` | `false` |
 | `labelPlacement` | `'top' \| 'bottom' \| 'start' \| 'end'` | `'end'` |
+| `clearOnReselect`, `keyboard` | `boolean` | `true` |
+| `tooltips` | `readonly ReactNode[]` | |
 | `renderLabel`, `renderTooltip` | `({ value, count }) => ReactNode` | |
 | `icon`, `emptyIcon` | `ReactNode` | `'★'` |
 | `renderItem` | `({ index, state, fill }) => ReactNode` | |

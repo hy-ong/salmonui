@@ -46,6 +46,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Yi firi mu',
   showPassword: 'Kyerɛ twa-mu-asɛm',
+  search: 'Hwehwɛ',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -71,6 +72,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Deɛ ɛsua koraa',
   end: 'Deɛ ɛdɔɔso koraa',
+  thumb: 'Boɔ {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -92,6 +94,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Fael no boro {0}',
   upload: 'Wɔantumi amfa anto so',
   remove: 'Wɔantumi anyi amfiri hɔ',
+  previewFile: 'Hwɛ {0} kan',
+  downloadFile: 'Twe {0}',
+  rejected: 'Wɔannye fael no',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -121,6 +126,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Hyerɛn',
   hue: 'Ahosuo su',
   alpha: 'Sɛdeɛ ɛkata soɔ',
+  format: 'Ahosuo nhyehyɛeɛ',
+  solid: 'Ahosuo baako',
+  gradient: 'Ahosuo nsesaeɛ',
+  stop: 'Ahosuo gyinabea {0}',
   colorName,
   hueName,
 });

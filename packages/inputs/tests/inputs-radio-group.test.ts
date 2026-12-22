@@ -76,4 +76,18 @@ describe('RadioGroup markup', () => {
     assert.equal(attr(out, 'fieldset', 'aria-readonly'), 'true');
     assert.ok(inputs(out).slice(0, 2).every((i) => !i.includes('disabled')));
   });
+
+  it('options with number and boolean values check by the original type', () => {
+    const items = inputs(html(h(RadioGroup<number | boolean>, { label: 'G', defaultValue: false, options: [0, { value: false, label: 'No' }] })));
+    assert.deepEqual(items.map((i) => /value="([^"]*)"/.exec(i)?.[1]), ['0', 'false']);
+    assert.deepEqual(items.map((i) => i.includes('checked=""')), [false, true]);
+  });
+
+  it('appearance button marks the items, defaults to horizontal and keeps native radios', () => {
+    const out = group({ appearance: 'button', fullWidth: true });
+    assert.match(out, /<div[^>]*data-appearance="button"[^>]*data-full-width=""/);
+    assert.equal(attr(out, 'fieldset', 'data-orientation'), 'horizontal');
+    assert.equal(inputs(out).length, 3);
+    assert.doesNotMatch(group(), /data-appearance|data-full-width/);
+  });
 });

@@ -10,6 +10,8 @@ export const group = (
     <Checkbox value="a">A</Checkbox>
   </CheckboxGroup>
 );
+export const numbers = <CheckboxGroup options={[1, 2]} onValueChange={(v, d) => [v satisfies readonly number[], d.item satisfies number | undefined]} />;
+export const fallback = <CheckboxGroup defaultValue={['a']} onValueChange={(v) => expectType<Equal<typeof v, readonly string[]>>(true)} />;
 // @ts-expect-error the checked value is a boolean
 export const bad = <Checkbox checked="yes" />;
 // @ts-expect-error labelPlacement is start or end

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useRef, type ChangeEvent, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type ChangeEvent, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
@@ -12,7 +12,7 @@ import type { LocaleMessage } from '@salmonui/core/format';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { ChoiceGroupFrame, details, useChangeSource, useFirstInput, type ChoiceChangeDetails } from '../internal/toggle-input.js';
 
-/** Second argument of `onValueChange`: `'select'` (click, arrow keys), `'clear'` (clear button) or `'reset'` (form reset). */
+/** Second argument of `onValueChange`: `'select'` (click, arrow keys), `'clear'` (clear button, or the selected step picked again) or `'reset'` (form reset). */
 export type RatingChangeDetails = ChoiceChangeDetails<'select' | 'clear' | 'reset'>;
 
 /** Fill state of one item. */
@@ -49,6 +49,10 @@ export interface RatingProps extends FieldCommonProps {
   readonly precision?: 'full' | 'half' | 'quarter' | 'exact' | undefined;
   /** Shows a clear button while the value is above `min`. */
   readonly clearable?: boolean | undefined;
+  /** Picking the selected step again clears to `min`. Default `true`. */
+  readonly clearOnReselect?: boolean | undefined;
+  /** `false`: arrow keys and Space leave the value; the radios stay focusable. Default `true`. */
+  readonly keyboard?: boolean | undefined;
   /** Fills only the selected item. */
   readonly highlightSelectedOnly?: boolean | undefined;
   /** Shows the value next to the items. */
@@ -65,6 +69,8 @@ export interface RatingProps extends FieldCommonProps {
   /** Shows a value bubble over the hovered or focused step. */
   readonly showTooltip?: boolean | undefined;
   readonly renderTooltip?: ((ctx: { readonly value: number; readonly count: number }) => ReactNode) | undefined;
+  /** Bubble text per item (both halves share it); shows the bubble like `showTooltip`. */
+  readonly tooltips?: readonly ReactNode[] | undefined;
   /** The step under the pointer, `null` when it leaves. Bound listeners only when given; no state. */
   readonly onHoverChange?: ((value: number | null) => void) | undefined;
   /** Submitted name. Without it the radios share a generated name and are not submitted. */
@@ -86,6 +92,9 @@ export interface RatingProps extends FieldCommonProps {
 }
 
 const clamp01 = (n: number): number => (n < 0 ? 0 : n > 1 ? 1 : n);
+
+/** Keys that change a radio group's value. */
+const VALUE_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '];
 
 /** The default star glyph, colored by the theme. */
 const STAR = '★';
@@ -210,6 +219,32 @@ export function Rating(ownProps: RatingProps): ReactNode {
   const half = props.precision !== undefined && props.precision !== 'full';
   const name = props.name ?? generated;
   const interactive = !props.readOnly && !props.disabled;
+  const holdKeys =
+    props.keyboard === false
+      ? (event: KeyboardEvent) => {
+          if (VALUE_KEYS.includes(event.key)) event.preventDefault();
+        }
+      : undefined;
+  // The bubble of one step, `null` for none; `renderTooltip` wins over `tooltips`.
+  const bubble = (step: number): ReactNode => {
+    if (!props.showTooltip && !props.tooltips) return null;
+    let content: ReactNode;
+    if (props.renderTooltip) content = props.renderTooltip({ value: step, count });
+    else if (props.tooltips) {
+      content = props.tooltips[Math.ceil(step) - 1];
+      if (content === undefined || content === null || content === false || content === '') return null;
+    } else content = String(step);
+    return (
+      <span className="salmon-rating-tooltip" aria-hidden="true">
+        {content}
+      </span>
+    );
+  };
+  // The `tooltips` text of a step, for screen readers (the bubble is hidden from them).
+  const spoken = (step: number): string | undefined => {
+    const text = props.renderTooltip ? undefined : props.tooltips?.[Math.ceil(step) - 1];
+    return typeof text === 'string' ? text : undefined;
+  };
   const radios = (step: number): ReactNode => (
     <>
       <input
@@ -222,19 +257,25 @@ export function Rating(ownProps: RatingProps): ReactNode {
         required={props.required}
         disabled={props.disabled}
         aria-label={fill(template, step, count, locale)}
+        aria-description={spoken(step)}
         aria-invalid={field.invalid ? true : undefined}
         data-half={step % 1 ? '' : undefined}
+        onKeyDown={holdKeys}
+        // Space activates on key up in some browsers.
+        onKeyUp={holdKeys}
+        onClick={(event) => {
+          // A click on another step runs before the re-render, so `value` is still the old one there.
+          if (!interactive || props.clearOnReselect === false || value !== step || value <= min) return;
+          const pressed = source.take();
+          setValue(min, details(props.onValueChange, { source: event.detail === 0 ? 'keyboard' : pressed, reason: 'clear' }));
+        }}
         onChange={(event: ChangeEvent<HTMLInputElement>) => {
           // Read-only radios stay focusable; the controlled `checked` restores the selection.
           if (props.readOnly || !event.currentTarget.checked) return;
           setValue(Math.max(step, min), details(props.onValueChange, { source: source.take(), reason: 'select' }));
         }}
       />
-      {props.showTooltip ? (
-        <span className="salmon-rating-tooltip" aria-hidden="true">
-          {props.renderTooltip ? props.renderTooltip({ value: step, count }) : String(step)}
-        </span>
-      ) : null}
+      {bubble(step)}
     </>
   );
   const onHover = props.onHoverChange;

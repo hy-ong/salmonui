@@ -1,12 +1,12 @@
 ---
 title: Slider
-description: Single and range sliders from @salmonui/inputs/slider on visually hidden native range inputs, with ticks, value labels, limits, discrete values, vertical orientation, RTL mirroring and zero React renders while dragging.
+description: Sliders with one or more thumbs from @salmonui/inputs/slider on visually hidden native range inputs, with marks, ticks, value labels, limits, discrete values, vertical orientation, RTL mirroring and zero React renders while dragging.
 category: Components
 order: 42
 demos: [slider-basics, slider-limits, inputs-performance, field-forms]
 ---
 
-`Slider` picks a single value or a range. Every thumb is a visually hidden native `<input type="range">`
+`Slider` picks a single value, a range or any number of values. Every thumb is a visually hidden native `<input type="range">`
 positioned on its visual thumb: keyboard focus, `aria-valuetext`, form
 submission and screen reader output come from the native input; the track,
 fill and thumbs are CSS placed by two percentages.
@@ -15,7 +15,7 @@ fill and thumbs are CSS placed by two percentages.
 import { Slider } from '@salmonui/inputs/slider';
 import '@salmonui/inputs/slider/styles.css';
 
-<Slider name="volume" label="Volume" defaultValue={40} fill />
+<Slider name="volume" label="Volume" defaultValue={40} />
 <Slider name="price" label="Price" defaultValue={[20, 80]} step={5} minStepsBetweenThumbs={2} />
 ```
 
@@ -26,19 +26,20 @@ import '@salmonui/inputs/slider/styles.css';
 - `value` / `defaultValue` / `onValueChange(value, details)`:
   controlled with `value`, uncontrolled with `defaultValue`.
   A number gives one thumb; a `[start, end]` tuple gives a range with two
-  thumbs. The default is `min` (or `[min, max]` when a tuple is
-  passed).
+  thumbs, and a longer ascending array one thumb per value. The default is
+  `min`.
 - `min` (default 0), `max` (default 100) and `step` (default 1) bound and
   snap every value; PageUp / PageDown move by `pageStep` (default
   a tenth of the range rounded to `step`).
-- `fill` fills the track from `min` to the thumb; a range always fills between its thumbs.
+- The track is filled from `min` to the thumb, or between the first and last
+  thumb; `fill={false}` draws no fill.
 - `values` is a list of entries; the
   value is an entry (`'M'`), the native input holds its index and a hidden
   input submits the entry.
 - `details` is `{ source, reason, thumb }`: `source` `'pointer'`,
   `'touch'`, `'keyboard'` or `'api'`; `reason` `'drag'`, `'keyboard'`,
-  `'input'` (a native input event, e.g. an assistive technology increment)
-  or `'reset'`; `thumb` 0 or 1.
+  `'input'` (a native input event, e.g. an assistive technology increment),
+  `'add'`, `'remove'` or `'reset'`; `thumb` is the index of the thumb.
 
 ## Change and commit
 
@@ -58,11 +59,38 @@ or veto a value.
 
 ## Ranges
 
-Two thumbs never cross; `minStepsBetweenThumbs` keeps them that many steps
+Thumbs never cross; `minStepsBetweenThumbs` keeps them that many steps
 apart. A press on the track moves the nearer thumb; when both
 thumbs sit on one spot the first move's direction picks the thumb. The
 inputs are named by the label plus `localeText.start` / `localeText.end`
 ("Price Minimum", "Price Maximum").
+
+With three or more thumbs the names are numbered by `localeText.thumb`
+("Value 1"). `limits` bounds the first and the last thumb.
+
+`draggableRange` moves all thumbs together when the fill between them is
+dragged. `editable` lets the user change the number of thumbs of an array
+value, between `minThumbs` (default 1) and `maxThumbs`: a press on the empty
+track adds one, and dragging one 100 px off the track removes it. Delete or
+Backspace removes the focused thumb and Insert adds one halfway to its
+neighbor.
+
+```tsx
+const [stops, setStops] = useState<readonly number[]>([10, 40, 80]);
+<Slider label="Breakpoints" value={stops} onValueChange={setStops} editable maxThumbs={5} />
+```
+
+## Marks
+
+`marks` are stops at any value, numbers or `{ value, label, className,
+style }`: each draws a dot, and its label below the track selects the value
+when pressed. They add to the stops of `step`; with `step={null}` they are
+the only ones, and an arrow key moves to the next mark. `dots` also draws a
+dot at every step, up to 200. Marks do not apply to `values`.
+
+```tsx
+<Slider label="Temperature" step={null} defaultValue={26} marks={[0, { value: 26, label: '26°C' }, 100]} />
+```
 
 ## Ticks
 
@@ -99,7 +127,8 @@ a press on the track moves the other thumb.
 `--salmon-slider-length` custom property (default 10rem). Horizontal sliders
 mirror in right-to-left content: the fill and thumbs use logical insets, a
 press on the left edge selects the high end, and ArrowRight decreases;
-vertical sliders never mirror.
+vertical sliders never mirror. `reverse` puts `min` at the end and `max` at
+the start (`min` at the top of a vertical slider); the arrow keys follow.
 
 ## Form submission
 
@@ -119,6 +148,7 @@ owning form's `reset`; a controlled one is left to its parent (no
 | Arrow Right / Arrow Up | Increases by `step` (in RTL, Arrow Left increases a horizontal slider) |
 | Arrow Left / Arrow Down | Decreases by `step` (in RTL, Arrow Right decreases a horizontal slider) |
 | Page Up / Page Down | Increases / decreases by `pageStep` |
+| Delete / Backspace, Insert | Removes the thumb, adds one (`editable`) |
 | Home / End | Sets the thumb to its lowest / highest allowed value |
 
 These are the APG Slider and Multi-Thumb Slider keys. Screen
@@ -154,13 +184,16 @@ work and submit before hydration.
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `value`, `defaultValue` | `number \| string \| readonly [a, b]` | `min` |
+| `value`, `defaultValue` | `number \| string \| readonly [a, b] \| readonly (number \| string)[]` | `min` |
 | `onValueChange`, `onValueCommit` | `(value, { source, reason, thumb }) => void` | |
-| `min`, `max`, `step` | `number` | `0`, `100`, `1` |
+| `min`, `max`, `step` | `number`; `step` also `null` (only `marks`) | `0`, `100`, `1` |
+| `marks` | `readonly (number \| { value, label, className, style })[]` | |
+| `dots`, `reverse`, `draggableRange` | `boolean` | `false` |
+| `editable`, `minThumbs`, `maxThumbs` | `boolean`, `number`, `number` | `false`, `1`, no limit |
 | `pageStep` | `number` | a tenth of the range |
 | `values` | `readonly (string \| number)[]` | |
 | `minStepsBetweenThumbs` | `number` | `0` |
-| `fill` | `boolean` | `false` |
+| `fill` | `boolean` | `true` |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | `ticks` | `{ placement, majorStep, minorStep, showMinor, formatOptions }` | no ticks |
 | `renderTick` | `({ value, label, major, percent }) => ReactNode` | major labels |
@@ -171,10 +204,10 @@ work and submit before hydration.
 | `name`, `form` | `string` | not submitted |
 | `disabled`, `readOnly` | `boolean` | `false` |
 | `label`, `description`, `errorMessage`, `invalid`, `validation` | see [Field](/docs/inputs/field) | |
-| `localeText` | `{ start, end, validation* }` | `'Minimum'`, `'Maximum'` |
+| `localeText` | `{ start, end, thumb, validation* }` | `'Minimum'`, `'Maximum'`, `'Value {0}'` |
 | `size` | `'sm' \| 'md' \| 'lg'` (thumb 14, 18, 22 px) | `'md'` |
 | `dir`, `id`, `className`, `style` | root passthrough | |
-| `classNames` | `{ label, control, track, range, thumb, valueLabel, ticks, tick, description, error }` | |
+| `classNames` | `{ label, control, track, range, thumb, valueLabel, ticks, tick, mark, description, error }` | |
 | `ref` | `HTMLDivElement` (the root) | |
 
 Full signatures: [`@salmonui/inputs/slider` API reference](/docs/reference/inputs/slider).

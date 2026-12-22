@@ -53,6 +53,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Kosongkan',
   showPassword: 'Tunjukkan kata laluan',
+  search: 'Cari',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -78,6 +79,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Minimum',
   end: 'Maksimum',
+  thumb: 'Nilai {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -99,6 +101,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Lebih daripada {0} fail',
   upload: 'Gagal dimuat naik',
   remove: 'Gagal dialih keluar',
+  previewFile: 'Pratonton {0}',
+  downloadFile: 'Muat turun {0}',
+  rejected: 'Fail ditolak',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -128,6 +133,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Kecerahan',
   hue: 'Rona',
   alpha: 'Kelegapan',
+  format: 'Format warna',
+  solid: 'Warna padu',
+  gradient: 'Kecerunan',
+  stop: 'Hentian warna {0}',
   colorName,
   hueName,
 });

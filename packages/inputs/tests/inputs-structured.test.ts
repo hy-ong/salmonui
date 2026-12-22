@@ -5,6 +5,7 @@ import { createElement as h } from 'react';
 import { renderToString } from 'react-dom/server';
 import { formatMasked, MaskedField, parseMask } from '@salmonui/inputs/masked-field';
 import { NumberField } from '@salmonui/inputs/number-field';
+import { addSteps, compareDecimals, roundDecimal, shiftDecimal, toDecimal } from '../dist/number-field/decimal.js';
 import { assertBudget } from '../../../tooling/bench/budget.mjs';
 
 const attr = (markup: string, re: string, name: string): string | null => new RegExp(`<input(?=[^>]*${re})[^>]*\\s${name}="([^"]*)"`).exec(markup)?.[1] ?? null;
@@ -70,6 +71,18 @@ describe('MaskedField markup', () => {
   });
 });
 
+describe('NumberField decimals', () => {
+  it('step, round, compare and shift decimal strings exactly', () => {
+    assert.equal(addSteps('0.1', '0.2', 1), '0.3');
+    assert.equal(addSteps('1', '0.0000000000000000001', -10), '0.999999999999999999');
+    assert.equal(roundDecimal('-1.005', 2), '-1.01');
+    assert.equal(compareDecimals('0.30', '0.3'), 0);
+    assert.equal(shiftDecimal('12.5', -2), '0.125');
+    assert.equal(toDecimal(1e-7), '0.0000001');
+    assert.equal(toDecimal('1,2'), null);
+  });
+});
+
 describe('NumberField markup', () => {
   it('role="spinbutton" with value attributes and a formatted value', () => {
     const out = renderToString(h(NumberField, { label: 'Qty', defaultValue: 1234.5, min: 0, max: 10000, name: 'qty' }));
@@ -100,6 +113,18 @@ describe('NumberField markup', () => {
     assert.match(out, /aria-label="Increment"/);
     assert.match(out, /aria-label="Decrement"/);
     assert.doesNotMatch(renderToString(h(NumberField, { 'aria-label': 'x', showStepper: false })), /Increment/);
+  });
+
+  it('stringMode keeps every digit in the text and the submitted value', () => {
+    const out = renderToString(h(NumberField<true>, { 'aria-label': 'x', stringMode: true, name: 'n', defaultValue: '12345678901234567890.123456789' }));
+    assert.match(out, /value="12,345,678,901,234,567,890.123456789"/);
+    assert.match(out, /type="hidden" name="n" value="12345678901234567890.123456789"/);
+  });
+
+  it('formatValue writes the text; stepperPlacement sides puts decrement first', () => {
+    const out = renderToString(h(NumberField<false>, { 'aria-label': 'x', defaultValue: 3, formatValue: (v: number) => `${v} pcs`, stepperPlacement: 'sides' }));
+    assert.match(out, /value="3 pcs"/);
+    assert.match(out, /aria-label="Decrement".*aria-label="Increment"/);
   });
 
   it('an out-of-range value with clampBehavior none is not clamped in the markup', () => {

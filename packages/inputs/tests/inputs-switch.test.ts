@@ -29,4 +29,17 @@ describe('Switch markup', () => {
     assert.equal(attr(out, 'input', 'name'), 'wifi');
     assert.equal(attr(out, 'input', 'value'), 'enabled');
   });
+
+  it('loading draws a spinner, disables the input and sets aria-busy', () => {
+    const out = html(h(Switch, { loading: true, thumbIcon: 'i' }, 'W'));
+    assert.equal(attr(out, 'input', 'aria-busy'), 'true');
+    assert.match(out, /<input[^>]*disabled=""/);
+    assert.match(out, /<span class="salmon-toggle-extra" aria-hidden="true"><span class="salmon-switch-spinner"><\/span><\/span>/);
+  });
+
+  it('checkedContent and uncheckedContent are decorative track content', () => {
+    const out = html(h(Switch, { checkedContent: 'On', uncheckedContent: 'Off' }, 'W'));
+    assert.match(out, /<span class="salmon-switch-content" aria-hidden="true"><span class="salmon-switch-content-checked">On<\/span><span class="salmon-switch-content-unchecked">Off<\/span><\/span>/);
+    assert.doesNotMatch(out, /salmon-toggle-extra|checkedContent/i);
+  });
 });

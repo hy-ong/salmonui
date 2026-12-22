@@ -73,4 +73,13 @@ describe('Checkbox markup', () => {
     assert.doesNotMatch(out, /role="/);
     assert.match(html(h(Checkbox, { disabled: true }, 'D')), /<label[^>]*data-disabled=""/);
   });
+
+  it('options render before children; non-string values keep their type for checking and submit as strings', () => {
+    const out = html(h(CheckboxGroup<number | string>, { label: 'G', defaultValue: [1], options: [1, { value: '1', label: 'Text', disabled: true }] }, h(Checkbox, { value: 2 }, 'Two')));
+    const items = inputs(out);
+    assert.deepEqual(items.map((i) => /value="([^"]*)"/.exec(i)?.[1]), ['1', '1', '2']);
+    assert.deepEqual(items.map((i) => i.includes('checked=""')), [true, false, false]);
+    assert.match(items[1]!, /disabled=""/);
+    assert.match(out, />1<\/span>.*>Text<\/span>.*>Two<\/span>/);
+  });
 });

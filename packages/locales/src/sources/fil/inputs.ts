@@ -46,6 +46,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'I-clear',
   showPassword: 'Ipakita ang password',
+  search: 'Maghanap',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -71,6 +72,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Minimum',
   end: 'Maximum',
+  thumb: 'Value {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -92,6 +94,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Mahigit {0} file', other: 'Mahigit {0} na file' },
   upload: 'Hindi na-upload',
   remove: 'Hindi naalis',
+  previewFile: 'I-preview ang {0}',
+  downloadFile: 'I-download ang {0}',
+  rejected: 'Tinanggihan ang file',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -121,6 +126,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Liwanag',
   hue: 'Hue',
   alpha: 'Opacity',
+  format: 'Format ng kulay',
+  solid: 'Solid',
+  gradient: 'Gradient',
+  stop: 'Color stop {0}',
   colorName,
   hueName,
 });

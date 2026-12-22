@@ -8,6 +8,7 @@ import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type { LocaleMessage } from '@salmonui/core/format';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
+import type { FieldAppearanceProps } from '../internal/input-group/input-group.js';
 import { formatValidationMessage as fill } from '@salmonui/core/validation';
 
 /** Second argument of `onValueChange`: `'input'` typing or autofill, `'paste'`, `'reset'` form reset. */
@@ -28,8 +29,11 @@ declare module '@salmonui/core/locale' {
 
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'size' | 'type' | 'className' | 'style' | 'children' | 'placeholder' | 'maxLength' | 'minLength' | 'pattern' | 'inputMode'>;
 
-export interface OtpFieldProps extends FieldCommonProps, NativeInput {
-  /** Number of cells. Default 4. */
+/** Letter case, or a function of the accepted characters. */
+export type OtpTransform = 'uppercase' | 'lowercase' | 'none' | ((value: string) => string);
+
+export interface OtpFieldProps extends FieldCommonProps, FieldAppearanceProps, NativeInput {
+  /** Number of cells. Default 6. */
   readonly length?: number | undefined;
   /** Accepted characters: digits (default), letters and digits, or any non-space character. */
   readonly type?: 'numeric' | 'alphanumeric' | 'text' | undefined;
@@ -42,12 +46,12 @@ export interface OtpFieldProps extends FieldCommonProps, NativeInput {
   readonly onComplete?: ((value: string) => void) | undefined;
   /** One character repeated in every empty cell, or one character per cell. */
   readonly placeholder?: string | undefined;
-  /** Drawn between groups. */
-  readonly separator?: ReactNode;
+  /** Drawn between groups; a function gets the index of the gap, from 0. */
+  readonly separator?: ReactNode | ((index: number) => ReactNode);
   /** Cells per group; default 1 with a `separator`, else no groups. */
   readonly groupSize?: number | undefined;
-  /** Normalizes letters. Default `'none'`. */
-  readonly transform?: 'uppercase' | 'lowercase' | 'none' | undefined;
+  /** Normalizes the accepted characters. Default `'none'`. */
+  readonly transform?: OtpTransform | undefined;
   readonly localeText?: OtpFieldLocaleText | undefined;
   readonly className?: string | undefined;
   readonly style?: CSSProperties | undefined;
@@ -61,17 +65,18 @@ const KEEP = { numeric: /\d/, alphanumeric: /[\p{L}\p{N}]/u, text: /\S/u };
 const PATTERN = { numeric: '[0-9]*', alphanumeric: '[\\p{L}\\p{N}]*', text: undefined };
 
 /** Keeps the accepted characters, applies `transform` and cuts to `length`. */
-export function normalizeOtp(raw: string, length: number, type: 'numeric' | 'alphanumeric' | 'text' = 'numeric', transform: 'uppercase' | 'lowercase' | 'none' = 'none'): string {
+export function normalizeOtp(raw: string, length: number, type: 'numeric' | 'alphanumeric' | 'text' = 'numeric', transform: OtpTransform = 'none'): string {
   const keep = KEEP[type];
   let out = '';
   for (const ch of raw) {
     if (out.length >= length) break;
     if (keep.test(ch)) out += ch;
   }
+  if (typeof transform === 'function') return transform(out).slice(0, length);
   return transform === 'uppercase' ? out.toUpperCase() : transform === 'lowercase' ? out.toLowerCase() : out;
 }
 
-const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'length', 'type', 'mask', 'value', 'defaultValue', 'onValueChange', 'onComplete', 'placeholder', 'separator', 'groupSize', 'transform', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onPaste', 'onSelect', 'onClick'];
+const OWN = ['variant', 'warning', 'label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'length', 'type', 'mask', 'value', 'defaultValue', 'onValueChange', 'onComplete', 'placeholder', 'separator', 'groupSize', 'transform', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'onPaste', 'onSelect', 'onClick'];
 
 /**
  * One-time code input: one native `<input
@@ -82,7 +87,7 @@ const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'v
  */
 export function OtpField(ownProps: OtpFieldProps): ReactNode {
   const props = useFormControl(ownProps, TEXT_CONTROL);
-  const length = props.length ?? 4;
+  const length = props.length ?? 6;
   const type = props.type ?? 'numeric';
   const transform = props.transform ?? 'none';
   const initial = useRef(normalizeOtp(props.defaultValue ?? '', length, type, transform));
@@ -119,7 +124,7 @@ export function OtpField(ownProps: OtpFieldProps): ReactNode {
     if (i > 0 && groupSize > 0 && i % groupSize === 0) {
       cells.push(
         <span key={`s${i}`} className="salmon-otp-separator">
-          {props.separator ?? null}
+          {typeof props.separator === 'function' ? props.separator(i / groupSize - 1) : (props.separator ?? null)}
         </span>,
       );
     }
@@ -133,7 +138,7 @@ export function OtpField(ownProps: OtpFieldProps): ReactNode {
 
   return (
     <FieldStateContext value={field}>
-      <div className={cx('salmon-field salmon-otp-field', props.className)} style={props.style} data-size={props.size ?? 'md'} {...field.rootProps}>
+      <div className={cx('salmon-field salmon-otp-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-variant={props.variant === 'outlined' ? undefined : props.variant} data-warning={props.warning ? '' : undefined} {...field.rootProps}>
         <FieldLabel field={field} className={props.classNames?.label}>
           {props.label}
         </FieldLabel>

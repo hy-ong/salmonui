@@ -1,7 +1,7 @@
 /*
  * Slider (@salmonui/react/slider/styles.css): a track,
  * a range fill and thumbs placed by --salmon-slider-start / --salmon-slider-end
- * (percentages written by the component). Logical insets mirror horizontal
+ * (percentages written by the component; inner thumbs carry --salmon-slider-at). Logical insets mirror horizontal
  * sliders in RTL; vertical sliders grow upward and never mirror.
  */
 .salmon-slider {
@@ -86,6 +86,85 @@
   inset-block-end: var(--salmon-slider-start);
 }
 
+/* draggableRange: the fill is as tall to the pointer as the thumbs. */
+.salmon-slider[data-draggable-range]:not([data-disabled], [data-readonly]) .salmon-slider-range {
+  cursor: grab;
+}
+
+.salmon-slider[data-draggable-range] .salmon-slider-range::after {
+  content: '';
+  position: absolute;
+  inset-block: calc(var(--salmon-slider-thumb-size) / -2);
+  inset-inline: 0;
+}
+
+.salmon-slider[data-draggable-range][data-orientation='vertical'] .salmon-slider-range::after {
+  inset-block: 0;
+  inset-inline: calc(var(--salmon-slider-thumb-size) / -2);
+}
+
+/* Dots of the marks and steps, centered on the track. */
+.salmon-slider-dot {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--salmon-slider-tick);
+  box-sizing: border-box;
+  inline-size: 8px;
+  block-size: 8px;
+  margin-block-start: -4px;
+  margin-inline-start: -4px;
+  border: 2px solid var(--salmon-border-default);
+  border-radius: var(--salmon-radius-full);
+  background: var(--salmon-surface-raised);
+  pointer-events: none;
+}
+
+.salmon-slider-dot[data-active] {
+  border-color: var(--salmon-color-primary);
+}
+
+.salmon-slider[data-orientation='vertical'] .salmon-slider-dot {
+  inset-block: auto var(--salmon-slider-tick);
+  inset-inline-start: 50%;
+  margin-block: 0 -4px;
+}
+
+.salmon-slider-marks {
+  position: relative;
+  block-size: 1.5em;
+  margin-block-start: calc(var(--salmon-slider-thumb-size) / 2);
+  font-size: var(--salmon-font-size-sm);
+  color: var(--salmon-text-secondary);
+}
+
+.salmon-slider[data-orientation='vertical'] .salmon-slider-marks {
+  block-size: auto;
+  inline-size: 2.5em;
+  margin-block-start: 0;
+  margin-inline-start: calc(var(--salmon-slider-thumb-size) / 2);
+}
+
+.salmon-slider-mark {
+  position: absolute;
+  inset-inline-start: var(--salmon-slider-tick);
+  translate: -50%;
+  white-space: nowrap;
+}
+
+[dir='rtl'] .salmon-slider-mark {
+  translate: 50%;
+}
+
+.salmon-slider[data-orientation='vertical'] .salmon-slider-mark {
+  inset-block-end: var(--salmon-slider-tick);
+  inset-inline-start: 0;
+  translate: 0 50%;
+}
+
+.salmon-slider-mark[data-active] {
+  color: var(--salmon-text-primary);
+}
+
 .salmon-slider-thumb {
   --salmon-slider-at: var(--salmon-slider-end);
   position: absolute;
@@ -118,6 +197,11 @@
   outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
+/* Dragged off the track: released there it is removed. */
+.salmon-slider-thumb[data-removing] {
+  opacity: 0.4;
+}
+
 .salmon-slider[data-invalid] .salmon-slider-thumb {
   border-color: var(--salmon-state-invalid);
 }
@@ -126,6 +210,10 @@
 .salmon-slider[data-disabled] .salmon-slider-range {
   border-color: var(--salmon-border-strong);
   background-color: var(--salmon-surface-disabled);
+}
+
+.salmon-slider[data-disabled] .salmon-slider-dot[data-active] {
+  border-color: var(--salmon-border-strong);
 }
 
 .salmon-slider[data-disabled] .salmon-slider-range {

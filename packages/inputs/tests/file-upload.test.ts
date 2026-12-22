@@ -242,6 +242,30 @@ describe('FileUpload queue', () => {
   });
 });
 
+describe('FileUpload preparation', () => {
+  it('multiple with maxFiles 1 replaces the file with the last one picked', () => {
+    const { store, calls, statuses } = setup({ maxFiles: 1 });
+    store.add([file('a')], 'picker');
+    store.add([file('b'), file('c')], 'drop');
+    assert.equal(calls[0]!.ctx.signal.aborted, true);
+    assert.deepEqual(statuses(), ['c:uploading']);
+  });
+
+  it('prepareFile rejection marks the file invalid with error rejected', async () => {
+    const { store, statuses } = setup({ prepareFile: async () => Promise.reject(new Error('no')) });
+    store.add([file('a')], 'picker');
+    await tick();
+    assert.deepEqual(statuses(), ['a:invalid:rejected']);
+  });
+
+  it('prepareFile can replace a file before the size rules', () => {
+    const { store, statuses } = setup({ maxSize: 5, upload: undefined, prepareFile: () => new Blob(['ab']) });
+    store.add([file('a', 10)], 'picker');
+    assert.deepEqual(statuses(), ['a:queued']);
+    assert.equal(store.getSnapshot().files[0]!.size, 2);
+  });
+});
+
 describe('formatFileSize', () => {
   it('binary steps with Intl unit names in the given locale', () => {
     assert.equal(formatFileSize(0), '0 bytes');
@@ -348,6 +372,12 @@ describe('FileUpload markup', () => {
       assert.ok(out.includes(`<span id="${id}" hidden="">This field is required.</span>`), JSON.stringify(props));
     }
     assert.doesNotMatch(renderToString(h(FileUpload, { name: 'docs', label: 'Documents' })), /aria-describedby|This field is required/);
+  });
+
+  it('picture-card puts a thumbnail list before the trigger tile', () => {
+    const out = renderToString(h(FileUpload, { 'aria-label': 'x', listType: 'picture-card', defaultFiles: [{ name: 'a.png', size: 1, thumbnailUrl: '/a.png' }] }));
+    assert.match(out, /data-list-type="picture-card"/);
+    assert.match(out, /class="salmon-file-upload-tiles"><ul role="list".*<img src="\/a\.png" alt=""\/>.*class="salmon-file-upload-trigger"/);
   });
 
   it('directory adds webkitdirectory and multiple', () => {

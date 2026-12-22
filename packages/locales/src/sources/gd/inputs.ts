@@ -44,6 +44,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Falamhaich',
   showPassword: 'Seall am facal-faire',
+  search: 'Lorg',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -69,6 +70,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'As lugha',
   end: 'As motha',
+  thumb: 'Luach {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -100,6 +102,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   },
   upload: 'Cha deach a luchdadh suas',
   remove: 'Cha deach a thoirt air falbh',
+  previewFile: 'Ro-shealladh air {0}',
+  downloadFile: 'Luchdaich a-nuas {0}',
+  rejected: 'Chaidh am faidhle a dhiùltadh',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -129,6 +134,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Soilleireachd',
   hue: 'Tuar',
   alpha: 'Trìd-dhoilleireachd',
+  format: 'Fòrmat datha',
+  solid: 'Aon-dathach',
+  gradient: 'Caisead',
+  stop: 'Stad datha {0}',
   colorName,
   hueName,
 });

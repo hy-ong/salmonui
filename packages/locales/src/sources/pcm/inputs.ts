@@ -46,6 +46,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Clear am',
   showPassword: 'Show password',
+  search: 'Find',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -71,6 +72,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Di one wey small pass',
   end: 'Di one wey big pass',
+  thumb: 'Value {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -92,6 +94,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Di files don pass {0}',
   upload: 'Di upload no work',
   remove: 'E no fit comot',
+  previewFile: 'Preview {0}',
+  downloadFile: 'Download {0}',
+  rejected: 'Dem no gri di file',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -121,6 +126,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'How e bright',
   hue: 'Hue',
   alpha: 'How e solid',
+  format: 'Color format',
+  solid: 'One color',
+  gradient: 'Gradient',
+  stop: 'Color stop {0}',
   colorName,
   hueName,
 });

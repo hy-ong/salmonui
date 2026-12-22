@@ -46,6 +46,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Ἀπαλοιφή',
   showPassword: 'Ἐμφάνιση κωδικοῦ πρόσβασης',
+  search: 'Ἀναζήτηση',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -71,6 +72,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Ἐλάχιστο',
   end: 'Μέγιστο',
+  thumb: 'Τιμή {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -92,6 +94,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Ὑπέρβαση τοῦ ὁρίου ἀρχείων ({0})',
   upload: 'Ἡ μεταφόρτωση ἀπέτυχε',
   remove: 'Ἡ κατάργηση ἀπέτυχε',
+  previewFile: 'Προεπισκόπηση: {0}',
+  downloadFile: 'Λήψη: {0}',
+  rejected: 'Τὸ ἀρχεῖο ἀπορρίφθηκε',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -121,6 +126,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Φωτεινότητα',
   hue: 'Ἀπόχρωση',
   alpha: 'Ἄλφα',
+  format: 'Μορφὴ χρώματος',
+  solid: 'Συμπαγές',
+  gradient: 'Διαβάθμιση',
+  stop: 'Σημεῖο χρώματος {0}',
   colorName,
   hueName,
 });

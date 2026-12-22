@@ -5,7 +5,7 @@ import { describeExportSurface } from '../../core/tests/export-surface.ts';
 describeExportSurface('@salmonui/inputs', {
   './form': ['Form', 'FormSection', 'Field', 'FieldDescription', 'FieldError', 'useFieldContext'],
   './form/state': ['useFormState'],
-  './text-field': ['TextField', 'TextArea'],
+  './text-field': ['TextField', 'TextArea', 'SearchField'],
   './masked-field': ['MaskedField', 'formatMasked', 'parseMask'],
   './number-field': ['NumberField'],
   './file-upload': ['FileUpload', 'formatFileSize'],
@@ -17,7 +17,7 @@ describeExportSurface('@salmonui/inputs', {
   './otp-field': ['OtpField'],
   './slider': ['Slider'],
   './signature-pad': ['SignaturePad'],
-  './color-picker': ['ColorPicker', 'ColorArea', 'ColorField', 'ColorSlider', 'ColorSwatch', 'ColorSwatchPicker', 'parseColor'],
+  './color-picker': ['ColorPicker', 'ColorArea', 'ColorField', 'ColorSlider', 'ColorSwatch', 'ColorSwatchPicker', 'parseColor', 'parseGradient', 'formatGradient'],
   './speech-to-text': ['SpeechToTextButton', 'useSpeechRecognition', 'SPEECH_TO_TEXT_DEFAULT_LOCALE_TEXT'],
   './form-renderer': ['FormRenderer'],
 });

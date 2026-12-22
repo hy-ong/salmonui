@@ -46,6 +46,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'క్లియర్ చేయండి',
   showPassword: 'పాస్‌వర్డ్‌ను చూపించు',
+  search: 'వెతకండి',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -71,6 +72,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'కనిష్ఠం',
   end: 'గరిష్ఠం',
+  thumb: 'విలువ {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -92,6 +94,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'ఫైళ్లు చాలా ఎక్కువగా ఉన్నాయి. గరిష్ఠం: {0}',
   upload: 'అప్‌లోడ్ విఫలమైంది',
   remove: 'తీసివేయడం విఫలమైంది',
+  previewFile: 'ప్రివ్యూ చూడండి: {0}',
+  downloadFile: 'డౌన్‌లోడ్ చేయండి: {0}',
+  rejected: 'ఫైల్ తిరస్కరించబడింది',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -121,6 +126,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'ప్రకాశం',
   hue: 'వర్ణఛాయ',
   alpha: 'అపారదర్శకత',
+  format: 'రంగు ఫార్మాట్',
+  solid: 'ఒకే రంగు',
+  gradient: 'గ్రేడియంట్',
+  stop: 'రంగు స్టాప్ {0}',
   colorName,
   hueName,
 });

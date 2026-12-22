@@ -18,7 +18,7 @@ import { ColorPicker, parseColor } from '@salmonui/inputs/color-picker';
 import '@salmonui/inputs/color-picker/styles.css';
 
 <ColorPicker label="Theme color" name="theme" defaultValue="#1971c2" clearable defaultRecentColors={[]} />
-<ColorPicker label="Accent" inline mode="swatches" commitBehavior="immediate" columns={5} colors={['#e8590c', '#2b8a3e', '#1971c2']} />
+<ColorPicker label="Accent" inline mode="swatches" columns={5} colors={['#e8590c', '#2b8a3e', '#1971c2']} />
 parseColor('hsl(120, 100%, 25%)').toString('hexa'); // '#008000ff'
 ```
 
@@ -27,7 +27,7 @@ parseColor('hsl(120, 100%, 25%)').toString('hexa'); // '#008000ff'
 ## Value
 
 - `value` / `defaultValue` (`string | null`, default `'#008000ff'`) and
-  `valueFormat: 'hex' | 'hexa' | 'rgb' | 'hsl'` (default `'hexa'`).
+  `valueFormat: 'hex' | 'hexa' | 'rgb' | 'hsl' | 'hsb'` (default `'hexa'`).
   The picker reports values in `valueFormat`; `'hex'` drops alpha and hides
   the alpha slider. `null` is "no color".
 - `onValueChange(value, details)` fires on every pick, at most once per
@@ -49,13 +49,48 @@ parseColor('hsl(120, 100%, 25%)').toString('hexa'); // '#008000ff'
 
 ## Commit behavior
 
-`commitBehavior: 'confirm'` (default) adds Apply and Cancel. Picks
-update the value live; Apply commits (`onValueCommit` with reason
-`'apply'`) and closes; Cancel, Escape, an outside press or focus leaving
-the popover reverts to the value at open (`onValueChange` with reason
-`'cancel'`). Inline, Cancel reverts to the last applied value.
-`'immediate'` commits every finished pick (drag end, key step, field entry,
-swatch) and closes the popover after a swatch pick.
+`commitBehavior: 'immediate'` (default) commits every finished pick (drag
+end, key step, field entry, swatch) and closes the popover after a swatch
+pick. `'confirm'` adds Apply and Cancel. Picks update the value live; Apply
+commits (`onValueCommit` with reason `'apply'`) and closes; Cancel, Escape,
+an outside press or focus leaving the popover reverts to the value at open
+(`onValueChange` with reason `'cancel'`). Inline, Cancel reverts to the last
+applied value.
+
+## Panel format
+
+The text field has a HEX / HSB / RGB / HSL select: `format` /
+`defaultFormat` (default `'hex'`) / `onFormatChange`; `showFormatSwitch:
+false` hides it. It only sets what the field shows and accepts; reported and
+submitted values stay in `valueFormat`.
+
+## Gradients
+
+`gradient` adds a solid / gradient switch to the panel, and
+`gradient="only"` edits gradients alone. A gradient value is a CSS string,
+`linear-gradient(90deg, #ff0000ff 0%, #0000ffff 100%)`; the angle of the
+value is kept. The bar holds one slider per color stop: a press on the bar
+adds a stop, arrow keys move it (Shift and the Page keys by 10), and Delete
+removes it down to two. The rest of the panel edits the active stop.
+`details.stops` lists the stops. Gradients do not join the recent colors, and
+`valueFormat: 'hsb'` writes stops as `rgb()`. `parseGradient(text)` and
+`formatGradient(gradient)` convert the string.
+
+```tsx
+<ColorPicker label="Background" gradient defaultValue="linear-gradient(90deg, #ff0000ff 0%, #0000ffff 100%)" />
+```
+
+## Trigger and panel
+
+- `showText` shows the value in the trigger; a function `(color) =>
+  ReactNode` renders its own text (`color` is null for no color).
+- `renderTrigger({ color, value, open })` replaces the content of the trigger
+  button and drops its input look.
+- `openOn: 'hover'` also opens and closes with the mouse, after a short
+  delay and without taking focus. Click and keyboard still open it.
+- `renderPanel({ panel, close })` wraps or rearranges the default panel.
+- `placement` (default `'bottom-start'`) and `arrow` (default false) position
+  the popover.
 
 ## Modes
 
@@ -86,10 +121,11 @@ Nothing is stored; persist the array yourself if needed.
 
 `open` / `defaultOpen` / `onOpenChange(open, { source, reason })`
 and the cancellable `onBeforeOpenChange(event)`
-(`event.open`, `event.reason`, `event.preventDefault()`). The trigger is a plain
+(`event.open`, `event.reason`, `event.preventDefault()`; the reason is
+`'hover'` for mouse opens and closes). The trigger is a plain
 button with `aria-haspopup="dialog"` and `aria-expanded`, named by the
 label and the current color ("Theme color dark vibrant blue"). The popover
-is a `role="dialog"` named by the label, positioned below the trigger with
+is a `role="dialog"` named by the label, positioned below the trigger by default, with
 flip and shift, in the top layer. It takes focus (the area) on open and
 returns it to the trigger on close. The popover code is a lazy chunk
 loaded when the trigger is hovered, focused or opened, and the popover
@@ -121,7 +157,7 @@ blacks while dragging.
   uncontrolled area paints a drag directly and renders once at the end.
 - `ColorSlider channel="hue" | "alpha"`, `orientation` (vertical sliders
   grow upward and never mirror).
-- `ColorField`: a text field that parses hex, `rgb()` and `hsl()` text on
+- `ColorField`: a text field that parses hex, `rgb()`, `hsl()` and `hsb()` text on
   blur or Enter and reverts text that does not parse; it reports in its own
   `valueFormat` and shares the Field parts (label, description, error,
   `validation`).
@@ -186,9 +222,19 @@ Every exported symbol and type is listed in the
 | Prop | Type | Default |
 | --- | --- | --- |
 | `value`, `defaultValue` | `string \| null` | `'#008000ff'` |
-| `valueFormat` | `'hex' \| 'hexa' \| 'rgb' \| 'hsl'` | `'hexa'` |
+| `valueFormat` | `'hex' \| 'hexa' \| 'rgb' \| 'hsl' \| 'hsb'` | `'hexa'` |
 | `onValueChange`, `onValueCommit` | `(value, { source, reason, color }) => void` | |
-| `commitBehavior` | `'confirm' \| 'immediate'` | `'confirm'` |
+| `gradient` | `boolean \| 'only'` | `false` |
+| `commitBehavior` | `'confirm' \| 'immediate'` | `'immediate'` |
+| `format`, `defaultFormat` | `'hex' \| 'hsb' \| 'rgb' \| 'hsl'` | `'hex'` |
+| `onFormatChange` | `(format) => void` | |
+| `showFormatSwitch` | `boolean` | `true` |
+| `showText` | `boolean \| (color) => ReactNode` | `false` |
+| `renderTrigger` | `({ color, value, open }) => ReactNode` | |
+| `openOn` | `'click' \| 'hover'` | `'click'` |
+| `renderPanel` | `({ panel, close }) => ReactNode` | |
+| `placement` | `Placement` | `'bottom-start'` |
+| `arrow` | `boolean` | `false` |
 | `mode`, `defaultMode` | `'area' \| 'swatches'` | `'area'` |
 | `onModeChange` / `onBeforeModeChange` | `(mode) => void` / `(event) => void` | |
 | `showModeSwitch`, `alpha` | `boolean` | `true` |
@@ -205,7 +251,7 @@ Every exported symbol and type is listed in the
 | `disabled`, `required` | `boolean` | `false` |
 | `label`, `description`, `errorMessage`, `invalid`, `validation` | see [Field](/docs/inputs/field) | |
 | `aria-label` | `string` (trigger and popover name without `label`) | `'Color'` (trigger), `'Color picker'` (popover) |
-| `localeText` | `{ trigger, dialog, area, colors, recentColors, noColor, apply, cancel, current, previous, clear, hex, switchToSwatches, switchToArea, saturation, brightness, hue, alpha, colorName, validation* }` | English |
+| `localeText` | `{ trigger, dialog, area, colors, recentColors, noColor, apply, cancel, current, previous, clear, hex, switchToSwatches, switchToArea, format, solid, gradient, stop, saturation, brightness, hue, alpha, colorName, validation* }` | English |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
 | `className`, `style` | root | |
 | `ref` | `HTMLElement` (the trigger, or the panel group when `inline`) | |

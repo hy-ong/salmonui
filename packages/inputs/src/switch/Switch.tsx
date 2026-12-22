@@ -9,7 +9,15 @@ export type { LabelPlacement } from '../internal/toggle-input.js';
 export interface SwitchProps extends ToggleFieldProps {
   /** Icon drawn inside the thumb; decorative. */
   readonly thumbIcon?: ReactNode;
+  /** Shows a spinner in the thumb (instead of `thumbIcon`), disables the input and sets `aria-busy`. */
+  readonly loading?: boolean | undefined;
+  /** Content inside the track while on; decorative. */
+  readonly checkedContent?: ReactNode;
+  /** Content inside the track while off; decorative. */
+  readonly uncheckedContent?: ReactNode;
 }
+
+const given = (node: ReactNode): boolean => node !== undefined && node !== null && node !== false;
 
 /**
  * Switch: a native
@@ -19,6 +27,21 @@ export interface SwitchProps extends ToggleFieldProps {
  * `className` / `style` to the root.
  */
 export function Switch(props: SwitchProps): ReactNode {
-  const icon = props.thumbIcon;
-  return <ToggleField {...props} kind="switch" extra={icon === undefined || icon === null || icon === false ? undefined : <span className="salmon-switch-thumb-icon">{icon}</span>} />;
+  const { loading, thumbIcon, checkedContent, uncheckedContent } = props;
+  // A Switch given `loading` keeps the thumb overlay while it is false, so the input is not remounted.
+  const extra = loading ? (
+    <span className="salmon-switch-spinner" />
+  ) : given(thumbIcon) ? (
+    <span className="salmon-switch-thumb-icon">{thumbIcon}</span>
+  ) : loading === undefined ? undefined : (
+    <></>
+  );
+  const trackContent =
+    given(checkedContent) || given(uncheckedContent) ? (
+      <span className="salmon-switch-content" aria-hidden="true">
+        <span className="salmon-switch-content-checked">{checkedContent}</span>
+        <span className="salmon-switch-content-unchecked">{uncheckedContent}</span>
+      </span>
+    ) : undefined;
+  return <ToggleField {...props} {...(loading ? { disabled: true, 'aria-busy': true } : null)} kind="switch" extra={extra} trackContent={trackContent} />;
 }

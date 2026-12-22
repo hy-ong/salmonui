@@ -46,6 +46,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'አጽዳ',
   showPassword: 'የይለፍ ቃል አሳይ',
+  search: 'ፈልግ',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -71,6 +72,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'ዝቅተኛ',
   end: 'ከፍተኛ',
+  thumb: 'እሴት {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -92,6 +94,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'ከ{0} ፋይል በላይ', other: 'ከ{0} ፋይሎች በላይ' },
   upload: 'መስቀል አልተሳካም',
   remove: 'ማስወገድ አልተሳካም',
+  previewFile: 'ቅድመ እይታ፦ {0}',
+  downloadFile: 'አውርድ፦ {0}',
+  rejected: 'ፋይሉ ተቀባይነት አላገኘም',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -121,6 +126,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'ብሩህነት',
   hue: 'የቀለም ዓይነት',
   alpha: 'አልፋ',
+  format: 'የቀለም ቅርጸት',
+  solid: 'ነጠላ ቀለም',
+  gradient: 'ቀስ በቀስ የሚለወጥ ቀለም',
+  stop: 'የቀለም ነጥብ {0}',
   colorName,
   hueName,
 });

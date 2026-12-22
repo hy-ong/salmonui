@@ -93,6 +93,21 @@ test.describe('Rating', () => {
     await expect(group.getByRole('radio', { name: '1 of 5 stars' })).toBeFocused();
   });
 
+  test('clicking the selected star again clears; keyboard=false keeps the value', async ({ page }) => {
+    await open(page, '?only=rating');
+    const group = page.getByRole('radiogroup', { name: 'Service' });
+    await group.getByRole('radio', { name: '2 of 5 stars' }).click();
+    expect((await events(page, 'rating')).at(-1)).toEqual({ kind: 'rating', value: 0, source: 'pointer', reason: 'clear' });
+    await expect(group.getByRole('radio', { checked: true })).toHaveCount(0);
+    const fixed = page.getByRole('radiogroup', { name: 'No keys' });
+    const two = fixed.getByRole('radio', { name: '2 of 3 stars' });
+    await two.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+    await expect(two).toBeChecked();
+    await expect(two).toBeFocused();
+  });
+
   test('display images, single highlight, custom icons; read-only ignores input', async ({ page }) => {
     await open(page, '?only=rating');
     await expect(page.getByRole('img', { name: '3.7 of 5 stars' })).toBeVisible();

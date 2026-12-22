@@ -12,7 +12,7 @@ export default function RatingBasicsDemo() {
       <Rating label="Your rating" precision="half" value={value} onValueChange={setValue} onHoverChange={setHover} clearable showLabel showTooltip />
       <output>{hover === null ? `Value: ${value}` : `Preview: ${hover}`}</output>
       <Rating label="Average of 1,284 reviews" readOnly precision="exact" value={4.32} showLabel renderLabel={({ value: v }) => v.toFixed(2)} />
-      <Rating label="Favorites" icon="♥" emptyIcon="♡" count={3} defaultValue={2} size="lg" />
+      <Rating label="Favorites" icon="♥" emptyIcon="♡" count={3} defaultValue={2} size="lg" tooltips={['Like', 'Love', 'Adore']} />
     </div>
   );
 }

@@ -10,10 +10,13 @@ export type {
   ColorPickerBeforeOpenChangeEvent,
   ColorPickerCancelableEvent,
   ColorPickerChangeDetails,
+  ColorPickerFormat,
   ColorPickerLocaleText,
   ColorPickerMode,
   ColorPickerOpenChangeDetails,
+  ColorPickerPanelContext,
   ColorPickerProps,
+  ColorPickerTriggerContext,
 } from './color-picker/ColorPicker.js';
 export { ColorArea } from './color-picker/ColorArea.js';
 export type { ColorAreaLocaleText, ColorAreaProps } from './color-picker/ColorArea.js';
@@ -27,6 +30,8 @@ export { ColorSwatchPicker } from './color-picker/ColorSwatchPicker.js';
 export type { ColorSwatchGroup, ColorSwatchItem, ColorSwatchPickerLocaleText, ColorSwatchPickerProps, SwatchChangeDetails, SwatchRenderContext } from './color-picker/ColorSwatchPicker.js';
 export { colorName, hslColor, hsvColor, parseColor, rgbColor } from './color-picker/color.js';
 export type { Color, ColorFormat, ColorInput } from './color-picker/color.js';
+export { formatGradient, parseGradient } from './color-picker/gradient.js';
+export type { Gradient, GradientStop } from './color-picker/gradient.js';
 export type { ColorChangeDetails, ColorChangeSource, ColorPartLocaleText, ColorPartProps } from './color-picker/control.js';
 
 // Development: warns once when this family renders without its stylesheet. A textual

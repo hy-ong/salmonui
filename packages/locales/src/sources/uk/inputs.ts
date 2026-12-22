@@ -54,6 +54,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Очистити',
   showPassword: 'Показати пароль',
+  search: 'Пошук',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -80,6 +81,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Мінімум',
   end: 'Максимум',
+  thumb: 'Значення {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -101,6 +103,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Більше ніж {0} файл', few: 'Більше ніж {0} файли', many: 'Більше ніж {0} файлів', other: 'Більше ніж {0} файлу' },
   upload: 'Не вдалося вивантажити',
   remove: 'Не вдалося вилучити',
+  previewFile: 'Переглянути: {0}',
+  downloadFile: 'Завантажити: {0}',
+  rejected: 'Файл відхилено',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -130,6 +135,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Яскравість',
   hue: 'Відтінок',
   alpha: 'Непрозорість',
+  format: 'Формат кольору',
+  solid: 'Суцільний',
+  gradient: 'Градієнт',
+  stop: 'Опорна точка кольору {0}',
   colorName,
   hueName,
 });

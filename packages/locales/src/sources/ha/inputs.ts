@@ -44,6 +44,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Share',
   showPassword: 'Nuna kalmar sirri',
+  search: 'Bincika',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -69,6 +70,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Mafi ƙaranci',
   end: 'Mafi yawa',
+  thumb: 'Ƙima {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -90,6 +92,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Fiye da fayil {0}', other: 'Fiye da fayiloli {0}' },
   upload: 'An kasa ɗorawa',
   remove: 'An kasa cirewa',
+  previewFile: 'Samfotin {0}',
+  downloadFile: 'Sauke {0}',
+  rejected: 'An ƙi fayil',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -119,6 +124,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Haske',
   hue: 'Nauʼin launi',
   alpha: 'Alfa',
+  format: 'Tsarin launi',
+  solid: 'Launi ɗaya',
+  gradient: 'Gauraye',
+  stop: 'Matsayar launi {0}',
   colorName,
   hueName,
 });

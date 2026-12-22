@@ -53,6 +53,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: '清除',
   showPassword: '显示密码',
+  search: '搜索',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -78,6 +79,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: '最小值',
   end: '最大值',
+  thumb: '第 {0} 个值',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -99,6 +101,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: '超过 {0} 个文件',
   upload: '上传失败',
   remove: '移除失败',
+  previewFile: '预览 {0}',
+  downloadFile: '下载 {0}',
+  rejected: '文件未被接受',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -128,6 +133,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: '亮度',
   hue: '色相',
   alpha: '不透明度',
+  format: '颜色格式',
+  solid: '单色',
+  gradient: '渐变',
+  stop: '色标 {0}',
   colorName,
   hueName,
 });

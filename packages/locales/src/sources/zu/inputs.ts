@@ -44,6 +44,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Sula',
   showPassword: 'Bonisa iphasiwedi',
+  search: 'Sesha',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -69,6 +70,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Okuncane',
   end: 'Okukhulu',
+  thumb: 'Inani {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -90,6 +92,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Ngaphezu kuka-{0} ifayela', other: 'Ngaphezu kwamafayela angu-{0}' },
   upload: 'Ukulayisha kwehlulekile',
   remove: 'Ukususa kwehlulekile',
+  previewFile: 'Buka kuqala: {0}',
+  downloadFile: 'Landa: {0}',
+  rejected: 'Ifayela lenqatshiwe',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -119,6 +124,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Ukukhanya',
   hue: 'Umbala oyisisekelo',
   alpha: 'I-alpha',
+  format: 'Ifomethi yombala',
+  solid: 'Umbala owodwa',
+  gradient: 'Igradient',
+  stop: 'Isitobhu sombala {0}',
   colorName,
   hueName,
 });

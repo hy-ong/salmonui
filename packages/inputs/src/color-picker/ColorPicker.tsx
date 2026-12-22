@@ -1,35 +1,62 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, useRequiredDescription, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
 import { NULL_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
+import { formatValidationMessage as fill } from '@salmonui/core/validation';
+import type { Placement } from '@salmonui/core/internal/position';
 import { toColor, type Color, type ColorFormat } from './color.js';
 import { ColorArea } from './ColorArea.js';
 import { ColorField } from './ColorField.js';
 import { ColorSlider } from './ColorSlider.js';
 import { ColorSwatch } from './ColorSwatch.js';
+import { formatGradient, parseGradient, type Gradient, type GradientStop } from './gradient.js';
+import { GradientStops, type GradientStopReason } from './GradientStops.js';
 import { ColorSwatchPicker, type ColorSwatchGroup, type ColorSwatchItem, type SwatchRenderContext } from './ColorSwatchPicker.js';
 import { DEFAULT_COLOR, type ColorChangeSource, type ColorPartLocaleText } from './control.js';
 
 /** `'area'` (saturation and brightness area, sliders, hex field) or `'swatches'` (palette). */
 export type ColorPickerMode = 'area' | 'swatches';
 
+/** Format of the panel's text field, picked in its format select. */
+export type ColorPickerFormat = 'hex' | 'hsb' | 'rgb' | 'hsl';
+
+/** Argument of `renderTrigger`. */
+export interface ColorPickerTriggerContext {
+  /** The shown color, or null for no color. */
+  readonly color: Color | null;
+  /** The value in `valueFormat`. */
+  readonly value: string | null;
+  readonly open: boolean;
+}
+
+/** Argument of `renderPanel`. */
+export interface ColorPickerPanelContext {
+  /** The default panel. */
+  readonly panel: ReactNode;
+  /** Closes the popover (discarding uncommitted picks in confirm mode); does nothing inline. */
+  readonly close: () => void;
+}
+
 /** Second argument of `onValueChange` and `onValueCommit`. */
 export interface ColorPickerChangeDetails {
   readonly source: ColorChangeSource;
-  /** The part that changed the color; `'apply'` the Apply button (commit only), `'cancel'` a discarded pick, `'reset'` form reset. */
-  readonly reason: 'area' | 'hue' | 'alpha' | 'field' | 'swatch' | 'recent' | 'clear' | 'apply' | 'cancel' | 'reset';
+  /** The part that changed the color; `'apply'` the Apply button (commit only), `'cancel'` a discarded pick, `'gradient'` a color stop or the solid / gradient switch, `'reset'` form reset. */
+  readonly reason: 'gradient' | 'area' | 'hue' | 'alpha' | 'field' | 'swatch' | 'recent' | 'clear' | 'apply' | 'cancel' | 'reset';
+  /** The picked color; of a gradient, the color of the edited stop. */
   readonly color: Color | null;
+  /** The color stops when the value is a gradient. */
+  readonly stops?: readonly GradientStop[] | undefined;
 }
 
 /** Second argument of `onOpenChange`. */
 export interface ColorPickerOpenChangeDetails {
   readonly source: ColorChangeSource;
-  readonly reason: 'trigger' | 'escape' | 'outside' | 'focus-outside' | 'apply' | 'cancel' | 'select';
+  readonly reason: 'trigger' | 'hover' | 'escape' | 'outside' | 'focus-outside' | 'apply' | 'cancel' | 'select';
 }
 
 /** A cancellable event: `preventDefault()` vetoes the change. */
@@ -65,6 +92,10 @@ export type ColorPickerLocaleText = FieldValidationText &
     readonly hex?: string;
     readonly switchToSwatches?: string;
     readonly switchToArea?: string;
+    readonly format?: string;
+    readonly solid?: string;
+    readonly gradient?: string;
+    readonly stop?: string;
   };
 
 export type {} from '@salmonui/core/locale';
@@ -95,11 +126,13 @@ export interface ColorPickerProps extends FieldCommonProps {
   readonly showModeSwitch?: boolean | undefined;
   /** Renders the panel in place, without a trigger or popover. */
   readonly inline?: boolean | undefined;
+  /** Gradients: `true` adds a solid / gradient switch, `'only'` edits gradients alone. The value of a gradient is a CSS `linear-gradient()`. Default `false`. */
+  readonly gradient?: boolean | 'only' | undefined;
   /** The alpha slider and alpha in the hex field. Default true. */
   readonly alpha?: boolean | undefined;
   /** A "no color" swatch (and the field's clear button); value null. */
   readonly clearable?: boolean | undefined;
-  /** `'confirm'` (default): Apply and Cancel buttons, Cancel or a dismissal discards the picks. `'immediate'`: every pick commits. */
+  /** `'immediate'` (default): every pick commits. `'confirm'`: Apply and Cancel buttons, Cancel or a dismissal discards the picks. */
   readonly commitBehavior?: 'confirm' | 'immediate' | undefined;
   /** Recently committed colors, newest first. Shown and tracked when this or `defaultRecentColors` is set; never stored. */
   readonly recentColors?: readonly string[] | undefined;
@@ -113,6 +146,26 @@ export interface ColorPickerProps extends FieldCommonProps {
   readonly columns?: number | undefined;
   /** Replaces each palette swatch. */
   readonly renderSwatch?: ((ctx: SwatchRenderContext) => ReactNode) | undefined;
+  /** Format shown and typed in the panel's text field; `valueFormat` still sets the reported value. */
+  readonly format?: ColorPickerFormat | undefined;
+  /** Initial panel format. Default `'hex'`. */
+  readonly defaultFormat?: ColorPickerFormat | undefined;
+  /** Called when the panel format changes. */
+  readonly onFormatChange?: ((format: ColorPickerFormat) => void) | undefined;
+  /** The format select beside the panel's text field. Default true. */
+  readonly showFormatSwitch?: boolean | undefined;
+  /** Text in the trigger: the value, or what the function returns. Default false. */
+  readonly showText?: boolean | ((color: Color | null) => ReactNode) | undefined;
+  /** Replaces the content and input look of the trigger button. */
+  readonly renderTrigger?: ((ctx: ColorPickerTriggerContext) => ReactNode) | undefined;
+  /** `'hover'` also opens and closes the popover with the mouse. Default `'click'`. */
+  readonly openOn?: 'click' | 'hover' | undefined;
+  /** Wraps or rearranges the default panel. */
+  readonly renderPanel?: ((ctx: ColorPickerPanelContext) => ReactNode) | undefined;
+  /** Popover placement. Default `'bottom-start'`. */
+  readonly placement?: Placement | undefined;
+  /** An arrow pointing from the popover to the trigger. Default false. */
+  readonly arrow?: boolean | undefined;
   readonly open?: boolean | undefined;
   readonly defaultOpen?: boolean | undefined;
   readonly onOpenChange?: ((open: boolean, details: ColorPickerOpenChangeDetails) => void) | undefined;
@@ -144,7 +197,13 @@ function cancellable<T extends object>(fields: T): T & ColorPickerCancelableEven
   return event;
 }
 
+/** The gradient a single color starts as. */
+const evenGradient = (color: string): Gradient => ({ angle: 90, stops: [{ color, percent: 0 }, { color, percent: 100 }] });
+
 const EMPTY: readonly string[] = Object.freeze([]);
+const FORMATS: readonly ColorPickerFormat[] = ['hex', 'hsb', 'rgb', 'hsl'];
+/** Delay of `openOn: 'hover'`, both ways, so the pointer can cross to the popover. */
+const HOVER_DELAY = 100;
 
 type PopoverModule = typeof import('./popover.js');
 const loadPopover = (): Promise<PopoverModule> => import('./popover.js');
@@ -162,19 +221,30 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
   const props = useFormControl(ownProps, NULL_CONTROL);
   const t = useLocaleText('colorPicker', props.localeText);
   const format = props.valueFormat ?? 'hexa';
-  const confirm = props.commitBehavior !== 'immediate';
+  const confirm = props.commitBehavior === 'confirm';
   const inline = props.inline === true;
   const showAlpha = props.alpha !== false && format !== 'hex';
   const [initial] = useState<string | null>(() => (props.defaultValue === undefined ? DEFAULT_COLOR.toString(format) : props.defaultValue));
   const [value, setValue] = useControllableState<string | null, [ColorPickerChangeDetails]>(props.value, initial, props.onValueChange, 'ColorPicker value');
   const [working, setWorking] = useState<Color>(() => toColor(props.value === undefined ? initial : props.value) ?? DEFAULT_COLOR);
-  const parsed = toColor(value);
+  // A gradient value; the parts edit the color of its active stop.
+  const parsedGradient = props.gradient ? parseGradient(value) : null;
+  const gradient: Gradient | null = parsedGradient ?? (props.gradient === 'only' ? evenGradient((toColor(value) ?? DEFAULT_COLOR).toString(format === 'hsb' ? 'rgb' : format)) : null);
+  const [activeStop, setActiveStop] = useState(0);
+  const active = gradient ? Math.min(activeStop, gradient.stops.length - 1) : 0;
+  // CSS has no hsb(): stops are written as rgb.
+  const colorFormat = gradient && format === 'hsb' ? 'rgb' : format;
+  const solid = gradient ? gradient.stops[active]!.color : value;
+  const parsed = toColor(solid);
   // A value that serializes like the working color keeps the working color (hue of grays, precision).
-  const color = parsed && !parsed.equals(working, format) ? parsed : working;
+  const color = parsed && !parsed.equals(working, colorFormat) ? parsed : working;
   // The value Cancel returns to: the value at open (popover) or at the last Apply (inline).
   const [base, setBase] = useState<string | null>(value);
   const [mode, setMode] = useControllableState<ColorPickerMode>(props.mode, props.defaultMode ?? 'area', props.onModeChange, 'ColorPicker mode');
   const [open, setOpen] = useControllableState<boolean, [ColorPickerOpenChangeDetails]>(props.open, props.defaultOpen ?? false, props.onOpenChange, 'ColorPicker open');
+  const [panelFormat, setPanelFormat] = useControllableState<ColorPickerFormat>(props.format, props.defaultFormat ?? 'hex', props.onFormatChange, 'ColorPicker format');
+  // Opened by the mouse: the popover takes no focus and closes when the pointer leaves.
+  const [hoverOpen, setHoverOpen] = useState(false);
   const tracked = props.recentColors !== undefined || props.defaultRecentColors !== undefined;
   const [recent, setRecent] = useControllableState<readonly string[]>(props.recentColors, props.defaultRecentColors ?? EMPTY, props.onRecentColorsChange, 'ColorPicker recentColors');
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -202,24 +272,54 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
   }, [want, popover, inline]);
   const Overlay = popover?.Overlay;
 
-  const details = (source: ColorChangeSource, reason: ColorPickerChangeDetails['reason'], c: Color | null): ColorPickerChangeDetails => Object.freeze({ source, reason, color: c });
+  const details = (source: ColorChangeSource, reason: ColorPickerChangeDetails['reason'], c: Color | null, v?: string | null): ColorPickerChangeDetails => {
+    const stops = props.gradient ? parseGradient(v)?.stops : undefined;
+    return Object.freeze(stops ? { source, reason, color: c, stops } : { source, reason, color: c });
+  };
   const change = (next: Color | null, source: ColorChangeSource, reason: ColorPickerChangeDetails['reason']): string | null => {
     if (next) setWorking(next);
-    const v = next ? next.toString(format) : null;
-    setValue(v, details(source, reason, next));
+    const text = next?.toString(colorFormat) ?? null;
+    const v = gradient && text !== null ? formatGradient({ ...gradient, stops: gradient.stops.map((s, i) => (i === active ? { ...s, color: text } : s)) }) : text;
+    setValue(v, details(source, reason, next, v));
     return v;
   };
-  const commit = (v: string | null, source: ColorChangeSource, reason: ColorPickerChangeDetails['reason']): void => {
-    props.onValueCommit?.(v, details(source, reason, toColor(v)));
-    if (!tracked || v === null) return;
-    const key = toColor(v)?.toString('hexa');
+  const commit = (v: string | null, source: ColorChangeSource, reason: ColorPickerChangeDetails['reason'], picked: Color | null = color): void => {
+    const c = toColor(v);
+    props.onValueCommit?.(v, details(source, reason, c ?? (v === null ? null : picked), v));
+    // Recent colors are single colors.
+    if (!tracked || v === null || !c) return;
+    const key = c.toString('hexa');
     setRecent([v, ...recent.filter((r) => toColor(r)?.toString('hexa') !== key)].slice(0, Math.max(1, props.maxRecentColors ?? 10)));
   };
   /** A part's pick; commits now with `commitBehavior: 'immediate'` when `final`. */
   const pick = (next: Color | null, source: ColorChangeSource, reason: ColorPickerChangeDetails['reason'], final: boolean): void => {
     if (next === null && !props.clearable) return;
     const v = change(next, source, reason);
-    if (final && !confirm) commit(v, source, reason);
+    if (final && !confirm) commit(v, source, reason, next);
+  };
+
+  // `onCommit` of the stops runs before the render of their last change.
+  const lastStops = useRef<{ readonly value: string; readonly color: Color | null; readonly source: ColorChangeSource } | null>(null);
+  const changeStops = (next: readonly GradientStop[], index: number, reason: GradientStopReason, source: ColorChangeSource): void => {
+    // An added stop comes as hexa.
+    const stops = reason === 'add' ? next.map((s, i) => (i === index ? { ...s, color: toColor(s.color)?.toString(colorFormat) ?? s.color } : s)) : next;
+    const v = formatGradient({ angle: gradient?.angle ?? 90, stops });
+    const c = toColor(next[index]?.color);
+    lastStops.current = { value: v, color: c, source };
+    setActiveStop(index);
+    setValue(v, details(source, 'gradient', c, v));
+  };
+  const commitStops = (): void => {
+    const last = lastStops.current;
+    if (!confirm && last) commit(last.value, last.source, 'gradient', last.color);
+  };
+  const switchKind = (toGradient: boolean, source: ColorChangeSource): void => {
+    if (toGradient === (gradient !== null)) return;
+    const v = toGradient ? formatGradient(evenGradient(color.toString(format === 'hsb' ? 'rgb' : format))) : color.toString(format);
+    setActiveStop(0);
+    setWorking(color);
+    setValue(v, details(source, 'gradient', color, v));
+    if (!confirm) commit(v, source, 'gradient');
   };
 
   const requestOpen = (next: boolean, source: ColorChangeSource, reason: ColorPickerOpenChangeDetails['reason']): void => {
@@ -227,6 +327,7 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
     const event = cancellable({ open: next, source, reason });
     props.onBeforeOpenChange?.(event);
     if (event.defaultPrevented) return;
+    setHoverOpen(next && reason === 'hover');
     if (next) setBase(value);
     else if (confirm && reason !== 'apply') revert(source);
     setOpen(next, Object.freeze({ source, reason }));
@@ -235,7 +336,7 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
     if (value === base) return;
     const c = toColor(base);
     if (c) setWorking(c);
-    setValue(base, details(source, 'cancel', c));
+    setValue(base, details(source, 'cancel', c, base));
   };
   const apply = (source: ColorChangeSource): void => {
     setBase(value);
@@ -253,20 +354,66 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
     if (!event.defaultPrevented) setMode(next);
   };
 
+  const hover = props.openOn === 'hover';
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const request = useRef(requestOpen);
+  useLayoutEffect(() => {
+    request.current = requestOpen;
+  });
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const hoverTo = (next: boolean, pointerType: string): void => {
+    if (!hover || pointerType !== 'mouse') return;
+    clearTimeout(timer.current);
+    if (next ? open : !hoverOpen) return;
+    timer.current = setTimeout(() => {
+      // Focus inside the popover keeps it open.
+      if (!next && document.getElementById(popupId)?.contains(document.activeElement)) return;
+      request.current(next, 'pointer', 'hover');
+    }, HOVER_DELAY);
+  };
+
   // The hidden input knows its form also when it is outside of it (`form`).
   useFormReset(props.name ? hiddenRef : rootRef, () => {
     if (props.value !== undefined) return;
     const c = toColor(initial);
     if (c) setWorking(c);
     setBase(initial);
-    setValue(initial, details('api', 'reset', c));
+    setValue(initial, details('api', 'reset', c, initial));
   });
 
   const src = (e: { readonly detail: number }): ColorChangeSource => (e.detail === 0 ? 'keyboard' : 'pointer');
   const disabled = props.disabled;
   const noColor = value === null;
+  const gradientLabel = t?.gradient ?? 'Gradient';
+  /** A swatch of a value: a color, a gradient or none. */
+  const preview = (v: string | null, c: Color | null, label: string | undefined, swatch?: string): ReactNode => {
+    const isGradient = props.gradient && parseGradient(v) !== null;
+    return <ColorSwatch id={swatch} color={isGradient ? DEFAULT_COLOR : c} aria-label={label ?? (isGradient ? gradientLabel : undefined)} colorName={t?.colorName} style={isGradient ? { background: v! } : undefined} />;
+  };
   const panel = (
     <div className="salmon-color-picker-panel" data-mode={mode}>
+      {props.gradient === true ? (
+        <div className="salmon-color-picker-kind">
+          <button type="button" className="salmon-color-picker-kind-button" aria-pressed={gradient === null} disabled={disabled} onClick={(e) => switchKind(false, src(e))}>
+            {t?.solid ?? 'Solid'}
+          </button>
+          <button type="button" className="salmon-color-picker-kind-button" aria-pressed={gradient !== null} disabled={disabled} onClick={(e) => switchKind(true, src(e))}>
+            {gradientLabel}
+          </button>
+        </div>
+      ) : null}
+      {gradient ? (
+        <GradientStops
+          stops={gradient.stops}
+          active={active}
+          onActiveChange={setActiveStop}
+          onChange={changeStops}
+          onCommit={commitStops}
+          disabled={disabled}
+          label={gradientLabel}
+          stopLabel={(index) => fill(t?.stop ?? 'Color stop {0}', index + 1)}
+        />
+      ) : null}
       {mode === 'area' ? (
         <>
           <ColorArea value={color} disabled={disabled} localeText={t} aria-label={t?.area ?? 'Saturation and brightness'} onValueChange={(c, d) => pick(c, d.source, 'area', false)} onValueCommit={(c, d) => pick(c, d.source, 'area', true)} />
@@ -276,21 +423,32 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
               {showAlpha ? <ColorSlider channel="alpha" value={color} disabled={disabled} localeText={t} onValueChange={(c, d) => pick(c, d.source, 'alpha', false)} onValueCommit={(c, d) => pick(c, d.source, 'alpha', true)} /> : null}
             </div>
             <span className="salmon-color-picker-preview">
-              {confirm ? <ColorSwatch color={base} aria-label={`${t?.previous ?? 'Previous'}`} colorName={t?.colorName} /> : null}
-              <ColorSwatch color={noColor ? null : color} aria-label={t?.current ?? 'Current'} colorName={t?.colorName} />
+              {confirm ? preview(base, toColor(base), t?.previous ?? 'Previous') : null}
+              {preview(value, noColor ? null : color, t?.current ?? 'Current')}
             </span>
           </div>
-          <ColorField
-            aria-label={t?.hex ?? 'Hex'}
-            size="sm"
-            showSwatch={false}
-            value={noColor ? null : color}
-            valueFormat={showAlpha ? 'hexa' : 'hex'}
-            clearable={props.clearable}
-            disabled={disabled}
-            localeText={t}
-            onValueChange={(_, d) => pick(d.color, d.source, d.color ? 'field' : 'clear', true)}
-          />
+          <div className="salmon-color-picker-value">
+            <ColorField
+              aria-label={panelFormat === 'hex' ? (t?.hex ?? 'Hex') : panelFormat.toUpperCase()}
+              size="sm"
+              showSwatch={false}
+              value={noColor ? null : showAlpha ? color : color.with({ alpha: 1 })}
+              valueFormat={panelFormat === 'hex' && showAlpha ? 'hexa' : panelFormat}
+              clearable={props.clearable}
+              disabled={disabled}
+              localeText={t}
+              onValueChange={(_, d) => pick(d.color, d.source, d.color ? 'field' : 'clear', true)}
+            />
+            {props.showFormatSwitch !== false ? (
+              <select className="salmon-color-picker-format" form={`${id}n`} aria-label={t?.format ?? 'Color format'} value={panelFormat} disabled={disabled} onChange={(e) => setPanelFormat(e.currentTarget.value as ColorPickerFormat)}>
+                {FORMATS.map((f) => (
+                  <option key={f} value={f}>
+                    {f.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+          </div>
         </>
       ) : (
         <ColorSwatchPicker
@@ -301,10 +459,10 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
           renderSwatch={props.renderSwatch}
           disabled={disabled}
           localeText={t}
-          value={value}
+          value={noColor ? null : solid}
           onValueChange={(_, d) => {
             pick(d.color, d.source, d.color ? 'swatch' : 'clear', true);
-            if (!confirm) requestOpen(false, d.source, 'select');
+            if (!confirm && !gradient) requestOpen(false, d.source, 'select');
           }}
         />
       )}
@@ -313,7 +471,7 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
           <div id={recentId}>
             {t?.recentColors ?? 'Recent colors'}
           </div>
-          <ColorSwatchPicker aria-labelledby={recentId} colors={recent} columns={props.columns} disabled={disabled} localeText={t} value={value} onValueChange={(_, d) => pick(d.color, d.source, 'recent', true)} />
+          <ColorSwatchPicker aria-labelledby={recentId} colors={recent} columns={props.columns} disabled={disabled} localeText={t} value={noColor ? null : solid} onValueChange={(_, d) => pick(d.color, d.source, 'recent', true)} />
         </div>
       ) : null}
       {props.showModeSwitch !== false || confirm ? (
@@ -339,6 +497,10 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
   );
 
   const labelled = props.label != null && props.label !== false;
+  const content = props.renderPanel ? props.renderPanel({ panel, close: () => requestOpen(false, 'api', confirm ? 'cancel' : 'select') }) : panel;
+  const textId = `${id}t`;
+  const custom = props.renderTrigger;
+  const text = !custom && props.showText ? (typeof props.showText === 'function' ? props.showText(noColor ? null : color) : (value ?? t?.noColor ?? 'No color')) : null;
   return (
     <FieldStateContext value={field}>
       <div ref={rootRef} className={cx('salmon-field salmon-color-picker', props.className)} style={props.style} data-size={props.size ?? 'md'} data-inline={inline ? '' : undefined} data-required={field.inputProps['aria-required'] ? '' : undefined} {...field.rootProps}>
@@ -361,23 +523,33 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
             aria-describedby={required.describedBy}
             className="salmon-color-picker-inline"
           >
-            {panel}
+            {content}
           </div>
         ) : (
           <button
             ref={setTriggerRef}
             type="button"
-            className="salmon-input-group salmon-color-picker-trigger"
+            className={custom ? 'salmon-color-picker-trigger salmon-color-picker-custom-trigger' : 'salmon-input-group salmon-color-picker-trigger'}
             data-size={props.size ?? 'md'}
             {...field.inputProps}
             aria-required={undefined}
             aria-describedby={required.describedBy}
-            aria-labelledby={labelled ? `${field.labelId} ${swatchId}` : undefined}
+            aria-label={custom && !labelled ? props['aria-label'] : undefined}
+            aria-labelledby={labelled ? `${field.labelId} ${custom ? textId : swatchId}${text != null ? ` ${textId}` : ''}` : undefined}
             aria-haspopup="dialog"
             aria-expanded={open}
             disabled={disabled}
-            onClick={(e) => requestOpen(!open, src(e), 'trigger')}
-            onPointerEnter={() => setWanted(true)}
+            onClick={(e) => {
+              clearTimeout(timer.current);
+              // A click on a hover-opened popover keeps it open.
+              if (open && hoverOpen) setHoverOpen(false);
+              else requestOpen(!open, src(e), 'trigger');
+            }}
+            onPointerEnter={(e) => {
+              setWanted(true);
+              hoverTo(true, e.pointerType);
+            }}
+            onPointerLeave={(e) => hoverTo(false, e.pointerType)}
             onFocus={() => setWanted(true)}
             onKeyDown={(e) => {
               if (e.altKey && e.key === 'ArrowDown') {
@@ -386,9 +558,20 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
               }
             }}
           >
-            {labelled ? null : <span className="salmon-visually-hidden">{props['aria-label'] ?? t?.trigger ?? 'Color'}</span>}
-            <ColorSwatch id={swatchId} color={noColor ? null : color} colorName={t?.colorName} aria-label={noColor ? (t?.noColor ?? 'No color') : undefined} />
-            <span className="salmon-color-picker-chevron" aria-hidden="true" />
+            {custom ? (
+              <span id={textId}>{custom({ color: noColor ? null : color, value, open })}</span>
+            ) : (
+              <>
+                {labelled ? null : <span className="salmon-visually-hidden">{props['aria-label'] ?? t?.trigger ?? 'Color'}</span>}
+                {preview(value, noColor ? null : color, noColor ? (t?.noColor ?? 'No color') : undefined, swatchId)}
+                {text != null ? (
+                  <span id={textId} className="salmon-color-picker-text">
+                    {text}
+                  </span>
+                ) : null}
+                <span className="salmon-color-picker-chevron" aria-hidden="true" />
+              </>
+            )}
           </button>
         )}
         {open && !inline && Overlay ? (
@@ -399,15 +582,23 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
             aria-labelledby={labelled ? field.labelId : undefined}
             aria-label={labelled ? undefined : (t?.dialog ?? 'Color picker')}
             className="salmon-color-picker-popup"
-            placement="bottom-start"
-            offset={4}
+            placement={props.placement ?? 'bottom-start'}
+            offset={props.arrow ? 8 : 4}
+            data-arrow={props.arrow ? '' : undefined}
+            onPointerEnter={(e) => hoverTo(true, e.pointerType)}
+            onPointerLeave={(e) => hoverTo(false, e.pointerType)}
             margin={4}
             insideRefs={[triggerRef]}
             dismissOnFocusOutside
-            focus={{ restoreFocus: triggerRef }}
-            onDismiss={(reason, event) => requestOpen(false, event.type === 'keydown' ? 'keyboard' : 'pointer', reason === 'outside' ? 'outside' : reason === 'escape' ? 'escape' : 'focus-outside')}
+            focus={hoverOpen ? false : { restoreFocus: triggerRef }}
+            onDismiss={(reason, event) => {
+              // A hover-opened popover has no focus scope to return the focus.
+              if (hoverOpen && reason === 'escape' && document.getElementById(popupId)?.contains(document.activeElement)) triggerRef.current?.focus();
+              requestOpen(false, event.type === 'keydown' ? 'keyboard' : 'pointer', reason === 'outside' ? 'outside' : reason === 'escape' ? 'escape' : 'focus-outside');
+            }}
           >
-            {panel}
+            {props.arrow ? <span className="salmon-color-picker-arrow" aria-hidden="true" /> : null}
+            {content}
           </Overlay>
         ) : null}
         {props.name ? <input ref={hiddenRef} type="hidden" name={props.name} form={props.form} value={value ?? ''} disabled={disabled} /> : null}

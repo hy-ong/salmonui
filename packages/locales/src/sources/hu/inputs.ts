@@ -49,6 +49,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Törlés',
   showPassword: 'Jelszó megjelenítése',
+  search: 'Keresés',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -74,6 +75,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Minimum',
   end: 'Maximum',
+  thumb: '{0}. érték',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -95,6 +97,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Túl sok fájl. Maximum: {0}',
   upload: 'A feltöltés sikertelen',
   remove: 'Az eltávolítás sikertelen',
+  previewFile: 'Előnézet: {0}',
+  downloadFile: 'Letöltés: {0}',
+  rejected: 'A fájl elutasítva',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -124,6 +129,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Fényerő',
   hue: 'Árnyalat',
   alpha: 'Alfa',
+  format: 'Színformátum',
+  solid: 'Egyszínű',
+  gradient: 'Színátmenet',
+  stop: '{0}. színmegálló',
   colorName,
   hueName,
 });

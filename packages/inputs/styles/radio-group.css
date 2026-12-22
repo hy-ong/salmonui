@@ -1,6 +1,6 @@
 /*
  * RadioGroup and Radio (@salmonui/react/radio-group/styles.css): the round
- * toggle input with a dot.
+ * toggle input with a dot, the button appearance and fullWidth.
  */
 .salmon-toggle-radio {
   border-radius: 50%;
@@ -10,4 +10,150 @@
   inline-size: 6px;
   block-size: 6px;
   border-radius: 50%;
+}
+
+/* fullWidth: the fieldset and its items take the whole inline size. */
+.salmon-radio-group.salmon-field:has(> .salmon-choice-group-items[data-full-width]) {
+  display: flex;
+  inline-size: 100%;
+}
+
+/* appearance="button": a segmented control with the metrics of the attached
+   ToggleButtonGroup: a sunken track and the selected segment as a raised tile
+   with concentric corners. The doubled class outranks choice-group.css and
+   toggle-input.css whichever stylesheet loads last. */
+.salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] {
+  --salmon-radio-group-inset: 2px;
+  --salmon-radio-group-h: var(--salmon-control-height-md, 32px);
+  --salmon-radio-group-pad: var(--salmon-control-padding-md, 12px);
+  display: flex;
+  flex-flow: row nowrap;
+  align-self: flex-start;
+  gap: 2px;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  padding: var(--salmon-radio-group-inset);
+  border-radius: var(--salmon-radius-md);
+  background: var(--salmon-surface-sunken);
+}
+
+.salmon-radio-group.salmon-choice-group[data-size='sm'] > .salmon-choice-group-items[data-appearance='button'] {
+  --salmon-radio-group-h: var(--salmon-control-height-sm, 24px);
+  --salmon-radio-group-pad: var(--salmon-control-padding-sm, 8px);
+}
+
+.salmon-radio-group.salmon-choice-group[data-size='lg'] > .salmon-choice-group-items[data-appearance='button'] {
+  --salmon-radio-group-h: var(--salmon-control-height-lg, 40px);
+  --salmon-radio-group-pad: var(--salmon-control-padding-lg, 16px);
+}
+
+.salmon-radio-group.salmon-choice-group[data-orientation='vertical'] > .salmon-choice-group-items[data-appearance='button'] {
+  flex-direction: column;
+}
+
+.salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'][data-full-width] {
+  align-self: stretch;
+}
+
+.salmon-radio-group.salmon-choice-group[data-orientation='horizontal'] > .salmon-choice-group-items[data-appearance='button'][data-full-width] > .salmon-toggle {
+  flex: 1 1 0;
+}
+
+.salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] > .salmon-toggle {
+  position: relative;
+  align-self: stretch;
+  justify-content: center;
+  gap: 0;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: calc(var(--salmon-radio-group-h) - 2 * var(--salmon-radio-group-inset));
+  padding-inline: var(--salmon-radio-group-pad);
+  border: 1px solid transparent;
+  border-radius: calc(var(--salmon-radius-md) - var(--salmon-radio-group-inset));
+  font-weight: var(--salmon-font-weight-medium);
+  line-height: var(--salmon-line-height-tight);
+  white-space: nowrap;
+  user-select: none;
+  transition: background-color var(--salmon-motion-duration-fast) var(--salmon-motion-easing), border-color var(--salmon-motion-duration-fast) var(--salmon-motion-easing), color var(--salmon-motion-duration-fast) var(--salmon-motion-easing);
+}
+
+.salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] > .salmon-toggle > .salmon-toggle-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The native radio covers its segment unseen: still focusable and clickable. */
+.salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] > .salmon-toggle > .salmon-toggle-input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+}
+
+.salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] > .salmon-toggle > .salmon-toggle-input::after {
+  content: none;
+}
+
+.salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] > .salmon-toggle:hover:not(:has(:disabled)) {
+  background: color-mix(in srgb, var(--salmon-text-primary) 6%, transparent);
+}
+
+.salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] > .salmon-toggle:has(:checked) {
+  background: var(--salmon-surface-overlay);
+  box-shadow: var(--salmon-shadow-sm);
+}
+
+.salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] > .salmon-toggle:has(:focus-visible) {
+  z-index: 1;
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
+.salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] > .salmon-toggle:has(:checked:disabled) {
+  background: var(--salmon-surface-disabled);
+}
+
+@media (prefers-contrast: more) {
+  .salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] {
+    outline: 1px solid var(--salmon-border-default);
+    outline-offset: -1px;
+  }
+  .salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] > .salmon-toggle:has(:checked) {
+    border-color: var(--salmon-border-default);
+  }
+}
+
+.salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button']:has([aria-invalid]) {
+  outline: 1px solid var(--salmon-state-invalid);
+  outline-offset: -1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] > .salmon-toggle {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  .salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] > .salmon-toggle:has(:disabled) {
+    color: GrayText;
+  }
+  .salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] > .salmon-toggle:has(:checked) {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    outline-color: CanvasText;
+  }
+  .salmon-radio-group.salmon-choice-group > .salmon-choice-group-items[data-appearance='button'] > .salmon-toggle:has(:checked:disabled) {
+    border-color: GrayText;
+    background: GrayText;
+    color: Canvas;
+  }
 }

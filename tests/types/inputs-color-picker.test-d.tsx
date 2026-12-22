@@ -14,6 +14,9 @@ import {
   type ColorPickerBeforeModeChangeEvent,
   type ColorPickerBeforeOpenChangeEvent,
   type ColorPickerChangeDetails,
+  type ColorPickerFormat,
+  type ColorPickerPanelContext,
+  type ColorPickerTriggerContext,
   type ColorPickerMode,
   type ColorPickerOpenChangeDetails,
   type SwatchChangeDetails,
@@ -56,9 +59,21 @@ export const parts = (
     <ColorSwatchPicker colors={['#f00']} columns={4} onValueChange={(v: string | null, d: SwatchChangeDetails) => [v, d.color]} />
   </>
 );
+export const options = (
+  <ColorPicker
+    format="hsb"
+    onFormatChange={(f: ColorPickerFormat) => f}
+    showText={(c: Color | null) => c?.hue}
+    renderTrigger={(ctx: ColorPickerTriggerContext) => ctx.value}
+    renderPanel={({ panel, close }: ColorPickerPanelContext) => <div onDoubleClick={close}>{panel}</div>}
+    openOn="hover"
+    placement="top-end"
+    arrow
+  />
+);
 // @ts-expect-error channel is hue or alpha
 export const badChannel = <ColorSlider channel="red" />;
-// @ts-expect-error valueFormat is hex, hexa, rgb or hsl
+// @ts-expect-error valueFormat is hex, hexa, rgb, hsl or hsb
 export const badFormat = <ColorPicker valueFormat="cmyk" />;
 // @ts-expect-error commitBehavior is confirm or immediate
 export const badCommit = <ColorPicker commitBehavior="later" />;

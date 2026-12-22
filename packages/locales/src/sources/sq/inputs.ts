@@ -52,6 +52,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Pastro',
   showPassword: 'Shfaq fjalëkalimin',
+  search: 'Kërko',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -77,6 +78,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Minimumi',
   end: 'Maksimumi',
+  thumb: 'Vlera {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -98,6 +100,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Numri i skedarëve është më i madh se {0}',
   upload: 'Ngarkimi dështoi',
   remove: 'Heqja dështoi',
+  previewFile: 'Parashiko: {0}',
+  downloadFile: 'Shkarko: {0}',
+  rejected: 'Skedari u refuzua',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -127,6 +132,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Shkëlqimi',
   hue: 'Nuanca',
   alpha: 'Opaciteti',
+  format: 'Formati i ngjyrës',
+  solid: 'E njëtrajtshme',
+  gradient: 'Gradient',
+  stop: 'Ndalesa e ngjyrës {0}',
   colorName,
   hueName,
 });

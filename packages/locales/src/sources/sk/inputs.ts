@@ -45,6 +45,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Vymazať',
   showPassword: 'Zobraziť heslo',
+  search: 'Hľadať',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -70,6 +71,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Minimum',
   end: 'Maximum',
+  thumb: 'Hodnota {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -91,6 +93,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Viac ako {0} súbor', few: 'Viac ako {0} súbory', other: 'Viac ako {0} súborov' },
   upload: 'Nahrávanie zlyhalo',
   remove: 'Odstránenie zlyhalo',
+  previewFile: 'Zobraziť náhľad: {0}',
+  downloadFile: 'Stiahnuť: {0}',
+  rejected: 'Súbor bol odmietnutý',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -120,6 +125,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Jas',
   hue: 'Odtieň',
   alpha: 'Alfa',
+  format: 'Formát farby',
+  solid: 'Jednofarebná',
+  gradient: 'Prechod',
+  stop: 'Zarážka farby {0}',
   colorName,
   hueName,
 });

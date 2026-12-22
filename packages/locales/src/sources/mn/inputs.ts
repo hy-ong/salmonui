@@ -43,6 +43,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Арилгах',
   showPassword: 'Нууц үг харуулах',
+  search: 'Хайх',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -68,6 +69,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Хамгийн бага',
   end: 'Хамгийн их',
+  thumb: 'Утга {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -89,6 +91,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Файлын тоо хэт их байна (хамгийн ихдээ {0})',
   upload: 'Байршуулж чадсангүй',
   remove: 'Хасаж чадсангүй',
+  previewFile: 'Урьдчилан харах: {0}',
+  downloadFile: 'Татаж авах: {0}',
+  rejected: 'Файлыг хүлээн авсангүй',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -118,6 +123,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Гэрэлтэлт',
   hue: 'Өнгөний аяс',
   alpha: 'Альфа',
+  format: 'Өнгөний формат',
+  solid: 'Нэг өнгө',
+  gradient: 'Градиент',
+  stop: 'Өнгөний цэг {0}',
   colorName,
   hueName,
 });

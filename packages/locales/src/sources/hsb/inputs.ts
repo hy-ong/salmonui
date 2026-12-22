@@ -45,6 +45,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Wuprózdnić',
   showPassword: 'Hesło pokazać',
+  search: 'Pytać',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -70,6 +71,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Minimum',
   end: 'Maksimum',
+  thumb: 'Hódnota {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -91,6 +93,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Wjace hač {0} dataja', two: 'Wjace hač {0} dataji', few: 'Wjace hač {0} dataje', other: 'Wjace hač {0} datajow' },
   upload: 'Nahraće njeje so poradźiło',
   remove: 'Wotstronjenje njeje so poradźiło',
+  previewFile: 'Přehlad: {0}',
+  downloadFile: 'Sćahnyć: {0}',
+  rejected: 'Dataja wotpokazana',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -120,6 +125,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Swětłosć',
   hue: 'Barbny ton',
   alpha: 'Alfa',
+  format: 'Format barby',
+  solid: 'Jednobarbny',
+  gradient: 'Přeběh',
+  stop: 'Barbowy dypk {0}',
   colorName,
   hueName,
 });

@@ -42,6 +42,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Изчистване',
   showPassword: 'Показване на паролата',
+  search: 'Търсене',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -67,6 +68,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Минимум',
   end: 'Максимум',
+  thumb: 'Стойност {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -88,6 +90,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Повече от {0} файл', other: 'Повече от {0} файла' },
   upload: 'Неуспешно качване',
   remove: 'Неуспешно премахване',
+  previewFile: 'Преглед на {0}',
+  downloadFile: 'Изтегляне на {0}',
+  rejected: 'Файлът е отхвърлен',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -117,6 +122,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Яркост',
   hue: 'Нюанс',
   alpha: 'Алфа',
+  format: 'Цветови формат',
+  solid: 'Плътен',
+  gradient: 'Градиент',
+  stop: 'Цветова точка {0}',
   colorName,
   hueName,
 });

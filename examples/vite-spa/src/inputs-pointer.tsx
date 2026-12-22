@@ -37,7 +37,7 @@ function ControlledSlider() {
   const [value, setValue] = useState(30);
   return (
     <>
-      <Slider id="sld-controlled" label="Controlled" value={value} onValueChange={(v) => setValue(Math.min(v, 80))} fill />
+      <Slider id="sld-controlled" label="Controlled" value={value} onValueChange={(v) => setValue(Math.min(v, 80))} />
       <output id="sld-controlled-out">{value}</output>
     </>
   );
@@ -109,7 +109,7 @@ export function PointerSection() {
           <Slider id="sld-values" name="size" label="Size" values={['XS', 'S', 'M', 'L', 'XL']} defaultValue="M" ticks={{ placement: 'before' }} onValueChange={(v) => log({ kind: 'values', value: v })} />
           <Slider id="sld-limits" label="Limits" defaultValue={[30, 70]} limits={{ minStart: 10, maxStart: 40, minEnd: 60, maxEnd: 90, endFixed: false }} />
           <Slider id="sld-fixed" label="Fixed start" defaultValue={[30, 70]} limits={{ startFixed: true }} />
-          <Slider id="sld-vertical" label="Vertical" orientation="vertical" defaultValue={25} fill ticks={{ placement: 'both', majorStep: 25 }} renderTick={({ label, major }) => (major ? `${label}%` : null)} />
+          <Slider id="sld-vertical" label="Vertical" orientation="vertical" defaultValue={25} ticks={{ placement: 'both', majorStep: 25 }} renderTick={({ label, major }) => (major ? `${label}%` : null)} />
           <Slider id="sld-label" label="Formatted" defaultValue={0.5} min={0} max={1} step={0.1} valueLabel={{ show: 'focus', placement: 'after', format: (v) => `${Math.round(Number(v) * 100)} percent` }} />
           <Slider id="sld-disabled" label="Disabled" disabled defaultValue={10} />
           <Slider id="sld-readonly" label="Read only" readOnly defaultValue={20} />

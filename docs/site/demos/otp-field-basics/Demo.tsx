@@ -10,7 +10,7 @@ export default function OtpFieldBasicsDemo() {
     <div style={{ display: 'grid', gap: 16 }}>
       <OtpField label="Verification code" description="6 digits from the SMS" length={6} separator="-" groupSize={3} onValueChange={() => setStatus('Typing')} onComplete={(code) => setStatus(`Verifying ${code}`)} />
       <output>{status}</output>
-      <OtpField label="PIN" mask="●" placeholder="○" />
+      <OtpField label="PIN" length={4} mask="●" placeholder="○" />
     </div>
   );
 }

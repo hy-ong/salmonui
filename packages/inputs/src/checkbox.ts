@@ -2,9 +2,9 @@
 import { expectStylesheet } from '@salmonui/core/internal/dev';
 
 // `@salmonui/inputs/checkbox`:
-// a native checkbox and a group of them as one string[] value. CSS: `@salmonui/inputs/checkbox/styles.css`.
+// a native checkbox and a group of them as one array value. CSS: `@salmonui/inputs/checkbox/styles.css`.
 export { Checkbox, CheckboxGroup } from './checkbox/Checkbox.js';
-export type { CheckboxGroupChangeDetails, CheckboxGroupProps, CheckboxProps, CheckedChangeDetails, LabelPlacement } from './checkbox/Checkbox.js';
+export type { CheckboxGroupChangeDetails, CheckboxGroupProps, CheckboxOption, CheckboxProps, CheckboxValue, CheckedChangeDetails, LabelPlacement } from './checkbox/Checkbox.js';
 
 // Development: warns once when this family renders without its stylesheet. A textual
 // NODE_ENV test, so production bundles drop the call even across chunks.

@@ -11,7 +11,7 @@ demos: [checkbox-basics, choice-events]
 icon), labelled by its children through a real `<label for>`, with the
 shared description and error parts (see [Field](/docs/inputs/field)).
 `CheckboxGroup` (a Salmon addition) holds several checkboxes as one
-`string[]` value inside a `<fieldset>`.
+array value inside a `<fieldset>`.
 
 ```tsx
 import { Checkbox, CheckboxGroup } from '@salmonui/inputs/checkbox';
@@ -69,8 +69,8 @@ empty space beside them does nothing.
 
 ## CheckboxGroup
 
-- `value` / `defaultValue` / `onValueChange(value, details)` with a
-  `string[]` in the order the items were checked; `details.item` is the
+- `value` / `defaultValue` / `onValueChange(value, details)` with an
+  array (`string[]` by default) in the order the items were checked; `details.item` is the
   toggled value.
 - `name` and `form` apply to every item; each checked item submits one
   `name=value` entry.
@@ -81,6 +81,27 @@ empty space beside them does nothing.
   becomes empty or on submit.
 - A `Checkbox` inside a group takes its checked state from the group and
   ignores `checked` / `defaultChecked`.
+
+## Options
+
+`options` renders the checkboxes from data, before any `children`. An entry
+is a value (its own label) or `{ value, label, disabled, className, style }`.
+
+```tsx
+<CheckboxGroup label="Fruit" options={['apple', { value: 'pear', label: 'Pear', disabled: true }]} />
+```
+
+## Value type
+
+Values are strings, numbers or booleans, and the group's array keeps their
+type; the native `value` attribute and `FormData` get `String(value)`. The
+type comes from `value`, `options` or `onValueChange` and defaults to
+`string`, never from `defaultValue` alone: with only `defaultValue` and
+`Checkbox` children, write `<CheckboxGroup<number> …>`.
+
+```tsx
+<CheckboxGroup label="Days" options={[1, 2, 3]} value={days} onValueChange={setDays} />
+```
 
 ## Keyboard
 
@@ -114,7 +135,8 @@ on [Field](/docs/inputs/field#design-notes).
 | `indeterminate` | `boolean` | `false` |
 | `children` | `ReactNode` (label) | |
 | `labelPlacement` | `'start' \| 'end'` | `'end'` |
-| `name`, `value`, `form`, `required`, `disabled` | native | `value: 'on'` |
+| `value` | `string \| number \| boolean` | `'on'` |
+| `name`, `form`, `required`, `disabled` | native | |
 | `description`, `errorMessage`, `invalid`, `validation`, `validateOn` | see [Field](/docs/inputs/field) | |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
 | `classNames` | `{ input, label, description, error }` | |
@@ -126,7 +148,8 @@ Other props go to the native input; `className` / `style` go to the root.
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `value`, `defaultValue` | `readonly string[]` | `[]` |
+| `value`, `defaultValue` | `readonly T[]` (`T`: `string \| number \| boolean`, default `string`) | `[]` |
+| `options` | `readonly (T \| CheckboxOption<T>)[]` | |
 | `onValueChange` | `(value, { source, reason, item }) => void` | |
 | `name`, `form` | `string` | |
 | `label`, `description`, `errorMessage`, `invalid` | see [Field](/docs/inputs/field) | |

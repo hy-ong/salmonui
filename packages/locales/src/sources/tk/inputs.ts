@@ -46,6 +46,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Arassala',
   showPassword: 'Paroly görkez',
+  search: 'Gözle',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -71,6 +72,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Iň kiçi',
   end: 'Iň uly',
+  thumb: '{0}-nji baha',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -92,6 +94,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Faýl gaty köp. Iň köp: {0}',
   upload: 'Ýükläp bolmady',
   remove: 'Aýryp bolmady',
+  previewFile: 'Deslapky görnüş: {0}',
+  downloadFile: 'Göçürip al: {0}',
+  rejected: 'Faýl kabul edilmedi',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -121,6 +126,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Ýagtylyk',
   hue: 'Reňk öwüşgini',
   alpha: 'Görünijilik',
+  format: 'Reňk formaty',
+  solid: 'Ýeke reňk',
+  gradient: 'Gradiýent',
+  stop: '{0}-nji reňk nokady',
   colorName,
   hueName,
 });

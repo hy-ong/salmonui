@@ -8,8 +8,8 @@
 
 /** Status of one file entry. */
 export type FileStatus = 'queued' | 'uploading' | 'uploaded' | 'error' | 'canceled' | 'invalid';
-/** Why a file is `invalid` (`type`, `tooSmall`, `tooLarge`, `tooMany`) or failed (`upload`, `remove`). */
-export type FileErrorCode = 'type' | 'tooSmall' | 'tooLarge' | 'tooMany' | 'upload' | 'remove';
+/** Why a file is `invalid` (`type`, `tooSmall`, `tooLarge`, `tooMany`, `rejected`) or failed (`upload`, `remove`). */
+export type FileErrorCode = 'type' | 'tooSmall' | 'tooLarge' | 'tooMany' | 'rejected' | 'upload' | 'remove';
 
 /** One file in the list. Entries are immutable; every change makes a new one. */
 export interface FileEntry {
@@ -19,13 +19,17 @@ export interface FileEntry {
   readonly type: string;
   /** The picked or dropped file; `null` for preloaded entries. */
   readonly file: File | null;
+  /** Address of the stored file, for preview and download. */
+  readonly url?: string | undefined;
+  /** Image shown by the picture list types. */
+  readonly thumbnailUrl?: string | undefined;
   /** Folder-relative path for directory picks and drops, else the name. */
   readonly path: string;
   readonly status: FileStatus;
   /** 0..1 while uploading, 1 when uploaded. */
   readonly progress: number;
   readonly error: FileErrorCode | null;
-  /** The transport's rejection reason (status `error`, or error `remove`). */
+  /** The rejection reason of the transport (`upload`, `remove`) or of `prepareFile` (`rejected`). */
   readonly reason?: unknown;
   /** The transport's resolved value (status `uploaded`). */
   readonly result?: unknown;
@@ -53,7 +57,7 @@ export interface FileUploadCancelableEvent {
 export interface BeforeFilesAddEvent extends FileUploadCancelableEvent {
   /** The files about to be added; mutate it to drop or add files. */
   readonly files: File[];
-  readonly source: 'picker' | 'drop' | 'api';
+  readonly source: 'picker' | 'drop' | 'paste' | 'api';
 }
 export interface BeforeFileEvent extends FileUploadCancelableEvent {
   readonly file: FileEntry;
@@ -61,6 +65,13 @@ export interface BeforeFileEvent extends FileUploadCancelableEvent {
 export interface BeforeClearEvent extends FileUploadCancelableEvent {
   readonly files: readonly FileEntry[];
 }
+
+/**
+ * Runs before a picked file is checked for size and count: a `File` or `Blob`
+ * replaces it, `false` keeps it out of the automatic upload, `null` ignores it,
+ * a throw or rejection marks it `invalid` with error `rejected`.
+ */
+export type PrepareFile = (file: File, files: readonly File[]) => File | Blob | false | null | void | Promise<File | Blob | false | null | void>;
 
 /** Second argument of `onFilesChange`. */
 export interface FilesChangeDetails {
@@ -73,6 +84,7 @@ export interface FileStoreOptions {
   readonly minSize?: number | undefined;
   readonly maxSize?: number | undefined;
   readonly maxFiles?: number | undefined;
+  readonly prepareFile?: PrepareFile | undefined;
   readonly multiple?: boolean | undefined;
   readonly upload?: UploadTransport | undefined;
   readonly remove?: RemoveTransport | undefined;
@@ -93,6 +105,34 @@ export interface FileStoreSnapshot {
   readonly files: readonly FileEntry[];
   /** Last announcement: the entry whose status changed, or the number of files added. */
   readonly announce: FileEntry | number | null;
+}
+
+/** A file after `prepareFile`. */
+interface Prepared {
+  readonly file: File;
+  readonly path: string;
+  readonly manual?: boolean;
+  readonly error?: 'type' | 'rejected';
+  readonly reason?: unknown;
+}
+
+const pathOf = (file: File): string => (file as { webkitRelativePath?: string }).webkitRelativePath || (file as { path?: string }).path || file.name;
+
+/** Runs `prepare` for one file; synchronous unless it returns a promise. */
+function prepareOne(prepare: PrepareFile, file: File, files: readonly File[]): Prepared | null | Promise<Prepared | null> {
+  const path = pathOf(file);
+  const done = (out: File | Blob | false | null | void): Prepared | null => {
+    if (out === null) return null;
+    if (!out || out === file) return { file, path, manual: out === false };
+    return { file: out instanceof File ? out : new File([out], file.name, { type: out.type, lastModified: file.lastModified }), path };
+  };
+  const fail = (reason: unknown): Prepared => ({ file, path, error: 'rejected', reason });
+  try {
+    const out = prepare(file, files);
+    return out && typeof (out as PromiseLike<unknown>).then === 'function' ? (out as Promise<File | Blob | false | null | void>).then(done, fail) : done(out as File | Blob | false | null | void);
+  } catch (reason) {
+    return fail(reason);
+  }
 }
 
 /** Frame scheduler; the component passes requestAnimationFrame. */
@@ -159,6 +199,9 @@ export function createFileStore(initial: readonly FileEntry[], schedule: Schedul
   const progress = new Map<string, number>();
   let unschedule: (() => void) | null = null;
   let batch = false;
+  /** Pending `prepareFile` results are dropped when `epoch` moves (stop, clear, reset). */
+  let epoch = 0;
+  let adds = 0;
 
   const list = (): readonly FileEntry[] => snap.files;
   const find = (id: string): FileEntry | undefined => list().find((e) => e.id === id);
@@ -253,6 +296,7 @@ export function createFileStore(initial: readonly FileEntry[], schedule: Schedul
   };
 
   const stop = (): void => {
+    epoch++;
     for (const c of running.values()) c.abort();
     running.clear();
     pending.length = 0;
@@ -280,23 +324,41 @@ export function createFileStore(initial: readonly FileEntry[], schedule: Schedul
     add(input, source) {
       const files = [...input];
       if (!allowed(o.onBeforeFilesAdd, { files, source }) || files.length === 0) return;
-      const multiple = o.multiple === true;
-      if (!multiple) for (const e of list()) abort(e.id);
-      const keep = multiple ? list() : [];
-      const max = multiple ? (o.maxFiles ?? Infinity) : 1;
-      let valid = keep.filter(counted).length;
-      const added = (multiple ? files : files.slice(0, 1)).map((file): FileEntry => {
-        const error =
-          !accepts(o.accept, file.name, file.type) ? 'type'
-          : file.size < (o.minSize ?? 0) ? 'tooSmall'
-          : file.size > (o.maxSize ?? Infinity) ? 'tooLarge'
-          : valid >= max ? 'tooMany'
-          : (valid++, null);
-        const path = (file as { webkitRelativePath?: string }).webkitRelativePath || (file as { path?: string }).path || file.name;
-        return { id: newId(), name: file.name, size: file.size, type: file.type, file, path, status: error ? 'invalid' : 'queued', progress: 0, error };
+      const single = o.multiple !== true || o.maxFiles === 1;
+      // One file: the first of a single pick, the last when `maxFiles` is 1.
+      const picked = !single ? files : o.multiple === true ? files.slice(-1) : files.slice(0, 1);
+      const prepare = o.prepareFile;
+      const seq = ++adds;
+      const started = epoch;
+      const insert = (results: readonly (Prepared | null)[]): void => {
+        const items = results.filter((r): r is Prepared => r !== null);
+        // A newer pick wins over a slower one for the single slot.
+        if (items.length === 0 || started !== epoch || (single && prepare && seq !== adds)) return;
+        if (single) for (const e of list()) abort(e.id);
+        const keep = single ? [] : list();
+        const max = single ? 1 : (o.maxFiles ?? Infinity);
+        let valid = keep.filter(counted).length;
+        const manual = new Set<string>();
+        const added = items.map(({ file, path, manual: held, error: rejected, reason }): FileEntry => {
+          const error =
+            rejected ? rejected
+            : file.size < (o.minSize ?? 0) ? 'tooSmall'
+            : file.size > (o.maxSize ?? Infinity) ? 'tooLarge'
+            : valid >= max ? 'tooMany'
+            : (valid++, null);
+          const id = newId();
+          if (held) manual.add(id);
+          return { id, name: file.name, size: file.size, type: file.type, file, path, status: error ? 'invalid' : 'queued', progress: 0, error, ...(rejected === 'rejected' ? { reason } : null) };
+        });
+        commit([...keep, ...added], 'add', source === 'api', added.length === 1 ? added[0]! : (added.find((e) => e.error) ?? added.length));
+        if (o.upload && o.autoUpload !== false) enqueue(added.filter((e) => !manual.has(e.id)));
+      };
+      const results = picked.map((file): Prepared | null | Promise<Prepared | null> => {
+        if (!accepts(o.accept, file.name, file.type)) return { file, path: pathOf(file), error: 'type' };
+        return prepare ? prepareOne(prepare, file, picked) : { file, path: pathOf(file) };
       });
-      commit([...keep, ...added], 'add', source === 'api', added.length === 1 ? added[0]! : (added.find((e) => e.error) ?? added.length));
-      if (o.upload && o.autoUpload !== false) enqueue(added);
+      if (results.some((r) => r instanceof Promise)) void Promise.all(results).then(insert);
+      else insert(results as (Prepared | null)[]);
     },
     upload(ids) {
       enqueue(ids ? ids.map(find) : list());
@@ -331,6 +393,7 @@ export function createFileStore(initial: readonly FileEntry[], schedule: Schedul
       });
     },
     clear(api = false) {
+      if (list().length === 0) epoch++;
       if (list().length === 0 || !allowed(o.onBeforeClear, { files: list() })) return;
       stop();
       commit([], 'clear', api);

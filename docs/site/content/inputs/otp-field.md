@@ -25,7 +25,7 @@ import '@salmonui/inputs/otp-field/styles.css';
 `value` / `defaultValue` / `onValueChange(value, details)` with a string;
 `details.reason` is `'input'` (typing or autofill), `'paste'` or
 `'reset'`. `onComplete(value)` fires when an edit fills every cell.
-`length` (default 4) is the number of cells. Controlled with
+`length` (default 6) is the number of cells. Controlled with
 `value`, uncontrolled with `defaultValue` (restored by a form reset); with
 `name` the native input submits the code.
 
@@ -34,8 +34,8 @@ import '@salmonui/inputs/otp-field/styles.css';
 - `type: 'numeric' | 'alphanumeric' | 'text'` (default `'numeric'`) sets
   `inputmode` and `pattern` and drops other characters. Numeric
   codes are laid out left to right even in right-to-left content.
-- `transform: 'uppercase' | 'lowercase' | 'none'` normalizes letters in the
-  value.
+- `transform: 'uppercase' | 'lowercase' | 'none'`, or a function of the
+  accepted characters, normalizes the value.
 - `mask` hides characters: the input becomes `type="password"` and the cells
   show `•` (or the given character).
 
@@ -44,7 +44,9 @@ import '@salmonui/inputs/otp-field/styles.css';
 - `placeholder`: one character repeated in every empty cell, or one
   character per cell.
 - `separator` (`ReactNode`) between groups of `groupSize` cells (default 1
-  when a separator is given).
+  when a separator is given). A function gets the index of the gap, from 0.
+- `variant` (`'outlined'`, `'filled'`, `'borderless'`, `'underlined'`) is
+  the look of the cells, and `warning` gives them the warning color.
 - The active cell follows the caret: arrow keys, Home and End move it, and a
   click on a filled cell selects its character so typing replaces it.
 
@@ -84,8 +86,6 @@ fills it) before hydration.
 
 ## Design notes
 
-- the cells have one outlined look: the theme keeps one look per
-  component, so there is no styling variant.
 - there are no per-cell labels: the field is one native input with
   one accessible name, so per-cell labels would describe elements that do
   not exist. Put the instructions in one `label` and `description`
@@ -98,13 +98,15 @@ fills it) before hydration.
 | `value`, `defaultValue` | `string` | `''` |
 | `onValueChange` | `(value, { source, reason }) => void` | |
 | `onComplete` | `(value) => void` | |
-| `length` | `number` | `4` |
+| `length` | `number` | `6` |
 | `type` | `'numeric' \| 'alphanumeric' \| 'text'` | `'numeric'` |
 | `mask` | `boolean \| string` | `false` |
 | `placeholder` | `string` | |
-| `separator` | `ReactNode` | |
+| `separator` | `ReactNode \| ((index) => ReactNode)` | |
 | `groupSize` | `number` | `1` with a separator |
-| `transform` | `'uppercase' \| 'lowercase' \| 'none'` | `'none'` |
+| `transform` | `'uppercase' \| 'lowercase' \| 'none' \| ((value) => string)` | `'none'` |
+| `variant` | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` |
+| `warning` | `boolean` | `false` |
 | `label`, `description`, `errorMessage`, `invalid`, `validation`, `validateOn` | see [Field](/docs/inputs/field) | |
 | `localeText` | `{ incomplete, validation* }` | English |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |

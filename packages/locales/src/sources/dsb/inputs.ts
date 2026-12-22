@@ -45,6 +45,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Wuprozniś',
   showPassword: 'Gronidło pokazaś',
+  search: 'Pytaś',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -70,6 +71,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Minimum',
   end: 'Maksimum',
+  thumb: 'Gódnota {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -91,6 +93,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Maksimalna licba datajow jo pśekšocona ({0})', two: 'Maksimalna licba datajow jo pśekšocona ({0})', few: 'Maksimalna licba datajow jo pśekšocona ({0})', other: 'Maksimalna licba datajow jo pśekšocona ({0})' },
   upload: 'Nagraśe njejo se raźiło',
   remove: 'Wótwónoźenje njejo se raźiło',
+  previewFile: 'Pśeglěd: {0}',
+  downloadFile: 'Ześěgnuś: {0}',
+  rejected: 'Dataja jo se wótpokazała',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -120,6 +125,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Swětłosć',
   hue: 'Barwowy ton',
   alpha: 'Alfa',
+  format: 'Format barwy',
+  solid: 'Jadnobarwny',
+  gradient: 'Pśeběg',
+  stop: 'Barwowy dypk {0}',
   colorName,
   hueName,
 });

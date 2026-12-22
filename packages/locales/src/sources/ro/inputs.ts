@@ -44,6 +44,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Golește',
   showPassword: 'Afișează parola',
+  search: 'Caută',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -73,6 +74,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Minim',
   end: 'Maxim',
+  thumb: 'Valoarea {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -94,6 +96,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Mai mult de {0} fișier', few: 'Mai mult de {0} fișiere', other: 'Mai mult de {0} de fișiere' },
   upload: 'Încărcarea nu a reușit',
   remove: 'Eliminarea nu a reușit',
+  previewFile: 'Previzualizează {0}',
+  downloadFile: 'Descarcă {0}',
+  rejected: 'Fișier respins',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -123,6 +128,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Luminozitate',
   hue: 'Nuanță',
   alpha: 'Opacitate',
+  format: 'Format de culoare',
+  solid: 'Uniformă',
+  gradient: 'Gradient',
+  stop: 'Punct de culoare {0}',
   colorName,
   hueName,
 });

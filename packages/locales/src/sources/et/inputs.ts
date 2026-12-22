@@ -44,6 +44,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Tühjenda',
   showPassword: 'Näita parooli',
+  search: 'Otsi',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -69,6 +70,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Miinimum',
   end: 'Maksimum',
+  thumb: 'Väärtus {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -90,6 +92,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: 'Rohkem kui {0} fail', other: 'Rohkem kui {0} faili' },
   upload: 'Üleslaadimine nurjus',
   remove: 'Eemaldamine nurjus',
+  previewFile: 'Eelvaade: {0}',
+  downloadFile: 'Laadi alla: {0}',
+  rejected: 'Fail lükati tagasi',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -119,6 +124,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Heledus',
   hue: 'Värvitoon',
   alpha: 'Alfa',
+  format: 'Värvivorming',
+  solid: 'Ühtlane',
+  gradient: 'Üleminek',
+  stop: 'Värvipeatus {0}',
   colorName,
   hueName,
 });

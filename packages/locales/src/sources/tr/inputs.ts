@@ -52,6 +52,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Temizle',
   showPassword: 'Şifreyi göster',
+  search: 'Ara',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -77,6 +78,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'En düşük',
   end: 'En yüksek',
+  thumb: '{0}. değer',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -98,6 +100,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Dosya sayısı sınırı aşıyor: {0}',
   upload: 'Yüklenemedi',
   remove: 'Kaldırılamadı',
+  previewFile: 'Önizle: {0}',
+  downloadFile: 'İndir: {0}',
+  rejected: 'Dosya reddedildi',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -127,6 +132,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Parlaklık',
   hue: 'Ton',
   alpha: 'Opaklık',
+  format: 'Renk biçimi',
+  solid: 'Düz renk',
+  gradient: 'Gradyan',
+  stop: '{0}. renk durağı',
   colorName,
   hueName,
 });

@@ -45,6 +45,58 @@
   border-block-start: 1px solid var(--salmon-border-subtle);
 }
 
+/* stepperPlacement="sides": full-height buttons at both edges of the group, minus and plus. */
+.salmon-number-field[data-stepper='sides'] .salmon-input {
+  text-align: center;
+}
+
+.salmon-number-field-step[data-placement='sides'] {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  inline-size: calc(var(--salmon-control-height-md, 32px) - 2px);
+}
+
+.salmon-number-field[data-size='sm'] .salmon-number-field-step[data-placement='sides'] {
+  inline-size: calc(var(--salmon-control-height-sm, 24px) - 2px);
+}
+
+.salmon-number-field[data-size='lg'] .salmon-number-field-step[data-placement='sides'] {
+  inline-size: calc(var(--salmon-control-height-lg, 40px) - 2px);
+}
+
+.salmon-number-field-step[data-placement='sides'][data-direction='down'] {
+  order: -1;
+  margin-inline-start: calc(-1 * var(--salmon-input-pad));
+  border-inline-end: 1px solid var(--salmon-border-subtle);
+  border-start-start-radius: calc(var(--salmon-radius-md) - 1px);
+  border-end-start-radius: calc(var(--salmon-radius-md) - 1px);
+}
+
+.salmon-number-field-step[data-placement='sides'][data-direction='up'] {
+  order: 1;
+  margin-inline-end: calc(-1 * var(--salmon-input-pad));
+  border-block-start: 0;
+  border-inline-start: 1px solid var(--salmon-border-subtle);
+  border-start-end-radius: calc(var(--salmon-radius-md) - 1px);
+  border-end-end-radius: calc(var(--salmon-radius-md) - 1px);
+}
+
+.salmon-number-field-step[data-placement='sides']::before {
+  inline-size: 10px;
+  block-size: 10px;
+  border: 0;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+}
+
+.salmon-number-field-step[data-placement='sides'][data-direction='up']::before {
+  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+}
+
+.salmon-number-field-step[data-icon]::before {
+  content: none;
+}
+
 /* At the group's inline end the buttons follow its corners, inside the 1px border. */
 .salmon-number-field-stepper:last-child > .salmon-number-field-step:first-child {
   border-start-end-radius: var(--salmon-control-radius-end, calc(var(--salmon-radius-md) - 1px));
@@ -52,6 +104,12 @@
 
 .salmon-number-field-stepper:last-child > .salmon-number-field-step:last-child {
   border-end-end-radius: var(--salmon-control-radius-end, calc(var(--salmon-radius-md) - 1px));
+}
+
+/* Against an addon or without a box the corners are square. */
+.salmon-input-addons > .salmon-input-group .salmon-number-field-step,
+.salmon-input-group[data-variant='underlined'] .salmon-number-field-step {
+  border-radius: 0;
 }
 
 .salmon-number-field-step:focus-visible {

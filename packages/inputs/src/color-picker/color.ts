@@ -1,10 +1,10 @@
-// Color math of `@salmonui/inputs/color-picker`. Pure, no DOM: parsing of hex, rgb and
-// hsl strings, conversion between HSV (the components' working model, so a
-// gray keeps its hue while dragging), RGB and HSL, serialization in the four
+// Color math of `@salmonui/inputs/color-picker`. Pure, no DOM: parsing of hex, rgb, hsl
+// and hsb strings, conversion between HSV (the components' working model, so a
+// gray keeps its hue while dragging), RGB and HSL, serialization in the
 // value formats and an English color description for `aria-valuetext`.
 
 /** Serialization formats of a color value. */
-export type ColorFormat = 'hex' | 'hexa' | 'rgb' | 'hsl';
+export type ColorFormat = 'hex' | 'hexa' | 'rgb' | 'hsl' | 'hsb';
 
 /** An immutable color. Channels: hue 0-360, saturation / brightness / lightness 0-100, alpha 0-1, rgb 0-255. */
 export interface Color {
@@ -19,7 +19,7 @@ export interface Color {
   toRgb(): { readonly r: number; readonly g: number; readonly b: number; readonly a: number };
   toHsl(): { readonly h: number; readonly s: number; readonly l: number; readonly a: number };
   toHsv(): { readonly h: number; readonly s: number; readonly v: number; readonly a: number };
-  /** `'hex'` `#rrggbb`, `'hexa'` `#rrggbbaa` (default), `'rgb'` `rgb()` / `rgba()`, `'hsl'` `hsl()` / `hsla()`. */
+  /** `'hex'` `#rrggbb`, `'hexa'` `#rrggbbaa` (default), `'rgb'` `rgb()` / `rgba()`, `'hsl'` `hsl()` / `hsla()`, `'hsb'` `hsb()` / `hsba()`. */
   toString(format?: ColorFormat): string;
   /** A copy with some HSV channels or alpha replaced. */
   with(channels: { readonly hue?: number; readonly saturation?: number; readonly brightness?: number; readonly alpha?: number }): Color;
@@ -69,6 +69,10 @@ class HsvColor implements Color {
       const body = `${fixed(h, 1) % 360}, ${fixed(s, 1)}%, ${fixed(l, 1)}%`;
       return a < 1 ? `hsla(${body}, ${a})` : `hsl(${body})`;
     }
+    if (format === 'hsb') {
+      const body = `${fixed(this.hue, 1) % 360}, ${fixed(this.saturation, 1)}%, ${fixed(this.brightness, 1)}%`;
+      return a < 1 ? `hsba(${body}, ${a})` : `hsb(${body})`;
+    }
     const { r, g, b } = this.toRgb();
     if (format === 'rgb') return a < 1 ? `rgba(${r}, ${g}, ${b}, ${a})` : `rgb(${r}, ${g}, ${b})`;
     return `#${byte(r)}${byte(g)}${byte(b)}${format === 'hex' ? '' : byte(this.alpha * 255)}`;
@@ -107,7 +111,7 @@ export function hsvColor(h: number, s: number, v: number, a = 1): Color {
 }
 
 const HEX = /^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const FUNC = /^(rgba?|hsla?)\(\s*([^)]*)\)$/i;
+const FUNC = /^(rgba?|hsla?|hsba?|hsva?)\(\s*([^)]*)\)$/i;
 
 /** One numeric component: `50%` scales to `percent`, `deg` / `turn` are angles. */
 function num(token: string | undefined, percent: number): number {
@@ -138,13 +142,14 @@ export function tryParseColor(value: string): Color | null {
   const rgb = m[1]!.toLowerCase().startsWith('rgb');
   const c = rgb ? [num(parts[0], 255), num(parts[1], 255), num(parts[2], 255)] : [num(parts[0], 360), num(parts[1], 100), num(parts[2], 100)];
   if (c.some(Number.isNaN) || Number.isNaN(a)) return null;
-  return rgb ? rgbColor(c[0]!, c[1]!, c[2]!, a) : hslColor(c[0]!, c[1]!, c[2]!, a);
+  if (rgb) return rgbColor(c[0]!, c[1]!, c[2]!, a);
+  return (m[1]!.toLowerCase().startsWith('hsl') ? hslColor : hsvColor)(c[0]!, c[1]!, c[2]!, a);
 }
 
 /**
  * Parses `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()` / `rgba()` and
- * `hsl()` / `hsla()` (comma or space syntax, percentages, `deg`) and
- * `transparent`. Throws a `TypeError` for anything else; use the
+ * `hsl()` / `hsla()`, `hsb()` / `hsba()` (or `hsv()`; comma or space
+ * syntax, percentages, `deg`) and `transparent`. Throws a `TypeError` for anything else; use the
  * result's `toString(format)` to convert.
  */
 export function parseColor(value: string): Color {

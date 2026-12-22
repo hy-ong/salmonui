@@ -70,13 +70,15 @@ export interface ToggleInputProps extends Omit<InputHTMLAttributes<HTMLInputElem
   readonly controlled?: boolean | undefined;
   /** Decoration drawn over the input (Switch `thumbIcon`). */
   readonly extra?: ReactNode;
+  /** Decoration in flow beside the input, which it sizes (Switch `checkedContent`). */
+  readonly trackContent?: ReactNode;
 }
 
 /**
  * `<label class="salmon-toggle"><input/><span>children</span></label>`.
  * Without children the input stands alone (name it with `aria-label`).
  */
-export function ToggleInput({ type, kind, children, labelPlacement = 'end', parts, indeterminate, extra, controlled, ref, ...input }: ToggleInputProps): ReactNode {
+export function ToggleInput({ type, kind, children, labelPlacement = 'end', parts, indeterminate, extra, trackContent, controlled, ref, ...input }: ToggleInputProps): ReactNode {
   const node = useRef<HTMLInputElement | null>(null);
   const setRef = useMergedRef(ref, node);
   const { checked } = input;
@@ -94,12 +96,15 @@ export function ToggleInput({ type, kind, children, labelPlacement = 'end', part
       data-indeterminate={indeterminate ? '' : undefined}
     />
   );
-  const control = extra ? (
+  const control = extra || trackContent ? (
     <span className="salmon-toggle-control">
       {native}
-      <span className="salmon-toggle-extra" aria-hidden="true">
-        {extra}
-      </span>
+      {extra ? (
+        <span className="salmon-toggle-extra" aria-hidden="true">
+          {extra}
+        </span>
+      ) : null}
+      {trackContent}
     </span>
   ) : (
     native

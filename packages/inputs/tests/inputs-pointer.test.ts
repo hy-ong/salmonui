@@ -116,7 +116,7 @@ describe('pointer-drag primitive', () => {
 
 describe('Slider markup', () => {
   it('one native range input with min / max / step, value and the thumb position as a CSS variable', () => {
-    const markup = renderToString(h(Slider, { id: 's', label: 'Volume', name: 'volume', defaultValue: 30, min: 10, max: 60, step: 5, fill: true }));
+    const markup = renderToString(h(Slider, { id: 's', label: 'Volume', name: 'volume', defaultValue: 30, min: 10, max: 60, step: 5 }));
     const [input] = inputs(markup);
     assert.equal(inputs(markup).length, 1);
     assert.equal(attr(input!, 'type'), 'range');
@@ -128,7 +128,7 @@ describe('Slider markup', () => {
     assert.match(input!, /class="salmon-slider-input salmon-visually-hidden"/);
     assert.match(markup, /--salmon-slider-start:0%;--salmon-slider-end:40%/);
     assert.match(markup, /data-fill=""/);
-    assert.doesNotMatch(renderToString(h(Slider, { label: 'x', defaultValue: 30 })), /data-fill/);
+    assert.doesNotMatch(renderToString(h(Slider, { label: 'x', defaultValue: 30, fill: false })), /data-fill/);
     // The root carries `id`; the input is labelled by the visible label.
     assert.match(markup, /^<div id="s"/);
     assert.equal(attr(input!, 'aria-labelledby'), /<span class="salmon-field-label" id="([^"]+)"/.exec(markup)![1]);
@@ -148,6 +148,20 @@ describe('Slider markup', () => {
     assert.match(markup, /data-thumb="start"/);
     const custom = renderToString(h(Slider, { defaultValue: [1, 2] as const, localeText: { start: 'From', end: 'To' } }));
     assert.equal(attr(inputs(custom)[1]!, 'aria-label'), 'To');
+  });
+
+  it('more than two values render a thumb each, numbered; reverse flips the positions', () => {
+    const markup = renderToString(h(Slider, { name: 'p', defaultValue: [10, 40, 90], reverse: true }));
+    assert.deepEqual(inputs(markup).map((tag) => attr(tag, 'aria-label')), ['Value 1', 'Value 2', 'Value 3']);
+    assert.match(markup, /--salmon-slider-start:10%;--salmon-slider-end:90%/);
+    assert.match(markup, /data-thumb="end".*data-thumb="inner" style="--salmon-slider-at:60%".*data-thumb="start"/);
+  });
+
+  it('marks draw dots and labels; step null leaves the native step open', () => {
+    const markup = renderToString(h(Slider, { defaultValue: 26, step: null, marks: [0, { value: 26, label: '26°C' }, 100] }));
+    assert.equal(attr(inputs(markup)[0]!, 'step'), 'any');
+    assert.equal((markup.match(/class="salmon-slider-dot"/g) ?? []).length, 3);
+    assert.match(markup, /class="salmon-slider-mark" data-stop="26" data-active=""[^>]*>26°C</);
   });
 
   it('values map the native input to indexes; a hidden input submits the entry', () => {

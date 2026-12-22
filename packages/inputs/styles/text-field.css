@@ -1,5 +1,5 @@
 /*
- * TextField and TextArea (@salmonui/react/text-field/styles.css). The input group rules come from field.css.
+ * TextField, SearchField and TextArea (@salmonui/react/text-field/styles.css). The input group rules come from field.css.
  */
 .salmon-text-field .salmon-input {
   min-block-size: 1.5em;
@@ -50,11 +50,113 @@
 
 .salmon-text-area-count {
   align-self: flex-end;
+}
+
+.salmon-text-field-count {
+  flex: none;
+  white-space: nowrap;
+}
+
+.salmon-text-area-count,
+.salmon-text-field-count {
   font-size: var(--salmon-font-size-sm);
   font-variant-numeric: tabular-nums;
   color: var(--salmon-text-secondary);
 }
 
-.salmon-text-area-count[data-limit] {
+.salmon-text-area-count[data-limit],
+.salmon-text-field-count[data-limit] {
   color: var(--salmon-color-warning-text);
+}
+
+.salmon-text-area-count[data-exceeded],
+.salmon-text-field-count[data-exceeded] {
+  color: var(--salmon-color-danger-text);
+}
+
+/* SearchField: the attached button; the browser's own clear glyph is hidden (`clearable` draws one). */
+.salmon-text-field-searchbox .salmon-input {
+  appearance: none;
+}
+
+.salmon-text-field-searchbox .salmon-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.salmon-text-field-search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--salmon-space-3);
+  box-sizing: border-box;
+  min-inline-size: var(--salmon-control-height-md, 32px);
+  margin: 0;
+  padding: 0 var(--salmon-space-3);
+  border: 1px solid var(--salmon-border-default);
+  border-inline-start-width: 0;
+  background: var(--salmon-surface-raised);
+  color: var(--salmon-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.salmon-text-field-search:hover:not(:disabled) {
+  background: var(--salmon-surface-hover);
+  color: var(--salmon-text-primary);
+}
+
+.salmon-text-field-search[data-primary] {
+  border-color: var(--salmon-color-primary);
+  background: var(--salmon-color-primary);
+  color: var(--salmon-color-primary-on);
+}
+
+.salmon-text-field-search[data-primary]:hover:not(:disabled) {
+  border-color: var(--salmon-color-primary-hover);
+  background: var(--salmon-color-primary-hover);
+}
+
+.salmon-text-field-search:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
+.salmon-text-field-search:disabled {
+  border-color: var(--salmon-border-subtle);
+  background: var(--salmon-surface-disabled);
+  color: var(--salmon-text-disabled);
+  cursor: default;
+}
+
+.salmon-text-field-search[aria-busy] {
+  cursor: progress;
+}
+
+.salmon-text-field-search-icon {
+  inline-size: 16px;
+  block-size: 16px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5L14 14'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.salmon-text-field-spinner {
+  box-sizing: border-box;
+  inline-size: 14px;
+  block-size: 14px;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: var(--salmon-radius-full);
+  animation: salmon-text-field-spin 0.8s linear infinite;
+}
+
+@keyframes salmon-text-field-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salmon-text-field-spinner {
+    animation: none;
+  }
 }

@@ -44,6 +44,7 @@ function colorName(color: ColorLike): string {
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Pichay',
   showPassword: 'Pakasqa simita rikuchiy',
+  search: 'Maskay',
 });
 
 export const maskedField: LocalePack['maskedField'] = /* @__PURE__ */ Object.freeze({
@@ -69,6 +70,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'Aswan pisi',
   end: 'Aswan achka',
+  thumb: 'Chanin {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({
@@ -90,6 +92,9 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Nisyu achka kipum; aswan achka: {0}',
   upload: 'Manam wicharirqanchu',
   remove: 'Manam hurqukurqanchu',
+  previewFile: 'Ñawpaqta qhaway: {0}',
+  downloadFile: 'Uraykachiy: {0}',
+  rejected: 'Kipuqa manam chaskisqachu',
 });
 
 export const signaturePad: LocalePack['signaturePad'] = /* @__PURE__ */ Object.freeze({
@@ -119,6 +124,10 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   brightness: 'Kanchay',
   hue: 'Llimpipa layan',
   alpha: 'Mana chuya kay',
+  format: 'Llimpipa rikchaynin',
+  solid: 'Huk llimpi',
+  gradient: 'Gradiente',
+  stop: 'Llimpi sayana {0}',
   colorName,
   hueName,
 });

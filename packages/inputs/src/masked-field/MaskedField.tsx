@@ -8,7 +8,7 @@ import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { DEFAULT_VALIDATION_MESSAGES } from '@salmonui/core/validation';
-import { clearOnEscape, InputGroup } from '../internal/input-group/input-group.js';
+import { clearOnEscape, InputGroup, onEnter, type FieldAddonProps, type FieldAppearanceProps } from '../internal/input-group/input-group.js';
 import { apply, display, insert, isComplete, parseMask, rawOf, remove, removeBackward, removeForward, type MaskState, type MaskTokens } from './mask.js';
 
 /** Second argument of `onValueChange`. */
@@ -33,7 +33,7 @@ declare module '@salmonui/core/locale' {
 
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'size' | 'type' | 'className' | 'style' | 'children' | 'placeholder'>;
 
-export interface MaskedFieldProps extends FieldCommonProps, FieldWidthProps, NativeInput {
+export interface MaskedFieldProps extends FieldCommonProps, FieldWidthProps, FieldAppearanceProps, FieldAddonProps, NativeInput {
   /** The mask; an empty mask is plain text. */
   readonly mask: string;
   /** Custom mask characters: allowed characters or a RegExp per character. */
@@ -49,6 +49,8 @@ export interface MaskedFieldProps extends FieldCommonProps, FieldWidthProps, Nat
   /** What the hidden named input submits. Default `'raw'`. */
   readonly submitValue?: 'raw' | 'masked' | undefined;
   readonly clearable?: boolean | undefined;
+  /** Enter in the input, except the Enter that confirms an IME composition. */
+  readonly onEnterPress?: ((event: KeyboardEvent<HTMLInputElement>) => void) | undefined;
   readonly startAdornment?: ReactNode;
   readonly endAdornment?: ReactNode;
   readonly localeText?: MaskedFieldLocaleText | undefined;
@@ -59,7 +61,7 @@ export interface MaskedFieldProps extends FieldCommonProps, FieldWidthProps, Nat
   readonly ref?: Ref<HTMLInputElement> | undefined;
 }
 
-const OWN = new Set(['fullWidth', 'mask', 'tokens', 'placeholderChar', 'placeholder', 'value', 'defaultValue', 'onValueChange', 'submitValue', 'clearable', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'name', 'form', 'onBlur', 'onFocus', 'onKeyDown', 'onChange']);
+const OWN = new Set(['fullWidth', 'variant', 'warning', 'startAddon', 'endAddon', 'onEnterPress', 'mask', 'tokens', 'placeholderChar', 'placeholder', 'value', 'defaultValue', 'onValueChange', 'submitValue', 'clearable', 'startAdornment', 'endAdornment', 'localeText', 'className', 'style', 'classNames', 'ref', 'label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'name', 'form', 'onBlur', 'onFocus', 'onKeyDown', 'onChange']);
 
 /**
  * Text input with an input mask. The
@@ -177,9 +179,9 @@ export function MaskedField(ownProps: MaskedFieldProps): ReactNode {
 
   return (
     <FieldStateContext value={field}>
-      <div className={cx('salmon-field salmon-text-field salmon-masked-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} {...field.rootProps}>
+      <div className={cx('salmon-field salmon-text-field salmon-masked-field', props.className)} style={props.style} data-size={props.size ?? 'md'} data-full-width={fullWidthAttr(props.fullWidth)} data-warning={props.warning ? '' : undefined} {...field.rootProps}>
         <FieldLabel field={field} className={props.classNames?.label}>{props.label}</FieldLabel>
-        <InputGroup size={props.size} start={props.startAdornment} end={props.endAdornment} clear={canClear ? { label: localeText?.clear ?? 'Clear', onClear: () => clear('pointer') } : null} className={props.classNames?.group}>
+        <InputGroup size={props.size} variant={props.variant} startAddon={props.startAddon} endAddon={props.endAddon} start={props.startAdornment} end={props.endAdornment} clear={canClear ? { label: localeText?.clear ?? 'Clear', onClear: () => clear('pointer') } : null} className={props.classNames?.group}>
           <input
             dir={mask.digitsOnly ? 'ltr' : undefined}
             {...native}
@@ -208,7 +210,7 @@ export function MaskedField(ownProps: MaskedFieldProps): ReactNode {
             onMouseUp={toFirstEmpty}
             onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
               props.onKeyDown?.(event);
-              clearOnEscape(event, canClear, () => clear('keyboard'));
+              if (!clearOnEscape(event, canClear, () => clear('keyboard'))) onEnter(event, props.onEnterPress);
             }}
           />
         </InputGroup>
