@@ -8,3 +8,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Nalaganje',
   error: 'Prišlo je do napake. Poskusite znova.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Prejšnje',
+  next: 'Naslednje',
+  finish: 'Končano',
+  close: 'Zapri',
+});

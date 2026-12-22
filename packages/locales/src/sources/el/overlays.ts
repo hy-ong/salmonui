@@ -8,3 +8,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Φόρτωση',
   error: 'Κάτι πήγε στραβά. Δοκιμάστε ξανά.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Προηγούμενο',
+  next: 'Επόμενο',
+  finish: 'Τέλος',
+  close: 'Κλείσιμο',
+});

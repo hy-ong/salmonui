@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Inapakia',
   error: 'Hitilafu fulani imetokea. Jaribu tena.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Iliyotangulia',
+  next: 'Inayofuata',
+  finish: 'Nimemaliza',
+  close: 'Funga',
+});

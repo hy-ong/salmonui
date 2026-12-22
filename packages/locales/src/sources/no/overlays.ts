@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Laster inn',
   error: 'Noe gikk galt. Prøv på nytt.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Forrige',
+  next: 'Neste',
+  finish: 'Ferdig',
+  close: 'Lukk',
+});

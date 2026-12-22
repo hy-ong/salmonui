@@ -1,0 +1,287 @@
+/* @salmonui/overlays/tour: the mask with its hole, and the panel. The mask
+   and the panel are popovers (the UA popover box is reset here). */
+
+/* Viewport coordinates written by the component, so physical properties. */
+.salmon-tour-mask {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: 0;
+  pointer-events: none;
+}
+
+.salmon-tour-mask:not([data-masked]) > * {
+  display: none;
+}
+
+/* Takes the presses on the page; the target is cut out of it while it can be used. */
+.salmon-tour-blocker {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+
+.salmon-tour-mask[data-interactive] > .salmon-tour-blocker {
+  --salmon-tour-right: calc(var(--salmon-tour-x) + var(--salmon-tour-width));
+  --salmon-tour-bottom: calc(var(--salmon-tour-y) + var(--salmon-tour-height));
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    var(--salmon-tour-x) var(--salmon-tour-y),
+    var(--salmon-tour-right) var(--salmon-tour-y),
+    var(--salmon-tour-right) var(--salmon-tour-bottom),
+    var(--salmon-tour-x) var(--salmon-tour-bottom),
+    var(--salmon-tour-x) var(--salmon-tour-y)
+  );
+}
+
+.salmon-tour-hole {
+  position: absolute;
+  top: var(--salmon-tour-y);
+  left: var(--salmon-tour-x);
+  width: var(--salmon-tour-width);
+  height: var(--salmon-tour-height);
+  border-radius: var(--salmon-tour-radius, var(--salmon-radius-md));
+  box-shadow: 0 0 0 max(200vw, 200vh) var(--salmon-tour-mask-color, var(--salmon-surface-backdrop));
+}
+
+.salmon-tour {
+  box-sizing: border-box;
+  inset: 0 auto auto 0;
+  z-index: 1001;
+  inline-size: min(360px, calc(100vw - 16px));
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-md);
+  line-height: var(--salmon-line-height-normal);
+  color: var(--salmon-text-primary);
+  background: var(--salmon-surface-overlay);
+  border: 1px solid var(--salmon-border-subtle);
+  border-radius: var(--salmon-radius-lg);
+  box-shadow: var(--salmon-shadow-lg);
+  outline: none;
+  transition: opacity var(--salmon-motion-duration-fast) ease-out;
+}
+
+.salmon-tour:not([data-placed]) {
+  visibility: hidden;
+}
+
+@starting-style {
+  .salmon-tour[data-placed] {
+    opacity: 0;
+  }
+}
+
+.salmon-tour:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
+/* Primary: the panel paints the color, the content below remaps the roles
+   its text and buttons read (a variable cannot be read and replaced on one element). */
+.salmon-tour[data-tone='primary'] {
+  --salmon-tour-bg: var(--salmon-color-primary);
+  --salmon-tour-fg: var(--salmon-color-primary-on);
+  color: var(--salmon-color-primary-on);
+  background: var(--salmon-color-primary);
+  border-color: var(--salmon-color-primary);
+}
+
+.salmon-tour[data-tone='primary'] > .salmon-tour-content {
+  --salmon-text-primary: var(--salmon-tour-fg);
+  --salmon-text-secondary: var(--salmon-tour-fg);
+  --salmon-text-link: var(--salmon-tour-fg);
+  --salmon-color-primary: var(--salmon-tour-fg);
+  --salmon-color-primary-on: var(--salmon-tour-bg);
+  --salmon-color-primary-text: var(--salmon-tour-fg);
+  --salmon-color-primary-border: var(--salmon-tour-fg);
+  --salmon-color-primary-hover: color-mix(in srgb, var(--salmon-tour-fg) 90%, var(--salmon-tour-bg));
+  --salmon-color-primary-active: color-mix(in srgb, var(--salmon-tour-fg) 80%, var(--salmon-tour-bg));
+  --salmon-surface-overlay: var(--salmon-tour-bg);
+  --salmon-surface-hover: color-mix(in srgb, var(--salmon-tour-fg) 15%, var(--salmon-tour-bg));
+  --salmon-surface-sunken: color-mix(in srgb, var(--salmon-tour-fg) 25%, var(--salmon-tour-bg));
+  --salmon-border-default: color-mix(in srgb, var(--salmon-tour-fg) 60%, var(--salmon-tour-bg));
+  --salmon-border-strong: var(--salmon-tour-fg);
+  --salmon-border-subtle: color-mix(in srgb, var(--salmon-tour-fg) 40%, var(--salmon-tour-bg));
+  --salmon-state-focus-ring: var(--salmon-tour-fg);
+}
+
+/* A panel taller than the screen scrolls its content; the arrow stays outside of it. */
+.salmon-tour-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--salmon-space-4);
+  max-block-size: calc(100vh - 18px);
+  padding: var(--salmon-space-4);
+  overflow: auto;
+}
+
+.salmon-tour-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salmon-space-2);
+}
+
+.salmon-tour-cover {
+  margin-block-end: var(--salmon-space-3);
+  overflow: hidden;
+  border-radius: var(--salmon-radius-md);
+}
+
+.salmon-tour-cover > :is(img, video) {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.salmon-tour-title {
+  margin: 0;
+  font-size: var(--salmon-font-size-md);
+  font-weight: var(--salmon-font-weight-semibold);
+  line-height: var(--salmon-line-height-tight);
+}
+
+.salmon-tour-description {
+  color: var(--salmon-text-secondary);
+}
+
+/* The first line, or the cover, leaves room for the close button. */
+.salmon-tour-close + .salmon-tour-body > :first-child {
+  margin-inline-end: calc(var(--salmon-control-height-sm, 24px) + var(--salmon-space-3));
+}
+
+.salmon-tour-close {
+  position: absolute;
+  inset-block-start: var(--salmon-space-3);
+  inset-inline-end: var(--salmon-space-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--salmon-control-height-sm, 24px);
+  block-size: var(--salmon-control-height-sm, 24px);
+  margin: 0;
+  padding: 0;
+  color: var(--salmon-text-secondary);
+  background: none;
+  border: 0;
+  border-radius: var(--salmon-radius-md);
+  cursor: pointer;
+}
+
+.salmon-tour-close:hover {
+  color: var(--salmon-text-primary);
+  background: var(--salmon-surface-hover);
+}
+
+.salmon-tour-close:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
+}
+
+.salmon-tour-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--salmon-space-3);
+}
+
+.salmon-tour-indicators {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--salmon-space-2);
+}
+
+.salmon-tour-indicator {
+  inline-size: 6px;
+  block-size: 6px;
+  background: var(--salmon-border-default);
+  border-radius: var(--salmon-radius-full);
+}
+
+.salmon-tour-indicator[data-current] {
+  background: var(--salmon-color-primary);
+}
+
+.salmon-tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--salmon-space-3);
+  margin-inline-start: auto;
+}
+
+/* The arrow of Popover: physical, from the resolved side. */
+.salmon-tour-arrow {
+  position: absolute;
+  inline-size: 10px;
+  block-size: 10px;
+  background: inherit;
+  border: inherit;
+  border-radius: 0;
+  pointer-events: none;
+}
+
+.salmon-tour[data-side='bottom'] > .salmon-tour-arrow {
+  top: -6px;
+  left: calc(var(--salmon-overlay-arrow, 50%) - 5px);
+  border-width: 1px 0 0 1px;
+  transform: rotate(45deg);
+}
+
+.salmon-tour[data-side='top'] > .salmon-tour-arrow {
+  bottom: -6px;
+  left: calc(var(--salmon-overlay-arrow, 50%) - 5px);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+
+.salmon-tour[data-side='right'] > .salmon-tour-arrow {
+  left: -6px;
+  top: calc(var(--salmon-overlay-arrow, 50%) - 5px);
+  border-width: 0 0 1px 1px;
+  transform: rotate(45deg);
+}
+
+.salmon-tour[data-side='left'] > .salmon-tour-arrow {
+  right: -6px;
+  top: calc(var(--salmon-overlay-arrow, 50%) - 5px);
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salmon-tour {
+    transition: none;
+  }
+}
+
+/* Shadows are not painted: the hole gets an outline, the current dot a system color. */
+@media (forced-colors: active) {
+  .salmon-tour-mask[data-target] > .salmon-tour-hole {
+    outline: 3px solid Highlight;
+  }
+
+  .salmon-tour-indicator {
+    background: GrayText;
+  }
+
+  .salmon-tour-indicator[data-current] {
+    background: Highlight;
+  }
+}

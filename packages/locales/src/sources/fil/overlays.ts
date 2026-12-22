@@ -8,3 +8,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Naglo-load',
   error: 'Nagkaroon ng problema. Subukang muli.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Nakaraan',
+  next: 'Susunod',
+  finish: 'Tapos na',
+  close: 'Isara',
+});

@@ -671,6 +671,10 @@ export const BUDGETS = [
   { name: '@salmonui/overlays/drawer/styles.css', css: ['@salmonui/overlays/drawer/styles.css'], budget: 1.95 * KB, external: [] },
   { name: '@salmonui/overlays/tooltip', exports: ['@salmonui/overlays/tooltip'], budget: 4 * KB, external: REACT },
   { name: '@salmonui/overlays/tooltip/styles.css', css: ['@salmonui/overlays/tooltip/styles.css'], budget: 1 * KB, external: [] },
+  // Tour (Button external, as in the dialog rows; the stylesheet carries the Button rules): estimates
+  // (2026-12-22), not measured yet.
+  { name: '@salmonui/overlays/tour', exports: ['@salmonui/overlays/tour'], budget: 7.5 * KB, external: [...REACT, familyEntry('button')] },
+  { name: '@salmonui/overlays/tour/styles.css', css: ['@salmonui/overlays/tour/styles.css'], budget: 4 * KB, external: [] },
   // Container (frame + stepped box + fill): measured 0.34 KB JS and 0.34 KB CSS, plus about 5 % (2026-12-10).
   // 0.40 KB (2026-12-10): minHeight, measured 0.38 KB + 5 %.
   { name: '@salmonui/layout/container', exports: ['@salmonui/layout/container'], budget: 0.4 * KB, external: REACT },

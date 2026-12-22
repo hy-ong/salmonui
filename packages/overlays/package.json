@@ -1,7 +1,7 @@
 {
   "name": "@salmonui/overlays",
   "version": "0.7.0",
-  "description": "Dialog, AlertDialog, Drawer, Popover and Tooltip for Salmon UI.",
+  "description": "Dialog, AlertDialog, Drawer, Popover, Tooltip and Tour for Salmon UI.",
   "keywords": [
     "react",
     "react19",
@@ -13,7 +13,8 @@
     "alert-dialog",
     "drawer",
     "popover",
-    "tooltip"
+    "tooltip",
+    "tour"
   ],
   "license": "MIT",
   "repository": {
@@ -46,10 +47,15 @@
       "types": "./dist/tooltip.d.ts",
       "import": "./dist/tooltip.js"
     },
+    "./tour": {
+      "types": "./dist/tour.d.ts",
+      "import": "./dist/tour.js"
+    },
     "./dialog/styles.css": "./dist/dialog.css",
     "./drawer/styles.css": "./dist/drawer.css",
     "./popover/styles.css": "./dist/popover.css",
     "./tooltip/styles.css": "./dist/tooltip.css",
+    "./tour/styles.css": "./dist/tour.css",
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },

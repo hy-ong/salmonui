@@ -9,3 +9,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Načítání',
   error: 'Něco se nepovedlo. Zkuste to znovu.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Předchozí',
+  next: 'Další',
+  finish: 'Hotovo',
+  close: 'Zavřít',
+});

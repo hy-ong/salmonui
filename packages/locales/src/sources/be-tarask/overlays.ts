@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Загрузка',
   error: 'Нешта пайшло ня так. Паспрабуйце ізноў.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Назад',
+  next: 'Далей',
+  finish: 'Гатова',
+  close: 'Закрыць',
+});

@@ -9,3 +9,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'جارٍ التحميل',
   error: 'حدث خطأ. يُرجى إعادة المحاولة.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'السابق',
+  next: 'التالي',
+  finish: 'تم',
+  close: 'إغلاق',
+});

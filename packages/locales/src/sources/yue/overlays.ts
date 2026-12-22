@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: '載入緊',
   error: '出咗問題，請再試過。',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: '上一步',
+  next: '下一步',
+  finish: '完成',
+  close: '關閉',
+});

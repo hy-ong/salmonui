@@ -410,6 +410,8 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'anchor-horizontal': () => import('./anchor-horizontal/Demo'),
   // Layout (category: layout).
   'popover': () => import('./popover/Demo'),
+  'tour': () => import('./tour/Demo'),
+  'tour-options': () => import('./tour-options/Demo'),
   'tooltip': () => import('./tooltip/Demo'),
   'splitter-panes': () => import('./splitter-panes/Demo'),
   'dialog-options': () => import('./dialog-options/Demo'),

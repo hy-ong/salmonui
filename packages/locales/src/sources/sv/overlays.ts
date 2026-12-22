@@ -9,3 +9,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Läser in',
   error: 'Något gick fel. Försök igen.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Föregående',
+  next: 'Nästa',
+  finish: 'Klar',
+  close: 'Stäng',
+});

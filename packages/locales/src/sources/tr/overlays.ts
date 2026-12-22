@@ -9,3 +9,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Yükleniyor',
   error: 'Bir sorun oluştu. Yeniden deneyin.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Önceki',
+  next: 'Sonraki',
+  finish: 'Bitti',
+  close: 'Kapat',
+});

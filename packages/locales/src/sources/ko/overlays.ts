@@ -9,3 +9,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: '로딩 중',
   error: '오류가 발생했습니다. 다시 시도해 주세요.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: '이전',
+  next: '다음',
+  finish: '완료',
+  close: '닫기',
+});

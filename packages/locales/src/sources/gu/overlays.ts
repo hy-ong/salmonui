@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'લોડ થઈ રહ્યું છે',
   error: 'કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'પાછલું',
+  next: 'આગલું',
+  finish: 'થઈ ગયું',
+  close: 'બંધ કરો',
+});

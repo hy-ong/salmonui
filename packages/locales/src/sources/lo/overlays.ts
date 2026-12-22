@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'ກຳລັງໂຫຼດ',
   error: 'ມີບາງຢ່າງຜິດພາດ. ກະລຸນາລອງໃໝ່',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'ກ່ອນໜ້າ',
+  next: 'ຕໍ່ໄປ',
+  finish: 'ແລ້ວໆ',
+  close: 'ປິດ',
+});

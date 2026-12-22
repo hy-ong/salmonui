@@ -9,3 +9,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'בטעינה',
   error: 'משהו השתבש. יש לנסות שוב.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'הקודם',
+  next: 'הבא',
+  finish: 'סיום',
+  close: 'סגירה',
+});

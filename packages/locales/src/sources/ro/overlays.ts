@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Se încarcă',
   error: 'A apărut o eroare. Încercați din nou.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Înapoi',
+  next: 'Înainte',
+  finish: 'Gata',
+  close: 'Închide',
+});

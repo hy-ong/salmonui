@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'ലോഡ് ചെയ്യുന്നു',
   error: 'എന്തോ പിശക് സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'മുമ്പത്തേത്',
+  next: 'അടുത്തത്',
+  finish: 'പൂർത്തിയായി',
+  close: 'അടയ്ക്കുക',
+});

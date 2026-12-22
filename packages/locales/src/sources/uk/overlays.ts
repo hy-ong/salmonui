@@ -9,3 +9,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Завантаження',
   error: 'Сталася помилка. Спробуйте ще раз.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Назад',
+  next: 'Вперед',
+  finish: 'Готово',
+  close: 'Закрити',
+});

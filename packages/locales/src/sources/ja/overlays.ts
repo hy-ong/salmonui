@@ -9,3 +9,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: '読み込み中',
   error: 'エラーが発生しました。もう一度お試しください。',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: '前へ',
+  next: '次へ',
+  finish: '完了',
+  close: '閉じる',
+});

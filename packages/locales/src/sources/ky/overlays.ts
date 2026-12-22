@@ -8,3 +8,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Жүктөлүүдө',
   error: 'Бир жерден ката кетти. Кайра аракет кылыңыз.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Мурунку',
+  next: 'Кийинки',
+  finish: 'Даяр',
+  close: 'Жабуу',
+});

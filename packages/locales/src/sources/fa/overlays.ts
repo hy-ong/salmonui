@@ -9,3 +9,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'در حال بارگیری',
   error: 'مشکلی پیش آمد. دوباره تلاش کنید.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'قبلی',
+  next: 'بعدی',
+  finish: 'تمام',
+  close: 'بستن',
+});

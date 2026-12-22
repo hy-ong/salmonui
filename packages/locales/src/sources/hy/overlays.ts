@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Բեռնվում է',
   error: 'Սխալ առաջացավ։ Նորից փորձեք։',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Նախորդ',
+  next: 'Հաջորդ',
+  finish: 'Պատրաստ է',
+  close: 'Փակել',
+});

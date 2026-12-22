@@ -7,3 +7,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'لوڈ ہو رہا ہے',
   error: 'کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'پچھلا',
+  next: 'اگلا',
+  finish: 'ہو گیا',
+  close: 'بند کریں',
+});

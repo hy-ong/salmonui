@@ -9,3 +9,10 @@ export const alertDialog: LocalePack['alertDialog'] = /* @__PURE__ */ Object.fre
   loading: 'Caricamento in corso',
   error: 'Si è verificato un errore. Riprova.',
 });
+
+export const tour: LocalePack['tour'] = /* @__PURE__ */ Object.freeze({
+  previous: 'Indietro',
+  next: 'Avanti',
+  finish: 'Fine',
+  close: 'Chiudi',
+});
