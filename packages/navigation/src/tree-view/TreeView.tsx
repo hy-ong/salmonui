@@ -1039,7 +1039,8 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     focusItem(id) {
       if (store.nodeOf(id) < 0) return;
       api.scrollToItem(id);
-      focusId(id);
+      // An item the filter hides has no row: a pending focus would take the focus when the filter ends.
+      if (store.positionOf(store.nodeOf(id)) >= 0) focusId(id);
     },
     getItem(id) {
       const n = store.nodeOf(id);

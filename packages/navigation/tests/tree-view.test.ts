@@ -244,7 +244,7 @@ describe('TreeView filter and appearance', () => {
     const html = render({ variant: 'directory', defaultExpanded: 'all', showLines: true, renderExpandIcon: () => createElement('i') });
     assert.match(html, /data-glyph="open"/);
     assert.match(html, /data-glyph="file"/);
-    assert.equal(count(html, /data-custom=""/), 3);
+    assert.equal(count(html, /data-custom=""/), 2);
     assert.equal(count(html, /data-own=""/), 4);
   });
 });

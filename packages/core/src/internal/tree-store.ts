@@ -327,6 +327,8 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
   // `exp` is the shown state: the expanded ids plus those the filter opened.
   let exp = new Uint8Array(model.count);
   const opened = new Set<TreeKey>();
+  // Collapsed while the filter is on: a rebuild (new data, loaded children) does not reopen them.
+  const closed = new Set<TreeKey>();
   let filter: ((item: T, label: string) => boolean) | null = null;
   let hiding = false;
   let match: Uint8Array | null = null;
@@ -402,7 +404,7 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
       if (p >= 0 && (match[i] || above[i])) above[p] = 1;
     }
     for (let i = 0; i < n; i++) {
-      if (!above[i]) continue;
+      if (!above[i] || closed.has(model.ids[i] as TreeKey)) continue;
       exp[i] = 1;
       opened.add(model.ids[i] as TreeKey);
     }
@@ -653,6 +655,7 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
   function drop(id: TreeKey): void {
     expanded.delete(id);
     opened.delete(id);
+    if (filter) closed.add(id);
   }
 
   function levelSet(level: number | undefined, ids: readonly TreeKey[] | undefined, value: number): void {
@@ -854,6 +857,7 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
       if (!test && !filter) return;
       filter = test;
       hiding = hide;
+      closed.clear();
       applyFilter();
       flatten();
       notify(true);
