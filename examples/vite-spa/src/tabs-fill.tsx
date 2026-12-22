@@ -52,7 +52,7 @@ const paging = { pageSize: 25 };
 function Content() {
   if (params.has('bare')) return <DataGrid<Change> aria-label="History" data={rows} columns={columns} height="100%" paging={paging} />;
   return (
-    <Tabs data-test="tabs" style={params.has('fixed') ? { blockSize: '100%' } : undefined} defaultValue={params.get('tab') ?? 'history'} placement={(params.get('placement') ?? 'top') as TabsPlacement}>
+    <Tabs data-test="tabs" {...(params.has('fixed') ? { style: { blockSize: '100%' } } : {})} defaultValue={params.get('tab') ?? 'history'} placement={(params.get('placement') ?? 'top') as TabsPlacement}>
       <TabList aria-label="Locker">
         <Tab value="basic">Basic</Tab>
         <Tab value="history">History</Tab>

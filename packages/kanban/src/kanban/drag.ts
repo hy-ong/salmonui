@@ -182,7 +182,7 @@ export function attachKanbanDrag(root: HTMLElement, controller: () => KanbanDrag
   const update = (): void => {
     const prevDenied = denied;
     // `locateCard` sets it again while the pointer is over a cell that refuses the cards.
-    denied = null;
+    denied = null as Element | null;
     const next = columnDrag ? locateColumn(last.x, last.y) : locateCard(last.x, last.y);
     if (next?.marker !== target?.marker || (next?.kind === 'cell' && target?.kind === 'cell' && next.position !== target.position) || next?.kind !== target?.kind) {
       const keepDenied = denied;

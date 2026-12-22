@@ -169,7 +169,8 @@ const PageView = memo(function PageView({ core, index, box, axis, cssScale, geom
   );
   const style = {
     // Horizontal pages run along the inline axis (right to left in RTL, as the scroll offset).
-    ...(axis === 'x' ? { insetInlineStart: box.x } : { left: box.x }),
+    insetInlineStart: axis === 'x' ? box.x : undefined,
+    left: axis === 'x' ? undefined : box.x,
     top: box.y,
     width: box.width,
     height: box.height,
