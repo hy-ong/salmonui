@@ -4,12 +4,18 @@ import type { DateInput, DateRange, LocaleMessage, PlainDate, WeekRule, WeekdayF
 /** Navigation view of a calendar: days of a month, months of a year, years of a decade. */
 export type CalendarView = 'month' | 'year' | 'decade';
 
-/** What a calendar selects: days, months (day 1) or years (January 1). */
-export type CalendarGranularity = 'day' | 'month' | 'year';
+/**
+ * What a calendar selects. A period is its first day: a week is the first day
+ * of that week (`firstDayOfWeek`), a month day 1, a quarter day 1 of its first
+ * month, a year January 1.
+ */
+export type CalendarGranularity = 'day' | 'week' | 'month' | 'quarter' | 'year';
 
 /** State of one rendered day cell, passed to `renderDay` and `getDayProps`. */
 export interface CalendarDayContext {
   readonly date: PlainDate;
+  /** The day number in the locale: the default content of the cell. */
+  readonly text: string;
   readonly selected: boolean;
   readonly disabled: boolean;
   /** A day of the previous or next month (rendered only with `showOutsideDays`). */
@@ -17,10 +23,44 @@ export interface CalendarDayContext {
   /** Today in the calendar's time zone; always false in server HTML. */
   readonly today: boolean;
   readonly focused: boolean;
-  /** Inside the selected or previewed range (RangeCalendar). */
+  /** Inside the selected or previewed range (RangeCalendar), or in a selected week (`granularity="week"`). */
   readonly inRange: boolean;
   readonly rangeStart: boolean;
   readonly rangeEnd: boolean;
+}
+
+/** State of one month, quarter or year cell, passed to `renderCell`. */
+export interface CalendarCellContext {
+  /** `'year'`: a month or quarter of the year; `'decade'`: a year of the decade. */
+  readonly view: 'year' | 'decade';
+  /** First day of the month, quarter or year. */
+  readonly date: PlainDate;
+  /** The month, quarter or year in the locale: the default content of the cell. */
+  readonly text: string;
+  readonly selected: boolean;
+  readonly disabled: boolean;
+  /** A year of the previous or next decade. */
+  readonly outside: boolean;
+  /** Contains today; always false in server HTML. */
+  readonly today: boolean;
+  readonly focused: boolean;
+}
+
+/** What `renderHeader` gets: the shown period and the navigation. */
+export interface CalendarHeaderContext {
+  readonly view: CalendarView;
+  /** The focused date; `null` in server HTML without a value. */
+  readonly date: PlainDate | null;
+  /** The default heading (`'March 2026'`, `'2026'`, `'2020 – 2029'`). */
+  readonly text: string;
+  readonly previousDisabled: boolean;
+  readonly nextDisabled: boolean;
+  /** Shows the previous / next month, year or decade. */
+  previous(): void;
+  next(): void;
+  /** Shows and focuses a date (clamped to `min` / `max`); the value stays. */
+  setDate(date: DateInput): void;
+  setView(view: CalendarView): void;
 }
 
 /** Props `getDayProps` may add to a day cell. */
@@ -48,6 +88,8 @@ export interface CalendarLocaleText {
   readonly previousDecade: LocaleMessage;
   readonly nextDecade: LocaleMessage;
   readonly today: LocaleMessage;
+  /** A quarter cell (`{quarter}`, 1-4). */
+  readonly quarterLabel: LocaleMessage;
   /** Week number column header. */
   readonly weekNumber: LocaleMessage;
   /** Full name of the week number column (`abbr` of its header). */
@@ -74,7 +116,7 @@ type DivProps = Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'
 /** Props shared by `Calendar` and `RangeCalendar`. */
 export interface CalendarBaseProps extends DivProps {
   readonly ref?: Ref<HTMLDivElement>;
-  /** Deepest selectable unit; also the deepest view (`'month'` makes a month picker). Default `'day'`. */
+  /** Selectable unit; also sets the deepest view (`'month'` makes a month picker). Default `'day'`. */
   readonly granularity?: CalendarGranularity;
   readonly view?: CalendarView;
   readonly defaultView?: CalendarView;
@@ -93,12 +135,22 @@ export interface CalendarBaseProps extends DivProps {
   readonly max?: DateInput;
   /** Disables single days (weekends, holidays); disabled days stay focusable. */
   readonly isDateDisabled?: (date: PlainDate) => boolean;
-  /** Content of a day cell; the default is the day number. */
+  /**
+   * `'full'`: fills the container with large cells that have room for content
+   * (`renderDay`, `renderCell`). Default `'compact'`.
+   */
+  readonly layout?: 'compact' | 'full';
+  /** Content of a day cell; the default is the day number (`ctx.text`). */
   readonly renderDay?: (ctx: CalendarDayContext) => ReactNode;
+  /** Content of a month, quarter or year cell; the default is its name (`ctx.text`). */
+  readonly renderCell?: (ctx: CalendarCellContext) => ReactNode;
+  /** Replaces the header (previous, heading, next). */
+  readonly renderHeader?: (ctx: CalendarHeaderContext) => ReactNode;
   /** Extra `className`, `style`, `title` and `data-*` for a day cell. */
   readonly getDayProps?: (ctx: CalendarDayContext) => CalendarDayProps | undefined;
   /** 0 Sunday ... 6 Saturday. Default: the locale's week info. */
   readonly firstDayOfWeek?: number;
+  /** Week number column. Default `true` with `granularity="week"`, else `false`. */
   readonly showWeekNumbers?: boolean;
   /** Which week of January is week 1. Default: the locale's minimal days. */
   readonly weekRule?: WeekRule;
@@ -111,7 +163,7 @@ export interface CalendarBaseProps extends DivProps {
   /** IANA zone for `Date` and offset inputs and for today. Default: the host zone on the client only. */
   readonly timeZone?: string;
   readonly showTodayButton?: boolean;
-  /** Show the days of the previous and next month. Default `false`. */
+  /** Show the days of the previous and next month. Default `true` with `granularity="week"` or `layout="full"`, else `false`. */
   readonly showOutsideDays?: boolean;
   readonly disabled?: boolean;
   readonly readOnly?: boolean;

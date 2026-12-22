@@ -8,6 +8,7 @@ export const calendar = /* @__PURE__ */ Object.freeze({
   previousDecade: '前十年',
   nextDecade: '後十年',
   today: '今天',
+  quarterLabel: '第 {quarter} 季',
   weekNumber: '週',
   weekNumberHeader: '週次',
   weekNumberLabel: '第 {week} 週',

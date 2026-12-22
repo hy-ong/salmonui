@@ -42,8 +42,10 @@ import { useClientValue, useHydrated } from '@salmonui/core/internal/hydrated';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type {
   CalendarBaseProps,
+  CalendarCellContext,
   CalendarChangeDetails,
   CalendarDayContext,
+  CalendarHeaderContext,
   CalendarLocaleText,
   CalendarMultipleProps,
   CalendarProps,
@@ -60,6 +62,7 @@ export const CALENDAR_TEXT: CalendarLocaleText = {
   previousDecade: 'Previous decade',
   nextDecade: 'Next decade',
   today: 'Today',
+  quarterLabel: 'Q{quarter}',
   weekNumber: 'Wk',
   weekNumberHeader: 'Week',
   weekNumberLabel: 'Week {week}',
@@ -69,7 +72,7 @@ export const CALENDAR_TEXT: CalendarLocaleText = {
 };
 
 const VIEWS: readonly CalendarView[] = ['month', 'year', 'decade'];
-const VIEW_OF = { day: 'month', month: 'year', year: 'decade' } as const;
+const VIEW_OF = { day: 'month', week: 'month', month: 'year', quarter: 'year', year: 'decade' } as const;
 
 type Kind = 'single' | 'multiple' | 'range';
 type Source = CalendarChangeDetails['source'];
@@ -87,6 +90,8 @@ interface RootProps extends CalendarBaseProps {
   readonly onRangeStart?: (date: PlainDate, source: Source) => void;
   /** Internal: the first day alone is the end of an open-ended range (announced as the end). */
   readonly firstIsEnd?: boolean;
+  /** Internal (DateRangePicker with one disabled end): that end stays, and one selection moves the other. */
+  readonly fixedEnd?: { readonly side: 'start' | 'end'; readonly date: PlainDate } | undefined;
 }
 
 
@@ -109,17 +114,20 @@ function CalendarRoot(props: RootProps) {
     min: minProp,
     max: maxProp,
     isDateDisabled,
+    layout = 'compact',
     renderDay,
+    renderCell,
+    renderHeader,
     getDayProps,
     firstDayOfWeek,
-    showWeekNumbers = false,
+    showWeekNumbers = granularity === 'week',
     weekRule,
     weekdayFormat = 'short',
     calendar: calendarProp,
     locale: ownLocale,
     timeZone,
     showTodayButton = false,
-    showOutsideDays = false,
+    showOutsideDays = granularity === 'week' || layout === 'full',
     disabled = false,
     readOnly = false,
     localeText: ownText,
@@ -129,6 +137,7 @@ function CalendarRoot(props: RootProps) {
     rangeOverDisabled = 'block',
     onRangeStart,
     firstIsEnd = false,
+    fixedEnd,
     className,
     ref,
     ...rest
@@ -155,6 +164,12 @@ function CalendarRoot(props: RootProps) {
   const [viewState, setView] = useControllableState<CalendarView>(viewProp, () => defaultView ?? minView, undefined, 'Calendar view');
   const view = clampView(viewState);
 
+  const firstDay = Number.isInteger(firstDayOfWeek) && firstDayOfWeek! >= 0 && firstDayOfWeek! <= 6 ? firstDayOfWeek! : localeFirstDay(locale);
+  const weekly = granularity === 'week';
+  // First and last selected day number of the day or week that holds `n`.
+  const low = (n: number): number => (weekly ? weekStart(n, firstDay) : n);
+  const high = (n: number): number => (weekly ? weekStart(n, firstDay) + 6 : n);
+
   const [rawValue, setRawValue] = useControllableState<unknown>(valueProp, () => defaultValue ?? (kind === 'multiple' ? [] : null), undefined, 'Calendar value');
   // Selected day numbers (single / multiple) or the range ends.
   let selected: number[] = [];
@@ -163,21 +178,20 @@ function CalendarRoot(props: RootProps) {
     const r = rawValue as DateRange<DateInput> | null;
     const s = days(r?.start);
     const e = days(r?.end);
-    if (s !== null && e !== null) range = { start: Math.min(s, e), end: Math.max(s, e) };
+    if (s !== null && e !== null) range = { start: low(Math.min(s, e)), end: high(Math.max(s, e)) };
   } else if (kind === 'multiple') {
     for (const v of Array.isArray(rawValue) ? (rawValue as unknown[]) : []) {
       const n = days(v);
-      if (n !== null) selected.push(n);
+      if (n !== null) selected.push(low(n));
     }
   } else {
     const n = days(rawValue);
-    if (n !== null) selected = [n];
+    if (n !== null) selected = [low(n)];
   }
 
   const min = days(minProp);
   const max = days(maxProp);
   const sys: CalendarSystem = calendarSystem(resolveCalendar(locale, calendarProp));
-  const firstDay = Number.isInteger(firstDayOfWeek) && firstDayOfWeek! >= 0 && firstDayOfWeek! <= 6 ? firstDayOfWeek! : localeFirstDay(locale);
   const rule = weekRule ?? localeWeekRule(locale);
   const labels = calendarLabels(locale, sys, firstDay, weekdayFormat);
 
@@ -187,14 +201,23 @@ function CalendarRoot(props: RootProps) {
   const focus = focusRaw === null ? null : clamp(focusRaw);
 
   // Range selection: the first chosen day until the second one, and the previewed end.
-  const [anchor, setAnchor] = useState<number | null>(null);
-  const [preview, setPreview] = useState<number | null>(null);
+  const [picked, setAnchor] = useState<number | null>(null);
+  const [pointed, setPreview] = useState<number | null>(null);
+  const held = kind === 'range' && fixedEnd ? low(toDays(fixedEnd.date)) : null;
+  const anchor = held ?? picked;
+  const preview = pointed ?? (held === null ? null : range ? (fixedEnd?.side === 'start' ? range.end : range.start) : held);
   const [announcement, setAnnouncement] = useState('');
 
   const unitStart = (n: number, v: CalendarView): number => {
     const f = sys.fields(n);
     return v === 'year' ? sys.start(f.year, f.month) : v === 'decade' ? sys.start(f.year, 1) : n;
   };
+  /** First day of the year or decade cell that holds `n`: a month, a quarter or a year. */
+  const cellStart = (n: number, v: 'year' | 'decade'): number => {
+    const f = sys.fields(n);
+    return v === 'year' && granularity === 'quarter' ? sys.start(f.year, Math.floor((f.month - 1) / 3) * 3 + 1) : unitStart(n, v);
+  };
+  const cellEnd = (start: number, v: 'year' | 'decade'): number => (v === 'year' ? addCalendarMonths(sys, start, granularity === 'quarter' ? 3 : 1) : sys.start(sys.fields(start).year + 1, 1)) - 1;
   // First visible month (RangeCalendar with several months): the focused month, or the window the last
   // navigation kept while the focus stays inside it (updated in event handlers, never during render).
   const months = Math.max(1, Math.floor(visibleMonths));
@@ -205,8 +228,8 @@ function CalendarRoot(props: RootProps) {
   };
   const first: number | null = focus === null ? null : windowFor(focus, windowStart);
 
-  const outOfRange = (n: number): boolean => (min !== null && n < min) || (max !== null && n > max);
-  const dayDisabled = (n: number): boolean => disabled || outOfRange(n) || (isDateDisabled?.(fromDays(n)) ?? false);
+  // A week is out of range when all its days are, and `isDateDisabled` gets its first day.
+  const dayDisabled = (n: number): boolean => disabled || (min !== null && high(n) < min) || (max !== null && low(n) > max) || (isDateDisabled?.(fromDays(low(n))) ?? false);
 
   // While a range start is chosen: days outside minDays / maxDays, and with 'block' past the first disabled day.
   let lowLimit = -Infinity;
@@ -218,6 +241,9 @@ function CalendarRoot(props: RootProps) {
       for (let n = anchor - 1; n >= Math.max(lowLimit, anchor - reach); n--) if (dayDisabled(n)) { lowLimit = n + 1; break; }
       for (let n = anchor + 1; n <= Math.min(highLimit, anchor + reach); n++) if (dayDisabled(n)) { highLimit = n - 1; break; }
     }
+    // A fixed end: the other one stays on its side.
+    if (held !== null && fixedEnd?.side === 'start') lowLimit = Math.max(lowLimit, held);
+    else if (held !== null) highLimit = Math.min(highLimit, high(held));
   }
   const blocked = (n: number): boolean => kind === 'range' && anchor !== null && (n < lowLimit || n > highLimit || (minDays !== undefined && n !== anchor && Math.abs(n - anchor) + 1 < minDays));
   const cellDisabled = (n: number): boolean => dayDisabled(n) || blocked(n);
@@ -260,9 +286,10 @@ function CalendarRoot(props: RootProps) {
     (onValueChange as ((v: unknown, d: CalendarChangeDetails) => void) | undefined)?.(next, Object.freeze({ source, reason, iso }));
   };
 
-  /** Selects a day (or the month / year start in coarser granularities). */
-  const select = (n: number, source: Source, reason: CalendarChangeDetails['reason'] = 'select'): void => {
-    if (readOnly || disabled || cellDisabled(n)) return;
+  /** Selects a day (or the start of the week, month, quarter or year in coarser granularities). */
+  const select = (day: number, source: Source, reason: CalendarChangeDetails['reason'] = 'select'): void => {
+    if (readOnly || disabled || cellDisabled(day)) return;
+    const n = low(day);
     const date = fromDays(n);
     if (kind === 'single') emit(date, source, reason, String(date));
     else if (kind === 'multiple') {
@@ -281,14 +308,18 @@ function CalendarRoot(props: RootProps) {
       const end = fromDays(hi);
       setAnchor(null);
       setPreview(null);
-      setAnnouncement(text('selectedRange', { start: labels.full(lo), end: labels.full(hi), count: hi - lo + 1 }));
+      setAnnouncement(text('selectedRange', { start: labels.full(lo), end: labels.full(high(hi)), count: high(hi) - lo + 1 }));
       emit(Object.freeze({ start, end }), source, reason, `${start}/${end}`);
     }
     // A click asked for the focus already: the clicked cell may remount in another month or decade.
-    moveFocus(n, wantFocus.current);
+    moveFocus(day, wantFocus.current);
   };
 
-  const units = (v: CalendarView): number[] => (v === 'year' ? yearGrid(sys, focus as number) : decadeGrid(sys, focus as number));
+  const units = (v: CalendarView): number[] => {
+    if (v !== 'year') return decadeGrid(sys, focus as number);
+    const cells = yearGrid(sys, focus as number);
+    return granularity === 'quarter' ? cells.filter((_, i) => i % 3 === 0) : cells;
+  };
   /** The day a year or decade cell moves the focus to: the same day of month, or the same date in that year. */
   const unitTarget = (start: number, v: CalendarView): number => {
     if (focus === null) return start;
@@ -300,7 +331,7 @@ function CalendarRoot(props: RootProps) {
   /** Activates a year / decade cell: select in the deepest view, else drill down. */
   const activate = (n: number, source: Source): void => {
     if (view === minView && view !== 'month') {
-      const start = unitStart(n, view);
+      const start = cellStart(n, view);
       if (!readOnly && !disabled && !unitDisabled(start, view)) select(unitDay(start), source);
       return;
     }
@@ -310,13 +341,8 @@ function CalendarRoot(props: RootProps) {
       changeView(view === 'decade' ? 'year' : 'month', true);
     }
   };
-  /** A month or year cell is disabled when all its days are out of range. */
-  const unitDisabled = (start: number, v: CalendarView): boolean => {
-    if (disabled) return true;
-    const f = sys.fields(start);
-    const end = v === 'year' ? start + monthLength(sys, start) - 1 : sys.start(f.year + 1, 1) - 1;
-    return (min !== null && end < min) || (max !== null && start > max);
-  };
+  /** A month, quarter or year cell is disabled when all its days are out of range. */
+  const unitDisabled = (start: number, v: 'year' | 'decade'): boolean => disabled || (min !== null && cellEnd(start, v) < min) || (max !== null && start > max);
 
   const stepOf = (v: CalendarView, n: number, delta: number): number => addCalendarMonths(sys, n, delta * (v === 'month' ? 1 : v === 'year' ? 12 : 120));
 
@@ -328,7 +354,7 @@ function CalendarRoot(props: RootProps) {
     const mod = event.ctrlKey || event.metaKey;
     let next: number | null = null;
     const cols = view === 'month' ? 7 : 4;
-    const unit = (d: number): number => (view === 'month' ? f + d : addCalendarMonths(sys, f, view === 'year' ? d : d * 12));
+    const unit = (d: number): number => (view === 'month' ? f + d : addCalendarMonths(sys, f, view === 'year' ? (granularity === 'quarter' ? d * 3 : d) : d * 12));
     switch (event.key) {
       case 'ArrowLeft':
       case 'ArrowRight':
@@ -353,8 +379,8 @@ function CalendarRoot(props: RootProps) {
           next = end ? start + (mod ? monthLength(sys, f) : 7) - 1 : start;
         } else {
           const cells = units(view);
-          const i = cells.indexOf(unitStart(f, view));
-          next = unitTarget(cells[mod ? (end ? 11 : 0) : i - (i % 4) + (end ? 3 : 0)] as number, view);
+          const i = cells.indexOf(cellStart(f, view));
+          next = unitTarget(cells[mod ? (end ? cells.length - 1 : 0) : i - (i % 4) + (end ? 3 : 0)] as number, view);
         }
         break;
       }
@@ -371,7 +397,7 @@ function CalendarRoot(props: RootProps) {
         return;
     }
     event.preventDefault();
-    if (kind === 'range' && anchor !== null && view === 'month') setPreview(clamp(next));
+    if (kind === 'range' && anchor !== null && view === minView) setPreview(clamp(next));
     moveFocus(next, true);
   };
 
@@ -393,14 +419,15 @@ function CalendarRoot(props: RootProps) {
     // Month view: the whole window moves, also when the new focus is still inside the old one.
     moveFocus(stepOf(view, focus, delta), false, view === 'month' ? addCalendarMonths(sys, first, delta) : first);
   };
-  // Today, or the first day of its month / year in coarser granularities (the day `activate` selects).
-  const todayDay = today === null || minView === 'month' ? today : unitDay(unitStart(today, minView));
+  // Today, or the first day of its month, quarter or year in coarser granularities (the day `activate` selects).
+  const todayDay = today === null || minView === 'month' ? today : unitDay(cellStart(today, minView));
 
   const headingId = `${id}h`;
   // The old range is hidden while a new one is picked.
-  const shownRange = anchor === null ? range : null;
-  const rangeLow = shownRange ? shownRange.start : anchor !== null && preview !== null ? Math.min(anchor, preview) : null;
-  const rangeHigh = shownRange ? shownRange.end : anchor !== null && preview !== null ? Math.max(anchor, preview) : null;
+  const chosen = picked === null ? range : null;
+  const shownRange = held === null || pointed === null ? chosen : null;
+  const rangeLow = shownRange ? shownRange.start : anchor !== null && preview !== null ? low(Math.min(anchor, preview)) : null;
+  const rangeHigh = shownRange ? shownRange.end : anchor !== null && preview !== null ? high(Math.max(anchor, preview)) : null;
 
   const navUnit = view === 'month' ? 'Month' : view === 'year' ? 'Year' : 'Decade';
   const upView = VIEWS[VIEWS.indexOf(view) + 1];
@@ -426,7 +453,7 @@ function CalendarRoot(props: RootProps) {
             {labels.month(start)}
           </div>
         ) : null}
-        <table role="grid" className="salmon-calendar__grid" aria-labelledby={months > 1 ? gid : headingId} aria-readonly={readOnly || undefined} aria-disabled={disabled || undefined} aria-multiselectable={kind !== 'single' || undefined} onKeyDown={onKeyDown}>
+        <table role="grid" className="salmon-calendar__grid" aria-labelledby={months > 1 ? gid : headingId} aria-readonly={readOnly || undefined} aria-disabled={disabled || undefined} aria-multiselectable={kind !== 'single' || weekly || undefined} onKeyDown={onKeyDown}>
           <thead>
             <tr>
               {showWeekNumbers ? (
@@ -453,19 +480,22 @@ function CalendarRoot(props: RootProps) {
                   const outside = sys.fields(n).month !== month;
                   if (outside && !showOutsideDays) return <td key={n} className="salmon-calendar__day" data-outside="" data-empty="" />;
                   const isFocused = n === focus && !(outside && months > 1);
-                  const isSelected = kind === 'range' ? shownRange !== null && n >= shownRange.start && n <= shownRange.end : selected.includes(n);
+                  const isSelected = kind === 'range' ? chosen !== null && n >= chosen.start && n <= chosen.end : selected.includes(low(n));
                   const off = cellDisabled(n);
-                  const inRange = rangeLow !== null && rangeHigh !== null && n >= rangeLow && n <= rangeHigh;
+                  // A selected week is drawn as a range of its days.
+                  const inWeek = weekly && kind !== 'range' && isSelected;
+                  const inRange = inWeek || (rangeLow !== null && rangeHigh !== null && n >= rangeLow && n <= rangeHigh);
                   const ctx: CalendarDayContext = {
                     date: fromDays(n),
+                    text: labels.day(n),
                     selected: isSelected,
                     disabled: off,
                     outside,
                     today: n === today,
                     focused: isFocused,
                     inRange,
-                    rangeStart: inRange && n === rangeLow,
-                    rangeEnd: inRange && n === rangeHigh,
+                    rangeStart: inRange && n === (inWeek ? low(n) : rangeLow),
+                    rangeEnd: inRange && n === (inWeek ? high(n) : rangeHigh),
                   };
                   const extra = getDayProps?.(ctx);
                   return (
@@ -495,7 +525,7 @@ function CalendarRoot(props: RootProps) {
                       onPointerEnter={kind === 'range' && anchor !== null ? () => setPreview(n) : undefined}
                       onFocus={kind === 'range' && anchor !== null && preview !== n ? () => setPreview(n) : undefined}
                     >
-                      {renderDay ? renderDay(ctx) : labels.day(n)}
+                      {renderDay ? renderDay(ctx) : ctx.text}
                     </td>
                   );
                 })}
@@ -509,22 +539,24 @@ function CalendarRoot(props: RootProps) {
 
   const renderUnits = (cells: number[], v: 'year' | 'decade'): ReactNode => {
     const rows: number[][] = [];
-    for (let i = 0; i < 12; i += 4) rows.push(cells.slice(i, i + 4));
-    const fy = focus === null ? null : sys.fields(focus);
+    for (let i = 0; i < cells.length; i += 4) rows.push(cells.slice(i, i + 4));
     return (
       <table role="grid" className="salmon-calendar__grid" data-view={v} aria-labelledby={headingId} aria-readonly={readOnly || undefined} aria-disabled={disabled || undefined} onKeyDown={onKeyDown}>
         <tbody>
           {rows.map((row) => (
             <tr key={row[0]}>
               {row.map((start, i) => {
-                const f = sys.fields(start);
-                const isFocused = fy !== null && (v === 'year' ? f.month === fy.month : f.year === fy.year);
+                const isFocused = focus !== null && cellStart(focus, v) === start;
                 const off = unitDisabled(start, v) || (view === minView && cellDisabled(unitDay(start)));
-                const end = v === 'year' ? start + monthLength(sys, start) - 1 : sys.start(f.year + 1, 1) - 1;
+                const end = cellEnd(start, v);
                 const has = (n: number): boolean => n >= start && n <= end;
                 const isSelected = view === minView && (kind === 'range' ? rangeLow !== null && rangeHigh !== null && (has(rangeLow) || has(rangeHigh)) : selected.some(has));
+                const inRange = view === minView && rangeLow !== null && rangeHigh !== null && start <= rangeHigh && end >= rangeLow;
                 const edge = v === 'decade' && (i === 0 && row === rows[0] ? true : i === 3 && row === rows[2]);
                 const target = unitTarget(start, v);
+                const isToday = today !== null && has(today);
+                const label = v === 'decade' ? labels.year(start) : granularity === 'quarter' ? text('quarterLabel', { quarter: labels.number((sys.fields(start).month + 2) / 3) }) : labels.monthName(start);
+                const ctx: CalendarCellContext = { view: v, date: fromDays(start), text: label, selected: isSelected, disabled: off, outside: edge, today: isToday, focused: isFocused };
                 return (
                   <td
                     key={start}
@@ -536,14 +568,16 @@ function CalendarRoot(props: RootProps) {
                     data-selected={isSelected || undefined}
                     data-disabled={off || undefined}
                     data-outside={edge || undefined}
-                    data-today={today !== null && has(today) ? '' : undefined}
+                    data-today={isToday ? '' : undefined}
+                    data-in-range={inRange || undefined}
+                    onPointerEnter={kind === 'range' && anchor !== null && view === minView && !off ? () => setPreview(unitDay(start)) : undefined}
                     onClick={() => {
                       if (disabled) return;
                       moveFocus(target, true);
                       if (!off) activate(target, 'pointer');
                     }}
                   >
-                    {v === 'year' ? labels.monthName(start) : labels.year(start)}
+                    {renderCell ? renderCell(ctx) : label}
                   </td>
                 );
               })}
@@ -556,6 +590,23 @@ function CalendarRoot(props: RootProps) {
 
   // `first` is null exactly while `focus` is (no focus yet: the server render and hydration).
   const busy = first === null;
+  const shownText = busy ? '\u00a0' : headingText(view === 'month' ? first : (focus as number));
+  const header: CalendarHeaderContext | null = renderHeader
+    ? {
+        view,
+        date: focus === null ? null : fromDays(focus),
+        text: shownText,
+        previousDisabled: busy || navDisabled(-1),
+        nextDisabled: busy || navDisabled(1),
+        previous: () => nav(-1),
+        next: () => nav(1),
+        setDate: (d) => {
+          const n = days(d);
+          if (n !== null) moveFocus(n, false);
+        },
+        setView: (v) => changeView(v, false),
+      }
+    : null;
   const classes = className ? `salmon-calendar ${className}` : 'salmon-calendar';
   return (
     <div
@@ -563,26 +614,38 @@ function CalendarRoot(props: RootProps) {
       ref={setRef}
       className={classes}
       data-view={view}
+      data-granularity={granularity}
+      data-layout={layout === 'full' ? 'full' : undefined}
       data-disabled={disabled || undefined}
       aria-busy={busy || undefined}
     >
-      <div className="salmon-calendar__header">
-        <button type="button" className="salmon-calendar__nav" data-dir="previous" aria-label={text(`previous${navUnit}`)} disabled={busy || navDisabled(-1)} onClick={() => nav(-1)} />
-        <button
-          type="button"
-          id={headingId}
-          className="salmon-calendar__heading"
-          aria-live="polite"
-          aria-disabled={!canGoUp || disabled || undefined}
-          onClick={() => {
-            if (canGoUp && !disabled && upView) changeView(upView, false);
-          }}
-        >
-          {busy ? ' ' : headingText(view === 'month' ? first : (focus as number))}
-          {months > 1 && view === 'month' && first !== null ? <span>{` – ${labels.month(addCalendarMonths(sys, first, months - 1))}`}</span> : null}
-        </button>
-        <button type="button" className="salmon-calendar__nav" data-dir="next" aria-label={text(`next${navUnit}`)} disabled={busy || navDisabled(1)} onClick={() => nav(1)} />
-      </div>
+      {renderHeader && header ? (
+        <div className="salmon-calendar__header">
+          {/* The grid takes its name from the shown period, whatever the header draws. */}
+          <span id={headingId} className="salmon-calendar__live" aria-live="polite">
+            {shownText}
+          </span>
+          {renderHeader(header)}
+        </div>
+      ) : (
+        <div className="salmon-calendar__header">
+          <button type="button" className="salmon-calendar__nav" data-dir="previous" aria-label={text(`previous${navUnit}`)} disabled={busy || navDisabled(-1)} onClick={() => nav(-1)} />
+          <button
+            type="button"
+            id={headingId}
+            className="salmon-calendar__heading"
+            aria-live="polite"
+            aria-disabled={!canGoUp || disabled || undefined}
+            onClick={() => {
+              if (canGoUp && !disabled && upView) changeView(upView, false);
+            }}
+          >
+            {shownText}
+            {months > 1 && view === 'month' && first !== null ? <span>{` – ${labels.month(addCalendarMonths(sys, first, months - 1))}`}</span> : null}
+          </button>
+          <button type="button" className="salmon-calendar__nav" data-dir="next" aria-label={text(`next${navUnit}`)} disabled={busy || navDisabled(1)} onClick={() => nav(1)} />
+        </div>
+      )}
       <div className="salmon-calendar__body">
         {busy ? (
           <table role="grid" className="salmon-calendar__grid" aria-labelledby={headingId}>

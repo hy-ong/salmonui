@@ -11,6 +11,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   previousDecade: 'Tobankii sano ee hore',
   nextDecade: 'Tobanka sano ee xiga',
   today: 'Maanta',
+  quarterLabel: 'R{quarter}',
   weekNumber: 'Tdb',
   weekNumberHeader: 'Toddobaad',
   weekNumberLabel: 'Toddobaadka {week}',

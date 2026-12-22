@@ -11,6 +11,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   previousDecade: 'Öňki onýyllyk',
   nextDecade: 'Indiki onýyllyk',
   today: 'Şu gün',
+  quarterLabel: 'Çär. {quarter}',
   weekNumber: 'Hep.',
   weekNumberHeader: 'Hepde',
   weekNumberLabel: 'Hepde {week}',

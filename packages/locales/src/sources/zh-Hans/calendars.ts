@@ -10,6 +10,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   previousDecade: '前十年',
   nextDecade: '后十年',
   today: '今天',
+  quarterLabel: '第 {quarter} 季度',
   weekNumber: '周',
   weekNumberHeader: '周次',
   weekNumberLabel: '第 {week} 周',

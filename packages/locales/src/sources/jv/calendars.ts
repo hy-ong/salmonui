@@ -9,6 +9,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   previousDecade: 'Dasawarsa sadurunge',
   nextDecade: 'Dasawarsa sabanjure',
   today: 'Dina iki',
+  quarterLabel: 'Triwulan {quarter}',
   weekNumber: 'Pkn',
   weekNumberHeader: 'Pekan',
   weekNumberLabel: 'Pekan {week}',

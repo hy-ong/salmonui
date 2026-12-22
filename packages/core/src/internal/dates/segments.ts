@@ -6,7 +6,8 @@
 import { dateFormat, intlSpaces, isSkeleton, numberFormat, partOf, skeletonOptions, tokenizePattern } from './format.js';
 import { daysInMonth } from './plain.js';
 
-export type SegmentType = 'year' | 'month' | 'day' | 'hour' | 'minute' | 'second' | 'dayPeriod';
+/** `quarter` and `week` are the segments of the week and quarter fields of @salmonui/calendars; no format string yields them here. */
+export type SegmentType = 'year' | 'quarter' | 'month' | 'week' | 'day' | 'hour' | 'minute' | 'second' | 'dayPeriod';
 
 /** Deepest field of a date or date-time value. */
 export type Granularity = 'year' | 'month' | 'day' | 'hour' | 'minute' | 'second';
@@ -103,8 +104,12 @@ export function segmentLimits(type: SegmentType, v: SegmentValues, h12: boolean)
   switch (type) {
     case 'year':
       return [1, 9999];
+    case 'quarter':
+      return [1, 4];
     case 'month':
       return [1, 12];
+    case 'week':
+      return [1, 53];
     case 'day':
       return [1, v.month === undefined ? 31 : daysInMonth(v.year ?? 2000, v.month)];
     case 'hour':

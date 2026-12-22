@@ -303,6 +303,7 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'range-selector-navigator': () => import('./range-selector-navigator/Demo'),
   'range-selector-options': () => import('./range-selector-options/Demo'),
   'calendar-disabled-days': () => import('./calendar-disabled-days/Demo'),
+  'calendar-full': () => import('./calendar-full/Demo'),
   'calendar-multiple': () => import('./calendar-multiple/Demo'),
   'date-field': () => import('./date-field/Demo'),
   'range-calendar': () => import('./range-calendar/Demo'),

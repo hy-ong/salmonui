@@ -9,6 +9,7 @@ export const calendar = /* @__PURE__ */ Object.freeze({
   previousDecade: 'Previous decade',
   nextDecade: 'Next decade',
   today: 'Today',
+  quarterLabel: 'Q{quarter}',
   weekNumber: 'Wk',
   weekNumberHeader: 'Week',
   weekNumberLabel: 'Week {week}',

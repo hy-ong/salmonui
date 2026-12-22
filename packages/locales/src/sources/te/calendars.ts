@@ -10,6 +10,7 @@ export const calendar: LocalePack['calendar'] = /* @__PURE__ */ Object.freeze({
   previousDecade: 'మునుపటి దశాబ్దం',
   nextDecade: 'తర్వాతి దశాబ్దం',
   today: 'ఈ రోజు',
+  quarterLabel: 'త్రై{quarter}',
   weekNumber: 'వా.',
   weekNumberHeader: 'వారం',
   weekNumberLabel: 'వారం {week}',
