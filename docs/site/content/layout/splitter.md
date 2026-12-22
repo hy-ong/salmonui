@@ -118,7 +118,7 @@ name (`localeText.resizePane`, default "Resize") and `aria-valuenow` /
 | Left / Right (horizontal), Up / Down (vertical) | Resize by 10 px |
 | Shift + arrow | Resize by 50 px |
 | Home / End | The pane's minimum / maximum |
-| Enter | Collapse or expand the collapsible pane (the one before the separator if both are) |
+| Enter | Collapse or expand the collapsible pane (with two: a collapsed one expands, else the one before the separator collapses) |
 
 Collapse buttons are siblings of the separator, named by
 `localeText.collapsePane` (default "Collapse") and `localeText.expandPane`
