@@ -93,35 +93,6 @@
   outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
-/* Primary: the panel paints the color, the content below remaps the roles
-   its text and buttons read (a variable cannot be read and replaced on one element). */
-.salmon-tour[data-tone='primary'] {
-  --salmon-tour-bg: var(--salmon-color-primary);
-  --salmon-tour-fg: var(--salmon-color-primary-on);
-  color: var(--salmon-color-primary-on);
-  background: var(--salmon-color-primary);
-  border-color: var(--salmon-color-primary);
-}
-
-.salmon-tour[data-tone='primary'] > .salmon-tour-content {
-  --salmon-text-primary: var(--salmon-tour-fg);
-  --salmon-text-secondary: var(--salmon-tour-fg);
-  --salmon-text-link: var(--salmon-tour-fg);
-  --salmon-color-primary: var(--salmon-tour-fg);
-  --salmon-color-primary-on: var(--salmon-tour-bg);
-  --salmon-color-primary-text: var(--salmon-tour-fg);
-  --salmon-color-primary-border: var(--salmon-tour-fg);
-  --salmon-color-primary-hover: color-mix(in srgb, var(--salmon-tour-fg) 90%, var(--salmon-tour-bg));
-  --salmon-color-primary-active: color-mix(in srgb, var(--salmon-tour-fg) 80%, var(--salmon-tour-bg));
-  --salmon-surface-overlay: var(--salmon-tour-bg);
-  --salmon-surface-hover: color-mix(in srgb, var(--salmon-tour-fg) 15%, var(--salmon-tour-bg));
-  --salmon-surface-sunken: color-mix(in srgb, var(--salmon-tour-fg) 25%, var(--salmon-tour-bg));
-  --salmon-border-default: color-mix(in srgb, var(--salmon-tour-fg) 60%, var(--salmon-tour-bg));
-  --salmon-border-strong: var(--salmon-tour-fg);
-  --salmon-border-subtle: color-mix(in srgb, var(--salmon-tour-fg) 40%, var(--salmon-tour-bg));
-  --salmon-state-focus-ring: var(--salmon-tour-fg);
-}
-
 /* A panel taller than the screen scrolls its content; the arrow stays outside of it. */
 .salmon-tour-content {
   position: relative;
@@ -224,6 +195,47 @@
   flex-wrap: wrap;
   gap: var(--salmon-space-3);
   margin-inline-start: auto;
+}
+
+/* Primary: the panel paints the color, and its parts take the on-color. After
+   the parts above, so it overrides them. */
+.salmon-tour[data-tone='primary'] {
+  --salmon-tour-bg: var(--salmon-color-primary);
+  --salmon-tour-fg: var(--salmon-color-primary-on);
+  color: var(--salmon-tour-fg);
+  background: var(--salmon-tour-bg);
+  border-color: var(--salmon-tour-bg);
+}
+
+.salmon-tour[data-tone='primary'] :is(.salmon-tour-description, .salmon-tour-close) {
+  color: inherit;
+}
+
+.salmon-tour[data-tone='primary'] .salmon-tour-close:hover {
+  background: color-mix(in srgb, var(--salmon-tour-fg) 15%, transparent);
+}
+
+.salmon-tour[data-tone='primary'] .salmon-tour-indicator {
+  background: color-mix(in srgb, var(--salmon-tour-fg) 60%, var(--salmon-tour-bg));
+}
+
+.salmon-tour[data-tone='primary'] .salmon-tour-indicator[data-current] {
+  background: var(--salmon-tour-fg);
+}
+
+.salmon-tour[data-tone='primary'] :is(.salmon-tour-close, .salmon-tour-actions .salmon-button):focus-visible {
+  outline-color: var(--salmon-tour-fg);
+}
+
+.salmon-tour[data-tone='primary'] .salmon-tour-actions .salmon-button:is([data-tone='primary'], [data-tone='neutral']) {
+  --salmon-button-c: var(--salmon-tour-fg);
+  --salmon-button-c-hover: color-mix(in srgb, var(--salmon-tour-fg) 90%, var(--salmon-tour-bg));
+  --salmon-button-c-active: color-mix(in srgb, var(--salmon-tour-fg) 80%, var(--salmon-tour-bg));
+  --salmon-button-c-on: var(--salmon-tour-bg);
+  --salmon-button-c-subtle: color-mix(in srgb, var(--salmon-tour-fg) 15%, var(--salmon-tour-bg));
+  --salmon-button-c-subtle-hover: color-mix(in srgb, var(--salmon-tour-fg) 25%, var(--salmon-tour-bg));
+  --salmon-button-c-text: var(--salmon-tour-fg);
+  --salmon-button-c-border: color-mix(in srgb, var(--salmon-tour-fg) 60%, var(--salmon-tour-bg));
 }
 
 /* The arrow of Popover: physical, from the resolved side. */

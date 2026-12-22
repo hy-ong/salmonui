@@ -675,7 +675,7 @@ export function MenubarItem(props: MenubarItemProps): ReactElement | null {
   if (index === undefined || index < bar.fit) return null;
   // It did not fit: an item of the overflow menu. `className`, `style` and `ref` belong to the one in the bar.
   const { className: _className, style: _style, ref: _ref, selected: _selected, ...item } = props;
-  return <MenuItem {...item} aria-current={selected ? (props.href !== undefined ? 'page' : true) : undefined} data-selected={selected ? '' : undefined} />;
+  return <MenuItem {...item} {...(selected ? { 'aria-current': props.href !== undefined ? ('page' as const) : true, 'data-selected': '' } : null)} />;
 }
 
 function TopItem(props: MenubarItemProps & { readonly index?: number | undefined }): ReactElement {
