@@ -181,7 +181,7 @@ function App() {
         <DatePicker {...events('dtp')} label="Appointment" granularity="minute" defaultValue="2026-11-23T10:30" timeStep={15} minTime="09:00" maxTime="17:00" min="2026-11-10T10:30" max="2026-12-31T16:00" name="appointment" />
       </Case>
       <Case id="dtp-empty" title="Date and time, empty with placeholderValue">
-        <DatePicker {...events('dtp-empty')} label="Start" granularity="minute" placeholderValue="2026-11-20T13:00" />
+        <DatePicker {...events('dtp-empty')} label="Start" granularity="minute" timePanel="list" placeholderValue="2026-11-20T13:00" />
       </Case>
       <Case id="dtp-second" title="Seconds">
         <DatePicker {...events('dtp-second')} label="Stamp" granularity="second" hourCycle="h23" defaultValue="2026-11-23T10:30:15" name="stamp" />
@@ -221,6 +221,7 @@ function App() {
           {...events('drp')}
           onRangeSelect={log('drp', 'rangeSelect')}
           label="Stay"
+          confirm
           defaultValue={{ start: '2026-11-10', end: '2026-11-14' }}
           minDays={2}
           maxDays={14}
@@ -235,16 +236,16 @@ function App() {
         <DateRangePicker {...events('drp-noconfirm')} onRangeSelect={log('drp-noconfirm', 'rangeSelect')} label="Quick" confirm={false} defaultValue={{ start: '2026-11-10', end: '2026-11-12' }} separator=" to " />
       </Case>
       <Case id="drp-bounds" title="Bounds and disabled days">
-        <DateRangePicker {...events('drp-bounds')} label="Bounded" min="2026-11-05" max="2026-11-25" isDateDisabled={weekend} rangeOverDisabled="block" strict defaultValue={{ start: '2026-11-10', end: '2026-11-12' }} />
+        <DateRangePicker {...events('drp-bounds')} label="Bounded" confirm min="2026-11-05" max="2026-11-25" isDateDisabled={weekend} rangeOverDisabled="block" strict defaultValue={{ start: '2026-11-10', end: '2026-11-12' }} />
       </Case>
       <Case id="drp-month" title="Month range">
-        <DateRangePicker {...events('drp-month')} label="Months" granularity="month" defaultValue={{ start: '2026-03-01', end: '2026-06-01' }} name="months" />
+        <DateRangePicker {...events('drp-month')} label="Months" confirm granularity="month" defaultValue={{ start: '2026-03-01', end: '2026-06-01' }} name="months" />
       </Case>
       <Case id="drp-open" title="Open-ended range">
-        <DateRangePicker {...events('drp-open')} label="From" allowEmpty={[false, true]} startName="openFrom" endName="openTo" />
+        <DateRangePicker {...events('drp-open')} label="From" confirm allowEmpty={[false, true]} startName="openFrom" endName="openTo" />
       </Case>
       <Case id="tp" title="TimePicker">
-        <TimePicker {...events('tp')} label="Start time" defaultValue="09:30" min="08:00" max="18:00" isTimeDisabled={(t) => t.hour === 12} clearable />
+        <TimePicker {...events('tp')} label="Start time" timePanel="list" defaultValue="09:30" min="08:00" max="18:00" isTimeDisabled={(t) => t.hour === 12} clearable />
       </Case>
       <Case id="tp-1440" title="Every minute">
         <TimePicker {...events('tp-1440')} label="Minute list" step={1} defaultValue="13:37" />
@@ -253,7 +254,7 @@ function App() {
         <TimePicker {...events('tp-render')} label="Slots" step={60} renderOption={(ctx) => <span className="slot">{`${ctx.text} slot`}</span>} hourCycle="h23" />
       </Case>
       <Case id="tp-placeholder" title="Placeholder value">
-        <TimePicker {...events('tp-placeholder')} label="Later" placeholderValue="14:00" />
+        <TimePicker {...events('tp-placeholder')} label="Later" timePanel="list" placeholderValue="14:00" />
       </Case>
       <Case id="tp-strict" title="Strict time">
         <TimePicker {...events('tp-strict')} label="Office hours" min="09:00" max="17:00" strict defaultValue="10:00" />

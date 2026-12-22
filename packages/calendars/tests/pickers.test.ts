@@ -11,6 +11,7 @@ import { offsetAt, toEpoch } from '../../core/dist/internal/dates/zone.js';
 import { wallOf } from '../../core/dist/internal/dates/plain.js';
 import { splitRangeText } from '../dist/date-range-picker/DateRangePicker.js';
 import { nearestOption, stepOption, timeListKey, timeOptions, VIRTUAL_THRESHOLD } from '../dist/internal/time-list.js';
+import { chooseTime, timeColumns } from '../dist/internal/time-columns.js';
 
 // Calendar pickers: pure helpers and server rendering.
 
@@ -148,11 +149,26 @@ describe('picker server rendering', () => {
     assert.match(two, /name="to"[^>]*value="2026-12-03"/);
   });
 
-  it('time segments, listbox trigger, HH:mm form value', () => {
+  it('time segments, dialog trigger, HH:mm form value', () => {
     const html = render(createElement(TimePicker, { label: 'Alarm', defaultValue: '07:30', name: 'alarm', hourCycle: 'h23' }));
     assert.deepEqual(segmentsOf(html), ['07', '30']);
-    assert.match(html, /aria-haspopup="listbox"/);
+    assert.match(html, /aria-haspopup="dialog"/);
     assert.match(html, /name="alarm"[^>]*value="07:30"/);
+    const list = render(createElement(TimePicker, { 'aria-label': 'Alarm', timePanel: 'list' }));
+    assert.match(list, /aria-haspopup="listbox"/);
+  });
+
+  it('week and quarter fields show the period number and week year', () => {
+    const week = render(createElement(DateField, { 'aria-label': 'Week', granularity: 'week', firstDayOfWeek: 1, weekRule: 'firstFourDayWeek', defaultValue: '2026-03-18' }));
+    assert.deepEqual(segmentsOf(week), ['2026', '12']);
+    const quarter = render(createElement(DateField, { 'aria-label': 'Quarter', granularity: 'quarter', defaultValue: '2026-03-18' }));
+    assert.deepEqual(segmentsOf(quarter), ['2026', '1']);
+  });
+
+  it('choosing an hour whose minute is disabled takes the first enabled minute', () => {
+    const model = timeColumns({ locale: 'en-US', granularity: 'minute' });
+    const picked = chooseTime(model, (t) => t.minute < 15, { hour: 9, minute: 0 }, 'hour', 10);
+    assert.equal(String(picked), '10:15:00');
   });
 
   it('a TimePicker value is compared down to its granularity', () => {
