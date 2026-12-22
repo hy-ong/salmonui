@@ -204,12 +204,12 @@ export class ColumnResolver {
           for (const field of RENDER_FIELDS) {
             const value = (user as Record<string, unknown>)[field];
             if ((stable as Record<string, unknown>)[field] !== value) {
-              if (typeof value === 'function' && typeof (stable as Record<string, unknown>)[field] === 'function') renderChanges.push(`${user.id ?? user.field ?? key}.${field}`);
+              if (typeof value === 'function' && typeof (stable as Record<string, unknown>)[field] === 'function') renderChanges.push(`${key}.${field}`);
               (stable as Record<string, unknown>)[field] = value;
               rendered = true;
             }
           }
-          if (rendered && !first) renderChanged.push(user.id ?? user.field ?? key);
+          if (rendered && !first) renderChanged.push(key);
         } else {
           stable = children ? { ...user, columns: children } : { ...user };
           if (reactive) {
@@ -233,7 +233,7 @@ export class ColumnResolver {
             commands.push({ type: 'columns.setFreeze', columnId: id, freeze: user.pinned === 'start' ? 'left' : user.pinned === 'end' ? 'right' : user.pinned === 'center' ? 'fixed' : null });
           }
         }
-        if (!children) leafOrder.push(user.id ?? user.field ?? key);
+        if (!children) leafOrder.push(key);
         next.set(key, { user, stable });
         return stable;
       });

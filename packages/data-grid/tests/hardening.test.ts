@@ -27,6 +27,15 @@ describe('render-only column fields', () => {
     assert.equal(d.columns[1], a.columns[1]);
   });
 
+  it('a repeated field reports and reorders by its `~n` column id', () => {
+    const resolver = new ColumnResolver();
+    resolver.resolve([{ field: 'id' }, { field: 'name' }, { field: 'name', cellClassName: 'a' }], same);
+    const b = resolver.resolve([{ field: 'id' }, { field: 'name' }, { field: 'name', cellClassName: 'b' }], same);
+    assert.deepEqual(b.renderChanged, ['name~2']);
+    const c = resolver.resolve([{ field: 'name' }, { field: 'name', cellClassName: 'b' }, { field: 'id' }], same);
+    assert.deepEqual(c.commands, [{ type: 'columns.setOrder', order: ['name', 'name~2', 'id'] }]);
+  });
+
   it('syncProps bumps the column render store without an engine recompile', () => {
     const data = people(3);
     const columns: DataGridColumn<Person>[] = [{ field: 'id', primaryKey: true }, { field: 'name', cellClassName: 'a' }];
