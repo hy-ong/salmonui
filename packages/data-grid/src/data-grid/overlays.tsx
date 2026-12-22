@@ -149,11 +149,17 @@ const builderListeners = new Set<() => void>();
 
 /** Loads the filter builder chunk (preloaded after mount for grids with `filtering.builder`). */
 export function preloadFilterBuilder(load: BuilderLoader): Promise<BuilderChunk> {
-  return (builderLoad ??= load().then((chunk) => {
-    loadedBuilder = chunk;
-    for (const l of builderListeners) l();
-    return chunk;
-  }));
+  return (builderLoad ??= load().then(
+    (chunk) => {
+      loadedBuilder = chunk;
+      for (const l of builderListeners) l();
+      return chunk;
+    },
+    (error: unknown) => {
+      builderLoad = null; // the next open retries
+      throw error;
+    },
+  ));
 }
 
 const subscribeBuilder = (listener: () => void): (() => void) => {
@@ -191,11 +197,17 @@ let loadedPicker: DatePickerChunk | null = null;
 const pickerListeners = new Set<() => void>();
 
 function preloadDatePicker(load: DatePickerLoader): Promise<DatePickerChunk> {
-  return (pickerLoad ??= load().then((chunk) => {
-    loadedPicker = chunk;
-    for (const l of pickerListeners) l();
-    return chunk;
-  }));
+  return (pickerLoad ??= load().then(
+    (chunk) => {
+      loadedPicker = chunk;
+      for (const l of pickerListeners) l();
+      return chunk;
+    },
+    (error: unknown) => {
+      pickerLoad = null; // the next open retries
+      throw error;
+    },
+  ));
 }
 
 const subscribePicker = (listener: () => void): (() => void) => {

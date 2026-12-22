@@ -61,5 +61,6 @@ export const readViews: ReadViews = (needed) => {
 
 /** Starts loading families (idle preload after mount); never throws. */
 export const preloadViews = (names: readonly ViewFamily[]): void => {
-  for (const n of names) void load(n).catch(() => undefined);
+  // A failed preload is dropped, so the first render that needs the family loads it again.
+  for (const n of names) void load(n).catch(() => loading.delete(n));
 };

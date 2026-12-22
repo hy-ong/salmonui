@@ -14,6 +14,7 @@
 // double click, command buttons, toolbar items) is replayed once it loads,
 // and `onReady` fires after it loads.
 
+import { loadOnce } from '@salmonui/core/internal/load-once';
 import type { CellSnapshot, ColumnId, CommandResult, CompiledColumn, EditApi, EditDisplay, EditDraft, EditMessageInput, EditMethods, EditMode, EditOptions, EditState, DataGridModule, RowId } from '@salmonui/data-grid/engine';
 import type { ClipboardMethods } from '@salmonui/data-grid/engine';
 import { CLIPBOARD_COMMANDS, createInitialEditState, EDIT_COMMANDS, INITIAL_CLIPBOARD_STATE } from '@salmonui/data-grid/engine/edit-state';
@@ -55,13 +56,10 @@ export function editingOf<Row>(props: DataGridProps<Row>): DataGridEditing<Row> 
 // The lazy chunk (one per page; a load cache, not render state)
 // ---------------------------------------------------------------------------
 
-let chunkLoad: Promise<EditChunk> | null = null;
 let loadedChunk: EditChunk | null = null;
 
 /** Starts (once) and returns the editing chunk load. */
-export function loadEditChunk(): Promise<EditChunk> {
-  return (chunkLoad ??= import('./edit-chunk.js').then((chunk) => (loadedChunk = chunk)));
-}
+export const loadEditChunk = loadOnce((): Promise<EditChunk> => import('./edit-chunk.js').then((chunk) => (loadedChunk = chunk)));
 
 const NO_ERRORS: readonly string[] = Object.freeze([]);
 const NO_IDS: readonly string[] = Object.freeze([]);

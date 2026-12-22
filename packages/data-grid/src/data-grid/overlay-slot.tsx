@@ -7,6 +7,7 @@
 // first open otherwise. Overlays never render on the server, so the slot is
 // empty for the server render and hydration.
 
+import { loadOnce } from '@salmonui/core/internal/load-once';
 import { useEffect, useSyncExternalStore } from 'react';
 import { useDataGridInstance } from './context.js';
 import type { DataGridInstance } from './instance.js';
@@ -15,17 +16,16 @@ import { filteringOf } from './query-config.js';
 type OverlayChunk = typeof import('./overlays.js');
 
 // One load per page (a load cache, not render state).
-let chunkLoad: Promise<OverlayChunk> | null = null;
 let loadedChunk: OverlayChunk | null = null;
 const listeners = new Set<() => void>();
 
-function loadOverlayChunk(): Promise<OverlayChunk> {
-  return (chunkLoad ??= import('./overlays.js').then((chunk) => {
+const loadOverlayChunk = loadOnce(() =>
+  import('./overlays.js').then((chunk): OverlayChunk => {
     loadedChunk = chunk;
     for (const l of listeners) l();
     return chunk;
-  }));
-}
+  }),
+);
 
 const subscribe = (listener: () => void): (() => void) => {
   listeners.add(listener);
@@ -54,12 +54,14 @@ export function DataGridOverlays() {
   const chunk = useSyncExternalStore(subscribe, getChunk, getServerChunk);
   // Touch multi-sort popup: part of the overlay chunk, independent of the open overlay.
   const touchSort = useSyncExternalStore(chrome.subscribe, chrome.getTouchSort, chrome.getServerOverlay as () => null);
-  const wanted = overlay !== null || touchSort !== null || hasOverlays(instance);
+  const open = overlay !== null || touchSort !== null;
+  const wanted = open || hasOverlays(instance);
   // `filtering.builder` also preloads the filter builder chunk.
   const builder = Boolean(filteringOf(instance.props)?.builder);
   useEffect(() => {
     if (wanted) void loadOverlayChunk().then((c) => (builder ? c.preloadFilterBuilder(loadFilterBuilder) : undefined)).catch(() => undefined);
-  }, [wanted, builder]);
+    // `open`: opening an overlay retries a preload that failed.
+  }, [wanted, open, builder]);
   if (!chunk) return null;
   return (
     <>
