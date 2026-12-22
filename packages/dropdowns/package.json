@@ -1,7 +1,7 @@
 {
   "name": "@salmonui/dropdowns",
   "version": "0.7.0",
-  "description": "ListBox, Select, Combobox, TreeSelect and Mention for Salmon UI.",
+  "description": "ListBox, Select, Combobox, AutoComplete, TreeSelect and Mention for Salmon UI.",
   "keywords": [
     "react",
     "react19",
@@ -43,6 +43,10 @@
       "types": "./dist/combobox.d.ts",
       "import": "./dist/combobox.js"
     },
+    "./auto-complete": {
+      "types": "./dist/auto-complete.d.ts",
+      "import": "./dist/auto-complete.js"
+    },
     "./tree-select": {
       "types": "./dist/tree-select.d.ts",
       "import": "./dist/tree-select.js"
@@ -54,6 +58,7 @@
     "./listbox/styles.css": "./dist/listbox.css",
     "./select/styles.css": "./dist/select.css",
     "./combobox/styles.css": "./dist/combobox.css",
+    "./auto-complete/styles.css": "./dist/auto-complete.css",
     "./tree-select/styles.css": "./dist/tree-select.css",
     "./mention/styles.css": "./dist/mention.css",
     "./styles.css": "./dist/styles.css",

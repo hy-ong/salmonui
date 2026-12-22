@@ -191,6 +191,55 @@ test.describe('Combobox', () => {
     expect((await events(page, 'cbx-multi')).at(-1)).toMatchObject({ value: ['Fig'], reason: 'create' });
   });
 
+  test('tokenSeparators split typed and pasted text into values in one change', async ({ page }) => {
+    await open(page);
+    const input = page.locator('#cbx-tokens');
+    await input.click();
+    await page.keyboard.type('Kiwi,');
+    await expect(input).toHaveValue('');
+    await input.evaluate((el) => {
+      const data = new DataTransfer();
+      data.setData('text', 'apple\nnew one');
+      el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    });
+    expect((await events(page, 'cbx-tokens')).map((e) => [e.value, e.reason])).toEqual([
+      [['kiwi'], 'add'],
+      [['kiwi', 'apple', 'new one'], 'create'],
+    ]);
+  });
+
+  test('maxVisibleValues="responsive" keeps the chips on one line and follows the width', async ({ page }) => {
+    await open(page);
+    const root = page.locator('.salmon-combobox:has(#cbx-fit)');
+    await expect(root.locator('.salmon-combobox-more')).toBeVisible();
+    const narrow = await root.locator('[data-fit]').count();
+    expect(narrow).toBeLessThan(4);
+    expect((await root.boundingBox())!.height).toBeLessThan(40);
+    await root.evaluate((el) => (el.style.inlineSize = '640px'));
+    await expect(root.locator('[data-fit]')).toHaveCount(4);
+    await expect(root.locator('.salmon-combobox-more')).toHaveCount(0);
+  });
+
+  test('AutoComplete: the value is the text; the first suggestion is active, arrows backfill, Enter picks its value', async ({ page }) => {
+    await open(page);
+    const input = page.locator('#ac');
+    await input.click();
+    await page.keyboard.type('ap');
+    await expect.poll(() => activeLabel(page)).toBe('Apple');
+    await page.keyboard.press('ArrowDown');
+    await expect(input).toHaveValue(/^(?!ap$).+/);
+    // Backfill shows the suggestion without reporting it.
+    expect((await events(page, 'ac')).map((e) => e.value)).toEqual(['a', 'ap']);
+    await page.keyboard.press('Enter');
+    await expect(popup(page)).toHaveCount(0);
+    expect((await events(page, 'ac')).at(-1)).toMatchObject({ value: await input.inputValue(), reason: 'select' });
+    // Text without a match stays, with no popup.
+    await input.fill('zzz');
+    await expect(popup(page)).toHaveCount(0);
+    await input.press('Tab');
+    await expect(input).toHaveValue('zzz');
+  });
+
   test('form reset restores the value and the input text with onInputChange reason reset', async ({ page }) => {
     await open(page);
     const chips = page.locator('[data-fixture="cbx-multi"] [role="listitem"]');

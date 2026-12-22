@@ -4,6 +4,9 @@ import { createElement, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { Select, SELECT_DEFAULT_LOCALE_TEXT, type SelectProps } from '@salmonui/dropdowns/select';
 import { Combobox, COMBOBOX_DEFAULT_LOCALE_TEXT, type ComboboxColumn, type ComboboxProps } from '@salmonui/dropdowns/combobox';
+import { AutoComplete, type AutoCompleteProps } from '@salmonui/dropdowns/auto-complete';
+import { flattenGroups } from '../dist/internal/collection/groups.js';
+import { splitTokens } from '../dist/combobox/Combobox.js';
 import { changeEvent, joinLabels } from '../dist/dropdown/core.js';
 import { compareBy, nextSort } from '../dist/combobox/columns.js';
 
@@ -207,6 +210,52 @@ describe('Combobox server markup', () => {
 
   it('inputValue is reactive text of the input', () => {
     assert.match(combobox({ data: FRUITS, inputValue: 'ki' }), /value="ki"/);
+  });
+});
+
+describe('groups in the data', () => {
+  it('flattens { label, options } entries after the ungrouped items and labels a grouped value', () => {
+    const nuts = { value: 'almond', label: 'Almond' };
+    const { items, groupOf } = flattenGroups<{ value: string; label: string }>([{ label: 'Nuts', options: [nuts] }, FRUITS[0] as Fruit]);
+    assert.deepEqual(items, [FRUITS[0], nuts]);
+    assert.equal(groupOf?.(nuts), 'Nuts');
+    assert.equal(flattenGroups(FRUITS).groupOf, undefined);
+    assert.match(select({ data: [{ label: 'Nuts', options: [nuts] }], defaultValue: 'almond' }), /class="salmon-select-value">Almond</);
+  });
+});
+
+describe('control look, adornments and tokens', () => {
+  it('variant, status, adornments and icons reach the frame without leaking into the DOM', () => {
+    const html = select({ data: FRUITS, defaultValue: 'kiwi', clearable: true, variant: 'filled', status: 'error', startAdornment: 'A', endAdornment: 'Z', icons: { trigger: null, clear: createElement('i') }, placement: 'top-end', matchTriggerWidth: true });
+    assert.match(html, /<button[^>]*aria-invalid="true"[^>]*data-variant="filled"[^>]*data-status="error"[^>]*class="salmon-select-trigger salmon-dropdown-control"/);
+    assert.match(html, /data-position="start">A<.*salmon-select-value.*data-position="end">Z</);
+    assert.match(html, /salmon-select-clear"[^>]*><i><\/i>/);
+    assert.doesNotMatch(html, /salmon-select-chevron|placement|matchtriggerwidth/i);
+  });
+
+  it('maxChipLength cuts chip labels and keeps the whole label in title', () => {
+    assert.match(combobox({ data: FRUITS, multiple: true, defaultValue: ['cherry'], maxChipLength: 3 }), /title="Cherry">Che…</);
+  });
+
+  it('splitTokens splits at every separator, or returns null without one', () => {
+    assert.deepEqual(splitTokens('a, b;c,,', [',', ';']), ['a', 'b', 'c']);
+    assert.equal(splitTokens('a b', [',']), null);
+  });
+});
+
+describe('AutoComplete server markup', () => {
+  const auto = (props: AutoCompleteProps<Fruit>): string => renderToString(createElement(AutoComplete as (p: AutoCompleteProps<Fruit>) => ReactElement, props));
+  it('the value is the text of the input, submitted under its name', () => {
+    const html = auto({ data: FRUITS, defaultValue: 'any text', name: 'fruit', label: 'Fruit' });
+    assert.match(html, /<input[^>]*role="combobox"[^>]*value="any text"/);
+    assert.match(html, /<select[^>]*name="fruit"[^>]*><option value="any text" selected=""><\/option><\/select>/);
+    assert.doesNotMatch(html, /salmon-combobox-trigger|salmon-combobox-clear/);
+  });
+
+  it('renderInput replaces the input and receives its props', () => {
+    const html = auto({ data: FRUITS, value: 'x', renderInput: (props) => createElement('textarea', props as object) });
+    assert.match(html, /<textarea[^>]*role="combobox"[^>]*>x<\/textarea>/);
+    assert.doesNotMatch(html, /<input/);
   });
 });
 

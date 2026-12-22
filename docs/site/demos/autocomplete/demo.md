@@ -1,7 +1,8 @@
 ---
 title: AutoComplete
-description: A free-text Combobox with suggestions from the first character, contains matching, five results and highlighted matches.
+description: A text field with city suggestions, contains matching, five results, highlighted matches and backfill.
 category: dropdowns
 ---
 
-Any text is a valid value (`creatable`); the suggestions only help.
+Any text is a valid value; the suggestions only help. With `backfill` the
+arrow keys show the active suggestion in the input.

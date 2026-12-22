@@ -226,6 +226,8 @@ export const BUDGETS = [
   // 21.45 KB (2026-12-10): server errors without validation and the popup's overlay marker, measured 21.40 KB.
   // 21.9 KB (2026-12-22): component review fixes, measured 21.89 KB.
   { name: '@salmonui/dropdowns/combobox, all chunks', exports: ['@salmonui/dropdowns/combobox'], budget: 21.9 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/dropdowns/auto-complete', exports: ['@salmonui/dropdowns/auto-complete'], scope: 'initial', budget: 14.75 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/dropdowns/auto-complete/styles.css', css: ['@salmonui/dropdowns/auto-complete/styles.css'], budget: 5 * KB, external: [] },
   { name: '@salmonui/dropdowns/select/styles.css', css: ['@salmonui/dropdowns/select/styles.css'], budget: 5 * KB, external: [] },
   { name: '@salmonui/dropdowns/combobox/styles.css', css: ['@salmonui/dropdowns/combobox/styles.css'], budget: 5 * KB, external: [] },
   // Inputs and Forms: @salmonui/data-grid/engine is counted where used.

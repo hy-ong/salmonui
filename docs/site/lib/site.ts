@@ -184,7 +184,7 @@ const COMPONENT_PAGES: Readonly<Record<string, Readonly<Record<string, readonly 
     Kanban: ['kanban', 'kanban-drag-drop', 'kanban-editing', 'kanban-performance', 'kanban-accessibility'],
   },
   dropdowns: {
-    Combobox: ['combobox', 'combobox-multiple', 'autocomplete', 'multicolumn-combobox'],
+    Combobox: ['combobox', 'combobox-multiple', 'multicolumn-combobox'],
     Listbox: ['listbox', 'listbox-data', 'dual-list'],
     Select: ['select', 'select-multiple'],
     TreeSelect: ['tree-select', 'tree-select-checkboxes'],

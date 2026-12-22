@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Checkbox } from '@salmonui/inputs/checkbox';
-import { Combobox, type ComboboxValue } from '@salmonui/dropdowns/combobox';
+import { AutoComplete } from '@salmonui/dropdowns/auto-complete';
 import { EventLog, useEventLog } from '../../components/demo-kit';
 import { createDemoListSource } from '../../lib/demo-list-source';
 
@@ -24,23 +23,17 @@ const AIRPORTS: Airport[] = [
 export default function AutocompleteRemoteDemo() {
   const [log, push] = useEventLog();
   const [source] = useState(() => createDemoListSource<Airport>({ rows: AIRPORTS, latency: 700, log: push }));
-  const [showTrigger, setShowTrigger] = useState(false);
-  const [value, setValue] = useState<ComboboxValue | null>(null);
+  const [value, setValue] = useState('');
   return (
     <div style={{ display: 'grid', gap: 12, maxWidth: 420 }}>
-      <Checkbox checked={showTrigger} onCheckedChange={(checked) => setShowTrigger(checked)}>
-        Show the popup button (<code>showTrigger</code>)
-      </Checkbox>
       <div style={{ display: 'grid', gap: 4 }}>
         <span id="autocomplete-remote-label">Destination</span>
-        <Combobox<Airport>
+        <AutoComplete<Airport>
           aria-labelledby="autocomplete-remote-label"
           data={source}
-          creatable
-          showTrigger={showTrigger}
+          getItemValue={(airport) => airport.label}
           minSearchLength={1}
           maxResults={8}
-          searchOperator="contains"
           searchFields={['label', 'country']}
           ignoreAccents
           debounce={250}
@@ -51,11 +44,11 @@ export default function AutocompleteRemoteDemo() {
             </span>
           )}
           value={value}
-          onValueChange={(next) => setValue(next)}
+          onValueChange={setValue}
         />
       </div>
       <p>
-        Value: <output>{String(value)}</output>
+        Value: <output>{value}</output>
       </p>
       <EventLog entries={log} label="Requests" />
     </div>

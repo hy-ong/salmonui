@@ -191,11 +191,11 @@ export const PACKAGES = [
   {
     name: '@salmonui/dropdowns',
     dir: 'packages/dropdowns',
-    description: 'ListBox, Select, Combobox, TreeSelect and Mention for Salmon UI.',
+    description: 'ListBox, Select, Combobox, AutoComplete, TreeSelect and Mention for Salmon UI.',
     deps: ['@salmonui/core'],
     optionalPeers: [],
     react: 'required',
-    families: [family('listbox', ['listbox']), family('select', ['dropdown', 'field', 'select']), family('combobox', ['dropdown', 'field', 'combobox']), family('tree-select', ['dropdown', 'tree-select']), family('mention', ['mention'])],
+    families: [family('listbox', ['listbox']), family('select', ['dropdown', 'field', 'select']), family('combobox', ['dropdown', 'field', 'combobox']), family('auto-complete', ['dropdown', 'field', 'combobox'], { composes: ['combobox'] }), family('tree-select', ['dropdown', 'tree-select']), family('mention', ['mention'])],
     extra: {},
     classes: { dropdown: ['salmon-dropdown'], field: ['salmon-dropdown-field'], listbox: ['salmon-listbox'], select: ['salmon-select'], combobox: ['salmon-combobox'], 'tree-select': ['salmon-tree-select'], mention: ['salmon-mention'] },
     thirdParty: [],
