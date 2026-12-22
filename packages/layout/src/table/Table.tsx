@@ -7,6 +7,14 @@ import type { ReactElement, Ref, TableHTMLAttributes } from 'react';
 
 export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   readonly ref?: Ref<HTMLTableElement> | undefined;
+  /** Row and header height, inline padding and text size. Default `'md'`: 36px rows, 40px header. */
+  readonly size?: 'sm' | 'md' | 'lg' | undefined;
+  /** Stripes the even `tbody` rows. Default `false`. */
+  readonly striped?: boolean | undefined;
+  /** Lines between the columns. Default `false`. */
+  readonly bordered?: boolean | undefined;
+  /** Highlights the `tbody` row under the pointer. Default `false`. */
+  readonly hoverable?: boolean | undefined;
 }
 
 /**
@@ -17,10 +25,17 @@ export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
  * virtualization or selection: use the Data Grid for those.
  */
 export function Table(props: TableProps): ReactElement {
-  const { children, className, ...rest } = props;
+  const { children, className, size, striped, bordered, hoverable, ...rest } = props;
   return (
     <div className="salmon-table-scroll">
-      <table {...rest} className={className ? `salmon-table ${className}` : 'salmon-table'}>
+      <table
+        {...rest}
+        className={className ? `salmon-table ${className}` : 'salmon-table'}
+        data-size={size}
+        data-striped={striped ? '' : undefined}
+        data-bordered={bordered ? '' : undefined}
+        data-hoverable={hoverable ? '' : undefined}
+      >
         {children}
       </table>
     </div>
