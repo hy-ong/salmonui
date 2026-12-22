@@ -407,6 +407,7 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'breadcrumbs-overflow': () => import('./breadcrumbs-overflow/Demo'),
   // Layout (category: layout).
   'popover': () => import('./popover/Demo'),
+  'popconfirm': () => import('./popconfirm/Demo'),
   'tooltip': () => import('./tooltip/Demo'),
   'splitter-panes': () => import('./splitter-panes/Demo'),
   'dialog-options': () => import('./dialog-options/Demo'),

@@ -259,13 +259,13 @@ export const PACKAGES = [
   {
     name: '@salmonui/overlays',
     dir: 'packages/overlays',
-    description: 'Dialog, AlertDialog, Drawer, Popover and Tooltip for Salmon UI.',
+    description: 'Dialog, AlertDialog, Drawer, Popover, Popconfirm and Tooltip for Salmon UI.',
     deps: ['@salmonui/core', '@salmonui/buttons'],
     optionalPeers: [],
     react: 'required',
-    families: [family('dialog', [DIALOG_CORE, 'dialog'], { carries: ['button'] }), family('drawer', [DIALOG_CORE, '@salmonui/core:drawer']), family('popover', ['popover']), family('tooltip', ['tooltip'])],
+    families: [family('dialog', [DIALOG_CORE, 'dialog'], { carries: ['button'] }), family('drawer', [DIALOG_CORE, '@salmonui/core:drawer']), family('popover', ['popover']), family('popconfirm', ['popover', 'popconfirm'], { composes: ['popover'], carries: ['button'] }), family('tooltip', ['tooltip'])],
     extra: {},
-    classes: { dialog: ['salmon-alert-dialog'], popover: ['salmon-popover'], tooltip: ['salmon-tooltip'] },
+    classes: { dialog: ['salmon-alert-dialog'], popover: ['salmon-popover'], popconfirm: ['salmon-popconfirm'], tooltip: ['salmon-tooltip'] },
     thirdParty: [],
   },
   {

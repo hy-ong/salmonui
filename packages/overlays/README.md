@@ -1,6 +1,6 @@
 # @salmonui/overlays
 
-Dialog, AlertDialog, Drawer, Popover and Tooltip for Salmon UI.
+Dialog, AlertDialog, Drawer, Popover, Popconfirm and Tooltip for Salmon UI.
 
 ```sh
 npm install @salmonui/overlays @salmonui/core react react-dom
@@ -33,6 +33,7 @@ Public entry points:
 
 - `@salmonui/overlays/dialog`
 - `@salmonui/overlays/drawer`
+- `@salmonui/overlays/popconfirm`
 - `@salmonui/overlays/popover`
 - `@salmonui/overlays/tooltip`
 

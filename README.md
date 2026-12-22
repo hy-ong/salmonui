@@ -39,7 +39,7 @@ Documentation, guides and live demos: **https://salmonui.dev**
 | [`@salmonui/charts`](packages/charts) | Chart, StockChart, Sparkline, PieChart, HeatMap, TreeMap, SankeyChart, Gauge, GeoMap, Barcode |
 | [`@salmonui/navigation`](packages/navigation) | Accordion, Breadcrumbs, Carousel, SidebarLayout, SidebarMenu, Tabs, Toolbar, TreeView, Stepper, Pager |
 | [`@salmonui/layout`](packages/layout) | Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, DashboardLayout |
-| [`@salmonui/overlays`](packages/overlays) | Dialog, AlertDialog, Drawer, Popover, Tooltip |
+| [`@salmonui/overlays`](packages/overlays) | Dialog, AlertDialog, Drawer, Popover, Popconfirm, Tooltip |
 | [`@salmonui/notifications`](packages/notifications) | Message, Toast, Badge, Progress, Spinner, Skeleton |
 | [`@salmonui/editors`](packages/editors) | InlineEdit, MarkdownEditor, ImageEditor |
 | [`@salmonui/rich-text`](packages/rich-text) | RichTextEditor, BlockEditor and RichTextContent on ProseMirror, opt-in Yjs collaboration |

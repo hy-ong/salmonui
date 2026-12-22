@@ -1,7 +1,7 @@
 {
   "name": "@salmonui/overlays",
   "version": "0.7.0",
-  "description": "Dialog, AlertDialog, Drawer, Popover and Tooltip for Salmon UI.",
+  "description": "Dialog, AlertDialog, Drawer, Popover, Popconfirm and Tooltip for Salmon UI.",
   "keywords": [
     "react",
     "react19",
@@ -13,6 +13,7 @@
     "alert-dialog",
     "drawer",
     "popover",
+    "popconfirm",
     "tooltip"
   ],
   "license": "MIT",
@@ -38,6 +39,10 @@
       "types": "./dist/drawer.d.ts",
       "import": "./dist/drawer.js"
     },
+    "./popconfirm": {
+      "types": "./dist/popconfirm.d.ts",
+      "import": "./dist/popconfirm.js"
+    },
     "./popover": {
       "types": "./dist/popover.d.ts",
       "import": "./dist/popover.js"
@@ -48,6 +53,7 @@
     },
     "./dialog/styles.css": "./dist/dialog.css",
     "./drawer/styles.css": "./dist/drawer.css",
+    "./popconfirm/styles.css": "./dist/popconfirm.css",
     "./popover/styles.css": "./dist/popover.css",
     "./tooltip/styles.css": "./dist/tooltip.css",
     "./styles.css": "./dist/styles.css",

@@ -642,6 +642,9 @@ export const BUDGETS = [
   // 4.8 KB (2026-12-22): component review fixes, measured 4.75 KB.
   { name: '@salmonui/overlays/popover', exports: ['@salmonui/overlays/popover'], budget: 4.8 * KB, external: REACT },
   { name: '@salmonui/overlays/popover/styles.css', css: ['@salmonui/overlays/popover/styles.css'], budget: 1 * KB, external: [] },
+  // Popconfirm: the Popover plus the async confirm; Button is external as in the dialog rows. Estimates (2026-12-22), to be set from the first measurement.
+  { name: '@salmonui/overlays/popconfirm', exports: ['@salmonui/overlays/popconfirm'], budget: 6.75 * KB, external: [...REACT, familyEntry('button')] },
+  { name: '@salmonui/overlays/popconfirm/styles.css', css: ['@salmonui/overlays/popconfirm/styles.css'], budget: 3 * KB, external: [] },
   // 4.99 KB (2026-12-10): the title endAdornment, measured 4.75 KB + 5 %.
   // 5.65 KB (2026-12-22): component review fixes, measured 5.61 KB.
   { name: '@salmonui/overlays/dialog (initial)', exports: ['@salmonui/overlays/dialog'], scope: 'initial', budget: 5.65 * KB, external: [...REACT, familyEntry('button')] },

@@ -1,0 +1,38 @@
+/* Popconfirm: the message and actions inside the Popover panel, whose
+   stylesheet comes first. Logical properties only. */
+
+.salmon-popconfirm-message {
+  display: flex;
+  gap: var(--salmon-space-3);
+}
+
+.salmon-popconfirm-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  block-size: calc(var(--salmon-font-size-md) * var(--salmon-line-height-tight));
+  color: var(--salmon-color-warning-text);
+}
+
+.salmon-popconfirm-icon > svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.salmon-popconfirm-text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.salmon-popconfirm-error {
+  margin-block-start: var(--salmon-space-3);
+  color: var(--salmon-color-danger-text);
+}
+
+.salmon-popconfirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--salmon-space-3);
+  margin-block-start: var(--salmon-space-4);
+}
