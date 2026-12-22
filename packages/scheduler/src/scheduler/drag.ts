@@ -224,7 +224,6 @@ export function down<Row>(getRow: () => DragHost<Row>, ev: PointerEvent): void {
   let x = x0;
   let y = y0;
   let active = false;
-  let aborted = false;
   let held = !touch;
   let raf = 0;
   let last = '';
@@ -370,8 +369,9 @@ export function down<Row>(getRow: () => DragHost<Row>, ev: PointerEvent): void {
       if (c && c.root === root && c.all === origin.all && c.h === origin.h && origin.all) {
         const d = zone.wall(c.s) - zone.wall(origin.s);
         const sh = wallShift(d);
-        const min = occ.allDay ? DAY_MS : snapMs;
-        return edge === 'end' ? { start: occ.start, end: Math.max(sh(occ.end), occ.start + min), shift: sh, c, res: null, other: null } : { start: Math.min(sh(occ.start), occ.end - min), end: occ.end, shift: sh, c, res: null, other: null };
+        // At least one wall day (23 or 25 hours at a DST change) or one snap step.
+        const min = (v: number, dir: 1 | -1): number => (occ.allDay ? wallShift(dir * DAY_MS)(v) : v + dir * snapMs);
+        return edge === 'end' ? { start: occ.start, end: Math.max(sh(occ.end), min(occ.start, 1)), shift: sh, c, res: null, other: null } : { start: Math.min(sh(occ.start), min(occ.end, -1)), end: occ.end, shift: sh, c, res: null, other: null };
       }
       if (origin.all) return prop;
       // Timed resize stays on the origin column or row; the time comes from the pointer on that axis.
@@ -419,8 +419,16 @@ export function down<Row>(getRow: () => DragHost<Row>, ev: PointerEvent): void {
     if (e.key === 'Escape' && active) {
       e.preventDefault();
       e.stopPropagation();
-      aborted = true;
       stop();
+      // The button is still down: its release must not click the event.
+      const release = (u: PointerEvent): void => {
+        if (u.pointerId !== ev.pointerId) return;
+        win.removeEventListener('pointerup', release);
+        win.removeEventListener('pointercancel', release);
+        if (u.type === 'pointerup') suppressClick(doc);
+      };
+      win.addEventListener('pointerup', release);
+      win.addEventListener('pointercancel', release);
     }
   };
   // Touch: once the hold started the drag, the page must not scroll; no text selection or native drag meanwhile.
@@ -440,7 +448,7 @@ export function down<Row>(getRow: () => DragHost<Row>, ev: PointerEvent): void {
       prop = propose() ?? (resize ? prop : null);
     }
     stop();
-    if (was || aborted) suppressClick(doc);
+    if (was) suppressClick(doc);
     if (was && e.type === 'pointerup') drop();
   };
 
@@ -491,10 +499,11 @@ export function down<Row>(getRow: () => DragHost<Row>, ev: PointerEvent): void {
     const save = (x: Occurrence<unknown>, scope: EditScope): SchedulerActionResult<unknown> => {
       const ns = x === occ ? pr.start : pr.shift(x.start);
       const ne = x === occ ? pr.end : pr.shift(x.end);
-      // A series edit from an occurrence shifts the series by the occurrence delta (as the editor does).
+      // A series edit from an occurrence shifts the series by the occurrence's wall time delta (the series may be across a DST change).
+      const moved = (base: number, from: number, to: number): number => zone.instant(zone.wall(base) + zone.wall(to) - zone.wall(from));
       const series = scope === 'series' && x.generated;
       const res = pr.res && x !== occ ? moveResources(x.event.resources, fromRes, pathOf(p2 as SchedulerProps<unknown>, pr.c?.res) ?? {}) : pr.res;
-      const changes: EventChanges = { start: series ? x.event.start + ns - x.start : ns, end: series ? x.event.end + ne - x.end : ne, ...(res ? { resources: res } : {}) };
+      const changes: EventChanges = { start: series ? moved(x.event.start, x.start, ns) : ns, end: series ? moved(x.event.end, x.end, ne) : ne, ...(res ? { resources: res } : {}) };
       return hh.save(series ? { ...x, start: x.event.start, end: x.event.end, generated: false } : x, changes, scope, source);
     };
     const recurring = occ.seriesId !== undefined;

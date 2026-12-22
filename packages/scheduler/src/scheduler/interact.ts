@@ -432,10 +432,19 @@ export function remoteWrite<Row>(w: {
     w.writes.delete(ctrl);
     store.set((s) => ({ pending: s.pending.filter((x) => !ids.includes(x)) }));
   };
+  /** The rows without this write; later writes and reads stay. */
+  const undo = (rows: readonly Row[]): readonly Row[] => {
+    if (rows === set.rows || !ctx) return w.before;
+    const previous = new Map(set.changed.map((c) => [c.row, c.previous] as const));
+    const out = rows.filter((r) => !set.added.includes(r)).map((r) => previous.get(r) ?? r);
+    const have = new Set(out.map(ctx.idOf));
+    for (const r of set.deleted) if (!have.has(ctx.idOf(r))) out.splice(Math.max(0, w.before.indexOf(r)), 0, r);
+    return out;
+  };
   const revert = (error: unknown): void => {
     done();
     if (ctrl.signal.aborted) return;
-    store.set((s) => ({ rows: w.before, rowsVersion: s.rowsVersion + 1 }));
+    store.set((s) => ({ rows: undo(s.rows), rowsVersion: s.rowsVersion + 1 }));
     w.latest.current.onError?.({ type: 'error', source: 'api', error, action: w.action });
   };
   Promise.resolve()

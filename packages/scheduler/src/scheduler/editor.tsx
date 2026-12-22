@@ -112,8 +112,9 @@ export function EventEditor(props: EditorProps) {
   };
   const dialogCtx: SchedulerDialogContext<unknown> = { isNew: props.isNew, values, setValue: set, errors, row: rec?.row ?? null, save, cancel: props.onCancel, delete: props.onDelete };
   const editing = typeof p.editing === 'object' ? p.editing : undefined;
-  const sz = zoneOf(values.startTimeZone);
-  const ez = zoneOf(values.endTimeZone || values.startTimeZone);
+  // All-day events are whole days of the Scheduler zone, whatever their own zones are.
+  const sz = zoneOf(values.allDay ? '' : values.startTimeZone);
+  const ez = zoneOf(values.allDay ? '' : values.endTimeZone || values.startTimeZone);
   let zones: readonly string[] = p.timeZones ?? [];
   if (!p.timeZones) {
     try {
@@ -189,7 +190,7 @@ export function EventEditor(props: EditorProps) {
                   if (!v) return;
                   const w = Date.UTC(v.year, v.month - 1, v.day, 'hour' in v ? v.hour : 0, 'minute' in v ? v.minute : 0);
                   const start = sz.instant(w);
-                  setValues((s) => ({ ...s, start, end: Math.max(start + (s.allDay ? DAY_MS : 0), s.end + (start - s.start)) }));
+                  setValues((s) => ({ ...s, start, end: s.allDay ? zone.dayStart(zone.day(start) + Math.max(1, zone.day(s.end) - zone.day(s.start))) : Math.max(start, s.end + (start - s.start)) }));
                 }}
               />
               <DatePicker

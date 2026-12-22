@@ -178,8 +178,10 @@ export function renderPopup(host: object): ReactNode {
               const row = newRowFor({ start: v.start, end: v.end, allDay: v.allDay }, v.title);
               const f = rctx.fields;
               const r = row as unknown as Record<string, unknown>;
-              if (v.location) r[f.location] = v.location;
-              if (v.description) r[f.description] = v.description;
+              // `newRowFor` starts from the `defaultValue` of the roles: a cleared field overrides it.
+              r[f.title] = v.title;
+              if (v.location || r[f.location]) r[f.location] = v.location;
+              if (v.description || r[f.description]) r[f.description] = v.description;
               if (v.recurrenceRule) r[f.recurrenceRule] = v.recurrenceRule;
               if (v.startTimeZone) r[f.startTimeZone] = v.startTimeZone;
               if (v.endTimeZone) r[f.endTimeZone] = v.endTimeZone;
