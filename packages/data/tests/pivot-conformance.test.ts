@@ -123,6 +123,24 @@ describe('remote pivot conformance', () => {
     local.setModel({ ...model, expanded: [['rows', 'France'], ['rows', 'Germany']] });
     compare(engine.getSnapshot(), local.setModel({ ...model, expanded: [['rows', 'Germany']] }), 'after drill');
   });
+
+  it('expandAll and collapseAll of one axis leave the other axis alone, like the local engine', async () => {
+    const model: PivotModelInput = {
+      rows: [{ field: 'ShipCountry' }, { field: 'EmployeeID' }],
+      columns: [{ field: 'Year' }, { field: 'Verified' }],
+      values: [{ field: 'Freight', aggregate: 'sum' }],
+    };
+    const handler = createPivotQueryHandler(data, { engine: createPivotEngine });
+    const engine = createJsonPivotSource({ transport: handler.transport() }).createEngine({ model: model as never, window: { rows: [0, 1000], columns: [0, 100] } });
+    await engine.refresh();
+    const local = createPivotEngine({ data, model });
+    await engine.expandAll('rows');
+    compare(engine.getSnapshot(), local.expandAll('rows'), 'rows expanded');
+    await engine.expandAll();
+    local.expandAll();
+    await engine.collapseAll('rows');
+    compare(engine.getSnapshot(), local.collapseAll('rows'), 'rows collapsed');
+  });
 });
 
 describe('remote pivot export', () => {

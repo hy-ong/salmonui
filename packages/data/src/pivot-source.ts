@@ -204,7 +204,7 @@ export interface RemotePivotEngine {
   setWindow(window: WirePivotWindow): Promise<RemotePivotResult>;
   expand(path: readonly Json[]): Promise<RemotePivotResult>;
   collapse(path: readonly Json[]): Promise<RemotePivotResult>;
-  expandAll(): Promise<RemotePivotResult>;
+  expandAll(axis?: 'rows' | 'columns'): Promise<RemotePivotResult>;
   collapseAll(axis?: 'rows' | 'columns'): Promise<RemotePivotResult>;
   getMembers(field: string, options?: { readonly search?: string; readonly limit?: number }): Promise<readonly RemotePivotMember[]>;
   drillThrough(rowIndex: number, columnIndex: number, options?: { readonly page?: { readonly offset: number; readonly limit: number }; readonly select?: readonly string[] }): Promise<PivotDrillThroughPage>;
@@ -621,6 +621,25 @@ function createRemotePivotEngine(source: JsonPivotSource, options: RemotePivotEn
   const expandedList = (): readonly (readonly Json[])[] | 'all' => model.expanded ?? [];
   const same = (a: readonly Json[], b: readonly Json[]): boolean => stableStringify(a) === stableStringify(b);
 
+  /** The axis may have members to expand: two fields, or a grouped one (its parts are levels). */
+  const canExpand = (ax: 'rows' | 'columns'): boolean => {
+    const fields = model[ax] ?? [];
+    const groups = (model.groups ?? {}) as Readonly<Record<string, unknown>>;
+    return fields.length > 1 || fields.some((f) => groups[f.field] !== undefined);
+  };
+  /** Paths of every expandable member of one axis: the headers of its whole range, without cells (the wire model has no `'all'` per axis). */
+  const expandablePaths = async (ax: 'rows' | 'columns'): Promise<(readonly Json[])[]> => {
+    if (!canExpand(ax)) return [];
+    const all: readonly [number, number] = [0, Number.MAX_SAFE_INTEGER];
+    const window: WirePivotWindow = ax === 'rows' ? { rows: all, columns: [0, 0] } : { rows: [0, 0], columns: all };
+    const response = await source.query({ model: { ...model, expanded: 'all' }, ...(where ? { where } : {}), window });
+    const paths = new Map<string, readonly Json[]>();
+    for (const h of (ax === 'rows' ? response.rowHeaders : response.columnHeaders) ?? []) {
+      if (h.kind === 'member' && h.expandable) paths.set(stableStringify(h.path), [ax, ...h.path]);
+    }
+    return [...paths.values()];
+  };
+
   const engine: RemotePivotEngine = {
     remote: true,
     subscribe(listener) {
@@ -662,10 +681,21 @@ function createRemotePivotEngine(source: JsonPivotSource, options: RemotePivotEn
       const prefix = stableStringify(path).slice(0, -1);
       return engine.setModel({ ...model, expanded: list.filter((p) => !same(p, path) && !stableStringify(p).startsWith(`${prefix},`)) });
     },
-    expandAll: () => engine.setModel({ ...model, expanded: 'all' }),
-    collapseAll(ax) {
+    async expandAll(ax) {
       const list = expandedList();
-      return engine.setModel({ ...model, expanded: !ax || list === 'all' ? [] : list.filter((p) => p[0] !== ax) });
+      if (!ax || list === 'all' || !canExpand(ax === 'rows' ? 'columns' : 'rows')) return engine.setModel({ ...model, expanded: 'all' });
+      const from = model;
+      const paths = await expandablePaths(ax);
+      // A model set meanwhile wins, as it does over a load in flight.
+      return model === from ? engine.setModel({ ...model, expanded: [...list.filter((p) => p[0] !== ax), ...paths] }) : current;
+    },
+    async collapseAll(ax) {
+      const list = expandedList();
+      if (!ax) return engine.setModel({ ...model, expanded: [] });
+      if (list !== 'all') return engine.setModel({ ...model, expanded: list.filter((p) => p[0] !== ax) });
+      const from = model;
+      const paths = await expandablePaths(ax === 'rows' ? 'columns' : 'rows');
+      return model === from ? engine.setModel({ ...model, expanded: paths }) : current;
     },
     async getMembers(field, o = {}) {
       const filters = memberFilters(model, field);

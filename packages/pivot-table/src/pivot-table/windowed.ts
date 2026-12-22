@@ -80,7 +80,7 @@ export interface RemoteEngineLike {
   setWindow(window: { readonly rows: readonly [number, number]; readonly columns: readonly [number, number] }): Promise<unknown>;
   expand(path: PivotMemberPath): Promise<unknown>;
   collapse(path: PivotMemberPath): Promise<unknown>;
-  expandAll(): Promise<unknown>;
+  expandAll(axis?: 'rows' | 'columns'): Promise<unknown>;
   collapseAll(axis?: 'rows' | 'columns'): Promise<unknown>;
   getMembers(field: string, options?: { readonly search?: string; readonly limit?: number }): Promise<readonly PivotMember[]>;
   drillThrough(rowIndex: number, columnIndex: number): Promise<{ readonly rows: readonly unknown[] }>;
@@ -147,7 +147,7 @@ export function remoteAsyncEngine(remote: RemoteEngineLike, definitions: readonl
     setData: () => done(Promise.resolve()),
     expand: (path) => done(remote.expand(path)),
     collapse: (path) => done(remote.collapse(path)),
-    expandAll: () => done(remote.expandAll()),
+    expandAll: (axis) => done(remote.expandAll(axis)),
     collapseAll: (axis) => done(remote.collapseAll(axis)),
     refresh: () => done(remote.refresh()),
     async getWindow(request) {
