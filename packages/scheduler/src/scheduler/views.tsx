@@ -33,7 +33,9 @@ export function EventPart(props: { readonly occurrence: Occurrence<unknown>; rea
   const color = group?.color(o.event, props.g);
   const selected = useSchedulerSelector(store, (s) => s.selectedEventKeys.includes(selKey));
   const pending = useSchedulerSelector(store, (s) => s.pending.includes(o.eventId));
-  const inlineText = useSchedulerSelector(store, (s) => (s.inline?.key === o.key ? s.inline.text : null));
+  // An event drawn in several parts (weeks, resources, days) is edited in the part it was started from.
+  const part = useState(() => ({}))[0];
+  const inlineText = useSchedulerSelector(store, (s) => (s.inline?.key === o.key && s.inline.part === part ? s.inline.text : null));
   const timeText = fmt.range(o);
   const ctx: SchedulerEventRenderContext<unknown> = {
     row: o.event.row,
@@ -90,7 +92,7 @@ export function EventPart(props: { readonly occurrence: Occurrence<unknown>; rea
         if (e.key === 'Enter' && e.altKey) {
           e.preventDefault();
           actions.eventClick(o, e.currentTarget, 'keyboard', true, false);
-        } else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey && actions.inlineStart({ key: o.key }, o.event.title)) e.preventDefault();
+        } else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey && actions.inlineStart({ key: o.key, part }, o.event.title)) e.preventDefault();
       }}
       onPointerEnter={(e) => actions.hover('event', o, o.start, e.currentTarget)}
     >
@@ -139,6 +141,8 @@ function InlineInput(props: { readonly initial: string; readonly label: string }
       onPointerDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
         e.stopPropagation();
+        // Enter and Escape of an IME composition belong to the IME.
+        if (e.nativeEvent.isComposing) return;
         if (e.key === 'Enter' || e.key === 'Escape') {
           e.preventDefault();
           finish(e.currentTarget, e.key === 'Enter');
@@ -225,7 +229,9 @@ export function useCellPointer() {
       const root = cell.closest('.salmon-scheduler') as HTMLElement | null;
       let last = { s: s0, e: e0 };
       const line = p.cellSelectionRows === false ? lineOf(cell) : null;
+      const pointerId = e.pointerId;
       const move = (ev: PointerEvent) => {
+        if (ev.pointerId !== pointerId) return;
         const el = (ev.target as Element | null)?.closest?.<HTMLElement>('[data-cell-start]') ?? document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>('[data-cell-start]');
         if (!el || !same(el) || (line !== null && lineOf(el) !== line)) return;
         const s = Number(el.dataset['cellStart']);
@@ -236,14 +242,18 @@ export function useCellPointer() {
           c.toggleAttribute('data-selecting', same(c) && cs >= last.s && cs < last.e);
         });
       };
-      const up = () => {
+      const up = (ev: PointerEvent) => {
+        if (ev.pointerId !== pointerId) return;
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
         root?.querySelectorAll('[data-selecting]').forEach((c) => c.removeAttribute('data-selecting'));
-        if (last.s !== s0 || last.e !== e0) actions.cellSelect(last.s, last.e, allDay, true, res);
+        // A cancelled pointer (the browser took over for scrolling) selects nothing.
+        if (ev.type === 'pointerup' && (last.s !== s0 || last.e !== e0)) actions.cellSelect(last.s, last.e, allDay, true, res);
       };
       window.addEventListener('pointermove', move);
       window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
     },
   };
 }
@@ -376,7 +386,7 @@ export function DayView(props: { readonly days: readonly number[]; readonly layo
                 {(spans.get(String(c)) ?? []).map((part) => (
                   <EventPart key={`${part.occurrence.key}:${part.startColumn}`} occurrence={part.occurrence} g={g} className="salmon-scheduler__event--span" style={spanStyle(part)} continuesBefore={part.continuesBefore} continuesAfter={part.continuesAfter} />
                 ))}
-                {(layout.allDayMore[c] ?? 0) > 0 && p.eventLayout?.moreIndicator !== false ? (
+                {(layout.allDayMore[c] ?? 0) > 0 && (opts.entry.eventLayout ?? p.eventLayout)?.moreIndicator !== false ? (
                   <button type="button" tabIndex={-1} className="salmon-scheduler__more" onClick={(e) => actions.moreClick(d, e.currentTarget, e.detail === 0 ? 'keyboard' : 'pointer')}>
                     {t('more', { count: layout.allDayMore[c] ?? 0 })}
                   </button>
@@ -423,10 +433,15 @@ export function DayView(props: { readonly days: readonly number[]; readonly layo
 export function MonthView(props: { readonly weeks: readonly (readonly number[])[]; readonly layout: MonthLayout<unknown>; readonly anchor: number; readonly cells?: (week: readonly number[]) => readonly GroupColumn[]; readonly head?: ReactNode }) {
   const { fmt, actions, today, zone, view, props: p, opts, t, id, locale } = useScheduler();
   const pointer = useCellPointer();
-  const anchorMonth = fromDays(props.anchor).month;
+  const anchor = fromDays(props.anchor);
+  // Days outside the months of the page (`interval` months from the anchor's).
+  const outside = (date: { readonly year: number; readonly month: number }): boolean => {
+    const m = (date.year - anchor.year) * 12 + date.month - anchor.month;
+    return m < 0 || m >= opts.view.interval;
+  };
   const cellsOf = props.cells ?? ((w: readonly number[]) => w.map((d) => ({ d, g: null })));
   const cols = cellsOf(props.weeks[0] ?? []).length;
-  const maxLanes = p.autoRowHeight ? null : (opts.entry.eventLayout?.maxHeight ?? p.eventLayout?.maxHeight ?? 3);
+  const maxLanes = p.autoRowHeight ? null : ((opts.entry.eventLayout ?? p.eventLayout)?.maxHeight ?? 3);
   const workDay = (d: number) => opts.view.workDays.includes((((d + 4) % 7) + 7) % 7);
   return (
     <div className="salmon-scheduler__month-view" style={{ '--salmon-scheduler-columns': cols, '--salmon-scheduler-max-lanes': maxLanes ?? 0 } as CSSProperties} data-view={view} data-auto-height={p.autoRowHeight ? '' : undefined} onPointerDown={pointer.onPointerDown}>
@@ -465,7 +480,7 @@ export function MonthView(props: { readonly weeks: readonly (readonly number[])[
                   const more = row?.more[c] ?? 0;
                   return (
                     <Cell key={c} part="monthCell" day={d} start={zone.dayStart(d)} end={zone.dayStart(d + 1)} allDay work={workDay(d)} res={g} className="salmon-scheduler__month-cell" label={g ? `${fmt.fullDate(d)}, ${g.info.text}` : fmt.fullDate(d)}>
-                      <span className="salmon-scheduler__month-cell-header" data-outside={date.month !== anchorMonth ? '' : undefined} data-today={today === d ? '' : undefined}>
+                      <span className="salmon-scheduler__month-cell-header" data-outside={outside(date) ? '' : undefined} data-today={today === d ? '' : undefined}>
                         {p.renderCellHeader ? (
                           p.renderCellHeader(cellContext('monthCell', d, zone.dayStart(d), zone.dayStart(d + 1), view, workDay(d)))
                         ) : (
@@ -478,7 +493,7 @@ export function MonthView(props: { readonly weeks: readonly (readonly number[])[
                       {(spans.get(String(c)) ?? []).map((part) => (
                         <EventPart key={`${part.occurrence.key}:${r}`} occurrence={part.occurrence} g={g} className="salmon-scheduler__event--span" style={spanStyle(part)} continuesBefore={part.continuesBefore} continuesAfter={part.continuesAfter} />
                       ))}
-                      {more > 0 && p.eventLayout?.moreIndicator !== false ? (
+                      {more > 0 && (opts.entry.eventLayout ?? p.eventLayout)?.moreIndicator !== false ? (
                         <button type="button" tabIndex={-1} className="salmon-scheduler__more" onClick={(e) => actions.moreClick(d, e.currentTarget, e.detail === 0 ? 'keyboard' : 'pointer')}>
                           {t('more', { count: more })}
                         </button>

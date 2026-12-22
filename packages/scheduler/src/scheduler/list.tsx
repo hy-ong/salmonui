@@ -42,17 +42,24 @@ const byMonth = (days: readonly number[]): number[][] => {
 /** One month grid (Year, Month Agenda): weekday headers and day cells marked with `data-has-events`. */
 function MiniMonth(props: { readonly days: readonly number[]; readonly marked: ReadonlyMap<number, unknown>; readonly selected?: number; readonly onDay: (day: number, el: Element) => void }) {
   const { fmt, props: p, opts, today, view, locale } = useScheduler();
+  const renderMonthHeader = opts.entry.renderMonthHeader ?? p.renderMonthHeader;
+  const renderDayHeader = opts.entry.renderDayHeader ?? p.renderDayHeader;
   const first = props.days[0] as number;
   const fd = opts.view.firstDayOfWeek;
   const lead = (weekdayOfDay(first) - fd + 7) % 7;
-  const cells: (number | null)[] = [...Array<null>(lead).fill(null), ...props.days];
+  const cells: (number | null)[] = Array<null>(lead).fill(null);
+  // Hidden days (`showWeekend={false}`) keep their weekday column.
+  for (const d of props.days) {
+    while (cells.length < lead + d - first) cells.push(null);
+    cells.push(d);
+  }
   while (cells.length % 7) cells.push(null);
   const weeks: (number | null)[][] = [];
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
   const title = new Intl.DateTimeFormat(locale, { month: 'long', ...(view === 'year' ? {} : { year: 'numeric' }), timeZone: 'UTC', ...(p.calendar ? { calendar: p.calendar } : {}) }).format(first * DAY_MS);
   return (
     <div role="grid" aria-label={title} className="salmon-scheduler__mini" data-month={fromDays(first).toString().slice(0, 7)}>
-      <div className="salmon-scheduler__mini-title">{p.renderMonthHeader ? p.renderMonthHeader({ date: fromDays(first), text: title, view }) : title}</div>
+      <div className="salmon-scheduler__mini-title">{renderMonthHeader ? renderMonthHeader({ date: fromDays(first), text: title, view }) : title}</div>
       <div role="row">
         {Array.from({ length: 7 }, (_, i) => {
           const wd = (fd + i) % 7;
@@ -60,7 +67,7 @@ function MiniMonth(props: { readonly days: readonly number[]; readonly marked: R
           const text = fmt.weekday(3 + wd);
           return (
             <div role="columnheader" key={i} className="salmon-scheduler__weekday">
-              {p.renderDayHeader ? p.renderDayHeader({ weekday: wd, day: null, text, view }) : text}
+              {renderDayHeader ? renderDayHeader({ weekday: wd, day: null, text, view }) : text}
             </div>
           );
         })}

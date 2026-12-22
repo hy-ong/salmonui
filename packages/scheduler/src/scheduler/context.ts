@@ -27,7 +27,7 @@ export interface Formatters {
   /** Month and day (`Nov 23`). */
   monthDay(day: number): string;
   /** Range text of an occurrence. */
-  range(o: Occurrence<unknown>): string;
+  range(o: Pick<Occurrence<unknown>, 'start' | 'end' | 'allDay'>): string;
 }
 
 export interface SchedulerActions {
@@ -39,7 +39,7 @@ export interface SchedulerActions {
   toggleAllDay(): void;
   hover(part: 'cell' | 'event' | 'header', o: Occurrence<unknown> | null, start: number | null, element: Element): void;
   /** Inline editing: false when `editing.inline` is off or the target is not editable. */
-  inlineStart(target: { readonly key: string } | { readonly cells: { readonly start: number; readonly end: number; readonly allDay: boolean } }, text: string): boolean;
+  inlineStart(target: { readonly key: string; readonly part: object } | { readonly cells: { readonly start: number; readonly end: number; readonly allDay: boolean } }, text: string): boolean;
   inlineCommit(text: string, element: Element | null): void;
   inlineCancel(element: Element | null): void;
 }

@@ -78,6 +78,8 @@ export interface RenderedRows {
 
 export interface InlineEditState {
   readonly key?: string | undefined;
+  /** Identity of the rendered part of the event the edit was started from. */
+  readonly part?: object | undefined;
   readonly cells?: CellSelection | undefined;
   readonly text: string;
 }

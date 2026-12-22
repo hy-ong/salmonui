@@ -64,6 +64,7 @@ function Timeline(props: GateProps & { readonly months: boolean }) {
   const ctx = useScheduler();
   const { opts, zone, store, props: p, group, id, view } = ctx;
   const unitText = useUnitText();
+  const renderDayHeader = opts.entry.renderDayHeader ?? p.renderDayHeader;
   const slots = props.type === 'timelineDay' || props.type === 'timelineWeek' || props.type === 'timelineWorkWeek';
   const minor = opts.slotMinutes / opts.slotCount;
   // Timeline Year by month: one row per month of the page, columns are the days 1-31.
@@ -114,7 +115,8 @@ function Timeline(props: GateProps & { readonly months: boolean }) {
     let end = n;
     if (vs && el) {
       const head = headRef.current?.offsetHeight ?? 0;
-      ({ start, end } = offsetWindow(offsets, el.scrollTop - head, el.clientHeight - head, vso.overscan ?? 4));
+      // Rows start below the sticky header, which covers the top of the viewport: the first visible row is at `scrollTop`.
+      ({ start, end } = offsetWindow(offsets, el.scrollTop, el.clientHeight - head, vso.overscan ?? 4));
     }
     const cur = store.getSnapshot().rendered;
     const ids = nodes
@@ -139,13 +141,14 @@ function Timeline(props: GateProps & { readonly months: boolean }) {
     };
   });
   const style = { '--salmon-scheduler-columns': monthRows ? 31 : columns.length } as CSSProperties;
+  const headCount = monthRows ? 1 : tiers.length;
   const rows: ReactNode[] = [];
   for (let i = win.start; i < win.end; i++) {
     const node = nodes[i] ?? null;
     rows.push(
       <TimelineRowView
         key={node?.key ?? `m${i}`}
-        index={i + tiers.length + 1}
+        index={i + headCount + 1}
         node={node}
         leaf={isLeaf(node)}
         layout={layouts[i] ?? null}
@@ -159,14 +162,14 @@ function Timeline(props: GateProps & { readonly months: boolean }) {
   }
   return (
     <div className="salmon-scheduler__tl" tabIndex={0} data-scroll-area="" style={style} data-view={view} data-orientation={monthRows ? 'horizontal' : undefined} ref={scrollRef} onScroll={vs ? update : undefined}>
-      <div role="grid" aria-labelledby={id('range')} aria-rowcount={n + tiers.length} aria-readonly={opts.readOnly || undefined} className="salmon-scheduler__grid">
+      <div role="grid" aria-labelledby={id('range')} aria-rowcount={n + headCount} aria-readonly={opts.readOnly || undefined} className="salmon-scheduler__grid">
         <div role="rowgroup" className="salmon-scheduler__tl-head" ref={headRef}>
           {monthRows ? (
             <div role="row" className="salmon-scheduler__tl-row">
               <div role="none" className="salmon-scheduler__tl-corner" />
               {Array.from({ length: 31 }, (_, i) => (
                 <div role="columnheader" key={i} className="salmon-scheduler__tl-label">
-                  {p.renderDayHeader ? p.renderDayHeader({ weekday: null, day: i + 1, text: String(i + 1), view }) : i + 1}
+                  {renderDayHeader ? renderDayHeader({ weekday: null, day: i + 1, text: String(i + 1), view }) : i + 1}
                 </div>
               ))}
             </div>
@@ -275,7 +278,7 @@ const TimelineRowView = memo(function TimelineRowView(props: {
                   continuesAfter={part.continuesAfter}
                 />
               ))}
-              {more > 0 && p.eventLayout?.moreIndicator !== false ? (
+              {more > 0 && (opts.entry.eventLayout ?? p.eventLayout)?.moreIndicator !== false ? (
                 <button type="button" tabIndex={-1} className="salmon-scheduler__more" onClick={(e) => actions.moreClick(d, e.currentTarget, e.detail === 0 ? 'keyboard' : 'pointer')}>
                   {t('more', { count: more })}
                 </button>
@@ -290,14 +293,16 @@ const TimelineRowView = memo(function TimelineRowView(props: {
 
 /** A month row or column heading of Timeline Year (`renderMonthHeader`). */
 function MonthName(props: { readonly day: number }) {
-  const { props: p, view, locale } = useScheduler();
+  const { props: p, opts, view, locale } = useScheduler();
+  const renderMonthHeader = opts.entry.renderMonthHeader ?? p.renderMonthHeader;
   const text = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC', ...(p.calendar ? { calendar: p.calendar } : {}) }).format(props.day * DAY_MS);
-  return <>{p.renderMonthHeader ? p.renderMonthHeader({ date: fromDays(props.day), text, view }) : text}</>;
+  return <>{renderMonthHeader ? renderMonthHeader({ date: fromDays(props.day), text, view }) : text}</>;
 }
 
 /** Timeline Year, vertical: months as columns, the days 1-31 as rows; each cell lists the events of its day. */
 function YearVertical(props: GateProps) {
   const { zone, fmt, actions, props: p, opts, t, id, view } = useScheduler();
+  const renderDayHeader = opts.entry.renderDayHeader ?? p.renderDayHeader;
   const months = useMemo(() => {
     const out: number[][] = [];
     for (const d of props.days) {
@@ -330,7 +335,7 @@ function YearVertical(props: GateProps) {
           {Array.from({ length: 31 }, (_, r) => (
             <div role="row" key={r} className="salmon-scheduler__tl-row">
               <div role="rowheader" className="salmon-scheduler__tl-resource">
-                {p.renderDayHeader ? p.renderDayHeader({ weekday: null, day: r + 1, text: String(r + 1), view }) : r + 1}
+                {renderDayHeader ? renderDayHeader({ weekday: null, day: r + 1, text: String(r + 1), view }) : r + 1}
               </div>
               {months.map((m) => {
                 const d = m[r];
@@ -342,7 +347,7 @@ function YearVertical(props: GateProps) {
                     {shown.map((o) => (
                       <EventPart key={o.key} occurrence={o} className="salmon-scheduler__event--list" style={{}} continuesBefore={zone.day(o.start) < d} continuesAfter={zone.day(Math.max(o.start, o.end - 1)) > d} />
                     ))}
-                    {list.length > shown.length && p.eventLayout?.moreIndicator !== false ? (
+                    {list.length > shown.length && (opts.entry.eventLayout ?? p.eventLayout)?.moreIndicator !== false ? (
                       <button type="button" tabIndex={-1} className="salmon-scheduler__more" onClick={(e) => actions.moreClick(d, e.currentTarget, e.detail === 0 ? 'keyboard' : 'pointer')}>
                         {t('more', { count: list.length - shown.length })}
                       </button>
