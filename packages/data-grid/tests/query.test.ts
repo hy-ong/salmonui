@@ -149,9 +149,9 @@ describe('paging prop and the pager', () => {
     assert.match(html, /salmon-data-grid-pager__last" data-page="3" aria-label="Last page" aria-disabled="true"/);
   });
 
-  it('pageSizeOptions true offers All, 5, 10, 12, 20', () => {
+  it('pageSizeOptions true offers 10, 20, 50, 100, with 10 rows per page by default', () => {
     const html = render({ rows: 30, paging: { pageSizeOptions: true } });
-    assert.match(html, /<option value="all">All<\/option><option value="5">5<\/option><option value="10">10<\/option><option value="12" selected="">12<\/option><option value="20">20<\/option>/);
+    assert.match(html, /<option value="10" selected="">10<\/option><option value="20">20<\/option><option value="50">50<\/option><option value="100">100<\/option>/);
   });
 
   it('renderPager replaces the pager and receives the pager model', () => {

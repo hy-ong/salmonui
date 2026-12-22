@@ -151,11 +151,11 @@ export interface PagerProps extends Omit<HTMLAttributes<HTMLElement>, 'children'
   readonly onPageChange?: (event: PagerPageChangeEvent) => void;
   /** Items per page (controlled). */
   readonly pageSize?: number;
-  /** Initial page size when uncontrolled. Default 12. */
+  /** Initial page size when uncontrolled. Default 10. */
   readonly defaultPageSize?: number;
   readonly onBeforePageSizeChange?: (event: PagerBeforePageSizeChangeEvent) => void;
   readonly onPageSizeChange?: (event: PagerPageSizeChangeEvent) => void;
-  /** Page size options; `true` = `['all', 5, 10, 12, 20]`. Default none (no control). */
+  /** Page size options; `true` = `[10, 20, 50, 100]`. Default none (no control). */
   readonly pageSizeOptions?: boolean | readonly (number | 'all')[];
   /** Shows the page size control only when the total is greater than this (always while unknown). */
   readonly pageSizeThreshold?: number | undefined;

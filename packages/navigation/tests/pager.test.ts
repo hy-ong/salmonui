@@ -43,10 +43,11 @@ describe('Pager model', () => {
     assert.equal(resizedPage(4, 10, 5, null), 7, 'unknown total: no upper clamp');
   });
 
-  it('pageSizeOptions: true means All, 5, 10, 12, 20; All is dropped while the total is unknown', () => {
-    assert.deepEqual(pageSizeOptionsOf(true, true), ['all', 5, 10, 12, 20]);
+  it('pageSizeOptions: true means 10, 20, 50, 100; All is dropped while the total is unknown', () => {
+    assert.deepEqual(pageSizeOptionsOf(true, true), [10, 20, 50, 100]);
     assert.equal(pageSizeOptionsOf(true, true), DEFAULT_PAGE_SIZE_OPTIONS);
-    assert.deepEqual(pageSizeOptionsOf(true, false), [5, 10, 12, 20]);
+    assert.deepEqual(pageSizeOptionsOf(true, false), [10, 20, 50, 100]);
+    assert.deepEqual(pageSizeOptionsOf([10, 'all'], false), [10]);
     assert.deepEqual(pageSizeOptionsOf(false, true), []);
     assert.deepEqual(pageSizeOptionsOf(undefined, true), []);
     assert.deepEqual(pageSizeOptionsOf([20, 50, 'all'], true), [20, 50, 'all']);
@@ -124,20 +125,20 @@ describe('Pager locale', () => {
     assert.match(html, /<nav aria-label="Seiten"/);
     assert.match(part(html, 'next')!, /aria-label="Weiter"/);
     assert.match(part(html, 'previous')!, /aria-label="Previous page"/);
-    assert.match(text(html), /1 of 84 pages \(1\.000 Einträge\)/);
+    assert.match(text(html), /1 of 100 pages \(1\.000 Einträge\)/);
   });
 });
 
 describe('Pager server markup', () => {
   it('renders a navigation landmark with labelled first / previous / next / last buttons and aria-current', () => {
     const html = pager({});
-    assert.match(html, /^<nav aria-label="Pagination" class="salmon-pager" data-page="1" data-page-count="84">/);
+    assert.match(html, /^<nav aria-label="Pagination" class="salmon-pager" data-page="1" data-page-count="100">/);
     assert.match(part(html, 'first')!, /aria-label="First page"/);
     assert.match(part(html, 'first')!, /aria-disabled="true"/);
     assert.match(part(html, 'previous')!, /aria-label="Previous page".*aria-disabled="true"/);
     assert.match(part(html, 'next')!, /data-page="2" aria-label="Next page"/);
     assert.doesNotMatch(part(html, 'next')!, /aria-disabled/);
-    assert.match(part(html, 'last')!, /data-page="84" aria-label="Last page"/);
+    assert.match(part(html, 'last')!, /data-page="100" aria-label="Last page"/);
     const current = buttons(html).filter((b) => b.includes('aria-current'));
     assert.equal(current.length, 1);
     assert.match(current[0]!, /aria-current="page"/);
@@ -148,13 +149,13 @@ describe('Pager server markup', () => {
   it('page / defaultPage choose the rendered page, 1-based, clamped to the page count', () => {
     assert.match(pager({ page: 20 }), /data-page="20"/);
     assert.match(pager({ defaultPage: 3 }), /aria-current="page"[^>]*>|data-page="3"/);
-    assert.match(text(pager({ defaultPage: 3 })), /3 of 84 pages/);
-    assert.match(pager({ page: 999 }), /^<nav[^>]*data-page="84"/);
+    assert.match(text(pager({ defaultPage: 3 })), /3 of 100 pages/);
+    assert.match(pager({ page: 999 }), /^<nav[^>]*data-page="100"/);
     assert.match(pager({ page: 0 }), /^<nav[^>]*data-page="1"/);
   });
 
-  it('pageSize / defaultPageSize (default 12) drive the page count', () => {
-    assert.match(text(pager({})), /1 of 84 pages \(1,000 items\)/);
+  it('pageSize / defaultPageSize (default 10) drive the page count', () => {
+    assert.match(text(pager({})), /1 of 100 pages \(1,000 items\)/);
     assert.match(text(pager({ pageSize: 100 })), /1 of 10 pages/);
     assert.match(text(pager({ defaultPageSize: 50 })), /1 of 20 pages/);
   });
@@ -166,8 +167,8 @@ describe('Pager server markup', () => {
     assert.match(part(html, 'previous-set')!, /data-page="16" aria-label="Previous pages"/);
     assert.match(part(html, 'next-set')!, /data-page="25" aria-label="Next pages"/);
     assert.deepEqual(numbers(pager({ page: 6, buttonCount: 4 })), [5, 6, 7, 8]);
-    const last = pager({ page: 84 });
-    assert.deepEqual(numbers(last), [81, 82, 83, 84]);
+    const last = pager({ page: 100 });
+    assert.deepEqual(numbers(last), [97, 98, 99, 100]);
     assert.equal(part(last, 'next-set'), undefined);
     assert.match(part(last, 'last')!, /aria-disabled="true"/);
     assert.equal(part(pager({}), 'previous-set'), undefined);
@@ -195,7 +196,7 @@ describe('Pager server markup', () => {
 
   it('renderInfo replaces the info; children render after it as an external message', () => {
     const html = pager({ renderInfo: (ctx: PagerTemplateContext) => `Showing ${(ctx.page - 1) * ctx.pageSize + 1}-${ctx.page * ctx.pageSize} of ${ctx.totalCount}`, page: 2 });
-    assert.match(html, /<div class="salmon-pager-info">Showing 13-24 of 1000<\/div>/);
+    assert.match(html, /<div class="salmon-pager-info">Showing 11-20 of 1000<\/div>/);
     const msg = render(h(Pager, { totalCount: 10 }, h('em', null, 'Updated just now')));
     assert.match(msg, /salmon-pager-info.*<div class="salmon-pager-message"><em>Updated just now<\/em><\/div><\/nav>$/);
     assert.doesNotMatch(pager({}), /salmon-pager-message/);
@@ -230,13 +231,13 @@ describe('Pager server markup', () => {
   it('pageSizeOptions renders a native select labelled by localeText.pageSize', () => {
     const html = pager({ pageSizeOptions: true });
     assert.match(html, /<label class="salmon-pager-size"><select class="salmon-pager-size-select">/);
-    assert.deepEqual([...html.matchAll(/<option value="([^"]+)"( selected="")?>([^<]*)<\/option>/g)].map((m) => `${m[1]}:${m[3]}${m[2] ? '*' : ''}`), ['all:All', '5:5', '10:10', '12:12*', '20:20']);
+    assert.deepEqual([...html.matchAll(/<option value="([^"]+)"( selected="")?>([^<]*)<\/option>/g)].map((m) => `${m[1]}:${m[3]}${m[2] ? '*' : ''}`), ['10:10*', '20:20', '50:50', '100:100']);
     assert.match(html, /<span class="salmon-pager-size-label">Items per page<\/span>/);
     const odd = pager({ pageSizeOptions: [20, 50], pageSize: 30 });
     assert.match(odd, /<option value="30" selected="">30<\/option>/, 'a page size outside the options is still shown');
     assert.match(pager({ pageSizeOptions: ['all', 10], pageSize: 1000 }), /<option value="all" selected="">All<\/option>/);
     assert.doesNotMatch(pager({}), /<select/);
-    assert.doesNotMatch(pager({ pageSizeOptions: true, totalCount: null }), /value="all"/);
+    assert.doesNotMatch(pager({ pageSizeOptions: ['all', 10], totalCount: null }), /value="all"/);
   });
 
   it('renderPageSize replaces the native select (seam for the Dropdowns Select)', () => {

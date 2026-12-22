@@ -84,7 +84,7 @@ export type PagingMethods<Row> = {
 
 export type PagingModule<Row> = DataGridModule<Row, PagingState, PagingCommand, 'paging', PagingMethods<Row>>;
 
-const DEFAULT_PAGE_SIZE = 12;
+const DEFAULT_PAGE_SIZE = 10;
 
 function validInt(n: unknown, min: number): n is number {
   return typeof n === 'number' && Number.isInteger(n) && n >= min;

@@ -35,7 +35,7 @@ the Data Grid pager's, so both pagers show the same buttons. `ref` is the `<nav>
 
 `page` is 1-based. Pass `page` and `onPageChange` to control it, or
 `defaultPage` for an uncontrolled pager. `pageSize` / `defaultPageSize` /
-`onPageSizeChange` work the same way; the default size is 12. The rendered page is clamped into `1..pageCount`, so a
+`onPageSizeChange` work the same way; the default size is 10. The rendered page is clamped into `1..pageCount`, so a
 stale `page` after the total shrinks shows the last page.
 
 `buttonCount` (default 8) is the number of numeric buttons at a time.
@@ -54,7 +54,7 @@ styles, so pages without them load no extra CSS.
 ```
 
 `pageSizeOptions` adds the page size control: `true` offers
-All, 5, 10, 12 and 20 (the Data Grid defaults), an array offers
+10, 20, 50 and 100 (the Data Grid defaults), an array offers
 its own values, and `'all'` makes one page of every item. A `pageSize`
 outside the options is still shown as the selected value.
 `pageSizeThreshold={50}` shows the control only when the total is greater

@@ -274,7 +274,7 @@ export interface DataGridPaging {
   pageSize?: number;
   /** Numeric page buttons shown at once. Default 8. */
   buttonCount?: number;
-  /** Page size dropdown: `true` for `['all', 5, 10, 12, 20]`, or the options (`'all'` for every row). Default false. */
+  /** Page size dropdown: `true` for `[10, 20, 50, 100]`, or the options (`'all'` for every row). Default false. */
   pageSizeOptions?: boolean | readonly (number | 'all')[];
   /**
    * Adds a "Go to page" number field to the pager (`localeText.goToPage`):
