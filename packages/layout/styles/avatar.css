@@ -29,6 +29,14 @@
 .salmon-avatar[data-size='xl'] { --salmon-avatar-size: 72px; }
 .salmon-avatar[data-shape='circle'] { border-radius: 50%; }
 
+/* `size` per breakpoint: the element carries every step, filled upwards from `base`. */
+.salmon-avatar[data-responsive] { --salmon-avatar-size: var(--salmon-avatar-size-base); }
+@media (min-width: 40rem) { .salmon-avatar[data-responsive] { --salmon-avatar-size: var(--salmon-avatar-size-sm); } }
+@media (min-width: 48rem) { .salmon-avatar[data-responsive] { --salmon-avatar-size: var(--salmon-avatar-size-md); } }
+@media (min-width: 64rem) { .salmon-avatar[data-responsive] { --salmon-avatar-size: var(--salmon-avatar-size-lg); } }
+@media (min-width: 80rem) { .salmon-avatar[data-responsive] { --salmon-avatar-size: var(--salmon-avatar-size-xl); } }
+@media (min-width: 96rem) { .salmon-avatar[data-responsive] { --salmon-avatar-size: var(--salmon-avatar-size-2xl); } }
+
 .salmon-avatar[data-tone='primary'] { color: var(--salmon-color-primary-text); background: var(--salmon-color-primary-subtle); }
 .salmon-avatar[data-tone='info'] { color: var(--salmon-color-info-text); background: var(--salmon-color-info-subtle); }
 .salmon-avatar[data-tone='success'] { color: var(--salmon-color-success-text); background: var(--salmon-color-success-subtle); }
@@ -49,6 +57,11 @@
   justify-content: center;
 }
 
+/* Text the client island scales to fit: measured unwrapped. */
+.salmon-avatar-fit {
+  white-space: nowrap;
+}
+
 .salmon-avatar-fallback > svg {
   inline-size: 60%;
   block-size: 60%;
@@ -67,11 +80,14 @@
   align-items: center;
 }
 
-.salmon-avatar-group > .salmon-avatar {
+.salmon-avatar-group > .salmon-avatar,
+.salmon-avatar-group > :not(.salmon-avatar) .salmon-avatar-overflow {
   box-shadow: 0 0 0 2px var(--salmon-surface-raised);
 }
 
-.salmon-avatar-group > .salmon-avatar + .salmon-avatar {
+/* A wrapped +N avatar (`renderOverflow`) takes the overlap itself: only it knows its size. */
+.salmon-avatar-group > .salmon-avatar + .salmon-avatar,
+.salmon-avatar-group > * + :not(.salmon-avatar) .salmon-avatar-overflow {
   /* An eighth of the size: the 2px ring plus the overlap stays inside the
      side bearing of two initials, so no letter is cut off. */
   margin-inline-start: calc(var(--salmon-avatar-size) * -0.125);

@@ -9,7 +9,8 @@ demos: [avatar]
 `Avatar` shows a person or entity as an image, initials or an icon. It
 lives in `@salmonui/layout/avatar` with its own stylesheet. The entry is not
 a client module: an avatar renders in React Server Components, and only
-the image error fallback is a tiny client island.
+the image error fallback and the fitting of long text are tiny client
+islands.
 
 ```tsx
 import { Avatar, AvatarGroup } from '@salmonui/layout/avatar';
@@ -35,6 +36,19 @@ import '@salmonui/layout/avatar/styles.css';
   HTML and the hydrated DOM match; an image that failed before hydration is
   caught on mount.
 - `fallback` is shown when there is no name (an icon); it is decorative.
+- `srcSet`, `sizes`, `crossOrigin` and `draggable` go to the `<img>`
+  (without an image, `draggable` stays on the span).
+- `onImageError` is called once when a source fails; return `false` to
+  keep the image shown. It is a function, so a server component cannot pass
+  it.
+- A string or number `children` longer than two characters is scaled down
+  after hydration when it is wider than the avatar minus `gap` px (default
+  `4`) on each side.
+
+```tsx
+<Avatar name="Ada Lovelace" src="/ada.png" srcSet="/ada.png 1x, /ada@2x.png 2x" />
+<Avatar gap={6}>Admin</Avatar>
+```
 
 ## Accessibility
 
@@ -46,7 +60,7 @@ With `alt` or `name` the avatar is an image: `role="img"` and an
 
 | Prop | Values | Default |
 | --- | --- | --- |
-| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` (24, 32, 40, 56, 72 px), or a number in px (`size={22}`) | `'md'` |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` (24, 32, 40, 56, 72 px), a number in px (`size={22}`), or px per breakpoint | `'md'` |
 | `shape` | `'square'` (rounded rectangle) or `'circle'` | `'square'` |
 | `tone` | `'neutral' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'neutral'` |
 | `variant` | `'soft'` (a tinted fill, tone-colored initials) or `'solid'` (the tone fill, on-color initials) | `'soft'` |
@@ -61,6 +75,14 @@ account name in an app bar:
 
 A numeric `size` sets no `data-size` attribute; the size travels in the
 `--salmon-avatar-size` custom property on the element.
+
+A size object follows the viewport: `base` below 40rem, then `sm` (40rem),
+`md` (48rem), `lg` (64rem), `xl` (80rem) and `2xl` (96rem). A missing
+breakpoint keeps the size below it, and `base` is 40.
+
+```tsx
+<Avatar name="Ada Lovelace" size={{ base: 32, md: 48, xl: 72 }} />
+```
 
 `variant="solid"` fills the avatar with its tone: a neutral solid avatar
 is a gray disc with white initials (the secondary text color, so the
@@ -80,8 +102,36 @@ hooks are `data-size`, `data-shape`, `data-tone` and `data-variant` on `.salmon-
 `AvatarGroup` (also `Avatar.Group`) stacks its children with an overlap
 (`role="group"`; give it an `aria-label`). With `max`, the remaining
 avatars collapse into one `+N` avatar whose label comes from
-`localeText.more(count)` (default `"N more"`); `size` (named or px) and
-`shape` style that avatar.
+`localeText.more(count)` (default `"N more"`); `size` (named, px or per
+breakpoint) and `shape` style that avatar, and `overflowProps` gives it a
+`tone`, `variant`, `className` or `style`.
+
+`renderOverflow(hidden, avatar)` wraps the `+N` avatar, for example in a
+[Popover](/docs/layout/popover) that shows the hidden ones. A server
+component cannot pass it.
+
+```tsx
+'use client';
+import { Popover } from '@salmonui/overlays/popover';
+import '@salmonui/overlays/popover/styles.css';
+
+<AvatarGroup
+  max={3}
+  aria-label="Reviewers"
+  renderOverflow={(hidden, avatar) => (
+    <Popover>
+      <Popover.Trigger
+        render={(props) => <button {...props} style={{ display: 'inline-flex', padding: 0, border: 0, background: 'none', cursor: 'pointer' }} />}
+      >
+        {avatar}
+      </Popover.Trigger>
+      <Popover.Content aria-label="More reviewers">{hidden}</Popover.Content>
+    </Popover>
+  )}
+>
+  {people.map((p) => <Avatar key={p.id} name={p.name} shape="circle" />)}
+</AvatarGroup>
+```
 
 ## Composition
 
@@ -107,7 +157,5 @@ import '@salmonui/notifications/badge/styles.css';
 
 Avatar and Badge stay independent: `/avatar` imports nothing from `/badge`,
 so each page imports both stylesheets, and both render on the server.
-
-The JavaScript is 0.87 KB gzip and the stylesheet 0.56 KB.
 
 API reference: [`@salmonui/layout/avatar`](/docs/reference/layout/avatar).

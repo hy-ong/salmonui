@@ -23,6 +23,8 @@ export default function AvatarDemo() {
         {(['neutral', 'primary', 'success'] as const).map((tone) => (
           <Avatar key={`solid-${tone}`} name={`${tone} solid`} tone={tone} variant="solid" shape="circle" />
         ))}
+        <Avatar alt="Administrator">Admin</Avatar>
+        <Avatar name="Ada Lovelace" size={{ base: 32, md: 56 }} />
         <Avatar alt="Robot" fallback={<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="currentColor" /></svg>} />
       </div>
       <div className="demo-toolbar">
@@ -30,7 +32,7 @@ export default function AvatarDemo() {
         <Avatar src={PHOTO} alt="Alan Turing" name="Alan Turing" size="lg" />
         <Avatar src={BROKEN} alt="Edsger Dijkstra" name="Edsger Dijkstra" shape="circle" size="lg" />
       </div>
-      <AvatarGroup max={3} size="sm" aria-label="Reviewers">
+      <AvatarGroup max={3} size="sm" aria-label="Reviewers" overflowProps={{ tone: 'primary' }}>
         {PEOPLE.map((name) => (
           <Avatar key={name} name={name} shape="circle" size="sm" />
         ))}
