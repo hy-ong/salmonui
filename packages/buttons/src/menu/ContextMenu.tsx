@@ -17,6 +17,7 @@ import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV } from '@salmonui/core/internal/dev';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { isRtl } from '@salmonui/core/internal/position';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type { MenuActionEvent, MenuItemData, MenuOpenChangeEvent, MenuOpenChangeReason, MenuSource, MenuSubmenuOpen } from './types.js';
 
 /** Viewport coordinates in CSS px (`clientX` / `clientY`). */
@@ -161,6 +162,7 @@ export function ContextMenu(props: ContextMenuProps): ReactElement | null {
   } = props;
   const text = useLocaleText('contextMenu', localeText);
   const own = useRef<HTMLElement | null>(null);
+  const setRef = useMergedRef<HTMLElement>(ref, own);
   const target = (targetRef ?? own) as RefObject<HTMLElement | null>;
   const [open, setOpen] = useControllableState(openProp, false, onOpenChange, 'ContextMenu open');
   const [point, setPoint] = useState<Point | null>(null);
@@ -337,12 +339,6 @@ export function ContextMenu(props: ContextMenuProps): ReactElement | null {
   ) : null;
 
   if (targetRef && children == null) return popupElement;
-  const setRef = (el: HTMLDivElement | null) => {
-    own.current = el;
-    // A callback ref's cleanup (React 19) is passed through.
-    if (typeof ref === 'function') return ref(el);
-    if (ref) ref.current = el;
-  };
   // The popup is a sibling: React events bubble through portals, so inside the wrapper a chosen item
   // would also run the wrapper's own `onClick`.
   return (

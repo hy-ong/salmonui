@@ -6,13 +6,14 @@
 // reordering. Focus and the tab stop are found in the DOM after commit, and
 // clicks, focus and presses are delegated to the root: rows only render.
 
-import { Children, createContext, isValidElement, use, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { Children, createContext, isValidElement, use, useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { holdInput, PRESS_EVENTS, replayInput } from '@salmonui/core/internal/held-input';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { pointerSource, pressSource } from '@salmonui/core/internal/press';
 import { applyRovingMove, rovingMove } from '@salmonui/core/internal/roving';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type {
   TagDragEndEvent,
   TagDragEvent,
@@ -159,15 +160,7 @@ export function TagGroup(props: TagGroupProps): ReactElement {
   useLayoutEffect(() => {
     latest.current = props;
   });
-  const setRef = useCallback(
-    (el: HTMLDivElement | null) => {
-      root.current = el;
-      // A callback ref's cleanup (React 19) is passed through.
-      if (typeof ref === 'function') return ref(el);
-      if (ref) ref.current = el;
-    },
-    [ref],
-  );
+  const setRef = useMergedRef(ref, root);
   useFormReset(root, () => value === undefined && propose(defaultValue, Object.freeze({ source: 'api', reason: 'reset' })));
 
   useEffect(() => {

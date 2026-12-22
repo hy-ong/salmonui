@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { applyRovingMove, rovingMove } from '@salmonui/core/internal/roving';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { ButtonGroupContext, compose, type ButtonSize, type ButtonTone, type ButtonVariant, type ChangeSource } from './context.js';
 import { useFormReset } from './form.js';
 import { ToggleGroupContext, type ToggleGroupState } from './toggle-context.js';
@@ -100,14 +101,7 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
   // The first enabled item, for as long as `selected` is the selection that gave no tab stop.
   const [fallback, setFallback] = useState<{ readonly value: string; readonly selected: string | undefined } | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
-  const setRef = useCallback(
-    (el: HTMLDivElement | null) => {
-      root.current = el;
-      if (typeof ref === 'function') return ref(el);
-      if (ref) ref.current = el;
-    },
-    [ref],
-  );
+  const setRef = useMergedRef(ref, root);
   const initial = defaultValue ?? (multiple ? NONE : null);
   useFormReset(root, () => value === undefined && set(initial, 'api', 'reset'));
   // One tab stop: the focused item, else the (first) selected item, else the

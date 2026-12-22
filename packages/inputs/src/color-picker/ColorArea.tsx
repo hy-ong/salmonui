@@ -2,7 +2,7 @@
 
 import { useRef, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { cx } from '../internal/field/field.js';
-import { assignRef } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { fraction2D, keyMove } from '@salmonui/core/internal/pointer-drag';
 import { isRtl, type Color } from './color.js';
@@ -52,6 +52,7 @@ export function ColorArea(props: ColorAreaProps): ReactNode {
     };
   };
   const control = useColorControl(props, paintOf);
+  const setRef = useMergedRef(props.ref, control.rootRef);
   const { color } = control;
   const p = paintOf(color);
   const xRef = useRef<HTMLInputElement | null>(null);
@@ -91,10 +92,7 @@ export function ColorArea(props: ColorAreaProps): ReactNode {
 
   return (
     <div
-      ref={(el) => {
-        control.rootRef.current = el;
-        assignRef(props.ref as never, el);
-      }}
+      ref={setRef}
       id={props.id}
       role="group"
       aria-label={props['aria-labelledby'] ? undefined : (props['aria-label'] ?? t?.label ?? 'Color')}

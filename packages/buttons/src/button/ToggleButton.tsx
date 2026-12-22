@@ -1,11 +1,12 @@
 'use client';
 
-import { use, useCallback, useEffect, useRef, type MouseEvent, type ReactElement } from 'react';
+import { use, useEffect, useRef, type MouseEvent, type ReactElement } from 'react';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { Button, type ButtonAccessibleName, type ButtonBaseProps, type ButtonProps } from './Button.js';
 import { ButtonGroupContext, compose } from './context.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { pressSource } from '@salmonui/core/internal/press';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type { ChangeEvent, ChangeSource } from './context.js';
 import { useFormReset } from './form.js';
 import { ToggleGroupContext } from './toggle-context.js';
@@ -48,15 +49,7 @@ export function ToggleButton(props: ToggleButtonProps): ReactElement {
   const [isPressed, propose] = useControllableState<boolean, [ToggleChangeEvent]>(pressed, defaultPressed, onPressedChange, 'ToggleButton pressed');
   const setPressed = (next: boolean, source: ChangeSource, reason: ToggleChangeEvent['reason']) => propose(next, Object.freeze({ source, reason }));
   const node = useRef<HTMLButtonElement | null>(null);
-  const setRef = useCallback(
-    (el: HTMLButtonElement | null) => {
-      node.current = el;
-      // A callback ref's cleanup (React 19) is passed through.
-      if (typeof ref === 'function') return ref(el);
-      if (ref) ref.current = el;
-    },
-    [ref],
-  );
+  const setRef = useMergedRef(ref, node);
   useFormReset(node, () => {
     if (!group && pressed === undefined && isPressed !== defaultPressed) setPressed(defaultPressed, 'api', 'reset');
   });

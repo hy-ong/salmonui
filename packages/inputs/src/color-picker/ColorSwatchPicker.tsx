@@ -3,7 +3,8 @@
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx } from '../internal/field/field.js';
-import { assignRef, useFormReset } from '@salmonui/core/internal/form';
+import { useFormReset } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { colorName, hslColor, isRtl, toColor, type Color } from './color.js';
 import type { ColorChangeSource } from './control.js';
@@ -113,6 +114,7 @@ export function ColorSwatchPicker(props: ColorSwatchPickerProps): ReactNode {
   const [initial] = useState(props.defaultValue ?? null);
   const [value, setValue] = useControllableState<string | null, [SwatchChangeDetails]>(props.value, initial, props.onValueChange, 'ColorSwatchPicker value');
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const setRef = useMergedRef(props.ref, rootRef);
   const t = useLocaleText('colorSwatchPicker', props.localeText);
   const name = t?.colorName ?? colorName;
   const source = props.colors ?? defaultSwatches();
@@ -207,10 +209,7 @@ export function ColorSwatchPicker(props: ColorSwatchPickerProps): ReactNode {
 
   return (
     <div
-      ref={(el) => {
-        rootRef.current = el;
-        assignRef(props.ref as never, el);
-      }}
+      ref={setRef}
       id={props.id}
       role="listbox"
       aria-label={props['aria-labelledby'] ? undefined : (props['aria-label'] ?? t?.label ?? 'Colors')}

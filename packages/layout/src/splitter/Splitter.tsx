@@ -9,6 +9,7 @@
 import { Children, isValidElement, useId, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode, type Ref } from 'react';
 import { startPointerDrag } from '@salmonui/core/internal/pointer-drag';
 import { useLocaleText } from '@salmonui/core/internal/locale';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 
 /** A pane size: px as a number (or `'240px'`), or a percentage of the splitter (`'30%'`). */
 export type SplitterSize = number | `${number}px` | `${number}%`;
@@ -133,6 +134,7 @@ export function Splitter(props: SplitterProps): ReactElement {
   const base = useId();
   const domId = (p: Pane): string => `${base}-${p.id}`;
   const root = useRef<HTMLDivElement | null>(null);
+  const setRef = useMergedRef(ref, root);
   const horizontal = orientation === 'horizontal';
   // Lengths along the splitter axis: a pane's outer size, the container's inner size.
   const outer = (el: HTMLElement): number => (horizontal ? el.offsetWidth : el.offsetHeight);
@@ -319,11 +321,7 @@ export function Splitter(props: SplitterProps): ReactElement {
   return (
     <div
       {...rest}
-      ref={(el) => {
-        root.current = el;
-        if (typeof ref === 'function') ref(el);
-        else if (ref) (ref as { current: HTMLDivElement | null }).current = el;
-      }}
+      ref={setRef}
       className={cx('salmon-splitter', className)}
       data-orientation={orientation}
       data-disabled={disabled ? '' : undefined}

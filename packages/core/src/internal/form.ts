@@ -1,5 +1,5 @@
 // Form bridge:
-// the owning form's `reset` listener and ref helpers shared by every component
+// the owning form's `reset` listener, shared by every component
 // whose value takes part in a form. Hidden inputs are rendered by the
 // components themselves (`<input type="hidden" name value>`).
 import { useEffect, useRef, type RefObject } from 'react';
@@ -28,10 +28,4 @@ export function useFormReset(ref: RefObject<Element | null>, onReset: () => void
     form.addEventListener('reset', listener);
     return () => form.removeEventListener('reset', listener);
   }, [ref]);
-}
-
-/** Sets a callback or object ref. */
-export function assignRef<T>(ref: ((value: T | null) => unknown) | { current: T | null } | null | undefined, value: T | null): void {
-  if (typeof ref === 'function') ref(value);
-  else if (ref) ref.current = value;
 }

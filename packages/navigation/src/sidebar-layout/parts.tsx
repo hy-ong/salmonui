@@ -1,17 +1,13 @@
 'use client';
 
 import { use, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { SidebarContext, useLazy, type SidebarContextValue } from './SidebarLayout.js';
 
 function useSidebar(part: string): SidebarContextValue {
   const ctx = use(SidebarContext);
   if (!ctx) throw new Error(`[salmonui] ${part} must be rendered inside a SidebarLayout.`);
   return ctx;
-}
-
-function assign<T>(ref: Ref<T> | undefined, el: T): void {
-  if (typeof ref === 'function') ref(el);
-  else if (ref) ref.current = el;
 }
 
 const cls = (base: string, extra: string | undefined): string => (extra ? `${base} ${extra}` : base);
@@ -36,6 +32,7 @@ export interface SidebarPanelProps extends Omit<HTMLAttributes<HTMLElement>, 'id
 export function SidebarPanel(props: SidebarPanelProps): ReactElement {
   const { children, navigation = false, ref, className, ...rest } = props;
   const ctx = useSidebar('SidebarPanel');
+  const setRef = useMergedRef(ref, ctx.panelRef);
   const overlay = ctx.presentation === 'overlay';
   const Overlay = useLazy(overlay, () => import('./overlay.js'))?.SidebarOverlay;
   const Tag = navigation ? 'nav' : 'aside';
@@ -47,10 +44,7 @@ export function SidebarPanel(props: SidebarPanelProps): ReactElement {
       data-salmon-surface="sidebar"
       {...rest}
       id={ctx.panelId}
-      ref={(el: HTMLElement | null) => {
-        ctx.panelRef.current = el;
-        assign(ref, el);
-      }}
+      ref={setRef}
       className={cls('salmon-sidebar-panel', className)}
       data-layout={ctx.id}
       data-side={ctx.side}

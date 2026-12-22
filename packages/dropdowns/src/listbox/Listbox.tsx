@@ -20,8 +20,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
-  type Ref,
-} from 'react';
+  } from 'react';
 import {
   createCollection,
   defaultItemDisabled,
@@ -46,6 +45,7 @@ import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { dropTargets } from './drag-types.js';
 import { formatListboxText, LISTBOX_DEFAULT_LOCALE_TEXT, type ListboxLocaleMessage, type ListboxLocaleText } from './locale.js';
 import { LocaleContext } from '@salmonui/core/internal/locale';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type {
   ListboxDataSource,
   ListboxEventSource,
@@ -65,11 +65,6 @@ const NO_VALUES: readonly ListboxKey[] = [];
 
 function cx(...parts: (string | undefined | false | null)[]): string {
   return parts.filter(Boolean).join(' ');
-}
-
-function setRef<T>(ref: Ref<T> | undefined, value: T | null): void {
-  if (typeof ref === 'function') ref(value);
-  else if (ref) (ref as { current: T | null }).current = value;
 }
 
 function sourceOf(event: { pointerType?: string } | null): ListboxEventSource {
@@ -363,6 +358,7 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
   const activeEntry = active < count ? active : -1;
 
   const listRef = useRef<HTMLDivElement | null>(null);
+  const setRef = useMergedRef(ref, listRef);
   const searchRef = useRef<HTMLInputElement | null>(null);
   const liveRef = useRef<HTMLDivElement | null>(null);
   const nativeRef = useRef<HTMLSelectElement | null>(null);
@@ -1101,10 +1097,7 @@ export function Listbox<T>(props: ListboxProps<T>): ReactNode {
       ) : null}
       <div
         {...dom}
-        ref={(el) => {
-          listRef.current = el;
-          setRef(ref, el);
-        }}
+        ref={setRef}
         id={id}
         role={grid ? 'grid' : 'listbox'}
         tabIndex={disabled ? -1 : 0}

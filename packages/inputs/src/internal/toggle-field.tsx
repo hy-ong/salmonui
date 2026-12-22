@@ -6,7 +6,8 @@
 import { useLayoutEffect, useRef, type ChangeEvent, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from './field/field.js';
-import { assignRef, useFormReset } from '@salmonui/core/internal/form';
+import { useFormReset } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { details, ToggleInput, useChangeSource, type ChoiceChangeDetails, type LabelPlacement } from './toggle-input.js';
 
 /** Second argument of `onCheckedChange`: `reason` is `'toggle'` (click, Space) or `'reset'` (form reset). */
@@ -55,6 +56,7 @@ export function ToggleField({ kind, indeterminate, extra, ...props }: ToggleFiel
   const initial = useRef(props.defaultChecked ?? false);
   const [checked, setChecked] = useControllableState<boolean, [CheckedChangeDetails]>(props.checked, initial.current, props.onCheckedChange, `${kind} checked`);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const setRef = useMergedRef(props.ref, inputRef);
   const field = useField({ ...props, label: props.children, value: checked ? true : '', inputRef, revealOnChange: true });
   const source = useChangeSource();
   useIndeterminate(inputRef, indeterminate === true);
@@ -68,10 +70,7 @@ export function ToggleField({ kind, indeterminate, extra, ...props }: ToggleFiel
           type="checkbox"
           kind={kind}
           role={kind === 'switch' ? 'switch' : props.role}
-          ref={(el: HTMLInputElement | null) => {
-            inputRef.current = el;
-            assignRef(props.ref as never, el);
-          }}
+          ref={setRef}
           checked={checked}
           controlled={props.checked !== undefined}
           indeterminate={indeterminate}

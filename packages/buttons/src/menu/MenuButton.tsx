@@ -7,6 +7,7 @@ import { useMenuContent, useMenuRootValue } from './Menu.js';
 import { Button, type ButtonAccessibleName, type ButtonBaseProps } from '../button/Button.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { pressSource as clickSource } from '@salmonui/core/internal/press';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type { MenuActionEvent, MenuItemData, MenuOpenChangeEvent, MenuOpenChangeReason, MenuPlacement, MenuSource, MenuSubmenuOpen } from './types.js';
 
 /** Popup parts that accept `classNames` / `styles`. */
@@ -137,12 +138,7 @@ export function MenuButton(props: MenuButtonProps): ReactElement {
   const autoId = useId();
   const triggerId = id ?? autoId;
   const popup = useMenuPopup(props, triggerRef, 'MenuButton');
-  const setRef = (el: HTMLButtonElement | null) => {
-    triggerRef.current = el;
-    // A callback ref's cleanup (React 19) is passed through.
-    if (typeof ref === 'function') return ref(el);
-    if (ref) ref.current = el;
-  };
+  const setRef = useMergedRef(ref, triggerRef);
   return (
     <>
       <Button

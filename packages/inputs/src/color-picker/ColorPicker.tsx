@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, useRequiredDescription, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
-import { assignRef, useFormReset } from '@salmonui/core/internal/form';
+import { useFormReset } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { toColor, type Color, type ColorFormat } from './color.js';
 import { ColorArea } from './ColorArea.js';
@@ -176,6 +177,7 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
   const [recent, setRecent] = useControllableState<readonly string[]>(props.recentColors, props.defaultRecentColors ?? EMPTY, props.onRecentColorsChange, 'ColorPicker recentColors');
   const rootRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const setTriggerRef = useMergedRef(props.ref as Ref<HTMLButtonElement> | undefined, triggerRef);
   const hiddenRef = useRef<HTMLInputElement | null>(null);
   const field = useField({ ...props, localeText: t, validation: props.required ? { required: true, ...props.validation } : props.validation, value, inputRef: hiddenRef, focusRef: triggerRef, revealOnChange: true });
   // A button takes no aria-required: the requirement goes into its description.
@@ -349,7 +351,7 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
         )}
         {inline ? (
           <div
-            ref={(el) => assignRef(props.ref as never, el)}
+            ref={props.ref as Ref<HTMLDivElement> | undefined}
             role="group"
             id={field.inputId}
             aria-labelledby={labelled ? field.labelId : undefined}
@@ -361,10 +363,7 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
           </div>
         ) : (
           <button
-            ref={(el) => {
-              triggerRef.current = el;
-              assignRef(props.ref as never, el);
-            }}
+            ref={setTriggerRef}
             type="button"
             className="salmon-input-group salmon-color-picker-trigger"
             data-size={props.size ?? 'md'}

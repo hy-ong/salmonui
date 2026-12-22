@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { announce } from '@salmonui/core/internal/live-region';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { createToastQueue, durationOf, type ToastQueue, type ToastState, type ToastTone } from '../internal/toast-queue.js';
 
 /** Where the region sits; logical, so `Start` / `End` follow `dir`. */
@@ -84,6 +85,7 @@ export function Toaster(props: ToasterProps): ReactElement {
   const queue = given ?? own;
   const visible = useSyncExternalStore(queue.subscribe, () => queue.getSnapshot().visible, none);
   const region = useRef<HTMLElement | null>(null);
+  const setRef = useMergedRef(ref, region);
   const polite = useRef<HTMLDivElement>(null);
   const assertive = useRef<HTMLDivElement>(null);
   const announced = useRef(new Set<string>());
@@ -226,11 +228,7 @@ export function Toaster(props: ToasterProps): ReactElement {
   const section = (
     <section
       {...rest}
-      ref={(el) => {
-        region.current = el;
-        if (typeof ref === 'function') return ref(el);
-        if (ref) ref.current = el;
-      }}
+      ref={setRef}
       className={className ? `salmon-toaster ${className}` : 'salmon-toaster'}
       aria-label={localeText?.notifications ?? 'Notifications'}
       data-placement={placement}

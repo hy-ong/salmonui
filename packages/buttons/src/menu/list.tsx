@@ -9,6 +9,7 @@ import { useDismiss } from '@salmonui/core/internal/dismiss';
 import { Portal, themeScopeOf, useOverlayPosition, useTopLayer } from '@salmonui/core/internal/overlay';
 import { isRtl, pointRect, type AnchorRect } from '@salmonui/core/internal/position';
 import { applyRovingMove, firstEnabled, isTypeaheadKey, lastEnabled, rovingMove, useTypeahead } from '@salmonui/core/internal/roving';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { MenuListContext, MenuRootContext, type MenuListContextValue, type SubmenuController } from './context.js';
 import type { MenuPlacement } from './types.js';
 
@@ -303,16 +304,11 @@ function MenuListElement(props: MenuListProps) {
   };
 
   const { externalRef } = props;
-  const setRef = (el: HTMLDivElement | null) => {
-    ref.current = el;
-    // A callback ref's cleanup (React 19) is passed through.
-    if (typeof externalRef === 'function') return externalRef(el);
-    if (externalRef) externalRef.current = el;
-  };
+  const setRef = useMergedRef(externalRef, ref);
   const element = (
     <div
       {...props.rest}
-      ref={externalRef ? setRef : ref}
+      ref={setRef}
       id={props.id ?? (props.rest?.['id'] as string | undefined)}
       role="menu"
       tabIndex={-1}

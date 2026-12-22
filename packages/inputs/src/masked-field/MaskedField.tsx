@@ -3,7 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
-import { assignRef, useFormReset } from '@salmonui/core/internal/form';
+import { useFormReset } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { DEFAULT_VALIDATION_MESSAGES } from '@salmonui/core/validation';
 import { clearOnEscape, InputGroup } from '../internal/input-group/input-group.js';
@@ -80,6 +81,7 @@ export function MaskedField(props: MaskedFieldProps): ReactNode {
   }
   const [focused, setFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const setRef = useMergedRef(props.ref, inputRef);
   const caret = useRef<number | null>(null);
   const masked = display(mask, slots, placeholderChar);
   const complete = isComplete(mask, slots);
@@ -180,10 +182,7 @@ export function MaskedField(props: MaskedFieldProps): ReactNode {
             dir={mask.digitsOnly ? 'ltr' : undefined}
             {...native}
             {...field.inputProps}
-            ref={(el) => {
-              inputRef.current = el;
-              assignRef(props.ref as never, el);
-            }}
+            ref={setRef}
             type="text"
             form={props.form}
             className={cx('salmon-input', props.classNames?.input)}

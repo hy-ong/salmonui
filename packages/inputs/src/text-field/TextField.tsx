@@ -2,7 +2,8 @@
 
 import { useId, useLayoutEffect, useMemo, useRef, useState, type AriaAttributes, type ChangeEvent, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref, type TextareaHTMLAttributes } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
-import { assignRef, useFormReset } from '@salmonui/core/internal/form';
+import { useFormReset } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
 import { clearOnEscape, InputGroup } from '../internal/input-group/input-group.js';
@@ -86,6 +87,7 @@ function useTextField<E extends Control>(props: TextBaseProps & { readonly name?
   const initial = useRef(props.defaultValue ?? '');
   const [value, setValue] = useControllableState<string, [TextChangeDetails]>(props.value, initial.current, props.onValueChange, 'TextField value');
   const inputRef = useRef<E | null>(null);
+  const setRef = useMergedRef(props.ref, inputRef);
   const localeText = useLocaleText('textField', props.localeText);
   const commit = props.trim && !props.readOnly && !props.disabled
     ? (): string => {
@@ -112,10 +114,7 @@ function useTextField<E extends Control>(props: TextBaseProps & { readonly name?
     ...field.inputProps,
     // A `validation.required` rule or `requiredMark`; else the `aria-required` the caller passed.
     'aria-required': field.inputProps['aria-required'] || (props.requiredMark ? true : props['aria-required']),
-    ref: (el: E | null) => {
-      inputRef.current = el;
-      assignRef(props.ref as never, el);
-    },
+    ref: setRef,
     value,
     onChange: (event: ChangeEvent<E>) => {
       props.onChange?.(event);

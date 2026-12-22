@@ -28,6 +28,7 @@ import { flushSync } from 'react-dom';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV } from '@salmonui/core/internal/dev';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { clickSource, navigable, rtlOf, panelId, scrollBehavior, tabId, TabListContext, tabsOf, TabsContext, type TabsActions, type TabsContextValue } from './context.js';
 import { useTabsOverflow } from './overflow.js';
 import type {
@@ -70,11 +71,6 @@ function cancellable<T extends object>(data: T): T & { readonly defaultPrevented
       prevented = true;
     },
   });
-}
-
-function assignRef<T>(ref: Ref<T> | undefined, value: T): void {
-  if (typeof ref === 'function') ref(value);
-  else if (ref) ref.current = value;
 }
 
 function useTabs(component: string): TabsContextValue {
@@ -273,6 +269,7 @@ export function TabList(props: TabListProps): ReactElement {
   const { vertical, overflow, actions } = ctx;
   const wrap = useRef<HTMLDivElement | null>(null);
   const strip = useRef<HTMLDivElement | null>(null);
+  const setRef = useMergedRef(ref, strip);
   const forced = useRef<HTMLElement | null>(null);
   const scroll = overflow === 'scroll';
 
@@ -399,10 +396,7 @@ export function TabList(props: TabListProps): ReactElement {
       {scrollButton(-1)}
       <div
         {...rest}
-        ref={(el) => {
-          strip.current = el;
-          assignRef(ref, el);
-        }}
+        ref={setRef}
         role="tablist"
         aria-orientation={vertical ? 'vertical' : 'horizontal'}
         className="salmon-tab-list-strip"
@@ -502,6 +496,7 @@ export function Tab(props: TabProps): ReactElement {
   const off = !!disabled || ctx.disabled;
   const overflowed = use(TabListContext).has(value);
   const el = useRef<HTMLElement | null>(null);
+  const setRef = useMergedRef(ref, el);
   const valueRef = useRef(value);
   useLayoutEffect(() => {
     valueRef.current = value;
@@ -514,10 +509,7 @@ export function Tab(props: TabProps): ReactElement {
   };
   const p: TabRenderProps = {
     ...rest,
-    ref: (node) => {
-      el.current = node;
-      assignRef(ref, node);
-    },
+    ref: setRef,
     role: 'tab',
     id: tabId(base, value),
     'aria-selected': selected,
@@ -633,6 +625,7 @@ export function TabPanel(props: TabPanelProps): ReactElement {
   if (selected && !visited) setVisited(true);
   const mount = selected || ctx.panelMount === 'eager' || (ctx.panelMount === 'lazy' && visited);
   const own = useRef<HTMLDivElement | null>(null);
+  const setRef = useMergedRef(ref, own);
   const filling = selected && !!fill;
   // A selected fill panel marks Tabs data-salmon-fill: a parent that lays out such a child as a flex item
   // (a Dialog or Drawer body) passes its height down, also at its content height under a max-height, where
@@ -647,10 +640,7 @@ export function TabPanel(props: TabPanelProps): ReactElement {
     <div
       tabIndex={0}
       {...rest}
-      ref={(el) => {
-        own.current = el;
-        assignRef(ref, el);
-      }}
+      ref={setRef}
       role="tabpanel"
       id={panelId(ctx.base, value)}
       aria-labelledby={tabId(ctx.base, value)}

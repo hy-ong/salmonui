@@ -39,6 +39,7 @@ import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { formatText } from '../internal/text.js';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { useClientValue, useHydrated } from '@salmonui/core/internal/hydrated';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type {
   CalendarBaseProps,
   CalendarChangeDetails,
@@ -223,6 +224,7 @@ function CalendarRoot(props: RootProps) {
 
   // Focus moves to the focused cell after a keyboard or button action that asked for it.
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const setRef = useMergedRef(ref, rootRef);
   const wantFocus = useRef(false);
   const [, setGrabs] = useState(0);
   useLayoutEffect(() => {
@@ -558,12 +560,7 @@ function CalendarRoot(props: RootProps) {
   return (
     <div
       {...rest}
-      ref={(el) => {
-        rootRef.current = el;
-        if (typeof ref === 'function') return ref(el);
-        if (ref) ref.current = el;
-        return undefined;
-      }}
+      ref={setRef}
       className={classes}
       data-view={view}
       data-disabled={disabled || undefined}

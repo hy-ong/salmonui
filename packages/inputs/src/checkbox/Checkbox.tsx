@@ -4,7 +4,8 @@ import { createContext, use, useRef, type ChangeEvent, type CSSProperties, type 
 import { DEFAULT_VALIDATION_MESSAGES } from '@salmonui/core/validation';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
-import { assignRef, useFormReset } from '@salmonui/core/internal/form';
+import { useFormReset } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { nativeOf, ToggleField, useIndeterminate, type CheckedChangeDetails, type ToggleFieldProps } from '../internal/toggle-field.js';
 import { ChoiceGroupFrame, details, ToggleInput, useChangeSource, useFirstInput, type ChangeSource, type ChoiceChangeDetails } from '../internal/toggle-input.js';
@@ -60,6 +61,7 @@ const CheckboxGroupContext = createContext<GroupContext | null>(null);
 
 function GroupCheckbox({ group, ...props }: CheckboxProps & { readonly group: GroupContext }): ReactNode {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const setRef = useMergedRef(props.ref, inputRef);
   const item = props.value ?? 'on';
   useIndeterminate(inputRef, props.indeterminate === true);
   return (
@@ -67,10 +69,7 @@ function GroupCheckbox({ group, ...props }: CheckboxProps & { readonly group: Gr
       {...nativeOf(props)}
       type="checkbox"
       kind="checkbox"
-      ref={(el: HTMLInputElement | null) => {
-        inputRef.current = el;
-        assignRef(props.ref as never, el);
-      }}
+      ref={setRef}
       name={props.name ?? group.name}
       form={props.form ?? group.form}
       value={item}
@@ -113,6 +112,7 @@ export function CheckboxGroup(props: CheckboxGroupProps): ReactNode {
   const initial = useRef(props.defaultValue ?? EMPTY);
   const [value, setValue] = useControllableState<readonly string[], [CheckboxGroupChangeDetails]>(props.value, initial.current, props.onValueChange, 'CheckboxGroup value');
   const rootRef = useRef<HTMLFieldSetElement | null>(null);
+  const setRef = useMergedRef(props.ref, rootRef);
   const inputRef = useFirstInput(rootRef);
   const missing = props.required === true && value.length === 0 && !props.disabled;
   const localeText = useLocaleText('validation', props.localeText);
@@ -156,10 +156,7 @@ export function CheckboxGroup(props: CheckboxGroupProps): ReactNode {
         classNames={props.classNames}
         onBlur={field.onBlur}
         source={source}
-        rootRef={(el: HTMLFieldSetElement | null) => {
-          rootRef.current = el;
-          assignRef(props.ref as never, el);
-        }}
+        rootRef={setRef}
       >
         {props.children}
       </ChoiceGroupFrame>

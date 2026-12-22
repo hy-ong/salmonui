@@ -11,7 +11,7 @@
 // window math, the search index and the remote adapter (both lazy chunks),
 // and the selection helpers.
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
 import type { SortDescriptor } from '@salmonui/core/data';
 import { createCollection, defaultItemDisabled, defaultItemLabel, defaultItemValue, type Collection } from '../internal/collection/collection.js';
 import type { RemoteCollection, RemoteSnapshot } from '../internal/collection/remote.js';
@@ -591,25 +591,6 @@ function stickyGroup<Item>(view: ListView<Item>, entry: number): string | undefi
 }
 
 export { windowRange };
-
-/** Callback ref body: sets the internal ref and the user's `ref` (object or function); returns the detach cleanup. */
-export function assignRef<T>(own: { current: T | null }, user: Ref<T> | undefined, el: T | null): () => void {
-  own.current = el;
-  let cleanup: (() => void) | undefined;
-  if (typeof user === 'function') {
-    const result = user(el);
-    cleanup = typeof result === 'function' ? result : () => user(null);
-  } else if (user) {
-    (user as { current: T | null }).current = el;
-    cleanup = () => {
-      (user as { current: T | null }).current = null;
-    };
-  }
-  return () => {
-    own.current = null;
-    cleanup?.();
-  };
-}
 
 export const ICON_X = 'M4.5 4.5l7 7M11.5 4.5l-7 7';
 export const ICON_CHEVRON = 'M4 6l4 4 4-4';

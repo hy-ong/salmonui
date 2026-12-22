@@ -18,6 +18,7 @@ import { DRAG_THRESHOLD } from '@salmonui/core/internal/dnd';
 import { bottom, moveItem, resizeItem, sameLayout, settle, type GridCompact, type GridLayoutItem } from '../internal/grid-layout.js';
 import { announce, liveRegionProps } from '@salmonui/core/internal/live-region';
 import { startPointerDrag } from '@salmonui/core/internal/pointer-drag';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 
 /** One panel of the layout value, which is also its serialized form. */
 export type DashboardLayoutItem = GridLayoutItem;
@@ -133,6 +134,7 @@ export function DashboardLayout(props: DashboardLayoutProps): ReactElement {
   const text = Object.fromEntries(Object.entries(DASHBOARD_LAYOUT_DEFAULT_LOCALE_TEXT).map(([k, v]) => [k, localeText?.[k as keyof typeof DASHBOARD_LAYOUT_DEFAULT_LOCALE_TEXT] ?? v])) as typeof DASHBOARD_LAYOUT_DEFAULT_LOCALE_TEXT;
   const base = useId();
   const root = useRef<HTMLDivElement | null>(null);
+  const setRef = useMergedRef(ref, root);
   const live = useRef<HTMLDivElement | null>(null);
   const label = (id: string): string => {
     const p = panels.find((x) => x.id === id);
@@ -308,11 +310,7 @@ export function DashboardLayout(props: DashboardLayoutProps): ReactElement {
   return (
     <div
       {...rest}
-      ref={(node) => {
-        root.current = node;
-        if (typeof ref === 'function') ref(node);
-        else if (ref) (ref as { current: HTMLDivElement | null }).current = node;
-      }}
+      ref={setRef}
       className={cx('salmon-dashboard', className)}
       style={rootStyle}
       data-stack-below={stack || undefined}

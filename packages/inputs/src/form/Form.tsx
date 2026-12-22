@@ -2,7 +2,7 @@
 
 import { use, useEffect, useLayoutEffect, useMemo, useRef, type FormEvent, type SubmitEvent, type FormHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { afterPress, FormContext, type FieldEntry, type FormContextValue, type ValidateOn, type ValidationBehavior, type ValidationErrors } from '@salmonui/core/internal/field/context';
-import { assignRef } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { LocaleContext, useLocaleText } from '@salmonui/core/internal/locale';
 import { compileValidationRules, firstMessage, NO_ERRORS, type FieldValidation, type StandardSchemaV1 } from '@salmonui/core/validation';
 import { messagesOf, onUserAction } from '../internal/field/field.js';
@@ -68,6 +68,7 @@ export function Form(props: FormProps): ReactNode {
   const { children, ref, validationBehavior = 'native', validateOn, validationErrors, onBeforeValidate, onValidate, onSubmit, onReset, noValidate, action, requiredMark, schema: _schema, ...rest } = props;
   const entries = useRef(new Set<FieldEntry>());
   const node = useRef<HTMLFormElement | null>(null);
+  const setRef = useMergedRef(ref, node);
   // Set while a submit replays after async rules settled.
   const replay = useRef(false);
   // The schema run shared by every field during one submit.
@@ -350,10 +351,7 @@ export function Form(props: FormProps): ReactNode {
         // Salmon shows the messages; the browser's bubbles stay off (still works through reportValidity()).
         noValidate={noValidate ?? true}
         data-required-mark={requiredMark}
-        ref={(el) => {
-          node.current = el;
-          assignRef(ref as never, el);
-        }}
+        ref={setRef}
         onSubmit={handleSubmit}
         onReset={handleReset}
       >

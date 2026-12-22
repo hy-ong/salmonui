@@ -6,7 +6,7 @@ import { Checkbox } from '../checkbox/Checkbox.js';
 import { Field } from '../form/Field.js';
 import { Form, type FormProps, type FormValidationResult } from '../form/Form.js';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
-import { assignRef } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import type { FieldSize, FieldValidationText } from '../internal/field/field.js';
 import { NumberField } from '../number-field/NumberField.js';
@@ -170,6 +170,7 @@ export function FormRenderer(props: FormRendererProps): ReactNode {
   const { schema, uiSchema, onSubmit, children, size, localeText: ownText, className, onValidate, onBeforeValidate, ref, ...rest } = props;
   const localeText = useLocaleText('formRenderer', ownText);
   const node = useRef<HTMLFormElement | null>(null);
+  const setRef = useMergedRef(ref, node);
   const latest = useRef(props);
   useEffect(() => {
     latest.current = props;
@@ -205,10 +206,7 @@ export function FormRenderer(props: FormRendererProps): ReactNode {
   return (
     <Form
       {...rest}
-      ref={(el: HTMLFormElement | null) => {
-        node.current = el;
-        assignRef(ref as never, el);
-      }}
+      ref={setRef}
       aria-label={labelled ? rest['aria-label'] : schema.title}
       className={className ? `salmon-form-renderer ${className}` : 'salmon-form-renderer'}
       onBeforeValidate={(event) => {

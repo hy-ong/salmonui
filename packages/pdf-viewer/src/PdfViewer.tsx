@@ -5,9 +5,10 @@
 // import() in an effect. React renders the page boxes in view and the text
 // markup overlay; the canvas, text and annotation layers are filled
 // imperatively by the engine inside elements React leaves empty.
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { Button } from '@salmonui/buttons/button';
 import { useLocaleText } from '@salmonui/core/internal/locale';
+import { assignRef, useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { Dialog, DialogBody, DialogFooter } from '@salmonui/overlays/dialog';
 import { TreeView } from '@salmonui/navigation/tree-view';
 import { INITIAL_VIEWPORT, THUMB_WIDTH, ViewerCore, type CoreSnapshot } from './core.js';
@@ -19,11 +20,6 @@ import type { PdfTextMarkupAnnotation, PdfViewerOutlineItem, PdfViewerProps } fr
 import { PDF_TO_CSS } from './zoom.js';
 
 const cx = (...names: Array<string | false | null | undefined>) => names.filter(Boolean).join(' ');
-
-function assignRef<T>(ref: Ref<T> | undefined, value: T | null): void {
-  if (typeof ref === 'function') ref(value);
-  else if (ref && typeof ref === 'object') (ref as { current: T | null }).current = value;
-}
 
 const useIsoLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -63,22 +59,9 @@ export function PdfViewer(props: PdfViewerProps): ReactNode {
     void core.load(src);
   }, [core, src, password]);
   useEffect(() => () => core.destroy(), [core]);
-  useIsoLayoutEffect(() => {
-    if (typeof actionsRef === 'function') actionsRef(core.actions);
-    else if (actionsRef) (actionsRef as { current: unknown }).current = core.actions;
-    return () => {
-      if (typeof actionsRef === 'function') actionsRef(null);
-      else if (actionsRef) (actionsRef as { current: unknown }).current = null;
-    };
-  }, [core, actionsRef]);
+  useIsoLayoutEffect(() => assignRef(actionsRef, core.actions), [core, actionsRef]);
 
-  const setRoot = useCallback(
-    (el: HTMLDivElement | null) => {
-      rootRef.current = el;
-      assignRef(ref, el);
-    },
-    [ref],
-  );
+  const setRoot = useMergedRef(ref, rootRef);
 
   const domProps: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(props)) if (!OWN_PROPS.has(key)) domProps[key] = value;

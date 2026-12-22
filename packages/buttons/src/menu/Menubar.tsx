@@ -20,6 +20,7 @@ import { useLocaleText } from '@salmonui/core/internal/locale';
 import { isRtl } from '@salmonui/core/internal/position';
 import { pressSource } from '@salmonui/core/internal/press';
 import { applyRovingMove, isTypeaheadKey, useTypeahead } from '@salmonui/core/internal/roving';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type { MenuActionEvent, MenuItemData, MenuOpenChangeReason, MenuSource, MenuSubmenuOpen } from './types.js';
 
 /** Why the open top-level menu changed; `'navigate'` is an arrow key or the pointer moving across the bar. */
@@ -315,12 +316,7 @@ export function Menubar(props: MenubarProps): ReactElement {
     el.scrollBy({ left: direction * (isRtl(el) ? -1 : 1) * el.clientWidth * 0.8, behavior: 'smooth' });
   };
   const text = { ...MENUBAR_DEFAULT_LOCALE_TEXT, ...useLocaleText('menubar', localeText) };
-  const setRef = (el: HTMLDivElement | null) => {
-    own.current = el;
-    // A callback ref's cleanup (React 19) is passed through.
-    if (typeof ref === 'function') return ref(el);
-    if (ref) ref.current = el;
-  };
+  const setRef = useMergedRef(ref, own);
   return (
     <div
       {...rest}
@@ -420,11 +416,7 @@ export function MenubarMenu(props: MenubarMenuProps): ReactElement {
     hoverDelay: bar.hoverDelay,
   });
   const popup = useMemo(() => ({ anchorRef: triggerRef as { current: HTMLElement | null }, side: 'block' as const, placement: 'bottom-start' as const, onOutside: () => root.close('outside', 'pointer') }), [root]);
-  const setRef = (el: HTMLDivElement | null) => {
-    triggerRef.current = el;
-    if (typeof ref === 'function') return ref(el);
-    if (ref) ref.current = el;
-  };
+  const setRef = useMergedRef(ref, triggerRef);
   return (
     <>
       <div
@@ -501,6 +493,7 @@ export interface MenubarItemProps extends TopItemDomProps {
 /** A top-level command or link without a menu. */
 export function MenubarItem(props: MenubarItemProps): ReactElement {
   const bar = useMenubar('MenubarItem');
+  const setRef = useMergedRef(props.ref);
   const { id, children, icon, disabled, textValue, href, target, onAction, render, className, style, ref, onClick, ...rest } = props;
   const common = {
     ...rest,
@@ -528,7 +521,7 @@ export function MenubarItem(props: MenubarItemProps): ReactElement {
   const body = <ItemBody icon={icon}>{children}</ItemBody>;
   if (render) {
     const link = href !== undefined && !disabled ? { href, ...(target !== undefined ? { target } : {}) } : {};
-    return render({ ...common, ...link, ref: (el: HTMLElement | null) => (typeof ref === 'function' ? ref(el) : ref ? (ref.current = el) : undefined), children: body } as MenuItemRenderProps);
+    return render({ ...common, ...link, ref: setRef, children: body } as MenuItemRenderProps);
   }
   return href !== undefined && !disabled ? (
     <a {...common} ref={ref as Ref<HTMLAnchorElement>} href={href} target={target}>

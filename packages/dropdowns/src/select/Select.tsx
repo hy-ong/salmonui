@@ -10,9 +10,10 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import type { DropdownValue } from '../dropdown/types.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { createTypeahead, isTypeaheadKey, typeahead as typeaheadMatch, TYPEAHEAD_MS } from '@salmonui/core/internal/roving';
-import { assignRef, changeEvent, isImeKey, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, TriggerSizer, ICON_CHEVRON, ICON_X, rootClass, joinLabels, partClass, partStyle, preventFocusLoss, sourceOf, useDropdownController, type DropdownController } from '../dropdown/core.js';
+import { changeEvent, isImeKey, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, TriggerSizer, ICON_CHEVRON, ICON_X, rootClass, joinLabels, partClass, partStyle, preventFocusLoss, sourceOf, useDropdownController, type DropdownController } from '../dropdown/core.js';
 import { DROPDOWN_DEFAULT_LOCALE_TEXT } from '../dropdown/locale.js';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 
 import { SELECT_ALL_ROW } from '../dropdown/core.js';
 import type { DropdownCommonProps, DropdownDomProps, DropdownEventSource, DropdownFieldProps, DropdownLocaleText, DropdownOpenChangeEvent, DropdownOpenChangeReason, DropdownSearchChangeEvent, DropdownValueChangeEvent } from '../dropdown/types.js';
@@ -381,7 +382,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
     }
   };
 
-  const setRef = useCallback((el: HTMLButtonElement | null) => assignRef(triggerRef, ref, el), [ref]);
+  const setRef = useMergedRef(ref, triggerRef);
 
   // Value display. Labels are read for the shown values only, so a large
   // selection (select all over 100,000 items) costs nothing here.

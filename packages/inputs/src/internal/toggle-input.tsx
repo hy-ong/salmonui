@@ -12,7 +12,7 @@
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { cx, FieldHelp, FieldStateContext, type FieldState } from './field/field.js';
-import { assignRef } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type { PressSource } from '@salmonui/core/internal/press';
 
 /** Where the label sits relative to the control. */
@@ -78,6 +78,7 @@ export interface ToggleInputProps extends Omit<InputHTMLAttributes<HTMLInputElem
  */
 export function ToggleInput({ type, kind, children, labelPlacement = 'end', parts, indeterminate, extra, controlled, ref, ...input }: ToggleInputProps): ReactNode {
   const node = useRef<HTMLInputElement | null>(null);
+  const setRef = useMergedRef(ref, node);
   const { checked } = input;
   // A native reset returns the input to its `checked` attribute, which React writes only at mount.
   useLayoutEffect(() => {
@@ -86,10 +87,7 @@ export function ToggleInput({ type, kind, children, labelPlacement = 'end', part
   const native = (
     <input
       {...input}
-      ref={(el) => {
-        node.current = el;
-        assignRef(ref, el);
-      }}
+      ref={setRef}
       type={type}
       className={cx('salmon-toggle-input', `salmon-toggle-${kind}`, parts?.input)}
       aria-checked={indeterminate ? 'mixed' : input['aria-checked']}
