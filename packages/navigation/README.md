@@ -1,6 +1,6 @@
 # @salmonui/navigation
 
-Accordion, Breadcrumbs, Carousel, SidebarLayout, SidebarMenu, Tabs, Toolbar, TreeView, Stepper and Pager for Salmon UI.
+Accordion, Breadcrumbs, Carousel, SidebarLayout, SidebarMenu, Tabs, Toolbar, TreeView, Stepper, Pager and Anchor for Salmon UI.
 
 ```sh
 npm install @salmonui/navigation @salmonui/core react react-dom
@@ -41,6 +41,7 @@ Public entry points:
 - `@salmonui/navigation/tree-view`
 - `@salmonui/navigation/stepper`
 - `@salmonui/navigation/pager`
+- `@salmonui/navigation/anchor`
 
 ## Documentation
 

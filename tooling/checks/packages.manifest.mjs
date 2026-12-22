@@ -284,18 +284,18 @@ export const PACKAGES = [
   {
     name: '@salmonui/navigation',
     dir: 'packages/navigation',
-    description: 'Accordion, Breadcrumbs, Carousel, SidebarLayout, SidebarMenu, Tabs, Toolbar, TreeView, Stepper and Pager for Salmon UI.',
+    description: 'Accordion, Breadcrumbs, Carousel, SidebarLayout, SidebarMenu, Tabs, Toolbar, TreeView, Stepper, Pager and Anchor for Salmon UI.',
     deps: ['@salmonui/core', '@salmonui/buttons'],
     optionalPeers: [],
     react: 'required',
     // The lazy overlay presentation of sidebar-layout renders the core dialog
     // and drawer markup; its rules are not carried (the sidebar budget), the
     // application imports @salmonui/overlays/drawer/styles.css with it.
-    families: ['accordion', 'breadcrumbs', 'carousel', 'sidebar-layout', 'sidebar-menu', 'tabs', 'toolbar', 'tree-view', 'stepper', 'pager'].map((n) =>
+    families: ['accordion', 'breadcrumbs', 'carousel', 'sidebar-layout', 'sidebar-menu', 'tabs', 'toolbar', 'tree-view', 'stepper', 'pager', 'anchor'].map((n) =>
       family(n, [n], ['breadcrumbs', 'tabs', 'toolbar'].includes(n) ? { notCarried: { menu: LAZY_MENU }, alsoImport: { menu: OVERFLOW_MENU } } : n === 'sidebar-layout' ? { alsoImport: { drawer: 'with the overlay presentation (`mode="overlay"` or below `collapseBelow`)', toolbar: 'with `SidebarHeader appBar`' } } : {}),
     ),
     extra: {},
-    classes: { accordion: ['salmon-accordion'], breadcrumbs: ['salmon-breadcrumbs'], carousel: ['salmon-carousel'], 'sidebar-layout': ['salmon-sidebar'], 'sidebar-menu': ['salmon-sidebar-menu'], tabs: ['salmon-tabs', 'salmon-tab'], toolbar: ['salmon-toolbar', 'salmon-app-bar'], 'tree-view': ['salmon-tree-view'], stepper: ['salmon-stepper'], pager: ['salmon-pager'] },
+    classes: { accordion: ['salmon-accordion'], breadcrumbs: ['salmon-breadcrumbs'], carousel: ['salmon-carousel'], 'sidebar-layout': ['salmon-sidebar'], 'sidebar-menu': ['salmon-sidebar-menu'], tabs: ['salmon-tabs', 'salmon-tab'], toolbar: ['salmon-toolbar', 'salmon-app-bar'], 'tree-view': ['salmon-tree-view'], stepper: ['salmon-stepper'], pager: ['salmon-pager'], anchor: ['salmon-anchor'] },
     thirdParty: [],
   },
   {

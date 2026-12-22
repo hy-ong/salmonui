@@ -406,6 +406,8 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'tree-view-drag-drop': () => import('./tree-view-drag-drop/Demo'),
   'breadcrumbs-basics': () => import('./breadcrumbs-basics/Demo'),
   'breadcrumbs-overflow': () => import('./breadcrumbs-overflow/Demo'),
+  'anchor': () => import('./anchor/Demo'),
+  'anchor-horizontal': () => import('./anchor-horizontal/Demo'),
   // Layout (category: layout).
   'popover': () => import('./popover/Demo'),
   'tooltip': () => import('./tooltip/Demo'),

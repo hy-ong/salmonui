@@ -406,7 +406,7 @@ const FAMILY_SUMMARIES: Readonly<Record<string, string>> = {
   editors: 'Rich text, Markdown and block editors, an image editor, a PDF viewer and document editor integrations.',
   inputs: 'Text, number, masked and one-time-code fields, checkboxes, sliders, color picker, file upload, forms and QueryBuilder.',
   layout: 'Dialog, Popover, Tooltip, Container, Stack, Grid, Empty State, Section, Table, Card, List, Avatar, Splitter, Timeline, Dashboard Layout, Affix and BorderBeam.',
-  navigation: 'Menus, Tabs, Toolbar, Tree View, Accordion, Breadcrumbs, Stepper, Pager, Sidebar and Carousel.',
+  navigation: 'Menus, Tabs, Toolbar, Tree View, Accordion, Breadcrumbs, Stepper, Pager, Sidebar, Carousel and Anchor.',
   notifications: 'Toast, Message, Badge, Spinner, Skeleton, Progress and Meter.',
 };
 

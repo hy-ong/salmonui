@@ -37,7 +37,7 @@ Documentation, guides and live demos: **https://salmonui.dev**
 | [`@salmonui/pivot-table`](packages/pivot-table) | PivotTable and PivotFieldList on a framework-agnostic pivot engine |
 | [`@salmonui/query-builder`](packages/query-builder) | QueryBuilder with SQL and MongoDB import and export |
 | [`@salmonui/charts`](packages/charts) | Chart, StockChart, Sparkline, PieChart, HeatMap, TreeMap, SankeyChart, Gauge, GeoMap, Barcode |
-| [`@salmonui/navigation`](packages/navigation) | Accordion, Breadcrumbs, Carousel, SidebarLayout, SidebarMenu, Tabs, Toolbar, TreeView, Stepper, Pager |
+| [`@salmonui/navigation`](packages/navigation) | Accordion, Breadcrumbs, Carousel, SidebarLayout, SidebarMenu, Tabs, Toolbar, TreeView, Stepper, Pager, Anchor |
 | [`@salmonui/layout`](packages/layout) | Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, DashboardLayout, Affix, BorderBeam |
 | [`@salmonui/overlays`](packages/overlays) | Dialog, AlertDialog, Drawer, Popover, Tooltip |
 | [`@salmonui/notifications`](packages/notifications) | Message, Toast, Badge, Progress, Spinner, Skeleton |

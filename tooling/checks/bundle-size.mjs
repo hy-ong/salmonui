@@ -394,6 +394,9 @@ export const BUDGETS = [
   { name: '@salmonui/navigation/pager', exports: ['@salmonui/navigation/pager'], scope: 'initial', budget: 3.5 * KB, external: [...CORE, ...REACT] },
   // 0.5.0 (2026-12-08): the size select's hover, disabled and field focus, measured 1.06 KB + 5 %.
   { name: '@salmonui/navigation/pager/styles.css', css: ['@salmonui/navigation/pager/styles.css'], budget: 1.12 * KB, external: [] },
+  // Anchor: estimates (2026-12-22), not measured yet.
+  { name: '@salmonui/navigation/anchor', exports: ['@salmonui/navigation/anchor'], scope: 'initial', budget: 2.4 * KB, external: [...CORE, ...REACT] },
+  { name: '@salmonui/navigation/anchor/styles.css', css: ['@salmonui/navigation/anchor/styles.css'], budget: 0.9 * KB, external: [] },
   // Kanban: measured 13.18 KB first load
   // (20 KB cap; drag and drop and the editor are lazy, 4.21 KB together), 17.39 KB all chunks, CSS 2.40 KB
   // (3 KB cap), each gated at the measured size plus about 5 % (2026-11-24).
