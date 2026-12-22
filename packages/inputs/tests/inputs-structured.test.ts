@@ -119,6 +119,10 @@ describe('NumberField markup', () => {
     const out = renderToString(h(NumberField<true>, { 'aria-label': 'x', stringMode: true, name: 'n', defaultValue: '12345678901234567890.123456789' }));
     assert.match(out, /value="12,345,678,901,234,567,890.123456789"/);
     assert.match(out, /type="hidden" name="n" value="12345678901234567890.123456789"/);
+    const formatted = (format: string, defaultValue: string) => renderToString(h(NumberField<true>, { 'aria-label': 'x', stringMode: true, format, defaultValue }));
+    assert.match(formatted('N9', '12345678901234567890.123456789'), /value="12,345,678,901,234,567,890.123456789"/);
+    assert.match(formatted('#,##0.0;(#,##0.0)', '-12345678901234567890.1'), /value="\(12,345,678,901,234,567,890.1\)"/);
+    assert.match(formatted('0.00%', '0.1234567890123456789'), /value="12.35%"/);
   });
 
   it('formatValue writes the text; stepperPlacement sides puts decrement first', () => {

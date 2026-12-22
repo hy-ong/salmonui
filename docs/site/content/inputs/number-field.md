@@ -40,12 +40,14 @@ import '@salmonui/inputs/number-field/styles.css';
 
 - `formatValue(value, { editing })` writes the text of a value instead, and
   `parseValue(text)` reads typed text (`null` for empty, `NaN` for text that
-  is not a number). With both, the focused field shows the formatted text
-  too; with `formatValue` alone it shows the raw number. Typing is never
-  reformatted under the caret.
+  is not a number). The focused field shows the formatted text too. Without
+  `parseValue` the locale's parsing reads it back (grouping, currency and
+  percent symbols); text it cannot read as the same value, such as `5 pcs`,
+  is replaced by the raw number while focused. Typing is never reformatted
+  under the caret.
 - `stringMode` makes the value a decimal string of any length. Stepping,
   clamping and rounding are exact, and `min`, `max` and `step` take
-  strings. `format` presets still format through a number.
+  strings. `format` presets and patterns write every digit they ask for.
 
 ```tsx
 <NumberField label="Rate" stringMode defaultValue="0.1234567890123456789" step="0.0000000000000000001" />
@@ -58,7 +60,7 @@ import '@salmonui/inputs/number-field/styles.css';
 
 - `min`, `max`, `step` (default 1). Float steps keep the
   step's precision (0.1 + 0.2 is 0.3).
-- `clampBehavior: 'blur'` (default) clamps on blur; `'none'` keeps the value
+- `clampBehavior: 'blur'` (default) clamps on blur and Enter; `'none'` keeps the value
   and reports the range error through the field (`aria-invalid`, the
   `validationMin` / `validationMax` messages).
 - `showStepper` (default true) shows increment and decrement buttons that
@@ -80,7 +82,7 @@ import '@salmonui/inputs/number-field/styles.css';
 | ArrowUp / ArrowDown | Step by `step` |
 | PageUp / PageDown | Step by ten steps |
 | Home / End | Go to `min` / `max` (when set) |
-| Enter | `onEnterPress` |
+| Enter | Rounds and clamps the value as on blur, then `onEnterPress` |
 | Escape | Clears a `clearable` field |
 
 Screen readers hear a spin button with `aria-valuenow`, `aria-valuemin`,

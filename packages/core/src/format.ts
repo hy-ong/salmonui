@@ -211,11 +211,14 @@ function toNumber(value: unknown): number | null {
   return null;
 }
 
+/** What `Intl` formats: a decimal string as it is, since a number holds only about 17 of its digits. */
+const exactOf = (value: unknown, n: number): number | string => (typeof value === 'string' && /^-?[\d.]+$/.test(value) ? value : n);
+
 function numberFormatter(descriptor: Extract<FormatDescriptor, { kind: 'number' }>, env: FormatEnvironment): (value: unknown) => string {
   const o = descriptor.options;
   if (descriptor.pattern !== null) {
     const sections = parseNumberSections(descriptor.pattern);
-    const section = (p: NumberPattern): ((n: number) => string) => {
+    const section = (p: NumberPattern): ((n: number | string) => string) => {
       const intlOptions: Intl.NumberFormatOptions = { ...p.options };
       if (o.useGrouping !== undefined) intlOptions.useGrouping = o.useGrouping;
       const optionsKey = JSON.stringify(intlOptions);
@@ -238,7 +241,7 @@ function numberFormatter(descriptor: Extract<FormatDescriptor, { kind: 'number' 
             suffix = p.suffix.split(CURRENCY_MARK).join(symbol);
           }
         }
-        return p.digits ? prefix + fmt.format(p.percent ? n * 100 : n) + suffix : prefix;
+        return p.digits ? prefix + fmt.format((p.percent ? (typeof n === 'string' ? `${n}e2` : n * 100) : n) as number) + suffix : prefix;
       };
     };
     const positive = section(sections.positive);
@@ -248,8 +251,9 @@ function numberFormatter(descriptor: Extract<FormatDescriptor, { kind: 'number' 
       const n = toNumber(value);
       if (n === null) return value == null ? '' : String(value);
       if (zero !== null && n === 0) return zero(0);
-      if (negative !== null && n < 0) return negative(-n);
-      return positive(n);
+      const exact = exactOf(value, n);
+      if (negative !== null && n < 0) return negative(typeof exact === 'string' ? exact.slice(1) : -n);
+      return positive(exact);
     };
   }
   const intlOptions: Intl.NumberFormatOptions = { style: descriptor.style };
@@ -268,7 +272,7 @@ function numberFormatter(descriptor: Extract<FormatDescriptor, { kind: 'number' 
       lastLocale = locale;
       fmt = cached(env, `n|${locale}|${optionsKey}`, () => new Intl.NumberFormat(locale, intlOptions));
     }
-    return fmt.format(n);
+    return fmt.format(exactOf(value, n) as number);
   };
 }
 
