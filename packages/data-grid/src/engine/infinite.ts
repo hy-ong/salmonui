@@ -162,6 +162,8 @@ function createInfiniteDriver<Row>(host: InfiniteHost<Row>): InfiniteDriver<Row>
   const abortInflight = (): void => {
     if (!inflight) return;
     inflight.controller.abort();
+    // The structural write still has to be re-read: the next read takes over.
+    if (inflight.reload) reloading = true;
     land();
     store.stats.aborted++;
   };
@@ -244,15 +246,18 @@ function createInfiniteDriver<Row>(host: InfiniteHost<Row>): InfiniteDriver<Row>
     });
     store.status = 'ready';
     store.error = null;
-    if (store.total !== null || store.highest >= extraEnd) extraEnd = Math.min(extraEnd, store.highest);
+    if (store.total !== null) extraEnd = Math.min(extraEnd, store.total);
     evict();
+    // `loadNext` is served: the window follows the viewport again.
+    if (store.highest >= extraEnd) extraEnd = 0;
     host.changed();
     pump(false);
   };
 
   const fail = (controller: AbortControllerLike, error: unknown): void => {
+    // Reads aborted here are no longer current; an AbortError of a current read is the source's own (a timeout, a superseded channel).
     if (!current(controller)) return;
-    if ((error as { name?: unknown } | null)?.name === 'AbortError') return;
+    if ((inflight as InFlight).reload) reloading = true;
     land();
     store.status = 'error';
     store.error = error;

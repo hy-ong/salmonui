@@ -224,9 +224,12 @@ export class InfiniteStore<Row> {
       if (info.exactEnd) {
         // Rows past the end were removed by the write: drop their blocks.
         for (const b of [...next.keys()]) if (b * B >= end) this.drop(next, b);
-        this.highest = end;
       }
-      this.total = Math.max(this.highest, end);
+      // Only blocks still held prove rows past `end`: dropped blocks may have been removed at the source.
+      let held = 0;
+      for (const [b, block] of next) held = Math.max(held, b * B + block.rows.length);
+      this.highest = held;
+      this.total = Math.max(held, end);
       this.hasMore = false;
     } else if (this.total === null) this.hasMore = true;
     if (this.total !== null && this.highest > this.total) this.highest = this.total;

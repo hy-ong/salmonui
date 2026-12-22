@@ -60,6 +60,7 @@ function fakeRemote(all: Item[], opts: FakeOptions = {}) {
   const listeners = new Set<(e: DataSourceEvent<Item>) => void>();
   const writes: WriteRequest<Item>[] = [];
   let fail = false;
+  let failName = 'Error';
   const answer = (request: DataSourceRequest): DataSourceResult<Item> => {
     let rows = all;
     const sort = request.query.sorting[0];
@@ -83,7 +84,7 @@ function fakeRemote(all: Item[], opts: FakeOptions = {}) {
         request.signal.addEventListener?.('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })));
         settles.push(() => {
           if (request.signal.aborted) return;
-          if (fail) reject(new Error('boom'));
+          if (fail) reject(Object.assign(new Error('boom'), { name: failName }));
           else resolve(answer(request));
         });
       });
@@ -125,8 +126,9 @@ function fakeRemote(all: Item[], opts: FakeOptions = {}) {
     emit(event: DataSourceEvent<Item>) {
       for (const l of listeners) l(event);
     },
-    setFail(v: boolean) {
+    setFail(v: boolean, name = 'Error') {
       fail = v;
+      failName = name;
     },
   };
 }
@@ -473,6 +475,77 @@ describe('infinite scroll', () => {
     assert.equal(engine.getSnapshot().rows.count, 449);
     assert.equal(engine.getRow('r449'), undefined);
     assert.equal(inf.getStatus().hasMore, false);
+  });
+
+  it('drops the rows past the real end when many rows of an unknown total were removed while the viewport was away', async () => {
+    const all = items(1_000);
+    const { engine, remote, inf, clock } = setup(all, { blockSize: 100, initialBlocks: 10 }, { total: false });
+    await remote.flush();
+    assert.equal(engine.getSnapshot().rows.count, 1_000);
+    inf.ensureRange(0, 20);
+    all.length = 850;
+    remote.emit({ type: 'reset', rows: [] });
+    await remote.flush();
+    // The renderer reports the last rows of the current count.
+    for (let i = 0; i < 4; i++) {
+      const count = engine.getSnapshot().rows.count;
+      inf.ensureRange(count - 20, count);
+      clock.advance(60);
+      await remote.flush();
+    }
+    assert.equal(engine.getSnapshot().rows.count, 850);
+    assert.ok(inf.isRowLoaded(849));
+    const reads = remote.requests.length;
+    clock.advance(60);
+    await remote.flush();
+    assert.equal(remote.requests.length, reads, 'no block past the end is requested again and again');
+  });
+
+  it('a retried reload after a structural write still ends the data exactly', async () => {
+    const all = items(450);
+    const { engine, remote, inf, clock } = setup(all, { blockSize: 100, initialBlocks: 5 }, { total: false });
+    await remote.flush();
+    inf.ensureRange(400, 450);
+    all.length = 390;
+    remote.setFail(true);
+    remote.emit({ type: 'reset', rows: [] });
+    await remote.flush();
+    assert.equal(inf.getStatus().status, 'error');
+    remote.setFail(false);
+    engine.dispatch({ type: 'infiniteScroll.retry' } as never);
+    clock.advance(60);
+    await remote.flush();
+    assert.equal(engine.getSnapshot().rows.count, 390);
+    assert.equal(engine.getRow('r420'), undefined, 'the removed rows are gone');
+  });
+
+  it('a source that aborts a read itself (its own timeout) reports an error that can be retried', async () => {
+    const { engine, remote, inf } = setup(items(1_000), { blockSize: 100, initialBlocks: 1 });
+    remote.setFail(true, 'AbortError');
+    await remote.flush();
+    assert.equal(inf.getStatus().status, 'error');
+    remote.setFail(false);
+    assert.equal(engine.dispatch({ type: 'infiniteScroll.retry' } as never).status, 'applied');
+    await remote.flush();
+    assert.ok(inf.isRowLoaded(50));
+  });
+
+  it('loadNext does not widen the window after its block loaded', async () => {
+    const { engine, remote, inf, clock } = setup(items(100_000), { blockSize: 100, initialBlocks: 1, cache: true, maxBlocks: 3, threshold: 10 });
+    await remote.flush();
+    for (let i = 0; i < 5; i++) {
+      engine.dispatch({ type: 'infiniteScroll.loadNext' } as never);
+      await remote.flush();
+    }
+    assert.ok(inf.isRowLoaded(550));
+    inf.ensureRange(5_000, 5_020);
+    clock.advance(60);
+    await remote.flush();
+    inf.ensureRange(0, 20);
+    clock.advance(60);
+    await remote.flush();
+    assert.deepEqual(remote.requests.at(-1)?.range, { start: 0, end: 100 }, 'only the block under the viewport');
+    assert.ok(inf.getStatus().loadedRowCount <= 300);
   });
 
   it('renders a seeded first block synchronously and does not request it again (SSR)', async () => {
