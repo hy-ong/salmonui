@@ -231,7 +231,7 @@
   background: color-mix(in srgb, var(--salmon-text-primary) 14%, transparent);
 }
 
-.salmon-color-picker-button[data-primary] {
+.salmon-color-picker-button[data-primary]:not(:disabled) {
   color: var(--salmon-color-primary-on);
   background: var(--salmon-color-primary);
   border-color: var(--salmon-color-primary);

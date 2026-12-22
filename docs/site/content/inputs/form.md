@@ -221,7 +221,8 @@ every field inside whose control is required (`required` or
 `aria-required`), including `Select`, `Combobox`, `DatePicker`,
 `DateRangePicker` and `TimePicker` labels. A `validation.required` rule
 sets `aria-required` on the control, so it marks the label too. A
-`Slider` or `SignaturePad` (whose roles take no `aria-required`) carries
+`Slider`, `SignaturePad` or `ColorPicker` (whose roles take no
+`aria-required`) carries
 `data-required` on its root instead:
 
 ```tsx

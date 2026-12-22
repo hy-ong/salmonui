@@ -66,7 +66,7 @@ class HsvColor implements Color {
     const a = fixed(this.alpha, 3);
     if (format === 'hsl') {
       const { h, s, l } = this.toHsl();
-      const body = `${fixed(h, 1)}, ${fixed(s, 1)}%, ${fixed(l, 1)}%`;
+      const body = `${fixed(h, 1) % 360}, ${fixed(s, 1)}%, ${fixed(l, 1)}%`;
       return a < 1 ? `hsla(${body}, ${a})` : `hsl(${body})`;
     }
     const { r, g, b } = this.toRgb();

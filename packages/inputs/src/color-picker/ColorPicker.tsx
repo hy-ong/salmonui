@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
-import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
+import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, useRequiredDescription, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
 import { assignRef, useFormReset } from '@salmonui/core/internal/form';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { toColor, type Color, type ColorFormat } from './color.js';
@@ -177,7 +177,9 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const hiddenRef = useRef<HTMLInputElement | null>(null);
-  const field = useField({ ...props, localeText: t, value, inputRef: hiddenRef, focusRef: triggerRef, revealOnChange: true });
+  const field = useField({ ...props, localeText: t, validation: props.required ? { required: true, ...props.validation } : props.validation, value, inputRef: hiddenRef, focusRef: triggerRef, revealOnChange: true });
+  // A button takes no aria-required: the requirement goes into its description.
+  const required = useRequiredDescription(field, field.inputProps['aria-required'] === true, t);
   const id = useId();
   const swatchId = `${id}s`;
   const popupId = `${id}p`;
@@ -247,7 +249,8 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
     if (!event.defaultPrevented) setMode(next);
   };
 
-  useFormReset(rootRef, () => {
+  // The hidden input knows its form also when it is outside of it (`form`).
+  useFormReset(props.name ? hiddenRef : rootRef, () => {
     if (props.value !== undefined) return;
     const c = toColor(initial);
     if (c) setWorking(c);
@@ -334,7 +337,7 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
   const labelled = props.label != null && props.label !== false;
   return (
     <FieldStateContext value={field}>
-      <div ref={rootRef} className={cx('salmon-field salmon-color-picker', props.className)} style={props.style} data-size={props.size ?? 'md'} data-inline={inline ? '' : undefined} {...field.rootProps}>
+      <div ref={rootRef} className={cx('salmon-field salmon-color-picker', props.className)} style={props.style} data-size={props.size ?? 'md'} data-inline={inline ? '' : undefined} data-required={field.inputProps['aria-required'] ? '' : undefined} {...field.rootProps}>
         {inline ? (
           labelled ? (
             <div className="salmon-field-label" id={field.labelId}>
@@ -351,7 +354,7 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
             id={field.inputId}
             aria-labelledby={labelled ? field.labelId : undefined}
             aria-label={labelled ? undefined : (props['aria-label'] ?? t?.dialog ?? 'Color picker')}
-            aria-describedby={field.inputProps['aria-describedby']}
+            aria-describedby={required.describedBy}
             className="salmon-color-picker-inline"
           >
             {panel}
@@ -366,6 +369,8 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
             className="salmon-input-group salmon-color-picker-trigger"
             data-size={props.size ?? 'md'}
             {...field.inputProps}
+            aria-required={undefined}
+            aria-describedby={required.describedBy}
             aria-labelledby={labelled ? `${field.labelId} ${swatchId}` : undefined}
             aria-haspopup="dialog"
             aria-expanded={open}
@@ -405,6 +410,7 @@ export function ColorPicker(props: ColorPickerProps): ReactNode {
           </Overlay>
         ) : null}
         {props.name ? <input ref={hiddenRef} type="hidden" name={props.name} form={props.form} value={value ?? ''} disabled={disabled} /> : null}
+        {required.part}
         <FieldHelp field={field} description={props.description} />
       </div>
     </FieldStateContext>

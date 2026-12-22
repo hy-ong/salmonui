@@ -41,6 +41,12 @@ describe('Color math', () => {
     assert.equal(a.toString('hsl'), 'hsla(120, 100%, 25.1%, 0.5)');
   });
 
+  it('a hue that rounds to 360 serializes as 0, as it parses', () => {
+    const text = hsvColor(359.99, 100, 100).toString('hsl');
+    assert.equal(text, 'hsl(0, 100%, 50%)');
+    assert.equal(parseColor(text).toString('hsl'), text);
+  });
+
   it('round-trips: hex -> any format -> hex is exact for every 8-bit channel sample', () => {
     const formats: ColorFormat[] = ['hexa', 'rgb', 'hsl'];
     for (let r = 0; r < 256; r += 17)
@@ -95,6 +101,14 @@ describe('ColorPicker markup', () => {
     assert.match(out, /role="img" aria-label="dark vibrant green"/);
     assert.match(out, /<input type="hidden" name="brand" value="#008000ff"/);
     assert.equal(count(out, /role="dialog"/g), 0);  });
+
+  it('required describes the trigger with the required message (a button takes no aria-required)', () => {
+    const out = html(h(ColorPicker, { label: 'Color', defaultValue: null, required: true }));
+    assert.match(out, /^<div[^>]*data-required=""/);
+    const id = /<button[^>]*aria-describedby="([^" ]+)"/.exec(out)?.[1];
+    assert.ok(id && out.includes(`<span id="${id}" hidden="">This field is required.</span>`));
+    assert.doesNotMatch(out, /aria-required/);
+  });
 
   it('valueFormat serializes the default value', () => {
     assert.match(html(h(ColorPicker, { name: 'c', valueFormat: 'rgb' })), /value="rgb\(0, 128, 0\)"/);
