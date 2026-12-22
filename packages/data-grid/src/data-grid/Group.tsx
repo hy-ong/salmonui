@@ -188,13 +188,22 @@ function DataGridGroupPanelImpl({ width, dir }: DataGridGroupPanelProps) {
     const panel = chip.parentElement;
     if (!panel) return;
     const startX = event.clientX;
+    const pointerId = event.pointerId;
     let dragging = false;
     let to = index;
+    const stop = (): void => {
+      chip.removeEventListener('pointermove', move);
+      chip.removeEventListener('pointerup', end);
+      chip.removeEventListener('pointercancel', end);
+    };
     const move = (e: PointerEvent): void => {
+      if (e.pointerId !== pointerId) return;
       if (!dragging) {
+        // Released outside the chip before the drag captured the pointer: its pointerup never came here.
+        if ((e.buttons & 1) === 0) return stop();
         if (Math.abs(e.clientX - startX) < 5) return;
         dragging = true;
-        chip.setPointerCapture(e.pointerId);
+        chip.setPointerCapture(pointerId);
         chip.dataset['dragging'] = '';
       }
       const chips = [...panel.querySelectorAll<HTMLElement>('.salmon-data-grid-group-chip')];
@@ -211,9 +220,8 @@ function DataGridGroupPanelImpl({ width, dir }: DataGridGroupPanelProps) {
       chip.style.transform = `translateX(${e.clientX - startX}px)`;
     };
     const end = (e: PointerEvent): void => {
-      chip.removeEventListener('pointermove', move);
-      chip.removeEventListener('pointerup', end);
-      chip.removeEventListener('pointercancel', end);
+      if (e.pointerId !== pointerId) return;
+      stop();
       if (!dragging) return;
       delete chip.dataset['dragging'];
       chip.style.transform = '';
