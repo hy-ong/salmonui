@@ -160,7 +160,7 @@ export function Accordion(props: AccordionProps): ReactElement {
     onKeyDown?.(event);
     const el = root.current;
     const target = event.target as HTMLElement;
-    if (event.defaultPrevented || !el || !target.matches(TRIGGER) || target.closest('.salmon-accordion') !== el) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || !el || !target.matches(TRIGGER) || target.closest('.salmon-accordion') !== el) return;
     const move = rovingMove(event.key, { orientation: 'vertical' });
     if (!move) return;
     const headers = [...el.querySelectorAll<HTMLElement>(TRIGGER)].filter((h) => h.closest('.salmon-accordion') === el);
@@ -195,7 +195,12 @@ const chevron = (
  * `.salmon-accordion-content`. `ref` is the item `<div>`.
  */
 export function AccordionItem(props: AccordionItemProps): ReactElement | null {
-  const { value, header, icon, disabled: ownDisabled, hidden, keepMounted, forceMount, headerProps, panelProps, children, className, ref, ...rest } = props;
+  return props.hidden ? null : <ShownItem {...props} />;
+}
+
+// Its own component: `useCollapse` sets up the panel element on mount, so an item shown again mounts anew.
+function ShownItem(props: AccordionItemProps): ReactElement {
+  const { value, header, icon, disabled: ownDisabled, hidden: _hidden, keepMounted, forceMount, headerProps, panelProps, children, className, ref, ...rest } = props;
   const ctx = use(AccordionContext);
   const id = useId();
   const open = ctx ? ctx.expanded.includes(value) : false;
@@ -209,7 +214,6 @@ export function AccordionItem(props: AccordionItemProps): ReactElement | null {
       if (!disabled) ctx?.toggle(value, 'find');
     },
   });
-  if (hidden) return null;
   const headerId = `${id}h`;
   const panelId = `${id}p`;
   const Heading = `h${ctx?.level ?? 3}` as 'h3';
