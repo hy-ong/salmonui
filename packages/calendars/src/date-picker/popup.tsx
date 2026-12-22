@@ -5,26 +5,38 @@
 // picker popup. Loaded when idle after mount (DatePicker.tsx).
 
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { compare, plainTime, toPlainDate, toPlainTime, type PlainDate, type PlainDateTime, type PlainTime } from '@salmonui/core/internal/dates/index';
+import { compare, plainTime, toPlainDate, toPlainTime, wallOf, type PlainDate, type PlainDateTime, type PlainTime } from '@salmonui/core/internal/dates/index';
 import { useLocale } from '@salmonui/core/internal/locale';
 import { Calendar, type CalendarSingleProps } from '../calendar.js';
 import { TimeField, type TimeFieldProps } from '../date-field/TimeField.js';
 import { defined, formatText, sourceOf, type ChangeSource } from '../internal/picker.js';
-import { PickerPopup, useActiveDescendant, type PickerPopupProps } from '../internal/picker-popup.js';
-import { valueOf } from '../internal/picker-values.js';
+import { PickerActions, PickerPopup, useActiveDescendant, type PickerPopupProps } from '../internal/picker-popup.js';
+import { TIME_GRANULARITIES, valueOf } from '../internal/picker-values.js';
+import { PresetList } from '../internal/PresetList.js';
+import { TimeColumns } from '../internal/TimeColumns.js';
+import type { TimeColumnsOptions } from '../internal/time-columns.js';
 import { TimeList } from '../internal/TimeList.js';
 import { compareTimes, nearestOption, timeListKey, timeOfDayMs, timeOptions } from '../internal/time-list.js';
-import type { DatePickerCalendarProps, DatePickerGranularity, DatePickerLocaleText } from './DatePicker.js';
-
-const TIME_GRANULARITIES = new Set<DatePickerGranularity>(['hour', 'minute', 'second']);
+import type { DatePickerCalendarProps, DatePickerGranularity, DatePickerLocaleText, DatePickerProps, DatePreset } from './DatePicker.js';
 
 type ContentProps = PopupContentProps;
 
-interface PopupContentProps extends DatePickerCalendarProps {
+type Value = PlainDate | PlainDateTime;
+
+interface PopupContentProps extends DatePickerCalendarProps, TimeColumnsOptions {
   readonly mode: 'popover' | 'modal';
   readonly value: PlainDate | PlainDateTime | null;
   readonly granularity: DatePickerGranularity;
-  readonly calendarGranularity: 'day' | 'month' | 'year';
+  /** The time part is columns, not a list. */
+  readonly columns: boolean;
+  readonly confirm: boolean;
+  readonly firstDay: number;
+  readonly presets?: readonly DatePreset[] | undefined;
+  readonly showNowButton?: boolean | undefined;
+  readonly isTimeDisabled?: DatePickerProps['isTimeDisabled'];
+  readonly format?: DatePickerProps['format'];
+  /** Why a value cannot be chosen (`''` when it can). */
+  readonly problemOf: (v: Value | null) => string;
   readonly min: PlainDate | PlainDateTime | null;
   readonly max: PlainDate | PlainDateTime | null;
   readonly minTime: PlainTime | null;
@@ -41,6 +53,8 @@ interface PopupContentProps extends DatePickerCalendarProps {
   readonly formatTime: (t: PlainTime) => string;
   onDate(date: PlainDate, source: ChangeSource): void;
   onTime(time: PlainTime, source: ChangeSource, close: boolean): void;
+  onCommit(value: Value, source: ChangeSource, reason: 'preset' | 'now' | 'apply'): void;
+  onCancel(source: ChangeSource): void;
   onClose(source: ChangeSource): void;
 }
 
@@ -61,6 +75,10 @@ function DatePickerPopupContent(props: PopupContentProps) {
   const hiKey = hi ? timeOfDayMs(hi) : -1;
   const options = useMemo(() => (withTime ? timeOptions(step, loKey >= 0 ? msTime(loKey) : null, hiKey >= 0 ? msTime(hiKey) : null) : []), [withTime, step, loKey, hiKey]);
   const time = withTime && value ? toPlainTime(value as PlainDateTime) : null;
+  // Preset functions run once per open, on the client.
+  const [presets] = useState(() => (props.presets ?? []).map((preset) => ({ label: preset.label, value: valueOf(typeof preset.value === 'function' ? preset.value() : preset.value, granularity, props.zone, props.firstDay) })));
+  const now = props.showNowButton && withTime ? valueOf(wallOf(Date.now(), props.zone ?? undefined), granularity, null) : null;
+  const timeOff = (t: PlainTime): boolean => (lo !== null && compareTimes(t, lo) < 0) || (hi !== null && compareTimes(t, hi) > 0) || Boolean(props.isTimeDisabled?.(t, day));
   const nearest = (): number => nearestOption(options, time ?? (props.placeholderValue && withTime ? toPlainTime(props.placeholderValue as PlainDateTime) : null));
   const [active, setActive] = useState(nearest);
   // Another day can change the time or, on a boundary day, the options: the active option follows the value.
@@ -72,7 +90,7 @@ function DatePickerPopupContent(props: PopupContentProps) {
   }
   const controlRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
-  useActiveDescendant(withTime, controlRef, props.listId, active >= 0 ? `${props.listId}-${active}` : null);
+  useActiveDescendant(withTime && !props.columns, controlRef, props.listId, active >= 0 ? `${props.listId}-${active}` : null);
   // Focus the selected day (else placeholderValue, else today) once the calendar is rendered.
   useLayoutEffect(() => {
     bodyRef.current?.querySelector<HTMLElement>('[data-salmon-focus]')?.focus({ preventScroll: true });
@@ -80,7 +98,7 @@ function DatePickerPopupContent(props: PopupContentProps) {
 
   const focus = props.defaultFocusedValue;
   const initialFocus = (focus !== undefined ? (valueOf(focus, 'day', props.zone) as PlainDate | null) : null) ?? selectedDay ?? dayOf(props.placeholderValue);
-  const disabledOption = (): boolean => false;
+  const disabledOption = (i: number): boolean => Boolean(options[i] && timeOff(options[i]));
 
   const onTimeKey = (e: KeyboardEvent<HTMLDivElement>): void => {
     // Alt+Up closes the popup.
@@ -91,11 +109,19 @@ function DatePickerPopupContent(props: PopupContentProps) {
     e.stopPropagation();
     if (next === 'select') {
       const t = options[active];
-      if (t) props.onTime(t, 'keyboard', true);
+      if (t && !timeOff(t)) props.onTime(t, 'keyboard', true);
     } else if (next >= 0) setActive(next);
   };
   return (
-    <div ref={bodyRef} className="salmon-date-picker__body">
+    <div ref={bodyRef} className="salmon-date-picker__body" data-presets={presets.length ? '' : undefined}>
+      <PresetList
+        aria-label={formatText(props.text.presets, {}, locale)}
+        items={presets.map((preset) => ({ label: preset.label, selected: preset.value !== null && value !== null && compare(preset.value, value) === 0, disabled: preset.value === null || props.problemOf(preset.value) !== '' }))}
+        onChoose={(i, source) => {
+          const next = presets[i]?.value;
+          if (next) props.onCommit(next, source, 'preset');
+        }}
+      />
       <Calendar
         {...(defined({
           value: selectedDay,
@@ -106,11 +132,13 @@ function DatePickerPopupContent(props: PopupContentProps) {
           defaultView: props.defaultView,
           onViewChange: props.onViewChange,
           onValueChange: (d: PlainDate | null, details: { source: 'pointer' | 'keyboard' | 'api' }) => d && props.onDate(d, details.source),
-          granularity: props.calendarGranularity,
+          granularity: withTime ? 'day' : granularity,
           min: dayOf(min) ?? undefined,
           max: dayOf(max) ?? undefined,
           isDateDisabled: props.isDateDisabled,
           renderDay: props.renderDay,
+          renderCell: props.renderCell,
+          renderHeader: props.renderHeader,
           getDayProps: props.getDayProps,
           firstDayOfWeek: props.firstDayOfWeek,
           showWeekNumbers: props.showWeekNumbers,
@@ -123,7 +151,30 @@ function DatePickerPopupContent(props: PopupContentProps) {
           timeZone: props.timeZone,
         }) as CalendarSingleProps)}
       />
-      {withTime ? (
+      {props.columns ? (
+        <div className="salmon-date-picker__time">
+          <TimeColumns
+            id={props.listId}
+            aria-label={formatText(props.text.time, {}, locale)}
+            locale={locale}
+            granularity={granularity as 'hour' | 'minute' | 'second'}
+            format={props.format}
+            hourCycle={props.hourCycle}
+            hourStep={props.hourStep}
+            minuteStep={props.minuteStep}
+            secondStep={props.secondStep}
+            hideDisabledOptions={props.hideDisabledOptions}
+            changeOnScroll={props.changeOnScroll}
+            value={time}
+            isDisabled={timeOff}
+            onChange={(t, source) => props.onTime(t, source, false)}
+            onEnter={() => {
+              if (!props.confirm) props.onClose('keyboard');
+              else if (value && !props.problemOf(value)) props.onCommit(value, 'keyboard', 'apply');
+            }}
+          />
+        </div>
+      ) : withTime ? (
         <div className="salmon-date-picker__time" ref={controlRef} onKeyDownCapture={onTimeKey}>
           <TimeField
             {...(defined({
@@ -150,19 +201,23 @@ function DatePickerPopupContent(props: PopupContentProps) {
             selected={time}
             active={active}
             format={props.formatTime}
+            isDisabled={props.isTimeDisabled && timeOff}
             aria-label={formatText(props.text.timeList, {}, locale)}
             onActiveChange={setActive}
             onSelect={(t, e) => props.onTime(t, sourceOf(e), true)}
           />
         </div>
       ) : null}
-      {props.mode === 'modal' ? (
-        <div className="salmon-picker__actions">
-          <button type="button" className="salmon-picker__button" onClick={(e) => props.onClose(sourceOf(e))}>
-            {formatText(props.text.close, {}, locale)}
-          </button>
-        </div>
-      ) : null}
+      <PickerActions
+        now={now ? formatText(props.text.now, {}, locale) : undefined}
+        nowDisabled={props.problemOf(now) !== ''}
+        onNow={(source) => now && props.onCommit(now, source, 'now')}
+        cancel={props.confirm ? formatText(props.text.cancel, {}, locale) : props.mode === 'modal' ? formatText(props.text.close, {}, locale) : undefined}
+        onCancel={props.confirm ? props.onCancel : props.onClose}
+        apply={props.confirm ? formatText(props.text.apply, {}, locale) : undefined}
+        applyDisabled={value === null || props.problemOf(value) !== ''}
+        onApply={(source) => value && props.onCommit(value, source, 'apply')}
+      />
     </div>
   );
 }

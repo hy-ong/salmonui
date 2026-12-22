@@ -7,13 +7,13 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 // CSS: `@salmonui/calendars/date-picker/styles.css`.
 
 export { DatePicker, DATE_PICKER_DEFAULT_LOCALE_TEXT } from './date-picker/DatePicker.js';
-export type { DatePickerCalendarProps, DatePickerGranularity, DatePickerLocaleText, DatePickerProps, DatePickerValueChangeDetails } from './date-picker/DatePicker.js';
+export type { DatePickerCalendarProps, DatePickerGranularity, DatePickerLocaleText, DatePickerMultipleProps, DatePickerProps, DatePickerValueChangeDetails, DatePreset } from './date-picker/DatePicker.js';
 export { DateField } from './date-field/DateField.js';
 export type { DateFieldDateProps, DateFieldDateTimeProps, DateFieldProps } from './date-field/DateField.js';
 export type { FieldBaseProps, FieldChangeDetails, FieldLocaleText } from './date-field/types.js';
-export type { CalendarDayContext, CalendarDayProps, CalendarView } from './calendar/types.js';
+export type { CalendarCellContext, CalendarDayContext, CalendarDayProps, CalendarHeaderContext, CalendarView } from './calendar/types.js';
 export type { TimeOptionContext } from './internal/time-list.js';
-export type { ChangeSource, PickerHandle, PickerOpenChangeDetails, PickerMessage, PopupMode } from './internal/picker.js';
+export type { ChangeSource, PickerHandle, PickerOpenChangeDetails, PickerMessage, PickerPlacement, PickerVariant, PopupMode } from './internal/picker.js';
 export { getRangeDays, toDate, toPlainDate, toPlainDateTime, toPlainTime } from '@salmonui/core/dates';
 export type { DateInput, DateRange, DateTimeInput, PlainDate, PlainDateLike, PlainDateTime, PlainDateTimeLike, PlainTime, PlainTimeLike, TimeInput, WeekRule, WeekdayFormat } from '@salmonui/core/dates';
 
