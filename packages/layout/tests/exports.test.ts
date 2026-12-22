@@ -15,4 +15,8 @@ describeExportSurface('@salmonui/layout', {
   './timeline': ['Timeline', 'TimelineItem'],
   './list': ['List', 'ListItem'],
   './dashboard-layout': ['DashboardLayout', 'DashboardLayoutPanel'],
+  './image': ['Image', 'ImagePreviewGroup'],
+  './result': ['Result'],
+  './watermark': ['Watermark'],
+  './masonry': ['Masonry', 'MasonryItem'],
 });

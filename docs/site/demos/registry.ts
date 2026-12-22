@@ -439,6 +439,11 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'admin-page': () => import('./admin-page/Demo'),
   'sign-in-page': () => import('./sign-in-page/Demo'),
   'dashboard-layout': () => import('./dashboard-layout/Demo'),
+  'image': () => import('./image/Demo'),
+  'image-preview-group': () => import('./image-preview-group/Demo'),
+  'layout-result': () => import('./layout-result/Demo'),
+  'watermark': () => import('./watermark/Demo'),
+  'masonry': () => import('./masonry/Demo'),
   // Data Visualization category: Kanban.
   'kanban-basics': () => import('./kanban-basics/Demo'),
   'kanban-swimlanes': () => import('./kanban-swimlanes/Demo'),

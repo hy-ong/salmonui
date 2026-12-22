@@ -1,7 +1,7 @@
 {
   "name": "@salmonui/layout",
   "version": "0.7.0",
-  "description": "Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List and DashboardLayout for Salmon UI.",
+  "description": "Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, DashboardLayout, Image, Result, Watermark and Masonry for Salmon UI.",
   "keywords": [
     "react",
     "react19",
@@ -20,7 +20,11 @@
     "avatar",
     "timeline",
     "list",
-    "dashboard"
+    "dashboard",
+    "image",
+    "result",
+    "watermark",
+    "masonry"
   ],
   "license": "MIT",
   "repository": {
@@ -85,6 +89,22 @@
       "types": "./dist/dashboard-layout.d.ts",
       "import": "./dist/dashboard-layout.js"
     },
+    "./image": {
+      "types": "./dist/image.d.ts",
+      "import": "./dist/image.js"
+    },
+    "./result": {
+      "types": "./dist/result.d.ts",
+      "import": "./dist/result.js"
+    },
+    "./watermark": {
+      "types": "./dist/watermark.d.ts",
+      "import": "./dist/watermark.js"
+    },
+    "./masonry": {
+      "types": "./dist/masonry.d.ts",
+      "import": "./dist/masonry.js"
+    },
     "./container/styles.css": "./dist/container.css",
     "./stack/styles.css": "./dist/stack.css",
     "./grid/styles.css": "./dist/grid.css",
@@ -97,6 +117,10 @@
     "./timeline/styles.css": "./dist/timeline.css",
     "./list/styles.css": "./dist/list.css",
     "./dashboard-layout/styles.css": "./dist/dashboard-layout.css",
+    "./image/styles.css": "./dist/image.css",
+    "./result/styles.css": "./dist/result.css",
+    "./watermark/styles.css": "./dist/watermark.css",
+    "./masonry/styles.css": "./dist/masonry.css",
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
