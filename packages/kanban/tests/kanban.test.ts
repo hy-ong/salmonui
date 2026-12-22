@@ -6,7 +6,8 @@ import { describe, it } from 'node:test';
 import { createElement, type ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { Kanban, KanbanColumn, KANBAN_DEFAULT_LOCALE_TEXT, type KanbanColumnDef, type KanbanProps } from '@salmonui/kanban';
-import { buildBoard, canDropInto, limitOf, moveRows, navigate, orderColumns, withField } from '../dist/kanban/model.js';
+import KanbanEditor from '../dist/kanban/editor.js';
+import { buildBoard, canDropInto, limitOf, moveRows, navigate, orderColumns, sortCards, withField } from '../dist/kanban/model.js';
 import { createCardWindow } from '../dist/kanban/window.js';
 
 interface Task {
@@ -163,6 +164,13 @@ describe('Kanban server rendering', () => {
     assert.deepEqual(cardOrder(cellOf(render({ sort: { by: 'data' } }), 'todo')), ['n1', 'n5']);
   });
 
+  it('sorts Date fields by time', () => {
+    // As text, 'Fri Jan 02' sorts before 'Thu Jan 01'.
+    const entry = (id: string, due: Date) => ({ id, key: `s${id}`, card: { due } });
+    const entries = [entry('b', new Date(2026, 0, 2)), entry('c', new Date(2026, 1, 1)), entry('a', new Date(2026, 0, 1))];
+    assert.deepEqual(sortCards(entries, { by: 'field', field: 'due' }).map((e) => e.id), ['a', 'b', 'c']);
+  });
+
   it('filters cards on the client', () => {
     assert.equal(cards(render({ filter: (t) => t.lane === 'web' })).length, 2);
   });
@@ -207,6 +215,25 @@ describe('Kanban server rendering', () => {
     assert.match(html, /role="status" aria-live="polite" aria-atomic="true"/);
     assert.equal(KANBAN_DEFAULT_LOCALE_TEXT.card, 'card');
     assert.doesNotMatch(html, / dir=/, 'direction is inherited');
+  });
+});
+
+describe('Kanban editor', () => {
+  it('keeps a select value without a matching option selectable', () => {
+    const noop = (): void => {};
+    const html = renderToString(
+      createElement(KanbanEditor, {
+        text: KANBAN_DEFAULT_LOCALE_TEXT,
+        isNew: false,
+        card: { id: 1, status: 'blocked' },
+        fields: [{ field: 'status', label: 'Status', kind: 'select', options: [{ value: 'todo', label: 'To do' }] }],
+        renderEditor: undefined,
+        onSave: noop,
+        onCancel: noop,
+        onDelete: noop,
+      }),
+    );
+    assert.match(html, /<option value="blocked" selected="">blocked<\/option><option value="todo">To do<\/option>/);
   });
 });
 

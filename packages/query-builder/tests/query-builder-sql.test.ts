@@ -119,6 +119,13 @@ describe('toSql', () => {
     assert.deepEqual(fromSql(''), { logic: 'and', filters: [] });
   });
 
+  it('mssql escapes the brackets of LIKE text', () => {
+    const v: QueryGroup = { logic: 'and', filters: [{ field: 'code', operator: 'contains', value: '[ab]!' }] };
+    const sql = toSql(v, { inline: true, dialect: 'mssql' }).sql;
+    assert.equal(sql, "code LIKE '%![ab]!!%' ESCAPE '!'");
+    assert.deepEqual(fromSql(sql), v);
+  });
+
   it('fromSql with positional and named params', () => {
     const v: QueryGroup = { logic: 'or', filters: [{ field: 'a', operator: 'equal', value: 1 }, { field: 'b', operator: 'in', value: ['x', 'y'] }, { field: 'c', operator: 'contains', value: 'z' }] };
     for (const dialect of ['ansi', 'postgres', 'mssql'] as const) {

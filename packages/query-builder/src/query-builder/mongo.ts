@@ -136,7 +136,8 @@ function regexRule(field: string, pattern: unknown, options: unknown, negate: bo
   if (/[^i]/.test(flags.replace(/[gsu]/g, ''))) throw unsupported(`$options: ${flags}`, path);
   const matchCase = !flags.includes('i');
   const start = source.startsWith('^');
-  const end = source.endsWith('$') && !source.endsWith('\\$');
+  // An odd number of backslashes escapes the `$`; an even one is literal backslashes before the anchor.
+  const end = /(?:^|[^\\])(?:\\\\)*\$$/.test(source);
   const body = source.slice(start ? 1 : 0, end ? -1 : undefined);
   const base = { field, ...(matchCase ? { matchCase: true } : {}) };
   const text = literalOf(body);
@@ -170,8 +171,9 @@ function fieldRules(field: string, raw: unknown, path: string): QueryNode[] {
     }
     if (key === '$regex') out.push(regexRule(field, v, raw['$options'], false, path));
     else if (key === '$not') {
-      if (!isPlain(v) || !('$regex' in v) && !(v instanceof RegExp)) throw unsupported('$not', path);
-      out.push(regexRule(field, v['$regex'], v['$options'], true, path));
+      if (v instanceof RegExp) out.push(regexRule(field, v, undefined, true, path));
+      else if (isPlain(v) && '$regex' in v) out.push(regexRule(field, v['$regex'], v['$options'], true, path));
+      else throw unsupported('$not', path);
     } else if (key === '$exists') out.push({ field, operator: v ? 'isNotNull' : 'isNull' });
     else if (FROM_COMPARE[key]) {
       if ((key === '$eq' || key === '$ne') && v === null) out.push({ field, operator: key === '$eq' ? 'isNull' : 'isNotNull' });

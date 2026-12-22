@@ -87,6 +87,15 @@ describe('fromMongo', () => {
     assert.deepEqual(fromMongo({ 'address.city': { $eq: 'Oslo' } }, { pathSeparator: '/' }), { logic: 'and', filters: [{ field: 'address/city', operator: 'equal', value: 'Oslo' }] });
   });
 
+  it('reads a RegExp under $not', () => {
+    assert.deepEqual(fromMongo({ s: { $not: /^ab/i } }), { logic: 'and', filters: [{ field: 's', operator: 'doesNotStartWith', value: 'ab' }] });
+  });
+
+  it('round-trips a value that ends in a backslash', () => {
+    const v: QueryGroup = { logic: 'and', filters: [{ field: 'path', operator: 'endsWith', value: 'dir\\' }, { field: 'price', operator: 'contains', value: 'US$' }] };
+    assert.deepEqual(fromMongo(toMongo(v)), v);
+  });
+
   it('unsupported operators throw with their path', () => {
     assert.throws(() => fromMongo({ a: { $elemMatch: { b: 1 } } }), /unsupported operator "\$elemMatch" at a/);
     assert.throws(() => fromMongo({ $where: 'x' }), /"\$where"/);

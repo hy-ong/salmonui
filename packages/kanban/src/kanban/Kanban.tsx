@@ -32,6 +32,7 @@ import {
   type FocusEvent as ReactFocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
@@ -254,7 +255,8 @@ const Cell = memo(function Cell({ ctx, laneIndex, colIndex, lane, column, entrie
   const virtual = ctx.virtual && !collapsed;
   const fixed = typeof ctx.cardHeight === 'number';
   const estimate = (fixed ? (ctx.cardHeight as number) : ESTIMATE) + GAP;
-  const [win] = useState(() => createCardWindow(entries.length, estimate, fixed, ctx.initialRows));
+  // A new `cardHeight` needs new metrics; the card count follows through `win.sync`.
+  const win = useMemo(() => createCardWindow(entries.length, estimate, fixed, ctx.initialRows), [estimate, fixed]); // eslint-disable-line react-hooks/exhaustive-deps
   const range = useSyncExternalStore(win.subscribe, win.get, () => win.initial);
   const id = `${laneIndex}:${colIndex}`;
 
@@ -283,6 +285,23 @@ const Cell = memo(function Cell({ ctx, laneIndex, colIndex, lane, column, entrie
       if (ctx.cells.get(id) === api) ctx.cells.delete(id);
     };
   }, [ctx, id, virtual, win, estimate]);
+  // The rendered range follows the size of the cell (a resized board, a tab that becomes visible).
+  useEffect(() => {
+    const el = ref.current;
+    if (!virtual || !el || typeof ResizeObserver === 'undefined') return;
+    let frame = 0;
+    const ro = new ResizeObserver(() => {
+      frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        win.scroll(el.scrollTop, el.clientHeight);
+      });
+    });
+    ro.observe(el);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      ro.disconnect();
+    };
+  }, [virtual, win]);
   // Measured heights (variable cards only); the observer reports every rendered card once and on resize.
   const observer = useRef<ResizeObserver | null>(null);
   useEffect(() => {
@@ -464,6 +483,7 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
   }
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(source ? 'loading' : 'ready');
   const loading = loadingProp ?? (source !== null && status === 'loading');
+  const failed = source !== null && status === 'error';
 
   const columnDefs = useMemo(() => columnsProp ?? columnsFromChildren(children), [columnsProp, children]);
   const [collapsed, setCollapsed] = useControllableState(collapsedColumns, defaultCollapsedColumns ?? NO_KEYS, onCollapsedColumnsChange, 'Kanban collapsedColumns');
@@ -525,9 +545,10 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
   const latest = useRef({ props, model, rows, selectedIds, collapsedSet, text, locale });
   useLayoutEffect(() => {
     latest.current = { props, model, rows, selectedIds, collapsedSet, text, locale };
-    // A focused card that left the board gives the tab stop back to the first card.
+    // A focused card that left the board or whose column collapsed gives the tab stop back to the first card.
     const f = focus.get();
-    if (f !== null && !model.byKey.has(f)) focus.set(null);
+    const at = f === null ? undefined : model.byKey.get(f);
+    if (f !== null && (!at || isCollapsed(at.col))) focus.set(null);
   });
 
   const say = (message: string): void => announce(liveRef.current, message);
@@ -625,56 +646,65 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
     const after = before === null ? (others[others.length - 1]?.id ?? null) : null;
     return { others, before, after };
   };
-  const announceLimit = (m: BoardModel<T>, lane: number, col: number, added: number): void => {
+  const limitMessage = (m: BoardModel<T>, lane: number, col: number, added: number): string => {
     const column = m.columns[col]!;
     const count = (limitScope === 'swimlane' && m.hasLanes ? (m.cells[lane]?.[col]?.length ?? 0) : (m.columnCounts[col] ?? 0)) + added;
     const state = limitOf(count, column.def);
     const { text: t, locale: l } = latest.current;
-    if (state === 'over') say(formatKanbanText(t.overLimit, { column: column.def.header, max: column.def.max ?? 0, count }, l));
-    else if (state === 'under') say(formatKanbanText(t.underLimit, { column: column.def.header, min: column.def.min ?? 0, count }, l));
+    if (state === 'over') return formatKanbanText(t.overLimit, { column: column.def.header, max: column.def.max ?? 0, count }, l);
+    if (state === 'under') return formatKanbanText(t.underLimit, { column: column.def.header, min: column.def.min ?? 0, count }, l);
+    return '';
   };
-  const moveCards = (keys: readonly string[], lane: number, col: number, index: number, src: KanbanEventSource): boolean => {
+  /** Moves cards within the board: the limit text to announce, or null when nothing moved. */
+  const moveCards = (keys: readonly string[], lane: number, col: number, index: number, src: KanbanEventSource): string | null => {
     const { model: m, rows: current, props: p } = latest.current;
     const entries = keys.map((k) => entryOf(k)).filter((e): e is CardEntry<T> => e !== undefined);
     const first = entries[0];
     const fromPlace = first ? m.byKey.get(first.key) : undefined;
-    if (!first || !fromPlace || !m.columns[col]) return false;
+    if (!first || !fromPlace || !m.columns[col]) return null;
     const { before, after } = placementIn(m, keys, lane, col, index);
-    if (entries.length === 1 && fromPlace.lane === lane && fromPlace.col === col && fromPlace.index === index) return false;
+    if (entries.length === 1 && fromPlace.lane === lane && fromPlace.col === col && fromPlace.index === index) return null;
     const event = cancelable({ cardId: first.id, cardIds: entries.map((e) => e.id), cards: entries.map((e) => e.card), from: cellRef(m, fromPlace.lane, fromPlace.col), to: cellRef(m, lane, col), index, source: src, external: null });
     p.onCardMove?.(event);
-    if (event.defaultPrevented) return false;
+    if (event.defaultPrevented) return null;
     const update = rewrite(m, lane, col);
     const ids = entries.map((e) => e.id);
     const next = moveRows(current, p.getCardId, ids, update, before, after);
     const moved = entries.map((e) => update(e.card));
-    const sameCol = fromPlace.col === col;
-    if (!commit('move', next, moved, entries.map((e) => e.card), src, { ids, before, after })) return false;
-    if (!sameCol || (limitScope === 'swimlane' && fromPlace.lane !== lane)) {
-      announceLimit(m, lane, col, entries.length);
-      announceLimit(m, fromPlace.lane, fromPlace.col, -entries.filter((e) => m.byKey.get(e.key)?.col === fromPlace.col).length);
+    if (!commit('move', next, moved, entries.map((e) => e.card), src, { ids, before, after })) return null;
+    // Cards leaving each counted column (or cell, per swimlane); the ones already in the target do not change its count.
+    const perLane = limitScope === 'swimlane' && m.hasLanes;
+    const left = new Map<string, { readonly at: CardPlace; count: number }>();
+    let entered = 0;
+    for (const e of entries) {
+      const at = m.byKey.get(e.key) as CardPlace;
+      if (at.col === col && (!perLane || at.lane === lane)) continue;
+      entered++;
+      const k = perLane ? `${at.lane}:${at.col}` : String(at.col);
+      const seen = left.get(k);
+      if (seen) seen.count++;
+      else left.set(k, { at, count: 1 });
     }
-    return true;
+    if (!entered) return '';
+    return [limitMessage(m, lane, col, entered), ...[...left.values()].map((x) => limitMessage(m, x.at.lane, x.at.col, -x.count))].filter(Boolean).join('. ');
   };
   /** Cards dropped here from another board of the drag group. */
-  const receive = (from: KanbanDragController, keys: readonly string[], lane: number, col: number, index: number, src: KanbanEventSource): boolean => {
+  const receive = (from: KanbanDragController, keys: readonly string[], lane: number, col: number, index: number, src: KanbanEventSource): string | null => {
     const { model: m, rows: current, props: p } = latest.current;
     const cards = from.cards(keys) as readonly T[];
     const first = cards[0];
-    if (first === undefined) return false;
+    if (first === undefined) return null;
     const fromRef = from.placeRef(keys[0] as string);
     const to = cellRef(m, lane, col);
     const ids = cards.map((c) => p.getCardId(c));
     const event = cancelable({ cardId: ids[0] as KanbanKey, cardIds: ids, cards, from: fromRef, to, index, source: src, external: 'in' as const });
     p.onCardMove?.(event);
-    if (event.defaultPrevented || !from.release(keys, to, index, src)) return false;
+    if (event.defaultPrevented || !from.release(keys, to, index, src)) return null;
     const { before, after } = placementIn(m, EMPTY, lane, col, index);
     const update = rewrite(m, lane, col);
     const added = cards.map(update);
     const next = moveRows([...current, ...added], p.getCardId, ids, (c) => c, before, after);
-    if (!commit('add', next, added, EMPTY, src)) return false;
-    announceLimit(m, lane, col, cards.length);
-    return true;
+    return commit('add', next, added, EMPTY, src) ? limitMessage(m, lane, col, cards.length) : null;
   };
   const removeCards = (keys: readonly string[], src: KanbanEventSource): boolean => {
     const { rows: current, props: p } = latest.current;
@@ -692,8 +722,10 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
   // --- focus and selection ------------------------------------------------------
   const cardElement = (key: string): HTMLElement | null => gridRef.current?.querySelector<HTMLElement>(`[data-card="${CSS.escape(key)}"]`) ?? null;
   const focusKey = (key: string, attempt = 0): void => {
-    const p = latest.current.model.byKey.get(key);
-    if (!p) return;
+    const { model: m, collapsedSet: closed } = latest.current;
+    const p = m.byKey.get(key);
+    // The cards of a collapsed column are not rendered.
+    if (!p || closed.has(String(m.columns[p.col]?.id))) return;
     focus.set(key);
     const el = cardElement(key);
     if (el) {
@@ -737,11 +769,15 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
   const editorEnabled = editor !== undefined && editor !== false;
   const createDraft = (at?: Partial<KanbanCellRef>): T => {
     const { model: m, props: p } = latest.current;
-    const cell: KanbanCellRef = { columnKey: at?.columnKey ?? m.columns[0]?.id ?? '', swimlaneKey: at?.swimlaneKey ?? (m.hasLanes ? (m.lanes[0]?.key ?? null) : null) };
+    // A `null` swimlane is the unassigned lane, not a missing one.
+    const cell: KanbanCellRef = { columnKey: at?.columnKey ?? m.columns[0]?.id ?? '', swimlaneKey: at?.swimlaneKey !== undefined ? at.swimlaneKey : m.hasLanes ? (m.lanes[0]?.key ?? null) : null };
     if (p.newCard) return p.newCard(cell);
+    // Every row counts: cards of hidden columns and filtered cards are not in the model.
+    const taken = new Set(latest.current.rows.map((r) => keyOf(p.getCardId(r))));
     let n = m.byKey.size + 1;
-    while (m.byKey.has(keyOf(`new-${n}`))) n++;
-    let card = withField({ id: `new-${n}` } as T, p.columnField, cell.columnKey);
+    while (taken.has(keyOf(`new-${n}`))) n++;
+    const column = m.columns.find((c) => String(c.id) === String(cell.columnKey));
+    let card = withField({ id: `new-${n}` } as T, p.columnField, column?.values[0] ?? cell.columnKey);
     if (p.swimlanes) card = withField(card, p.swimlanes.field, cell.swimlaneKey);
     return card;
   };
@@ -753,10 +789,16 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
   useEffect(() => {
     if (editing === 'new' && !draft) setDraft({ card: createDraft() });
   });
+  // The draft belongs to one opening of the editor.
+  useEffect(() => {
+    if (editing !== 'new') return;
+    return () => setDraft(null);
+  }, [editing]);
   const returnFocus = useRef<string | null>(null);
   const closeEditor = (src: KanbanEventSource): void => {
     setEditing(null, { source: src });
     const back = returnFocus.current;
+    returnFocus.current = null;
     if (back) requestAnimationFrame(() => focusKey(back));
   };
   const addCard = (lane: number, col: number, src: KanbanEventSource): void => {
@@ -768,15 +810,22 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
     if (editorEnabled || renderEditor) openEditor('new', src, at);
   };
   const editedEntry = editing !== null && editing !== 'new' ? entryIn(model, keyOf(editing)) : undefined;
+  const editorCard = editing === 'new' ? draft?.card : editedEntry?.card;
   const editorFields = useMemo((): readonly KanbanEditorField<T>[] => {
     if (editor && typeof editor === 'object') return editor.fields;
     const list: KanbanEditorField<T>[] = [];
     list.push({ field: fields.headerField ?? 'title', label: text.fieldHeader, kind: 'text', required: true });
     if (fields.contentField) list.push({ field: fields.contentField, label: text.fieldContent, kind: 'textarea' });
-    list.push({ field: columnField, label: text.fieldColumn, kind: 'select', options: model.columns.map((c) => ({ value: c.values[0] as KanbanKey, label: c.def.header })) });
-    if (swimlanes && model.hasLanes) list.push({ field: swimlanes.field, label: text.fieldSwimlane, kind: 'select', options: model.lanes.filter((l) => l.key !== null).map((l) => ({ value: l.key as KanbanKey, label: l.label })) });
+    // A column of several values offers the value the card has, so saving another field keeps it.
+    const own = text$(fieldOf(editorCard, columnField));
+    list.push({ field: columnField, label: text.fieldColumn, kind: 'select', options: model.columns.map((c) => ({ value: c.values.find((v) => String(v) === own) ?? (c.values[0] as KanbanKey), label: c.def.header })) });
+    if (swimlanes && model.hasLanes) {
+      const options = model.lanes.filter((l) => l.key !== null).map((l) => ({ value: l.key as KanbanKey, label: l.label }));
+      if (text$(fieldOf(editorCard, swimlanes.field)) === '') options.push({ value: '', label: text.unassigned });
+      list.push({ field: swimlanes.field, label: text.fieldSwimlane, kind: 'select', options });
+    }
     return list;
-  }, [editor, fields, text, columnField, swimlanes, model]);
+  }, [editor, fields, text, columnField, swimlanes, model, editorCard]);
 
   // --- drag chunk -----------------------------------------------------------
   const dragModule = useRef<KanbanDragModule | null>(null);
@@ -814,8 +863,11 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
       const to = m.columns[col];
       if (!to || controller.collapsed(col)) return false;
       if (foreign) return to.def.droppable !== false;
-      const p = m.byKey.get(keys[0] as string);
-      return canDropInto(p ? m.columns[p.col] : undefined, to, !p || p.lane === lane, latest.current.props.swimlanes?.draggable === true);
+      const lanesDraggable = latest.current.props.swimlanes?.draggable === true;
+      return keys.every((k) => {
+        const p = m.byKey.get(k);
+        return canDropInto(p ? m.columns[p.col] : undefined, to, !p || p.lane === lane, lanesDraggable);
+      });
     },
     drop: (keys, lane, col, index, src, from) => (from && from !== controller ? receive(from, keys, lane, col, index, src) : moveCards(keys, lane, col, index, src)),
     release(keys, to, index, src) {
@@ -826,7 +878,10 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
       if (!first || !p) return false;
       const event = cancelable({ cardId: first.id, cardIds: entries.map((e) => e.id), cards: entries.map((e) => e.card), from: cellRef(m, p.lane, p.col), to, index, source: src, external: 'out' as const });
       latest.current.props.onCardMove?.(event);
-      return !event.defaultPrevented && removeCards(keys, src);
+      if (event.defaultPrevented) return false;
+      // A prevented `onCardChange` means the application removes the cards itself; the move goes on.
+      removeCards(keys, src);
+      return true;
     },
     targets: () => latest.current.props.dropTargets ?? EMPTY,
     externalDrop(i, keys, target, x, y) {
@@ -890,8 +945,8 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
   };
 
   // --- columns ------------------------------------------------------------------
-  const toggleColumn = (id: KanbanKey): void => {
-    setCollapsed((prev) => (prev.some((k) => String(k) === String(id)) ? prev.filter((k) => String(k) !== String(id)) : [...prev, id]), { source: 'pointer' });
+  const toggleColumn = (id: KanbanKey, src: KanbanEventSource): void => {
+    setCollapsed((prev) => (prev.some((k) => String(k) === String(id)) ? prev.filter((k) => String(k) !== String(id)) : [...prev, id]), { source: src });
   };
   function moveColumn(from: number, to: number, src: KanbanEventSource): void {
     const { model: m, props: p, text: t, locale: l } = latest.current;
@@ -927,6 +982,10 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
   const hideTip = (): void => {
     clearTimeout(tipTimer.current);
     setTip(null);
+  };
+  // Moving between the parts of one card keeps its tooltip.
+  const onGridPointerOut = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    if (!cardFromEvent(event.target)?.contains(event.relatedTarget as Node | null)) hideTip();
   };
   useEffect(() => () => clearTimeout(tipTimer.current), []);
   const tipId = `${boardId}-tip`;
@@ -969,17 +1028,17 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
   };
   const onGridClick = (event: ReactMouseEvent<HTMLDivElement>): void => {
     const t = event.target as HTMLElement;
+    const src = event.detail === 0 ? 'keyboard' : sourceOf(event.nativeEvent as PointerEvent);
     const add = t.closest<HTMLElement>('[data-add]');
     if (add) {
       const cell = add.closest<HTMLElement>('[data-ci]');
-      if (cell) addCard(Number(cell.dataset['li']), Number(cell.dataset['ci']), sourceOf(event.nativeEvent as PointerEvent));
+      if (cell) addCard(Number(cell.dataset['li']), Number(cell.dataset['ci']), src);
       return;
     }
     const el = cardFromEvent(t);
     const key = el?.dataset['card'];
     const e = key ? entryOf(key) : undefined;
     if (!el || !key || !e) return;
-    const src = event.detail === 0 ? 'keyboard' : sourceOf(event.nativeEvent as PointerEvent);
     const ev = cancelable({ card: e.card, id: e.id, source: src });
     onCardClick?.(ev);
     if (ev.defaultPrevented) return;
@@ -1116,7 +1175,7 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
       style={rootStyle}
       data-lanes={model.hasLanes ? '' : undefined}
       data-virtual={virtual ? '' : undefined}
-      data-state={loading ? 'loading' : status === 'error' ? 'error' : undefined}
+      data-state={loading ? 'loading' : failed ? 'error' : undefined}
       aria-busy={loading || undefined}
     >
       <div className="salmon-kanban-frame">
@@ -1127,7 +1186,7 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
             </option>
           ))}
         </select>
-        <div className="salmon-kanban-scroller">
+        <div className="salmon-kanban-scroller" onScrollCapture={tip ? hideTip : undefined}>
           {groupRuns.length ? (
             <div className="salmon-kanban-groups">
               {groupRuns.map((r) => (
@@ -1147,7 +1206,7 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
               return (
                 <div key={keyOf(c.id)} className={cx('salmon-kanban-column-header', c.def.className)} data-ci={i} data-column={String(c.id)} data-limit={limit} data-collapsed={isC ? '' : undefined} data-reorderable={columnsReorderable ? '' : undefined}>
                   {c.def.collapsible ? (
-                    <button type="button" className="salmon-kanban-toggle" aria-expanded={!isC} aria-label={formatKanbanText(isC ? text.expand : text.collapse, { column: c.def.header })} onClick={() => toggleColumn(c.id)}>
+                    <button type="button" className="salmon-kanban-toggle" aria-expanded={!isC} aria-label={formatKanbanText(isC ? text.expand : text.collapse, { column: c.def.header })} onClick={(e) => toggleColumn(c.id, e.detail === 0 ? 'keyboard' : sourceOf(e.nativeEvent as PointerEvent))}>
                       <Chevron />
                     </button>
                   ) : null}
@@ -1181,8 +1240,7 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
             onFocus={onGridFocus}
             onBlur={tooltip ? hideTip : undefined}
             onPointerOver={tooltip ? (e) => showTip(cardFromEvent(e.target), false) : undefined}
-            onPointerOut={tooltip ? hideTip : undefined}
-            onScroll={tip ? hideTip : undefined}
+            onPointerOut={tooltip ? onGridPointerOut : undefined}
           >
             {model.lanes.map((lane, li) => {
               const laneCells = model.cells[li] ?? EMPTY;
@@ -1241,7 +1299,7 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
       ) : null}
       <div ref={liveRef} className="salmon-visually-hidden" {...liveRegionProps('polite')} />
       <div className="salmon-kanban-status" {...liveRegionProps('polite')}>
-        {loading ? text.loading : status === 'error' ? text.loadError : null}
+        {loading ? text.loading : failed ? text.loadError : null}
       </div>
       {tip && tipContent !== null ? (
         <div id={tipId} role="tooltip" className="salmon-kanban-tooltip" data-salmon-overlay="" data-above={tip.above ? '' : undefined} style={{ left: tip.x, top: tip.y }}>
@@ -1251,6 +1309,7 @@ export function Kanban<T>(props: KanbanProps<T>): ReactNode {
       {editing !== null && (editorEnabled || renderEditor) && (editing === 'new' ? draft : editedEntry) ? (
         <Suspense fallback={null}>
           <Editor
+            key={editing === 'new' ? 'new' : keyOf(editing)}
             text={text}
             isNew={editing === 'new'}
             card={editing === 'new' ? (draft as { card: T }).card : (editedEntry as CardEntry<T>).card}

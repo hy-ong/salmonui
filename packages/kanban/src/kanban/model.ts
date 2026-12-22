@@ -86,6 +86,7 @@ export function orderColumns(defs: readonly KanbanColumnDef[], order: readonly K
 
 function compareValues(a: unknown, b: unknown): number {
   if (typeof a === 'number' && typeof b === 'number') return a - b;
+  if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
   if (a === undefined || a === null) return b === undefined || b === null ? 0 : 1;
   if (b === undefined || b === null) return -1;
   return String(a).localeCompare(String(b), undefined, { numeric: true });

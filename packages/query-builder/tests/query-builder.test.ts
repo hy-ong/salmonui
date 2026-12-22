@@ -15,7 +15,7 @@ import { fieldTree } from '../dist/query-builder/tree-picker.js';
 import { summaryText, formatWith } from '../dist/query-builder/summary.js';
 import { validateQuery, validValue } from '../dist/query-builder/validate.js';
 import { textOf } from '../dist/query-builder/locale.js';
-import { keyboardTarget } from '../dist/query-builder/drag.js';
+import { canMoveTo, keyboardTarget } from '../dist/query-builder/drag.js';
 import { cloneNode, findNode, groupCount, groupDepth, idSource, moveNode, withIds, type TreeGroup } from '../../core/dist/internal/query/model.js';
 
 const fields: QueryField[] = [
@@ -47,6 +47,18 @@ describe('QueryBuilder server markup', () => {
     assert.equal(out, html({ defaultValue: value }));
     // Given ids are kept.
     assert.match(html({ defaultValue: { logic: 'and', filters: [{ id: 'mine', field: 'name', operator: 'equal', value: 'x' }] } }), /data-node-id="mine"/);
+  });
+
+  it('a path id the value already holds is not given twice', () => {
+    // `q.0` was removed and the parent added a condition without an id.
+    const out = html({ defaultValue: { id: 'q', logic: 'and', filters: [{ id: 'q.1', field: 'name', operator: 'equal', value: 'a' }, { field: 'name', operator: 'equal', value: 'b' }] } });
+    const ids = [...out.matchAll(/data-node-id="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(ids.length, 3);
+    assert.equal(new Set(ids).size, 3);
+  });
+
+  it('the label of a custom operator with a capitalized name', () => {
+    assert.match(html({ operators: [{ name: 'Soundex', label: 'Sounds like' }], defaultValue: { logic: 'and', filters: [{ field: 'name', operator: 'Soundex', value: 'a' }] } }), /Sounds like/);
   });
 
   it('notCondition shows NOT toggles; a negated group is marked', () => {
@@ -347,6 +359,20 @@ describe('tree model and moves', () => {
     // A group never moves into itself.
     assert.equal(moveNode(t, g.id, g.id, 0), t);
     assert.equal(findNode(t, 'missing'), null);
+  });
+});
+
+describe('move limits', () => {
+  it('locked groups and maxGroups refuse a node; the keyboard steps past them', () => {
+    const t: TreeGroup = withIds(
+      { logic: 'and', filters: [{ id: 'g', logic: 'or', filters: [{ id: 'a', field: 'a', operator: 'equal' }] }, { id: 'h', logic: 'or', filters: [] }, { id: 'k', logic: 'or', locked: true, filters: [{ id: 'm', logic: 'or', filters: [] }] }] },
+      idSource('l'),
+    );
+    assert.equal(canMoveTo(t, 'g', 'h', 3), true);
+    assert.equal(canMoveTo(t, 'g', 'h', 2), false, 'nested deeper than maxGroups');
+    assert.equal(canMoveTo(t, 'a', 'h', 2), true, 'a rule adds no level');
+    assert.equal(canMoveTo(t, 'a', 'm', 5), false, 'inside a locked group');
+    assert.deepEqual(keyboardTarget(t, 'g', 1, 2), { groupId: t.id, index: 2 });
   });
 });
 

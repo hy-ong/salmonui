@@ -4,7 +4,7 @@
 // commits a change.
 
 import { startPointerSession } from '@salmonui/core/internal/pointer-drag';
-import { findNode, isGroupNode, type TreeGroup } from '@salmonui/core/internal/query/model';
+import { findNode, groupDepth, isGroupNode, type TreeGroup } from '@salmonui/core/internal/query/model';
 
 export interface DropTarget {
   readonly groupId: string;
@@ -12,18 +12,29 @@ export interface DropTarget {
   readonly index: number;
 }
 
+/** Whether a node may move into a group: an unlocked one, without nesting groups deeper than `maxGroups`. */
+export function canMoveTo(root: TreeGroup, id: string, groupId: string, maxGroups: number): boolean {
+  const from = findNode(root, id);
+  const to = findNode(root, groupId);
+  if (!from?.parent || !to || !isGroupNode(to.node)) return false;
+  if (to.node.locked || to.ancestors.some((g) => g.locked)) return false;
+  const depth = to.ancestors.length + 1;
+  // A move that nests the group no deeper than it is stays possible in a value over the limit.
+  return !isGroupNode(from.node) || depth <= from.ancestors.length || depth + groupDepth(from.node) <= maxGroups;
+}
+
 /**
  * Where Alt+ArrowUp (`-1`) / Alt+ArrowDown (`1`) moves a node: past its
- * sibling, into an adjacent unlocked group, or out of its group at the
- * ends. Null at the edges of the root.
+ * sibling, into an adjacent group that takes it (`canMoveTo`), or out of its
+ * group at the ends. Null at the edges of the root.
  */
-export function keyboardTarget(root: TreeGroup, id: string, dir: -1 | 1): DropTarget | null {
+export function keyboardTarget(root: TreeGroup, id: string, dir: -1 | 1, maxGroups = Infinity): DropTarget | null {
   const at = findNode(root, id);
   if (!at || !at.parent) return null;
   const { parent, index } = at;
   const sibling = parent.filters[index + dir];
   if (sibling) {
-    if (isGroupNode(sibling) && !sibling.locked) return { groupId: sibling.id, index: dir < 0 ? sibling.filters.length : 0 };
+    if (isGroupNode(sibling) && canMoveTo(root, id, sibling.id, maxGroups)) return { groupId: sibling.id, index: dir < 0 ? sibling.filters.length : 0 };
     return { groupId: parent.id, index: dir < 0 ? index - 1 : index + 2 };
   }
   const grand = at.ancestors[at.ancestors.length - 2];
@@ -36,6 +47,8 @@ export interface PointerDragOptions {
   readonly root: HTMLElement;
   readonly nodeId: string;
   readonly cls: string;
+  /** Whether the group takes the node. */
+  canDrop(groupId: string): boolean;
   onDrag(target: DropTarget | null): void;
   onDrop(target: DropTarget): void;
 }
@@ -74,6 +87,7 @@ export function startReorderDrag(handle: HTMLElement, event: PointerEvent, optio
         target = group ? { groupId: group.dataset['nodeId'] as string, index: members.indexOf(hit) + (after ? 1 : 0) } : null;
         line = (after ? rect.bottom : rect.top) - box.top;
       }
+      if (target && !options.canDrop(target.groupId)) target = null;
       indicator.hidden = target === null;
       indicator.style.insetBlockStart = `${line}px`;
     } else indicator.hidden = true;

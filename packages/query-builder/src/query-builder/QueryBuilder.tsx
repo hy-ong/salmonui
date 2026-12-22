@@ -21,11 +21,12 @@ import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { formOf, useFormReset } from '@salmonui/core/internal/form';
+import { announce } from '@salmonui/core/internal/live-region';
 import { cloneNode, findNode, idSource, insertNode, moveNode, updateNode, type TreeGroup, type TreeNode, type TreeRule } from '@salmonui/core/internal/query/model';
 import { LIST_OPERATORS, NO_VALUE_OPERATORS } from '@salmonui/core/internal/query/operators';
 import { firstControl, QueryTree, type QueryTreeButton, type QueryTreeGroupContext, type QueryTreeHost, type QueryTreeRuleContext } from '@salmonui/core/internal/query/tree';
 import { isQueryGroup, type Json, type QueryGroup, type QueryNode, type QueryRule } from '@salmonui/core/internal/query/types';
-import { keyboardTarget, startReorderDrag, type DropTarget } from './drag.js';
+import { canMoveTo, keyboardTarget, startReorderDrag, type DropTarget } from './drag.js';
 import { ValueEditor } from './editors.js';
 import { flattenFields, type FlatField } from './fields.js';
 import { operatorKey, textOf, type QueryText } from './locale.js';
@@ -57,17 +58,46 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-/** Path ids for nodes without one (`q`, `q.0`, `q.0.1`): deterministic, so SSR and hydration agree. */
+// A date field marks its group too; only its segments (`tabindex`) take the focus.
+const INVALID = '[aria-invalid="true"]:is(input,button,select,textarea,[tabindex])';
+/** The invalid control of a rule, or its first control when none is marked (no field or operator yet). */
+const invalidControl = (id: string): string => `[data-node-id="${id}"] ${INVALID}, [data-node-id="${id}"]:not(:has(${INVALID})) :is(select,input,button)`;
+
+/** The field's `defaultValue` in the shape `op` takes; undefined when there is none. */
+function defaultFor(field: FlatField | undefined, op: string, custom: ReadonlyMap<string, QueryOperator>): Json | undefined {
+  const v = field?.def.defaultValue;
+  const own = custom.get(op);
+  if (v === undefined || NO_VALUE_OPERATORS.has(op) || own?.valueless) return undefined;
+  if (op === 'between') return Array.isArray(v) && v.length === 2 ? v : undefined;
+  return (LIST_OPERATORS.has(op) || own?.list) && !Array.isArray(v) ? [v] : v;
+}
+
+/**
+ * Path ids for nodes without one (`q`, `q.0`, `q.0.1`): deterministic, so SSR and hydration agree.
+ * An id the value already holds (a path id written back, then moved by an edit) is not given twice.
+ */
 function withPathIds(group: QueryGroup): TreeGroup {
+  const used = new Set<string>();
+  const collect = (node: QueryNode): void => {
+    if (node.id !== undefined) used.add(node.id);
+    if (isQueryGroup(node)) node.filters.forEach(collect);
+  };
+  collect(group);
+  const fresh = (path: string): string => {
+    let id = path;
+    while (used.has(id)) id += '_';
+    used.add(id);
+    return id;
+  };
   const walk = (node: QueryNode, path: string): TreeNode => {
-    if (!isQueryGroup(node)) return node.id === undefined ? { ...node, id: path } : (node as TreeRule);
+    if (!isQueryGroup(node)) return node.id === undefined ? { ...node, id: fresh(path) } : (node as TreeRule);
     let changed = node.id === undefined;
     const filters = node.filters.map((c, i) => {
       const next = walk(c, `${path}.${i}`);
       if (next !== c) changed = true;
       return next;
     });
-    return changed ? { ...node, id: node.id ?? path, filters } : (node as TreeGroup);
+    return changed ? { ...node, id: node.id ?? fresh(path), filters } : (node as TreeGroup);
   };
   return walk(group, 'q') as TreeGroup;
 }
@@ -112,6 +142,13 @@ export function QueryBuilder(props: QueryBuilderProps) {
     ref,
   } = props;
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const liveRef = useRef<HTMLSpanElement | null>(null);
+  // What the owning form is read from: the hidden input honors the `form` prop.
+  const ownerRef = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    ownerRef.current = inputRef.current ?? rootRef.current;
+  });
   const focus = useRef<string | null>(null);
   const [cache] = useState(() => new WeakMap<QueryGroup, TreeGroup>());
   const treeOf = (v: QueryGroup): TreeGroup => {
@@ -126,7 +163,6 @@ export function QueryBuilder(props: QueryBuilderProps) {
   const tree = treeOf(value);
   const [errors, setErrors] = useState<ReadonlyMap<string, readonly string[]>>(NO_ERRORS);
   const [editing, setEditing] = useState(false);
-  const [announcement, setAnnouncement] = useState('');
   const [gen] = useState(() => idSource('n'));
 
   const locale = useLocale(props.locale) ?? 'en-US';
@@ -138,8 +174,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
     const byPath = new Map(fields.map((f) => [f.path, f]));
     const opLabel = (op: string): string => {
       const key = operatorKey(op);
-      const t = text(key);
-      return t === op && custom.get(op)?.label ? (custom.get(op)?.label as string) : t;
+      return (text.table[key] === undefined && custom.get(op)?.label) || text(key);
     };
     const opCache = new Map<string, { value: string; label: string }[]>();
     return {
@@ -164,7 +199,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
     };
     // `props` is read for render props and editor settings; the listed ones are its parts that change the rows.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fields, text, custom, errors, locale, disabled, props.renderRule, props.renderGroupHeader, props.editorProps, props.fieldPicker, buttons, readOnly, reorderable, props.matchCase, autoSelectOperator]);
+  }, [fields, text, custom, errors, locale, disabled, props.renderRule, props.renderGroupHeader, props.editorProps, props.fieldPicker, buttons, readOnly, reorderable, props.matchCase, autoSelectField, autoSelectOperator]);
 
   const valueless = (op: string): boolean => NO_VALUE_OPERATORS.has(op) || custom.get(op)?.valueless === true;
   const nextId = (): string => {
@@ -229,11 +264,13 @@ export function QueryBuilder(props: QueryBuilderProps) {
   const newRule = (): TreeRule => {
     const f = autoSelectField ? fields[0] : undefined;
     const s = latest.current.props;
+    const operator = f && autoSelectOperator ? (f.operators[0] ?? '') : '';
+    const initial = defaultFor(f, operator, custom);
     return {
       id: nextId(),
       field: f?.path ?? '',
-      operator: f && autoSelectOperator ? (f.operators[0] ?? '') : '',
-      ...(f?.def.defaultValue !== undefined ? { value: f.def.defaultValue } : {}),
+      operator,
+      ...(initial !== undefined ? { value: initial } : {}),
       ...(s.matchCase !== undefined ? { matchCase: s.matchCase } : {}),
     };
   };
@@ -251,7 +288,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
     if (applied) {
       focus.current = `[data-node-id="${nodeId}"] [data-action="move"]`;
       const after = findNode(moved, nodeId);
-      setAnnouncement(text('moved', { position: (after?.index ?? 0) + 1 }));
+      announce(liveRef.current, text('moved', { position: (after?.index ?? 0) + 1 }));
     }
   };
 
@@ -261,8 +298,9 @@ export function QueryBuilder(props: QueryBuilderProps) {
     const copy = cloneNode({ ...path.node, locked: false } as TreeNode, nextId);
     const parentId = at?.parentId ?? path.parent.id;
     const index = at?.index ?? (parentId === path.parent.id ? path.index + 1 : undefined);
+    if (!propose((r) => insertNode(r, parentId, copy, index), 'clone', copy.id, source)) return null;
     focus.current = firstControl(copy.id);
-    return propose((r) => insertNode(r, parentId, copy, index), 'clone', copy.id, source) ? copy.id : null;
+    return copy.id;
   };
 
   const setLock = (nodeId: string, locked: boolean, source: Source): void => {
@@ -305,6 +343,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
               root: rootRef.current,
               nodeId,
               cls: CLS,
+              canDrop: (groupId) => canMoveTo(treeOf(latest.current.value), nodeId, groupId, maxGroups),
               onDrag: (t) => latest.current.props.onDrag?.({ nodeId, targetGroupId: t?.groupId ?? null, index: t?.index ?? -1 }),
               onDrop: (t) => moveTo(nodeId, t, 'pointer'),
             });
@@ -312,7 +351,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
           onKeyDown={(e: ReactKeyboardEvent) => {
             if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
             e.preventDefault();
-            const t = keyboardTarget(treeOf(latest.current.value), nodeId, e.key === 'ArrowUp' ? -1 : 1);
+            const t = keyboardTarget(treeOf(latest.current.value), nodeId, e.key === 'ArrowUp' ? -1 : 1, maxGroups);
             if (t) moveTo(nodeId, t, 'keyboard');
           }}
         >
@@ -338,7 +377,8 @@ export function QueryBuilder(props: QueryBuilderProps) {
       newGroup: () => ({ id: nextId(), logic: 'and', filters: addRuleToNewGroups ? [newRule()] : [] }),
       onChange: (fn, change) => {
         if (change.action === 'edit') clearError(change.nodeId);
-        propose(fn, change.action as QueryBuilderAction, change.nodeId, 'pointer');
+        // The tree asks for the focus before the change; a cancelled one must not move it on a later render.
+        if (!propose(fn, change.action as QueryBuilderAction, change.nodeId, 'pointer')) focus.current = null;
       },
       renderButton: ({ action, label, onClick, disabled: off }: QueryTreeButton) => {
         if (action === 'removeGroup' && show.deleteGroup === false) return null;
@@ -375,7 +415,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
     write(latest.current.props.defaultValue ?? EMPTY, { source, reason: 'reset', action: 'reset', nodeId: null });
   };
   // A controlled value belongs to the parent: a form reset leaves it alone (`api.reset()` still proposes).
-  useFormReset(rootRef, () => props.value === undefined && reset('api'));
+  useFormReset(ownerRef, () => props.value === undefined && reset('api'));
 
   // Validation runs: a newer run (or a reset) drops the async results of older ones.
   const checks = useRef(0);
@@ -386,11 +426,11 @@ export function QueryBuilder(props: QueryBuilderProps) {
    */
   const runValidation = (): { valid: boolean; async: Promise<boolean> | null } => {
     const run = ++checks.current;
-    const owner = formOf(rootRef.current);
+    const owner = formOf(ownerRef.current);
     const { errors: found, pending } = checkQuery(treeOf(latest.current.value), latest.current.shared.fieldOf, text, valueless, locale, owner ? new FormData(owner) : null);
     setErrors(found.size ? found : NO_ERRORS);
     const first = found.keys().next().value;
-    if (first !== undefined) focus.current = `[data-node-id="${first}"] [aria-invalid="true"], ${firstControl(first)}`;
+    if (first !== undefined) focus.current = invalidControl(first);
     if (!pending.size) return { valid: found.size === 0, async: null };
     const ids = [...pending.keys()];
     const async = Promise.all([...pending.values()].map((p) => p.errors)).then((settled) => {
@@ -406,7 +446,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
         const head = shown[0]?.[0];
         if (head !== undefined) {
           setErrors((prev) => new Map([...prev, ...shown]));
-          if (first === undefined) focus.current = `[data-node-id="${head}"] [aria-invalid="true"], ${firstControl(head)}`;
+          if (first === undefined) focus.current = invalidControl(head);
         }
       }
       return found.size === 0 && failed.length === 0;
@@ -416,7 +456,12 @@ export function QueryBuilder(props: QueryBuilderProps) {
 
   const api: QueryBuilderApi = {
     getValue: () => treeOf(latest.current.value),
-    setValue: (v) => void propose(() => treeOf(v), 'set', null, 'api'),
+    setValue: (v) => {
+      if (!propose(() => treeOf(v), 'set', null, 'api')) return;
+      // Errors belong to the replaced rules; path ids repeat in the new value.
+      checks.current++;
+      setErrors(NO_ERRORS);
+    },
     getValidValue: () => validValue(treeOf(latest.current.value), latest.current.shared.fieldOf, valueless),
     getNode: (nodeId) => findNode(treeOf(latest.current.value), nodeId)?.node ?? null,
     addRules: (rules, groupId) => {
@@ -453,12 +498,13 @@ export function QueryBuilder(props: QueryBuilderProps) {
     validateLatest.current = runValidation;
   });
   useEffect(() => {
-    const owner = validation ? formOf(rootRef.current) : null;
+    const owner = validation ? formOf(ownerRef.current) : null;
     if (!owner) return;
     let replay = false;
     const onSubmit = (e: Event): void => {
       if (replay) return;
       const checked = latest.current.value;
+      const submitter = (e as SubmitEvent).submitter as HTMLButtonElement | null;
       const { valid, async } = validateLatest.current();
       if (!valid || async) {
         e.preventDefault();
@@ -471,7 +517,8 @@ export function QueryBuilder(props: QueryBuilderProps) {
           // `requestSubmit` dispatches `submit` synchronously.
           replay = true;
           try {
-            owner.requestSubmit();
+            // The pressed button keeps its name, value and `formaction`, unless it left the form meanwhile.
+            owner.requestSubmit(submitter?.form === owner ? submitter : null);
           } finally {
             replay = false;
           }
@@ -480,7 +527,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
     };
     owner.addEventListener('submit', onSubmit, true);
     return () => owner.removeEventListener('submit', onSubmit, true);
-  }, [validation]);
+  }, [validation, name, form]);
   // Focus requests outside the tree's own (validate, move) run after commit.
   useLayoutEffect(() => {
     const selector = focus.current;
@@ -524,10 +571,8 @@ export function QueryBuilder(props: QueryBuilderProps) {
           ) : null}
         </>
       )}
-      <span className={`${CLS}__live`} role="status">
-        {announcement}
-      </span>
-      {name ? <input type="hidden" name={name} form={form} value={JSON.stringify(validValue(tree, shared.fieldOf, valueless))} /> : null}
+      <span ref={liveRef} className={`${CLS}__live`} role="status" />
+      {name ? <input ref={inputRef} type="hidden" name={name} form={form} value={JSON.stringify(validValue(tree, shared.fieldOf, valueless))} disabled={disabled} /> : null}
     </div>
   );
 }
@@ -552,7 +597,7 @@ function RuleRow({ ctx, shared, actions, show, autoSelectOperator, valueless }: 
     const f = shared.fieldOf(path);
     const ops = f?.operators ?? [];
     const operator = autoSelectOperator ? (ops.includes(rule.operator) ? rule.operator : (ops[0] ?? '')) : '';
-    setRule({ field: path, operator, value: f?.def.defaultValue });
+    setRule({ field: path, operator, value: defaultFor(f, operator, shared.custom) });
   };
   const setOperator = (op: string): void => {
     const shape = (o: string) => (valueless(o) ? 0 : o === 'between' ? 2 : LIST_OPERATORS.has(o) || shared.custom.get(o)?.list ? 3 : 1);
