@@ -13,6 +13,7 @@
 // remote adapter with the root block watcher (tree-remote-chunk.ts). A grid
 // without `tree` never loads this module.
 
+import { loadOnce } from '@salmonui/core/internal/load-once';
 import { memo, useSyncExternalStore, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import {
   createKeymap,
@@ -118,9 +119,8 @@ function lazyRemoteTree(source: DataSource<unknown>, options: RemoteTreeOptions<
   let gridOptions: DataGridOptions<unknown> | undefined;
   let ctx: ModuleContext<unknown> | undefined;
   const listeners = new Set<(event: DataSourceEvent<unknown>) => void>();
-  let loading: Promise<RemoteTreeChunk> | undefined;
-  const load = (): Promise<RemoteTreeChunk> =>
-    (loading ??= import('./tree-remote-chunk.js').then((chunk) => {
+  const load = loadOnce((): Promise<RemoteTreeChunk> =>
+    import('./tree-remote-chunk.js').then((chunk) => {
       const remote = chunk.bindRemoteTree(source, options, { createTreeModule, serializeDataGridQuery });
       const next = remote.module();
       if (gridOptions) next.initialState(gridOptions);
@@ -130,7 +130,8 @@ function lazyRemoteTree(source: DataSource<unknown>, options: RemoteTreeOptions<
       remote.dataSource.subscribe?.((event) => listeners.forEach((l) => l(event)));
       real = remote.dataSource;
       return { chunk, remote };
-    }));
+    }),
+  );
   const of = (target: object | undefined, name: string): Fn => (target as Record<string, Fn>)[name] as Fn;
   // Hooks that take the module context last: the adapter needs it once it loads.
   const fwd = (name: string): Fn => ((...args: unknown[]) => ((ctx = args[args.length - 1] as ModuleContext<unknown>), of(current, name)?.(...(args as never[])))) as Fn;
@@ -283,19 +284,18 @@ const off = (): string => 'unchecked';
 // cache shared by every grid of the page, not render state (cells read it through useSyncExternalStore).
 type ClientChunk = typeof import('./tree-client-chunk.js');
 let clientChunk: ClientChunk | null = null;
-let clientLoad: Promise<ClientChunk> | null = null;
 const clientListeners = new Set<() => void>();
 
 /** The commands the client chunk handles (tree-client-chunk.ts `registerTreeKeys`). */
 const CHUNK_COMMANDS = new Set(['tree.expandFocused', 'tree.collapseFocused', 'group.expandAll', 'group.collapseAll', 'tree.indent', 'tree.outdent', 'focus.right', 'focus.left', 'selection.enterDown', 'selection.toggle']);
 
-function loadClientChunk(): Promise<ClientChunk> {
-  return (clientLoad ??= import('./tree-client-chunk.js').then((m) => {
+const loadClientChunk = loadOnce(() =>
+  import('./tree-client-chunk.js').then((m): ClientChunk => {
     clientChunk = m;
     clientListeners.forEach((l) => l());
     return m;
-  }));
-}
+  }),
+);
 
 function subscribeClientChunk(listener: () => void): () => void {
   clientListeners.add(listener);

@@ -3,7 +3,8 @@
 import { useRef, useState, type ChangeEvent, type ClipboardEvent, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type MouseEvent, type ReactNode, type Ref, type SyntheticEvent } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
-import { assignRef, useFormReset } from '@salmonui/core/internal/form';
+import { useFormReset } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type { LocaleMessage } from '@salmonui/core/format';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { formatValidationMessage as fill } from '@salmonui/core/validation';
@@ -85,6 +86,7 @@ export function OtpField(props: OtpFieldProps): ReactNode {
   const initial = useRef(normalizeOtp(props.defaultValue ?? '', length, type, transform));
   const [value, setValue] = useControllableState<string, [OtpChangeDetails]>(props.value, initial.current, props.onValueChange, 'OtpField value');
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const setRef = useMergedRef(props.ref, inputRef);
   const cellsRef = useRef<HTMLDivElement | null>(null);
   const [caret, setCaret] = useState(() => initial.current.length);
   const localeText = useLocaleText('otpField', props.localeText);
@@ -141,10 +143,7 @@ export function OtpField(props: OtpFieldProps): ReactNode {
             autoCapitalize={transform === 'uppercase' ? 'characters' : 'off'}
             {...native}
             {...field.inputProps}
-            ref={(el: HTMLInputElement | null) => {
-              inputRef.current = el;
-              assignRef(props.ref as never, el);
-            }}
+            ref={setRef}
             className={cx('salmon-otp-input', props.classNames?.input)}
             type={props.mask ? 'password' : 'text'}
             inputMode={type === 'numeric' ? 'numeric' : 'text'}

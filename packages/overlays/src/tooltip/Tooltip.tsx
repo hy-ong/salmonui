@@ -30,6 +30,7 @@ import { useControllableState } from '@salmonui/core/internal/controllable';
 import { themeScopeOf, useHydrated, useOverlayPosition, usePortalTarget, useTopLayer } from '@salmonui/core/internal/overlay';
 import { splitOffset, toPlacement, type OverlayOffset, type OverlayPlacement } from '../internal/placement.js';
 import { pointRect, type AnchorLike } from '@salmonui/core/internal/position';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 
 export type TooltipPlacement = OverlayPlacement;
 export type TooltipOffset = OverlayOffset;
@@ -272,6 +273,7 @@ interface ContentProps extends TooltipProps {
 function TooltipContent(props: ContentProps): ReactNode {
   const { id, live, content, className, style, classNames, styles, contentProps, ref, arrow } = props;
   const own = useRef<HTMLDivElement | null>(null);
+  const setRef = useMergedRef(ref, own);
   const { main, cross } = splitOffset(props.offset, 6);
   useTopLayer(own, true, 'hint');
   const place = useOverlayPosition(own, () => (props.followCursor && live.point) || live.trigger, {
@@ -298,11 +300,7 @@ function TooltipContent(props: ContentProps): ReactNode {
   return createPortal(
     <div
       {...contentProps}
-      ref={(el) => {
-        own.current = el;
-        if (typeof ref === 'function') ref(el);
-        else if (ref) (ref as { current: HTMLDivElement | null }).current = el;
-      }}
+      ref={setRef}
       id={id}
       role="tooltip"
       className={cx(cx('salmon-tooltip', className), classNames?.content)}

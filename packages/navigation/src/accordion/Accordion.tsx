@@ -6,6 +6,7 @@ import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV } from '@salmonui/core/internal/dev';
 import { pressSource } from '@salmonui/core/internal/press';
 import { applyRovingMove, rovingMove } from '@salmonui/core/internal/roving';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 
 /** Input that changed the expanded items; `'find'` is the browser's find-in-page revealing a collapsed panel. */
 export type AccordionSource = 'pointer' | 'keyboard' | 'touch' | 'find';
@@ -169,11 +170,7 @@ export function Accordion(props: AccordionProps): ReactElement {
     next?.focus();
   };
 
-  const setRef = (node: HTMLDivElement | null): void => {
-    root.current = node;
-    if (typeof ref === 'function') ref(node);
-    else if (ref) ref.current = node;
-  };
+  const setRef = useMergedRef(ref, root);
 
   return (
     <div {...rest} ref={setRef} className={cx('salmon-accordion', className)} data-type={type} data-disabled={disabled ? '' : undefined} onKeyDown={handleKeyDown}>

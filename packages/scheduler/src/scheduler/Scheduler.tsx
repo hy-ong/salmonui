@@ -15,6 +15,7 @@ import { formatMessage, fromDays, intlSpaces as n, pinCalendar, toPlainDate, typ
 import { holdInput, PRESS_EVENTS, replayInput } from '@salmonui/core/internal/held-input';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
+import { loadOnce } from '@salmonui/core/internal/load-once';
 import { useTimeZone } from '@salmonui/calendars/internal/picker';
 import { addEvents as addRows, deleteEvent as deleteRows, saveEvent as saveRows, type CrudContext, type EditScope, type WriteSet } from '../internal/scheduler/crud.js';
 import { instantOf, type EventChanges } from '../internal/scheduler/fields.js';
@@ -52,8 +53,7 @@ const loadDatePopup = (): Promise<DatePopupModule> => import('./date-popup.js');
 const loadPopups = (): Promise<PopupsModule> => import('./popups.js');
 type InteractModule = typeof import('./interact.js');
 // One load per page (a load cache, not render state): the callbacks of every caller run in call order.
-let interactLoad: Promise<InteractModule> | undefined;
-const loadInteract = (): Promise<InteractModule> => (interactLoad ??= import('./interact.js'));
+const loadInteract = loadOnce((): Promise<InteractModule> => import('./interact.js'));
 type DragModule = typeof import('./drag.js');
 // The drag chunk is requested through the interaction chunk (no second import wrapper in the initial JS).
 const loadDrag = (): Promise<DragModule> => loadInteract().then((m) => m.drag());

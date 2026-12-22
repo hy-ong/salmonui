@@ -24,6 +24,14 @@ export interface LocaleProviderProps {
   readonly children?: ReactNode;
 }
 
+/** `own` over `base`, key by key; an `undefined` entry keeps the base text. */
+function mergeText<T extends object>(base: T | undefined, own: T): T {
+  if (!base && !Object.values(own).includes(undefined)) return own;
+  const out: Record<string, unknown> = { ...base };
+  for (const [key, value] of Object.entries(own)) if (value !== undefined) out[key] = value;
+  return out as T;
+}
+
 function createScope(parent: LocaleScope | null, locale: string | undefined, catalog: LocaleCatalog | undefined): LocaleScope {
   const packs = new Map<string, object | undefined>();
   const merged = new Map<string, WeakMap<object, object>>();
@@ -31,7 +39,7 @@ function createScope(parent: LocaleScope | null, locale: string | undefined, cat
     if (packs.has(family)) return packs.get(family);
     const outer = parent?.<object>(family, undefined);
     const own = catalog?.[family];
-    const pack = outer && own ? { ...outer, ...own } : (own ?? outer);
+    const pack = own ? mergeText<object>(outer, own) : outer;
     packs.set(family, pack);
     return pack;
   };
@@ -41,7 +49,7 @@ function createScope(parent: LocaleScope | null, locale: string | undefined, cat
     let cache = merged.get(family);
     if (!cache) merged.set(family, (cache = new WeakMap()));
     let out = cache.get(own) as T | undefined;
-    if (!out) cache.set(own, (out = { ...pack, ...own }));
+    if (!out) cache.set(own, (out = mergeText(pack, own)));
     return out;
   };
   return Object.assign(text, { locale: locale ?? parent?.locale });

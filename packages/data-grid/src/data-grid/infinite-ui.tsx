@@ -24,6 +24,7 @@
 // changes (the layout emits on window changes, never per scroll frame); the
 // report is a few map lookups when the rows are loaded or in flight.
 
+import { loadOnce } from '@salmonui/core/internal/load-once';
 import { memo, type ReactNode } from 'react';
 import type {
   DataGridModule,
@@ -45,13 +46,10 @@ import { errorMessage } from './view-events.js';
 
 type InfiniteChunk = typeof import('./infinite-chunk.js');
 
-let chunkLoad: Promise<InfiniteChunk> | null = null;
 let loadedChunk: InfiniteChunk | null = null;
 
 /** Starts (once) and returns the infinite scroll chunk load (a load cache, not render state). */
-function loadInfiniteChunk(): Promise<InfiniteChunk> {
-  return (chunkLoad ??= import('./infinite-chunk.js').then((chunk) => (loadedChunk = chunk)));
-}
+const loadInfiniteChunk = loadOnce((): Promise<InfiniteChunk> => import('./infinite-chunk.js').then((chunk) => (loadedChunk = chunk)));
 
 /** Same values as `INFINITE_LOADING_ID_PREFIX` and `INFINITE_SCROLL_COMMANDS` of `@salmonui/data-grid/engine/infinite`. */
 const LOADING = '__loading:';

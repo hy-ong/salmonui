@@ -739,6 +739,7 @@ function buildExportModel<Row>(ctx: ModuleContext<Row>, options: ExportModelOpti
     locale,
     direction: snapshot.direction,
     timeZone: ctx.timeZone,
+    currency: env.currency,
     hasCellHook: hook !== undefined,
     getRow,
     *rows() {

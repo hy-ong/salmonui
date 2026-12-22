@@ -12,6 +12,7 @@
 // stand-in renders the same markup. Without `rowDrag` the instance holds
 // the inert host of `features/inert.ts`.
 
+import { loadOnce } from '@salmonui/core/internal/load-once';
 import { memo, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import type { CommandResult, DataGridModule, RowDragHandoff, RowId } from '@salmonui/data-grid/engine';
 import { createInitialRowDragState, createRowDragHandoff, ROW_DRAG_COMMANDS } from '@salmonui/data-grid/engine/row-drag-state';
@@ -28,13 +29,10 @@ import type { DataGridActionResult, DataGridCellContext, DataGridColumn, DataGri
 /** The lazy row drag chunk. */
 type RowDragChunk = typeof import('./row-drag-chunk.js');
 
-let chunkLoad: Promise<RowDragChunk> | null = null;
 let loadedChunk: RowDragChunk | null = null;
 
 /** Starts (once) and returns the row drag chunk load (a load cache, not render state). */
-export function loadRowDragChunk(): Promise<RowDragChunk> {
-  return (chunkLoad ??= import('./row-drag-chunk.js').then((chunk) => (loadedChunk = chunk)));
-}
+export const loadRowDragChunk = loadOnce((): Promise<RowDragChunk> => import('./row-drag-chunk.js').then((chunk) => (loadedChunk = chunk)));
 
 /** `rowDrag` prop as an object (`true`: defaults; `false` and absent: null). */
 export function rowDragOf(props: { readonly rowDrag?: boolean | DataGridRowDrag | undefined }): DataGridRowDrag | null {

@@ -95,6 +95,7 @@ describe('Date and string inputs', () => {
   it('ISO 8601 date, time and date-time strings; an offset or Z makes an instant', () => {
     assert.equal(String(toPlainDate('2026-11-23')), '2026-11-23');
     assert.equal(String(toPlainDate('2026-11')), '2026-11-01');
+    assert.equal(String(toPlainDate('2026')), '2026-01-01');
     assert.equal(String(toPlainTime('14:30')), '14:30:00');
     assert.equal(String(toPlainDateTime('2026-11-23T14:30:05')), '2026-11-23T14:30:05');
     assert.equal(isInstant('2026-11-23T14:30'), false);

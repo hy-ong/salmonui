@@ -16,6 +16,7 @@ import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { announce, liveRegionProps } from '@salmonui/core/internal/live-region';
 import { pressSource } from '@salmonui/core/internal/press';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { filterOps } from './adjust.js';
 import { ImageEditorEngine } from './engine.js';
 import { clamp, outputSize, type Point, type Size } from './geometry.js';
@@ -536,11 +537,7 @@ export function ImageEditor(props: ImageEditorProps): ReactElement {
     if (editing) requestAnimationFrame(() => textRef.current?.focus());
   }, [editing]);
 
-  const setCanvasRef = (el: HTMLCanvasElement | null): void => {
-    canvasRef.current = el;
-    if (typeof ref === 'function') ref(el);
-    else if (ref) (ref as { current: HTMLCanvasElement | null }).current = el;
-  };
+  const setCanvasRef = useMergedRef(ref, canvasRef);
 
   const pointerSource = (e: { pointerType: string }): ImageEditorInputSource => (e.pointerType === 'touch' || e.pointerType === 'pen' ? 'touch' : 'pointer');
 

@@ -169,20 +169,36 @@ describe('lazy loading', () => {
   });
 
   it('drops a stale response and aborts it when data changes', async () => {
-    let resolve!: (v: Node[]) => void;
-    let signal!: AbortSignal;
+    const pending: ((v: Node[]) => void)[] = [];
+    const signals: AbortSignal[] = [];
     const s = store(tree(), {
       loadChildren: (_n: Node, o: { signal: AbortSignal }) => {
-        signal = o.signal;
-        return new Promise<Node[]>((r) => (resolve = r));
+        signals.push(o.signal);
+        return new Promise<Node[]>((r) => pending.push(r));
       },
     });
     s.setExpanded(node(s, 'c'), true);
     s.setOptions({ data: tree() });
-    assert.equal(signal.aborted, true);
-    resolve([{ id: 'late', name: 'Late' }]);
+    assert.equal(signals[0]!.aborted, true);
+    pending[0]!([{ id: 'late', name: 'Late' }]);
     await new Promise((r) => setTimeout(r, 0));
     assert.equal(s.nodeOf('late'), -1);
+  });
+
+  it('a data change during a load starts it again, once: a loader that updates data does not loop', async () => {
+    let calls = 0;
+    const s = store(tree(), {
+      loadChildren: async () => {
+        if (++calls > 5) throw new Error('loop');
+        await Promise.resolve();
+        s.setOptions({ data: tree() });
+        return [{ id: 'c1', name: 'C1' }];
+      },
+    });
+    s.setExpanded(node(s, 'c'), true);
+    await new Promise((r) => setTimeout(r, 0));
+    assert.equal(calls, 2);
+    assert.deepEqual(visibleIds(s), ['a', 'b', 'c', 'c1']);
   });
 
   it('a response for replaced data does not land in the load started after it', async () => {

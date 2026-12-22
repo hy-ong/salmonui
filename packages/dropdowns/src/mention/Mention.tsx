@@ -21,6 +21,7 @@ import { createRemoteCollection, type RemoteCollection } from '../internal/colle
 import { createSearchIndex, matchRanges, type SearchIndex } from '../internal/collection/search.js';
 import { applyRovingMove, firstEnabled as firstEnabledIndex } from '@salmonui/core/internal/roving';
 import { replaceText } from '@salmonui/core/internal/text-edit';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { findMention, insertionText } from './query.js';
 import { createMentionStore, isRemote, type MentionStore } from './store.js';
 import type { MentionDataSource } from './types.js';
@@ -103,6 +104,7 @@ export function Mention<T = MentionItem>(props: MentionProps<T>): ReactNode {
   const [store] = useState(() => createMentionStore<T>());
   const [ctl] = useState<Controller>(() => ({ field: null, element: null, anchor: () => null, session: null, composing: false, local: [], remote: null, insert: () => {}, close: () => {} }));
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const setRef = useMergedRef(ref, rootRef);
   const propsRef = useRef(props);
   useLayoutEffect(() => {
     propsRef.current = props;
@@ -478,28 +480,11 @@ export function Mention<T = MentionItem>(props: MentionProps<T>): ReactNode {
   const popup = open && container ? createPortal(<MentionPopup store={store} ctl={ctl} props={props} baseId={baseId} popupId={popupId} />, container as Element) : null;
   if (children === undefined) return popup;
   return (
-    <div ref={(el) => setRefs(el, rootRef, ref)} className={join('salmon-mention', classNames?.root, className)} style={style || styles?.root ? { ...styles?.root, ...style } : undefined}>
+    <div ref={setRef} className={join('salmon-mention', classNames?.root, className)} style={style || styles?.root ? { ...styles?.root, ...style } : undefined}>
       {children}
       {popup}
     </div>
   );
-}
-
-function setRefs(el: HTMLDivElement | null, own: { current: HTMLDivElement | null }, user: MentionProps['ref']): (() => void) | undefined {
-  own.current = el;
-  if (typeof user === 'function') {
-    const cleanup = user(el);
-    return () => {
-      own.current = null;
-      if (typeof cleanup === 'function') cleanup();
-      else user(null);
-    };
-  }
-  if (user) user.current = el;
-  return () => {
-    own.current = null;
-    if (user && typeof user !== 'function') user.current = null;
-  };
 }
 
 interface PopupProps<T> {

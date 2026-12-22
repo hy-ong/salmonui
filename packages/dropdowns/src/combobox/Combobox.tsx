@@ -7,16 +7,17 @@
 // chips, `creatable`, `commitOnBlur`) and MultiColumn ComboBox (`columns`,
 // a lazy `role="grid"` popup).
 
-import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref } from 'react';
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref } from 'react';
 import type { SortDescriptor } from '@salmonui/core/data';
 import { foldText } from '../internal/collection/fold.js';
 import type { DropdownValue } from '../dropdown/types.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { isRtl } from '@salmonui/core/internal/position';
 import { DEV } from '@salmonui/core/internal/dev';
-import { assignRef, changeEvent, isImeKey, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, ICON_CHEVRON, ICON_X, partClass, partStyle, preventFocusLoss, rootClass, sourceOf, useDropdownController } from '../dropdown/core.js';
+import { changeEvent, isImeKey, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, ICON_CHEVRON, ICON_X, partClass, partStyle, preventFocusLoss, rootClass, sourceOf, useDropdownController } from '../dropdown/core.js';
 import { DROPDOWN_DEFAULT_LOCALE_TEXT } from '../dropdown/locale.js';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 
 import type { DropdownCommonProps, DropdownDomProps, DropdownEventSource, DropdownFieldProps, DropdownLocaleText, DropdownOpenChangeEvent, DropdownOpenChangeReason, DropdownValueChangeEvent } from '../dropdown/types.js';
 import { compareBy, type ComboboxColumn, type ComboboxSort } from './columns.js';
@@ -493,7 +494,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item>) {
     }
   };
 
-  const setRef = useCallback((el: HTMLInputElement | null) => assignRef(inputRef, ref, el), [ref]);
+  const setRef = useMergedRef(ref, inputRef);
 
   // Chips and the other multiple displays.
   const items = values.map((v) => ctl.itemFor(v));

@@ -3,6 +3,7 @@
 // Popover. They are replaced by the shared Toolbar, Dialog and Popover when
 // the Navigation and Layout categories ship them.
 import { useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 
 const ITEM = '[data-salmon-toolbar-item]';
 
@@ -28,6 +29,7 @@ export interface ToolbarShellProps {
 export function ToolbarShell(props: ToolbarShellProps): ReactElement {
   const { label, controls, className, onEscape, children, ref, ...data } = props;
   const own = useRef<HTMLDivElement | null>(null);
+  const setRef = useMergedRef(ref, own);
   // Keep exactly one enabled item in the tab order after every render.
   useLayoutEffect(() => {
     const root = own.current;
@@ -67,11 +69,7 @@ export function ToolbarShell(props: ToolbarShellProps): ReactElement {
   return (
     <div
       {...data}
-      ref={(el) => {
-        own.current = el;
-        if (typeof ref === 'function') ref(el);
-        else if (ref) ref.current = el;
-      }}
+      ref={setRef}
       role="toolbar"
       aria-label={label}
       aria-controls={controls}

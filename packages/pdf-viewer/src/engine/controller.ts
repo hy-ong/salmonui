@@ -3,6 +3,7 @@
 // this package's `pdf-worker.js` module worker (bundled through
 // `new Worker(new URL(...))`). Everything here runs in effects and event
 // handlers, never during render.
+import { loadOnce } from '@salmonui/core/internal/load-once';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy, PDFWorker, PageViewport, RenderTask } from 'pdfjs-dist';
 import { markBand, patchMarkupSubtypes, pdfRectToCss, toEngineRecord, type PageGeometry } from '../markup.js';
 import { buildPageText, type PageText } from '../search.js';
@@ -10,12 +11,11 @@ import type { PdfFormValue, PdfFormValues, PdfPageSize, PdfTextMarkupAnnotation,
 
 type Pdfjs = typeof import('pdfjs-dist');
 
-let pdfjsModule: Promise<Pdfjs> | null = null;
 let defaultWorker: Worker | null = null;
 const workers = new Map<string, Worker>();
 
 /** Loads pdf.js once per page (module cache, not render state). */
-export const loadPdfjs = (): Promise<Pdfjs> => (pdfjsModule ??= import('pdfjs-dist'));
+export const loadPdfjs = loadOnce((): Promise<Pdfjs> => import('pdfjs-dist'));
 
 function workerFor(pdfjs: Pdfjs, workerSrc: string | URL | undefined): PDFWorker | undefined {
   if (workerSrc) {

@@ -339,6 +339,8 @@ export interface ExportModel<Row> {
   readonly locale: string;
   readonly direction: 'ltr' | 'rtl';
   readonly timeZone: string | undefined;
+  /** ISO 4217 currency of `C` formats that name none (the grid `currency` option). Absent: `USD`. */
+  readonly currency?: string | undefined;
   /** True when a `cell` hook is set (writers then go through `cell()` for every cell). */
   readonly hasCellHook: boolean;
   getRow(index: number): ExportRow<Row>;

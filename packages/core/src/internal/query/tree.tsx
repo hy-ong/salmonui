@@ -66,7 +66,8 @@ export interface QueryTreeHost {
   newRule(): TreeRule | null;
   /** A new group (with its first rule when the host wants one). */
   newGroup(): TreeGroup;
-  onChange(fn: (root: TreeGroup) => TreeGroup, change: QueryTreeChange): void;
+  /** Applies the change; `false` when it was refused, so the focus stays where it is. */
+  onChange(fn: (root: TreeGroup) => TreeGroup, change: QueryTreeChange): boolean | void;
   renderButton(button: QueryTreeButton): ReactNode;
   /** The whole rule row; its element carries `data-node-id={rule.id}`. */
   renderRule(ctx: QueryTreeRuleContext): ReactNode;
@@ -91,6 +92,13 @@ export const firstControl = (id: string): string => `[data-node-id="${id}"] :is(
 
 /** The add button of a group's bar. */
 const addButtonOf = (cls: string, id: string): string => `[data-node-id="${id}"] > .${cls}__bar [data-action="addCondition"]`;
+
+/** Runs a change that moves the focus to `selector` after its commit; a refused one leaves no request for a later render. */
+function changeWithFocus(focus: Ctx['focus'], selector: string, run: () => boolean | void): void {
+  const before = focus.current;
+  focus.current = selector;
+  if (run() === false) focus.current = before;
+}
 
 /**
  * The editable tree; `locked` makes it read-only. `focus` is the selector of
@@ -120,14 +128,13 @@ const GroupView = memo(function GroupView({ ctx, group, parentId, depth, locked 
   const { host } = ctx;
   const { cls } = host;
   const id = group.id;
-  const change = (fn: (root: TreeGroup) => TreeGroup, action: QueryTreeAction, nodeId = id): void => host.onChange(fn, { action, nodeId });
-  const set = (patch: Partial<TreeGroup>, action: QueryTreeAction): void => change((r) => updateNode(r, id, (n) => ({ ...n, ...patch }) as TreeGroup), action);
+  const change = (fn: (root: TreeGroup) => TreeGroup, action: QueryTreeAction, nodeId = id): boolean | void => host.onChange(fn, { action, nodeId });
+  const set = (patch: Partial<TreeGroup>, action: QueryTreeAction): void => void change((r) => updateNode(r, id, (n) => ({ ...n, ...patch }) as TreeGroup), action);
   const button = (action: 'addCondition' | 'addGroup' | 'removeGroup', onClick: () => void, disabled?: boolean): ReactNode =>
     host.renderButton({ action, label: host.text(action), onClick, ...(disabled ? { disabled } : {}) });
   const add = (node: TreeNode | null, action: QueryTreeAction): void => {
     if (!node) return;
-    ctx.focus.current = firstControl(node.id);
-    change((r) => insertNode(r, id, node), action, node.id);
+    changeWithFocus(ctx.focus, firstControl(node.id), () => change((r) => insertNode(r, id, node), action, node.id));
   };
   const controls = (
     <>
@@ -151,10 +158,7 @@ const GroupView = memo(function GroupView({ ctx, group, parentId, depth, locked 
           {button('addGroup', () => add(host.newGroup(), 'addGroup'), depth >= host.maxDepth)}
           {parentId === null
             ? null
-            : button('removeGroup', () => {
-                ctx.focus.current = addButtonOf(cls, parentId);
-                change((r) => updateNode(r, id, () => null), 'removeGroup');
-              })}
+            : button('removeGroup', () => changeWithFocus(ctx.focus, addButtonOf(cls, parentId), () => change((r) => updateNode(r, id, () => null), 'removeGroup')))}
         </>
       )}
     </>
@@ -181,10 +185,7 @@ const RuleView = memo(function RuleView({ ctx, rule, parentId, index, locked }: 
     index,
     parentId,
     locked,
-    edit: (fn) => host.onChange((r) => updateNode(r, id, (n) => fn(n as TreeRule)), { action: 'edit', nodeId: id }),
-    remove: () => {
-      ctx.focus.current = addButtonOf(host.cls, parentId);
-      host.onChange((r) => updateNode(r, id, () => null), { action: 'removeCondition', nodeId: id });
-    },
+    edit: (fn) => void host.onChange((r) => updateNode(r, id, (n) => fn(n as TreeRule)), { action: 'edit', nodeId: id }),
+    remove: () => changeWithFocus(ctx.focus, addButtonOf(host.cls, parentId), () => host.onChange((r) => updateNode(r, id, () => null), { action: 'removeCondition', nodeId: id })),
   });
 });

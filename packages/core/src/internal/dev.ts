@@ -19,8 +19,8 @@ export function warnOnce(key: string, message: string): void {
   globalThis.console?.warn?.(`[salmonui] ${message}`);
 }
 
-/** @internal The package version this copy of @salmonui/core was built as (kept in step with package.json by the release). */
-export const CORE_VERSION = '0.2.0';
+/** @internal The package version this copy of @salmonui/core was built as (written by tooling/checks/core-version.mjs in `version-packages`). */
+export const CORE_VERSION = '0.7.0';
 
 // Duplicate-core guard:
 // every @salmonui/* package must resolve to one @salmonui/core, or the

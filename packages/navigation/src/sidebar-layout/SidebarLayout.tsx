@@ -13,6 +13,7 @@ import { useLocaleText } from '@salmonui/core/internal/locale';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV } from '@salmonui/core/internal/dev';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
+import { assignRef } from '@salmonui/core/internal/merge-ref';
 
 /** Input that caused a change. */
 export type SidebarSource = 'pointer' | 'keyboard' | 'touch' | 'api';
@@ -141,10 +142,6 @@ export function useLazy<T>(when: boolean, load: () => Promise<T>): T | null {
   return mod;
 }
 
-const assignRef = <T,>(ref: Ref<T> | undefined, el: T | null): void => {
-  if (typeof ref === 'function') ref(el);
-  else if (ref) ref.current = el;
-};
 const length = (v: number | string): string => (typeof v === 'number' ? `${v}px` : v);
 const freeze = <T extends object>(o: T): T => (DEV ? Object.freeze(o) : o);
 /** Media query text that cannot leave its at-rule or the `<style>` element. */
@@ -253,15 +250,21 @@ export function SidebarLayout(props: SidebarLayoutProps): ReactElement {
   // SidebarAdaptive mounting in that commit would find no root and never measure.
   // A changed `ref` prop moves to the element in a layout effect instead.
   const userRef = useRef(ref);
-  const [setRef] = useState(() => (el: HTMLDivElement | null): void => {
+  const detach = useRef<(() => void) | undefined>(undefined);
+  const [setRef] = useState(() => (el: HTMLDivElement | null) => {
     rootRef.current = el;
-    assignRef(userRef.current, el);
+    detach.current = assignRef(userRef.current, el);
+    return () => {
+      rootRef.current = null;
+      detach.current?.();
+      detach.current = undefined;
+    };
   });
   useLayoutEffect(() => {
     if (userRef.current === ref) return;
-    assignRef(userRef.current, null);
+    detach.current?.();
     userRef.current = ref;
-    assignRef(ref, rootRef.current);
+    detach.current = assignRef(ref, rootRef.current);
   }, [ref]);
   const rule = adaptive
     ? `${typeof collapseBelow === 'number' ? `@container salmon-sidebar-layout (width < ${collapseBelow}px)` : `@media ${cleanQuery(collapseBelow as string)}`}{.salmon-sidebar-panel[data-layout="${id}"]:not([data-presentation]){position:absolute;inset-inline-start:0;inline-size:var(--salmon-sidebar-size);visibility:hidden}}`

@@ -11,7 +11,7 @@
 // a lazy chunk loaded after mount.
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
-import { assignRef, changeEvent, HiddenSelect, Icon, ICON_CHEVRON, isImeKey, TriggerSizer, ICON_X, joinLabels, preventFocusLoss, resolvePopupContext, rootClass, sourceOf, type PopupContext } from '../dropdown/core.js';
+import { changeEvent, HiddenSelect, Icon, ICON_CHEVRON, isImeKey, TriggerSizer, ICON_X, joinLabels, preventFocusLoss, resolvePopupContext, rootClass, sourceOf, type PopupContext } from '../dropdown/core.js';
 import type { DropdownEventSource, DropdownOpenChangeEvent, DropdownOpenChangeReason, DropdownValueChangeEvent, DropdownValueChangeReason } from '../dropdown/types.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { createCollectionStore, type CollectionStore } from '@salmonui/core/internal/collection/store';
@@ -19,6 +19,7 @@ import { createTreeStore, DISABLED, HAS_CHILDREN, type TreeKey, type TreeStore }
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import type { TypeaheadState } from '@salmonui/core/internal/typeahead';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { TREE_SELECT_DEFAULT_LOCALE_TEXT } from './locale.js';
 import type { TreeFilterResult } from './filter.js';
 import type { TreeSelectLocaleText, TreeSelectMultipleProps, TreeSelectPart, TreeSelectProps, TreeSelectSingleProps } from './types.js';
@@ -262,6 +263,10 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
   }, [store, data, checkPropagation, loadChildren !== undefined]);
   // Model and visible order (data, loads, expansion): labels in the trigger follow it.
   useSyncExternalStore(store.subscribe, store.getOrderVersion, store.getOrderVersion);
+  // Lazy loads of initially expanded nodes start after mount (never on the server).
+  useEffect(() => {
+    store.loadPending();
+  }, [store]);
   useEffect(() => () => store.dispose(), [store]);
   useEffect(() => {
     if (!DEV) return;
@@ -614,7 +619,7 @@ export function TreeSelect<Item = unknown>(props: TreeSelectProps<Item>): ReactN
     commit(EMPTY, 'clear', source);
   };
 
-  const setRef = useCallback((el: HTMLButtonElement | null) => assignRef(triggerRef, ref, el), [ref]);
+  const setRef = useMergedRef(ref, triggerRef);
 
   const model = store.model;
   const sizerLabel = useCallback((i: number) => labelOf(model.items[i] as Item), [model, labelOf]);

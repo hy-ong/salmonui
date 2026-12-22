@@ -3,7 +3,8 @@
 import { createContext, use, useId, useRef, type ChangeEvent, type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
-import { assignRef, useFormReset } from '@salmonui/core/internal/form';
+import { useFormReset } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { ChoiceGroupFrame, details, ToggleInput, useChangeSource, useFirstInput, type ChangeSource, type ChoiceChangeDetails, type LabelPlacement } from '../internal/toggle-input.js';
 
 export type { LabelPlacement } from '../internal/toggle-input.js';
@@ -120,6 +121,7 @@ export function RadioGroup(props: RadioGroupProps): ReactNode {
   const initial = useRef(props.defaultValue ?? null);
   const [value, setValue] = useControllableState<string | null, [RadioChangeDetails]>(props.value, initial.current, props.onValueChange as never, 'RadioGroup value');
   const rootRef = useRef<HTMLFieldSetElement | null>(null);
+  const setRef = useMergedRef(props.ref, rootRef);
   const inputRef = useFirstInput(rootRef);
   const generated = useId();
   const source = useChangeSource();
@@ -161,10 +163,7 @@ export function RadioGroup(props: RadioGroupProps): ReactNode {
         classNames={props.classNames}
         onBlur={field.onBlur}
         source={source}
-        rootRef={(el: HTMLFieldSetElement | null) => {
-          rootRef.current = el;
-          assignRef(props.ref as never, el);
-        }}
+        rootRef={setRef}
       >
         {props.children}
       </ChoiceGroupFrame>

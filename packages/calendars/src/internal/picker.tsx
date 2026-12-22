@@ -180,12 +180,6 @@ export function focusFirst(root: HTMLElement | null | undefined, options?: Focus
   target?.focus(options);
 }
 
-/** Merges `ref` props of a function or object form. */
-export function assignRef<T>(ref: ((v: T) => void) | { current: T } | null | undefined, value: T): void {
-  if (typeof ref === 'function') ref(value);
-  else if (ref) ref.current = value;
-}
-
 /** DOM props of the field group that the pickers pass through. */
 export type PickerDomProps = Omit<
   HTMLAttributes<HTMLDivElement>,

@@ -4,7 +4,8 @@ import { useEffect, useId, useLayoutEffect, useRef, type ChangeEvent, type CSSPr
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { cx, FieldHelp, FieldStateContext, useField, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
-import { assignRef, useFormReset } from '@salmonui/core/internal/form';
+import { useFormReset } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { formatValidationMessage as fill } from '@salmonui/core/validation';
 import type { LocaleMessage } from '@salmonui/core/format';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
@@ -158,6 +159,7 @@ export function Rating(props: RatingProps): ReactNode {
   const initial = useRef(props.defaultValue ?? min);
   const [value, setValue] = useControllableState<number, [RatingChangeDetails]>(props.value, initial.current, props.onValueChange, 'Rating value');
   const rootRef = useRef<HTMLElement | null>(null);
+  const ref = useMergedRef(props.ref, rootRef);
   const inputRef = useFirstInput(rootRef);
   const generated = useId();
   const source = useChangeSource();
@@ -174,10 +176,6 @@ export function Rating(props: RatingProps): ReactNode {
   });
   const locale = useLocale(undefined);
   const template = localeText?.item ?? '{0} of {1} stars';
-  const ref = (el: HTMLElement | null): void => {
-    rootRef.current = el;
-    assignRef(props.ref as never, el);
-  };
   const coerced = !props.readOnly && (props.precision === 'quarter' || props.precision === 'exact') ? props.precision : null;
   useEffect(() => {
     if (DEV && coerced) warnOnce('rating:precision', `Rating precision="${coerced}" needs readOnly; editing uses "half".`);

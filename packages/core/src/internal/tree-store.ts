@@ -43,7 +43,10 @@
 //     store.loadStatus(node): 'idle' | 'loading' | 'error'; store.load(node)
 //     (retry). Each request carries a version and an AbortController: a
 //     stale response (a newer request for the node, a data change, dispose)
-//     is dropped and its request aborted.
+//     is dropped and its request aborted. A data change starts the load again
+//     when the node is still expanded with unknown children, once: a loader
+//     that itself updates `data` must not request forever, so a load started
+//     that way outlives further data changes.
 //   Selection
 //     store.selected (Set of ids), store.setSelected(ids), store.isSelected(node)
 //   Checks (`checkPropagation: 'cascade' | 'none'`)
@@ -239,6 +242,8 @@ interface LoadEntry {
   status: LoadStatus;
   controller: AbortController | null;
   error: unknown;
+  /** Started again after a data change dropped the load before it. */
+  readonly restarted: boolean;
 }
 
 export interface TreeStore<T> {
@@ -501,7 +506,7 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
   initChecks();
   flatten();
 
-  function startLoad(node: number): void {
+  function startLoad(node: number, restarted = false): void {
     const loader = options.loadChildren;
     if (!loader) return;
     const id = model.ids[node] as TreeKey;
@@ -509,7 +514,7 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
     const prev = loads.get(id);
     if (prev?.status === 'loading') return;
     prev?.controller?.abort();
-    const entry: LoadEntry = { status: 'loading', controller: typeof AbortController === 'function' ? new AbortController() : null, error: undefined };
+    const entry: LoadEntry = { status: 'loading', controller: typeof AbortController === 'function' ? new AbortController() : null, error: undefined, restarted };
     loads.set(id, entry);
     const signal = (entry.controller?.signal ?? ({ aborted: false } as AbortSignal));
     let promise: Promise<readonly T[]>;
@@ -542,12 +547,12 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
     );
   }
 
-  /** Loads the visible expanded nodes with unknown children; with `known`, only those that index did not have. */
-  function loadExpanded(known?: ReadonlyMap<TreeKey, number>): void {
+  /** Loads the visible expanded nodes with unknown children that have no load yet. */
+  function loadExpanded(): void {
     if (!options.loadChildren) return;
     for (const id of expanded) {
       const i = model.index.get(id);
-      if (i !== undefined && !known?.has(id) && (model.flags[i] as number) & UNKNOWN && store.positionOf(i) >= 0 && !loads.has(id)) startLoad(i);
+      if (i !== undefined && (model.flags[i] as number) & UNKNOWN && store.positionOf(i) >= 0 && !loads.has(id)) startLoad(i);
     }
   }
 
@@ -637,15 +642,20 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
       // Check state is carried by id, read under the previous options.
       const checks = toNone ? store.checkedIds() : canonicalChecks();
       options = next;
-      if (prev.data !== next.data) {
-        // Loads started for the previous data are dropped.
-        for (const entry of loads.values()) entry.controller?.abort();
-        loads.clear();
-      }
-      const known = model.index;
       rebuild(checks);
+      if (prev.data !== next.data) {
+        // Loads started for the previous data are dropped, and started again (once) for nodes that still wait for them.
+        for (const [id, entry] of [...loads]) {
+          const i = model.index.get(id);
+          const waits = entry.status !== 'idle' && i !== undefined && exp[i] === 1 && ((model.flags[i] as number) & UNKNOWN) !== 0;
+          if (waits && entry.restarted) continue;
+          entry.controller?.abort();
+          loads.delete(id);
+          if (waits && store.positionOf(i) >= 0) startLoad(i, true);
+        }
+      }
       // Nodes that arrive already expanded (data fetched after mount) load like on mount.
-      loadExpanded(known);
+      loadExpanded();
       notify(true);
     },
     positionOf(node) {

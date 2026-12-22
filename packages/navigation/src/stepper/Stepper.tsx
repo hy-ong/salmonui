@@ -6,6 +6,7 @@ import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV } from '@salmonui/core/internal/dev';
 import { pressSource } from '@salmonui/core/internal/press';
 import { applyRovingMove, rovingMove } from '@salmonui/core/internal/roving';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 
 /** Progress of a step. */
 export type StepStatus = 'notStarted' | 'inProgress' | 'completed';
@@ -216,11 +217,7 @@ export function Stepper(props: StepperProps): ReactElement {
     next?.focus();
   };
 
-  const setRef = (node: HTMLOListElement | null): void => {
-    root.current = node;
-    if (typeof ref === 'function') ref(node);
-    else if (ref) ref.current = node;
-  };
+  const setRef = useMergedRef(ref, root);
 
   // Conditional children (`cond && <Step />`) that render nothing take no index.
   const steps = Children.toArray(children);

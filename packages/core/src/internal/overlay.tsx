@@ -24,6 +24,7 @@
 
 import { useCallback, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { useMergedRef } from './merge-ref.js';
 import { useDismiss, type DismissReason } from './dismiss.js';
 import { useFocusScope, type FocusScopeOptions } from './focus-scope.js';
 import { portalScopeOf } from './modal-host.js';
@@ -268,15 +269,7 @@ function OverlayClient(props: OverlayProps & { readonly container: Element }): R
     ...rest
   } = props;
   const own = useRef<HTMLDivElement | null>(null);
-  const setRef = useCallback(
-    (el: HTMLDivElement | null) => {
-      own.current = el;
-      // A callback ref's cleanup (React 19) is passed through.
-      if (typeof ref === 'function') return ref(el);
-      if (ref) ref.current = el;
-    },
-    [ref],
-  );
+  const setRef = useMergedRef(ref, own);
   // Order matters: top layer (makes the box measurable), placement, then focus.
   useTopLayer(own, topLayer !== false, topLayer === 'hint' ? 'hint' : 'manual');
   // The props carry the position options (read by name); the destructuring above keeps them off the element.

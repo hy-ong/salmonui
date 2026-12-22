@@ -17,6 +17,7 @@
 // grid with `adaptive` is created on the client; a sheet opened before it
 // arrives opens once it is loaded.
 
+import { loadOnce } from '@salmonui/core/internal/load-once';
 import type { ColumnId, SelectionState } from '@salmonui/data-grid/engine';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import type { DataGridAdaptiveInteraction } from './adaptive-interaction.js';
@@ -30,13 +31,10 @@ import type { AnchorRect } from './anchor.js';
 export type AdaptiveChunk = typeof import('./adaptive-chunk.js');
 
 // One load per page (a load cache, not render state).
-let chunkLoad: Promise<AdaptiveChunk> | null = null;
 let loadedChunk: AdaptiveChunk | null = null;
 
 /** Starts (once) and returns the adaptive chunk load. */
-export function loadAdaptiveChunk(): Promise<AdaptiveChunk> {
-  return (chunkLoad ??= import('./adaptive-chunk.js').then((chunk) => (loadedChunk = chunk)));
-}
+export const loadAdaptiveChunk = loadOnce((): Promise<AdaptiveChunk> => import('./adaptive-chunk.js').then((chunk) => (loadedChunk = chunk)));
 
 export type AdaptiveDialog =
   | { readonly kind: 'sort'; readonly anchor: AnchorRect; readonly container: Element }

@@ -65,6 +65,11 @@ describe('LocaleProvider', () => {
     assert.equal(capture(inner, () => useLocale()), 'en-GB');
   });
 
+  it('an undefined entry keeps the text below it', () => {
+    const wrap = (c: ReactNode) => h(LocaleProvider, { localeText: { x: { a: 'outer a', b: 'outer b' } } }, h(LocaleProvider, { localeText: { x: { a: undefined } } }, c));
+    assert.deepEqual(capture(wrap, () => useLocaleText<{ a?: string; b?: string | undefined }>('x', { b: undefined })), { a: 'outer a', b: 'outer b' });
+  });
+
   it('renders no element of its own', () => {
     assert.equal(renderToString(h(LocaleProvider, { locale: 'zh-Hant', localeText: zhHant }, 'text')), 'text');
   });

@@ -17,7 +17,8 @@
 import { useLayoutEffect, useMemo, useRef, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldStateContext, useField, useRequiredDescription, type FieldCommonProps, type FieldValidationText } from '../internal/field/field.js';
-import { assignRef, useFormReset } from '@salmonui/core/internal/form';
+import { useFormReset } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { clamp, fraction1D, keyMove, snapToStep, usePointerDrag } from '@salmonui/core/internal/pointer-drag';
 
@@ -196,6 +197,7 @@ export function Slider<T extends SliderValue = number>(props: SliderProps<T>): R
   const positions: number[] = isRange ? [toPos((stored as readonly SliderScalar[])[0]), toPos((stored as readonly SliderScalar[])[1])] : [toPos(stored as SliderScalar)];
 
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const setRoot = useMergedRef(props.ref, rootRef);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const endRef = useRef<HTMLInputElement | null>(null);
@@ -413,11 +415,6 @@ export function Slider<T extends SliderValue = number>(props: SliderProps<T>): R
     const cb = props.onValueChange;
     if (cb) cb(first as SliderValueOf<T>, detailsOf(cb, 'api', 'reset', next[0] === positions[0] ? 1 : 0));
   });
-
-  const setRoot = (el: HTMLDivElement | null): void => {
-    rootRef.current = el;
-    assignRef(props.ref, el);
-  };
 
   const start = isRange ? percent(positions[0]!, lo, hi) : 0;
   const end = percent(positions[isRange ? 1 : 0]!, lo, hi);

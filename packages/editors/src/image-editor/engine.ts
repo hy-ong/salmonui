@@ -231,6 +231,9 @@ export class ImageEditorEngine {
       this.loading = null;
       this.orientedCache = this.outputCache = null;
       this.invalidate();
+    }).catch((error: unknown) => {
+      this.loading = null; // the next edit retries
+      throw error;
     });
     return this.loading;
   }

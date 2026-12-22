@@ -10,7 +10,6 @@
 import {
   createContext,
   use,
-  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -29,6 +28,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { useMergedRef } from '../merge-ref.js';
 import { useDialogHost } from '../dialog-host.js';
 import { pressSource, type PressSource } from '../press.js';
 import type { DragController, DragOptions } from './drag.js';
@@ -329,15 +329,7 @@ function DialogSurface(props: RootProps & { readonly open: boolean; readonly hyd
     // The options reach the controller through `latestDrag` and update().
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragOn]);
-  const setRef = useCallback(
-    (el: HTMLDialogElement | null) => {
-      own.current = el;
-      // A callback ref's cleanup (React 19) is passed through.
-      if (typeof ref === 'function') return ref(el);
-      if (ref) ref.current = el;
-    },
-    [ref],
-  );
+  const setRef = useMergedRef(ref, own);
   return (
     <dialog
       // React events cross portals: a form inside never submits or resets a form around the dialog's place

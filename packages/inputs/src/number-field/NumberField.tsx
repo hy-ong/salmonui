@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { formatValue, parseNumber } from '@salmonui/core/format';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
-import { assignRef, useFormReset } from '@salmonui/core/internal/form';
+import { useFormReset } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { DEFAULT_VALIDATION_MESSAGES as MESSAGES } from '@salmonui/core/validation';
 import { clearOnEscape, InputGroup } from '../internal/input-group/input-group.js';
@@ -116,6 +117,7 @@ export function NumberField(props: NumberFieldProps): ReactNode {
   const parse = (text: string): number | null => parseNumber(text, { locale, formatOptions: percent ? { ...options, style: 'percent' } : options });
   const [draft, setDraft] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const setRef = useMergedRef(props.ref, inputRef);
   const caret = useRef<number | null>(null);
   const [, restoreCaret] = useState(0);
   // A value set from outside while the field is focused replaces a draft the user has not edited.
@@ -197,10 +199,7 @@ export function NumberField(props: NumberFieldProps): ReactNode {
           <input
             {...native}
             {...field.inputProps}
-            ref={(el) => {
-              inputRef.current = el;
-              assignRef(props.ref as never, el);
-            }}
+            ref={setRef}
             type="text"
             // The unnamed visible input submits nothing; `form` ties its validity and reset to that form.
             form={props.form}

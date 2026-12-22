@@ -2,7 +2,7 @@
 
 import { useRef, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { cx } from '../internal/field/field.js';
-import { assignRef } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { fraction1D, keyMove } from '@salmonui/core/internal/pointer-drag';
 import { hueName, isRtl, type Color } from './color.js';
@@ -41,6 +41,7 @@ export function ColorSlider(props: ColorSliderProps): ReactNode {
     };
   };
   const control = useColorControl(props, paintOf);
+  const setRef = useMergedRef(props.ref, control.rootRef);
   const { color } = control;
   const p = paintOf(color);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -58,10 +59,7 @@ export function ColorSlider(props: ColorSliderProps): ReactNode {
 
   return (
     <div
-      ref={(el) => {
-        control.rootRef.current = el;
-        assignRef(props.ref as never, el);
-      }}
+      ref={setRef}
       id={props.id}
       className={cx('salmon-color-slider', props.className)}
       style={styleOf(p, props.style)}

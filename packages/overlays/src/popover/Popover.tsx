@@ -10,7 +10,6 @@
 import {
   createContext,
   use,
-  useCallback,
   useId,
   useLayoutEffect,
   useRef,
@@ -26,6 +25,7 @@ import { useControllableState } from '@salmonui/core/internal/controllable';
 import { Overlay, useHydrated } from '@salmonui/core/internal/overlay';
 import { splitOffset, toPlacement, type OverlayOffset, type OverlayPlacement } from '../internal/placement.js';
 import { pressSource, type PressSource } from '@salmonui/core/internal/press';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 
 export type PopoverPlacement = OverlayPlacement;
 export type PopoverOffset = OverlayOffset;
@@ -123,24 +123,6 @@ export interface PopoverTriggerProps extends ButtonHTMLAttributes<HTMLButtonElem
   readonly ref?: Ref<HTMLButtonElement> | undefined;
 }
 
-function assignRef<T>(ref: Ref<T> | undefined, value: T | null): void {
-  if (typeof ref === 'function') ref(value);
-  else if (ref) (ref as { current: T | null }).current = value;
-}
-
-/** A callback ref that writes `own` and the caller's `ref`. */
-function useMergedRef<T>(own: { current: T | null }, ref: Ref<T> | undefined): (el: T | null) => void {
-  return useCallback(
-    (el: T | null) => {
-      own.current = el;
-      assignRef(ref, el);
-    },
-    // `own` is a ref owned by the caller (stable).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ref],
-  );
-}
-
 /** Trigger and Close: a `<button type="button">` (or `render`) that proposes an open state. */
 function popoverButton(ctx: PopoverContextValue, props: PopoverTriggerProps, part: 'trigger' | 'close', extra: object, next: boolean, ref: Ref<HTMLButtonElement>): ReactElement {
   const { render, ref: _ref, onClick, className, type, ...rest } = props;
@@ -165,7 +147,7 @@ function popoverButton(ctx: PopoverContextValue, props: PopoverTriggerProps, par
  */
 export function PopoverTrigger(props: PopoverTriggerProps): ReactElement {
   const ctx = usePopoverContext();
-  const ref = useMergedRef(ctx.triggerRef as { current: HTMLButtonElement | null }, props.ref);
+  const ref = useMergedRef(props.ref, ctx.triggerRef as { current: HTMLButtonElement | null });
   const extra = { 'aria-haspopup': 'dialog', 'aria-expanded': ctx.open, 'aria-controls': ctx.open ? ctx.contentId : undefined };
   return popoverButton(ctx, props, 'trigger', extra, !ctx.open, ref);
 }
@@ -197,7 +179,7 @@ export function PopoverContent(props: PopoverContentProps): ReactNode {
     const el = own.current;
     if (el) for (const [name, partId, given] of wire) if (!given) el.querySelector(`[id="${partId}"]`) ? el.setAttribute(name, partId) : el.removeAttribute(name);
   });
-  const setRef = useMergedRef(own, ref);
+  const setRef = useMergedRef(ref, own);
   if (!ctx.open) return null;
   const { main, cross } = splitOffset(root.offset, 8);
   const anchor = root.anchor ?? ctx.triggerRef;

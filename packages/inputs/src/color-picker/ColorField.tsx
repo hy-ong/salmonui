@@ -3,7 +3,8 @@
 import { useRef, useState, type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, fullWidthAttr, useField, type FieldCommonProps, type FieldValidationText, type FieldWidthProps } from '../internal/field/field.js';
-import { assignRef, useFormReset } from '@salmonui/core/internal/form';
+import { useFormReset } from '@salmonui/core/internal/form';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { clearOnEscape, InputGroup } from '../internal/input-group/input-group.js';
 import { isColor, toColor, type Color, type ColorFormat, type ColorInput } from './color.js';
@@ -65,6 +66,7 @@ export function ColorField(props: ColorFieldProps): ReactNode {
   const [value, setValue] = useControllableState<string | null, [ColorFieldChangeDetails]>(asString(props.value), initial, props.onValueChange, 'ColorField value');
   const [draft, setDraft] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const setRef = useMergedRef(props.ref, inputRef);
   const localeText = useLocaleText('colorField', props.localeText);
   const field = useField({ ...props, localeText, value, inputRef });
   const color = isColor(props.value) ? props.value : toColor(value);
@@ -98,10 +100,7 @@ export function ColorField(props: ColorFieldProps): ReactNode {
           <input
             {...native}
             {...field.inputProps}
-            ref={(el) => {
-              inputRef.current = el;
-              assignRef(props.ref as never, el);
-            }}
+            ref={setRef}
             type="text"
             autoComplete={(native['autoComplete'] as string | undefined) ?? 'off'}
             spellCheck={false}

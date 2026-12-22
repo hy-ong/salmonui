@@ -46,6 +46,7 @@ import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { formatText } from '../internal/text.js';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type { FieldBaseProps, FieldChangeDetails, FieldLocaleText } from './types.js';
 
 export const FIELD_TEXT: FieldLocaleText = {
@@ -207,6 +208,7 @@ export function SegmentedField(props: SegmentedFieldProps) {
   // `day`: the day before the entry began; each key clamps from it, so passing year 2 on the way to 2024 keeps February 29.
   const pending = useRef<{ type: SegmentType | ''; text: string; day?: number | undefined }>({ type: '', text: '' });
   const groupRef = useRef<HTMLDivElement | null>(null);
+  const setRef = useMergedRef(ref, groupRef);
 
   const details = (source: FieldChangeDetails['source'], reason: FieldChangeDetails['reason'], v: Value | null): FieldChangeDetails => {
     const iso = isoOf(v, kind, granularity);
@@ -419,12 +421,7 @@ export function SegmentedField(props: SegmentedFieldProps) {
       ) : null}
       <div
         {...rest}
-        ref={(el) => {
-          groupRef.current = el;
-          if (typeof ref === 'function') return ref(el);
-          if (ref) ref.current = el;
-          return undefined;
-        }}
+        ref={setRef}
         role="group"
         className="salmon-date-field__group"
         aria-labelledby={label ? [labelId, rest['aria-labelledby']].filter(Boolean).join(' ') : rest['aria-labelledby']}

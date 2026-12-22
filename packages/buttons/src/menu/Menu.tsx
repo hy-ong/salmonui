@@ -6,6 +6,7 @@ import { MenuListContext, MenuRadioContext, MenuRootContext, useMenuRoot, type M
 import { MenuList, SUBMENU_HOVER_MS } from './list.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { pressSource as clickSource } from '@salmonui/core/internal/press';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type { MenuActionEvent, MenuChangeEvent, MenuItemData, MenuOpenChangeReason, MenuSource, MenuSubmenuOpen } from './types.js';
 
 function cx(base: string, extra: string | undefined): string {
@@ -256,6 +257,7 @@ function ItemContent(props: { icon: ReactNode; check?: 'checkbox' | 'radio' | un
 export function MenuItem(props: MenuItemProps): ReactElement {
   const root = useMenuRoot('MenuItem');
   const { id, item, icon, disabled, textValue, href, target, tone, onAction, render, className, style, ref, onClick, children, ...rest } = props;
+  const setRef = useMergedRef(ref);
   const handleClick = (event: MouseEvent<HTMLElement>): void => {
     if (disabled) {
       event.preventDefault();
@@ -268,7 +270,7 @@ export function MenuItem(props: MenuItemProps): ReactElement {
   };
   const itemProps: MenuItemRenderProps = {
     ...rest,
-    ref: (element: HTMLElement | null) => assignRef(ref, element),
+    ref: setRef,
     role: 'menuitem',
     tabIndex: -1,
     className: cx('salmon-menu-item', className),
@@ -284,12 +286,6 @@ export function MenuItem(props: MenuItemProps): ReactElement {
   };
   if (render) return render(itemProps);
   return href !== undefined ? <a {...(itemProps as HTMLAttributes<HTMLAnchorElement>)} /> : <div {...(itemProps as HTMLAttributes<HTMLDivElement>)} />;
-}
-
-/** Sets a ref; the cleanup of a callback ref (React 19) is passed through. */
-function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === 'function') return ref(value);
-  if (ref) ref.current = value;
 }
 
 function dataAttrs(disabled: boolean | undefined, checked: boolean | undefined, textValue: string | undefined): Record<string, string | undefined> {
@@ -519,10 +515,7 @@ export function Submenu(props: SubmenuProps): ReactElement {
       if (list.openSub.current === controller) list.openSub.current = null;
     };
   }, [list, controller]);
-  const setRefs = (el: HTMLDivElement | null) => {
-    triggerRef.current = el;
-    return assignRef(ref, el);
-  };
+  const setRefs = useMergedRef(ref, triggerRef);
   const anchorRef = triggerRef as { current: HTMLElement | null };
   const popup = useMemo(() => ({ anchorRef, side: 'inline' as const }), [anchorRef]);
   return (
