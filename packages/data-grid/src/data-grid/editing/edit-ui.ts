@@ -227,6 +227,7 @@ export class DataGridEditController<Row> {
   /** Focus entered an add row editor: the add row becomes the active row (the cell that has focus). */
   private onFocusIn(event: FocusEvent): void {
     const target = event.target as Element | null;
+    if (target && this.ownTarget(target) !== target) return;
     const row = target?.closest?.<HTMLElement>('[data-new-row]');
     if (!row || !target?.closest('.salmon-data-grid-editor')) return;
     const state = this.state();
@@ -244,7 +245,9 @@ export class DataGridEditController<Row> {
     const state = this.state();
     const id = state?.newRowId;
     if (!id || state.active?.rowId !== id) return;
-    const from = (event.target as Element | null)?.closest?.<HTMLElement>('[data-new-row]');
+    const target = event.target as Element | null;
+    if (target && this.ownTarget(target) !== target) return;
+    const from = target?.closest?.<HTMLElement>('[data-new-row]');
     if (!from || from.dataset['rowId'] !== id) return;
     const to = event.relatedTarget as Element | null;
     if (to?.closest?.('[data-new-row]') === from || this.newRowTouched(id)) return;
@@ -461,6 +464,12 @@ export class DataGridEditController<Row> {
     const prevMode = editingOf(prev)?.mode;
     const options: Record<string, unknown> = { ...next };
     if (mode !== prevMode && mode !== undefined) options['mode'] = mode;
+    if (next['enabled'] === true) {
+      // The engine keeps an option the command leaves out: a setting `editing` no longer has goes back to its default.
+      const cells = (options['mode'] ?? this.mode()) === 'batch' || (options['mode'] ?? this.mode()) === 'cell';
+      const defaults: Record<string, unknown> = { edit: true, add: true, delete: true, newRowPosition: 'top', showNewRow: false, tabToNextRow: cells, undo: false, undoLimit: 10 };
+      for (const key of Object.keys(defaults)) if (!(key in options)) options[key] = defaults[key];
+    }
     const text = this.text;
     if (this.messagesText !== null && this.messagesText.catalog !== text.catalog) options['messages'] = messagesOf(text);
     this.messagesText = text;
@@ -468,10 +477,23 @@ export class DataGridEditController<Row> {
     this.instance.syncDispatch({ type: 'edit.setOptions', options: options as never });
   }
 
+  /**
+   * `target`, or the element of this grid around it when it is inside a nested
+   * grid (a child grid, a grid in a detail row or editor): the root listeners
+   * see its events too, and its rows may have the same ids.
+   */
+  private ownTarget(target: Element): Element {
+    const root = this.instance.root;
+    let el = target;
+    for (let grid = el.closest('.salmon-data-grid'); grid && grid !== root && grid.parentElement; grid = el.closest('.salmon-data-grid')) el = grid.parentElement;
+    return el;
+  }
+
   onDoubleClick(event: MouseEvent): void {
     if (event.defaultPrevented || event.button !== 0) return;
     if (this.settings()?.editOnDoubleClick === false) return;
     const target = event.target as Element;
+    if (this.ownTarget(target) !== target) return;
     if (target.closest('.salmon-data-grid-editor, .salmon-data-grid-command')) return;
     const cell = target.closest<HTMLElement>('.salmon-data-grid-rows .salmon-data-grid-cell, .salmon-data-grid-added-rows .salmon-data-grid-cell');
     const rowId = cell?.closest<HTMLElement>('[data-row-id]')?.dataset['rowId'];
@@ -486,7 +508,7 @@ export class DataGridEditController<Row> {
     const active = this.state()?.active;
     const mode = this.mode();
     if (!active || (mode !== 'batch' && mode !== 'cell') || event.button !== 0) return;
-    const target = event.target as Element;
+    const target = this.ownTarget(event.target as Element);
     if (target.closest('.salmon-data-grid-editor')) return;
     const cell = target.closest<HTMLElement>('.salmon-data-grid-cell');
     const rowId = cell?.closest<HTMLElement>('[data-row-id]')?.dataset['rowId'];

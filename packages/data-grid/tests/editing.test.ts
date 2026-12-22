@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DATA_GRID_DEFAULT_LOCALE_TEXT, type DataGridColumn } from '@salmonui/data-grid';
+import type { EditState } from '@salmonui/data-grid/engine';
 import { formatLocaleText } from '@salmonui/data-grid/engine/locale';
-import { count, personColumns, render, type Person } from './fixtures.ts';
+import { count, newInstance, people, personColumns, render, type Person } from './fixtures.ts';
 
 // Editing on the server: the `editing` prop registers the edit module
 // without changing the default markup, editors and dialogs never render on
@@ -53,5 +54,21 @@ describe('lazy editing chunk', () => {
     const host = (await import(new URL('../dist/data-grid/editing/edit-host.js', import.meta.url).href)) as { loadEditChunk(): Promise<unknown> };
     await host.loadEditChunk();
     modes.forEach((mode, i) => assert.equal(render({ rows: 20, editing: { mode, fillHandle: true }, columns }), before[i], mode));
+  });
+});
+
+describe('editing settings after mount', () => {
+  it('a setting the prop drops returns to its default', async () => {
+    const host = (await import(new URL('../dist/data-grid/editing/edit-host.js', import.meta.url).href)) as { loadEditChunk(): Promise<unknown> };
+    await host.loadEditChunk();
+    const base = { data: people(3), columns: personColumns, 'aria-label': 'People' };
+    const instance = newInstance<Person>({ ...base, editing: { edit: false, add: false, delete: false } }, ':edit-sync:');
+    const options = () => {
+      const { enabled, edit, add, delete: remove } = instance.engine.getModuleState<EditState>('edit')!.options;
+      return { enabled, edit, add, remove };
+    };
+    assert.deepEqual(options(), { enabled: true, edit: false, add: false, remove: false });
+    instance.syncProps({ ...base, editing: {} } as never);
+    assert.deepEqual(options(), { enabled: true, edit: true, add: true, remove: true });
   });
 });
