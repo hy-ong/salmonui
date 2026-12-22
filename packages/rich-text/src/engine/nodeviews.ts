@@ -18,7 +18,7 @@ function syncBlockId(dom: HTMLElement, node: PMNode): void {
  * Pointer resize handle of an image: the drag writes the
  * image style directly and commits `width` / `height` once on release.
  */
-function resizeHandle(img: HTMLImageElement, dom: HTMLElement, commit: (width: number, height: number) => void): HTMLElement {
+function resizeHandle(img: HTMLImageElement, dom: HTMLElement, view: EditorView, commit: (width: number, height: number) => void): HTMLElement {
   const handle = document.createElement('span');
   handle.className = 'salmon-rich-text__resize-handle';
   handle.setAttribute('aria-hidden', 'true');
@@ -27,12 +27,14 @@ function resizeHandle(img: HTMLImageElement, dom: HTMLElement, commit: (width: n
   handle.addEventListener('pointerdown', (event) => {
     event.preventDefault();
     event.stopPropagation();
+    if (!view.editable) return;
     const startX = event.clientX;
     const rect = img.getBoundingClientRect();
     const ratio = rect.height / Math.max(1, rect.width);
     const rtl = getComputedStyle(dom).direction === 'rtl';
     handle.setPointerCapture(event.pointerId);
-    let width = rect.width;
+    // Null until the pointer moves: a plain click keeps the size.
+    let width: number | null = null;
     const move = (e: PointerEvent) => {
       width = Math.max(24, Math.round(rect.width + (rtl ? startX - e.clientX : e.clientX - startX)));
       img.style.width = `${width}px`;
@@ -42,7 +44,7 @@ function resizeHandle(img: HTMLImageElement, dom: HTMLElement, commit: (width: n
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', up);
       handle.removeEventListener('pointercancel', up);
-      commit(width, Math.round(width * ratio));
+      if (width !== null) commit(width, Math.round(width * ratio));
     };
     handle.addEventListener('pointermove', move);
     handle.addEventListener('pointerup', up);
@@ -77,7 +79,7 @@ class ImageView implements NodeView {
     this.#img = img;
     this.dom = dom;
     syncImage(img, node);
-    const handle = resizeHandle(img, dom, (width, height) => {
+    const handle = resizeHandle(img, dom, view, (width, height) => {
       const pos = getPos();
       if (pos === undefined) return;
       const tr = view.state.tr.setNodeMarkup(pos, undefined, { ...this.node.attrs, width, height });
@@ -129,7 +131,7 @@ class FigureView implements NodeView {
     this.dom = figure;
     this.contentDOM = caption;
     this.#img = img;
-    const handle = resizeHandle(img, figure, (width, height) => {
+    const handle = resizeHandle(img, figure, view, (width, height) => {
       const pos = getPos();
       if (pos === undefined) return;
       view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...this.node.attrs, width, height }));
@@ -203,6 +205,7 @@ class CodeBlockView implements NodeView {
       select.className = CODE_LANGUAGE_SELECT;
       select.append(new Option('', ''), ...languages.map((l) => new Option(l.label, l.value)));
       labelCodeLanguage(select, options.codeLanguageText());
+      select.disabled = !view.editable;
       select.addEventListener('change', () => {
         const pos = getPos();
         if (pos === undefined) return;

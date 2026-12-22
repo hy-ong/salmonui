@@ -299,6 +299,9 @@
     block-size: 20px;
   }
 }
+.salmon-rich-text-content[contenteditable='false'] .salmon-rich-text__image .salmon-rich-text__resize-handle {
+  display: none;
+}
 /* Code block language picker: a styled native select (sm metrics)
    on its own line at the block's inline end, so the code never wraps
    around it; the wrapper draws the chevron as a currentColor mask. */
