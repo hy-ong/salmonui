@@ -22,7 +22,7 @@ const MORE_WIDTH = 44;
 export interface DataGridToolbarProps {
   /** The grid's `width` prop, so the toolbar (a sibling of the root) matches the grid and overflows with it. */
   readonly width?: string | undefined;
-  /** The grid's `dir` prop. */
+  /** The resolved grid direction (the toolbar is outside the root's `dir`). */
   readonly dir?: DataGridProps<unknown>['dir'] | undefined;
   readonly renderToolbar?: DataGridProps<unknown>['renderToolbar'] | undefined;
   /** `columnChooser={false}` disables the built-in columnChooser item. */

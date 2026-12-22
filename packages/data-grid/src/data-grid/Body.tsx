@@ -5,7 +5,6 @@ import { getSourceIndex, type RowId, type RowModelSnapshot } from '@salmonui/dat
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { useAdaptive } from './adaptive-view.js';
 import { useEngineSelector, useDataGridInstance, useDataGridRender } from './context.js';
-import { footerRowCount } from './group-static.js';
 import { ROW_SPAN_LOOKBACK } from './spans.js';
 import type { DataGridInstance } from './instance.js';
 import type { ColumnView } from './layout.js';
@@ -140,7 +139,7 @@ function DataGridBodyImpl() {
         ) : null}
       </div>
       {bottom > 0 ? (
-        <div role="rowgroup" className="salmon-data-grid-frozen-rows salmon-data-grid-frozen-rows--bottom" style={{ insetBlockEnd: (footerRowCount(instance.props.aggregates) + (dataError === 'bar' ? 1 : 0) + addedBottom) * layout.config.rowHeight }}>
+        <div role="rowgroup" className="salmon-data-grid-frozen-rows salmon-data-grid-frozen-rows--bottom" style={{ insetBlockEnd: (render.footerRows + (dataError === 'bar' ? 1 : 0) + addedBottom) * layout.config.rowHeight }}>
           {bottomRows}
         </div>
       ) : null}

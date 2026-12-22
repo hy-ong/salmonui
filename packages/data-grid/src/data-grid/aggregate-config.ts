@@ -6,7 +6,7 @@
 // `aggregates.ts`. No rendering here.
 
 import { createAggregatesModule, type AggregateDescriptor, type AggregateInput, type AggregateType, type DataGridModule, type DataGridQueryInit } from '@salmonui/data-grid/engine';
-import { typesOf } from './aggregate-rows.js';
+import { aggregatesChanged, typesOf } from './aggregate-rows.js';
 import type { DataGridFeatureUi, NormalizedProps } from './features/types.js';
 import type { DataGridInstance } from './instance.js';
 import { placed, type AggregatePlacement } from './group-static.js';
@@ -74,6 +74,7 @@ function syncAggregates(instance: DataGridInstance<unknown>, props: NormalizedPr
   if (props.aggregates !== prev.aggregates) {
     const next = aggregateInputs(props.aggregates);
     if (JSON.stringify(next) !== JSON.stringify(aggregateInputs(prev.aggregates))) instance.syncDispatch({ type: 'aggregates.set', aggregates: next });
+    aggregatesChanged(instance);
   }
   const scope = props.aggregateScope ?? 'page';
   if (scope !== (prev.aggregateScope ?? 'page')) instance.syncDispatch({ type: 'aggregates.setScope', scope });

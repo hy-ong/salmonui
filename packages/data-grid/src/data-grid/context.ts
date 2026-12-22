@@ -37,6 +37,8 @@ export interface DataGridRenderOptions<Row> {
   /** Frozen top and bottom row counts (`stickyRows`, `stickyBottomRows`). */
   readonly frozenTop: number;
   readonly frozenBottom: number;
+  /** Sticky footer aggregate rows; the frozen bottom rows stay above them. */
+  readonly footerRows: number;
   /** Text in the current catalog and locale; a new value on a `localeText` or `locale` change. */
   readonly text: DataGridText;
   /** `selection.cellRange: 'boxWithBorder'`: selected cells carry their outline edges. */
