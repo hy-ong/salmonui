@@ -1,0 +1,314 @@
+/* @salmonui/layout/image: Image and its full-screen preview. Self-contained; logical properties only
+   (the preview's transform is physical). The placeholder shimmer uses the shared keyframes of core's shimmer.css. */
+
+/* Direction sign: -1 under the nearest dir="rtl", 1 under dir="ltr". */
+:where([dir='rtl']) { --salmon-dir: -1; }
+:where([dir='ltr']) { --salmon-dir: 1; }
+
+.salmon-image {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  vertical-align: middle;
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-md);
+  line-height: var(--salmon-line-height-normal);
+  border-radius: var(--salmon-container-radius, var(--salmon-radius-lg));
+}
+
+/* Above the placeholder. */
+.salmon-image-img {
+  position: relative;
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+.salmon-image-img[hidden] { display: none; }
+
+/* A sized frame: the image covers it without distortion. */
+.salmon-image[data-width] > .salmon-image-img { inline-size: 100%; }
+.salmon-image[data-height] > .salmon-image-img { block-size: 100%; }
+.salmon-image[data-width][data-height] > .salmon-image-img { object-fit: cover; }
+
+.salmon-image-placeholder,
+.salmon-image-fallback {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--salmon-space-2);
+  overflow: hidden;
+  color: var(--salmon-text-secondary);
+  background: var(--salmon-surface-sunken);
+}
+
+.salmon-image-placeholder {
+  position: absolute;
+  inset: 0;
+}
+
+/* The wave runs toward the inline end, as in Skeleton. */
+.salmon-image-placeholder[data-shimmer]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--salmon-surface-raised), transparent);
+  opacity: 0.7;
+  transform: translateX(-100%);
+  scale: var(--salmon-dir, 1) 1;
+  animation: salmon-data-grid-shimmer 1.4s linear infinite;
+}
+
+.salmon-image-fallback {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 64px;
+  padding: var(--salmon-space-3);
+  font-size: var(--salmon-font-size-sm);
+  text-align: center;
+}
+
+.salmon-image-fallback-text { overflow-wrap: anywhere; }
+
+/* The button over the thumbnail; its width decides whether the label fits. */
+.salmon-image-cover {
+  container-type: inline-size;
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--salmon-text-primary);
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  cursor: zoom-in;
+}
+
+.salmon-image-cover > * {
+  opacity: 0;
+  transition: opacity var(--salmon-motion-duration-fast) var(--salmon-motion-easing);
+}
+
+.salmon-image-cover:hover > *,
+.salmon-image-cover:focus-visible > * { opacity: 1; }
+
+.salmon-image-cover:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
+}
+
+.salmon-image-cover-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--salmon-space-2);
+  padding: var(--salmon-space-2) var(--salmon-space-3);
+  font-size: var(--salmon-font-size-sm);
+  background: var(--salmon-surface-overlay);
+  border: 1px solid var(--salmon-border-subtle);
+  border-radius: var(--salmon-radius-sm);
+  box-shadow: var(--salmon-shadow-sm);
+}
+
+@container (max-width: 95px) {
+  .salmon-image-cover-text { display: none; }
+}
+
+/* Preview: a modal <dialog> over the whole viewport; the page shows through its backdrop. */
+.salmon-image-preview {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--salmon-font-sans);
+  font-size: var(--salmon-font-size-md);
+  line-height: var(--salmon-line-height-normal);
+  color: var(--salmon-text-primary);
+  background: transparent;
+  border: 0;
+  opacity: 1;
+  transition: opacity 150ms ease-out;
+}
+
+@starting-style {
+  .salmon-image-preview[open] { opacity: 0; }
+}
+
+.salmon-image-preview::backdrop { background: var(--salmon-surface-backdrop); }
+.salmon-image-preview[data-backdrop='blur']::backdrop { backdrop-filter: blur(4px); }
+.salmon-image-preview[data-backdrop='none']::backdrop { background: transparent; }
+
+.salmon-image-preview-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+.salmon-image-preview-img {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  transition: transform var(--salmon-motion-duration-normal) var(--salmon-motion-easing);
+}
+
+.salmon-image-preview-img[hidden] { display: none; }
+.salmon-image-preview-stage[data-movable] { cursor: grab; }
+.salmon-image-preview-stage[data-movable]:active { cursor: grabbing; }
+
+/* A ring while the picture loads; the controls stay usable. */
+.salmon-image-preview[data-status='loading'] > .salmon-image-preview-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: 32px;
+  block-size: 32px;
+  margin: auto;
+  border: 3px solid var(--salmon-border-default);
+  border-block-start-color: var(--salmon-color-primary);
+  border-radius: var(--salmon-radius-full);
+  animation: salmon-image-spin 800ms linear infinite;
+}
+
+@keyframes salmon-image-spin {
+  to { rotate: 360deg; }
+}
+
+.salmon-image-preview-fallback,
+.salmon-image-preview-count,
+.salmon-image-preview-toolbar {
+  background: var(--salmon-surface-overlay);
+  border: 1px solid var(--salmon-border-subtle);
+  box-shadow: var(--salmon-shadow-md);
+}
+
+.salmon-image-preview-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--salmon-space-3);
+  max-inline-size: 80%;
+  padding: var(--salmon-space-5);
+  color: var(--salmon-text-secondary);
+  border-radius: var(--salmon-radius-lg);
+}
+
+.salmon-image-preview-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--salmon-control-height-md, 32px);
+  block-size: var(--salmon-control-height-md, 32px);
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--salmon-radius-sm);
+  cursor: pointer;
+}
+
+.salmon-image-preview-button:hover { background: var(--salmon-surface-hover); }
+
+.salmon-image-preview-button[aria-disabled='true'] {
+  color: var(--salmon-text-disabled);
+  cursor: default;
+}
+
+.salmon-image-preview-button:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
+}
+
+/* The buttons that float on their own, inside the safe area. */
+.salmon-image-preview-close,
+.salmon-image-preview-previous,
+.salmon-image-preview-next {
+  position: absolute;
+  z-index: 1;
+  background: var(--salmon-surface-overlay);
+  border: 1px solid var(--salmon-border-subtle);
+  border-radius: var(--salmon-radius-full);
+  box-shadow: var(--salmon-shadow-md);
+}
+
+.salmon-image-preview-close {
+  inset-block-start: calc(var(--salmon-space-5) + env(safe-area-inset-top));
+  inset-inline-end: calc(var(--salmon-space-5) + max(env(safe-area-inset-left), env(safe-area-inset-right)));
+}
+
+.salmon-image-preview-previous,
+.salmon-image-preview-next {
+  inset-block: 0;
+  margin-block: auto;
+}
+
+.salmon-image-preview-previous { inset-inline-start: calc(var(--salmon-space-5) + max(env(safe-area-inset-left), env(safe-area-inset-right))); }
+.salmon-image-preview-next { inset-inline-end: calc(var(--salmon-space-5) + max(env(safe-area-inset-left), env(safe-area-inset-right))); }
+
+/* The arrows point along the reading direction. */
+:is(.salmon-image-preview-previous, .salmon-image-preview-next) > svg { scale: var(--salmon-dir, 1) 1; }
+
+.salmon-image-preview-footer {
+  position: absolute;
+  inset-inline: var(--salmon-space-5);
+  inset-block-end: calc(var(--salmon-space-5) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--salmon-space-3);
+  /* Presses beside the controls reach the stage. */
+  pointer-events: none;
+}
+
+.salmon-image-preview-footer > * { pointer-events: auto; }
+
+.salmon-image-preview-count {
+  padding: var(--salmon-space-1) var(--salmon-space-3);
+  font-size: var(--salmon-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--salmon-radius-full);
+}
+
+.salmon-image-preview-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--salmon-space-2);
+  padding: var(--salmon-space-2);
+  border-radius: var(--salmon-radius-lg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salmon-image-cover > *,
+  .salmon-image-preview,
+  .salmon-image-preview-img { transition: none; }
+
+  .salmon-image-placeholder[data-shimmer]::after { animation: none; content: none; }
+  .salmon-image-preview[data-status='loading'] > .salmon-image-preview-stage::after { animation-duration: 3s; }
+}
+
+@media (forced-colors: active) {
+  .salmon-image-placeholder[data-shimmer]::after { animation: none; content: none; }
+  .salmon-image-preview-button[aria-disabled='true'] { color: GrayText; }
+}
