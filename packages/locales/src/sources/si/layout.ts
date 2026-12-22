@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'මුදා හරින ලදී: {label}. පේළිය {row}, තීරුව {column}.',
   cancelled: 'ආපසු තබන ලදී: {label}. පේළිය {row}, තීරුව {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'පෙරදසුන',
+  close: 'වසන්න',
+  previous: 'පෙර',
+  next: 'ඊළඟ',
+  zoomIn: 'විශාල කරන්න',
+  zoomOut: 'කුඩා කරන්න',
+  rotateLeft: 'වමට කරකවන්න',
+  rotateRight: 'දකුණට කරකවන්න',
+  flipHorizontal: 'තිරස්ව පෙරළන්න',
+  flipVertical: 'සිරස්ව පෙරළන්න',
+  reset: 'යළි සකසන්න',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'සාර්ථකයි',
+  error: 'දෝෂය',
+  info: 'තොරතුරු',
+  warning: 'අවවාදය',
+  notFound: 'පිටුව හමු නොවීය',
+  forbidden: 'ප්‍රවේශය ප්‍රතික්ෂේප විය',
+  serverError: 'සේවාදායක දෝෂය',
+});

@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Panou plasat: {label}, rândul {row}, coloana {column}.',
   cancelled: 'Panou readus la poziția inițială: {label}, rândul {row}, coloana {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Previzualizează',
+  close: 'Închide',
+  previous: 'Înapoi',
+  next: 'Înainte',
+  zoomIn: 'Mărește',
+  zoomOut: 'Micșorează',
+  rotateLeft: 'Rotește la stânga',
+  rotateRight: 'Rotește la dreapta',
+  flipHorizontal: 'Răstoarnă pe orizontală',
+  flipVertical: 'Răstoarnă pe verticală',
+  reset: 'Resetează',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Succes',
+  error: 'Eroare',
+  info: 'Informații',
+  warning: 'Avertisment',
+  notFound: 'Pagina nu a fost găsită',
+  forbidden: 'Acces refuzat',
+  serverError: 'Eroare de server',
+});

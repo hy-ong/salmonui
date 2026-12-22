@@ -218,6 +218,7 @@ const SERVER_COMPONENT_ENTRIES = {
   '@salmonui/layout/statistic': 'island',
   '@salmonui/layout/typography': 'island',
   '@salmonui/layout/avatar': 'island',
+  '@salmonui/layout/result': 'island',
 };
 for (const [spec, mode] of Object.entries(SERVER_COMPONENT_ENTRIES)) {
   const file = entryOf(spec);

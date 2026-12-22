@@ -271,20 +271,20 @@ export const PACKAGES = [
   {
     name: '@salmonui/layout',
     dir: 'packages/layout',
-    description: 'Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions, Statistic, Typography and DashboardLayout for Salmon UI.',
+    description: 'Container, Stack, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions, Statistic, Typography, DashboardLayout, Image, Result, Watermark and Masonry for Salmon UI.',
     deps: ['@salmonui/core'],
     optionalPeers: [],
     react: 'required',
     // container carries stack: `fill` gives a Stack directly inside the height left.
     families: [
-      ...['container', 'stack', 'grid', 'empty-state', 'section', 'table', 'splitter', 'card', 'avatar', 'timeline', 'list', 'dashboard-layout'].map((n) => family(n, n === 'dashboard-layout' ? [A11Y, n] : n === 'container' ? ['stack', n] : [n])),
+      ...['container', 'stack', 'grid', 'empty-state', 'section', 'table', 'splitter', 'card', 'avatar', 'timeline', 'list', 'dashboard-layout', 'image', 'result', 'watermark', 'masonry'].map((n) => family(n, n === 'dashboard-layout' ? [A11Y, n] : n === 'image' ? ['@salmonui/core:shimmer', n] : n === 'container' ? ['stack', n] : [n])),
       family('divider', ['divider']),
       family('descriptions', ['descriptions']),
       family('statistic', ['@salmonui/core:shimmer', 'statistic']),
       family('typography', [A11Y, 'typography']),
     ],
     extra: {},
-    classes: { container: ['salmon-container'], stack: ['salmon-stack'], grid: ['salmon-grid'], 'empty-state': ['salmon-empty-state'], section: ['salmon-section'], table: ['salmon-table'], splitter: ['salmon-splitter'], card: ['salmon-card'], avatar: ['salmon-avatar'], timeline: ['salmon-timeline'], list: ['salmon-list'], divider: ['salmon-divider'], descriptions: ['salmon-descriptions'], statistic: ['salmon-statistic'], typography: ['salmon-typography'], 'dashboard-layout': ['salmon-dashboard'] },
+    classes: { container: ['salmon-container'], stack: ['salmon-stack'], grid: ['salmon-grid'], 'empty-state': ['salmon-empty-state'], section: ['salmon-section'], table: ['salmon-table'], splitter: ['salmon-splitter'], card: ['salmon-card'], avatar: ['salmon-avatar'], timeline: ['salmon-timeline'], list: ['salmon-list'], divider: ['salmon-divider'], descriptions: ['salmon-descriptions'], statistic: ['salmon-statistic'], typography: ['salmon-typography'], 'dashboard-layout': ['salmon-dashboard'], image: ['salmon-image'], result: ['salmon-result'], watermark: ['salmon-watermark'], masonry: ['salmon-masonry'] },
     thirdParty: [],
   },
   {

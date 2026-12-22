@@ -21,3 +21,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: jareginda, {row}. errenkada, {column}. zutabea.',
   cancelled: '{label}: hasierako lekuan berriro, {row}. errenkada, {column}. zutabea.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Aurrebista',
+  close: 'Itxi',
+  previous: 'Aurrekoa',
+  next: 'Hurrengoa',
+  zoomIn: 'Handiagotu',
+  zoomOut: 'Txikiagotu',
+  rotateLeft: 'Biratu ezkerrera',
+  rotateRight: 'Biratu eskuinera',
+  flipHorizontal: 'Irauli horizontalki',
+  flipVertical: 'Irauli bertikalki',
+  reset: 'Berrezarri',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Arrakasta',
+  error: 'Errorea',
+  info: 'Informazioa',
+  warning: 'Abisua',
+  notFound: 'Ez da orria aurkitu',
+  forbidden: 'Sarbidea ukatuta',
+  serverError: 'Zerbitzariaren errorea',
+});

@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Kohale asetatud: {label}, rida {row}, veerg {column}.',
   cancelled: 'Algsesse kohta viidud: {label}, rida {row}, veerg {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Eelvaade',
+  close: 'Sule',
+  previous: 'Eelmine',
+  next: 'Järgmine',
+  zoomIn: 'Suurenda',
+  zoomOut: 'Vähenda',
+  rotateLeft: 'Pööra vasakule',
+  rotateRight: 'Pööra paremale',
+  flipHorizontal: 'Peegelda horisontaalselt',
+  flipVertical: 'Peegelda vertikaalselt',
+  reset: 'Lähtesta',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Õnnestumine',
+  error: 'Viga',
+  info: 'Teave',
+  warning: 'Hoiatus',
+  notFound: 'Lehte ei leitud',
+  forbidden: 'Juurdepääs keelatud',
+  serverError: 'Serveri viga',
+});

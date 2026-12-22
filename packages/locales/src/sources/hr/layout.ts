@@ -23,3 +23,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: ispušteno, redak {row}, stupac {column}.',
   cancelled: '{label}: vraćeno, redak {row}, stupac {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Pregled',
+  close: 'Zatvori',
+  previous: 'Prethodno',
+  next: 'Sljedeće',
+  zoomIn: 'Povećaj prikaz',
+  zoomOut: 'Smanji prikaz',
+  rotateLeft: 'Zakreni ulijevo',
+  rotateRight: 'Zakreni udesno',
+  flipHorizontal: 'Zrcali vodoravno',
+  flipVertical: 'Zrcali okomito',
+  reset: 'Vrati izvorno',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Uspjeh',
+  error: 'Pogreška',
+  info: 'Informacije',
+  warning: 'Upozorenje',
+  notFound: 'Stranica nije pronađena',
+  forbidden: 'Pristup odbijen',
+  serverError: 'Pogreška poslužitelja',
+});

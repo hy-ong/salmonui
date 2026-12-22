@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'วาง {label} ที่แถว {row} คอลัมน์ {column} แล้ว',
   cancelled: '{label} กลับไปที่แถว {row} คอลัมน์ {column} แล้ว',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'ตัวอย่าง',
+  close: 'ปิด',
+  previous: 'ก่อนหน้า',
+  next: 'ถัดไป',
+  zoomIn: 'ซูมเข้า',
+  zoomOut: 'ซูมออก',
+  rotateLeft: 'หมุนซ้าย',
+  rotateRight: 'หมุนขวา',
+  flipHorizontal: 'พลิกแนวนอน',
+  flipVertical: 'พลิกแนวตั้ง',
+  reset: 'รีเซ็ต',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'สำเร็จ',
+  error: 'ข้อผิดพลาด',
+  info: 'ข้อมูล',
+  warning: 'คำเตือน',
+  notFound: 'ไม่พบหน้า',
+  forbidden: 'การเข้าถึงถูกปฏิเสธ',
+  serverError: 'ข้อผิดพลาดของเซิร์ฟเวอร์',
+});

@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: paneel neergezet op rij {row}, kolom {column}.',
   cancelled: '{label}: paneel teruggezet op rij {row}, kolom {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Voorbeeld',
+  close: 'Sluiten',
+  previous: 'Vorige',
+  next: 'Volgende',
+  zoomIn: 'Inzoomen',
+  zoomOut: 'Uitzoomen',
+  rotateLeft: 'Linksom draaien',
+  rotateRight: 'Rechtsom draaien',
+  flipHorizontal: 'Horizontaal spiegelen',
+  flipVertical: 'Verticaal spiegelen',
+  reset: 'Herstellen',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Geslaagd',
+  error: 'Fout',
+  info: 'Informatie',
+  warning: 'Waarschuwing',
+  notFound: 'Pagina niet gevonden',
+  forbidden: 'Toegang geweigerd',
+  serverError: 'Serverfout',
+});

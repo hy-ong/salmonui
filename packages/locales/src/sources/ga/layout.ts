@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Scaoileadh {label}: ró {row}, colún {column}.',
   cancelled: 'Cuireadh {label} ar ais: ró {row}, colún {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Réamhamharc',
+  close: 'Dún',
+  previous: 'Siar',
+  next: 'Ar aghaidh',
+  zoomIn: 'Zúmáil isteach',
+  zoomOut: 'Zúmáil amach',
+  rotateLeft: 'Rothlaigh ar clé',
+  rotateRight: 'Rothlaigh ar dheis',
+  flipHorizontal: 'Smeach go cothrománach',
+  flipVertical: 'Smeach go hingearach',
+  reset: 'Athshocraigh',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Rath',
+  error: 'Earráid',
+  info: 'Faisnéis',
+  warning: 'Rabhadh',
+  notFound: 'Níor aimsíodh an leathanach',
+  forbidden: 'Rochtain diúltaithe',
+  serverError: 'Earráid freastalaí',
+});

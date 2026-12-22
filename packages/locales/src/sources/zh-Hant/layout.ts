@@ -20,3 +20,27 @@ export const dashboardLayout = /* @__PURE__ */ Object.freeze({
   dropped: '{label} 已放置於第 {row} 列、第 {column} 欄。',
   cancelled: '{label} 已返回第 {row} 列、第 {column} 欄。',
 });
+
+export const image = /* @__PURE__ */ Object.freeze({
+  preview: '預覽',
+  close: '關閉',
+  previous: '上一張',
+  next: '下一張',
+  zoomIn: '放大',
+  zoomOut: '縮小',
+  rotateLeft: '向左旋轉',
+  rotateRight: '向右旋轉',
+  flipHorizontal: '水平翻轉',
+  flipVertical: '垂直翻轉',
+  reset: '重設',
+});
+
+export const result = /* @__PURE__ */ Object.freeze({
+  success: '成功',
+  error: '錯誤',
+  info: '資訊',
+  warning: '警告',
+  notFound: '找不到頁面',
+  forbidden: '沒有存取權限',
+  serverError: '伺服器錯誤',
+});

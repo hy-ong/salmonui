@@ -21,3 +21,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Wɔde {label} asi santene {row}, kɔlɔm {column}.',
   cancelled: '{label} asan akɔ santene {row}, kɔlɔm {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Hwɛ kan',
+  close: 'To mu',
+  previous: 'Deɛ atwam',
+  next: 'Deɛ ɛdi hɔ',
+  zoomIn: 'Ma ɛnyɛ kɛseɛ',
+  zoomOut: 'Ma ɛnyɛ ketewa',
+  rotateLeft: 'Dane kɔ benkum',
+  rotateRight: 'Dane kɔ nifa',
+  flipHorizontal: 'Butu benkum ne nifa',
+  flipVertical: 'Butu soro ne fam',
+  reset: 'Fa san kɔ sɛdeɛ na ɛteɛ',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Nkonimdie',
+  error: 'Mfomsoɔ',
+  info: 'Nsɛm',
+  warning: 'Kɔkɔbɔ',
+  notFound: 'Wɔanhu krataafa no',
+  forbidden: 'Wɔamma kwan',
+  serverError: 'Sɛɛva mfomsoɔ',
+});

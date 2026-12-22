@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Umístěn panel: {label}. Řádek {row}, sloupec {column}.',
   cancelled: 'Vrácen na původní místo panel: {label}. Řádek {row}, sloupec {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Náhled',
+  close: 'Zavřít',
+  previous: 'Předchozí',
+  next: 'Další',
+  zoomIn: 'Přiblížit',
+  zoomOut: 'Oddálit',
+  rotateLeft: 'Otočit doleva',
+  rotateRight: 'Otočit doprava',
+  flipHorizontal: 'Překlopit vodorovně',
+  flipVertical: 'Překlopit svisle',
+  reset: 'Obnovit',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Úspěch',
+  error: 'Chyba',
+  info: 'Informace',
+  warning: 'Varování',
+  notFound: 'Stránka nenalezena',
+  forbidden: 'Přístup odepřen',
+  serverError: 'Chyba serveru',
+});

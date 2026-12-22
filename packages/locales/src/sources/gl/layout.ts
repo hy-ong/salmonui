@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: panel solto na fila {row}, columna {column}.',
   cancelled: '{label}: panel devolto á fila {row}, columna {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Vista previa',
+  close: 'Pechar',
+  previous: 'Anterior',
+  next: 'Seguinte',
+  zoomIn: 'Achegar',
+  zoomOut: 'Afastar',
+  rotateLeft: 'Xirar á esquerda',
+  rotateRight: 'Xirar á dereita',
+  flipHorizontal: 'Voltear horizontalmente',
+  flipVertical: 'Voltear verticalmente',
+  reset: 'Restablecer',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Éxito',
+  error: 'Erro',
+  info: 'Información',
+  warning: 'Aviso',
+  notFound: 'Non se atopou a páxina',
+  forbidden: 'Acceso denegado',
+  serverError: 'Erro do servidor',
+});

@@ -446,6 +446,11 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'typography-truncate': () => import('./typography-truncate/Demo'),
   'typography-editable': () => import('./typography-editable/Demo'),
   'dashboard-layout': () => import('./dashboard-layout/Demo'),
+  'image': () => import('./image/Demo'),
+  'image-preview-group': () => import('./image-preview-group/Demo'),
+  'layout-result': () => import('./layout-result/Demo'),
+  'watermark': () => import('./watermark/Demo'),
+  'masonry': () => import('./masonry/Demo'),
   // Data Visualization category: Kanban.
   'kanban-basics': () => import('./kanban-basics/Demo'),
   'kanban-swimlanes': () => import('./kanban-swimlanes/Demo'),

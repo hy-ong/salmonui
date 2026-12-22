@@ -21,3 +21,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label} താഴെ വച്ചു. വരി {row}, കോളം {column}.',
   cancelled: '{label} പഴയ സ്ഥാനത്ത് തിരികെ വച്ചു. വരി {row}, കോളം {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'പ്രിവ്യൂ',
+  close: 'അടയ്ക്കുക',
+  previous: 'മുമ്പത്തേത്',
+  next: 'അടുത്തത്',
+  zoomIn: 'സൂം ഇൻ ചെയ്യുക',
+  zoomOut: 'സൂം ഔട്ട് ചെയ്യുക',
+  rotateLeft: 'ഇടത്തോട്ട് തിരിക്കുക',
+  rotateRight: 'വലത്തോട്ട് തിരിക്കുക',
+  flipHorizontal: 'തിരശ്ചീനമായി ഫ്ലിപ്പ് ചെയ്യുക',
+  flipVertical: 'ലംബമായി ഫ്ലിപ്പ് ചെയ്യുക',
+  reset: 'റീസെറ്റ് ചെയ്യുക',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'വിജയം',
+  error: 'പിശക്',
+  info: 'വിവരം',
+  warning: 'മുന്നറിയിപ്പ്',
+  notFound: 'പേജ് കണ്ടെത്തിയില്ല',
+  forbidden: 'ആക്‌സസ് നിഷേധിച്ചു',
+  serverError: 'സെർവർ പിശക്',
+});

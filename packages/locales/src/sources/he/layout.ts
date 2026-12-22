@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'בוצעה הנחה: {label}, שורה {row}, עמודה {column}.',
   cancelled: 'בוצעה החזרה: {label}, שורה {row}, עמודה {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'תצוגה מקדימה',
+  close: 'סגירה',
+  previous: 'הקודם',
+  next: 'הבא',
+  zoomIn: 'הגדלת התצוגה',
+  zoomOut: 'הקטנת התצוגה',
+  rotateLeft: 'סיבוב שמאלה',
+  rotateRight: 'סיבוב ימינה',
+  flipHorizontal: 'היפוך אופקי',
+  flipVertical: 'היפוך אנכי',
+  reset: 'איפוס',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'הצלחה',
+  error: 'שגיאה',
+  info: 'מידע',
+  warning: 'אזהרה',
+  notFound: 'הדף לא נמצא',
+  forbidden: 'הגישה נדחתה',
+  serverError: 'שגיאת שרת',
+});

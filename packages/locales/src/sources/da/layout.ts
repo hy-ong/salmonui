@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: panelet er placeret i række {row}, kolonne {column}.',
   cancelled: '{label}: panelet er flyttet tilbage til række {row}, kolonne {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Forhåndsvisning',
+  close: 'Luk',
+  previous: 'Forrige',
+  next: 'Næste',
+  zoomIn: 'Zoom ind',
+  zoomOut: 'Zoom ud',
+  rotateLeft: 'Rotér til venstre',
+  rotateRight: 'Rotér til højre',
+  flipHorizontal: 'Vend vandret',
+  flipVertical: 'Vend lodret',
+  reset: 'Nulstil',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Fuldført',
+  error: 'Fejl',
+  info: 'Information',
+  warning: 'Advarsel',
+  notFound: 'Siden blev ikke fundet',
+  forbidden: 'Adgang nægtet',
+  serverError: 'Serverfejl',
+});

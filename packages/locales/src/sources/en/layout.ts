@@ -21,3 +21,27 @@ export const dashboardLayout = /* @__PURE__ */ Object.freeze({
   dropped: '{label} dropped at row {row}, column {column}.',
   cancelled: '{label} returned to row {row}, column {column}.',
 });
+
+export const image = /* @__PURE__ */ Object.freeze({
+  preview: 'Preview',
+  close: 'Close',
+  previous: 'Previous',
+  next: 'Next',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  rotateLeft: 'Rotate left',
+  rotateRight: 'Rotate right',
+  flipHorizontal: 'Flip horizontal',
+  flipVertical: 'Flip vertical',
+  reset: 'Reset',
+});
+
+export const result = /* @__PURE__ */ Object.freeze({
+  success: 'Success',
+  error: 'Error',
+  info: 'Information',
+  warning: 'Warning',
+  notFound: 'Page not found',
+  forbidden: 'Access denied',
+  serverError: 'Server error',
+});

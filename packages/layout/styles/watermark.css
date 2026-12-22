@@ -1,0 +1,8 @@
+/* @salmonui/layout/watermark: Watermark. Self-contained; logical properties only.
+   The layer is styled inline by the component. */
+
+.salmon-watermark {
+  position: relative;
+  /* Collapsing the container hides its content with the watermark. */
+  overflow: hidden;
+}

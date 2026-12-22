@@ -1,0 +1,69 @@
+/* @salmonui/layout/masonry: Masonry and MasonryItem. Self-contained; logical properties only. */
+
+.salmon-masonry {
+  /* The props write the own variables inline; every masonry resets them here,
+     so a nested one does not inherit its parent's props. A breakpoint without
+     a count is `initial`, so it falls back to the next smaller one. */
+  --salmon-masonry-own-base: 3;
+  --salmon-masonry-own-sm: initial;
+  --salmon-masonry-own-md: initial;
+  --salmon-masonry-own-lg: initial;
+  --salmon-masonry-own-xl: initial;
+  --salmon-masonry-own-2xl: initial;
+  /* 1rem (4 spacing steps of 0.25rem) on the page; 12px inside a container,
+     which sets --salmon-group-gap. */
+  --salmon-masonry-own-gap: var(--salmon-masonry-gap, var(--salmon-group-gap, 1rem));
+  --salmon-masonry-own-column-gap: initial;
+  --salmon-masonry-own-row-gap: initial;
+  --salmon-masonry-count: var(--salmon-masonry-own-base);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(var(--salmon-masonry-count), minmax(0, 1fr));
+  align-items: start;
+  column-gap: var(--salmon-masonry-own-column-gap, var(--salmon-masonry-own-gap));
+  row-gap: var(--salmon-masonry-own-row-gap, var(--salmon-masonry-own-gap));
+}
+
+@media (min-width: 640px) {
+  .salmon-masonry { --salmon-masonry-count: var(--salmon-masonry-own-sm, var(--salmon-masonry-own-base)); }
+}
+@media (min-width: 768px) {
+  .salmon-masonry { --salmon-masonry-count: var(--salmon-masonry-own-md, var(--salmon-masonry-own-sm, var(--salmon-masonry-own-base))); }
+}
+@media (min-width: 1024px) {
+  .salmon-masonry { --salmon-masonry-count: var(--salmon-masonry-own-lg, var(--salmon-masonry-own-md, var(--salmon-masonry-own-sm, var(--salmon-masonry-own-base)))); }
+}
+@media (min-width: 1280px) {
+  .salmon-masonry { --salmon-masonry-count: var(--salmon-masonry-own-xl, var(--salmon-masonry-own-lg, var(--salmon-masonry-own-md, var(--salmon-masonry-own-sm, var(--salmon-masonry-own-base))))); }
+}
+@media (min-width: 1536px) {
+  .salmon-masonry { --salmon-masonry-count: var(--salmon-masonry-own-2xl, var(--salmon-masonry-own-xl, var(--salmon-masonry-own-lg, var(--salmon-masonry-own-md, var(--salmon-masonry-own-sm, var(--salmon-masonry-own-base)))))); }
+}
+
+.salmon-masonry > .salmon-masonry-item {
+  box-sizing: border-box;
+  min-inline-size: 0;
+}
+
+/* Placed by measurement. Screen only: print keeps the grid. */
+@media screen {
+  .salmon-masonry:where([data-ready]) {
+    display: block;
+    position: relative;
+    block-size: var(--salmon-masonry-block-size);
+  }
+
+  .salmon-masonry:where([data-ready]) > .salmon-masonry-item {
+    position: absolute;
+    inline-size: var(--salmon-masonry-item-width);
+    inset-inline-start: var(--salmon-masonry-item-x);
+    inset-block-start: var(--salmon-masonry-item-y);
+    transition:
+      inset-inline-start var(--salmon-motion-duration-normal) var(--salmon-motion-easing),
+      inset-block-start var(--salmon-motion-duration-normal) var(--salmon-motion-easing);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salmon-masonry > .salmon-masonry-item { transition: none; }
+}

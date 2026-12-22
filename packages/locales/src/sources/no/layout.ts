@@ -21,3 +21,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label} er sluppet på rad {row}, kolonne {column}.',
   cancelled: '{label} er tilbake på rad {row}, kolonne {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Forhåndsvisning',
+  close: 'Lukk',
+  previous: 'Forrige',
+  next: 'Neste',
+  zoomIn: 'Zoom inn',
+  zoomOut: 'Zoom ut',
+  rotateLeft: 'Roter mot venstre',
+  rotateRight: 'Roter mot høyre',
+  flipHorizontal: 'Speilvend vannrett',
+  flipVertical: 'Speilvend loddrett',
+  reset: 'Tilbakestill',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Vellykket',
+  error: 'Feil',
+  info: 'Informasjon',
+  warning: 'Advarsel',
+  notFound: 'Siden ble ikke funnet',
+  forbidden: 'Ingen tilgang',
+  serverError: 'Serverfeil',
+});

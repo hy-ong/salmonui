@@ -21,3 +21,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'ວາງ {label} ທີ່ແຖວ {row}, ຖັນ {column} ແລ້ວ',
   cancelled: '{label} ກັບຄືນໄປແຖວ {row}, ຖັນ {column} ແລ້ວ',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'ເບິ່ງຕົວຢ່າງ',
+  close: 'ປິດ',
+  previous: 'ກ່ອນໜ້າ',
+  next: 'ຕໍ່ໄປ',
+  zoomIn: 'ຊູມເຂົ້າ',
+  zoomOut: 'ຊູມອອກ',
+  rotateLeft: 'ໝຸນໄປທາງຊ້າຍ',
+  rotateRight: 'ໝຸນໄປທາງຂວາ',
+  flipHorizontal: 'ປີ້ນຕາມແນວນອນ',
+  flipVertical: 'ປີ້ນຕາມແນວຕັ້ງ',
+  reset: 'ຄືນຄ່າເດີມ',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'ສຳເລັດ',
+  error: 'ຂໍ້ຜິດພາດ',
+  info: 'ຂໍ້ມູນ',
+  warning: 'ຄຳເຕືອນ',
+  notFound: 'ບໍ່ພົບໜ້າ',
+  forbidden: 'ການເຂົ້າເຖິງຖືກປະຕິເສດ',
+  serverError: 'ຂໍ້ຜິດພາດຂອງເຊີບເວີ',
+});

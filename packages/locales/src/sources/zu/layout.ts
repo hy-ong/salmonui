@@ -21,3 +21,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Kubekiwe: {label}, umugqa {row}, ikholomu {column}.',
   cancelled: 'Kubuyiselwe: {label}, umugqa {row}, ikholomu {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Buka kuqala',
+  close: 'Vala',
+  previous: 'Okudlule',
+  next: 'Okulandelayo',
+  zoomIn: 'Sondeza',
+  zoomOut: 'Qhelisa',
+  rotateLeft: 'Zungezisa kwesobunxele',
+  rotateRight: 'Zungezisa kwesokudla',
+  flipHorizontal: 'Phendula ngokuvundlile',
+  flipVertical: 'Phendula ngokuqondile',
+  reset: 'Setha kabusha',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Impumelelo',
+  error: 'Iphutha',
+  info: 'Ulwazi',
+  warning: 'Isexwayiso',
+  notFound: 'Ikhasi alitholakali',
+  forbidden: 'Ukufinyelela kunqatshiwe',
+  serverError: 'Iphutha leseva',
+});

@@ -21,3 +21,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: хунӑ, йӗрке {row}, колонка {column}.',
   cancelled: '{label}: каялла тавӑрнӑ, йӗрке {row}, колонка {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Умкурӑм',
+  close: 'Хуп',
+  previous: 'Каялла',
+  next: 'Малалла',
+  zoomIn: 'Пысӑклат',
+  zoomOut: 'Пӗчӗклет',
+  rotateLeft: 'Сулахаялла ҫавӑр',
+  rotateRight: 'Сылтӑмалла ҫавӑр',
+  flipHorizontal: 'Сулахайпа сылтӑма улӑштар',
+  flipVertical: 'Ҫӳлтипе аялтине улӑштар',
+  reset: 'Малтанхине тавӑр',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Ӑнӑҫлӑ',
+  error: 'Йӑнӑш',
+  info: 'Информаци',
+  warning: 'Асӑрхаттару',
+  notFound: 'Страницӑна тупайман',
+  forbidden: 'Кӗме юрамасть',
+  serverError: 'Сервер йӑнӑшӗ',
+});

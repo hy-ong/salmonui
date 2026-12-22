@@ -21,3 +21,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'დადებულია: {label}. მწკრივი {row}, სვეტი {column}.',
   cancelled: 'დაბრუნებულია: {label}. მწკრივი {row}, სვეტი {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'გადახედვა',
+  close: 'დახურვა',
+  previous: 'წინა',
+  next: 'შემდეგი',
+  zoomIn: 'გადიდება',
+  zoomOut: 'დაპატარავება',
+  rotateLeft: 'მარცხნივ შემობრუნება',
+  rotateRight: 'მარჯვნივ შემობრუნება',
+  flipHorizontal: 'ჰორიზონტალური ასახვა',
+  flipVertical: 'ვერტიკალური ასახვა',
+  reset: 'საწყისი მდგომარეობა',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'წარმატება',
+  error: 'შეცდომა',
+  info: 'ინფორმაცია',
+  warning: 'გაფრთხილება',
+  notFound: 'გვერდი ვერ მოიძებნა',
+  forbidden: 'წვდომა უარყოფილია',
+  serverError: 'სერვერის შეცდომა',
+});

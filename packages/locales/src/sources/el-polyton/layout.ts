@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Ἀπόθεση: {label}, γραμμὴ {row}, στήλη {column}.',
   cancelled: 'Ἐπιστροφή: {label}, γραμμὴ {row}, στήλη {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Προεπισκόπηση',
+  close: 'Κλείσιμο',
+  previous: 'Προηγούμενο',
+  next: 'Ἑπόμενο',
+  zoomIn: 'Μεγέθυνση',
+  zoomOut: 'Σμίκρυνση',
+  rotateLeft: 'Περιστροφὴ ἀριστερά',
+  rotateRight: 'Περιστροφὴ δεξιά',
+  flipHorizontal: 'Ὁριζόντια ἀναστροφή',
+  flipVertical: 'Κατακόρυφη ἀναστροφή',
+  reset: 'Ἐπαναφορά',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Ἐπιτυχία',
+  error: 'Σφάλμα',
+  info: 'Πληροφορίες',
+  warning: 'Προειδοποίηση',
+  notFound: 'Ἡ σελίδα δὲν βρέθηκε',
+  forbidden: 'Δὲν ἐπιτρέπεται ἡ πρόσβαση',
+  serverError: 'Σφάλμα διακομιστῆ',
+});

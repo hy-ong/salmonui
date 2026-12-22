@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Panneau déposé : {label}, ligne {row}, colonne {column}.',
   cancelled: 'Panneau remis à sa place : {label}, ligne {row}, colonne {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Aperçu',
+  close: 'Fermer',
+  previous: 'Précédent',
+  next: 'Suivant',
+  zoomIn: 'Zoom avant',
+  zoomOut: 'Zoom arrière',
+  rotateLeft: 'Pivoter à gauche',
+  rotateRight: 'Pivoter à droite',
+  flipHorizontal: 'Retourner horizontalement',
+  flipVertical: 'Retourner verticalement',
+  reset: 'Réinitialiser',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Succès',
+  error: 'Erreur',
+  info: 'Information',
+  warning: 'Avertissement',
+  notFound: 'Page introuvable',
+  forbidden: 'Accès refusé',
+  serverError: 'Erreur du serveur',
+});

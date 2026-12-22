@@ -21,3 +21,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Qoʻyilgan panel: {label}. Qator {row}, ustun {column}.',
   cancelled: '{label}: avvalgi joyiga qaytdi, qator {row}, ustun {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Oldindan koʻrish',
+  close: 'Yopish',
+  previous: 'Oldingi',
+  next: 'Keyingi',
+  zoomIn: 'Kattalashtirish',
+  zoomOut: 'Kichiklashtirish',
+  rotateLeft: 'Chapga burish',
+  rotateRight: 'Oʻngga burish',
+  flipHorizontal: 'Gorizontal aks ettirish',
+  flipVertical: 'Vertikal aks ettirish',
+  reset: 'Asl holiga qaytarish',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Muvaffaqiyat',
+  error: 'Xato',
+  info: 'Maʼlumot',
+  warning: 'Ogohlantirish',
+  notFound: 'Sahifa topilmadi',
+  forbidden: 'Kirish rad etildi',
+  serverError: 'Server xatosi',
+});

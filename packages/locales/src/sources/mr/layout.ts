@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'ठेवलेले पॅनल: {label}, पंक्ती {row}, स्तंभ {column}.',
   cancelled: 'मूळ जागी परत ठेवलेले पॅनल: {label}, पंक्ती {row}, स्तंभ {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'पूर्वावलोकन',
+  close: 'बंद करा',
+  previous: 'मागील',
+  next: 'पुढील',
+  zoomIn: 'झूम इन करा',
+  zoomOut: 'झूम आउट करा',
+  rotateLeft: 'डावीकडे फिरवा',
+  rotateRight: 'उजवीकडे फिरवा',
+  flipHorizontal: 'आडवी उलटी करा',
+  flipVertical: 'उभी उलटी करा',
+  reset: 'रीसेट करा',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'यश',
+  error: 'त्रुटी',
+  info: 'माहिती',
+  warning: 'इशारा',
+  notFound: 'पृष्ठ सापडले नाही',
+  forbidden: 'प्रवेश नाकारला',
+  serverError: 'सर्व्हर त्रुटी',
+});

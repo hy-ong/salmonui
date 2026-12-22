@@ -251,7 +251,7 @@ describe('List', () => {
 describe('stylesheets', () => {
   it('each family has a self-contained stylesheet with logical properties, included in styles.css', () => {
     const all = readFileSync(new URL('../dist/styles.css', import.meta.url), 'utf8');
-    for (const name of ['container', 'stack', 'grid', 'empty-state', 'section', 'table', 'card', 'avatar', 'timeline', 'list', 'typography', 'statistic', 'descriptions', 'divider']) {
+    for (const name of ['container', 'stack', 'grid', 'empty-state', 'section', 'table', 'card', 'avatar', 'timeline', 'list', 'typography', 'statistic', 'descriptions', 'divider', 'image', 'result', 'watermark', 'masonry']) {
       const css = readFileSync(new URL(`../dist/${name}.css`, import.meta.url), 'utf8');
       assert.match(css, new RegExp(`\\.salmon-${name}\\b`));
       assert.doesNotMatch(css, /@import/);

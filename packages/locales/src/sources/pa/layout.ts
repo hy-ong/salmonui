@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}: ਰੱਖਿਆ ਗਿਆ, ਕਤਾਰ {row}, ਕਾਲਮ {column}।',
   cancelled: '{label}: ਪਹਿਲੀ ਥਾਂ ’ਤੇ ਵਾਪਸ, ਕਤਾਰ {row}, ਕਾਲਮ {column}।',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'ਝਲਕ',
+  close: 'ਬੰਦ ਕਰੋ',
+  previous: 'ਪਿਛਲਾ',
+  next: 'ਅਗਲਾ',
+  zoomIn: 'ਜ਼ੂਮ ਵਧਾਓ',
+  zoomOut: 'ਜ਼ੂਮ ਘਟਾਓ',
+  rotateLeft: 'ਖੱਬੇ ਘੁਮਾਓ',
+  rotateRight: 'ਸੱਜੇ ਘੁਮਾਓ',
+  flipHorizontal: 'ਖੱਬੇ-ਸੱਜੇ ਪਲਟੋ',
+  flipVertical: 'ਉੱਪਰ-ਹੇਠਾਂ ਪਲਟੋ',
+  reset: 'ਰੀਸੈੱਟ ਕਰੋ',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'ਸਫਲਤਾ',
+  error: 'ਗਲਤੀ',
+  info: 'ਜਾਣਕਾਰੀ',
+  warning: 'ਚੇਤਾਵਨੀ',
+  notFound: 'ਸਫ਼ਾ ਨਹੀਂ ਲੱਭਿਆ',
+  forbidden: 'ਪਹੁੰਚ ਤੋਂ ਇਨਕਾਰ',
+  serverError: 'ਸਰਵਰ ਗਲਤੀ',
+});

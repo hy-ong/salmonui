@@ -21,3 +21,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'An sauke {label} a jere na {row}, ginshiƙi na {column}.',
   cancelled: 'An mayar da {label} zuwa jere na {row}, ginshiƙi na {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Samfoti',
+  close: 'Rufe',
+  previous: 'Na baya',
+  next: 'Na gaba',
+  zoomIn: 'Zuƙo kusa',
+  zoomOut: 'Zuƙa nesa',
+  rotateLeft: 'Juya hagu',
+  rotateRight: 'Juya dama',
+  flipHorizontal: 'Kifa a kwance',
+  flipVertical: 'Kifa a tsaye',
+  reset: 'Mayar da na farko',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Nasara',
+  error: 'Kuskure',
+  info: 'Bayani',
+  warning: 'Gargaɗi',
+  notFound: 'Ba a samu shafin ba',
+  forbidden: 'An hana shiga',
+  serverError: 'Kuskuren sabar',
+});

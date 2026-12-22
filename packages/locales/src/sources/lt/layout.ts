@@ -21,3 +21,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Padėta: {label}, {row} eilutė, {column} stulpelis.',
   cancelled: 'Grąžinta: {label}, {row} eilutė, {column} stulpelis.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Peržiūra',
+  close: 'Uždaryti',
+  previous: 'Ankstesnis',
+  next: 'Kitas',
+  zoomIn: 'Artinti',
+  zoomOut: 'Tolinti',
+  rotateLeft: 'Pasukti kairėn',
+  rotateRight: 'Pasukti dešinėn',
+  flipHorizontal: 'Apversti horizontaliai',
+  flipVertical: 'Apversti vertikaliai',
+  reset: 'Atkurti',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Sėkmė',
+  error: 'Klaida',
+  info: 'Informacija',
+  warning: 'Įspėjimas',
+  notFound: 'Puslapis nerastas',
+  forbidden: 'Prieiga uždrausta',
+  serverError: 'Serverio klaida',
+});

@@ -714,6 +714,17 @@ export const BUDGETS = [
   // Typography: estimated, not measured yet (2026-12-22).
   { name: '@salmonui/layout/typography', exports: ['@salmonui/layout/typography'], budget: 4.2 * KB, external: REACT },
   { name: '@salmonui/layout/typography/styles.css', css: ['@salmonui/layout/typography/styles.css'], budget: 1.7 * KB, external: [] },
+  // Image, Result, Watermark, Masonry (2026-12-22): estimated from the source, not yet measured. Image: the
+  // thumbnail and group first, then with the lazy preview chunk (the dialog host included).
+  { name: '@salmonui/layout/image', exports: ['@salmonui/layout/image'], scope: 'initial', budget: 4 * KB, external: REACT },
+  { name: '@salmonui/layout/image, all chunks', exports: ['@salmonui/layout/image'], budget: 9.5 * KB, external: REACT },
+  { name: '@salmonui/layout/image/styles.css', css: ['@salmonui/layout/image/styles.css'], budget: 2 * KB, external: [] },
+  { name: '@salmonui/layout/result', exports: ['@salmonui/layout/result'], budget: 1.5 * KB, external: REACT },
+  { name: '@salmonui/layout/result/styles.css', css: ['@salmonui/layout/result/styles.css'], budget: 0.8 * KB, external: [] },
+  { name: '@salmonui/layout/watermark', exports: ['@salmonui/layout/watermark'], budget: 3.2 * KB, external: REACT },
+  { name: '@salmonui/layout/watermark/styles.css', css: ['@salmonui/layout/watermark/styles.css'], budget: 0.15 * KB, external: [] },
+  { name: '@salmonui/layout/masonry', exports: ['@salmonui/layout/masonry'], budget: 2.5 * KB, external: REACT },
+  { name: '@salmonui/layout/masonry/styles.css', css: ['@salmonui/layout/masonry/styles.css'], budget: 0.7 * KB, external: [] },
   { name: '@salmonui/export/xlsx (own code)', exports: ['@salmonui/export/xlsx'], budget: 15 * KB, external: 'third-party' },
   // 15.15 KB (2026-12-22): component review fixes, measured 15.10 KB.
   { name: '@salmonui/export/pdf (own code)', exports: ['@salmonui/export/pdf'], budget: 15.15 * KB, external: 'third-party' },

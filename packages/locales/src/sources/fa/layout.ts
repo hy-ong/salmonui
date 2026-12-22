@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label} رها شد: سطر {row}، ستون {column}.',
   cancelled: '{label} بازگردانده شد: سطر {row}، ستون {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'پیش‌نمایش',
+  close: 'بستن',
+  previous: 'قبلی',
+  next: 'بعدی',
+  zoomIn: 'بزرگ‌نمایی',
+  zoomOut: 'کوچک‌نمایی',
+  rotateLeft: 'چرخش به چپ',
+  rotateRight: 'چرخش به راست',
+  flipHorizontal: 'قرینهٔ افقی',
+  flipVertical: 'قرینهٔ عمودی',
+  reset: 'بازنشانی',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'موفقیت',
+  error: 'خطا',
+  info: 'اطلاعات',
+  warning: 'هشدار',
+  notFound: 'صفحه پیدا نشد',
+  forbidden: 'دسترسی رد شد',
+  serverError: 'خطای سرور',
+});

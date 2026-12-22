@@ -21,3 +21,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'Բաց է թողնված՝ {label}, տող {row}, սյունակ {column}։',
   cancelled: 'Վերադարձված է՝ {label}, տող {row}, սյունակ {column}։',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Նախադիտում',
+  close: 'Փակել',
+  previous: 'Նախորդ',
+  next: 'Հաջորդ',
+  zoomIn: 'Մեծացնել',
+  zoomOut: 'Փոքրացնել',
+  rotateLeft: 'Պտտել ձախ',
+  rotateRight: 'Պտտել աջ',
+  flipHorizontal: 'Շրջել հորիզոնական ուղղությամբ',
+  flipVertical: 'Շրջել ուղղահայաց ուղղությամբ',
+  reset: 'Վերականգնել',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Հաջողություն',
+  error: 'Սխալ',
+  info: 'Տեղեկություն',
+  warning: 'Զգուշացում',
+  notFound: 'Էջը չի գտնվել',
+  forbidden: 'Մուտքը մերժված է',
+  serverError: 'Սերվերի սխալ',
+});

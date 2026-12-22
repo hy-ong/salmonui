@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'تم إفلات {label}: الصف {row}، العمود {column}.',
   cancelled: 'تمت إعادة {label}: الصف {row}، العمود {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'معاينة',
+  close: 'إغلاق',
+  previous: 'السابق',
+  next: 'التالي',
+  zoomIn: 'تكبير',
+  zoomOut: 'تصغير',
+  rotateLeft: 'تدوير إلى اليسار',
+  rotateRight: 'تدوير إلى اليمين',
+  flipHorizontal: 'قلب أفقي',
+  flipVertical: 'قلب عمودي',
+  reset: 'إعادة تعيين',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'نجاح',
+  error: 'خطأ',
+  info: 'معلومات',
+  warning: 'تحذير',
+  notFound: 'الصفحة غير موجودة',
+  forbidden: 'تم رفض الوصول',
+  serverError: 'خطأ في الخادم',
+});

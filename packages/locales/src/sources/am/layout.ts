@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label}፦ ረድፍ {row}፣ ዓምድ {column} ላይ ተቀምጧል።',
   cancelled: '{label}፦ ወደ ረድፍ {row}፣ ዓምድ {column} ተመልሷል።',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'ቅድመ እይታ',
+  close: 'ዝጋ',
+  previous: 'ቀዳሚ',
+  next: 'ቀጣይ',
+  zoomIn: 'አጉላ',
+  zoomOut: 'አሳንስ',
+  rotateLeft: 'ወደ ግራ አዙር',
+  rotateRight: 'ወደ ቀኝ አዙር',
+  flipHorizontal: 'በአግድም ገልብጥ',
+  flipVertical: 'በቁም ገልብጥ',
+  reset: 'ዳግም አስጀምር',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'ስኬት',
+  error: 'ስህተት',
+  info: 'መረጃ',
+  warning: 'ማስጠንቀቂያ',
+  notFound: 'ገጹ አልተገኘም',
+  forbidden: 'መዳረሻ ተከልክሏል',
+  serverError: 'የአገልጋይ ስህተት',
+});

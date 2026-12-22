@@ -21,3 +21,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label} রাখা হয়েছে: সারি {row}, কলাম {column}।',
   cancelled: '{label} আগের স্থানে ফিরেছে: সারি {row}, কলাম {column}।',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'প্রিভিউ',
+  close: 'বন্ধ করুন',
+  previous: 'আগের',
+  next: 'পরের',
+  zoomIn: 'জুম ইন',
+  zoomOut: 'জুম আউট',
+  rotateLeft: 'বামে ঘোরান',
+  rotateRight: 'ডানে ঘোরান',
+  flipHorizontal: 'অনুভূমিকভাবে উল্টান',
+  flipVertical: 'উল্লম্বভাবে উল্টান',
+  reset: 'রিসেট করুন',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'সফল',
+  error: 'ত্রুটি',
+  info: 'তথ্য',
+  warning: 'সতর্কতা',
+  notFound: 'পৃষ্ঠা পাওয়া যায়নি',
+  forbidden: 'অ্যাক্সেস প্রত্যাখ্যাত',
+  serverError: 'সার্ভার ত্রুটি',
+});

@@ -22,3 +22,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: '{label} dilepaskan di baris {row}, lajur {column}.',
   cancelled: '{label} kembali ke baris {row}, lajur {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'Pratonton',
+  close: 'Tutup',
+  previous: 'Sebelumnya',
+  next: 'Seterusnya',
+  zoomIn: 'Zum masuk',
+  zoomOut: 'Zum keluar',
+  rotateLeft: 'Putar ke kiri',
+  rotateRight: 'Putar ke kanan',
+  flipHorizontal: 'Balikkan secara mendatar',
+  flipVertical: 'Balikkan secara menegak',
+  reset: 'Tetapkan semula',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'Berjaya',
+  error: 'Ralat',
+  info: 'Maklumat',
+  warning: 'Amaran',
+  notFound: 'Halaman tidak ditemui',
+  forbidden: 'Akses dinafikan',
+  serverError: 'Ralat pelayan',
+});

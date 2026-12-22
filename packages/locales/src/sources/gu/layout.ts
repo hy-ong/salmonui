@@ -21,3 +21,27 @@ export const dashboardLayout: LocalePack['dashboardLayout'] = /* @__PURE__ */ Ob
   dropped: 'મૂક્યું: {label}, પંક્તિ {row}, કૉલમ {column}.',
   cancelled: 'મૂળ સ્થાને પાછું મૂક્યું: {label}, પંક્તિ {row}, કૉલમ {column}.',
 });
+
+export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
+  preview: 'પ્રીવ્યૂ',
+  close: 'બંધ કરો',
+  previous: 'પાછલું',
+  next: 'આગલું',
+  zoomIn: 'ઝૂમ ઇન કરો',
+  zoomOut: 'ઝૂમ આઉટ કરો',
+  rotateLeft: 'ડાબે ફેરવો',
+  rotateRight: 'જમણે ફેરવો',
+  flipHorizontal: 'આડું ઉલટાવો',
+  flipVertical: 'ઊભું ઉલટાવો',
+  reset: 'રીસેટ કરો',
+});
+
+export const result: LocalePack['result'] = /* @__PURE__ */ Object.freeze({
+  success: 'સફળતા',
+  error: 'ભૂલ',
+  info: 'માહિતી',
+  warning: 'ચેતવણી',
+  notFound: 'પેજ મળ્યું નથી',
+  forbidden: 'ઍક્સેસ નકારવામાં આવી',
+  serverError: 'સર્વર ભૂલ',
+});
