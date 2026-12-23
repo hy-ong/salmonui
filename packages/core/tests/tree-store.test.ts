@@ -350,6 +350,16 @@ describe('tree filter and loaded ids', () => {
     assert.deepEqual(visibleIds(s), ['a', 'b', 'c']);
   });
 
+  it('filters again when getItemLabel changes the texts, not when only its identity changes', () => {
+    const s = store();
+    s.setFilter((_n, label) => label === 'X', true);
+    const version = s.getOrderVersion();
+    s.setOptions({ getItemLabel: (n: Node) => n.name });
+    assert.equal(s.getOrderVersion(), version);
+    s.setOptions({ getItemLabel: (n: Node) => (n.id === 'b1' ? 'X' : n.id) });
+    assert.deepEqual(visibleIds(s), ['b', 'b1']);
+  });
+
   it('setLoadedIds marks an item as loaded', () => {
     const s = store(tree(), { loadChildren: () => Promise.resolve([]) });
     s.setLoadedIds(['c']);

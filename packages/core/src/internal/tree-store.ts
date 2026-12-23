@@ -710,9 +710,16 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
       for (const key of MODEL_KEYS) if (key in patch && prev[key] !== next[key]) changed = true;
       const toNone = (prev.checkPropagation ?? 'cascade') !== (next.checkPropagation ?? 'cascade') && next.checkPropagation === 'none';
       const propagation = (prev.checkPropagation ?? 'cascade') !== (next.checkPropagation ?? 'cascade');
+      const before = labels;
       if (prev.getItemLabel !== next.getItemLabel) labels = [];
       if (!changed && !propagation) {
         options = next;
+        // The filter reads every label. Compared by text: an inline accessor is new on every render.
+        if (filter && before !== labels && before.some((label, i) => label !== store.label(i))) {
+          applyFilter();
+          flatten();
+          notify(true);
+        }
         return;
       }
       // Check state is carried by id, read under the previous options.
