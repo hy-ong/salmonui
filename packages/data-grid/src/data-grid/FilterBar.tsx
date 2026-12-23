@@ -8,7 +8,7 @@
 
 import { getColumnFilters, type CompiledColumn, type DataGridSnapshot, type Json } from '@salmonui/data-grid/engine';
 import { memo, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
-import { columnWidthStyle } from './Cell.js';
+import { columnWidthStyle, joinClass } from './Cell.js';
 import { centerZone } from './fixed-zone.js';
 import { columnInfo } from './column-info.js';
 import { useEngineSelector, useDataGridInstance, useDataGridRender, useDataGridText } from './context.js';
@@ -267,8 +267,10 @@ function DataGridFilterBarImpl({ view, rowIndex }: { view: ColumnView<unknown>; 
   const leftCount = view.left.length;
   const centerBase = leftCount + view.centerStart + 1;
   const rightBase = leftCount + view.centerCount + 1;
+  // 0-based like the header rows above it.
+  const { className, ...extra } = useDataGridRender<unknown>().getHeaderRowProps?.({ rowIndex: rowIndex - 1 }) ?? {};
   return (
-    <div role="row" aria-rowindex={rowIndex} className="salmon-data-grid-header-row salmon-data-grid-filter-bar">
+    <div {...extra} role="row" aria-rowindex={rowIndex} className={joinClass('salmon-data-grid-header-row salmon-data-grid-filter-bar', className)}>
       {view.indent > 0 ? <div className="salmon-data-grid-indent" aria-hidden="true" /> : null}
       {leftCount > 0 ? (
         <div className="salmon-data-grid-pin salmon-data-grid-pin--left" data-frozen-edge="start">

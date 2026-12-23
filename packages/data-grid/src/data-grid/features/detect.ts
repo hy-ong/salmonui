@@ -20,11 +20,11 @@ export const FEATURE_TRIGGERS: Readonly<Partial<Record<DataGridFeatureName, (pro
   search: (props: NormalizedProps) => isSet(props.search),
   toolbar: (props: NormalizedProps) => (props.toolbar?.length ?? 0) > 0 || props.renderToolbar !== undefined,
   rowPinning: (props: NormalizedProps) => props.isRowPinned !== undefined || props.defaultPinnedRows !== undefined,
-  lookup: (props: NormalizedProps) => hasLookupColumn(props.columns),
+  lookup: (props: NormalizedProps) => Boolean(props.defaultColumn?.lookup) || hasLookupColumn(props.columns),
   persistState: (props: NormalizedProps) => isSet(props.persistState),
   adaptive: (props: NormalizedProps) => isSet(props.adaptive),
   infiniteScroll: (props: NormalizedProps) => isSet(props.infiniteScroll),
-  spans: (props: NormalizedProps) => props.mergeCells === true || props.mergeCells === 'columns' || props.mergeCells === 'rows' || hasSpanColumn(props.columns),
+  spans: (props: NormalizedProps) => props.mergeCells === true || props.mergeCells === 'columns' || props.mergeCells === 'rows' || hasSpanColumn(props.columns) || hasSpanColumn(props.defaultColumn && [props.defaultColumn]),
   grouping: (props: NormalizedProps) => isSet(props.grouping),
   // `[]` counts, so aggregate rows can be added later; `<DataGridAggregateRow>` children are resolved by `normalizeProps`.
   aggregates: (props: NormalizedProps) => props.aggregates !== undefined,
