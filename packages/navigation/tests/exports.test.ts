@@ -13,5 +13,5 @@ describeExportSurface('@salmonui/navigation', {
   './tree-view': ['TreeView', 'TREE_VIEW_DEFAULT_LOCALE_TEXT'],
   './stepper': ['Stepper', 'Step', 'STEPPER_DEFAULT_LOCALE_TEXT'],
   './pager': ['Pager', 'PAGER_DEFAULT_LOCALE_TEXT'],
-  './anchor': ['Anchor'],
+  './anchor': ['Anchor', 'AnchorLink'],
 });
