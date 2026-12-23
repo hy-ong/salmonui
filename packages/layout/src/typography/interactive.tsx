@@ -81,7 +81,7 @@ export function TypographyInteractive(props: TypographyInteractiveProps): ReactE
   const setRef = useMergedRef(rootProps.ref, root);
   const content = useRef<HTMLSpanElement | null>(null);
   const expand = useRef<HTMLButtonElement | null>(null);
-  const [state, setState] = useState<{ truncated: boolean; text: string; short: string | null; cut: InlineCut | null }>({ truncated: false, text: full ?? plain ?? '', short: null, cut: null });
+  const [state, setState] = useState<{ truncated: boolean; text: string; short: string | null; cut: InlineCut | null; fills: boolean }>({ truncated: false, text: full ?? plain ?? '', short: null, cut: null, fills: false });
   const reported = useRef(false);
   const onTruncatedChange = useRef(cut?.onTruncatedChange);
   useLayoutEffect(() => {
@@ -99,11 +99,12 @@ export function TypographyInteractive(props: TypographyInteractiveProps): ReactE
       let cut: InlineCut | null = null;
       let truncated: boolean;
       let text: string;
+      let fills = false;
       if (inline) {
         if (!host || !expand.current) return;
         const fit = fitInline({ host, content: el, expand: expand.current, depth: marks.length, pieces, text: plain, suffix: suffix ?? '', lines });
         if (!fit) return;
-        ({ truncated, text } = fit);
+        ({ truncated, text, fills } = fit);
         if (pieces) cut = fit.cut;
         else if (fit.cut) short = `${fit.cut.text ?? ''}…${suffix ?? ''}`;
       } else {
@@ -111,7 +112,7 @@ export function TypographyInteractive(props: TypographyInteractiveProps): ReactE
         truncated = suffix === undefined ? overflows(el, lines) : short !== null;
         text = full ?? el.textContent ?? '';
       }
-      setState((s) => (s.truncated === truncated && s.text === text && s.short === short && s.cut?.index === cut?.index && s.cut?.text === cut?.text ? s : { truncated, text, short, cut }));
+      setState((s) => (s.truncated === truncated && s.text === text && s.short === short && s.fills === fills && s.cut?.index === cut?.index && s.cut?.text === cut?.text && s.cut?.rest === cut?.rest ? s : { truncated, text, short, cut, fills }));
       if (reported.current !== truncated) {
         reported.current = truncated;
         onTruncatedChange.current?.(truncated);
@@ -242,11 +243,21 @@ export function TypographyInteractive(props: TypographyInteractiveProps): ReactE
           pieces ? (
             <>
               {pieces.map((piece, index) => (
-                <span key={isValidElement(piece) ? piece.key : index} className="salmon-typography-piece" hidden={cutNow !== null && (index > cutNow.index || (index === cutNow.index && cutNow.text === null))}>
+                <span
+                  key={isValidElement(piece) ? piece.key : index}
+                  className="salmon-typography-piece"
+                  aria-hidden={cutNow?.index === index && cutNow.text !== null ? true : undefined}
+                  hidden={cutNow !== null && (index > cutNow.index || (index === cutNow.index && cutNow.text === null))}
+                >
                   {cutNow?.index === index ? (cutNow.text ?? piece) : piece}
                 </span>
               ))}
-              {cutNow ? '…' : null}
+              {cutNow ? (
+                <>
+                  <span aria-hidden="true">…</span>
+                  <span className="salmon-visually-hidden">{cutNow.rest}</span>
+                </>
+              ) : null}
             </>
           ) : (
             (full ?? children)
@@ -263,7 +274,10 @@ export function TypographyInteractive(props: TypographyInteractiveProps): ReactE
   );
   if (cut?.renderTooltip) text = cut.renderTooltip(text, { truncated: clamped && state.truncated, text: state.text });
 
-  const layout: Record<`data-${string}`, string | undefined> = flow ? { 'data-inline': '' } : { 'data-lines': clamp, 'data-suffix': suffix === undefined ? undefined : '' };
+  // A Text or Link is an inline block while clamped, on the server too, and inline once expanded.
+  const layout: Record<`data-${string}`, string | undefined> = flow
+    ? { 'data-inline': expanded ? '' : state.truncated && state.fills ? 'cut' : 'clamp' }
+    : { 'data-lines': clamp, 'data-suffix': suffix === undefined || inline ? undefined : '' };
   const tooltip = cut?.tooltip;
   const elementProps: TypographyRenderProps = {
     ...rootProps,

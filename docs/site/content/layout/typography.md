@@ -99,7 +99,9 @@ cut is CSS, so it applies to the server render.
 - `expandable`: adds an expand button at the end of the last line while text
   is cut. `'collapsible'` keeps a button that collapses it again. With several
   `lines` the text is cut to make room for the button after hydration; a child
-  element is then kept or left out as a whole.
+  element is then kept or left out as a whole. A clamped `Text` or `Link` is
+  an inline block, at most as wide as its container; expanded, it is inline
+  again.
 - `expanded`, `defaultExpanded`, `onExpandedChange(expanded)`.
 - `renderSymbol(expanded)`: the content of the button.
 - `suffix`: stays visible after the ellipsis, and follows the text when
@@ -146,8 +148,9 @@ styles.
 
 - The buttons of a `Title` or `Link` are placed outside the heading or anchor,
   so they are not part of its name.
-- Cut text is still read in full by screen readers, except child elements left
-  out before a multi-line expand button: they are read once expanded.
+- Cut text is still read in full by screen readers. Child elements left out
+  before a multi-line expand button are read as plain text until it is
+  expanded.
 - A tooltip on text that is not focusable is out of reach for keyboard users;
   use `expandable` when they need the rest.
 - A `Link` inside a paragraph or another Typography element is underlined.
