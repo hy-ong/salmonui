@@ -312,6 +312,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     renderExpandIcon,
     filter,
     filterMode = 'hide',
+    filterText,
     onFilterLoad,
     selection = 'single',
     selected,
@@ -376,6 +377,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     if (DEV) {
       const dupes = store.model.duplicates;
       if (dupes.length > 0) warnOnce(`tree-view-dupes-${treeId}`, `TreeView "${treeId}": item ids must be unique; duplicates: ${dupes.slice(0, 5).map(String).join(', ')}.`);
+      if (typeof filter === 'function' && onFilterLoad && filterText === undefined) warnOnce('tree-view-filter-text', 'TreeView: onFilterLoad has no text to search for with a filter function; pass it as filterText.');
     }
   });
 
@@ -469,13 +471,17 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     store.loadPending();
   }, [store]);
   // Matches below items not loaded yet: the application names the items to load.
-  const searches = onFilterLoad !== undefined && query !== '';
+  const byTest = typeof filter === 'function';
+  const search = byTest ? (filterText?.trim() ?? '') : query;
+  const searches = onFilterLoad !== undefined && search !== '';
+  // A new test is a new search too, also for the same text.
+  const condition = byTest ? filter : null;
   useEffect(() => {
     if (!searches) return;
     const controller = new AbortController();
     const { signal } = controller;
     const timer = setTimeout(() => {
-      latest.current.onFilterLoad?.(query, { signal }).then(
+      latest.current.onFilterLoad?.(search, { signal }).then(
         (ids) => {
           if (!signal.aborted) store.loadIds(ids);
         },
@@ -488,7 +494,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
       controller.abort();
       store.loadIds(NO_IDS);
     };
-  }, [store, searches, query]);
+  }, [store, searches, search, condition]);
   useEffect(() => () => store.dispose(), [store]);
 
   // --- subscriptions ------------------------------------------------------------

@@ -3,6 +3,7 @@
 //   ?mode=plain          no StrictMode (timing runs)
 //   ?dir=rtl             mirrored page; ?scheme=dark
 //   ?expandOn=click|doubleClick|none, ?selection=single|none, ?propagation=none, ?checkOnClick=1, ?wrap=1
+//   ?search=<text>       #main filters by a function, with that filterText and an onFilterLoad
 //   ?perf=1              only the #perf tree: 10 roots x 100 x 99 (+ ?wide=10000: a root with 10,000 children; ?top=1: one root above all)
 // Every callback appends to window.__events; window.__tree / __second / __perf are the TreeView APIs.
 import { StrictMode, useRef, useState, useEffect, type ReactNode } from 'react';
@@ -58,6 +59,10 @@ const moveOptions = { getItemId: accessors.getItemId, getChildren: accessors.get
 const rename = (list: readonly Folder[], id: TreeViewKey, name: string): Folder[] =>
   list.map((f) => (f.id === id ? { ...f, name } : f.children ? { ...f, children: rename(f.children, id, name) } : f));
 
+/** `?search`: matches only among the children of Pictures, which are not loaded. */
+const search = params.get('search') ?? undefined;
+const isSearched = (f: Folder): boolean => f.name.endsWith(` ${search}`);
+
 let failNext = true;
 const loadChildren = (f: Folder, { signal }: { signal: AbortSignal }): Promise<Folder[]> =>
   new Promise((resolve, reject) => {
@@ -94,6 +99,12 @@ function Main(): ReactNode {
           data={data}
           {...accessors}
           loadChildren={loadChildren}
+          filter={search === undefined ? undefined : isSearched}
+          filterText={search}
+          onFilterLoad={(text) => {
+            log('filterLoad', text);
+            return Promise.resolve(['pics']);
+          }}
           onLoadError={(error) => log('loadError', (error as Error).message)}
           getItemHref={(f) => f.url}
           getItemIcon={(f) => <span className="demo-icon">{f.children || f.lazy ? '📁' : '📄'}</span>}

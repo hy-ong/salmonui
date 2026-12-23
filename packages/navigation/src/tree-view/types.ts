@@ -223,10 +223,13 @@ export interface TreeViewProps<T> extends NativeProps {
    * only with `onFilterLoad`.
    */
   readonly filter?: string | ((item: T) => boolean) | undefined;
+  /** The text of a `filter` function, for `onFilterLoad`; it filters and marks nothing. Ignored with a `filter` text. */
+  readonly filterText?: string | undefined;
   /**
-   * Finds matches among children not loaded yet: called with a `filter` text once it stays the same
-   * for 300 ms, and returns the ids of the items above the matches (any order). `loadChildren` then
-   * loads those that are not loaded. A newer text aborts `signal` and drops the result.
+   * Finds matches among children not loaded yet: called with the `filter` text, or `filterText` with
+   * a `filter` function, once both stay the same for 300 ms, and returns the ids of the items above
+   * the matches (any order). `loadChildren` then loads those that are not loaded. A newer filter
+   * aborts `signal` and drops the result.
    */
   readonly onFilterLoad?: ((filter: string, options: { readonly signal: AbortSignal }) => Promise<readonly TreeViewKey[]>) | undefined;
   /** `'hide'` (default) shows only matches with their ancestors and descendants; `'mark'` keeps every item and marks the matches. */
