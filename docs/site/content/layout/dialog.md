@@ -278,7 +278,7 @@ import '@salmonui/overlays/drawer/styles.css';
 | Prop | Values | Default |
 | --- | --- | --- |
 | `side` | `'start' \| 'end' \| 'top' \| 'bottom'` (`start` / `end` follow `dir`) | `'end'` |
-| `size` | inline size for start / end, block size for top / bottom: `'default'` (320 px), `'large'` (736 px), a number in px or a CSS length; never wider or taller than the screen | `'default'` |
+| `size` | inline size for start / end, block size for top / bottom: `'default'` (378 px), `'large'` (736 px), a number in px or a CSS length; never wider or taller than the screen | `'default'` |
 | `fullScreen` | `true` fills the screen whatever `side` and `size` are; `'mobile'` only below 640 px, as Dialog; all four edges get the safe-area padding and the panel still slides in from `side` | `false` |
 | `modal` | `true`: backdrop, inert page, focus containment; `false`: no backdrop | `true` |
 | `dismissible` | Escape and backdrop press | `true` (both) |
