@@ -9,7 +9,8 @@
 // another event or closes. Lazy: loaded when the browser is idle after
 // mount. The tooltip's rules are `tooltip/styles.css`.
 
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { use, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { themeScopeOf } from '@salmonui/core/internal/overlay';
 import type { Occurrence } from '../internal/scheduler/types.js';
 import { Tooltip, type TooltipContentProps } from '@salmonui/overlays/tooltip';
@@ -54,10 +55,12 @@ export function SchedulerTooltip(props: {
   const { root, props: p, fmt, t } = props.ctx;
   const [shown, setShown] = useState<Shown | null>(null);
   // Timers and the pending element: transients in a per-instance box.
-  const [box] = useState(() => ({ timer: 0 as ReturnType<typeof setTimeout> | 0, shown: null as Shown | null, latest: { p, props } }));
+  const config = use(ConfigContext);
+  const [box] = useState(() => ({ timer: 0 as ReturnType<typeof setTimeout> | 0, shown: null as Shown | null, latest: { p, props }, config }));
   useLayoutEffect(() => {
     box.shown = shown;
     box.latest = { p, props };
+    box.config = config;
   });
 
   useEffect(() => {
@@ -94,7 +97,7 @@ export function SchedulerTooltip(props: {
         cur.onBeforeTooltipOpen(e);
         if (prevented) return hide();
       }
-      setShown({ el: target, ctx, occ, scope: themeScopeOf(target) ?? null });
+      setShown({ el: target, ctx, occ, scope: themeScopeOf(target, box.config) ?? null });
     };
     const eventOf = (node: EventTarget | null): HTMLElement | null => (node instanceof Element ? node.closest<HTMLElement>(EVENT) : null);
     const onOver = (e: PointerEvent): void => {

@@ -24,6 +24,7 @@ import {
   type RefObject,
 } from 'react';
 import { Button, ToggleButton } from '@salmonui/buttons/button';
+import { ConfigContext, useDisabled, useDisabledScope } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { portalScopeOf } from '@salmonui/core/internal/modal-host';
@@ -103,11 +104,13 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
     id: idProp,
     maxLength,
     readOnly,
-    disabled,
+    disabled: ownDisabled,
     onKeyDown,
     onPaste,
     ...textareaProps
   } = props;
+  const disabled = useDisabled(ownDisabled);
+  const config = useDisabledScope(disabled);
   const lang = useLocale(ownLocale);
   const locale = { ...MARKDOWN_DEFAULT_LOCALE_TEXT, ...useLocaleText('markdownEditor', localeText) };
   const syntax = syntaxProp ? { ...DEFAULT_MARKDOWN_SYNTAX, ...syntaxProp } : DEFAULT_MARKDOWN_SYNTAX;
@@ -120,7 +123,7 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
   if (preview !== 'off' && preview !== shownMode) setShownMode(preview);
   const [popup, setPopup] = useState<Popup | null>(null);
   const [dialog, setDialog] = useState<{ readonly kind: MarkdownDialogKind; readonly selection: TextState } | null>(null);
-  const [host, setHost] = useState<{ readonly container: Element | null; readonly dir: string }>({ container: null, dir: 'ltr' });
+  const [host, setHost] = useState<{ readonly container: Element | null; readonly popup: Element | null; readonly dir: string }>({ container: null, popup: null, dir: 'ltr' });
   // Toolbar items that fit (`toolbarOverflow="menu"`); null renders all (server and first client render).
   const [fit, setFit] = useState<number | null>(null);
   const deferred = useDeferredValue(text);
@@ -284,7 +287,7 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
 
   const readHost = (): void => {
     const root = rootRef.current;
-    if (root) setHost({ container: portalScopeOf(root), dir: isRtl(root) ? 'rtl' : 'ltr' });
+    if (root) setHost({ container: portalScopeOf(root), popup: portalScopeOf(root, config), dir: isRtl(root) ? 'rtl' : 'ltr' });
   };
 
   const togglePreview = (source: MarkdownEditorSource): void => setPreview(preview === 'off' ? shownMode : 'off', Object.freeze({ source }));
@@ -538,7 +541,7 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
   const countStatus = maxLength !== undefined && maxLength > 0 ? (count >= maxLength ? locale.countAtLimit : count >= maxLength * 0.9 ? locale.countNearLimit : '') : '';
   const named = textareaProps['aria-label'] !== undefined || textareaProps['aria-labelledby'] !== undefined || idProp !== undefined;
 
-  return (
+  const view = (
     <div
       ref={rootRef}
       className={cx('salmon-markdown-editor', className)}
@@ -629,7 +632,7 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
             anchor={popup.anchor}
             label={popup.kind === 'heading' ? locale.heading : locale.more}
             items={menuItems}
-            container={host.container}
+            container={host.popup}
             dir={host.dir}
             onAction={(id, source) => run(id, source)}
             onClose={() => setPopup(null)}
@@ -663,6 +666,7 @@ export function MarkdownEditor(props: MarkdownEditorProps): ReactElement {
       ) : null}
     </div>
   );
+  return <ConfigContext value={config}>{view}</ConfigContext>;
 }
 
 function enabledItems(bar: HTMLElement): HTMLElement[] {
