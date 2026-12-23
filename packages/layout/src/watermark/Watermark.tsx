@@ -5,11 +5,14 @@
 // can be restored when something else removes or edits it. Open dialogs below
 // get their own layer through core's WatermarkContext.
 
-import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactElement, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactElement, type Ref } from 'react';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { WatermarkContext } from '@salmonui/core/internal/watermark';
 import { drawTile, type Tile, type WatermarkOptions } from './draw.js';
 import type { Pair, WatermarkFont, WatermarkText } from './geometry.js';
+import { watchEnvironment } from './watch.js';
+
+export type WatermarkPart = 'layer';
 
 export interface WatermarkProps extends Omit<HTMLAttributes<HTMLDivElement>, 'content'> {
   /** Text; an array is one line per entry, each optionally with its own font. */
@@ -33,14 +36,23 @@ export interface WatermarkProps extends Omit<HTMLAttributes<HTMLDivElement>, 'co
   readonly zIndex?: number | undefined;
   /** Also cover dialogs and drawers opened inside. Default true. */
   readonly inherit?: boolean | undefined;
+  /** Extra class of the layer over the content and over dialogs. */
+  readonly classNames?: Partial<Record<WatermarkPart, string>> | undefined;
+  /** Inline style of the layer (a blend mode); what places and shows the layer cannot be changed. */
+  readonly styles?: Partial<Record<WatermarkPart, CSSProperties>> | undefined;
   /** The layer was removed or changed by something else; it is restored. */
   readonly onRemove?: (() => void) | undefined;
   /** The container element. */
   readonly ref?: Ref<HTMLDivElement> | undefined;
 }
 
+interface LayerOptions extends WatermarkOptions {
+  readonly className?: string | undefined;
+  readonly style?: CSSProperties | undefined;
+}
+
 interface Current {
-  readonly options: WatermarkOptions;
+  readonly options: LayerOptions;
   readonly image: HTMLImageElement | null;
 }
 
@@ -88,6 +100,16 @@ function cssText(options: WatermarkOptions, tile: Tile | null, rtl: boolean): st
   return rules.map(([name, value]) => `${name}:${value}!important`).join(';');
 }
 
+/** The caller's layer style as CSS text. Written on `layer`, which the caller overwrites. */
+function ownCss(layer: HTMLElement, style: CSSProperties | undefined): string {
+  layer.style.cssText = '';
+  for (const [key, value] of Object.entries(style ?? {})) {
+    const name = key.startsWith('--') ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+    layer.style.setProperty(name, typeof value === 'number' ? `${value}px` : String(value));
+  }
+  return layer.style.cssText;
+}
+
 /** One guarded layer on `host`. */
 function createLayer(host: Element, read: () => Current | null, onTamper: () => void): { paint(): void; remove(): void } {
   const doc = host.ownerDocument;
@@ -98,12 +120,14 @@ function createLayer(host: Element, read: () => Current | null, onTamper: () => 
     if (!layer || layer.parentNode !== host) {
       layer?.remove();
       layer = doc.createElement('div');
-      layer.className = 'salmon-watermark-layer';
       layer.setAttribute('aria-hidden', 'true');
       host.append(layer);
     }
     const current = read();
+    const node = layer;
+    node.className = current?.options.className ? `salmon-watermark-layer ${current.options.className}` : 'salmon-watermark-layer';
     // Through CSSOM (not the style attribute), which a strict style-src CSP allows.
+    const own = ownCss(layer, current?.options.style);
     layer.style.cssText = cssText(current?.options ?? {}, null, false);
     if (current) {
       const view = doc.defaultView!;
@@ -115,8 +139,15 @@ function createLayer(host: Element, read: () => Current | null, onTamper: () => 
         rootFontSize: Number.parseFloat(view.getComputedStyle(doc.documentElement).fontSize) || 16,
         rtl,
         ratio: view.devicePixelRatio || 1,
+        // A canvas resolves neither variables nor `light-dark()`: the layer does. An invalid color keeps the text color.
+        resolve: (color) => {
+          node.style.setProperty('color', 'var(--salmon-text-primary)', 'important');
+          node.style.setProperty('color', color, 'important');
+          return computed.color;
+        },
       });
-      layer.style.cssText = cssText(current.options, tile, rtl);
+      // The component's declarations are `!important`, so they win.
+      layer.style.cssText = `${own}${cssText(current.options, tile, rtl)}`;
     }
     observer.observe(host, { childList: true });
     observer.observe(layer, { attributes: true, childList: true, characterData: true, subtree: true });
@@ -129,9 +160,11 @@ function createLayer(host: Element, read: () => Current | null, onTamper: () => 
     paint();
     onTamper();
   });
+  const unwatch = watchEnvironment(host, paint);
   return {
     paint,
     remove() {
+      unwatch();
       observer.disconnect();
       layer?.remove();
       layer = null;
@@ -154,7 +187,7 @@ function createStore(onTamper: () => void) {
       };
     },
     /** Draws `options` on every layer (after the image loaded); returns the cancel. */
-    show(options: WatermarkOptions): () => void {
+    show(options: LayerOptions): () => void {
       let live = true;
       const apply = (image: HTMLImageElement | null): void => {
         if (!live) return;
@@ -177,7 +210,7 @@ function createStore(onTamper: () => void) {
 
 /** A container with a repeated text or image watermark over its content (`.salmon-watermark`). */
 export function Watermark(props: WatermarkProps): ReactElement {
-  const { content, image, width, height, rotate, gap, offset, font, opacity, zIndex, inherit = true, onRemove, children, className, ref, ...rest } = props;
+  const { content, image, width, height, rotate, gap, offset, font, opacity, zIndex, inherit = true, classNames, styles, onRemove, children, className, ref, ...rest } = props;
   const root = useRef<HTMLDivElement | null>(null);
   const setRef = useMergedRef(ref, root);
   const removed = useRef(onRemove);
@@ -186,8 +219,8 @@ export function Watermark(props: WatermarkProps): ReactElement {
   });
   const [store] = useState(() => createStore(() => removed.current?.()));
   // By value: inline arrays and objects are new on every render but must not redraw.
-  const key = JSON.stringify({ content, image, width, height, rotate, gap, offset, font, opacity, zIndex } satisfies WatermarkOptions);
-  useEffect(() => store.show(JSON.parse(key) as WatermarkOptions), [store, key]);
+  const key = JSON.stringify({ content, image, width, height, rotate, gap, offset, font, opacity, zIndex, className: classNames?.layer, style: styles?.layer } satisfies LayerOptions);
+  useEffect(() => store.show(JSON.parse(key) as LayerOptions), [store, key]);
   useEffect(() => store.attach(root.current!), [store]);
   return (
     <WatermarkContext value={inherit ? store.attach : null}>
