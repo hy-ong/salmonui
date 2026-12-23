@@ -10,8 +10,8 @@
  * equal to the editors' prop types.
  */
 export const EDITOR_PROPS = {
-  tnbsc: 'classNames normalize validation',
-  tnsc: 'clearable endAdornment hasFeedback startAdornment tooltip variant warning',
+  tnbsc: 'classNames hasFeedback normalize preserve tooltip validation',
+  tnsc: 'clearable endAdornment startAdornment variant warning',
   tn: 'endAddon onEnterPress startAddon',
   tndbsc: 'description errorMessage invalid localeText',
   tndsc: 'fullWidth onValueChange',
