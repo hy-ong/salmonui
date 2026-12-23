@@ -234,6 +234,11 @@
   outline-offset: var(--salmon-state-focus-ring-offset);
 }
 
+/* Room for the clear button while there is no value to clear, so that a value does not widen the control. */
+.salmon-picker__control[data-clearable]:not(:has(> .salmon-picker__clear)) > .salmon-picker__trigger {
+  margin-inline-start: calc(var(--salmon-control-box, 24px) + var(--salmon-space-2));
+}
+
 /* Built-in icons: calendar box, clock, clear cross; drawn with borders so they follow currentColor.
    `--salmon-control-scale` sizes them per control size (14 / 16 / 20px). */
 .salmon-picker__trigger::before,
@@ -490,6 +495,7 @@
 @media (pointer: coarse) {
   .salmon-picker__trigger,
   .salmon-picker__clear { inline-size: 44px; block-size: 44px; }
+  .salmon-picker__control[data-clearable]:not(:has(> .salmon-picker__clear)) > .salmon-picker__trigger { margin-inline-start: calc(44px + var(--salmon-space-2)); }
   .salmon-picker__control { min-block-size: 44px; }
   .salmon-time-list__option { block-size: 44px; }
   .salmon-time-columns { --salmon-time-option: 44px; }

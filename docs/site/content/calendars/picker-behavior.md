@@ -41,7 +41,8 @@ These props and behaviors are the same on `DatePicker`, `DateRangePicker`,
 - `readOnly`: focusable, no edits, no popup.
 - `placeholder` is a watermark shown while the field is empty and not
   focused.
-- `clearable` (default `true`) shows a clear button while there is a value;
+- `clearable` (default `true`) shows a clear button while there is a value
+  (its room is kept while there is none, so the width stays the same);
   clearing fires `onValueChange(null)`
   with `reason: 'clear'` and `onClear`.
 - `editable={false}` makes the segments

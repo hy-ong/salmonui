@@ -531,6 +531,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps<TimeRangeAllowEmp
         role="group"
         className="salmon-picker__control"
         data-salmon-control=""
+        data-clearable={props.clearable !== false && !startOff && !endOff && !props.readOnly ? '' : undefined}
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby'] ?? (props.label ? labelId : undefined)}
         onKeyDownCapture={onControlKeyDown}

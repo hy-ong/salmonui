@@ -386,7 +386,7 @@ function DatePickerSingle(ownProps: DatePickerProps) {
       <PickerLabel id={labelId} tooltip={field.tooltip} onClick={() => focusFirst(fieldRef.current)}>
         {props.label}
       </PickerLabel>
-      <div {...domRest(props, PICKER_CALLBACKS)} ref={controlRef} className="salmon-picker__control" data-salmon-control="" onKeyDownCapture={onControlKeyDown}>
+      <div {...domRest(props, PICKER_CALLBACKS)} ref={controlRef} className="salmon-picker__control" data-salmon-control="" data-clearable={props.clearable !== false && !props.disabled && !props.readOnly ? '' : undefined} onKeyDownCapture={onControlKeyDown}>
         {adornment(props.startAdornment, 'start')}
         <DateField
           key={resets}

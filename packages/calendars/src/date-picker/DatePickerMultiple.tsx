@@ -277,6 +277,7 @@ export function DatePickerMultiple(ownProps: DatePickerMultipleProps) {
         aria-describedby={describedBy}
         className="salmon-picker__control"
         data-salmon-control=""
+        data-clearable={props.clearable !== false && enabled ? '' : undefined}
         onKeyDownCapture={onControlKeyDown}
         onClick={(e) => {
           if (!(e.target as Element).closest('button, .salmon-picker__field')) toggle(sourceOf(e), 'field');

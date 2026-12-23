@@ -779,6 +779,21 @@ test.describe('Common behavior', () => {
     await expect(s.getByRole('button', { name: 'Clear' })).toHaveCount(0);
   });
 
+  test('clearing keeps the field from its first width: the room of the clear button stays', async ({ page }) => {
+    for (const query of ['', '?dir=rtl']) {
+      await load(page, query);
+      const s = section(page, 'tp');
+      const place = () => s.locator('.salmon-picker__control').evaluate((el) => {
+        const [box, icon, field] = [el, el.querySelector('.salmon-picker__trigger')!, el.querySelector('.salmon-picker__field')!].map((e) => e.getBoundingClientRect());
+        return { beside: Math.round(Math.abs(icon!.x - field!.x) - (icon!.x > field!.x ? field!.width : icon!.width)), inset: Math.round(Math.min(icon!.x - box!.x, box!.right - icon!.right)) };
+      });
+      const before = await place();
+      await s.getByRole('button', { name: 'Clear' }).click();
+      await expect(s.getByRole('button', { name: 'Clear' })).toHaveCount(0);
+      expect(await place()).toEqual(before);
+    }
+  });
+
   test('editable={false} makes segments read-only and a click on the field opens the popup', async ({ page }) => {
     await load(page);
     const s = section(page, 'dp-noedit');

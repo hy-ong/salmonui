@@ -524,6 +524,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
         role="group"
         className="salmon-picker__control"
         data-salmon-control=""
+        data-clearable={props.clearable !== false && !allOff && !props.readOnly ? '' : undefined}
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby'] ?? (props.label ? labelId : undefined)}
         onKeyDownCapture={onControlKeyDown}
