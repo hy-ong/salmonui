@@ -108,6 +108,7 @@ export interface TreeViewItemClickEvent<T> {
 export interface TreeViewItemContextMenuEvent<T> {
   readonly id: TreeViewKey;
   readonly item: T;
+  /** The `contextmenu` event, or the `pointerdown` a long press began with. */
   readonly event: MouseEvent<HTMLElement>;
 }
 
@@ -284,7 +285,7 @@ export interface TreeViewProps<T> extends NativeProps {
   readonly onMove?: ((event: TreeViewMoveEvent<T>) => void) | undefined;
 
   readonly onItemClick?: ((event: TreeViewItemClickEvent<T>) => void) | undefined;
-  /** A right-click, the context menu key, or a long press where the browser sends `contextmenu` (not iOS), on an item, which takes the focus. */
+  /** A right-click, the context menu key or a 500 ms touch long press on an item, which takes the focus. */
   readonly onItemContextMenu?: ((event: TreeViewItemContextMenuEvent<T>) => void) | undefined;
   /** Runs before the built-in keys; `event.preventDefault()` skips them. */
   readonly onKeyDown?: ((event: KeyboardEvent<HTMLDivElement>) => void) | undefined;

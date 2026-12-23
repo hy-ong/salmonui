@@ -285,6 +285,28 @@ test.describe('TreeView lazy loading', () => {
   });
 });
 
+test('a filter function searches the children not loaded yet with filterText', async ({ page }) => {
+  await page.goto(`${URL}?search=2`);
+  await expect(item(page, 'Pictures 2')).toBeVisible();
+  await expect(item(page, 'Documents')).toHaveCount(0);
+  expect((await events(page)).filter((e) => e[0] === 'filterLoad')).toEqual([['filterLoad', '2']]);
+});
+
+test('onItemContextMenu: a touch long press reports the item; its release does not click', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true });
+  const page = await context.newPage();
+  await open(page);
+  const box = (await item(page, 'Inbox', '#second').boundingBox())!;
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + 60, y: box.y + 10 }] });
+  await expect.poll(async () => (await events(page)).filter((e) => e[0] === 'menu').length).toBe(1);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(200);
+  expect((await events(page)).filter((e) => e[0] === 'menu').map((e) => e[1])).toEqual(['inbox']);
+  await expect(item(page, 'Inbox', '#second')).toHaveAttribute('aria-selected', 'false');
+  await context.close();
+});
+
 test.describe('TreeView drag and drop', () => {
   async function drag(page: Page, from: string, to: string, fraction: number, fromTree = '#main', toTree = '#main'): Promise<void> {
     await dragReady(page);

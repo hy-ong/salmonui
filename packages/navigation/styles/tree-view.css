@@ -26,6 +26,11 @@
   min-inline-size: 100%;
 }
 
+/* A touch long press reports `onItemContextMenu`: no callout over a link. */
+.salmon-tree-view[data-context-menu] {
+  -webkit-touch-callout: none;
+}
+
 .salmon-tree-view-item {
   box-sizing: border-box;
   display: flex;

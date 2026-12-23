@@ -170,6 +170,7 @@ function Main(): ReactNode {
           draggable
           dragGroup="files"
           style={{ inlineSize: 240, blockSize: 200 }}
+          onItemContextMenu={(e) => log('menu', e.id, e.event.type)}
           onMove={(e) => {
             log('move2', e.ids, e.targetId, e.position, e.sourceTreeId ?? null);
             if (e.sourceTreeId) {
