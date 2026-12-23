@@ -78,18 +78,24 @@ for (const demo of sectionDemos) {
 }
 
 for (const { section, docs: pages } of sections) {
-  test(`docs section ${section}: index and every page hydrate cleanly with their demos`, async ({ page }) => {
+  test(`docs section ${section}: docs and demos indexes hydrate cleanly`, async ({ page }) => {
     const problems = collectProblems(page);
     await openHydrated(page, `/docs/${section}`);
     for (const doc of pages) await expect(page.locator(`.home-cards a[href="/docs/${section}/${doc.slug}"]`)).toBeVisible();
     await openHydrated(page, `/demos/${section}`);
-    for (const doc of pages) {
+    expect(problems).toEqual([]);
+  });
+
+  // One test per page: a section's total time grows with its pages, the timeout does not.
+  for (const doc of pages) {
+    test(`docs page ${section}/${doc.slug} hydrates cleanly with its demos`, async ({ page }) => {
+      const problems = collectProblems(page);
       await openHydrated(page, `/docs/${section}/${doc.slug}`);
       await expect(page.locator('h1')).toHaveText(doc.title);
       for (const id of doc.demos) await expect(page.locator(`[data-demo-id="${id}"] .demo__stage > *`)).not.toHaveCount(0);
-    }
-    expect(problems).toEqual([]);
-  });
+      expect(problems).toEqual([]);
+    });
+  }
 }
 
 // Data sources start after mount, never during render: each data-source demo loads its rows once hydrated, with no
