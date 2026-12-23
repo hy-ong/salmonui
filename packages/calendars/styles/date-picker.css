@@ -76,6 +76,9 @@
   margin-inline: auto;
 }
 
+/* `renderFooter` above the Today button: 12px with the gap of the calendar. */
+.salmon-calendar > .salmon-picker__footer { margin-block-start: calc(var(--salmon-space-4) - var(--salmon-space-2)); }
+
 /* The calendar inside the popup surface draws no second frame. */
 .salmon-picker__popup .salmon-calendar {
   padding: 0;
