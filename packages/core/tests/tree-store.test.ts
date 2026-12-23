@@ -360,6 +360,23 @@ describe('tree filter and loaded ids', () => {
     assert.deepEqual(visibleIds(s), ['b', 'b1']);
   });
 
+  it('loadIds loads unexpanded items level by level, so the filter finds what they hold', async () => {
+    const calls: string[] = [];
+    const s = store(tree(), {
+      loadChildren: (n: Node) => {
+        calls.push(n.id);
+        return Promise.resolve(n.id === 'c' ? [{ id: 'c1', name: 'Dir', lazy: true }] : [{ id: 'c1x', name: 'Target' }]);
+      },
+    });
+    s.setFilter((_n, label) => label === 'Target', true);
+    assert.deepEqual(visibleIds(s), []);
+    s.loadIds(['c1', 'c', 'gone']);
+    await new Promise((resolve) => setTimeout(resolve));
+    assert.deepEqual(calls, ['c', 'c1']);
+    assert.deepEqual(visibleIds(s), ['c', 'c1', 'c1x']);
+    assert.deepEqual(s.expandedIds(), []);
+  });
+
   it('setLoadedIds marks an item as loaded', () => {
     const s = store(tree(), { loadChildren: () => Promise.resolve([]) });
     s.setLoadedIds(['c']);

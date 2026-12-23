@@ -106,7 +106,8 @@ and descendants; `'mark'` keeps every item and marks the matches. Ancestors
 of a match show expanded while the filter is on, and return to their own
 state when it is cleared: `expanded` and `onExpandedChange` never include
 them. Keep the identity of a function stable; a new one filters again.
-`renderItem` receives `matched`.
+`renderItem` receives `matched`. With `loadChildren`, `onFilterLoad` also
+finds [items not loaded yet](/docs/navigation/tree-view-loading#filtering).
 
 ## Selection
 

@@ -60,6 +60,8 @@ import type {
 const ROW_HEIGHT = 32;
 /** Rows the server renders when `height` is not a number. */
 const SSR_ROWS = 20;
+/** A `filter` text unchanged for this long is searched among the children not loaded yet. */
+const FILTER_LOAD_DELAY = 300;
 const NO_IDS: readonly TreeViewKey[] = Object.freeze([]);
 
 const RenameEditor = lazy(() => import('./rename.js'));
@@ -309,6 +311,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     renderExpandIcon,
     filter,
     filterMode = 'hide',
+    onFilterLoad,
     selection = 'single',
     selected,
     defaultSelected,
@@ -463,6 +466,27 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
   useEffect(() => {
     store.loadPending();
   }, [store]);
+  // Matches below items not loaded yet: the application names the items to load.
+  const searches = onFilterLoad !== undefined && query !== '';
+  useEffect(() => {
+    if (!searches) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const timer = setTimeout(() => {
+      latest.current.onFilterLoad?.(query, { signal }).then(
+        (ids) => {
+          if (!signal.aborted) store.loadIds(ids);
+        },
+        // The matches among the loaded items stay.
+        () => {},
+      );
+    }, FILTER_LOAD_DELAY);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+      store.loadIds(NO_IDS);
+    };
+  }, [store, searches, query]);
   useEffect(() => () => store.dispose(), [store]);
 
   // --- subscriptions ------------------------------------------------------------
