@@ -5,7 +5,7 @@
 // through its field entries, the same ones a native submit uses.
 
 import { warnOnce } from '@salmonui/core/internal/dev';
-import type { FieldBinding, FieldEntry, FormValueStore } from '@salmonui/core/internal/field/context';
+import type { FieldBinding, FieldEntry, FormValueStore, ValidationErrors } from '@salmonui/core/internal/field/context';
 import { deletePath, getPath, hasPath, isWithin, mergePaths, setPath } from '@salmonui/core/internal/field/path';
 import type { FieldData, FieldErrors, FormInstance, FormPartial, FormScrollOptions, FormValidateOptions } from './types.js';
 
@@ -60,6 +60,8 @@ export class FormStore implements FormValueStore {
   private readonly listeners = new Set<() => void>();
   private readonly keys = new WeakMap<readonly unknown[], readonly number[]>();
   private nextKey = 0;
+  /** The server errors of the form, the values when they arrived and the keys of the rows added since. */
+  private arrival: { readonly errors: ValidationErrors | undefined; values: object; readonly added: Set<number> } = { errors: undefined, values: {}, added: new Set() };
   private queued = false;
   private run = 0;
 
@@ -138,10 +140,38 @@ export class FormStore implements FormValueStore {
   /** Called while a `FormList` renders for the first time. */
   initList(name: string, rows: readonly unknown[]): void {
     this.lists.set(name, rows);
-    if (this.has(name)) return;
-    this.values = setPath(this.values, name, rows, this.copied);
-    this.emitLater();
+    if (!this.has(name)) {
+      this.values = setPath(this.values, name, rows, this.copied);
+      this.emitLater();
+    }
+    // Server errors that arrived before the list count its first rows.
+    const origin = this.arrivedAs(name);
+    if (origin !== null && !hasPath(this.arrival.values, origin)) this.arrival.values = setPath(this.arrival.values, origin, this.get(name), this.copied);
   }
+
+  /** Called while the `Form` renders new `validationErrors`: their names count the rows as they are now. */
+  receive(errors: ValidationErrors | undefined): void {
+    if (errors !== this.arrival.errors) this.arrival = { errors, values: this.values, added: new Set() };
+  }
+
+  readonly arrivedAs = (name: string): string | null => {
+    let now: unknown = this.values;
+    let then: unknown = this.arrival.values;
+    const path: string[] = [];
+    for (const part of name.split('.')) {
+      let origin = part;
+      const key = Array.isArray(now) ? this.keys.get(now)?.[Number(part)] : undefined;
+      if (key !== undefined) {
+        if (this.arrival.added.has(key)) return null;
+        const index = Array.isArray(then) ? this.keys.get(then)?.indexOf(key) : undefined;
+        if (index !== undefined && index >= 0) origin = String(index);
+      }
+      path.push(origin);
+      now = getPath(now, part);
+      then = getPath(then, origin);
+    }
+    return path.join('.');
+  };
 
   dropList(name: string): void {
     this.lists.delete(name);
@@ -190,7 +220,13 @@ export class FormStore implements FormValueStore {
   /** Replaces the rows of a list with their keys (`undefined`: a new row). */
   changeList(name: string, rows: readonly unknown[], keys: readonly (number | undefined)[]): void {
     this.values = setPath(this.values, name, rows);
-    this.keys.set(rows, keys.map((key) => key ?? this.nextKey++));
+    this.keys.set(
+      rows,
+      keys.map((key) => {
+        if (key === undefined) this.arrival.added.add((key = this.nextKey++));
+        return key;
+      }),
+    );
     this.changed(name);
   }
 

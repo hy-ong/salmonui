@@ -78,6 +78,8 @@ export interface FormValueStore {
   readonly change: (name: string, value: unknown) => void;
   /** Takes over the value of a field whose `value` prop is set. */
   readonly mirror: (name: string, value: unknown) => void;
+  /** The name the field `name` had when the current `validationErrors` arrived (the rows of a `FormList` move); null in a row added since. */
+  readonly arrivedAs: (name: string) => string | null;
 }
 
 export interface FormContextValue {

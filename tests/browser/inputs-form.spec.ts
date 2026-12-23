@@ -293,6 +293,23 @@ test.describe('Form fields beyond TextField', () => {
     await expect(out).toHaveText(JSON.stringify([true, false, { people: [{ first: 'Bea' }, { first: 'Ada' }], kept: 'a' }]));
   });
 
+  test('a FormList row added where a server error points has no error; the error stays with its row, also after a remount', async ({ page }) => {
+    await openFields(page);
+    const row = (index: number) => page.locator('#ff-added-form .salmon-field').nth(index);
+    const check = async (): Promise<void> => {
+      await expect(page.getByLabel('Guest 0')).toHaveValue('New');
+      await expect(row(0).locator('.salmon-field-error')).toHaveCount(0);
+      await expect(row(1).locator('.salmon-field-error')).toHaveText('Taken');
+    };
+    await expect(row(0).locator('.salmon-field-error')).toHaveText('Taken');
+    await page.locator('#ff-added-add').click();
+    await check();
+    await page.locator('#ff-added-toggle').click();
+    await expect(row(0)).toHaveCount(0);
+    await page.locator('#ff-added-toggle').click();
+    await check();
+  });
+
   test('a form reset leaves a controlled field to its parent', async ({ page }) => {
     await openFields(page);
     await clear(page);

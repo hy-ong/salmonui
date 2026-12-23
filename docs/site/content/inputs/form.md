@@ -145,6 +145,7 @@ import { ErrorList, Form, FormList } from '@salmonui/inputs/form';
 
 - Use `row.key` as the React key: it stays with the row. A row that moves
   keeps its fields' touched state, messages (server errors too) and focus.
+  A row added after the server errors arrived has none.
 - `add(value?, index?)`, `remove(index | indexes)`, `move(from, to)`.
 - The list's `validation` runs after a row is added, removed or moved, and
   on submit.

@@ -63,6 +63,28 @@ function PressCounter() {
 const PEOPLE = { people: [{ first: 'Ada' }, { first: 'Bob' }], kept: 'a', dropped: 'b' };
 const TAKEN = { 'people.0.first': 'Taken' };
 
+/** A row added where a server error points. */
+function AddedRow() {
+  const [shown, setShown] = useState(true);
+  return (
+    <Form id="ff-added-form" initialValues={PEOPLE} validationErrors={TAKEN}>
+      <FormList name="people">
+        {(rows, { add }) => (
+          <>
+            {shown ? rows.map((row) => <TextField key={row.key} name={`${row.name}.first`} label={`Guest ${row.index}`} />) : null}
+            <button type="button" id="ff-added-add" onClick={() => add({ first: 'New' }, 0)}>
+              Add first
+            </button>
+          </>
+        )}
+      </FormList>
+      <button type="button" id="ff-added-toggle" onClick={() => setShown(!shown)}>
+        Toggle
+      </button>
+    </Form>
+  );
+}
+
 /** Rows that move with their state, and fields with their own `preserve`. */
 function Rows() {
   const [shown, setShown] = useState(true);
@@ -184,6 +206,7 @@ export function FormFixesSection() {
         <Select id="ff-server-select" name="parent" label="Parent" data={FRUITS} />
       </Form>
       <Rows />
+      <AddedRow />
       <Form id="ff-custom-form" onSubmit={submitTo('ff-custom')}>
         <Field id="ff-custom" name="custom" label="Custom" value="x" validation={{ validate: [() => false, 'Custom error'] }}>
           {(f) => <div {...f.inputProps} ref={f.inputProps.ref as never} tabIndex={-1} role="group" />}
