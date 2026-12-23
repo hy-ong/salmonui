@@ -4,5 +4,6 @@
   - spinbutton "month": /\d+/
   - spinbutton "day": /\d+/
   - spinbutton "year": /\d+/
+- button "Clear"
 - button "Choose date"
 - text: Check-in day

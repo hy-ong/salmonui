@@ -123,7 +123,7 @@ function Page() {
       </Tabs>
       <Pager id="pager" aria-label="操作紀錄分頁" totalCount={480} pageSizeOptions={[10, 20, 50]} />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-end' }}>
-        <DatePicker id="placed" label="下單日期" defaultValue="2026-11-26" clearable />
+        <DatePicker id="placed" label="下單日期" defaultValue="2026-11-26" />
         <DateRangePicker id="range" label="期間" defaultValue={{ start: '2026-11-02', end: '2026-11-06' }} />
         <div style={{ display: 'grid', gap: 4 }}>
           <label htmlFor="status">訂單狀態</label>

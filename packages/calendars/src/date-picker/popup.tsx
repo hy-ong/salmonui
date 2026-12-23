@@ -77,7 +77,7 @@ function DatePickerPopupContent(props: PopupContentProps) {
   const time = withTime && value ? toPlainTime(value as PlainDateTime) : null;
   // Preset functions run once per open, on the client.
   const [presets] = useState(() => (props.presets ?? []).map((preset) => ({ label: preset.label, value: valueOf(typeof preset.value === 'function' ? preset.value() : preset.value, granularity, props.zone, props.firstDay) })));
-  const now = props.showNowButton && withTime ? valueOf(wallOf(Date.now(), props.zone ?? undefined), granularity, null) : null;
+  const now = props.showNowButton !== false && withTime ? valueOf(wallOf(Date.now(), props.zone ?? undefined), granularity, null) : null;
   const timeOff = (t: PlainTime): boolean => (lo !== null && compareTimes(t, lo) < 0) || (hi !== null && compareTimes(t, hi) > 0) || Boolean(props.isTimeDisabled?.(t, day));
   const nearest = (): number => nearestOption(options, time ?? (props.placeholderValue && withTime ? toPlainTime(props.placeholderValue as PlainDateTime) : null));
   const [active, setActive] = useState(nearest);
@@ -144,7 +144,7 @@ function DatePickerPopupContent(props: PopupContentProps) {
           showWeekNumbers: props.showWeekNumbers,
           weekRule: props.weekRule,
           weekdayFormat: props.weekdayFormat,
-          showTodayButton: props.showTodayButton,
+          showTodayButton: props.showTodayButton ?? granularity === 'day',
           showOutsideDays: props.showOutsideDays,
           locale,
           calendar: props.calendar,

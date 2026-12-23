@@ -43,7 +43,7 @@ describe('calendars families under LocaleProvider', () => {
   });
 
   it('datePicker: own family, and the composed DateField reads its family', () => {
-    const html = zh(h(DatePicker, { 'aria-label': 'Due', clearable: true, defaultValue: '2026-11-23' }));
+    const html = zh(h(DatePicker, { 'aria-label': 'Due', defaultValue: '2026-11-23' }));
     assert.match(html, /aria-label="選擇日期"/);
     assert.match(html, /aria-label="清除"/);
     assert.match(html, /aria-label="年"/);

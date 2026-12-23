@@ -96,7 +96,7 @@ export interface TimePickerProps extends PickerFieldProps, TimeColumnsOptions {
   readonly timePanel?: 'columns' | 'list' | undefined;
   /** A choice only changes a draft that Apply commits. Default `true` for columns, `false` for the list. */
   readonly confirm?: boolean | undefined;
-  /** A button that commits the current time and closes. Default `false`. */
+  /** A button that commits the current time and closes. Default `true`. */
   readonly showNowButton?: boolean | undefined;
   /** Minutes between list options (default 30). */
   readonly step?: number | undefined;
@@ -257,7 +257,7 @@ export function TimePicker(ownProps: TimePickerProps) {
     return !t || off(t);
   };
   const actions = {
-    now: props.showNowButton ? formatText(text.now, {}, locale) : undefined,
+    now: props.showNowButton !== false ? formatText(text.now, {}, locale) : undefined,
     cancel: confirm ? formatText(text.cancel, {}, locale) : undefined,
     apply: confirm ? formatText(text.apply, {}, locale) : undefined,
     applyDisabled: !shown || off(shown),
@@ -412,7 +412,7 @@ export function TimePicker(ownProps: TimePickerProps) {
           </span>
         ) : null}
         {adornment(props.endAdornment, 'end')}
-        {props.clearable && !empty && !props.disabled && !props.readOnly ? (
+        {props.clearable !== false && !empty && !props.disabled && !props.readOnly ? (
           <button
             type="button"
             className="salmon-picker__clear"

@@ -239,7 +239,7 @@ export function DatePickerMultiple(ownProps: DatePickerMultipleProps) {
           ))}
         </div>
         {adornment(props.endAdornment, 'end')}
-        {props.clearable && !empty && editable ? (
+        {props.clearable !== false && !empty && editable ? (
           <button
             type="button"
             className="salmon-picker__clear"

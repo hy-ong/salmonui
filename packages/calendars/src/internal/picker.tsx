@@ -228,7 +228,7 @@ export interface PickerFieldProps extends PickerOpenProps, PickerPanelProps, Pic
   readonly openOnFocus?: boolean | undefined;
   /** `false` makes the segments read-only; a click on the field opens the popup. */
   readonly editable?: boolean | undefined;
-  /** Renders a clear button. */
+  /** A clear button while there is a value. Default `true`. */
   readonly clearable?: boolean | undefined;
   readonly onClear?: (() => void) | undefined;
   /** Out-of-range values move to the nearest bound and disabled or unparsable input reverts on blur. */

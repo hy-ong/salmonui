@@ -54,7 +54,7 @@ test.describe('DatePicker', () => {
     expect(problems).toEqual([]);
   });
 
-  test('min, max and showTodayButton reach the popup calendar', async ({ page }) => {
+  test('min and max reach the popup calendar, which has a Today button', async ({ page }) => {
     await load(page);
     const popup = await openDate(page, 'dp-basic');
     await expect(day(popup, '2026-11-04')).toHaveAttribute('aria-disabled', 'true');

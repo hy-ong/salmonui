@@ -448,7 +448,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps) {
           </span>
         ) : null}
         {adornment(props.endAdornment, 'end')}
-        {props.clearable && !empty && !startOff && !endOff && !props.readOnly ? (
+        {props.clearable !== false && !empty && !startOff && !endOff && !props.readOnly ? (
           <button
             type="button"
             className="salmon-picker__clear"

@@ -182,6 +182,9 @@ export function EventEditor(props: EditorProps) {
                 label={label('start', 'fieldStart')}
                 className="salmon-scheduler__editor-start"
                 granularity={values.allDay ? 'day' : 'minute'}
+                clearable={false}
+                showTodayButton={false}
+                showNowButton={false}
                 locale={locale}
                 calendar={p.calendar}
                 hourCycle={p.hourCycle}
@@ -197,6 +200,9 @@ export function EventEditor(props: EditorProps) {
                 label={label('end', 'fieldEnd')}
                 className="salmon-scheduler__editor-end"
                 granularity={values.allDay ? 'day' : 'minute'}
+                clearable={false}
+                showTodayButton={false}
+                showNowButton={false}
                 locale={locale}
                 calendar={p.calendar}
                 hourCycle={p.hourCycle}

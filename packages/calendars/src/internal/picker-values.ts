@@ -18,6 +18,7 @@ export interface PickerCalendarProps {
   readonly weekdayFormat?: WeekdayFormat | undefined;
   /** `Intl` calendar id (`'gregory'`, `'islamic-umalqura'`, `'japanese'`, ...). */
   readonly calendar?: string | undefined;
+  /** A Today button under the calendar. Default `true` for one date (`DatePicker` with `granularity="day"`), else `false`. */
   readonly showTodayButton?: boolean | undefined;
   readonly showOutsideDays?: boolean | undefined;
   readonly isDateDisabled?: ((date: PlainDate) => boolean) | undefined;

@@ -18,7 +18,7 @@ export function Pickers() {
     // picker sits in its own column: its popup must not cover the other pickers' triggers.
     <main style={{ display: 'flex', alignItems: 'flex-start', gap: 32, padding: 16 }}>
       <div style={{ display: 'grid', gap: 16 }}>
-        <DatePicker label="Arrival" defaultValue="2026-11-23" name="arrival" clearable />
+        <DatePicker label="Arrival" defaultValue="2026-11-23" name="arrival" />
         <DatePicker label="Meeting" granularity="minute" defaultValue="2026-11-23T14:30" timeZone="Europe/Berlin" />
         <DatePicker label="Instant" granularity="minute" defaultValue={instant} />
         <DatePicker label="Empty" placeholder="Choose a date" />

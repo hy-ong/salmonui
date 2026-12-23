@@ -19,7 +19,7 @@ export default function CalendarsPage() {
       <div style={{ display: 'grid', gap: 16 }}>
         <DateField label="Field" defaultValue="2026-11-23" />
         <TimeField label="Time field" defaultValue="07:30" />
-        <DatePicker label="Arrival" defaultValue="2026-11-23" name="arrival" clearable />
+        <DatePicker label="Arrival" defaultValue="2026-11-23" name="arrival" />
         <DatePicker label="Meeting" granularity="minute" defaultValue="2026-11-23T14:30" timeZone="Europe/Berlin" />
         <DateRangePicker label="Stay" defaultValue={{ start: '2026-11-02', end: '2026-11-06' }} presets={[{ label: 'First week of December', value: { start: '2026-12-01', end: '2026-12-07' } }]} />
         <TimePicker label="Alarm" defaultValue="07:30" step={1} />

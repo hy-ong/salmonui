@@ -36,7 +36,6 @@ export default function CalendarPickerFormatsDemo() {
           locale="de-DE"
           format={{ day: '2-digit', month: 'long', year: 'numeric' }}
           defaultValue="2026-12-07"
-          clearable
           localeText={{ chooseDate: 'Datum wählen', clear: 'Löschen', close: 'Schließen' }}
           onValueChange={report('Lieferdatum')}
         />
@@ -56,7 +55,6 @@ export default function CalendarPickerFormatsDemo() {
           defaultValue="2026-11-23T21:15:30"
           inputFormats={['yyyy-MM-dd HH:mm:ss']}
           strict
-          clearable
           min="2026-11-01T00:00:00"
           locale="en-US"
           onValueChange={report('Deploy at')}

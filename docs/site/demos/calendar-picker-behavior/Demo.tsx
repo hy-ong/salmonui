@@ -43,7 +43,6 @@ export default function CalendarPickerBehaviorDemo() {
           label="Due date (controlled popup)"
           description={`Calendar view: ${view}`}
           defaultValue="2026-11-23"
-          clearable
           open={open}
           onOpenChange={(next, details) => {
             add(`onOpenChange(${String(next)}, reason ${details.reason}, source ${details.source})${locked && next ? ': vetoed' : ''}`);

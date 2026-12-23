@@ -21,7 +21,6 @@ export default function CalendarDateRangePickerDemo() {
         defaultValue={STAY}
         minDays={2}
         maxDays={14}
-        clearable
         presets={[
           { label: 'Next 7 days', value: nextDays(7) },
           { label: 'Christmas week', value: { start: '2026-12-21', end: '2026-12-27' } },

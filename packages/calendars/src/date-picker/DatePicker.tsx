@@ -146,7 +146,7 @@ export interface DatePickerProps extends PickerFieldProps, DatePickerCalendarPro
    * `timeStep` minutes. Default `'columns'`, or `'list'` with `timeStep`.
    */
   readonly timePanel?: 'columns' | 'list' | undefined;
-  /** A Now button in the popup of a time granularity. Default `false`. */
+  /** A Now button in the popup of a time granularity. Default `true`. */
   readonly showNowButton?: boolean | undefined;
   /** Disabled times of a day (`null` before one is chosen). */
   readonly isTimeDisabled?: ((time: PlainTime, date: PlainDate | null) => boolean) | undefined;
@@ -407,7 +407,7 @@ function DatePickerSingle(ownProps: DatePickerProps) {
           </span>
         ) : null}
         {adornment(props.endAdornment, 'end')}
-        {props.clearable && !empty && !props.disabled && !props.readOnly ? (
+        {props.clearable !== false && !empty && !props.disabled && !props.readOnly ? (
           <button
             type="button"
             className="salmon-picker__clear"

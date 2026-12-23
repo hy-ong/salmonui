@@ -449,6 +449,8 @@ export function RecurrenceEditor(props: RecurrenceEditorProps): ReactElement {
               <DatePicker
                 className="salmon-recurrence-editor__until"
                 aria-label={t('untilDate')}
+                clearable={false}
+                showTodayButton={false}
                 value={until ? String(until) : null}
                 min={minDate ? String(minDate) : null}
                 max={maxDate ? String(maxDate) : null}

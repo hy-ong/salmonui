@@ -39,7 +39,7 @@ export function LocalePanel() {
         <DataGrid<Order> aria-label="訂單" data={orders} columns={columns} sorting paging={paging} currency="TWD" height="auto" />
         <Pager aria-label="操作紀錄分頁" totalCount={480} pageSizeOptions={[10, 20, 50]} />
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-end' }}>
-          <DatePicker label="下單日期" defaultValue="2026-11-26" clearable />
+          <DatePicker label="下單日期" defaultValue="2026-11-26" />
           <div style={{ display: 'grid', gap: 4 }}>
             <label htmlFor="next-status">訂單狀態</label>
             <Select id="next-status" data={statuses} defaultValue="unpaid" clearable />

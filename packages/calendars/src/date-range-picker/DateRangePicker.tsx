@@ -548,7 +548,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
           </span>
         ) : null}
         {adornment(props.endAdornment, 'end')}
-        {props.clearable && clearable && !props.readOnly ? (
+        {props.clearable !== false && clearable && !props.readOnly ? (
           <button
             type="button"
             className="salmon-picker__clear"

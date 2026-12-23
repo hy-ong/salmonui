@@ -48,7 +48,7 @@ export default function CalendarPickersPlatformDemo() {
         <div onKeyDownCapture={measure} onPointerDownCapture={measure} style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start', padding: 12, background: 'var(--salmon-surface-default)', color: 'var(--salmon-text-primary)', borderRadius: 'var(--salmon-radius-lg)' }}>
           <Calendar aria-label="This month (today after hydration)" />
           <div style={{ display: 'grid', gap: 16 }}>
-            <DatePicker label="Ship date" defaultValue="2026-11-23" clearable />
+            <DatePicker label="Ship date" defaultValue="2026-11-23" />
             <DateRangePicker label="Report period" presets={[{ label: 'Last 7 days', value: lastSevenDays }]} defaultValue={{ start: '2026-11-02', end: '2026-11-08' }} />
             <TimePicker label="Any minute (1,440 options)" step={1} defaultValue="12:00" />
             <DatePicker label="Local time of an instant" granularity="minute" defaultValue="2026-11-23T14:00:00Z" description="No timeZone prop: the server renders an empty field, the browser fills in your zone." />

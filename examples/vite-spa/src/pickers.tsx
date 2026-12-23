@@ -102,7 +102,6 @@ function Controlled() {
           log('dp-controlled', 'value')(v, d);
           setValue(v ? v.toString() : null);
         }}
-        clearable
       />
       <button type="button" id="set-controlled" onClick={() => setValue('2026-01-15')}>
         Set 2026-01-15
@@ -148,7 +147,7 @@ function App() {
   return (
     <main style={{ padding: 16 }}>
       <Case id="dp-basic" title="DatePicker">
-        <DatePicker {...events('dp-basic')} label="Arrival" description="Check-in day" defaultValue="2026-11-23" min="2026-11-05" max="2026-12-20" showTodayButton />
+        <DatePicker {...events('dp-basic')} label="Arrival" description="Check-in day" defaultValue="2026-11-23" min="2026-11-05" max="2026-12-20" />
       </Case>
       <Case id="dp-controlled" title="Controlled">
         <Controlled />
@@ -225,7 +224,6 @@ function App() {
           defaultValue={{ start: '2026-11-10', end: '2026-11-14' }}
           minDays={2}
           maxDays={14}
-          clearable
           presets={[
             { label: 'First week of December', value: { start: '2026-12-01', end: '2026-12-07' } },
             { label: 'Next 3 days', value: () => ({ start: '2026-11-24', end: '2026-11-26' }) },
@@ -245,7 +243,7 @@ function App() {
         <DateRangePicker {...events('drp-open')} label="From" confirm allowEmpty={[false, true]} startName="openFrom" endName="openTo" />
       </Case>
       <Case id="tp" title="TimePicker">
-        <TimePicker {...events('tp')} label="Start time" timePanel="list" defaultValue="09:30" min="08:00" max="18:00" isTimeDisabled={(t) => t.hour === 12} clearable />
+        <TimePicker {...events('tp')} label="Start time" timePanel="list" defaultValue="09:30" min="08:00" max="18:00" isTimeDisabled={(t) => t.hour === 12} />
       </Case>
       <Case id="tp-1440" title="Every minute">
         <TimePicker {...events('tp-1440')} label="Minute list" step={1} defaultValue="13:37" />
@@ -263,7 +261,7 @@ function App() {
         <Case id="sizes" title="Sizes">
           {(['sm', 'md', 'lg'] as const).map((size) => (
             <div key={size} data-size-row={size} style={{ display: 'flex', gap: 8, alignItems: 'end', marginBlockEnd: 8 }}>
-              <DatePicker label={`Date ${size}`} size={size} defaultValue="2026-11-23" clearable />
+              <DatePicker label={`Date ${size}`} size={size} defaultValue="2026-11-23" />
               <DatePicker label={`Date and time ${size}`} size={size} granularity="minute" defaultValue="2026-11-23T10:30" />
               <DateRangePicker label={`Range ${size}`} size={size} defaultValue={{ start: '2026-11-23', end: '2026-11-27' }} />
               <TimePicker label={`Time ${size}`} size={size} defaultValue="10:30" />
