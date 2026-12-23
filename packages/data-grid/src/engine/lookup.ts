@@ -13,7 +13,7 @@
 import { createAbortController, isPromiseLike, type AbortControllerLike } from './abort.js';
 import { createFieldAccessor } from './columns.js';
 import { defineDataGridModule } from './engine.js';
-import type { AbortSignalLike, ColumnId, ColumnType, CompiledColumn, DataGridModule, Json, ModuleContext } from './types.js';
+import type { AbortSignalLike, ColumnDef, ColumnId, ColumnType, CompiledColumn, DataGridModule, Json, ModuleContext } from './types.js';
 
 export interface LookupRequest {
   /** Keys the grid needs (deduplicated, never already requested). A lookup may return more rows. */
@@ -320,7 +320,7 @@ export function createLookupModule<Row>(): LookupModule<Row> {
     });
     const column: CompiledColumn<Row> = Object.freeze({
       ...base,
-      def: Object.freeze({ ...base.def, valueGetter: accessor }),
+      def: liveDef(base.def, accessor),
       accessor,
       type,
       typeSource: 'definition' as const,
@@ -421,6 +421,17 @@ export function createLookupModule<Row>(): LookupModule<Row> {
       loads.clear();
     },
   });
+}
+
+/**
+ * The definition with the display accessor. It reads through to `def`: a renderer updates render-only fields
+ * (`renderCell`, ...) there in place, without a recompile that would copy them again.
+ */
+function liveDef<Row>(def: ColumnDef<Row>, valueGetter: (row: Row) => unknown): ColumnDef<Row> {
+  const fields: PropertyDescriptorMap = {};
+  for (const key of Object.keys(def) as (keyof ColumnDef<Row>)[]) fields[key] = { enumerable: true, get: () => def[key] };
+  fields['valueGetter'] = { enumerable: true, value: valueGetter };
+  return Object.freeze(Object.create(def, fields) as ColumnDef<Row>);
 }
 
 /** `column.lookup` with defaults applied, or null for a plain column. */

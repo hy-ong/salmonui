@@ -110,6 +110,17 @@ describe('lookup render feature', () => {
   });
 });
 
+describe('lookup column templates', () => {
+  it('a lookup column renders with the latest renderCell', () => {
+    const props = (text: string) => ({ id: 'lookup-render', data: sales, columns: saleColumns({ lookup: DEPTS, renderCell: () => text }) });
+    const instance = newInstance<Sale>(props('first'), ':lk3:');
+    const rendered = () => (instance.engine.getSnapshot().columns.byId.get('dept')?.def as { renderCell?: () => string }).renderCell?.();
+    assert.equal(rendered(), 'first');
+    instance.syncProps(props('second') as never);
+    assert.equal(rendered(), 'second');
+  });
+});
+
 describe('persistState render feature', () => {
   const storageOf = (stored: unknown) => {
     const calls: string[] = [];
