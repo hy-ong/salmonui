@@ -346,7 +346,8 @@ test.describe('Ribbon: server rendering', () => {
     expect(html).toContain('data-overflow-sizes="lg md sm" data-size="lg"');
     expect(html).not.toMatch(/class="salmon-toolbar-item"[^>]*hidden/);
     expect(html).toMatch(/<div class="salmon-toolbar-group-label"><span id="[^"]+">Clipboard<\/span>/);
-    // After mount the fit applies.
+    // After mount the fit applies, once its lazy chunk has loaded.
+    await expect.poll(async () => (await snapshot(page))['rb-paste']?.size).not.toBe('lg');
     const snap = await settle(page);
     expect(snap['rb-paste']?.size).not.toBe('lg');
     expect(problems).toEqual([]);

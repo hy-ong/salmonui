@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { collectProblems, DEV_URL, PROD_URL } from './helpers.ts';
+import { collectProblems, DEV_URL, PROD_URL, trackModules, waitForModule } from './helpers.ts';
 import { expectBudget } from './budget.ts';
 
 // Scheduler drag gates on scheduler.html?set=drag (examples/vite-spa/src/scheduler-drag.tsx):
@@ -8,6 +8,7 @@ import { expectBudget } from './budget.ts';
 // and the drag frame budget (<= 8 ms script, 0 React commits per pointer move).
 
 async function open(page: Page, base = DEV_URL): Promise<void> {
+  trackModules(page);
   await page.goto(`${base}scheduler.html?set=drag`);
   await page.waitForFunction(() => window.__mountMs !== undefined);
   await expect(page.locator('[data-scenario="drag-perf"] .salmon-scheduler__event').first()).toBeVisible();
@@ -35,10 +36,10 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
   await page.mouse.move(to.x, to.y, { steps });
   await page.mouse.up();
 }
-/** The drag chunk loads on the first pointer down; a focus loads it before the gesture. */
+/** The drag chunk loads on the first pointer down: one that starts nothing loads it before the gesture. */
 async function warm(page: Page, s: Locator): Promise<void> {
   await s.locator('.salmon-scheduler').first().dispatchEvent('pointerdown', { pointerId: 99, button: 2 });
-  await page.waitForTimeout(100);
+  await waitForModule(page, /\/(scheduler\/drag\.js|drag-[\w-]{8}\.js)(\?|$)/);
 }
 
 test.describe('drag and drop', () => {
@@ -301,6 +302,7 @@ test.describe('touch and RTL', () => {
   test('a horizontal swipe navigates (mirrored in RTL); a swipe from an event does not', async ({ page }) => {
     await open(page);
     const s = scope(page, 'drag-swipe');
+    await warm(page, s);
     await swipe(page, cell(s, 20, 3), -160);
     await expect.poll(async () => (await logs(page, 'drag-swipe', 'date')).map((e) => [e.value, e.details])).toEqual([['2026-11-30', 'touch']]);
     await swipe(page, cell(s, 20, 3), 160);

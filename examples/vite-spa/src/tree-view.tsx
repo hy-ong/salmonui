@@ -4,6 +4,7 @@
 //   ?dir=rtl             mirrored page; ?scheme=dark
 //   ?expandOn=click|doubleClick|none, ?selection=single|none, ?propagation=none, ?checkOnClick=1, ?wrap=1
 //   ?search=<text>       #main filters by a function, with that filterText and an onFilterLoad
+//   ?hold               loads of #main wait for window.__releaseLoads()
 //   ?perf=1              only the #perf tree: 10 roots x 100 x 99 (+ ?wide=10000: a root with 10,000 children; ?top=1: one root above all)
 // Every callback appends to window.__events; window.__tree / __second / __perf are the TreeView APIs.
 import { StrictMode, useRef, useState, useEffect, type ReactNode } from 'react';
@@ -64,15 +65,19 @@ const search = params.get('search') ?? undefined;
 const isSearched = (f: Folder): boolean => f.name.endsWith(` ${search}`);
 
 let failNext = true;
+/** `?hold`: every load waits for `window.__releaseLoads()`. */
+const held = params.has('hold') ? new Promise<void>((resolve) => Object.assign(window, { __releaseLoads: resolve })) : null;
 const loadChildren = (f: Folder, { signal }: { signal: AbortSignal }): Promise<Folder[]> =>
   new Promise((resolve, reject) => {
     log('load', f.id);
-    const timer = setTimeout(() => {
+    const finish = (): void => {
       if (f.id === 'broken' && failNext) {
         failNext = false;
         reject(new Error('Share offline'));
       } else resolve([1, 2, 3].map((i) => ({ id: `${f.id}-${i}`, name: `${f.name} ${i}` })));
-    }, 60);
+    };
+    if (held) return void held.then(finish);
+    const timer = setTimeout(finish, 60);
     signal.addEventListener('abort', () => clearTimeout(timer));
   });
 

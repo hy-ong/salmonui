@@ -251,10 +251,11 @@ test.describe('TreeView checks', () => {
 
 test.describe('TreeView lazy loading', () => {
   test('first expand loads children with aria-busy; a rejection shows the error state and retry loads again', async ({ page }) => {
-    await open(page);
+    await open(page, 'hold');
     await item(page, 'Pictures').locator('.salmon-tree-view-twisty').click();
     await expect(item(page, 'Pictures')).toHaveAttribute('aria-busy', 'true');
     await expect(main(page)).toHaveAttribute('aria-busy', 'true');
+    await page.evaluate(() => (window as unknown as { __releaseLoads: () => void }).__releaseLoads());
     await expect(item(page, 'Pictures 2')).toBeVisible();
     await expect(main(page)).not.toHaveAttribute('aria-busy');
     await expect(item(page, 'Pictures 2')).toHaveAttribute('aria-level', '2');
