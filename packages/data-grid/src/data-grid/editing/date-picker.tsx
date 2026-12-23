@@ -105,7 +105,7 @@ export function DateEditor({ ctx, input, withTime, utc, inputRef }: DateEditorPr
     // Today is the local calendar day for dates and the zone's day for date-times.
     const now = split(new Date(), withTime && utc) as { day: number; minutes: number };
     const root = instance.root;
-    const container = el.closest('dialog') ?? portalScopeOf(root ?? el);
+    const container = el.closest('dialog') ?? portalScopeOf(root ?? el, instance.config);
     toGrid.current = true;
     setPicker({ focus: current?.day ?? now.day, today: now.day, minutes: current?.minutes ?? 0, anchor: rectOf(el), container });
   };

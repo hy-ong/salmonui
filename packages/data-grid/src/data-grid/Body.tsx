@@ -1,7 +1,8 @@
 'use client';
 
-import { memo, useCallback, useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { use, memo, useCallback, useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { getSourceIndex, type RowId, type RowModelSnapshot } from '@salmonui/data-grid/engine';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { useAdaptive } from './adaptive-view.js';
 import { useEngineSelector, useDataGridInstance, useDataGridRender } from './context.js';
@@ -133,7 +134,7 @@ function DataGridBodyImpl() {
         {emptyReason ? (
           <div role="row" aria-rowindex={render.headerRows + 1} className="salmon-data-grid-row salmon-data-grid-empty">
             <div role="gridcell" aria-colindex={1} aria-colspan={Math.max(1, columnCount)} className={render.classNames?.empty ? `salmon-data-grid-empty__cell ${render.classNames.empty}` : 'salmon-data-grid-empty__cell'} style={render.styles?.empty}>
-              {render.renderEmpty ? render.renderEmpty({ reason: emptyReason }) : render.text('noRows')}
+              {render.renderEmpty ? render.renderEmpty({ reason: emptyReason }) : (use(ConfigContext)?.renderEmpty?.('DataGrid') ?? render.text('noRows'))}
             </div>
           </div>
         ) : null}

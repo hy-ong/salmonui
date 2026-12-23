@@ -36,6 +36,7 @@ import {
 } from '@salmonui/data-grid/engine';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { flushSync } from 'react-dom';
+import { type ConfigValue } from '@salmonui/core/internal/config';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { createReactDataGridApi } from './api.js';
 import type { DataGridColumnDragEvent, DataGridColumnReorderEvent, DataGridColumnResizeEvent, DataGridColumnVisibilityChangeEvent } from './chrome-types.js';
@@ -230,6 +231,8 @@ export class DataGridInstance<Row> {
   /** Export, print, and their busy state. */
   readonly output: DataGridOutput<Row>;
 
+  /** @internal The `ConfigProvider` around the grid, synced with the props; its `popupContainer` places the overlays. */
+  config: ConfigValue | null = null;
   root: HTMLDivElement | null = null;
   /** The group drop area: a sibling before the root (a grid may own rows and rowgroups only). */
   groupPanel: HTMLDivElement | null = null;

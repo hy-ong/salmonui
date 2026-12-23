@@ -14,6 +14,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { DEV } from '@salmonui/core/internal/dev';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { CompactDensityContext } from '@salmonui/core/internal/theme/density';
@@ -205,8 +206,10 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   // Created once from the initial props; later changes are synced in effects.
   const [instance] = useState(() => new DataGridInstance<Row>(props, reactId, features));
   const layout = instance.layout;
+  const config = use(ConfigContext);
 
   useLayoutEffect(() => {
+    instance.config = config;
     instance.syncProps(props);
     // After commit: warnings queued by this render's column compile (never during render).
     instance.flushWarnings();
