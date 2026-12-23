@@ -294,7 +294,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
 
   const { open, mode, setOpen } = usePickerOpen({ ...props, disabled: allOff }, rootRef);
   const lazy = useLazyModule(loadPopup, open);
-  const [preview, setPreview] = usePreview<OpenRange>(props as PickerFieldProps, open);
+  const [preview, setPreview] = usePreview<OpenRange>(props as PickerFieldProps, open, controlRef);
   const isoOfEnd = (d: PlainDate | null): string => (d ? isoOf(d, granularity) : '');
   const isoOfRange = (r: OpenRange | null): string => (r ? `${isoOfEnd(r.start)}/${isoOfEnd(r.end)}` : '');
   const valueIso = isoOfRange(value);

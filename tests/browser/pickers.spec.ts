@@ -226,6 +226,22 @@ test.describe('DatePicker with several dates', () => {
   });
 });
 
+test.describe('preview width', () => {
+  test('hovering an option does not resize an empty time field', async ({ page }) => {
+    await load(page);
+    const control = section(page, 'trp').locator('.salmon-picker__control');
+    const width = () => control.evaluate((el) => el.getBoundingClientRect().width);
+    const popup = await openDate(page, 'trp');
+    const before = await width();
+    await popup.locator('.salmon-time-columns__option', { hasText: '10' }).first().hover();
+    await expect(section(page, 'trp').locator('.salmon-picker')).toHaveAttribute('data-preview', '');
+    expect(await width()).toBeCloseTo(before, 1);
+    await page.mouse.move(0, 0);
+    await expect(section(page, 'trp').locator('.salmon-picker')).not.toHaveAttribute('data-preview');
+    await expect(control).toHaveJSProperty('style.inlineSize', '');
+  });
+});
+
 test.describe('popup container', () => {
   test('the popup renders into popupContainer, with the direction, focus events and Tab order of the picker', async ({ page }) => {
     const problems = await load(page, '?only=container');

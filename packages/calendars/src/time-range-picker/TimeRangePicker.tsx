@@ -438,7 +438,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps<TimeRangeAllowEmp
   };
 
   const empty = current.start === null && current.end === null;
-  const [preview, setPreview] = usePreview<Ends>(props as PickerFieldProps, open);
+  const [preview, setPreview] = usePreview<Ends>(props as PickerFieldProps, open, controlRef);
   const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null, field.warnings != null ? warningId : null) || undefined;
   const placeholders = typeof props.placeholder === 'object' ? props.placeholder : null;
   const timeField = (side: Side) => {

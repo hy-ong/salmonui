@@ -258,7 +258,7 @@ function DatePickerSingle(ownProps: DatePickerProps) {
     setDraft(undefined);
   }
   const shown = draft === undefined || draftKey !== openKey ? value : draft;
-  const [preview, setPreview] = usePreview<PlainDate | PlainDateTime>(props, open);
+  const [preview, setPreview] = usePreview<PlainDate | PlainDateTime>(props, open, controlRef);
   /** A day of the calendar; with a time, the time part (or the placeholder's, or the window start) stays. */
   const onDay = (date: PlainDate): PlainDate | PlainDateTime | null => {
     if (!withTime) return toValue(date, null);

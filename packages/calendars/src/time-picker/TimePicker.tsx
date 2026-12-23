@@ -260,7 +260,7 @@ export function TimePicker(ownProps: TimePickerProps) {
     const t = nowTime();
     return !t || off(t);
   };
-  const [preview, setPreview] = usePreview<PlainTime>(props, open);
+  const [preview, setPreview] = usePreview<PlainTime>(props, open, controlRef);
   const actions = {
     renderAction: props.renderAction,
     now: props.showNowButton !== false ? formatText(text.now, {}, locale) : undefined,
