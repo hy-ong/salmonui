@@ -3,7 +3,8 @@
 // keys; search, paging and the select-all checkboxes are drawn here, and each
 // Listbox only receives the items of its current page.
 
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode, type UIEvent } from 'react';
+import { use, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode, type UIEvent } from 'react';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { LIST_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useLocaleText } from '@salmonui/core/internal/locale';
@@ -139,6 +140,7 @@ function Panel<T>({ props, side, id, items, selected, onSelectedChange, onRemove
     labelId,
   });
   const isCustom = custom !== undefined;
+  const config = use(ConfigContext);
 
   const shared = {
     id: listId,
@@ -149,7 +151,7 @@ function Panel<T>({ props, side, id, items, selected, onSelectedChange, onRemove
     isItemDisabled: disabledOf,
     disabled,
     maxVisibleItems,
-    renderEmpty: () => (search ? text.noResults : text.noData),
+    renderEmpty: () => config?.renderEmpty?.('Transfer') ?? (search ? text.noResults : text.noData),
     classNames: { root: 'salmon-transfer-list', list: 'salmon-transfer-list-items', option: 'salmon-transfer-option', empty: 'salmon-transfer-empty' },
     ...(titled ? { 'aria-labelledby': labelId } : { 'aria-label': listName }),
     ...(onListScroll ? { onScroll: (event: UIEvent<HTMLDivElement>) => onListScroll(side, event) } : {}),

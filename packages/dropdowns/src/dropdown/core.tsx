@@ -18,6 +18,7 @@ import { flattenGroups } from '../internal/collection/groups.js';
 import type { RemoteCollection, RemoteSnapshot } from '../internal/collection/remote.js';
 import type { SearchOperatorName } from '../internal/collection/search.js';
 import { selectAllValues } from '../internal/collection/selection.js';
+import { type ConfigValue } from '@salmonui/core/internal/config';
 import { createCollectionStore, type CollectionStore } from '@salmonui/core/internal/collection/store';
 import { localView, remoteView, type ListView } from '../internal/collection/view.js';
 import { nextWindow, OVERSCAN, revealOffset, windowRange } from '@salmonui/core/internal/collection/virtual';
@@ -845,13 +846,13 @@ export interface PopupContext {
   readonly rtl: boolean;
 }
 
-/** Portal target (the modal dialog around the anchor, the theme scope or the body), direction and popup mode of an opening popup; event time or layout effect only. */
-export function resolvePopupContext(mode: 'popover' | 'sheet' | 'auto', anchor: Element): PopupContext {
+/** Portal target (the modal dialog around the anchor, the theme scope or the body), direction and popup mode of an opening popup; `config`: its `popupContainer` comes first; event time or layout effect only. */
+export function resolvePopupContext(mode: 'popover' | 'sheet' | 'auto', anchor: Element, config: ConfigValue | null): PopupContext {
   const win = anchor.ownerDocument.defaultView;
   return {
     // `auto`: an event-time media query read (never during render, so SSR is unaffected).
     mode: mode === 'auto' ? (win?.matchMedia?.('(pointer: coarse) and (max-width: 640px)').matches ? 'sheet' : 'popover') : mode,
-    container: portalScopeOf(anchor),
+    container: portalScopeOf(anchor, config),
     rtl: isRtl(anchor),
   };
 }

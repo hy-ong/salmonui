@@ -1,9 +1,10 @@
 // Avatar and AvatarGroup. Server
-// friendly: no hooks here; the image error fallback and the text fitting are
-// the client islands in `./image.tsx` and `./fit-text.tsx`. The image is rendered first, layered over the initials, so
+// friendly: no hooks here; the size default (`Sized`), the image error fallback and the text
+// fitting are the client islands in core, `./image.tsx` and `./fit-text.tsx`. The image is rendered first, layered over the initials, so
 // cached images never flash and server and client markup match.
 
 import { Children, type CSSProperties, type HTMLAttributes, type ImgHTMLAttributes, type ReactElement, type ReactNode } from 'react';
+import { Sized } from '@salmonui/core/internal/sized';
 import { FitText } from './fit-text.js';
 import { AvatarImage } from './image.js';
 
@@ -85,21 +86,23 @@ export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
  * is decorative (`aria-hidden`), for use inside a labelled control.
  */
 export function Avatar(props: AvatarProps): ReactElement {
-  const { src, alt, name, locale, fallback, children, size = 'md', shape = 'square', tone = 'neutral', variant, className, style, srcSet, sizes, crossOrigin, draggable, onImageError, gap = 4, ...rest } = props;
+  const { src, alt, name, locale, fallback, children, size, shape = 'square', tone = 'neutral', variant, className, style, srcSet, sizes, crossOrigin, draggable, onImageError, gap = 4, ...rest } = props;
   const label = alt ?? name;
   const long = (typeof children === 'string' || typeof children === 'number') && Array.from(String(children)).length > 2;
   const text = long ? <FitText gap={gap}>{children}</FitText> : (children ?? (name ? initialsOf(name, locale) : null) ?? fallback);
   const image = Boolean(src || srcSet);
-  const named = typeof size === 'string';
+  const named = size === undefined || typeof size === 'string';
   const vars = named ? null : typeof size === 'number' ? { '--salmon-avatar-size': `${size}px` } : responsiveVars(size);
   return (
-    <span
+    <Sized
+      as="span"
+      fallback="md"
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
       {...rest}
       draggable={image ? undefined : draggable}
       style={vars ? ({ ...vars, ...style } as CSSProperties) : style}
       className={cx('salmon-avatar', className)}
-      data-size={named ? size : undefined}
+      data-size={named ? size : null}
       data-shape={shape}
       data-tone={tone}
       data-variant={variant === 'solid' ? variant : undefined}
@@ -111,7 +114,7 @@ export function Avatar(props: AvatarProps): ReactElement {
       {image ? (
         <AvatarImage src={src} srcSet={srcSet} sizes={sizes} crossOrigin={crossOrigin} draggable={draggable} onImageError={onImageError} className="salmon-avatar-image" />
       ) : null}
-    </span>
+    </Sized>
   );
 }
 
@@ -132,7 +135,7 @@ export interface AvatarGroupProps extends HTMLAttributes<HTMLDivElement> {
 
 /** Overlapping avatars (`.salmon-avatar-group`, `role="group"`) with a `+N` overflow avatar. */
 export function AvatarGroup(props: AvatarGroupProps): ReactElement {
-  const { children, max, size = 'md', shape = 'circle', renderOverflow, overflowProps, localeText, className, ...rest } = props;
+  const { children, max, size, shape = 'circle', renderOverflow, overflowProps, localeText, className, ...rest } = props;
   const all = Children.toArray(children);
   const shown = max !== undefined && all.length > max ? all.slice(0, Math.max(0, max)) : all;
   const extra = all.length - shown.length;

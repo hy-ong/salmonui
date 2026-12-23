@@ -38,7 +38,7 @@ export class DataGridAdaptiveInteraction<Row> {
   private container(): Element | null {
     // The open modal dialog around the grid (everything outside it is inert), else the theme scope.
     const root = this.instance.root;
-    return root ? portalScopeOf(root) : null;
+    return root ? portalScopeOf(root, this.instance.config) : null;
   }
 
   private allowOpen(kind: DataGridAdaptiveDialogKind, field: string | undefined, source: DataGridEventSource): boolean {

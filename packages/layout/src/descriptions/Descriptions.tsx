@@ -1,9 +1,10 @@
 // Descriptions: the fields of one record as a `<dl>` of label and value pairs
-// laid out in a CSS grid. No hooks, no context, no 'use client', so it renders
-// in React Server Components. Spans are computed for every breakpoint on the
+// laid out in a CSS grid. No hooks, so it renders in React Server Components
+// (the root is the `Sized` client island). Spans are computed for every breakpoint on the
 // server and switched by media queries, so nothing is measured on the client.
 
 import type { CSSProperties, HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
+import { Sized } from '@salmonui/core/internal/sized';
 import { resolveSpans } from './rows.js';
 
 /** Viewport breakpoints (`min-width`): 0, 40rem, 48rem, 64rem, 80rem, 96rem. */
@@ -92,7 +93,7 @@ export function Descriptions(props: DescriptionsProps): ReactElement {
     columns = DEFAULT_COLUMNS,
     bordered = false,
     layout = 'horizontal',
-    size = 'md',
+    size,
     colon = true,
     classNames,
     styles,
@@ -136,7 +137,9 @@ export function Descriptions(props: DescriptionsProps): ReactElement {
   };
 
   return (
-    <div
+    <Sized
+      as="div"
+      fallback="md"
       {...rest}
       className={cx('salmon-descriptions', className)}
       data-size={size}
@@ -176,6 +179,6 @@ export function Descriptions(props: DescriptionsProps): ReactElement {
           </div>
         ))}
       </dl>
-    </div>
+    </Sized>
   );
 }

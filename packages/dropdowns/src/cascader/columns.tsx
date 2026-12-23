@@ -4,9 +4,10 @@
 // `role="tree"`, a `role="group"` per column, rows driven by
 // `aria-activedescendant`, and the keyboard of both.
 
-import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref, type RefObject } from 'react';
+import { use, memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref, type RefObject } from 'react';
 import { preventFocusLoss, Spinner } from '../dropdown/core.js';
 import type { DropdownIcons } from '../dropdown/types.js';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { pressSource } from '@salmonui/core/internal/press';
 import { createTypeahead, isTypeaheadKey, typeahead as typeaheadMatch } from '@salmonui/core/internal/typeahead';
@@ -309,7 +310,7 @@ export function CascaderColumns({ model, rootProps, rootRef, ownsFocus, columnCl
         // The tree of a panel may only hold items; the popup shows its empty text outside the tree.
         ownsFocus ? (
           <div role="treeitem" aria-disabled="true" aria-selected="false" className="salmon-dropdown-empty">
-            {props.renderEmpty ? props.renderEmpty({ reason: 'noData' }) : text.noData}
+            {props.renderEmpty ? props.renderEmpty({ reason: 'noData' }) : (use(ConfigContext)?.renderEmpty?.('Cascader') ?? text.noData)}
           </div>
         ) : null
       ) : (

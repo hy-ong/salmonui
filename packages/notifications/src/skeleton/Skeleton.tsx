@@ -3,6 +3,7 @@
 // definition, styles/shimmer.css); skeletons are always `aria-hidden`
 // because the busy state belongs to the loading container.
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';
+import { Sized } from '@salmonui/core/internal/sized';
 
 export type SkeletonShape = 'text' | 'circle' | 'rect';
 export type SkeletonAnimation = 'wave' | 'pulse' | false;
@@ -157,30 +158,31 @@ export interface SkeletonNodeProps extends SkeletonBlockProps {
   height?: number | string;
 }
 
-type BlockHooks = { children?: ReactNode; 'data-shape'?: string; 'data-size'?: SkeletonSize | undefined; 'data-full-width'?: '' | undefined };
+type BlockHooks = { children?: ReactNode; 'data-shape'?: string; 'data-size'?: SkeletonSize | null | undefined; 'data-full-width'?: '' | undefined };
 
 function block(part: string, { animation = 'wave', className, ...rest }: SkeletonBlockProps & BlockHooks) {
-  return <span {...rest} className={className ? `salmon-skeleton ${className}` : 'salmon-skeleton'} data-part={part} data-animation={animation || 'none'} aria-hidden />;
+  const own = { ...rest, className: className ? `salmon-skeleton ${className}` : 'salmon-skeleton', 'data-part': part, 'data-animation': animation || 'none', 'aria-hidden': true };
+  return 'data-size' in own ? <Sized as="span" fallback="md" {...own} data-size={own['data-size']} /> : <span {...own} />;
 }
 
 /** An avatar placeholder. */
-export function SkeletonAvatar({ shape = 'circle', size = 'md', style, ...rest }: SkeletonAvatarProps): ReactNode {
+export function SkeletonAvatar({ shape = 'circle', size, style, ...rest }: SkeletonAvatarProps): ReactNode {
   const custom = typeof size === 'number';
   return block('avatar', {
     ...rest,
     style: custom ? ({ '--salmon-skeleton-size': `${size}px`, ...style } as CSSProperties) : (style ?? {}),
     'data-shape': shape,
-    'data-size': custom ? undefined : size,
+    'data-size': custom ? null : size,
   });
 }
 
 /** A button placeholder. */
-export function SkeletonButton({ size = 'md', shape = 'default', fullWidth, ...rest }: SkeletonButtonProps): ReactNode {
+export function SkeletonButton({ size, shape = 'default', fullWidth, ...rest }: SkeletonButtonProps): ReactNode {
   return block('button', { ...rest, 'data-shape': shape, 'data-size': size, 'data-full-width': fullWidth ? '' : undefined });
 }
 
 /** A form control placeholder. */
-export function SkeletonInput({ size = 'md', fullWidth, ...rest }: SkeletonInputProps): ReactNode {
+export function SkeletonInput({ size, fullWidth, ...rest }: SkeletonInputProps): ReactNode {
   return block('input', { ...rest, 'data-size': size, 'data-full-width': fullWidth ? '' : undefined });
 }
 

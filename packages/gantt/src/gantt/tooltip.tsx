@@ -11,7 +11,8 @@
 // only with `tooltip`. Its rules are `tooltip/styles.css`, imported by the
 // app (`gantt -> tooltip`).
 
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { use, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { gridEvent } from '@salmonui/core/internal/events';
 import { themeScopeOf } from '@salmonui/core/internal/overlay';
 import type { Dependency } from '../internal/timeline/project/types.js';
@@ -123,10 +124,12 @@ function contentOf<Row>(g: GanttInstance<Row>, el: Element, kind: Kind, f: Forma
 export function GanttTooltip<Row>(props: { readonly g: GanttInstance<Row>; readonly root: HTMLElement | null; readonly formatters: Formatters }) {
   const { g, root } = props;
   const [shown, setShown] = useState<Shown | null>(null);
-  const [box] = useState(() => ({ timer: 0 as ReturnType<typeof setTimeout> | 0, shown: null as Shown | null, formatters: props.formatters }));
+  const config = use(ConfigContext);
+  const [box] = useState(() => ({ timer: 0 as ReturnType<typeof setTimeout> | 0, shown: null as Shown | null, formatters: props.formatters, config }));
   useLayoutEffect(() => {
     box.shown = shown;
     box.formatters = props.formatters;
+    box.config = config;
   });
 
   useEffect(() => {
@@ -152,7 +155,7 @@ export function GanttTooltip<Row>(props: { readonly g: GanttInstance<Row>; reado
       }
       const content = contentOf(g, target, kind, box.formatters, typeof p.tooltip === 'object' ? p.tooltip : {});
       if (content === null || content === undefined) return hide();
-      setShown({ el: target, kind, content, scope: themeScopeOf(target) ?? null });
+      setShown({ el: target, kind, content, scope: themeScopeOf(target, box.config) ?? null });
     };
     const targetOf = (node: EventTarget | null): Element | null => (node instanceof Element ? node.closest(TARGET) : null);
     const onOver = (e: PointerEvent): void => {

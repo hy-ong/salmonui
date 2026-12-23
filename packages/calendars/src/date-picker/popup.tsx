@@ -124,6 +124,7 @@ function DatePickerPopupContent(props: PopupContentProps) {
       />
       <Calendar
         {...(defined({
+          disabled: false,
           value: selectedDay,
           focusedValue: props.focusedValue,
           defaultFocusedValue: initialFocus ?? undefined,
@@ -180,6 +181,8 @@ function DatePickerPopupContent(props: PopupContentProps) {
             {...(defined({
               ref: props.timeRef,
               className: 'salmon-date-picker__time-field',
+              size: 'md',
+              disabled: false,
               'aria-label': formatText(props.text.time, {}, locale),
               value: time,
               granularity: granularity as 'hour' | 'minute' | 'second',

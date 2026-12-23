@@ -197,6 +197,7 @@ function RangePopupContent(props: RangePopupProps) {
         <div ref={calendarRef} className="salmon-date-range-picker__calendars" data-months={(props.visibleMonths ?? (timed ? 1 : 2)) === 1 ? '1' : undefined}>
           <RangeCalendar
             {...(defined({
+              disabled: false,
               // A disabled end without a date leaves the calendar empty: each choice is one day.
               value: emptyLock ? null : sorted,
               fixedEnd: locked?.date ? { side: locked.side, date: day(locked.date) } : undefined,

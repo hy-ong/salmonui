@@ -5,11 +5,12 @@
 // around the flat list of matching paths while searching, and the keyboard of
 // the open popup.
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { use, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { preventFocusLoss, type PopupContext } from '../dropdown/core.js';
 import { Popup } from '../dropdown/overlay.js';
 import type { DropdownEventSource } from '../dropdown/types.js';
 import { matchRanges } from '../internal/collection/search.js';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { useLocale } from '@salmonui/core/internal/locale';
 import { pressSource } from '@salmonui/core/internal/press';
 import { cascaderClass, CascaderColumns, onColumnsKey } from './columns.js';
@@ -218,7 +219,7 @@ export function CascaderPopup(popup: CascaderPopupProps): ReactNode {
           rootProps={{ ...name, className: cascaderClass('salmon-cascader-columns', p.classNames?.columns), style: p.styles?.columns, onPointerDown: preventFocusLoss }}
         />
       )}
-      {empty ? <div className="salmon-dropdown-empty">{p.renderEmpty ? p.renderEmpty({ reason: searchText ? 'noMatch' : 'noData' }) : searchText ? text.noResults : text.noData}</div> : null}
+      {empty ? <div className="salmon-dropdown-empty">{p.renderEmpty ? p.renderEmpty({ reason: searchText ? 'noMatch' : 'noData' }) : (use(ConfigContext)?.renderEmpty?.('Cascader') ?? (searchText ? text.noResults : text.noData))}</div> : null}
       {p.popupFooter !== undefined ? <div className="salmon-dropdown-popup-footer">{p.popupFooter}</div> : null}
       <div ref={liveRef} className="salmon-dropdown-live" aria-live="polite" aria-atomic="true" />
     </Popup>

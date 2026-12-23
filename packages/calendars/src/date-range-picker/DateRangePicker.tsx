@@ -217,7 +217,7 @@ export function DateRangePicker<const E extends DateRangeAllowEmpty>(props: Date
 export function DateRangePicker(props: DateRangePickerProps): ReactElement;
 // The widest value type inside: an end allowed empty may be `null`.
 export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmpty>): ReactElement {
-  const props = useFormControl(ownProps, NULL_CONTROL);
+  const props = useFormControl(ownProps, NULL_CONTROL, true);
   const allowEmpty = props.allowEmpty ?? NO_EMPTY;
   const locale = useLocale(props.locale) ?? 'en-US';
   const granularity = props.granularity ?? 'day';
@@ -463,6 +463,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
       isDateDisabled: props.isDateDisabled,
       strict: props.strict,
       autoFocus: which === (offStart ? 'end' : 'start') && props.autoFocus && resets === 0,
+      size: 'md',
       disabled: which === 'start' ? offStart : offEnd,
       readOnly: props.readOnly || !editable,
       // Each field checks its own date; the order and the length of the range concern both.

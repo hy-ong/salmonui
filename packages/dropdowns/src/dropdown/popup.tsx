@@ -6,7 +6,8 @@
 // and the sticky group, the select-all option, empty / loading / error
 // states and the polite live region, placed by the shared overlay.
 
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
+import { use, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { windowRange } from '@salmonui/core/internal/collection/virtual';
 import { OVERSCAN, partClass, partStyle, preventFocusLoss, SELECT_ALL_ROW, Spinner, useStoreField, type DropdownController, type PopupContext } from './core.js';
 import { Popup, useListScroll } from './overlay.js';
@@ -78,7 +79,7 @@ export function DropdownPopup<Item>(props: DropdownPopupProps<Item>) {
       {p.popupHeader !== undefined ? <div className="salmon-dropdown-popup-header">{p.popupHeader}</div> : null}
       {props.body ?? <ListBody ctl={ctl} base={base} onChoose={props.onChoose} labelledBy={props.labelledBy} label={props.label} />}
       {props.after}
-      {empty ? <div className="salmon-dropdown-empty">{p.renderEmpty ? p.renderEmpty({ reason: ctl.searchText ? 'noMatch' : 'noData' }) : ctl.searchText ? text.noResults : text.noData}</div> : null}
+      {empty ? <div className="salmon-dropdown-empty">{p.renderEmpty ? p.renderEmpty({ reason: ctl.searchText ? 'noMatch' : 'noData' }) : (use(ConfigContext)?.renderEmpty?.(ctl.kind === 'select' ? 'Select' : 'Combobox') ?? (ctl.searchText ? text.noResults : text.noData))}</div> : null}
       {/* A remote read shows the row only over an empty list; a forced `loading` shows it over items too. */}
       {loading && (ctl.count === 0 || p.loading === true) ? (
         <div className="salmon-dropdown-loading" role="status">

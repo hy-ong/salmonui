@@ -9,8 +9,8 @@ demos: [avatar]
 `Avatar` shows a person or entity as an image, initials or an icon. It
 lives in `@salmonui/layout/avatar` with its own stylesheet. The entry is not
 a client module: an avatar renders in React Server Components, and only
-the image error fallback and the fitting of long text are tiny client
-islands.
+the default size, the image error fallback and the fitting of long text are
+tiny client islands.
 
 ```tsx
 import { Avatar, AvatarGroup } from '@salmonui/layout/avatar';

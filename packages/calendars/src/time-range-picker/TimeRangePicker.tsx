@@ -140,7 +140,7 @@ function rangeOf(input: TimeRangeValue<TimeInput> | null | undefined, zone: stri
 const reversed = (r: Ends): boolean => r.start !== null && r.end !== null && compareTimes(r.start, r.end) > 0;
 
 export function TimeRangePicker(ownProps: TimeRangePickerProps) {
-  const props = useFormControl(ownProps, NULL_CONTROL);
+  const props = useFormControl(ownProps, NULL_CONTROL, true);
   const locale = useLocale(props.locale) ?? 'en-US';
   const granularity = props.granularity ?? 'minute';
   const zone = useTimeZone(props.timeZone);
@@ -356,6 +356,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps) {
         {...(defined({
           id: typeof props.id === 'object' ? props.id[side] : undefined,
           ref: side === 'start' ? startRef : endRef,
+          size: 'md',
           className: cx('salmon-picker__field', !placeholders && `salmon-time-range-picker__${side}`),
           'aria-label': formatText(side === 'start' ? text.startTime : text.endTime, {}, locale),
           value: current[side],

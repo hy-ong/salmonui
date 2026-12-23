@@ -10,6 +10,7 @@
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode } from 'react';
 import { NO_ERRORS } from '@salmonui/core/validation';
 import { Button } from '@salmonui/buttons/button';
+import { ConfigContext, useDisabled, useDisabledScope } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { focusFirst } from '@salmonui/core/internal/focus-scope';
@@ -79,7 +80,7 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>): ReactElement 
     editing: editingProp,
     defaultEditing,
     onEditingChange,
-    disabled = false,
+    disabled: ownDisabled,
     name,
     popoverProps,
     className,
@@ -99,6 +100,8 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>): ReactElement 
     localeText,
     ...rest
   } = props;
+  const disabled = useDisabled(ownDisabled);
+  const config = useDisabledScope(disabled);
   const locale = { ...INLINE_EDIT_DEFAULT_LOCALE_TEXT, ...useLocaleText('inlineEdit', localeText) };
   const [saved, setSaved] = useControllableState<T>(valueProp, (defaultValue ?? '') as T, undefined, 'InlineEdit value');
   const [editing, setEditing] = useControllableState(editingProp, defaultEditing ?? false, onEditingChange, 'InlineEdit editing');
@@ -203,7 +206,7 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>): ReactElement 
     }
     const root = rootRef.current;
     if (root && mode === 'popover') {
-      setHost({ container: portalScopeOf(root), dir: root.ownerDocument.defaultView?.getComputedStyle(root).direction ?? 'ltr' });
+      setHost({ container: portalScopeOf(root, config), dir: root.ownerDocument.defaultView?.getComputedStyle(root).direction ?? 'ltr' });
     }
     setDraftState(null);
     setErrors(NO_ERRORS);
@@ -487,7 +490,7 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>): ReactElement 
       );
   }
 
-  return (
+  const view = (
     <span
       {...rest}
       ref={rootRef}
@@ -521,4 +524,5 @@ export function InlineEdit<T = string>(props: InlineEditProps<T>): ReactElement 
       </span>
     </span>
   );
+  return <ConfigContext value={config}>{view}</ConfigContext>;
 }

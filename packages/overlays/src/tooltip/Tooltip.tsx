@@ -28,6 +28,7 @@ import {
   type Ref,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { themeScopeOf, useHydrated, useOverlayPosition, usePortalTarget, useTopLayer } from '@salmonui/core/internal/overlay';
 import { splitOffset, toPlacement, type OverlayOffset, type OverlayPlacement } from '../internal/placement.js';
@@ -411,7 +412,8 @@ function TooltipContent(props: ContentProps): ReactNode {
       else el.removeAttribute('aria-describedby');
     };
   }, [id, live, props.describe]);
-  const target = usePortalTarget(() => props.container ?? themeScopeOf(live.trigger));
+  const config = use(ConfigContext);
+  const target = usePortalTarget(() => props.container ?? themeScopeOf(live.trigger, config));
   if (!target) return null;
   return createPortal(
     <div

@@ -25,6 +25,7 @@ import {
   type Ref,
 } from 'react';
 import { flushSync } from 'react-dom';
+import { useDisabled, useSize } from '@salmonui/core/internal/config';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV } from '@salmonui/core/internal/dev';
@@ -201,7 +202,7 @@ export function Tabs(props: TabsProps): ReactElement {
     overflow = 'scroll',
     scrollStep = 100,
     variant = 'line',
-    size = 'md',
+    size: ownSize,
     align,
     tabGap,
     indicator,
@@ -213,7 +214,7 @@ export function Tabs(props: TabsProps): ReactElement {
     moreIcon,
     renderMoreMenu,
     onListScroll: _listScroll,
-    disabled = false,
+    disabled: ownDisabled,
     reorderable = false,
     onBeforeReorder: _beforeReorder,
     onReorder: _reorder,
@@ -223,6 +224,8 @@ export function Tabs(props: TabsProps): ReactElement {
     ref,
     ...rest
   } = props;
+  const size = useSize(ownSize) ?? 'md';
+  const disabled = useDisabled(ownDisabled);
   const localeText = useLocaleText('tabs', ownText);
   const base = useId();
   const [selected, setValue] = useControllableState<string | undefined, [TabsValueChangeEvent]>(
@@ -233,16 +236,16 @@ export function Tabs(props: TabsProps): ReactElement {
   );
   const [implicit, setImplicit] = useState<string | undefined>(undefined);
   const value = selected ?? implicit;
-  const latest = useRef({ props, value, setValue });
+  const latest = useRef({ props, value, disabled, setValue });
   useLayoutEffect(() => {
-    latest.current = { props, value, setValue };
+    latest.current = { props, value, disabled, setValue };
   });
   const pending = useRef<PendingClose | null>(null);
   const actions = useMemo<TabsActions>(() => {
     const select = (next: string, source: TabsSource): void => {
       const l = latest.current;
       const previousValue = l.value;
-      if (next === previousValue || l.props.disabled) return;
+      if (next === previousValue || l.disabled) return;
       const before = l.props.onBeforeValueChange;
       if (before) {
         const event = cancellable({ value: next, previousValue, source });

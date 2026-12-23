@@ -22,7 +22,7 @@ text. Colors, density and fonts stay in
 | --- | --- | --- |
 | `size` | `'sm' \| 'md' \| 'lg'` | Default control size |
 | `disabled` | `boolean` | Default disabled state |
-| `variant` | `'outline' \| 'filled' \| 'borderless' \| 'underlined'` | Default frame of the data entry fields |
+| `variant` | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | Default frame of the data entry fields |
 | `renderEmpty` | `(component: string) => ReactNode` | Empty state of the data components |
 | `popupContainer` | `(trigger: Element \| null) => Element \| null` | The element popups render into |
 | `direction` | `'ltr' \| 'rtl'` | Text direction of the subtree |
@@ -37,10 +37,20 @@ text. Colors, density and fonts stay in
 
 ## What reads it
 
-`size` and `disabled` apply to Select, Combobox, Checkbox, Switch and `Field`
-(whose render function receives `disabled` in `inputProps`).
-`spinnerIndicator` applies to Spinner. Other components read the
-values you pass them from `useConfig()`.
+| Setting | Components |
+| --- | --- |
+| `size` | Every field, Button, ToggleButton, ButtonGroup, ToggleButtonGroup, SegmentedControl, MenuButton, SplitButton, Tag, TagGroup, Tabs, Accordion, Stepper, Pager, Table, List, Descriptions, Compact.Addon, Avatar, Spinner, SkeletonAvatar, SkeletonButton, SkeletonInput, linear Progress and Meter, DateField, TimeField |
+| `disabled` | Every field, Button, ToggleButton, ButtonGroup, ToggleButtonGroup, SegmentedControl, PeriodSelector, MenuButton, SplitButton, Tag, TagGroup, Tabs, Accordion, Pager, Toolbar, TreeView, Breadcrumbs, Splitter, Calendar, RangeCalendar, DateField, TimeField, InlineEdit, MarkdownEditor, RichTextEditor, QueryBuilder, RangeSelector, Conversation.Composer |
+| `variant` | TextField, SearchField, TextArea, NumberField, MaskedField, ColorField, OtpField, Select, Combobox, AutoComplete, Cascader, TreeSelect, DatePicker, DateRangePicker, TimePicker, TimeRangePicker |
+| `renderEmpty` | Select, Combobox, Cascader, TreeSelect, Listbox, Transfer, Mention, DataGrid, List |
+| `popupContainer` | Popover, Popconfirm, Tooltip, Tour, Dialog with `modal={false}`, MenuButton, SplitButton, ContextMenu, Select, Combobox, AutoComplete, Cascader, TreeSelect, Mention, ColorPicker, InlineEdit, the menus of Tabs, Toolbar, MarkdownEditor and DataGrid, the tooltips of Gantt and Scheduler |
+| `spinnerIndicator` | Spinner |
+
+| Order | Wins over the next |
+| --- | --- |
+| 1 | The component's own prop |
+| 2 | Its group (`ButtonGroup`, `TagGroup`) or `Form` |
+| 3 | The nearest `ConfigProvider` |
 
 ## Application shell
 

@@ -57,7 +57,7 @@ type PopupModule = typeof import('./multiple-popup.js');
 const loadPopup = (): Promise<PopupModule> => import('./multiple-popup.js');
 
 export function DatePickerMultiple(ownProps: DatePickerMultipleProps) {
-  const props = useFormControl(ownProps, LIST_CONTROL);
+  const props = useFormControl(ownProps, LIST_CONTROL, true);
   const locale = useLocale(props.locale) ?? 'en-US';
   const granularity = props.granularity ?? 'day';
   const confirm = props.confirm ?? false;

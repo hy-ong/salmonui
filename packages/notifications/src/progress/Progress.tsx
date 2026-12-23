@@ -1,5 +1,5 @@
-// Progress and Meter. Server-safe:
-// no hooks and no client code. Values are inline custom properties
+// Progress and Meter. Renders in Server
+// Components: no hooks, the root is the `Sized` client island. Values are inline custom properties
 // (`--salmon-progress-value`, `--salmon-progress-buffer`), so server and
 // client markup match, a value change is one style write, and the CSS does
 // the drawing: a scaled bar for `linear`, one inline SVG with
@@ -7,6 +7,7 @@
 // colors on a round shape are a run of short arcs, one color each, so no SVG
 // gradient id is needed (an id would need a hook).
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';
+import { Sized } from '@salmonui/core/internal/sized';
 import { formatPercent } from '../internal/format.js';
 
 /** Color role: the neutral scale plus the five theme seeds. */
@@ -157,7 +158,7 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
     gapAngle = 75,
     gapPlacement = 'bottom',
     segments,
-    size = 'md',
+    size: ownSize,
     thickness,
     label = role === 'progressbar',
     labelPlacement,
@@ -191,6 +192,7 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
     );
   const buffered = buffer == null ? null : share(buffer);
   const linear = shape === 'linear';
+  const size = ownSize ?? 'md';
   const diameter = typeof size === 'number' ? size : SIZES[size];
   // SVG user units: the viewBox is 100 wide, so the stroke scales with the diameter.
   const stroke = ((thickness ?? (linear ? 0 : diameter / 8)) / diameter) * 100;
@@ -239,7 +241,9 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
   };
   const inside = linear && labelPlacement === 'inside';
   return (
-    <div
+    <Sized
+      as="div"
+      fallback="md"
       {...dom}
       ref={ref}
       role={role}
@@ -251,7 +255,8 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
       style={vars}
       data-shape={shape}
       data-tone={(typeof tone === 'function' ? tone(value) : tone) ?? (status === 'success' ? 'success' : status === 'exception' ? 'danger' : 'primary')}
-      data-size={typeof size === 'number' ? undefined : size}
+      // The diameter of a round shape is computed here, so only a bar follows the provider.
+      data-size={typeof ownSize === 'number' ? null : (ownSize ?? (linear ? undefined : 'md'))}
       data-status={status === 'normal' ? undefined : status}
       data-color={plain ? '' : undefined}
       data-cap={lineCap}
@@ -281,7 +286,7 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
         </svg>
       )}
       {shown == null || shown === '' ? null : <span className="salmon-progress-label">{shown}</span>}
-    </div>
+    </Sized>
   );
 }
 

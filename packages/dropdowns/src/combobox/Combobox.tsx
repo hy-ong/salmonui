@@ -7,10 +7,11 @@
 // chips, `creatable`, `commitOnBlur`) and MultiColumn ComboBox (`columns`,
 // a lazy `role="grid"` popup).
 
-import { lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref } from 'react';
+import { use, lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref } from 'react';
 import type { SortDescriptor } from '@salmonui/core/data';
 import { foldText } from '../internal/collection/fold.js';
 import type { DropdownValue } from '../dropdown/types.js';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { isRtl } from '@salmonui/core/internal/position';
 import { DEV } from '@salmonui/core/internal/dev';
@@ -232,6 +233,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
   );
   const [open, setOpenState] = useControllableState<boolean, [DropdownOpenChangeEvent]>(openProp, false, onOpenChange, DEV ? 'Combobox open' : undefined);
   const [popupContext, setPopupContext] = useState<PopupContext | null>(null);
+  const config = use(ConfigContext);
   const popupModule = usePopupModule();
   // Typed text: `null` while the input shows the committed value (no filtering).
   const [typed, setTyped] = useState<string | null>(defaultInputValue ?? null);
@@ -290,7 +292,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
   }, []);
 
   useLayoutEffect(() => {
-    if (open && !popupContext && rootRef.current) setPopupContext(resolvePopupContext('popover', rootRef.current));
+    if (open && !popupContext && rootRef.current) setPopupContext(resolvePopupContext('popover', rootRef.current, config));
   }, [open, popupContext]);
 
   const wasOpen = useRef(false);
@@ -337,7 +339,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
     if (next === open) return;
     if (next) {
       if (disabled || readOnly) return;
-      if (rootRef.current) setPopupContext(resolvePopupContext('popover', rootRef.current));
+      if (rootRef.current) setPopupContext(resolvePopupContext('popover', rootRef.current, config));
     } else setPreview(null);
     setOpenState(next, Object.freeze({ source, reason }));
   };

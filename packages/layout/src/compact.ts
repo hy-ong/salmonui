@@ -1,6 +1,6 @@
 import { expectStylesheet } from '@salmonui/core/internal/dev';
 // `@salmonui/layout/compact`: Compact and Compact.Addon, fields and buttons joined into one control.
-// Server-safe: no 'use client' and no hooks in the graph.
+// Renders in Server Components; its client island reads `ConfigProvider`.
 export { Compact, CompactAddon } from './compact/Compact.js';
 export type { CompactProps, CompactAddonProps } from './compact/Compact.js';
 

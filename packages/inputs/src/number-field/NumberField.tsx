@@ -156,7 +156,7 @@ function parseDecimal(text: string, locale: string, options: Intl.NumberFormatOp
  * with `name` submits the number. `ref` is the visible input.
  */
 export function NumberField<S extends boolean = false>(ownProps: NumberFieldProps<S>): ReactNode {
-  const props = useFormControl(ownProps, NULL_CONTROL);
+  const props = useFormControl(ownProps, NULL_CONTROL, true);
   const { decimals, clampBehavior = 'blur', stringMode } = props;
   // Numbers, or plain decimal strings with `stringMode`.
   const read = (v: Value): Value => (stringMode ? (toDecimal(v) ?? Number.NaN) : Number(v));

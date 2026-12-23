@@ -9,6 +9,7 @@
 
 import { useEffect, useId, useImperativeHandle, useMemo, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { n2, pct } from '#viz';
+import { useDisabled } from '@salmonui/core/internal/config';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
@@ -100,6 +101,7 @@ const THUMB_WIDTH = 12;
 
 export function RangeSelector(props: RangeSelectorProps): ReactNode {
   const id = useId();
+  const disabled = useDisabled(props.disabled);
   const store = useVizStore<RangeState>(() => ({ ...initialSize(props, 80), live: null, active: null, focused: false }));
   const rootRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
@@ -174,7 +176,7 @@ export function RangeSelector(props: RangeSelectorProps): ReactNode {
     return latest.current.model.scale.invert((clientX - r.left) * k);
   };
   const onPointerDown = (part: 'start' | 'end' | 'band' | 'track') => (event: PointerEvent<HTMLDivElement>) => {
-    if (props.disabled || event.button !== 0) return;
+    if (disabled || event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
     const m = latest.current.model;
@@ -223,7 +225,7 @@ export function RangeSelector(props: RangeSelectorProps): ReactNode {
   };
 
   const onKeyDown = (part: 'start' | 'end' | 'band') => (event: KeyboardEvent<HTMLDivElement>) => {
-    if (props.disabled || isShortcut(event)) return;
+    if (disabled || isShortcut(event)) return;
     const m = latest.current.model;
     const [a, b] = latest.current.value;
     const large = event.key === 'PageUp' || event.key === 'PageDown' || event.shiftKey;
@@ -272,7 +274,7 @@ export function RangeSelector(props: RangeSelectorProps): ReactNode {
         aria-label={text.period}
         periods={periods}
         value={periodId}
-        disabled={props.disabled}
+        disabled={disabled}
         onValueChange={(pid, event) => {
           const p = periods.find((x) => x.id === pid);
           if (!p) return;
@@ -284,8 +286,8 @@ export function RangeSelector(props: RangeSelectorProps): ReactNode {
   const sliderCommon = {
     'aria-valuemin': model.domain[0],
     'aria-valuemax': model.domain[1],
-    'aria-disabled': props.disabled ? true : undefined,
-    tabIndex: props.disabled ? -1 : 0,
+    'aria-disabled': disabled ? true : undefined,
+    tabIndex: disabled ? -1 : 0,
   } as const;
   const lh = 15;
   return (
@@ -295,7 +297,7 @@ export function RangeSelector(props: RangeSelectorProps): ReactNode {
       style={props.style}
       role="group"
       aria-label={props['aria-label'] ?? text.band}
-      data-disabled={props.disabled ? '' : undefined}
+      data-disabled={disabled ? '' : undefined}
     >
       {periodPos === 'top' ? periodBar : null}
       <div ref={surfaceRef} className="salmon-viz-surface salmon-range-selector-surface" style={{ height: props.height, width: props.width }} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onFocus={() => store.set({ focused: true })} onBlur={() => store.set({ focused: false })}>

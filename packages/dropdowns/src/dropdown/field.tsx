@@ -45,7 +45,7 @@ interface ControlProps {
  * blur reported.
  */
 export function FieldParts<P extends object>({ spec = CHOICE_CONTROL, ...ownProps }: DropdownFieldProps & P & { readonly control: ComponentType<P>; readonly spec?: ControlSpec }): ReactNode {
-  const props = useFormControl(ownProps as unknown as DropdownFieldProps & P & { readonly control: ComponentType<P> }, spec);
+  const props = useFormControl(ownProps as unknown as DropdownFieldProps & P & { readonly control: ComponentType<P> }, spec, true);
   const extras = fieldExtrasOf(props);
   const { label, description, errorMessage, invalid, validation, control: Control, ...rest } = props;
   const own = rest as ControlProps;

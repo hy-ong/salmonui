@@ -9,6 +9,7 @@ import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, us
 import type { MentionProps } from '@salmonui/dropdowns/mention';
 import { assistantSlot, attachmentLabel, icon } from './Item.js';
 import { mentionedIds } from './format.js';
+import { useDisabled } from '@salmonui/core/internal/config';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { join, toolbarKeyDown, useConversation, useStore } from './context.js';
 import type {
@@ -167,7 +168,8 @@ const matchesAccept = (file: File, accept: string | undefined): boolean => {
 };
 
 export function ConversationComposer(props: ConversationComposerProps): ReactNode {
-  const { placeholder, value, defaultValue, disabled = false, clearable, rows = 1, mentions, toolbar, className, style } = props;
+  const { placeholder, value, defaultValue, disabled: ownDisabled, clearable, rows = 1, mentions, toolbar, className, style } = props;
+  const disabled = useDisabled(ownDisabled);
   const { instance, config } = useConversation('Conversation.Composer');
   const store = instance.store;
   const hydrated = useHydrated();

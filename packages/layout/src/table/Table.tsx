@@ -1,9 +1,10 @@
 // Table: a native, semantic `<table>` styled to match the Data Grid, for
 // form-style tables whose cells hold input fields. A plain element with a
-// class: no hooks, no context, no 'use client', so it renders in React Server
-// Components.
+// class and no hooks, so it renders in React Server Components; the root is
+// the `Sized` client island.
 
 import type { ReactElement, Ref, TableHTMLAttributes } from 'react';
+import { Sized } from '@salmonui/core/internal/sized';
 
 export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   readonly ref?: Ref<HTMLTableElement> | undefined;
@@ -28,7 +29,8 @@ export function Table(props: TableProps): ReactElement {
   const { children, className, size, striped, bordered, hoverable, ...rest } = props;
   return (
     <div className="salmon-table-scroll">
-      <table
+      <Sized
+        as="table"
         {...rest}
         className={className ? `salmon-table ${className}` : 'salmon-table'}
         data-size={size}
@@ -37,7 +39,7 @@ export function Table(props: TableProps): ReactElement {
         data-hoverable={hoverable ? '' : undefined}
       >
         {children}
-      </table>
+      </Sized>
     </div>
   );
 }

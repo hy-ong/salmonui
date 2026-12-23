@@ -10,8 +10,9 @@
 // (Scheduler.tsx keeps the request and this chunk opens it on mount). The
 // menu's rules are `menu/styles.css`.
 
-import { useLayoutEffect, useState, type RefObject } from 'react';
+import { use, useLayoutEffect, useState, type RefObject } from 'react';
 import { ContextMenu } from '@salmonui/buttons/menu';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { themeScopeOf } from '@salmonui/core/internal/overlay';
 import type { CellSelection } from '../internal/scheduler/store.js';
 import type { Occurrence } from '../internal/scheduler/types.js';
@@ -52,6 +53,7 @@ export function SchedulerContextMenu(props: { readonly ctx: SchedulerContextValu
   const { root, props: p, t, store } = props.ctx;
   const [open, setOpen] = useState<Open | null>(null);
   const { host } = props;
+  const config = use(ConfigContext);
 
   /** The target's context and items, or null (no cell or event, or no items: the browser menu shows). */
   const resolve = (target: Element, point: { readonly x: number; readonly y: number }): Open | null => {
@@ -92,7 +94,7 @@ export function SchedulerContextMenu(props: { readonly ctx: SchedulerContextValu
       ];
     } else return null;
     const items = cfg === true ? defaults : typeof cfg === 'function' ? (cfg(ctx) ?? EMPTY) : cfg;
-    return items.length ? { ctx, occ, items, point, scope: themeScopeOf(target) } : null;
+    return items.length ? { ctx, occ, items, point, scope: themeScopeOf(target, config) } : null;
   };
 
   // A request from before this chunk loaded opens on mount.

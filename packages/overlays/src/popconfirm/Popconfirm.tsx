@@ -114,7 +114,7 @@ export function Popconfirm(props: PopconfirmProps): ReactElement {
               variant="outline"
               {...cancelProps}
               ref={focus}
-              disabled={busy || cancelProps?.disabled}
+              disabled={busy || (cancelProps?.disabled ?? false)}
               onClick={(event) => {
                 cancelProps?.onClick?.(event);
                 if (event.defaultPrevented) return;
@@ -129,6 +129,7 @@ export function Popconfirm(props: PopconfirmProps): ReactElement {
             size="sm"
             tone={tone}
             loadingLabel={text?.loading}
+            disabled={false}
             {...confirmProps}
             ref={showCancel ? undefined : focus}
             loading={busy || confirmProps?.loading}

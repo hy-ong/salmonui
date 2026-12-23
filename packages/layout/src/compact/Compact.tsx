@@ -1,11 +1,12 @@
 // Compact: joins fields and buttons into one control (a unit Select beside a
-// NumberField, a TextField with a Button). Plain elements with classes: no
-// hooks, no context, no 'use client', so it renders in React Server
-// Components. The join is one inherited custom property: Compact sets
+// NumberField, a TextField with a Button). Plain elements with classes and no
+// hooks, so it renders in React Server Components; the addon is the `Sized`
+// client island. The join is one inherited custom property: Compact sets
 // `--salmon-control-radius` on each child, and every Salmon UI control rounds
 // its box with it (falling back to the medium radius outside a Compact).
 
 import type { HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
+import { Sized } from '@salmonui/core/internal/sized';
 
 export interface CompactProps extends HTMLAttributes<HTMLDivElement> {
   /** Controls to join, as direct children: fields without a visible label or message, `Button`, `ButtonGroup`, `Compact.Addon`. */
@@ -32,7 +33,7 @@ export interface CompactAddonProps extends HTMLAttributes<HTMLDivElement> {
 /** A cell of a Compact for text or an icon (`.salmon-compact-addon`): a unit, a protocol, a currency. */
 export function CompactAddon(props: CompactAddonProps): ReactElement {
   const { size, className, ...rest } = props;
-  return <div {...rest} className={className ? `salmon-compact-addon ${className}` : 'salmon-compact-addon'} data-size={size} />;
+  return <Sized as="div" {...rest} className={className ? `salmon-compact-addon ${className}` : 'salmon-compact-addon'} data-size={size} />;
 }
 
 Compact.Addon = CompactAddon;

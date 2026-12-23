@@ -201,7 +201,7 @@ export class DataGridChrome<Row> {
   private container(): Element | null {
     // The open modal dialog around the grid (everything outside it is inert), else the theme scope.
     const root = this.instance.root;
-    return root ? portalScopeOf(root) : null;
+    return root ? portalScopeOf(root, this.instance.config) : null;
   }
 
   private show(next: OverlayState, returnTo: Element | null, columnId: ColumnId | null): void {

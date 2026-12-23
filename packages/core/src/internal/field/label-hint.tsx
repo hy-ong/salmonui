@@ -4,8 +4,9 @@
 // the positioning and top layer code is most of its size and few fields
 // have a `tooltip`.
 
-import { useRef, type ReactNode } from 'react';
+import { use, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { ConfigContext } from '../config.js';
 import { themeScopeOf, useOverlayPosition, usePortalTarget, useTopLayer } from '../overlay.js';
 
 export interface LabelHintProps {
@@ -17,7 +18,8 @@ export interface LabelHintProps {
 
 export function LabelHint({ anchor, children, onEnter, onLeave }: LabelHintProps): ReactNode {
   const ref = useRef<HTMLDivElement | null>(null);
-  const target = usePortalTarget(() => themeScopeOf(anchor.current));
+  const config = use(ConfigContext);
+  const target = usePortalTarget(() => themeScopeOf(anchor.current, config));
   useTopLayer(ref, true, 'hint');
   useOverlayPosition(ref, () => anchor.current, { placement: 'top', offset: 6 });
   if (!target) return null;

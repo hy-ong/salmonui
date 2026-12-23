@@ -131,7 +131,7 @@ function timeOf(input: unknown, zone: string | null, granularity?: 'hour' | 'min
 
 
 export function TimePicker(ownProps: TimePickerProps) {
-  const props = useFormControl(ownProps, NULL_CONTROL);
+  const props = useFormControl(ownProps, NULL_CONTROL, true);
   const locale = useLocale(props.locale) ?? 'en-US';
   const granularity = props.granularity ?? 'minute';
   const zone = useTimeZone(props.timeZone);
@@ -384,6 +384,7 @@ export function TimePicker(ownProps: TimePickerProps) {
             id: id,
             ref: fieldRef,
             className: 'salmon-picker__field',
+            size: 'md',
             value: value,
             onValueChange: onFieldValue,
             granularity: granularity,

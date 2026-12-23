@@ -1,6 +1,6 @@
 'use client';
 
-// The app-wide Spinner indicator: the only client code of
+// The app-wide Spinner indicator: client code of
 // `@salmonui/notifications/spinner`, a "use client" island so the spinner body
 // stays server-renderable. A server component cannot read the context.
 import type { ReactNode } from 'react';

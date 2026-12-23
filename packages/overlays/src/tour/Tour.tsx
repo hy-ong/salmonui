@@ -7,9 +7,10 @@
 // (transparent for a step without a mask), because the top layer stacks in
 // the order its elements were shown.
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { use, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Button, type ButtonBaseProps } from '@salmonui/buttons/button';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { FOCUSABLE, focusableIn } from '@salmonui/core/internal/focusable';
 import { useLocaleText } from '@salmonui/core/internal/locale';
@@ -164,8 +165,11 @@ export function Tour(props: TourProps): ReactNode {
   const [open, setOpen] = useControllableState<boolean, [TourOpenChangeEvent]>(openProp, defaultOpen ?? false, onOpenChange, 'Tour open');
   const hydrated = useHydrated();
   const [scope, setScope] = useState<Element | null>(null);
+  const config = use(ConfigContext);
   const marker = useCallback((el: Element | null) => {
-    if (el) setScope(portalScopeOf(el));
+    if (el) setScope(portalScopeOf(el, config));
+    // The marker is placed once: the panel keeps its place while the tour is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   if (!open || !hydrated || steps.length === 0) return null;
   // The marker finds the dialog or theme scope around the Tour; a portal target must not change
@@ -362,6 +366,7 @@ function TourSurface(props: SurfaceProps): ReactElement {
   const button = (own: TourButtonProps | undefined, label: string, to: number, defaults: TourButtonProps): ReactElement => (
     <Button
       size="sm"
+      disabled={false}
       {...defaults}
       {...own}
       onClick={(event) => {

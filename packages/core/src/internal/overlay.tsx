@@ -22,11 +22,12 @@
 // popover defaults are `border: solid`, `padding: .25em`, `Canvas` colors)
 // and a z-index for the non-top-layer fallback.
 
-import { useCallback, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react';
+import { use, useCallback, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useMergedRef } from './merge-ref.js';
 import { useDismiss, type DismissReason } from './dismiss.js';
 import { useFocusScope, type FocusScopeOptions } from './focus-scope.js';
+import { ConfigContext, type ConfigValue } from './config.js';
 import { portalScopeOf } from './modal-host.js';
 import { anchorRect, computePosition, isRtl, viewportOf, type AnchorLike, type Placement, type Position } from './position.js';
 
@@ -70,12 +71,12 @@ export function Portal(props: { readonly children: ReactNode; readonly container
 /**
  * Default portal target of a popup anchored at `el`: the open modal
  * `<dialog>` around it (everything outside a modal dialog is inert;
- * modal-host.ts), else the `ThemeProvider` scope (so theme variables apply),
+ * modal-host.ts), else the `popupContainer` of `config`, else the `ThemeProvider` scope (so theme variables apply),
  * else undefined (`usePortalTarget` falls back to the body). Event time, effects
  * or a `usePortalTarget` getter only.
  */
-export function themeScopeOf(el: unknown): Element | undefined {
-  return (el as Element | null)?.closest ? portalScopeOf(el as Element) : undefined;
+export function themeScopeOf(el: unknown, config?: ConfigValue | null): Element | undefined {
+  return (el as Element | null)?.closest ? portalScopeOf(el as Element, config) : (config?.popupContainer?.(null) ?? undefined);
 }
 
 /** Anchor of an overlay: an element, a ref to one, a rect or virtual element, or a getter read at placement time. */
@@ -206,7 +207,7 @@ export interface OverlayProps extends OverlayPositionOptions, Omit<HTMLAttribute
   readonly className?: string | undefined;
   readonly style?: CSSProperties | undefined;
   readonly ref?: Ref<HTMLDivElement> | undefined;
-  /** Portal target; default the open modal dialog around the anchor, else its `ThemeProvider` scope, else `document.body`. */
+  /** Portal target; default the `popupContainer` of `ConfigProvider`, else the open modal dialog around the anchor, else its `ThemeProvider` scope, else `document.body`. */
   readonly container?: Element | null | undefined;
   /** Top layer through the Popover API. Default true; `'hint'` uses `popover="hint"` where supported (tooltips). */
   readonly topLayer?: boolean | 'hint' | undefined;
@@ -237,7 +238,8 @@ const OVERLAY_BOX: CSSProperties = {
  */
 export function Overlay(props: OverlayProps): ReactNode {
   // Default target: the anchor's modal dialog, else its theme scope (so `--salmon-*` variables apply), else the body.
-  const target = usePortalTarget(() => props.container ?? themeScopeOf(resolveAnchor(props.anchor)));
+  const config = use(ConfigContext);
+  const target = usePortalTarget(() => props.container ?? themeScopeOf(resolveAnchor(props.anchor), config));
   return target ? <OverlayClient {...props} container={target as Element} /> : null;
 }
 

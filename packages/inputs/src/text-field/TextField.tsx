@@ -247,7 +247,7 @@ function Frame(props: TextBaseProps & FieldAddonProps & { readonly state: Return
  * the input, `className` / `style` to the root.
  */
 export function TextField(ownProps: TextFieldProps): ReactNode {
-  const props = useFormControl(ownProps, TEXT_CONTROL);
+  const props = useFormControl(ownProps, TEXT_CONTROL, true);
   const state = useTextField<HTMLInputElement>(props);
   const [visible, setVisible] = useControllableState(props.revealed, props.defaultRevealed ?? false, props.onRevealedChange, 'TextField revealed');
   // Hidden when disabled, like the clear button; read-only fields keep it (viewing changes nothing).
@@ -265,7 +265,7 @@ export function TextField(ownProps: TextFieldProps): ReactNode {
  * button. Enter, the button and clearing call `onSearch`.
  */
 export function SearchField({ onSearch, loading, searchButton, primaryButton, ...ownProps }: SearchFieldProps): ReactNode {
-  const props = useFormControl(ownProps, TEXT_CONTROL);
+  const props = useFormControl(ownProps, TEXT_CONTROL, true);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const setRef = useMergedRef(props.ref, inputRef);
   const localeText = useLocaleText('textField', props.localeText);
@@ -314,7 +314,7 @@ export function SearchField({ onSearch, loading, searchButton, primaryButton, ..
  * `<textarea>`. `ref` is the textarea.
  */
 export function TextArea(ownProps: TextAreaProps): ReactNode {
-  const props = useFormControl(ownProps, TEXT_CONTROL);
+  const props = useFormControl(ownProps, TEXT_CONTROL, true);
   const state = useTextField<HTMLTextAreaElement>(props);
   const { inputRef, value } = state;
   const autoResize = props.autoResize === true;

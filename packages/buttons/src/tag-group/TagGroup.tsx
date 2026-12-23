@@ -7,6 +7,7 @@
 // clicks, focus and presses are delegated to the root: rows only render.
 
 import { Children, createContext, isValidElement, use, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { useDisabled, useSize } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { holdInput, PRESS_EVENTS, replayInput } from '@salmonui/core/internal/held-input';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
@@ -159,10 +160,10 @@ export function TagGroup(props: TagGroupProps): ReactElement {
     onTagDragStart,
     onTagDrag,
     onTagDragEnd,
-    disabled = false,
+    disabled: ownDisabled,
     tone,
     variant,
-    size = 'md',
+    size: ownSize,
     removeIcon,
     name,
     empty,
@@ -176,6 +177,8 @@ export function TagGroup(props: TagGroupProps): ReactElement {
     ref,
     ...rest
   } = props;
+  const disabled = useDisabled(ownDisabled);
+  const size = useSize(ownSize) ?? 'md';
   const text = useLocaleText('tagGroup', localeText);
   const [selected, propose] = useControllableState<readonly string[], [TagSelectionEvent]>(value, defaultValue, onValueChange, 'TagGroup value');
   const [focusValue, setFocusValue] = useState<string | null>(null);
@@ -415,8 +418,10 @@ export function Tag(props: TagProps): ReactElement | null {
 
 /** A tag outside a group: `<span class="salmon-tag">`, no composite roles. */
 function StaticTag(props: TagProps): ReactElement | null {
-  const { value, children, textValue, iconStart, iconEnd, tone: _tone, color: _color, variant: _variant, size, removeIcon, onClose, href, target, disabled, removable = true, className: _className, style: _style, ref, ...rest } = props;
+  const { value, children, textValue, iconStart, iconEnd, tone: _tone, color: _color, variant: _variant, size: ownSize, removeIcon, onClose, href, target, disabled: ownDisabled, removable = true, className: _className, style: _style, ref, ...rest } = props;
   const [closed, setClosed] = useState(false);
+  const disabled = useDisabled(ownDisabled);
+  const size = useSize(ownSize);
   const text = useLocaleText('tagGroup', undefined as TagGroupLocaleText | undefined);
   if (closed) return null;
   return (

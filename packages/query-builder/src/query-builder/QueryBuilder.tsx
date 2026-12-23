@@ -17,6 +17,7 @@
 import { lazy, Suspense, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Button } from '@salmonui/buttons/button';
 import { Select } from '@salmonui/dropdowns/select';
+import { useDisabled } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
@@ -129,7 +130,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
     fieldSort = null,
     pathSeparator = '.',
     readOnly = false,
-    disabled = false,
+    disabled: ownDisabled,
     reorderable = false,
     summary = false,
     validation = false,
@@ -141,6 +142,7 @@ export function QueryBuilder(props: QueryBuilderProps) {
     dir,
     ref,
   } = props;
+  const disabled = useDisabled(ownDisabled);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const liveRef = useRef<HTMLSpanElement | null>(null);

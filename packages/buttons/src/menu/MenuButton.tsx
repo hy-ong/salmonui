@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { use, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactElement, type ReactNode, type Ref } from 'react';
 import { MenuRootContext } from './context.js';
 import { MenuList } from './list.js';
 import { useMenuContent, useMenuRootValue } from './Menu.js';
 import { Button, renderElement, type ButtonAccessibleName, type ButtonBaseProps, type ButtonRenderProps } from '../button/Button.js';
 import { compose } from '../button/context.js';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { pressSource as clickSource } from '@salmonui/core/internal/press';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
@@ -211,7 +212,8 @@ export function MenuButton(props: MenuButtonProps): ReactElement {
   } as const;
   const menuPopup = popup.renderPopup(triggerId, classNames?.menu ? `salmon-menu ${classNames.menu}` : 'salmon-menu', styles?.menu);
   if (renderTrigger) {
-    const { disabled, tone: _tone, variant: _variant, size: _size, shape: _shape, iconStart: _iconStart, fullWidth: _fullWidth, loading: _loading, loadingDelay: _loadingDelay, loadingLabel: _loadingLabel, spinner: _spinner, progress: _progress, progressLabel: _progressLabel, badge: _badge, floating: _floating, floatingScope: _floatingScope, ...dom } = button;
+    const { disabled: ownDisabled, tone: _tone, variant: _variant, size: _size, shape: _shape, iconStart: _iconStart, fullWidth: _fullWidth, loading: _loading, loadingDelay: _loadingDelay, loadingLabel: _loadingLabel, spinner: _spinner, progress: _progress, progressLabel: _progressLabel, badge: _badge, floating: _floating, floatingScope: _floatingScope, ...dom } = button;
+    const disabled = ownDisabled ?? use(ConfigContext)?.disabled;
     const own = { ...dom, ...aria, ...handlers, 'aria-disabled': disabled || dom['aria-disabled'], onClick: disabled ? preventDefault : handlers.onClick, ref: setRef, className, children } as unknown as ButtonRenderProps;
     return (
       <>

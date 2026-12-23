@@ -7,6 +7,7 @@
 // toolbar snapshot through useSyncExternalStore.
 import { lazy, Suspense, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import type { MentionDataSource, MentionItem, MentionProps } from '@salmonui/dropdowns/mention';
+import { ConfigContext, useDisabled, useDisabledScope } from '@salmonui/core/internal/config';
 import { useFieldContext } from '@salmonui/core/internal/field/context';
 import { formatMessage } from '@salmonui/core/internal/dates/text';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
@@ -68,7 +69,7 @@ export function RichTextEditor<TMention = MentionItem>(props: RichTextEditorProp
     quickToolbars,
     placeholder,
     readOnly,
-    disabled,
+    disabled: ownDisabled,
     name,
     required,
     invalid: invalidProp,
@@ -84,6 +85,8 @@ export function RichTextEditor<TMention = MentionItem>(props: RichTextEditorProp
     actionsRef,
     onImport,
   } = props;
+  const disabled = useDisabled(ownDisabled);
+  const config = useDisabledScope(disabled);
   const localeText = useLocaleText('richTextEditor', props.localeText);
   const locale: RichTextEditorLocaleText = useMemo(() => ({ ...RICH_TEXT_EDITOR_DEFAULT_LOCALE_TEXT, ...localeText }), [localeText]);
   const pickers = useMemo(() => defaultPickers(locale), [locale]);
@@ -233,7 +236,7 @@ export function RichTextEditor<TMention = MentionItem>(props: RichTextEditorProp
   };
   useLayoutEffect(() => {
     // The client reads `localeText` through `latest`: the provider-merged text.
-    latest.current = localeText === props.localeText ? props : { ...props, localeText: localeText! };
+    latest.current = localeText === props.localeText && disabled === Boolean(props.disabled) ? props : { ...props, localeText: localeText!, disabled };
     ui.current = { action, openDialog, closeDialog };
   });
 
@@ -485,7 +488,7 @@ export function RichTextEditor<TMention = MentionItem>(props: RichTextEditorProp
   const labelledBy = props['aria-labelledby'] ?? (field && props['aria-label'] === undefined ? field.labelId : undefined);
   const label = props['aria-label'] ?? (labelledBy ? undefined : locale.content);
   const describedBy = [props['aria-describedby'], field?.inputProps['aria-describedby']].filter(Boolean).join(' ') || undefined;
-  return (
+  const view = (
     <ToolbarContext value={ctx}>
       <div
         ref={rootRef}
@@ -638,4 +641,5 @@ export function RichTextEditor<TMention = MentionItem>(props: RichTextEditorProp
       </div>
     </ToolbarContext>
   );
+  return <ConfigContext value={config}>{view}</ConfigContext>;
 }

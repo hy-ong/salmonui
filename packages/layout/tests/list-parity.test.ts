@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
+import { ConfigProvider } from '@salmonui/core/config';
 import { List, ListItem, ListItemMeta } from '@salmonui/layout/list';
 
 const html = (el: ReactElement) => renderToString(el);
@@ -23,6 +24,12 @@ describe('List parity', () => {
 
   it('shows empty without a list for no items', () => {
     assert.equal(html(h(List, { items: [], empty: 'none' })), '<div class="salmon-list-frame"><div class="salmon-list-empty">none</div></div>');
+  });
+
+  it('takes the size and the empty state of ConfigProvider', () => {
+    const wrap = (child: ReactElement) => html(h(ConfigProvider, { size: 'sm', renderEmpty: (name) => `No ${name}` }, child));
+    assert.equal(wrap(h(List, null, 'x')), '<ul class="salmon-list" data-size="sm">x</ul>');
+    assert.equal(wrap(h(List, { items: [], renderItem: () => null })), '<div class="salmon-list-frame"><div class="salmon-list-empty">No List</div></div>');
   });
 
   it('writes size, dividers, layout and the grid variables', () => {

@@ -53,6 +53,7 @@ function Content(props: Omit<DatePickerMultiplePopupProps, 'shell'> & { readonly
       <Calendar
         {...(defined({
           selectionMode: 'multiple',
+          disabled: false,
           value,
           onValueChange: (next: PlainDate[], details: { source: 'pointer' | 'keyboard' | 'api' }) => props.onChoose(next, details.source, 'calendar'),
           granularity: props.granularity,
