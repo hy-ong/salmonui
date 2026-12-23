@@ -27,7 +27,7 @@ These props and behaviors are the same on `DatePicker`, `DateRangePicker`,
   when opening, in the event handler, with
   `matchMedia('(pointer: coarse) and (max-width: 640px)')`.
 - `container`: the element the popup renders into. Without it, the
-  `popupContainer` of [`ConfigProvider`](/docs/config-provider) applies, and
+  `popupContainer` of [`ConfigProvider`](/docs/data-grid/config-provider) applies, and
   without that the popup renders inside the picker. An element outside the
   open modal dialog around the picker is not used. The focus events, Tab
   order and direction stay those of the picker.
