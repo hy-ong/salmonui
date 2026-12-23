@@ -125,7 +125,9 @@ function prepareOne(prepare: PrepareFile, file: File, files: readonly File[]): P
   const done = (out: File | Blob | false | null | void): Prepared | null => {
     if (out === null) return null;
     if (!out || out === file) return { file, path, manual: out === false };
-    return { file: out instanceof File ? out : new File([out], file.name, { type: out.type, lastModified: file.lastModified }), path };
+    // A renamed file keeps its folder.
+    if (out instanceof File) return { file: out, path: path.slice(0, path.lastIndexOf('/') + 1) + out.name };
+    return { file: new File([out], file.name, { type: out.type, lastModified: file.lastModified }), path };
   };
   const fail = (reason: unknown): Prepared => ({ file, path, error: 'rejected', reason });
   try {
