@@ -22,7 +22,7 @@ export interface BarcodeExportOptions {
 
 /** Instance reached through `ref` on `Barcode` and `QRCode`. */
 export interface BarcodeApi {
-  /** The root `<svg>` (null before mount). */
+  /** The root `<svg>` (null before mount). With `renderer="canvas"`, a new SVG of the symbol outside the page. */
   readonly element: SVGSVGElement | null;
   /** Standalone SVG markup; works without a DOM (server, tests). */
   toSVGString(): string;
@@ -60,13 +60,13 @@ export interface SymbolSvgProps {
 /** Contrast below which a scanner may fail to read the symbol (development warning). */
 export const MIN_SCAN_CONTRAST = 3;
 
-export function SymbolSvg(props: SymbolSvgProps): ReactNode {
+/** The instance API and the reports of a symbol; `getSvg` is the drawn SVG (null before mount). */
+export function useSymbol(props: SymbolSvgProps, getSvg: () => SVGSVGElement | null): void {
   const { drawing: dr, failure, color, background, onInvalid } = props;
-  const svgRef = useRef<SVGSVGElement | null>(null);
   const markup = () => (dr ? drawingToSvg(dr, props.label, color, background, props.logoSrc) : `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${props.label.replace(/"/g, '&quot;')}"/>`);
   useStableHandle(props.apiRef, () => {
     const blob = async (format: BarcodeImageFormat = 'png', options: { scale?: number | undefined } = {}): Promise<Blob> => {
-      const svg = svgRef.current;
+      const svg = getSvg();
       const type = 'image/svg+xml;charset=utf-8';
       // An SVG loaded as an image (or saved as a file) does not fetch external images: inline them.
       const url = dr?.logo && props.logoSrc && !props.logoSrc.startsWith('data:') ? props.logoSrc : undefined;
@@ -83,9 +83,12 @@ export function SymbolSvg(props: SymbolSvgProps): ReactNode {
     };
     return {
       get element() {
-        return svgRef.current;
+        return getSvg();
       },
-      toSVGString: () => (svgRef.current && typeof XMLSerializer !== 'undefined' ? new XMLSerializer().serializeToString(svgRef.current) : markup()),
+      toSVGString() {
+        const svg = typeof XMLSerializer === 'undefined' ? null : getSvg();
+        return svg ? new XMLSerializer().serializeToString(svg) : markup();
+      },
       toBlob: blob,
       async toDataURL(format = 'png', options = {}) {
         const io = await import('../internal/viz/export.js');
@@ -116,6 +119,12 @@ export function SymbolSvg(props: SymbolSvgProps): ReactNode {
     const c = hexContrast(color, background);
     if (c !== undefined && c < MIN_SCAN_CONTRAST) warnOnce(`barcode-contrast:${color}:${background}`, `${props.family === 'salmon-qr-code' ? 'QRCode' : 'Barcode'}: color ${color} on ${background} has contrast ${c.toFixed(2)}:1; scanners need a dark symbol on a light background (at least ${MIN_SCAN_CONTRAST}:1).`);
   }, [color, background, props.family]);
+}
+
+export function SymbolSvg(props: SymbolSvgProps): ReactNode {
+  const { drawing: dr, color, background } = props;
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  useSymbol(props, () => svgRef.current);
   const className = `salmon-viz ${props.family}${props.className ? ` ${props.className}` : ''}`;
   if (!dr) {
     return <svg {...props.extra} ref={svgRef} className={className} style={props.style} role="img" aria-label={props.label} data-invalid="" width={0} height={0} />;
