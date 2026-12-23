@@ -11,6 +11,8 @@ export interface GradientStop {
 /** A linear gradient: the CSS angle in degrees and its color stops. */
 export interface Gradient {
   readonly angle: number;
+  /** The direction as written when it is a `to` keyword (`to top right`): kept until `angle` changes, as a corner's angle depends on the shape of the painted box. */
+  readonly side?: string | undefined;
   readonly stops: readonly GradientStop[];
 }
 
@@ -33,6 +35,12 @@ const DEGREES: Readonly<Record<string, number>> = { deg: 1, turn: 360, rad: 180 
 const NUMBER = '[-+]?(?:\\d+\\.?\\d*|\\.\\d+)';
 const ANGLE = new RegExp(`^(${NUMBER})(deg|turn|rad)$`, 'i');
 const STOP = new RegExp(`^(.*?)(?:\\s+(${NUMBER})%)?(?:\\s+(${NUMBER})%)?$`, 's');
+
+/** The angle of a `to` keyword, or undefined for other text. */
+const sideAngle = (text: string): number | undefined => {
+  const side = /^to\s+([a-z\s]+)$/i.exec(text)?.[1];
+  return side === undefined ? undefined : SIDES[side.toLowerCase().replace(/\s+/g, ' ')];
+};
 
 /** Splits at the commas that are not inside parentheses. */
 function splitArguments(body: string): string[] {
@@ -60,8 +68,7 @@ export function parseGradient(text: string | null | undefined): Gradient | null 
   let angle = 180;
   const first = parts[0] ?? '';
   const turned = ANGLE.exec(first);
-  const side = /^to\s+([a-z\s]+)$/i.exec(first)?.[1];
-  const given = turned ? Number((Number(turned[1]) * DEGREES[turned[2]!.toLowerCase()]!).toFixed(4)) : side === undefined ? undefined : SIDES[side.toLowerCase().replace(/\s+/g, ' ')];
+  const given = turned ? Number((Number(turned[1]) * DEGREES[turned[2]!.toLowerCase()]!).toFixed(4)) : sideAngle(first);
   if (given !== undefined) {
     angle = given;
     parts.shift();
@@ -100,13 +107,15 @@ export function parseGradient(text: string | null | undefined): Gradient | null 
     previous = next;
     index = i;
   }
-  return { angle, stops: colors.map((color, i) => ({ color, percent: positions[i] ?? 0 })) };
+  const stops = colors.map((color, i) => ({ color, percent: positions[i] ?? 0 }));
+  return given !== undefined && !turned ? { angle, side: first, stops } : { angle, stops };
 }
 
-/** The gradient as CSS: stops ordered by position, percentages rounded to integers. */
+/** The gradient as CSS: its `side` unless `angle` was changed, stops ordered by position, percentages rounded to integers. */
 export function formatGradient(g: Gradient): string {
   const stops = [...g.stops].sort((a, b) => a.percent - b.percent).map((s) => `${s.color} ${Math.round(s.percent)}%`);
-  return `linear-gradient(${g.angle}deg, ${stops.join(', ')})`;
+  const direction = g.side !== undefined && sideAngle(g.side) === g.angle ? g.side : `${g.angle}deg`;
+  return `linear-gradient(${direction}, ${stops.join(', ')})`;
 }
 
 /** A stop's color for a style: CSS has no `hsb()`. */

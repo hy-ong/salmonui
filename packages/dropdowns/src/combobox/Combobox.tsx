@@ -60,7 +60,7 @@ interface ComboboxOwnProps<Item> extends DropdownCommonProps<Item>, DropdownFiel
   readonly tokenSeparators?: readonly string[] | undefined;
   /** Longer chip labels are cut to this many characters and an ellipsis; the whole label stays in `title`. */
   readonly maxChipLength?: number | undefined;
-  /** The first match becomes active while typing, so Enter picks it. Default `true`; `false` with `creatable`, where Enter creates the typed text. */
+  /** The option whose label is the typed text, else the first match, becomes active while typing, so Enter picks it. Default `true`; `false` with `creatable`, where Enter creates the typed text. */
   readonly autoHighlight?: boolean | undefined;
   /** Table popup (MultiColumn ComboBox): a lightweight `role="grid"`. */
   readonly columns?: readonly ComboboxColumn<Item>[];
@@ -328,7 +328,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
     };
   }, [open, popupContext, popupModule, store, ctl.listId]);
 
-  // A new search resets the window; the first match becomes active.
+  // A new search resets the window; the exact or first match becomes active.
   useLayoutEffect(() => {
     if (!open || !popupContext || typed === null) return;
     store.set({ active: -1, first: 0, last: 0 });
@@ -689,8 +689,8 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
       setText(t, 'keyboard', 'input');
       let nextCompletion: string | null = null;
       if (autofill && !composing.current && t && native.inputType?.startsWith('insert')) {
-        // Inline completion from the first enabled match.
-        const i = findLabel(t, false);
+        // Inline completion from the first enabled match; a complete label stays, as Enter picks its option.
+        const i = findLabel(t, true) >= 0 ? -1 : findLabel(t, false);
         const l = i >= 0 ? ctl.collection.label(i) : '';
         if (l.length > t.length) nextCompletion = t + l.slice(t.length);
       }
@@ -762,7 +762,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
         settle('keyboard');
       }}
     >
-      <div ref={fieldRef} {...controlData(props)} data-fit-line={responsive ? '' : undefined} className={partClass(controlClass('salmon-combobox-field', props), props as never, 'trigger')} style={partStyle(props as never, 'trigger')}>
+      <div ref={fieldRef} {...controlData(props)} data-fit-line={fit.line} className={partClass(controlClass('salmon-combobox-field', props), props as never, 'trigger')} style={fit.width === undefined ? partStyle(props as never, 'trigger') : { inlineSize: fit.width, ...partStyle(props as never, 'trigger') }}>
         {custom ? null : <Adornment>{startAdornment}</Adornment>}
         {valuesNode}
         {custom ? custom(inputProps) : <input {...inputProps} className={partClass('salmon-combobox-input', props as never, 'input')} style={partStyle(props as never, 'input')} />}

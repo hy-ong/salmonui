@@ -63,6 +63,17 @@ test.describe('Combobox', () => {
     expect(problems).toEqual([]);
   });
 
+  test('the option whose label is the typed text is active, not an earlier partial match', async ({ page }) => {
+    await open(page);
+    const input = page.locator('#cbx-exact');
+    await input.click();
+    await page.keyboard.type('apple');
+    await expect(page.getByRole('option')).toHaveText(['Apple pie', 'Pineapple', 'Apple']);
+    await expect.poll(() => activeLabel(page)).toBe('Apple');
+    await page.keyboard.press('Enter');
+    await expect(input).toHaveValue('Apple');
+  });
+
   test('the trigger button toggles the popup and stays out of the tab order', async ({ page }) => {
     await open(page);
     const button = page.locator('[data-fixture="cbx-basic"] .salmon-combobox-trigger');
@@ -218,6 +229,13 @@ test.describe('Combobox', () => {
     await root.evaluate((el) => (el.style.inlineSize = '640px'));
     await expect(root.locator('[data-fit]')).toHaveCount(4);
     await expect(root.locator('.salmon-combobox-more')).toHaveCount(0);
+    // Without a set width the container limits it, both ways.
+    const auto = page.locator('#cbx-fit-box');
+    for (const [width, fits] of [[220, false], [640, true], [220, false]] as const) {
+      await auto.evaluate((el, w) => void (el.style.inlineSize = `${w}px`), width);
+      await expect(auto.locator('.salmon-combobox-more')).toHaveCount(fits ? 0 : 1);
+      expect((await auto.locator('.salmon-combobox').boundingBox())!.width).toBeLessThanOrEqual(width);
+    }
   });
 
   test('AutoComplete: the value is the text; the first suggestion is active, arrows backfill, Enter picks its value', async ({ page }) => {

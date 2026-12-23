@@ -798,7 +798,7 @@ export function TreeSelect<Item = unknown>(ownProps: TreeSelectProps<Item>): Rea
       >
         <Adornment>{startAdornment}</Adornment>
         <span className="salmon-tree-select-cell">
-          <span ref={valueRef} data-fit-line={responsive ? '' : undefined} className={partClass('salmon-tree-select-value', classNames, 'value')} style={styles?.value}>
+          <span ref={valueRef} data-fit-line={fit.line} className={partClass('salmon-tree-select-value', classNames, 'value')} style={fit.width === undefined ? styles?.value : { inlineSize: fit.width, ...styles?.value }}>
             {display}
           </span>
           <TriggerSizer className="salmon-tree-select-sizer" count={model.count} labelAt={sizerLabel} placeholder={placeholder} clearable={clearable} />

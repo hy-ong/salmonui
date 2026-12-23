@@ -60,6 +60,12 @@ function Page(): ReactNode {
         {box('single', <Cascader aria-labelledby="cs-single-label" data={DATA} name="food" onValueChange={log('single')} />)}
         {box('any', <Cascader aria-labelledby="cs-any-label" data={DATA} changeOnSelect onValueChange={log('any')} />)}
         {box('multi', <Cascader multiple aria-labelledby="cs-multi-label" data={DATA} onValueChange={log('multi')} />)}
+        {box(
+          'fit',
+          <div style={{ inlineSize: 220 }}>
+            <Cascader multiple maxVisibleValues="responsive" aria-labelledby="cs-fit-label" data={DATA} defaultValue={[['fruit', 'apple'], ['fruit', 'citrus', 'lemon'], ['nuts']]} />
+          </div>,
+        )}
         {box('search', <Cascader aria-labelledby="cs-search-label" data={DATA} searchable onValueChange={log('search')} />)}
         {box('lazy', <Cascader aria-labelledby="cs-lazy-label" data={LAZY} hasChildren={(n) => n.lazy === true} loadChildren={loadChildren} onValueChange={log('lazy')} />)}
         {box('panel', <CascaderPanel aria-labelledby="cs-panel-label" data={DATA} onValueChange={log('panel')} />)}

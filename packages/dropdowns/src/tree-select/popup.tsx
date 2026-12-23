@@ -255,7 +255,7 @@ export function TreeSelectPopup(props: TreeSelectPopupProps): ReactNode {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [count > 0]);
 
-  // A new search result: the first matching enabled node becomes active, the window resets.
+  // A new search result: the enabled node labelled with the search text, else the first matching one, becomes active and the window resets.
   // Compared by identity (not a first-run flag) so the StrictMode effect replay does not reset the active row.
   const lastFilter = useRef(filter);
   useLayoutEffect(() => {
@@ -265,14 +265,15 @@ export function TreeSelectPopup(props: TreeSelectPopupProps): ReactNode {
     let target = -1;
     for (let k = 0; k < order.length; k++) {
       const n = order[k] as number;
-      if ((!filter || filter.matched[n]) && !ctl.isDisabled(n)) {
-        target = n;
-        break;
-      }
+      const match = filter ? (filter.matched[n] as number) : 2;
+      if (match === 0 || (match === 1 && target >= 0) || ctl.isDisabled(n)) continue;
+      target = n;
+      if (match === 2) break;
     }
     store.setFocused(target >= 0 ? (model.ids[target] as TreeKey) : null);
     if (listRef.current) listRef.current.scrollTop = 0;
     scrolled();
+    if (target >= 0) reveal(positionIn(order, target));
     // Only when a new result set arrives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);

@@ -70,9 +70,10 @@ submitted values stay in `valueFormat`.
 `gradient="only"` edits gradients alone. A gradient value is a CSS string,
 `linear-gradient(90deg, #ff0000ff 0%, #0000ffff 100%)`; the angle of the
 value is kept. Angles in `deg`, `turn` and `rad`, sides and corners
-(`to top right`, read as 45 degrees), CSS color names and a stop with two
-positions (`red 10% 30%`, read as two stops) are accepted; an edited value is
-written in degrees with one position per stop. The bar holds one slider per color stop: a press on the bar
+(`to top right`), CSS color names and a stop with two positions
+(`red 10% 30%`, read as two stops) are accepted; an edited value is written
+with one position per stop and its angle in degrees, or the side or corner as
+given. The bar holds one slider per color stop: a press on the bar
 adds a stop, arrow keys move it (Shift and the Page keys by 10), and Delete
 removes it down to two. The rest of the panel edits the active stop.
 `details.stops` lists the stops, in `valueFormat`; CSS does not read the

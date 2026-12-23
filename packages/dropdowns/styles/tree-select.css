@@ -182,6 +182,8 @@
 /* maxVisibleValues="responsive": one line, the chips that fit and "+N". */
 .salmon-tree-select[data-value-display="chips"]:not([data-empty]) .salmon-tree-select-value[data-fit-line] {
   flex-wrap: nowrap;
+  box-sizing: border-box;
+  max-inline-size: 100%;
 }
 
 .salmon-tree-select-value[data-fit-line] > * {
@@ -205,6 +207,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+:where([data-fit-line='measure']) > .salmon-tree-select-chip {
+  max-inline-size: none;
 }
 
 .salmon-tree-select-search {

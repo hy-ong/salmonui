@@ -55,7 +55,7 @@ import {
 } from '@salmonui/core/validation';
 import { useFormReset, formOf } from '@salmonui/core/internal/form';
 import { LocaleContext, useLocaleText } from '@salmonui/core/internal/locale';
-import { afterPress, FormContext, type FieldEntry, type ValidateOn, type ValidationErrors } from '@salmonui/core/internal/field/context';
+import { afterPress, FormContext, type FieldEntry, type FormContextValue, type ValidateOn, type ValidationErrors } from '@salmonui/core/internal/field/context';
 
 /** Field size (a fixed metric set, not density). */
 export type FieldSize = 'sm' | 'md' | 'lg';
@@ -149,11 +149,12 @@ function shallowEqual(a: object | undefined, b: object | undefined): boolean {
   return true;
 }
 
-/** The server errors of the field `name`. */
-const serverErrorsOf = (from: ValidationErrors | undefined, name: string | undefined): { readonly from: ValidationErrors | undefined; readonly errors: readonly string[] } => ({
-  from,
-  errors: [(name && from?.[name]) || NO_ERRORS].flat(),
-});
+/** The server errors of the field `name`, under the name it had when they arrived. */
+const serverErrorsOf = (form: FormContextValue | null, name: string | undefined): { readonly from: ValidationErrors | undefined; readonly errors: readonly string[] } => {
+  const from = form?.validationErrors;
+  const key = name && from && form.values ? form.values.arrivedAs(name) : name;
+  return { from, errors: [(key && from?.[key]) || NO_ERRORS].flat() };
+};
 
 const isPromise = <T,>(x: T | Promise<T>): x is Promise<T> => typeof (x as Promise<unknown> | null)?.then === 'function';
 
@@ -191,8 +192,8 @@ export function useField(options: FieldOptions): FieldState {
   const [warned, setWarned] = useState<readonly string[]>(NO_ERRORS);
   const [validating, setValidating] = useState(false);
   // Read once per `validationErrors`: a `FormList` row that moves gets another name and takes its errors along.
-  const [server, setServer] = useState(() => serverErrorsOf(form?.validationErrors, options.name));
-  if (server.from !== form?.validationErrors) setServer(serverErrorsOf(form?.validationErrors, options.name));
+  const [server, setServer] = useState(() => serverErrorsOf(form, options.name));
+  if (server.from !== form?.validationErrors) setServer(serverErrorsOf(form, options.name));
   const dismissServer = (): void => setServer((prev) => (prev.errors.length ? { from: prev.from, errors: NO_ERRORS } : prev));
 
   const visible = options.disabled ? NO_ERRORS : revealed && shown.length ? shown : server.errors;

@@ -171,6 +171,7 @@ export function Form<Values extends object = Record<string, unknown>>(props: For
   const messages = useMemo(() => messagesOf(text), [text]);
   const locale = use(LocaleContext)?.locale;
   const { context, runSchema } = useMemo(() => {
+    store?.receive(validationErrors);
     const register = (entry: FieldEntry): (() => void) => {
       entries.current.add(entry);
       return () => void entries.current.delete(entry);
@@ -265,7 +266,7 @@ export function Form<Values extends object = Record<string, unknown>>(props: For
         let token = 0;
         let rules = NO_ERRORS;
         let warned = NO_ERRORS;
-        // The server errors of the field's name when they arrived: a `FormList` row that moves takes them along.
+        // The server errors of the name the field had when they arrived: a `FormList` row that moves takes them along.
         let serverFrom: object | undefined;
         let server = NO_ERRORS;
         const dismiss = (): void => {
@@ -281,7 +282,8 @@ export function Form<Values extends object = Record<string, unknown>>(props: For
           const all = latest.current.validationErrors;
           if (all !== serverFrom) {
             serverFrom = all;
-            server = [(field.name && all?.[field.name]) || NO_ERRORS].flat();
+            const name = field.name && store ? store.arrivedAs(field.name) : field.name;
+            server = [(name && all?.[name]) || NO_ERRORS].flat();
           }
           const errors = field.disabled ? NO_ERRORS : revealed && rules.length ? rules : server;
           const warnings = revealed && !field.disabled ? warned : NO_ERRORS;

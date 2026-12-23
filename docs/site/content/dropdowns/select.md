@@ -94,8 +94,8 @@ runs over local `data`; on a remote source it is off.
 `searchable` puts a search field in the popup: DOM focus moves
 into it, `aria-activedescendant` moves with it, typing filters with
 `searchOperator` (`'startsWith'` by default, `'contains'`, `'endsWith'` or
-`(item, text) => boolean`), `matchCase` and `ignoreAccents`, and the first
-match becomes active. `searchPlaceholder` labels the field and
+`(item, text) => boolean`), `matchCase` and `ignoreAccents`, and the option
+whose label is the search text, else the first match, becomes active. `searchPlaceholder` labels the field and
 `onSearchChange(text, event)` reports the text. `highlightMatches` marks the
 matched characters; with a function `searchOperator` (for example
 `() => true` when the server filters) it marks the first occurrence of the

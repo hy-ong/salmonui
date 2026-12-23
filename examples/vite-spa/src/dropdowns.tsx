@@ -291,6 +291,9 @@ function Gallery() {
       <Field id="cbx-basic" label="Fruit combobox">
         <Combobox id="cbx-basic" aria-labelledby="cbx-basic-label" data={FRUITS} placeholder="Type a fruit" onValueChange={log('cbx-basic')} onOpenChange={logOpen('cbx-basic')} />
       </Field>
+      <Field id="cbx-exact" label="Exact match">
+        <Combobox id="cbx-exact" aria-labelledby="cbx-exact-label" searchOperator="contains" data={['Apple pie', 'Pineapple', 'Apple']} />
+      </Field>
       <Field id="cbx-creatable" label="Creatable">
         <Combobox id="cbx-creatable" aria-labelledby="cbx-creatable-label" creatable data={FRUITS} onCreateItem={(text) => (text === 'nope' ? null : { value: text.toLowerCase(), label: text, family: 'Custom' })} onValueChange={log('cbx-creatable')} />
       </Field>
@@ -330,6 +333,11 @@ function Gallery() {
       </Field>
       <Field id="cbx-fit" label="One line">
         <Combobox id="cbx-fit" aria-labelledby="cbx-fit-label" multiple maxVisibleValues="responsive" data={FRUITS} defaultValue={['apple', 'kiwi', 'lime', 'apricot']} style={{ inlineSize: 240 }} />
+      </Field>
+      <Field id="cbx-fit-auto" label="One line in a narrow box">
+        <div id="cbx-fit-box" style={{ inlineSize: 220 }}>
+          <Combobox id="cbx-fit-auto" aria-labelledby="cbx-fit-auto-label" multiple maxVisibleValues="responsive" data={FRUITS} defaultValue={['apple', 'kiwi', 'lime', 'apricot']} />
+        </div>
       </Field>
       <Paged />
       <Field id="ac" label="Suggestions">

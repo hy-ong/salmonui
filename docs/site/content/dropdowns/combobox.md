@@ -35,7 +35,7 @@ Its own props:
 | `autofill` | Completes the first match inline with the completed part selected, `aria-autocomplete="both"` |
 | `showTrigger` | The dropdown button, default `true`; it is not in the tab order |
 | `openOnClick` | A click in the input opens the popup (default `true`) |
-| `autoHighlight` | The first match becomes active while typing, so Enter picks it; default `true`, and `false` with `creatable`, where Enter commits the typed text |
+| `autoHighlight` | The option whose label is the typed text, else the first match, becomes active while typing, so Enter picks it; default `true`, and `false` with `creatable`, where Enter commits the typed text |
 | `clearable` | The clear button, default `true` |
 | `ref` | The `<input role="combobox">`; DOM props such as `onFocus` and `aria-label` reach it too |
 

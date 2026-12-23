@@ -14,6 +14,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
 import type { SortDescriptor } from '@salmonui/core/data';
 import { createCollection, defaultItemDisabled, defaultItemLabel, defaultItemValue, type Collection } from '../internal/collection/collection.js';
+import { foldText } from '../internal/collection/fold.js';
 import { flattenGroups } from '../internal/collection/groups.js';
 import type { RemoteCollection, RemoteSnapshot } from '../internal/collection/remote.js';
 import type { SearchOperatorName } from '../internal/collection/search.js';
@@ -115,6 +116,8 @@ const FIT_LIMIT = 100;
 interface Fit {
   readonly key: string;
   readonly count: number;
+  /** Border-box width of the line with every chip; undefined while they all fit. */
+  readonly width: number | undefined;
 }
 
 /**
@@ -122,8 +125,14 @@ interface Fit {
  * A new `key` (values, labels, size) renders every chip (`[data-fit]`) and the
  * "+N" chip (`[data-fit-more]`) once, measured before paint; a resize only
  * recomputes from those widths. The server renders every chip.
+ *
+ * While chips are left out, the line takes `width` as its preferred size: a
+ * control without a set width stays as wide as all of its chips would make
+ * it, limited by its container, instead of shrinking to the chips shown (and
+ * then never finding room for more). `line` is the line's `data-fit-line`;
+ * the styles lift the chips' width limit while it is `'measure'`.
  */
-export function useFitCount(ref: RefObject<HTMLElement | null>, total: number, key: string, enabled: boolean): { readonly count: number; readonly measuring: boolean } {
+export function useFitCount(ref: RefObject<HTMLElement | null>, total: number, key: string, enabled: boolean): { readonly count: number; readonly measuring: boolean; readonly width: number | undefined; readonly line: '' | 'measure' | undefined } {
   const [state, setState] = useState<Fit | null>(null);
   const widths = useRef<{ readonly key: string; readonly chips: readonly number[]; readonly more: number } | null>(null);
   const measured = state?.key === key;
@@ -141,7 +150,10 @@ export function useFitCount(ref: RefObject<HTMLElement | null>, total: number, k
         widths.current = { key, chips: Array.from(el.querySelectorAll('[data-fit]'), sizeOf), more: more ? sizeOf(more) : 0 };
       }
       const { chips, more } = widths.current;
-      let room = el.clientWidth - (Number.parseFloat(css.paddingInlineStart) || 0) - (Number.parseFloat(css.paddingInlineEnd) || 0) + gap;
+      const px = (value: string): number => Number.parseFloat(value) || 0;
+      const padding = px(css.paddingInlineStart) + px(css.paddingInlineEnd);
+      const line = el.clientWidth - padding + gap;
+      let room = line;
       for (const child of el.children) {
         if (child.matches('[data-fit], [data-fit-more]') || child.querySelector('[data-fit], [data-fit-more]')) continue;
         // The text input shrinks to its minimum width.
@@ -150,11 +162,14 @@ export function useFitCount(ref: RefObject<HTMLElement | null>, total: number, k
       let count = 0;
       let used = 0;
       while (count < chips.length) {
-        used += chips[count] as number;
+        // A chip is at most as wide as the line.
+        used += Math.min(chips[count] as number, line);
         if (used + (count + 1 < total ? more : 0) > room + 0.5) break;
         count++;
       }
-      setState((prev) => (prev?.key === key && prev.count === count ? prev : { key, count }));
+      const all = chips.reduce((sum, chip) => sum + chip, total > chips.length ? more : 0);
+      const width = count < total ? Math.ceil(all + line - room - gap + padding + px(css.borderInlineStartWidth) + px(css.borderInlineEndWidth)) : undefined;
+      setState((prev) => (prev?.key === key && prev.count === count && prev.width === width ? prev : { key, count, width }));
     };
     fit();
     const RO = el.ownerDocument.defaultView?.ResizeObserver;
@@ -163,7 +178,8 @@ export function useFitCount(ref: RefObject<HTMLElement | null>, total: number, k
     observer.observe(el);
     return () => observer.disconnect();
   }, [ref, enabled, key, total]);
-  return { count: enabled && measured ? (state as Fit).count : Math.min(total, FIT_LIMIT), measuring: enabled && !measured };
+  const fit = enabled && measured ? state : null;
+  return { count: fit ? fit.count : Math.min(total, FIT_LIMIT), measuring: enabled && !fit, width: fit?.width, line: enabled ? (fit ? '' : 'measure') : undefined };
 }
 
 /** Change source of a click (shared `pressSource`: `detail === 0` is keyboard, `pointerType` decides touch). */
@@ -251,7 +267,7 @@ export interface DropdownController<Item> {
   setActive(row: number): void;
   /** Moves the active row; returns the new row. */
   move(to: 'next' | 'prev' | 'first' | 'last' | 'pageDown' | 'pageUp'): number;
-  /** Makes the first enabled match active (never the select-all row); none while the rows are stale. */
+  /** Makes the enabled match whose label is the search text active, else the first enabled one (never the select-all row); none while the rows are stale. */
   activateMatch(): void;
   /** Active row on open: the (first) selected item, else the first enabled item. */
   initialActive(): number;
@@ -462,6 +478,24 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
     return -1;
   };
 
+  /** The first enabled row whose folded label equals the search text, or -1. */
+  const exactRow = (): number => {
+    const needle = foldText(searchText, ignoreAccents, matchCase);
+    if (!needle) return -1;
+    for (let r = 0; r < count; r++) {
+      const code = view.code(r);
+      if (code < 0) continue;
+      const item = view.item(code);
+      // The rows of a remote source that are not loaded.
+      if (item === undefined) break;
+      const label = labelOf(item);
+      // Lowercasing never shortens a label: a longer one needs no folding.
+      if (!ignoreAccents && label.length > needle.length) continue;
+      if (foldText(label, ignoreAccents, matchCase) === needle && isRowEnabled(r)) return r;
+    }
+    return -1;
+  };
+
   const showSelectAll = multiple && props.showSelectAll === true && !source;
 
   const scrolled = (scrollTop: number): void => {
@@ -585,7 +619,8 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
       return row;
     },
     activateMatch() {
-      setActive(stale ? -1 : findRow(0, 1));
+      const exact = stale ? -1 : exactRow();
+      setActive(stale ? -1 : exact >= 0 ? exact : findRow(0, 1));
     },
     initialActive() {
       if (values.length && !source) {

@@ -9,6 +9,7 @@ import { use, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore,
 import { preventFocusLoss, type PopupContext } from '../dropdown/core.js';
 import { Popup, useListScroll } from '../dropdown/overlay.js';
 import type { DropdownEventSource } from '../dropdown/types.js';
+import { foldText } from '../internal/collection/fold.js';
 import { matchRanges } from '../internal/collection/search.js';
 import { ConfigContext } from '@salmonui/core/internal/config';
 import { useLocale } from '@salmonui/core/internal/locale';
@@ -92,7 +93,7 @@ export function CascaderPopup(popup: CascaderPopupProps): ReactNode {
     [results],
   );
 
-  // A new search: the first enabled match is active. Leaving the search returns to the columns of the value.
+  // A new search: the enabled match labelled with the search text, else the first one, is active. Leaving the search returns to the columns of the value.
   const searched = useRef('');
   useLayoutEffect(() => {
     if (searched.current === searchText) return;
@@ -101,8 +102,11 @@ export function CascaderPopup(popup: CascaderPopupProps): ReactNode {
       model.revealValue();
       return;
     }
-    const first = found?.find((n) => !model.isDisabled(n));
-    view.set({ active: first === undefined ? null : (tree.ids[first] as string), enter: null, pending: null });
+    const fold = (label: string): string => foldText(label, p.ignoreAccents === true, p.matchCase);
+    const needle = fold(searchText);
+    const enabled = found?.filter((n) => !model.isDisabled(n)) ?? [];
+    const target = enabled.find((n) => fold(store.label(n)) === needle) ?? enabled[0];
+    view.set({ active: target === undefined ? null : (tree.ids[target] as string), enter: null, pending: null, reveal: view.getState().reveal + 1 });
     if (treeRef.current) treeRef.current.scrollTop = 0;
     // Only when the text changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps

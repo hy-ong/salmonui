@@ -457,7 +457,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
     </div>
   ) : null;
 
-  // After a search the first match becomes active (the window resets to the top).
+  // After a search the exact or first match becomes active (the window resets to the top).
   useLayoutEffect(() => {
     if (!open || !popupContext || !showSearch) return;
     store.set({ first: 0, last: 0 });

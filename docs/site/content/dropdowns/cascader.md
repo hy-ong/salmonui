@@ -56,7 +56,8 @@ value: `'parent'` (default) reports a fully checked branch as its topmost
 node, `'child'` the checked leaves, `'all'` every checked node. A check that
 would exceed `maxSelected` changes nothing. `valueDisplay` is `'chips'`
 (default), `'text'` or `'count'`; `maxVisibleValues` takes a number or
-`'responsive'`, `renderPath({ items, labels })` renders one path and
+`'responsive'` (as many chips as fit on one line of the control or, without
+a set width, of its container), `renderPath({ items, labels })` renders one path and
 `renderMoreValues({ count, paths })` the "+N" of the paths left out. Each
 chip has a remove icon for the pointer (`reason: 'remove'`); with the
 keyboard, uncheck the path in the popup.

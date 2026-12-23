@@ -303,7 +303,7 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
   const changeStops = (next: readonly GradientStop[], index: number, reason: GradientStopReason, source: ColorChangeSource): void => {
     // An added stop comes as hexa.
     const stops = reason === 'add' ? next.map((s, i) => (i === index ? { ...s, color: toColor(s.color)?.toString(format) ?? s.color } : s)) : next;
-    const v = formatGradient({ angle: gradient?.angle ?? 90, stops });
+    const v = formatGradient(gradient ? { ...gradient, stops } : { angle: 90, stops });
     const c = toColor(next[index]?.color);
     lastStops.current = { value: v, color: c, source };
     setActiveStop(index);
