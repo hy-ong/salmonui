@@ -13,6 +13,8 @@ async function open(page: Page): Promise<string[]> {
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await page.goto('/demos/data-grid/editing-api');
   await page.waitForFunction(demosSettled);
+  // The grid loads its editing controller after mount; until then the edit methods return `async`.
+  await page.waitForLoadState('networkidle');
   return problems;
 }
 
