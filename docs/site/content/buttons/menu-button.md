@@ -98,7 +98,8 @@ whose default minimum width is the trigger width.
 - `openOn`: `'click'` (default) or `'hover'`, which also opens the menu while
   the mouse rests on the trigger (150 ms) and closes it when the mouse has
   left the trigger and the menu (100 ms). Hovering moves no focus; Enter,
-  Space, the arrow keys and touch work as with `'click'`.
+  Space, the arrow keys and touch work as with `'click'`. The default differs
+  from antd, whose `Dropdown` opens on hover.
 - `placement`: `'bottom-start'` (default), or a side `'top'`, `'bottom'`,
   `'start'`, `'end'` (centered on the trigger), each also with `-start` or
   `-end`; logical, so `start` is the right edge under `dir="rtl"`. The
