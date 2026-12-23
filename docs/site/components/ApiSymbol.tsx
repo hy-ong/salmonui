@@ -20,9 +20,10 @@ function jsdocHtml(markdown: string, sourceDir: string): string {
  * interface's, which the members table repeats, or a locale object's),
  * and its highlight tokens, repeated in the inlined RSC payload, took
  * `react/scheduler/SchedulerProps` (125 members, a 9.3 KB signature,
- * 84 KB highlighted) over the page budget.
+ * 84 KB highlighted) and later `data-grid/DataGridProps` (3.7 KB, 35 KB
+ * highlighted) over the page budget.
  */
-export const HIGHLIGHT_SIGNATURE_LIMIT = 4_000;
+export const HIGHLIGHT_SIGNATURE_LIMIT = 3_500;
 
 export function KindBadge({ kind }: { kind: ApiKind }) {
   return <span className={`api-kind api-kind--${kind}`}>{kind}</span>;

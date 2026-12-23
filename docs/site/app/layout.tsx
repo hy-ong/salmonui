@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { getThemeHash, ThemeStyle } from '@salmonui/core/server';
+import { getThemeHash } from '@salmonui/core/server';
 // The theme stylesheet once, then the package stylesheet of every category
 // the demos use, as an app that renders all of them would (each package's
 // styles.css is its family stylesheets; a family stylesheet carries every
@@ -63,7 +63,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-salmon-theme={getThemeHash(siteTheme)}>
       <body>
-        <ThemeStyle theme={siteTheme} />
+        {/* app/theme.css/route.ts; the precedence ThemeStyle uses, so the order in <head> is the same. */}
+        <link rel="stylesheet" href="/theme.css" precedence="salmonui" />
         <SiteTheme themeHash={getThemeHash(siteTheme)}>
           <TopBar />
           {children}

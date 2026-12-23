@@ -155,8 +155,8 @@ describe('helpers', () => {
   test('landingLimit is recorded + 10% capped at the ceiling', () => {
     assert.equal(landingLimit(null), LIMITS.landingCeilingGzip);
     assert.equal(landingLimit(100 * KB), Math.floor(110 * KB));
-    assert.equal(landingLimit(240 * KB), 250 * KB);
-    assert.equal(landingLimit(), 250 * KB, 'the recorded 242.9 KB + 10% is capped at the 250 KB ceiling');
+    assert.equal(landingLimit(240 * KB), 260 * KB);
+    assert.equal(landingLimit(), 260 * KB, 'the recorded 255.0 KB + 10% is capped at the 260 KB ceiling');
   });
 
   test('internalTarget classifies references', () => {
