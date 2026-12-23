@@ -156,9 +156,17 @@ export interface PagerProps extends Omit<HTMLAttributes<HTMLElement>, 'children'
   readonly defaultPageSize?: number;
   readonly onBeforePageSizeChange?: (event: PagerBeforePageSizeChangeEvent) => void;
   readonly onPageSizeChange?: (event: PagerPageSizeChangeEvent) => void;
-  /** Page size options; `true` = `[10, 20, 50, 100]`. Default none (no control). */
+  /**
+   * Page size options; `true` = `[10, 20, 50, 100]`, `false` = no control.
+   * Omitted: those four once the total is greater than `pageSizeThreshold`
+   * (default 50), but not with an unknown total, with `simple`, or with a
+   * `pageSize` prop without `onPageSizeChange`.
+   */
   readonly pageSizeOptions?: boolean | readonly (number | 'all')[];
-  /** Shows the page size control only when the total is greater than this (always while unknown). */
+  /**
+   * Shows the page size control only when the total is greater than this. With
+   * `pageSizeOptions` given, the control also stays while the total is unknown.
+   */
   readonly pageSizeThreshold?: number | undefined;
   /**
    * Adds a "Go to page" number field (`localeText.goToPage`): Enter or blur
@@ -491,9 +499,12 @@ export function Pager(props: PagerProps): ReactNode {
     );
   }
 
-  const sizes = pageSizeOptionsOf(pageSizeOptions, total !== null);
+  // The automatic control needs a known total and a change that can take effect.
+  const auto = pageSizeOptions === undefined;
+  const sizes = pageSizeOptionsOf(auto ? !simple && total !== null && (pageSizeProp === undefined || onPageSizeChange !== undefined) : pageSizeOptions, total !== null);
+  const threshold = pageSizeThreshold ?? (auto ? 50 : undefined);
   let sizeControl: ReactNode = null;
-  if (sizes.length && (pageSizeThreshold === undefined || total === null || total > pageSizeThreshold)) {
+  if (sizes.length && (threshold === undefined || total === null || total > threshold)) {
     const value: number | 'all' = sizes.includes(pageSize) ? pageSize : sizes.includes('all') && total !== null && pageSize >= total ? 'all' : pageSize;
     const options: PagerPageSizeOption[] = sizes.map((v) => ({ value: v, label: v === 'all' ? text('allItems') : String(v) }));
     if (!sizes.includes(value)) options.push({ value, label: String(value) });

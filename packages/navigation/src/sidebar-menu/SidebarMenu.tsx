@@ -40,7 +40,7 @@ import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { pressSource, type PressSource } from '@salmonui/core/internal/press';
 import { useCollapse } from '../internal/collapse.js';
 import { SIDEBAR_MENU_DEFAULT_LOCALE_TEXT, type SidebarMenuLocaleText } from './locale.js';
-import { indexSidebarMenu, initialExpanded, initialOf, isBranch, isDivider, isGroup, moveIndex, revealSelected, selectedAncestors, selectedIds, textOf, toggleExpanded, type SidebarMenuChild, type SidebarMenuEntry, type SidebarMenuFlyoutOffset, type SidebarMenuIndex, type SidebarMenuItem } from './model.js';
+import { ancestorsOf, indexSidebarMenu, initialExpanded, initialOf, isBranch, isDivider, isGroup, moveIndex, revealSelected, selectedAncestors, selectedIds, textOf, toggleExpanded, type SidebarMenuChild, type SidebarMenuEntry, type SidebarMenuFlyoutOffset, type SidebarMenuIndex, type SidebarMenuItem } from './model.js';
 
 /** Input that caused a change. */
 export type SidebarMenuSource = PressSource;
@@ -223,9 +223,12 @@ export function SidebarMenu(props: SidebarMenuProps): ReactElement {
   if (revealed.selectedKey !== selectedKey || revealed.index !== index) {
     setRevealed({ selectedKey, index });
     if (!expandedControlled) {
-      // Only what is new: another toggle must not reopen the submenus of the items selected before.
-      const before = revealed.index === index ? (JSON.parse(revealed.selectedKey) as readonly string[]) : [];
-      const next = revealSelected(index, innerExpanded, selectedList.filter((id) => !before.includes(id)));
+      // Only what is new: another toggle or an equal new `items` array must not reopen the submenus
+      // of the items selected before. An item that arrived or moved since is new too.
+      const before = JSON.parse(revealed.selectedKey) as readonly string[];
+      const path = (from: SidebarMenuIndex, id: string): string => JSON.stringify(ancestorsOf(from, id));
+      const fresh = selectedList.filter((id) => !before.includes(id) || (revealed.index !== index && path(revealed.index, id) !== path(index, id)));
+      const next = revealSelected(index, innerExpanded, fresh);
       if (next !== innerExpanded) setInnerExpanded(next);
     }
   }

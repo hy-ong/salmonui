@@ -318,6 +318,53 @@ test.describe('Carousel', () => {
     expect(next!.x).toBeLessThan(t!.x + t!.width - 1);
   });
 
+  test('two slides: a swipe wraps in both directions', async ({ page }) => {
+    await open(page, 'n=2');
+    await expectAt(page, 0);
+    await track(page).hover();
+    await page.mouse.wheel(-600, 0);
+    await expectAt(page, 1);
+    await page.mouse.wheel(-600, 0);
+    await expectAt(page, 0);
+    await page.mouse.wheel(600, 0);
+    await expectAt(page, 1);
+    expect((await log(page)).changes.every((c) => c.source === 'scroll')).toBe(true);
+  });
+
+  test('vertical: the wheel moves the slides and scrolls the page past the last one; the buttons wrap', async ({ page }) => {
+    await open(page, 'vertical&n=3');
+    await mouseOver(page);
+    await page.mouse.wheel(0, 150);
+    await expect(active(page)).toHaveAttribute('data-index', '1');
+    await settled(page);
+    await page.mouse.wheel(0, 150);
+    await expect(active(page)).toHaveAttribute('data-index', '2');
+    await settled(page);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    // Chromium sends wheel events less than 500 ms apart to the scroller of the first one.
+    await page.waitForTimeout(700);
+    await page.mouse.wheel(0, 150);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await expect(active(page)).toHaveAttribute('data-index', '2');
+    await page.locator('.salmon-carousel-next').click();
+    await expect(active(page)).toHaveAttribute('data-index', '0');
+    await settled(page);
+    expect(await track(page).evaluate((t) => t.scrollTop)).toBe(0);
+  });
+
+  test('vertical adaptiveHeight: the height follows the selected slide, which stays at the top', async ({ page }) => {
+    await open(page, 'vertical&adaptive&n=3&index=2');
+    const place = () => track(page).evaluate((t) => [t.offsetHeight, Math.round(t.querySelector('[data-active]')!.getBoundingClientRect().top - t.getBoundingClientRect().top)]);
+    await expect.poll(place).toEqual([180, 0]);
+    // Past the last slide to the first, shorter one, then back over the edge.
+    await page.locator('.salmon-carousel-next').click();
+    await expect(active(page)).toHaveAttribute('data-index', '0');
+    await expect.poll(place).toEqual([100, 0]);
+    await settled(page);
+    await page.locator('.salmon-carousel-previous').click();
+    await expect.poll(place).toEqual([180, 0]);
+  });
+
   test("controls 'hover' reveal on hover and focus; 'hidden' renders none", async ({ page }) => {
     await page.mouse.move(0, 0);
     await open(page, 'controls=hover');

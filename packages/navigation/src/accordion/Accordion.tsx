@@ -72,7 +72,7 @@ export interface AccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'de
   toggleArea?: AccordionToggleArea | undefined;
   /** Replaces the chevron; rendered in an `aria-hidden` element and not rotated. */
   renderExpandIcon?: ((context: AccordionExpandIconContext) => ReactNode) | undefined;
-  /** Side of the header the expand icon is on. Default `'end'`. */
+  /** Side of the header the expand icon is on. Default `'start'`. */
   expandIconPlacement?: 'start' | 'end' | undefined;
   /** Whether headers show the expand icon. Default `true`. */
   showExpandIcon?: boolean | undefined;
@@ -153,7 +153,7 @@ export function Accordion(props: AccordionProps): ReactElement {
     items,
     toggleArea = 'header',
     renderExpandIcon,
-    expandIconPlacement = 'end',
+    expandIconPlacement = 'start',
     showExpandIcon = true,
     variant = 'outlined',
     size: ownSize,
@@ -286,15 +286,18 @@ function ShownItem(props: AccordionItemProps): ReactElement {
   };
 
   const custom = ctx?.renderExpandIcon;
+  const atStart = ctx?.placement !== 'end';
+  const side = atStart ? undefined : 'end';
   const indicator =
     !iconOnly && !(showExpandIcon ?? ctx?.showExpandIcon ?? true) ? null : custom ? (
-      <span className="salmon-accordion-indicator" aria-hidden="true" data-custom="">
+      <span className="salmon-accordion-indicator" aria-hidden="true" data-custom="" data-placement={side}>
         {custom({ value, expanded: open, disabled })}
       </span>
     ) : (
-      <span className="salmon-accordion-indicator">{chevron}</span>
+      <span className="salmon-accordion-indicator" data-placement={side}>
+        {chevron}
+      </span>
     );
-  const atStart = ctx?.placement === 'start';
   const title = (
     <>
       {icon != null ? (

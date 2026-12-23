@@ -14,6 +14,7 @@ import { ConfigContext } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { FOCUSABLE, focusableIn } from '@salmonui/core/internal/focusable';
 import { useLocaleText } from '@salmonui/core/internal/locale';
+import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { portalScopeOf } from '@salmonui/core/internal/modal-host';
 import { Overlay, useHydrated, useTopLayer } from '@salmonui/core/internal/overlay';
 import { isRtl, rectOf, viewportOf, type AnchorRect } from '@salmonui/core/internal/position';
@@ -62,7 +63,7 @@ export interface TourGap {
   readonly radius?: number | undefined;
 }
 
-/** `false` shows no mask and leaves the page usable; an object styles the mask. */
+/** `false` shows no mask and leaves the presses on the page; an object styles the mask. */
 export type TourMask = boolean | { readonly color?: string | undefined; readonly className?: string | undefined; readonly style?: CSSProperties | undefined };
 
 /** Props of a step's button: `children` is its label; `preventDefault()` in `onClick` keeps the step. */
@@ -136,7 +137,12 @@ export interface TourProps {
   readonly targetInteraction?: boolean | undefined;
   /** Scrolls the target into view when its step shows; an object sets the options. Default true. */
   readonly scrollIntoView?: boolean | ScrollIntoViewOptions | undefined;
-  /** Escape closes the tour and the arrow keys move between steps. Default true. */
+  /**
+   * The page does not scroll while the tour is open; the tour still scrolls to its targets.
+   * Default true, false with a `container` other than `document.body`.
+   */
+  readonly lockScroll?: boolean | undefined;
+  /** Escape closes the tour and the arrow keys press the previous and next buttons. Default true. */
   readonly keyboard?: boolean | undefined;
   /** Replaces the dots. */
   readonly renderIndicators?: ((progress: TourProgress) => ReactNode) | undefined;
@@ -158,6 +164,28 @@ const CLOSE_ICON = (
 );
 
 const resolveTarget = (target: TourTarget | undefined): Element | null => (typeof target === 'function' ? target() : target && 'current' in target ? target.current : target) ?? null;
+
+/** Open tours per document and what the first one replaced on its root element. */
+const scrollLocks = new WeakMap<Document, { count: number; readonly overflow: string; readonly gutter: string }>();
+
+/** Stops the page from scrolling until the returned function runs. */
+function lockPageScroll(doc: Document): () => void {
+  const root = doc.documentElement;
+  const { style } = root;
+  const lock = scrollLocks.get(doc) ?? { count: 0, overflow: style.overflow, gutter: style.scrollbarGutter };
+  scrollLocks.set(doc, lock);
+  if (lock.count++ === 0) {
+    // The room of a visible scrollbar stays, so the page keeps its width.
+    if ((doc.defaultView?.innerWidth ?? 0) > root.clientWidth) style.scrollbarGutter = 'stable';
+    style.overflow = 'hidden';
+  }
+  return () => {
+    if (--lock.count > 0) return;
+    scrollLocks.delete(doc);
+    style.overflow = lock.overflow;
+    style.scrollbarGutter = lock.gutter;
+  };
+}
 
 /** A guided tour (`.salmon-tour`, `role="dialog"`). Renders nothing in place, and nothing while closed. */
 export function Tour(props: TourProps): ReactNode {
@@ -283,6 +311,9 @@ function TourSurface(props: SurfaceProps): ReactElement {
   const arrow = !centered && (current.arrow ?? props.arrow ?? true);
   const closable = current.closeButton ?? props.closeButton ?? true;
 
+  const lockScroll = props.lockScroll ?? (props.container == null || props.container === container.ownerDocument.body);
+  useLayoutEffect(() => (lockScroll ? lockPageScroll(container.ownerDocument) : undefined), [lockScroll, container]);
+
   // The middle of the target or the screen, as a point the panel is placed below at half its height up.
   const center = useCallback((): AnchorRect | null => {
     const el = panel.current;
@@ -360,15 +391,23 @@ function TourSurface(props: SurfaceProps): ReactElement {
     const to = step + ((event.key === 'ArrowRight') !== isRtl(event.currentTarget) ? 1 : -1);
     if (to < 0 || to >= count) return;
     event.preventDefault();
-    setIndex(to);
+    // Through the button, so its `onClick` can keep the step; `renderActions` may have left it out.
+    const control = (to > step ? nextRef : previousRef).current;
+    if (control) control.click();
+    else setIndex(to);
   };
 
+  const previousRef = useRef<HTMLButtonElement | null>(null);
+  const nextRef = useRef<HTMLButtonElement | null>(null);
+  const setPreviousRef = useMergedRef(current.previousButton?.ref, previousRef);
+  const setNextRef = useMergedRef(current.nextButton?.ref, nextRef);
   const button = (own: TourButtonProps | undefined, label: string, to: number, defaults: TourButtonProps): ReactElement => (
     <Button
       size="sm"
       disabled={false}
       {...defaults}
       {...own}
+      ref={to > step ? setNextRef : setPreviousRef}
       onClick={(event) => {
         own?.onClick?.(event);
         if (!event.defaultPrevented) move(to);

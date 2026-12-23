@@ -67,6 +67,24 @@ test('hover and focus pause the timer and the countdown bar; leaving resumes the
   await expect(page.locator('.salmon-toast')).toHaveCount(0, { timeout: 2000 });
 });
 
+test('the toast under the pointer decides whether hover pauses', async ({ page }) => {
+  await open(page, '?nohover');
+  await add(page, { title: 'Held', duration: Infinity, pauseOnHover: true, dismissible: true });
+  await add(page, { title: 'Running', duration: Infinity });
+  await settle(page);
+  const toast = (name: string) => page.locator('.salmon-toast', { hasText: name });
+  await toast('Held').hover();
+  await expect(region(page)).toHaveAttribute('data-paused', '');
+  await toast('Running').hover();
+  await expect(region(page)).not.toHaveAttribute('data-paused', '');
+  // Dismissing the toast under the pointer does not leave the queue paused.
+  await toast('Held').getByRole('button', { name: 'Dismiss' }).click();
+  await expect(toast('Held')).toHaveCount(0);
+  await page.locator('#before').focus();
+  await page.mouse.move(0, 0);
+  await expect(region(page)).not.toHaveAttribute('data-paused', '');
+});
+
 test('a hidden document pauses the timers', async ({ page }) => {
   await open(page);
   await add(page, { duration: 500 });

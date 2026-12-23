@@ -1,6 +1,6 @@
 /* Progress and Meter. Values are
    inline custom properties: --salmon-progress-value and -buffer (0..1),
-   -segments (count), -size and -thickness (lengths). Linear bars scale
+   -segments (count), -segment-gap (a length on linear, an angle on round shapes), -size and -thickness (lengths). Linear bars scale
    from the inline start; circular and semicircle shapes are one SVG whose
    circles use a pathLength that makes the visible arc 100 units long
    (semicircle: 200, half of it visible) and stroke-dasharray. Indeterminate motion uses the shared keyframes
@@ -137,8 +137,9 @@
   background-size: 16px 16px, auto;
 }
 
+/* Shapes with two ends: the last segment reaches the end, with no gap after it. */
 .salmon-progress[data-segments][data-shape='linear'] .salmon-progress-track {
-  mask: repeating-linear-gradient(90deg, #000 0 calc(100% / var(--salmon-progress-segments) - 3px), transparent 0 calc(100% / var(--salmon-progress-segments)));
+  mask: repeating-linear-gradient(90deg, #000 0 calc((100% + var(--salmon-progress-segment-gap, 3px)) / var(--salmon-progress-segments) - var(--salmon-progress-segment-gap, 3px)), transparent 0 calc((100% + var(--salmon-progress-segment-gap, 3px)) / var(--salmon-progress-segments)));
 }
 
 /* Linear only: the circular and semicircle bars are SVG circles with their
@@ -247,16 +248,21 @@
   stroke-dasharray: 100 200;
 }
 
+/* A round or square cap would reach across the gap into the next, empty segment. */
+.salmon-progress[data-segments] circle {
+  stroke-linecap: butt;
+}
+
 .salmon-progress[data-segments]:not([data-shape='linear']) .salmon-progress-svg {
-  mask: repeating-conic-gradient(#000 0 calc(360deg / var(--salmon-progress-segments) - 4deg), transparent 0 calc(360deg / var(--salmon-progress-segments)));
+  mask: repeating-conic-gradient(#000 0 calc(360deg / var(--salmon-progress-segments) - var(--salmon-progress-segment-gap, 4deg)), transparent 0 calc(360deg / var(--salmon-progress-segments)));
 }
 
 .salmon-progress[data-segments][data-shape='semicircle'] .salmon-progress-svg {
-  mask: repeating-conic-gradient(from -90deg at 50% 100%, #000 0 calc(180deg / var(--salmon-progress-segments) - 3deg), transparent 0 calc(180deg / var(--salmon-progress-segments)));
+  mask: repeating-conic-gradient(from -90deg at 50% 100%, #000 0 calc((180deg + var(--salmon-progress-segment-gap, 3deg)) / var(--salmon-progress-segments) - var(--salmon-progress-segment-gap, 3deg)), transparent 0 calc((180deg + var(--salmon-progress-segment-gap, 3deg)) / var(--salmon-progress-segments)));
 }
 
 .salmon-progress[data-segments][data-shape='dashboard'] .salmon-progress-svg {
-  mask: repeating-conic-gradient(from calc(var(--salmon-progress-start) + 90deg), #000 0 calc((360deg - var(--salmon-progress-gap)) / var(--salmon-progress-segments) - 4deg), transparent 0 calc((360deg - var(--salmon-progress-gap)) / var(--salmon-progress-segments)));
+  mask: repeating-conic-gradient(from calc(var(--salmon-progress-start) + 90deg), #000 0 calc((360deg - var(--salmon-progress-gap) + var(--salmon-progress-segment-gap, 4deg)) / var(--salmon-progress-segments) - var(--salmon-progress-segment-gap, 4deg)), transparent 0 calc((360deg - var(--salmon-progress-gap) + var(--salmon-progress-segment-gap, 4deg)) / var(--salmon-progress-segments)));
 }
 
 .salmon-progress[data-indeterminate]:not([data-shape='linear']) .salmon-progress-bar {

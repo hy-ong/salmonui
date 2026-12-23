@@ -116,6 +116,16 @@ test.describe('SidebarMenu', () => {
     await expect(item(page, 'plain', 'segments')).toHaveAttribute('aria-current', 'page');
   });
 
+  test('uncontrolled: a new items array does not reopen the closed branch of the selected item', async ({ page }) => {
+    await open(page);
+    const customers = item(page, 'plain', 'customers');
+    await customers.click();
+    await expect(customers).toHaveAttribute('aria-expanded', 'false');
+    await page.evaluate(() => (window as unknown as { __newItems(): void }).__newItems());
+    await page.waitForTimeout(100);
+    await expect(customers).toHaveAttribute('aria-expanded', 'false');
+  });
+
   test('rail: icons only, a hover tooltip shows the label, focus shows it too', async ({ page }) => {
     await open(page);
     const overview = item(page, 'rail', 'overview');

@@ -47,6 +47,7 @@ export default function PagerBasicsDemo() {
         <Pager
           totalCount={500}
           defaultPage={10}
+          pageSizeOptions={false}
           localeText={{ label: 'Seiten', firstPage: 'Erste Seite', previousPage: 'Vorherige Seite', nextPage: 'Nächste Seite', lastPage: 'Letzte Seite', pageButton: 'Seite {page}', pagerInfo: '{page} von {pageCount}' }}
         />
       </div>

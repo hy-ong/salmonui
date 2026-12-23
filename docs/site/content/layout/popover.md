@@ -70,7 +70,8 @@ attributes after hydration.
   also toggles it, so it is reachable without a mouse.
 - `'focus'` opens when the trigger gets focus and closes when focus moves
   elsewhere.
-- `'contextMenu'` replaces the browser's menu and opens at the pointer.
+- `'contextMenu'` replaces the browser's menu and opens at the pointer; on
+  touch, a 500 ms long press opens it. Moving more than 8 px cancels.
 
 Opened by hover or focus, the popover leaves the focus on the trigger; its
 content comes after the page in Tab order, so give controls inside a click

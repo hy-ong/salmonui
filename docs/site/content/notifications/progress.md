@@ -51,7 +51,14 @@ render is the only React work.
   value and buffer together.
 - `lineCap`: `'round'` (default), `'butt'` or `'square'`.
 - `segments`: equal segments with a fixed gap, a CSS mask on the track or the
-  SVG. `striped`: stripes on a linear bar.
+  SVG. The drawn fill (value, buffer and success part) covers whole segments:
+  the filled count is rounded with `segmentRounding`, `Math.round` by default
+  (`Math.floor` fills a segment only once it is complete). `aria-valuenow`, the
+  label and the status keep the exact value. `segmentGap` sets the gap, in
+  pixels for `linear` (default 3) and in degrees for the round shapes (default
+  4, `semicircle` 3). Segmented round shapes have flat ends whatever `lineCap`
+  says.
+- `striped`: stripes on a linear bar.
 
 <!-- demo: progress-circular -->
 

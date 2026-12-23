@@ -159,7 +159,16 @@
   color: var(--salmon-text-secondary);
   transition: transform var(--salmon-motion-duration-normal) var(--salmon-motion-easing);
 }
+/* At the start the chevron points at the content (mirrored in RTL) and turns down when open. */
+:where([dir='rtl']) { --salmon-dir: -1; }
+.salmon-accordion-indicator:not([data-custom], [data-placement]) {
+  transform: rotate(calc(-90deg * var(--salmon-dir, 1)));
+}
 .salmon-accordion-trigger[data-state='open'] > .salmon-accordion-indicator:not([data-custom]) {
+  transform: none;
+}
+/* At the end it points down and turns up when open. */
+.salmon-accordion-trigger[data-state='open'] > .salmon-accordion-indicator[data-placement='end']:not([data-custom]) {
   transform: rotate(180deg);
 }
 

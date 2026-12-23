@@ -130,6 +130,11 @@ function Page() {
           Help
         </button>
       </Popover>
+      <Popover trigger={['click', 'contextMenu']} title="Row" content="Row actions" onOpenChange={record('context')}>
+        <button type="button" id="context-trigger">
+          Row
+        </button>
+      </Popover>
       <Popconfirm title="Delete order?" description="This cannot be undone." tone="danger" confirmLabel="Delete" onOpenChange={record('popconfirm')} onConfirm={() => new Promise((resolve) => setTimeout(resolve, 500))}>
         <button type="button" id="popconfirm-trigger">
           Delete

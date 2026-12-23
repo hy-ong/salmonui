@@ -28,7 +28,7 @@ export default function FloatingButtonGroupDemo() {
         <div ref={scroller} tabIndex={0} role="region" aria-label="Long content" style={{ ...panel, overflow: 'auto' }}>
           <div style={{ blockSize: 1200, padding: 16 }}>Scroll down</div>
         </div>
-        <BackToTop target={scroller} threshold={200} floatingScope="parent" shape="rounded" size="sm" />
+        <BackToTop target={scroller} threshold={200} floatingScope="parent" shape="rounded" size="sm" showProgress />
       </div>
     </div>
   );

@@ -94,7 +94,7 @@ function Page() {
           onPageChange={(e) => log('template', e.page, e.source)}
         />
         <div style={{ width: 360 }}>
-          <Pager id="narrow" aria-label="Narrow pages" totalCount={500} defaultPage={10} />
+          <Pager id="narrow" aria-label="Narrow pages" totalCount={500} defaultPage={10} pageSizeOptions={false} />
         </div>
         <Switch />
       </main>

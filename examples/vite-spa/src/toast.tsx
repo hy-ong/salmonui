@@ -7,6 +7,7 @@
 //   ?oldest              newestOnTop={false}
 //   ?max=<n>             visible toasts (default 5)
 //   ?scoped              renders the region inside #box (container)
+//   ?nohover             pauseOnHover={false} on the Toaster
 //
 // The page's queue is a module-level client object (the documented pattern),
 // exposed as window.__toasts with helpers in window.__demo; toast events are
@@ -64,7 +65,7 @@ function Page() {
     <ThemeProvider theme={{ colorScheme: scheme }} className="app">
       <div dir={dir} id="page" data-salmon-a11y-root="" style={{ display: 'grid', gap: 16, padding: 16 }}>
         <Profiler id="toaster" onRender={() => void ((window as unknown as { __toastCommits: number }).__toastCommits += 1)}>
-          <Toaster queue={toasts} placement={placement} newestOnTop={!params.has('oldest')} max={max} {...(params.has('scoped') ? { container: box } : {})}>
+          <Toaster queue={toasts} placement={placement} newestOnTop={!params.has('oldest')} max={max} pauseOnHover={!params.has('nohover')} {...(params.has('scoped') ? { container: box } : {})}>
             <div style={{ display: 'flex', gap: 8 }}>
               <Trigger />
               <button type="button" id="before">

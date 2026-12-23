@@ -65,6 +65,11 @@ back to the top. It takes the `Button` props; its name is the
 `backToTop.label` text of the nearest `LocaleProvider`, else "Back to top". It
 renders nothing on the server.
 
+`showProgress` (default `false`) draws a ring along the button edge that fills
+clockwise from 12 o'clock with the scroll position of the same scroller. The
+ring is decorative, and its styles are in `floating-button/styles.css`. It
+updates on scroll, so a change of the content height shows on the next scroll.
+
 <!-- demo: floating-button-group -->
 
 ## Positioning

@@ -377,6 +377,8 @@ test.describe('Drawer', () => {
       await expect(d).toHaveCount(0);
       expect((await log(page, 'drawer', 'change')).map((e) => e['reason'])).toEqual(['trigger', 'outside']);
       await page.locator('#drawer-end-trigger').click();
+      // The default size.
+      expect(Math.round((await dialog(page, 'drawer-end').boundingBox())!.width)).toBe(378);
       await page.keyboard.press('Escape');
       await expect(dialog(page, 'drawer-end')).toHaveCount(0);
     }

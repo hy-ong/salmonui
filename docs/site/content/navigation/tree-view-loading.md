@@ -46,6 +46,30 @@ children are loaded after each load. `loaded` is the matching reactive id
 list: the tree does not call `loadChildren` for its ids, and an id you leave
 out of a new array drops its loaded children and loads them again.
 
+## Filtering
+
+`filter` searches the loaded items. To find matches further down, return the
+ids of the items above them from `onFilterLoad(filter, { signal })`: the tree
+calls `loadChildren` for those not loaded yet, level by level, and shows the
+matches that arrive.
+
+```tsx
+<TreeView
+  filter={search}
+  onFilterLoad={(text, { signal }) =>
+    fetch(`/api/folders/search?q=${encodeURIComponent(text)}`, { signal })
+      .then((r) => r.json())
+      .then((hits) => hits.flatMap((hit) => hit.ancestorIds))
+  }
+  /* loadChildren, ... */
+/>
+```
+
+It runs for a text that has not changed for 300 ms, and a newer text aborts it.
+If it rejects, the matches among the loaded items stay. Loading for a filter
+does not expand anything: `expanded` stays as it was. A `filter` function has
+no text to send, so `onFilterLoad` does not run for it.
+
 ## Remote data
 
 Any remote source plugs in through `loadChildren`: loading one
@@ -59,7 +83,7 @@ items.
 
 ## API reference
 
-`hasChildren`, `loadChildren`, `loaded`, `onLoadedChange`, `onLoadError` and the `loading`, `loadError`
+`hasChildren`, `loadChildren`, `onFilterLoad`, `loaded`, `onLoadedChange`, `onLoadError` and the `loading`, `loadError`
 and `retry` texts of `TreeViewLocaleText` are in the
 [`@salmonui/navigation/tree-view` reference](/docs/reference/navigation/tree-view);
 imports and styles are on the [Tree View](/docs/navigation/tree-view) page.

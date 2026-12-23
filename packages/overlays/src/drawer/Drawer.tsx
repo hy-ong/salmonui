@@ -15,7 +15,7 @@ import { dismissal } from '../internal/dismissal.js';
 export interface DrawerProps extends Omit<DialogProps, 'placement' | 'position' | 'defaultPosition' | 'onPositionChange' | 'draggable' | 'dragHandle' | 'onMoveStart' | 'onMove' | 'onMoveEnd' | 'resizable' | 'onResizeStart' | 'onResize' | 'onResizeEnd'> {
   /** Edge the panel slides from: logical `'start'` / `'end'` (default), or `'top'` / `'bottom'`. */
   readonly side?: 'start' | 'end' | 'top' | 'bottom' | undefined;
-  /** Inline size (start / end) or block size (top / bottom): `'default'` (320 px), `'large'` (736 px), a number in px or a CSS length. */
+  /** Inline size (start / end) or block size (top / bottom): `'default'` (378 px), `'large'` (736 px), a number in px or a CSS length. */
   readonly size?: 'default' | 'large' | number | (string & {}) | undefined;
   /** Actions at the end of the title row. Use it with the `title` prop. */
   readonly extra?: ReactNode;

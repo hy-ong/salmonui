@@ -247,6 +247,13 @@ describe('items, menus and separators', () => {
     assert.match(html, /<b class="salmon-breadcrumbs-text" aria-current="page" data-paths="a,b">B<\/b>/);
   });
 
+  it("an item's own render wins over renderItem, on the current page too", () => {
+    const own = (props: Props) => h('em', props);
+    const html = render({ items: [{ label: 'A', href: '/a', render: own }, { label: 'B', render: own }], renderItem: ({ props }: { props: Props }) => h('b', props) });
+    assert.doesNotMatch(html, /<b /);
+    assert.match(html, /<em class="salmon-breadcrumbs-text" aria-current="page">B<\/em>/);
+  });
+
   it('an item separator replaces only the separator after that item', () => {
     const html = render({ items: [{ label: 'A', separator: '>' }, { label: 'B' }, { label: 'C' }] });
     assert.match(tag(html, /<li[^>]*data-index="1"[^>]*>/), /data-separator="custom"/);

@@ -116,12 +116,12 @@ describe('Accordion options', () => {
     const html = render(
       h(
         Accordion,
-        { variant: 'ghost', size: 'sm', expandIconPlacement: 'start', renderExpandIcon: ({ expanded }) => (expanded ? '-' : '+') },
+        { variant: 'ghost', size: 'sm', expandIconPlacement: 'end', renderExpandIcon: ({ expanded }) => (expanded ? '-' : '+') },
         h(AccordionItem, { value: 'a', header: 'A' }),
       ),
     );
     assert.match(html, /data-variant="ghost" data-size="sm"/);
-    assert.match(html, /<span class="salmon-accordion-indicator" aria-hidden="true" data-custom="">\+<\/span><span class="salmon-accordion-label">A/);
+    assert.match(html, /<span class="salmon-accordion-label">A<\/span><span class="salmon-accordion-indicator" aria-hidden="true" data-custom="" data-placement="end">\+<\/span>/);
   });
 });
 

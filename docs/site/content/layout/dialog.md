@@ -3,7 +3,7 @@ title: Dialog
 description: Modal and modeless dialogs on the native dialog element, with trigger and close parts, cancellable dismissal, placement and position, sizes, full-screen sheets and opt-in drag and resize loaded on demand.
 category: Overlays
 order: 10
-demos: [dialog, dialog-options, dialog-draggable, drawer, drawer-tabs-fill]
+demos: [dialog, dialog-actions, dialog-confirm, dialog-options, dialog-draggable, drawer, drawer-options, drawer-tabs-fill]
 ---
 
 `Dialog` is the native `<dialog>` element opened with `showModal()` (or
@@ -102,6 +102,14 @@ state, Cancel is disabled and the dialog ignores Escape, backdrop presses,
 the close button and `Dialog.Close` until it settles. Fulfilled, the
 dialog closes; rejected, it stays open with the `Error` message (else
 `localeText.error`) above the actions.
+
+<!-- demo: dialog-actions -->
+
+To ask from code without rendering a dialog, use
+[`dialog.confirm()`](/docs/layout/alert-dialog#usedialogs-handles-and-dialog)
+under a `DialogProvider`.
+
+<!-- demo: dialog-confirm -->
 
 ## Loading
 
@@ -270,7 +278,7 @@ import '@salmonui/overlays/drawer/styles.css';
 | Prop | Values | Default |
 | --- | --- | --- |
 | `side` | `'start' \| 'end' \| 'top' \| 'bottom'` (`start` / `end` follow `dir`) | `'end'` |
-| `size` | inline size for start / end, block size for top / bottom: `'default'` (320 px), `'large'` (736 px), a number in px or a CSS length; never wider or taller than the screen | `'default'` |
+| `size` | inline size for start / end, block size for top / bottom: `'default'` (378 px), `'large'` (736 px), a number in px or a CSS length; never wider or taller than the screen | `'default'` |
 | `fullScreen` | `true` fills the screen whatever `side` and `size` are; `'mobile'` only below 640 px, as Dialog; all four edges get the safe-area padding and the panel still slides in from `side` | `false` |
 | `modal` | `true`: backdrop, inert page, focus containment; `false`: no backdrop | `true` |
 | `dismissible` | Escape and backdrop press | `true` (both) |
@@ -288,6 +296,8 @@ The panel slides in from its edge (off under `prefers-reduced-motion`);
 the hooks are `.salmon-drawer[data-side]`. A drawer pads the edges that touch the screen
 by the safe-area insets, as a full-screen dialog does (in RTL the inline
 start and end follow `dir`).
+
+<!-- demo: drawer-options -->
 
 ## A table filling a tab
 

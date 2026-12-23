@@ -119,7 +119,10 @@ export interface BreadcrumbItemProps {
   readonly disabled?: boolean | undefined;
   /** The current page (`aria-current="page"`). Default: the last item. */
   readonly current?: boolean | undefined;
-  /** Renders another element for the link (a router link): `render={(props) => <Link {...props} to="/x" />}`. */
+  /**
+   * Renders another element for the link (a router link): `render={(props) => <Link {...props} to="/x" />}`.
+   * Wins over `renderItem`, for the text of the current page too.
+   */
   readonly render?: ((props: BreadcrumbItemRenderProps) => ReactElement) | undefined;
   readonly onClick?: ((event: MouseEvent<HTMLElement>) => void) | undefined;
   /** On the `<li>`. */
@@ -530,7 +533,8 @@ export function BreadcrumbItem(props: BreadcrumbItemProps): ReactElement {
   const whole = hasMenu && href === undefined;
   const text = typeof children === 'string' || typeof children === 'number' ? String(children) : undefined;
   if (hasMenu && !whole && text === undefined) own.id = labelId;
-  const replace = render && (link || disabled) ? render : ctx.custom;
+  // The current page's text ignores `render`, except where `renderItem` would draw it: the item's own wins.
+  const replace = render && (link || disabled || ctx.custom) ? render : ctx.custom;
   const inner = whole ? null : replace ? replace(own) : link ? <a {...own} /> : <span {...own} />;
   const control = hasMenu ? (
     <ItemMenu

@@ -5,7 +5,7 @@
 /* Drawer: docked to a logical edge, full block (or inline) size, slides in. */
 /* Doubled class: dialog.css may load after this file on a page with both. */
 .salmon-dialog.salmon-drawer {
-  --salmon-drawer-size: 320px;
+  --salmon-drawer-size: 378px;
   margin: 0;
   inline-size: min(var(--salmon-drawer-size), 100vw);
   max-inline-size: 100vw;

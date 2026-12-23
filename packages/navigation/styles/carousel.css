@@ -87,14 +87,15 @@
   transition: block-size var(--salmon-carousel-duration, var(--salmon-motion-duration-normal)) var(--salmon-carousel-easing, var(--salmon-motion-easing));
 }
 
-/* Vertical: the script sets the track's height to the tallest slide. Not a scroller for the
-   wheel or touch, which stay with the page. */
+/* Vertical: the script sets the track's height, to the tallest slide by default. Past its first
+   and last slide the wheel and touch scroll the page. */
 .salmon-carousel[data-orientation='vertical'] .salmon-carousel-track {
   box-sizing: border-box;
   flex-direction: column;
   padding-block: var(--salmon-carousel-peek-size);
   padding-inline: 0;
-  overflow: hidden;
+  overflow: hidden auto;
+  overscroll-behavior: auto;
   scroll-snap-type: y mandatory;
   scroll-padding-block: var(--salmon-carousel-peek-size);
   scroll-padding-inline: 0;
@@ -106,6 +107,31 @@
 
 .salmon-carousel[data-orientation='vertical'] .salmon-carousel-slide {
   min-block-size: 0;
+}
+
+/* Vertical with adaptiveHeight: slides of their own heights, placed at their tops. The room after
+   the last one lets it reach the top of a taller track; none is left once the track has its height. */
+.salmon-carousel[data-orientation='vertical'][data-adaptive]:not([data-effect='fade']) .salmon-carousel-track {
+  align-items: stretch;
+}
+
+.salmon-carousel[data-orientation='vertical'][data-adaptive]:not([data-effect='fade']) .salmon-carousel-track::after {
+  content: '';
+  flex: 0 0 calc(100% - var(--salmon-carousel-last, 100%));
+  margin-block-start: calc(-1 * var(--salmon-carousel-gap));
+}
+
+.salmon-carousel[data-orientation='vertical'][data-adaptive]:not([data-effect='fade']) .salmon-carousel-track[data-wrap]::after {
+  flex-basis: calc(var(--salmon-carousel-round) + 100%);
+}
+
+.salmon-carousel[data-orientation='vertical'][data-adaptive]:not([data-effect='fade']) .salmon-carousel-slide {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.salmon-carousel[data-orientation='vertical'][data-adaptive]:not([data-effect='fade']) .salmon-carousel-slide[data-wrapped] {
+  translate: 0 var(--salmon-carousel-round);
 }
 
 /* Before mount, and while the script measures: stacked in one cell, as tall as the tallest. */
@@ -124,6 +150,11 @@
 
 .salmon-carousel[data-orientation='vertical']:not([data-ready]) .salmon-carousel-slide:not([data-active]) {
   visibility: hidden;
+}
+
+.salmon-carousel[data-orientation='vertical'][data-adaptive]:not([data-ready], [data-effect='fade']) .salmon-carousel-track::after,
+.salmon-carousel[data-orientation='vertical'][data-adaptive]:not([data-ready], [data-effect='fade']) .salmon-carousel-slide:not([data-active]) {
+  display: none;
 }
 
 /* Server render and first paint: the selected slide is placed by CSS (no layout read before mount). */

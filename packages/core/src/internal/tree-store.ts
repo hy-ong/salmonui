@@ -279,6 +279,8 @@ export interface TreeStore<T> {
   loadStatus(node: number): LoadStatus;
   loadError(node: number): unknown;
   load(node: number): void;
+  /** Loads the children of these ids, each as soon as its node is known (a loaded parent brings the next). Replaces the ids given before. */
+  loadIds(ids: Iterable<TreeKey>): void;
   isSelected(node: number): boolean;
   setSelected(ids: Iterable<TreeKey>): void;
   checkState(node: number): 0 | 1 | 2;
@@ -319,6 +321,8 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
   let options: TreeStoreOptions<T> = initial;
   const loaded = new Map<TreeKey, readonly T[]>();
   const loads = new Map<TreeKey, LoadEntry>();
+  // Ids of `loadIds`: they load without being expanded.
+  const wanted = new Set<TreeKey>();
   const expanded = new Set<TreeKey>();
   let selected: Set<TreeKey> = new Set();
   let focusedId: TreeKey | null = null;
@@ -601,6 +605,7 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
         rebuild();
         // Expanded ids among the new children (a restored expansion) load next.
         loadExpanded();
+        loadWanted();
         notify(true);
         options.onLoaded?.(item, id, children ?? []);
       },
@@ -622,6 +627,18 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
       const i = model.index.get(id);
       if (i !== undefined && (model.flags[i] as number) & UNKNOWN && store.positionOf(i) >= 0 && !loads.has(id)) startLoad(i);
     }
+  }
+
+  /** Loads the `loadIds` nodes that are known, have unknown children and no load yet. */
+  function loadWanted(): boolean {
+    let started = false;
+    for (const id of options.loadChildren ? wanted : []) {
+      const i = model.index.get(id);
+      if (i === undefined || !((model.flags[i] as number) & UNKNOWN) || loads.has(id)) continue;
+      startLoad(i);
+      started = true;
+    }
+    return started;
   }
 
   function splice(node: number, open: boolean): void {
@@ -710,9 +727,16 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
       for (const key of MODEL_KEYS) if (key in patch && prev[key] !== next[key]) changed = true;
       const toNone = (prev.checkPropagation ?? 'cascade') !== (next.checkPropagation ?? 'cascade') && next.checkPropagation === 'none';
       const propagation = (prev.checkPropagation ?? 'cascade') !== (next.checkPropagation ?? 'cascade');
+      const before = labels;
       if (prev.getItemLabel !== next.getItemLabel) labels = [];
       if (!changed && !propagation) {
         options = next;
+        // The filter reads every label. Compared by text: an inline accessor is new on every render.
+        if (filter && before !== labels && before.some((label, i) => label !== store.label(i))) {
+          applyFilter();
+          flatten();
+          notify(true);
+        }
         return;
       }
       // Check state is carried by id, read under the previous options.
@@ -723,11 +747,11 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
         // Loads started for the previous data are dropped, and started again (once) for nodes that still wait for them.
         for (const [id, entry] of [...loads]) {
           const i = model.index.get(id);
-          const waits = entry.status !== 'idle' && i !== undefined && exp[i] === 1 && ((model.flags[i] as number) & UNKNOWN) !== 0;
+          const waits = entry.status !== 'idle' && i !== undefined && (exp[i] === 1 || wanted.has(id)) && ((model.flags[i] as number) & UNKNOWN) !== 0;
           if (waits && entry.restarted) continue;
           entry.controller?.abort();
           loads.delete(id);
-          if (waits && store.positionOf(i) >= 0) startLoad(i, true);
+          if (waits && (wanted.has(id) || store.positionOf(i) >= 0)) startLoad(i, true);
         }
       }
       // Nodes that arrive already expanded (data fetched after mount) load like on mount.
@@ -813,6 +837,11 @@ export function createTreeStore<T>(initial: TreeStoreOptions<T>): TreeStore<T> {
     load(node) {
       startLoad(node);
       notify(false);
+    },
+    loadIds(ids) {
+      wanted.clear();
+      for (const id of ids) wanted.add(id);
+      if (loadWanted()) notify(false);
     },
     isSelected: (node) => selected.has(model.ids[node] as TreeKey),
     setSelected(ids) {

@@ -54,6 +54,17 @@ test.describe('Message', () => {
     expect(await page.locator('#messages .salmon-message:not(.salmon-message-live .salmon-message)[role]').count()).toBe(0);
   });
 
+  test('a dismissed live message stays closed when hidden toggles', async ({ page }) => {
+    await open(page, '?dismiss-live');
+    const message = page.locator('#live-dismissible');
+    // The press hides it in the same render: the close still completes, once.
+    await message.getByRole('button', { name: 'Dismiss' }).click();
+    await expect.poll(() => events(page)).toEqual([{ kind: 'afterClose' }]);
+    await page.locator('#toggle-hidden').click();
+    await expect(message).toHaveCount(0);
+    expect(await events(page)).toHaveLength(1);
+  });
+
   test('under dir="rtl" the icon sits at the inline start (right) and the close button at the end (left)', async ({ page }) => {
     for (const rtl of [false, true]) {
       await open(page, rtl ? '?dir=rtl' : '');

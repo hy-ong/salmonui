@@ -194,6 +194,30 @@ test.describe('Popover', () => {
     await expect(content).toHaveCount(0);
     expect((await log(page, 'hover')).map((e) => e.reason)).toEqual(['hover', 'leave', 'focus', 'escape']);
   });
+
+  test('contextMenu: a touch long press opens at the press point; a move cancels it and the release is no click', async ({ page }) => {
+    await open(page);
+    const trigger = page.locator('#context-trigger');
+    const touch = (type: string, dx = 0) =>
+      trigger.evaluate(
+        (el, a) => {
+          const { left, top } = el.getBoundingClientRect();
+          el.dispatchEvent(new PointerEvent(a.type, { bubbles: true, pointerType: 'touch', isPrimary: true, clientX: left + 5 + a.dx, clientY: top + 5, pointerId: 7 }));
+        },
+        { type, dx },
+      );
+    const panel = page.getByRole('dialog', { name: 'Row' });
+    await touch('pointerdown');
+    await touch('pointermove', 12);
+    await page.waitForTimeout(600);
+    await expect(panel).toHaveCount(0, { timeout: 0 });
+    await touch('pointerdown');
+    await expect(panel).toBeVisible();
+    await touch('pointerup');
+    const prevented = await trigger.evaluate((el) => !el.dispatchEvent(new Event('touchend', { bubbles: true, cancelable: true })));
+    expect(prevented).toBe(true);
+    expect(await log(page, 'context')).toEqual([{ id: 'context', open: true, reason: 'contextMenu', source: 'touch' }]);
+  });
 });
 
 test.describe('Popconfirm', () => {

@@ -12,6 +12,8 @@ import type { MessageLocaleText } from './Message.js';
 export interface DismissibleMessageProps {
   /** Props of the message element. */
   root: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> | undefined };
+  /** Renders no element (a `hidden` live message) and keeps the closed state. */
+  absent: boolean | undefined;
   text: Partial<MessageLocaleText> | undefined;
   icon: ReactNode;
   onDismiss: ((event: MouseEvent<HTMLButtonElement>) => void) | undefined;
@@ -20,7 +22,7 @@ export interface DismissibleMessageProps {
 }
 
 /** @internal */
-export function DismissibleMessage({ root, text, icon, onDismiss, onAfterClose, children }: DismissibleMessageProps): ReactElement | null {
+export function DismissibleMessage({ root, absent, text, icon, onDismiss, onAfterClose, children }: DismissibleMessageProps): ReactElement | null {
   // The height to collapse from while closing; null while open, -1 once closed.
   const [height, setHeight] = useState<number | null>(null);
   const element = useRef<HTMLDivElement>(null);
@@ -32,12 +34,13 @@ export function DismissibleMessage({ root, text, icon, onDismiss, onAfterClose, 
   const closing = height !== null && height >= 0;
   useEffect(() => {
     const el = element.current;
-    if (!closing || !el) return;
+    if (!closing) return;
     let live = true;
     // The fixed height is in the committed style; read it, then collapse.
-    void el.offsetHeight;
-    el.setAttribute('data-closing', '');
-    void Promise.allSettled(el.getAnimations().map((animation) => animation.finished)).then(() => {
+    // Without an element (`absent`) there is nothing to animate.
+    void el?.offsetHeight;
+    el?.setAttribute('data-closing', '');
+    void Promise.allSettled(el?.getAnimations().map((animation) => animation.finished) ?? []).then(() => {
       if (!live) return;
       setHeight(-1);
       after.current?.();
@@ -45,8 +48,8 @@ export function DismissibleMessage({ root, text, icon, onDismiss, onAfterClose, 
     return () => {
       live = false;
     };
-  }, [closing]);
-  if (height === -1) return null;
+  }, [closing, absent]);
+  if (height === -1 || absent) return null;
   return (
     <div {...root} ref={ref} style={closing ? { ...root.style, blockSize: height } : root.style} inert={closing || undefined}>
       {children}

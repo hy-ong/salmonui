@@ -6,7 +6,7 @@
 // unless the user prefers reduced motion), so offsets apply and a router is
 // not involved. Staying in view is `position: sticky`.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react';
+import { Children, Fragment, isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react';
 import { pressSource, type PressSource } from '@salmonui/core/internal/press';
 
 /** What a press writes to the browser history: a new entry, the current one, or nothing. */
@@ -32,6 +32,12 @@ export interface AnchorItem {
   readonly className?: string | undefined;
 }
 
+/** `AnchorLink` (`Anchor.Link`): one `AnchorItem` as an element. */
+export interface AnchorLinkProps extends Omit<AnchorItem, 'items' | 'key'> {
+  /** Nested `Anchor.Link` elements, the `items` of this one. */
+  readonly children?: ReactNode;
+}
+
 /** `onItemClick` event. `preventDefault()` cancels the scroll and the navigation. */
 export interface AnchorItemClickEvent {
   readonly item: AnchorItem;
@@ -42,7 +48,10 @@ export interface AnchorItemClickEvent {
 }
 
 export interface AnchorProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
-  readonly items: readonly AnchorItem[];
+  /** The links as data; wins over `children`. */
+  readonly items?: readonly AnchorItem[] | undefined;
+  /** `Anchor.Link` elements (fragments and arrays are flattened). */
+  readonly children?: ReactNode;
   /** Default `'vertical'`. */
   readonly orientation?: 'vertical' | 'horizontal' | undefined;
   /** The scrolling element of the sections. Default the window. */
@@ -71,6 +80,21 @@ export interface AnchorProps extends Omit<HTMLAttributes<HTMLElement>, 'children
 const cx = (base: string, extra: string | undefined): string => (extra ? `${base} ${extra}` : base);
 
 const flatten = (items: readonly AnchorItem[], nested: boolean): AnchorItem[] => items.flatMap((item) => (nested && item.items ? [item, ...flatten(item.items, nested)] : [item]));
+
+/** The `items` form of the `Anchor.Link` elements. Reads props only: a client reference from a server component has another `type`. */
+function itemsOf(children: ReactNode, out: AnchorItem[] = []): AnchorItem[] {
+  for (const child of Children.toArray(children)) {
+    if (!isValidElement<AnchorLinkProps>(child)) continue;
+    if (child.type === Fragment) {
+      itemsOf(child.props.children, out);
+      continue;
+    }
+    const { children: nested, ...item } = child.props;
+    // The element keys of two fragments can repeat, hence the `href`.
+    out.push({ ...item, key: `${child.key}:${item.href}`, items: nested ? itemsOf(nested) : undefined });
+  }
+  return out;
+}
 
 /** The section an `href` of this page points at. */
 function sectionOf(doc: Document, href: string): HTMLElement | null {
@@ -106,7 +130,8 @@ function focusSection(section: HTMLElement): void {
 /** In-page navigation (`.salmon-anchor`): the link of the section being read has `aria-current="location"`. Name it with `aria-label`. */
 export function Anchor(props: AnchorProps): ReactElement {
   const {
-    items,
+    items: data,
+    children,
     orientation = 'vertical',
     scrollContainer,
     sticky = true,
@@ -126,6 +151,7 @@ export function Anchor(props: AnchorProps): ReactElement {
   const vertical = orientation === 'vertical';
   const list = useRef<HTMLUListElement | null>(null);
   const [active, setActive] = useState<string | null>(null);
+  const items = data ?? itemsOf(children);
   const flat = flatten(items, vertical);
   const latest = useRef({ flat, scrollContainer, targetOffset, bounds, onActiveChange, active });
   useLayoutEffect(() => {
@@ -276,3 +302,14 @@ export function Anchor(props: AnchorProps): ReactElement {
     </nav>
   );
 }
+
+/** One link of an `Anchor`, also `Anchor.Link`. Renders nothing itself: the Anchor reads its props. */
+export function AnchorLink(_props: AnchorLinkProps): null {
+  return null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-namespace
+export declare namespace Anchor {
+  export const Link: typeof AnchorLink;
+}
+Object.assign(Anchor, { Link: AnchorLink });

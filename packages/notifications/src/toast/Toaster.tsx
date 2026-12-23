@@ -53,7 +53,10 @@ export interface ToasterProps extends Omit<HTMLAttributes<HTMLElement>, 'childre
   max?: number | undefined;
   /** Over `max`: `'queue'` waits for a free slot (default), `'dropOldest'` closes the oldest toast. */
   overflow?: ToastOverflow | undefined;
-  /** Pauses the timers while the pointer is over a toast. Focus and a hidden document always pause. Default `true`. */
+  /**
+   * Pauses the timers while the pointer is over a toast without a `pauseOnHover`
+   * of its own. Focus and a hidden document always pause. Default `true`.
+   */
   pauseOnHover?: boolean | undefined;
   /**
    * Renders the region inside this element (scoped, absolutely positioned;
@@ -143,7 +146,14 @@ export function Toaster(props: ToasterProps): ReactElement {
       offs.push(() => target.removeEventListener(type, fn));
     };
     const offs: (() => void)[] = [queue.subscribe(mirror)];
-    listen('pointerenter', () => ((hover = pauseOnHover), sync()));
+    // The toast under the pointer decides. A gap between toasts changes nothing:
+    // the last toast's choice holds until another one or leaving the region.
+    listen('pointerover', (event) => {
+      const id = (event.target as Element).closest('.salmon-toast')?.getAttribute('data-id');
+      if (id == null) return;
+      hover = queue.getSnapshot().visible.find((x) => x.id === id)?.pauseOnHover ?? pauseOnHover;
+      sync();
+    });
     listen('pointerleave', () => ((hover = false), sync()));
     listen('focusin', () => ((focus = true), sync()));
     listen('focusout', (event) => ((focus = el.contains((event as FocusEvent).relatedTarget as Node | null)), sync()));

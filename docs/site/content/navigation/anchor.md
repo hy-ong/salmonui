@@ -33,6 +33,23 @@ any other URL is a normal link and never the current one. `items` nests
 sections, `target` opens the link elsewhere, `targetOffset` and `history` replace
 the props of the Anchor for one link, and `className` reaches the `<a>`.
 
+The links can also be written as `Anchor.Link` elements, nested for sub-sections,
+with the fields of an item as props:
+
+```tsx
+<Anchor aria-label="On this page">
+  <Anchor.Link href="#install" label="Install" />
+  <Anchor.Link href="#usage" label="Usage">
+    <Anchor.Link href="#options" label="Options" />
+  </Anchor.Link>
+</Anchor>
+```
+
+`items` wins over the children. `Anchor.Link` renders nothing itself, so place it
+directly in `Anchor`, in another `Anchor.Link`, or in a fragment or array: a
+component of your own that returns one is not read. In a server component use
+the named export `AnchorLink`.
+
 ## Horizontal
 
 `orientation="horizontal"` puts the top-level items in one row that scrolls when

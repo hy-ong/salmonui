@@ -6,6 +6,8 @@
 //   ?veto                  onBeforeIndexChange cancels moving to slide 3 (index 2)
 //   ?controlled            `index` is controlled; window.__setIndex(n); ?frozen ignores proposals
 //   ?n=<count>             slide count (default 5)
+//   ?vertical              vertical, in a page tall enough to scroll
+//   ?adaptive              adaptiveHeight; slide i is 100 + 40 * i px tall
 //   ?dir=rtl  ?scheme=dark
 //   ?hydrate               server-renders the page with react-dom/server, then hydrates it
 //
@@ -43,6 +45,8 @@ function Page(): ReactNode {
     effect: (params.get('effect') ?? 'slide') as CarouselEffect,
     loop: params.get('loop') !== '0',
     peek: params.has('peek'),
+    orientation: params.has('vertical') ? 'vertical' : 'horizontal',
+    adaptiveHeight: params.has('adaptive'),
     controls: (params.get('controls') ?? 'visible') as CarouselProps['controls'],
     indicators: indicators === 'none' ? false : ((indicators ?? 'dots') as CarouselIndicators),
     autoPlay: auto ? { interval: Number(auto), pauseOnHover: params.get('hoverPause') !== '0' } : false,
@@ -72,7 +76,7 @@ function Page(): ReactNode {
         <div data-salmon-a11y-root="">
           <Carousel {...props}>
             {Array.from({ length: n }, (_, i) => (
-              <CarouselSlide key={i} label={`Story ${i + 1}`} className="demo-slide" style={{ blockSize: 180, display: 'grid', placeItems: 'center', background: COLORS[i % COLORS.length], color: '#1f2328' }}>
+              <CarouselSlide key={i} label={`Story ${i + 1}`} className="demo-slide" style={{ blockSize: params.has('adaptive') ? 100 + 40 * i : 180, display: 'grid', placeItems: 'center', background: COLORS[i % COLORS.length], color: '#1f2328' }}>
                 <p>
                   Slide {i + 1} <a href={`?story=${i + 1}`} style={{ color: 'inherit' }}>
                     Read story {i + 1}
@@ -85,6 +89,7 @@ function Page(): ReactNode {
         <button type="button" id="after">
           After
         </button>
+        {params.has('vertical') ? <div style={{ blockSize: 2000 }} /> : null}
       </main>
     </ThemeProvider>
   );

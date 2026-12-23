@@ -8,7 +8,8 @@
 // #grouped: grouped navigation with router links (renderLink; clicks push history
 // and update the location state). #rail: the same items collapsed in a 64px
 // SidebarLayout rail. #plain: uncontrolled, defaultExpanded="all", plain <a> links.
-// Every callback appends to window.__events; window.__location is the router path.
+// Every callback appends to window.__events; window.__location is the router path;
+// window.__newItems() gives #plain an equal new items array.
 import { StrictMode, useState, type MouseEvent, type ReactNode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -22,7 +23,7 @@ import { SidebarMenu, type SidebarMenuEntry, type SidebarMenuLinkProps } from "@
 const params = new URLSearchParams(location.search);
 const dir = params.get("dir") === "rtl" ? "rtl" : "ltr";
 
-const win = window as unknown as { __events: unknown[]; __location?: string };
+const win = window as unknown as { __events: unknown[]; __location?: string; __newItems?: () => void };
 win.__events = [];
 const log = (...entry: unknown[]): void => void win.__events.push(entry);
 
@@ -129,6 +130,8 @@ const surface =
 function Page() {
   const [path, setPath] = useState("/workspace/orders");
   win.__location = path;
+  const [plainItems, setPlainItems] = useState(ITEMS);
+  win.__newItems = () => setPlainItems([...ITEMS]);
   const navigate = (href: string): void => {
     log("navigate", href);
     setPath(href);
@@ -180,7 +183,7 @@ function Page() {
         </SidebarLayout>
 
         <div style={{ inlineSize: 232, border: "1px solid var(--salmon-border-subtle)" }}>
-          <SidebarMenu id="plain" aria-label="Plain navigation" items={ITEMS} defaultSelected="segments" onSelectedChange={(id) => log("plain-selected", id)} />
+          <SidebarMenu id="plain" aria-label="Plain navigation" items={plainItems} defaultSelected="segments" onSelectedChange={(id) => log("plain-selected", id)} />
         </div>
       </div>
     </ThemeProvider>
