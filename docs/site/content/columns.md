@@ -154,9 +154,15 @@ const columns: DataGridColumn<Contact>[] = [
   back next to the heading's other columns, in any order, it is covered again.
 - Arrow keys, `Home`, `End` and `F6` treat the heading as one stop, and
   `ArrowDown` goes back to the column `ArrowUp` came from.
-- Sorting, filtering, the column menu and the resize edge of the heading belong
-  to its own column. A covered column has none of them and cannot be dragged
-  alone; set its width with `width` or `api.setColumnWidth()`.
+- Sorting, filtering and the column menu of the heading belong to its own
+  column. A covered column has none of them and cannot be dragged alone.
+- The resize edge and the keyboard resize keys resize all the heading's
+  columns, in proportion to their widths. A column that reaches its `minWidth`
+  or `maxWidth` keeps it and the others share the rest; `resizable: false`
+  leaves a column out. A double-click on the edge, or `Ctrl+Alt+Enter`,
+  auto-sizes each of them. The resize events are raised once per column, and
+  `preventDefault()` in one `onColumnResizeStart` cancels the whole resize. To
+  set one width, use `width` or `api.setColumnWidth()`.
 - Dragging the heading, or `Alt+ArrowLeft` / `Alt+ArrowRight`, moves all its
   columns, with `onBeforeColumnReorder` and `onColumnReorder` raised once per
   column, and other columns move past it as a whole. `api.moveColumn()` moves

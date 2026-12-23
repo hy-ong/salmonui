@@ -83,6 +83,41 @@ export function headerBlockOf<Row>(columns: ColumnSnapshot<Row>, columnId: Colum
   return headerSpans(columns)?.blocks.get(columnId) ?? [columnId];
 }
 
+/**
+ * Widths of a heading's columns when together they become `total` px wide: in proportion to `widths`, in whole px.
+ * A column at its `minWidth` or `maxWidth` keeps it and the others share the rest.
+ */
+export function shareWidth<Row>(columns: readonly CompiledColumn<Row>[], widths: readonly number[], total: number): number[] {
+  const out = widths.slice();
+  let active = widths.map((_, i) => i);
+  let rest = total;
+  while (active.length > 0) {
+    const base = active.reduce((sum, i) => sum + (widths[i] as number), 0);
+    let over = 0;
+    const offs = active.map((i) => {
+      const { min, max } = (columns[i] as CompiledColumn<Row>).width;
+      const share = (rest * (widths[i] as number)) / base;
+      const off = (out[i] = Math.min(Math.max(share, min, 1), max)) - share;
+      over += off;
+      return off;
+    });
+    if (over === 0) break;
+    // The side that takes more keeps its limit; the others are shared again.
+    active = active.filter((i, k) => {
+      if ((offs[k] as number) * over <= 0) return true;
+      rest -= out[i] as number;
+      return false;
+    });
+  }
+  // Whole px that add up: each column ends at its rounded edge.
+  let edge = 0;
+  return out.map((width) => {
+    const start = Math.round(edge);
+    edge += width;
+    return Math.round(edge) - start;
+  });
+}
+
 /** A rendered center range grown so that no spanning heading is cut: the covered cells have no heading of their own to render. */
 export function wholeHeadings<Row>(columns: ColumnSnapshot<Row>, start: number, end: number): readonly [number, number] {
   const plan = headerSpans(columns);

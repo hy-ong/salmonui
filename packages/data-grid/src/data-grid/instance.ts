@@ -45,7 +45,7 @@ import { normalizeProps } from './normalize-props.js';
 import { BreakpointWatcher, inheritVisibleFrom } from './breakpoints.js';
 import { FEATURE_TRIGGERS } from './features/detect.js';
 import { readFeatures } from '#data-grid-features';
-import { headerBlockOf, headerSpans, headingOf, renewHeaderSpans } from './header-spans.js';
+import { headerBlockOf, headerSpans, headingOf, renewHeaderSpans, shareWidth } from './header-spans.js';
 import { featureSet, INERT_EDITING, INERT_ROW_DRAG, NO_FEATURES, type DataGridFeatureSet } from './features/inert.js';
 import type { DataGridFeature, DataGridFeatureName, DataGridFeatureUi, DataGridSpanPlanner, NormalizedProps } from './features/types.js';
 import { gridEvent, type DataGridEventSource } from '@salmonui/core/internal/events';
@@ -182,6 +182,14 @@ function sameList(a: readonly string[], b: readonly string[]): boolean {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
   return true;
+}
+
+function sameWidths(a: readonly number[], b: readonly number[]): boolean {
+  return a.every((w, i) => w === b[i]);
+}
+
+function sumOf(widths: readonly number[]): number {
+  return widths.reduce((sum, w) => sum + w, 0);
 }
 
 export class DataGridInstance<Row> {
@@ -1117,10 +1125,6 @@ export class DataGridInstance<Row> {
     return columnZone(this.engine.getSnapshot().columns, column.columnId);
   }
 
-  private zoneVar(column: CompiledColumn<Row>): string {
-    return `--salmon-data-grid-${this.zoneOf(column)}-width`;
-  }
-
   readonly onHeaderPointerDown = (event: ReactPointerEvent<HTMLElement>): void => {
     if (event.button !== 0) return;
     const target = event.target as Element;
@@ -1130,49 +1134,89 @@ export class DataGridInstance<Row> {
     if (target.closest('.salmon-data-grid-header-button')) return;
     const handle = target.closest<HTMLElement>('.salmon-data-grid-resize-handle');
     if (handle) {
-      if (this.canResize(column)) this.startResize(event, handle, column);
+      this.startResize(event, handle, this.resizeTargets(column));
       return;
     }
     if (this.canMove(column) || canGroupColumn(this, column)) this.startReorder(event, cell, column);
   };
 
-  private startResize(event: ReactPointerEvent<HTMLElement>, handle: HTMLElement, column: CompiledColumn<Row>): void {
+  /** The columns a heading's end edge resizes: the ones under it that can be resized. */
+  private resizeTargets(column: CompiledColumn<Row>): CompiledColumn<Row>[] {
+    return this.blockOf(column).flatMap((id) => {
+      const c = this.column(id);
+      return c && this.canResize(c) ? [c] : [];
+    });
+  }
+
+  private widthsOf(columns: readonly CompiledColumn<Row>[]): number[] {
+    const { widths } = this.layout.getColumnLayout();
+    return columns.map((c) => widths.get(c.columnId) ?? this.layout.config.defaultColumnWidth);
+  }
+
+  /** Raises a resize event for every column, or for the ones whose width is no longer in `last`; false when a handler prevented it. */
+  private raiseResize(
+    name: 'onColumnResizeStart' | 'onColumnResize' | 'onColumnResizeEnd',
+    source: DataGridEventSource,
+    columns: readonly CompiledColumn<Row>[],
+    widths: readonly number[],
+    previous: readonly number[],
+    last?: readonly number[],
+  ): boolean {
+    const type = name === 'onColumnResizeStart' ? 'columnResizeStart' : name === 'onColumnResize' ? 'columnResize' : 'columnResizeEnd';
+    let proceed = true;
+    columns.forEach((column, i) => {
+      const width = widths[i] as number;
+      const handler = this.props[name];
+      if (!handler || width === last?.[i]) return;
+      const event = gridEvent<DataGridColumnResizeEvent>(type, source, { field: column.columnId, width, previousWidth: previous[i] as number });
+      handler(event);
+      if (event.defaultPrevented) proceed = false;
+    });
+    return proceed;
+  }
+
+  /** Commits resized widths; `resizeMode: 'auto'` keeps them and re-fits the other columns. */
+  private commitWidths(source: DataGridEventSource, columns: readonly CompiledColumn<Row>[], widths: readonly number[]): CommandResult {
+    const [first] = columns;
+    if (first && columns.length === 1 && !this.layout.isFitting()) return this.dispatchFrom(source, { type: 'columns.setWidth', columnId: first.columnId, width: widths[0] as number });
+    return this.dispatchFrom(source, { type: 'columns.setWidths', widths: this.fittedWidths(new Map(columns.map((c, i) => [c.columnId, widths[i] as number]))) });
+  }
+
+  private startResize(event: ReactPointerEvent<HTMLElement>, handle: HTMLElement, columns: readonly CompiledColumn<Row>[]): void {
     const root = this.root;
-    if (!root) return;
+    const [first] = columns;
+    if (!root || !first) return;
     event.preventDefault();
     event.stopPropagation();
     const layout = this.layout.getColumnLayout();
-    const startWidth = layout.widths.get(column.columnId) ?? this.layout.config.defaultColumnWidth;
-    const zone = this.zoneOf(column);
+    const starts = this.widthsOf(columns);
+    const total = sumOf(starts);
+    // A heading's columns are in one pin zone.
+    const zone = this.zoneOf(first);
     const zoneWidth = zone === 'left' ? layout.leftWidth : zone === 'right' ? layout.rightWidth : layout.centerWidth;
     const startX = event.clientX;
     const pointerId = event.pointerId;
-    let width = startWidth;
-    const field = column.columnId;
-    const p = this.props;
-    if (p.onColumnResizeStart) {
-      const start = gridEvent<DataGridColumnResizeEvent>('columnResizeStart', 'pointer', { field, width: startWidth, previousWidth: startWidth });
-      p.onColumnResizeStart(start);
-      if (start.defaultPrevented) return;
-    }
+    let widths: readonly number[] = starts;
+    if (!this.raiseResize('onColumnResizeStart', 'pointer', columns, starts, starts)) return;
     handle.setPointerCapture(pointerId);
     root.dataset['resizing'] = '';
     let fitted: ColumnLayout | null = null;
-    const write = (w: number): void => {
-      fitted = this.layout.previewResize(new Map([[column.columnId, w]]));
+    const write = (next: readonly number[]): void => {
+      fitted = this.layout.previewResize(new Map(columns.map((c, i) => [c.columnId, next[i] as number])));
       if (fitted) return writeLayoutVars(root, fitted); // resizeMode 'auto'
-      const delta = w - startWidth;
-      root.style.setProperty(widthVar(column.leafIndex), `${w}px`);
-      root.style.setProperty(this.zoneVar(column), `${zoneWidth + delta}px`);
+      const delta = sumOf(next) - total;
+      columns.forEach((c, i) => root.style.setProperty(widthVar(c.leafIndex), `${next[i]}px`));
+      root.style.setProperty(`--salmon-data-grid-${zone}-width`, `${zoneWidth + delta}px`);
       root.style.setProperty('--salmon-data-grid-total-width', `${layout.totalWidth + delta}px`);
     };
     const move = (e: PointerEvent): void => {
       const dx = (e.clientX - startX) * (this.rtl ? -1 : 1);
-      const next = clampColumnWidth(column, startWidth + dx);
-      if (next === width) return;
-      width = next;
+      const next = shareWidth(columns, starts, total + dx);
+      if (sameWidths(next, widths)) return;
+      const last = widths;
+      widths = next;
       write(next); // DOM only: zero React commits per drag frame
-      if (this.props.onColumnResize) this.props.onColumnResize(gridEvent<DataGridColumnResizeEvent>('columnResize', 'pointer', { field, width: next, previousWidth: startWidth }));
+      this.raiseResize('onColumnResize', 'pointer', columns, next, starts, last);
     };
     const end = (): void => {
       handle.removeEventListener('pointermove', move);
@@ -1181,23 +1225,11 @@ export class DataGridInstance<Row> {
       if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId);
       delete root.dataset['resizing'];
       this.suppressClick = true;
-      if (width === startWidth) {
-        if (fitted) writeLayoutVars(root, this.layout.getColumnLayout());
-        if (this.props.onColumnResizeEnd) this.props.onColumnResizeEnd(gridEvent<DataGridColumnResizeEvent>('columnResizeEnd', 'pointer', { field, width, previousWidth: startWidth }));
-        return;
-      }
-      if (fitted) {
-        const result = this.dispatchFrom('pointer', { type: 'columns.setWidths', widths: fitWidthsOf(this.engine.getSnapshot().columns.visible, fitted) });
-        const final = this.layout.getColumnLayout();
-        writeLayoutVars(root, final);
-        const committed = result.status === 'applied' ? final.widths.get(column.columnId) : startWidth;
-        if (this.props.onColumnResizeEnd) this.props.onColumnResizeEnd(gridEvent<DataGridColumnResizeEvent>('columnResizeEnd', 'pointer', { field, width: committed ?? startWidth, previousWidth: startWidth }));
-        return;
-      }
-      const result = this.dispatchFrom('pointer', { type: 'columns.setWidth', columnId: column.columnId, width });
-      const committed = this.layout.getColumnLayout().widths.get(column.columnId);
-      if (result.status !== 'applied' || committed !== width) write(committed ?? startWidth);
-      if (this.props.onColumnResizeEnd) this.props.onColumnResizeEnd(gridEvent<DataGridColumnResizeEvent>('columnResizeEnd', 'pointer', { field, width: committed ?? startWidth, previousWidth: startWidth }));
+      if (!sameWidths(widths, starts)) this.commitWidths('pointer', columns, widths);
+      const committed = this.widthsOf(columns);
+      if (fitted) writeLayoutVars(root, this.layout.getColumnLayout());
+      else if (!sameWidths(committed, widths)) write(committed);
+      this.raiseResize('onColumnResizeEnd', 'pointer', columns, committed, starts);
     };
     handle.addEventListener('pointermove', move);
     handle.addEventListener('pointerup', end);
@@ -1378,7 +1410,8 @@ export class DataGridInstance<Row> {
     const target = event.target as Element;
     if (!target.closest('.salmon-data-grid-resize-handle')) return;
     const column = this.column(target.closest<HTMLElement>('[data-column-id]')?.dataset['columnId']);
-    if (column && this.canResize(column)) this.autoSizeColumns([column.columnId], 'pointer');
+    const targets = column ? this.resizeTargets(column) : [];
+    if (targets.length) this.autoSizeColumns(targets.map((c) => c.columnId), 'pointer');
   };
 
   /**
@@ -1414,41 +1447,33 @@ export class DataGridInstance<Row> {
         return true;
       }
       case 'resizeNarrower':
-      case 'resizeWider': {
-        if (!this.canResize(column)) return false;
+      case 'resizeWider':
+      case 'autoSize': {
+        const targets = this.resizeTargets(column);
+        if (!targets.length) return false;
+        const widths = this.widthsOf(targets);
+        if (kind === 'autoSize') {
+          const measured = this.measureColumns(targets.map((c) => c.columnId));
+          if (measured.size) this.keyboardResize(targets, targets.map((c, i) => measured.get(c.columnId) ?? (widths[i] as number)));
+          return true;
+        }
         // Visual: in RTL the column end is on the left, so ArrowLeft widens.
         const visual = kind === 'resizeWider' ? 1 : -1;
-        const width = this.layout.getColumnLayout().widths.get(column.columnId) ?? this.layout.config.defaultColumnWidth;
-        this.keyboardResize(column, clampColumnWidth(column, width + 10 * visual * (this.rtl ? -1 : 1)));
-        return true;
-      }
-      case 'autoSize': {
-        if (!this.canResize(column)) return false;
-        const width = this.measureColumns([column.columnId]).get(column.columnId);
-        if (width !== undefined) this.keyboardResize(column, width);
+        this.keyboardResize(targets, shareWidth(targets, widths, sumOf(widths) + 10 * visual * (this.rtl ? -1 : 1)));
         return true;
       }
     }
   }
 
   /** A keyboard resize step: the same start / resize / end events as a pointer drag. */
-  private keyboardResize(column: CompiledColumn<Row>, width: number): void {
-    const field = column.columnId;
-    const previousWidth = this.layout.getColumnLayout().widths.get(field) ?? this.layout.config.defaultColumnWidth;
-    const p = this.props;
-    if (p.onColumnResizeStart) {
-      const start = gridEvent<DataGridColumnResizeEvent>('columnResizeStart', 'keyboard', { field, width: previousWidth, previousWidth });
-      p.onColumnResizeStart(start);
-      if (start.defaultPrevented) return;
+  private keyboardResize(columns: readonly CompiledColumn<Row>[], widths: readonly number[]): void {
+    const previous = this.widthsOf(columns);
+    if (!this.raiseResize('onColumnResizeStart', 'keyboard', columns, previous, previous)) return;
+    if (!sameWidths(widths, previous)) {
+      this.raiseResize('onColumnResize', 'keyboard', columns, widths, previous, previous);
+      this.commitWidths('keyboard', columns, widths);
     }
-    if (width !== previousWidth) {
-      if (this.props.onColumnResize) this.props.onColumnResize(gridEvent<DataGridColumnResizeEvent>('columnResize', 'keyboard', { field, width, previousWidth }));
-      // `resizeMode: 'auto'`: the column keeps the new width and the others re-fit, as after a pointer resize.
-      if (this.layout.isFitting()) this.dispatchFrom('keyboard', { type: 'columns.setWidths', widths: this.fittedWidths(new Map([[field, width]])) });
-      else this.dispatchFrom('keyboard', { type: 'columns.setWidth', columnId: field, width });
-    }
-    const committed = this.layout.getColumnLayout().widths.get(field) ?? previousWidth;
-    if (this.props.onColumnResizeEnd) this.props.onColumnResizeEnd(gridEvent<DataGridColumnResizeEvent>('columnResizeEnd', 'keyboard', { field, width: committed, previousWidth }));
+    this.raiseResize('onColumnResizeEnd', 'keyboard', columns, this.widthsOf(columns), previous);
   }
 
   /** Restores header focus after a keyboard reorder moved the element. */

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { FocusState } from '@salmonui/data-grid/engine';
 import type { DataGridColumn } from '@salmonui/data-grid';
-import { headerBlockOf, wholeHeadings } from '../dist/data-grid/header-spans.js';
+import { headerBlockOf, shareWidth, wholeHeadings } from '../dist/data-grid/header-spans.js';
 import { count, newInstance, people, render, type Person } from './fixtures.ts';
 
 const columns: readonly DataGridColumn<Person>[] = [
@@ -76,6 +76,27 @@ describe('headerColSpan', () => {
     sync([0, 1, 2, 3]);
     assert.deepEqual(visible(), ['id', 'name', 'age', 'active']);
     assert.deepEqual(block(), ['name', 'age']);
+  });
+
+  it('resizes its columns in proportion to their widths, within their limits', () => {
+    const events: string[] = [];
+    const instance = newInstance<Person>(
+      {
+        data: people(5),
+        columns: [columns[0], { ...columns[1], width: 100 }, { ...columns[2], width: 300, maxWidth: 306 }, columns[3]],
+        resizable: true,
+        'aria-label': 'People',
+        onColumnResizeEnd: (e: { field: string; width: number; previousWidth: number }) => events.push(`${e.field}:${e.previousWidth}:${e.width}`),
+      },
+      ':hs2:',
+    );
+    assert.equal(instance.headerCommand('resizeWider', 'name'), true);
+    // 10 px as 2.5 + 7.5; the second column stops at 306.
+    assert.deepEqual(events, ['name:100:104', 'age:300:306']);
+    const { byId } = instance.engine.getSnapshot().columns;
+    const pair = [byId.get('name'), byId.get('age')] as never;
+    assert.deepEqual(shareWidth(pair, [100, 300], 200), [50, 150]);
+    assert.deepEqual(shareWidth(pair, [100, 300], 401).reduce((a, b) => a + b), 401);
   });
 
   it('a rendered column range that cuts a heading grows to the whole heading', () => {
