@@ -15,6 +15,7 @@ export function FunnelChart(props: FunnelChartProps): ReactNode {
   const outside = typeof labelsOpt === 'object' && labelsOpt.position === 'outside';
   return (
     <AccumulationFigure
+      name="FunnelChart"
       base={props}
       family="salmon-funnel-chart"
       kind={shape === 'pyramid' ? text.pyramidChart : text.funnelChart}

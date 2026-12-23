@@ -132,6 +132,7 @@
   max-inline-size: 100%;
 }
 
+/* A Text or Link stays inline-level: the same box before and after measuring. */
 :is(span, a).salmon-typography[data-lines],
 span.salmon-typography-row[data-lines] {
   display: inline-flex;
@@ -190,7 +191,30 @@ span.salmon-typography-row[data-lines] {
   display: block;
 }
 
-.salmon-typography-row[data-inline] > .salmon-typography { display: inline; }
+/* Expanded, a Text or Link flows with the text around it. */
+:is(span, a).salmon-typography[data-inline],
+span.salmon-typography-row[data-inline] {
+  display: inline;
+}
+
+:is(span, a).salmon-typography:is([data-inline='clamp'], [data-inline='cut']),
+span.salmon-typography-row:is([data-inline='clamp'], [data-inline='cut']) {
+  display: inline-block;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  vertical-align: bottom;
+}
+
+/* Cut text has filled its lines; its width must not follow the shorter text. */
+:is(span, a).salmon-typography[data-inline='cut'],
+span.salmon-typography-row[data-inline='cut'] {
+  inline-size: 100%;
+}
+
+.salmon-typography-row[data-inline] > .salmon-typography.salmon-typography {
+  display: inline;
+  vertical-align: baseline;
+}
 
 /* One child of the text, no box of its own. */
 .salmon-typography-piece { display: contents; }

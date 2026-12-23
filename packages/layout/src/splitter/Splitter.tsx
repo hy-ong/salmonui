@@ -297,7 +297,9 @@ export function Splitter(props: SplitterProps): ReactElement {
       onMove: (d) => {
         const delta = logical(d.dx, d.dy);
         if (!lazy) {
-          latest.current.onResize?.(r.apply(delta));
+          // Not inside the optional call: without `onResize` its arguments are not evaluated.
+          const next = r.apply(delta);
+          latest.current.onResize?.(next);
           return;
         }
         // Only the separator moves; `logical` turns the offset back into a physical one under RTL.

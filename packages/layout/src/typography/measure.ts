@@ -56,14 +56,18 @@ export function fitSuffix(content: HTMLElement, text: string, suffix: string, li
   return result;
 }
 
-/** Where a text of several pieces is cut: the pieces before `index` show, then `text` of that piece (`null`: it is an element and is left out). */
+/**
+ * Where a text of several pieces is cut: the pieces before `index` show, then `text` of that piece
+ * (`null`: it is an element and is left out). `rest` is the full text from that piece on.
+ */
 export interface InlineCut {
   readonly index: number;
   readonly text: string | null;
+  readonly rest: string;
 }
 
 export interface InlineOptions {
-  /** The block the text and its buttons flow in. */
+  /** The box the text and its buttons flow in: a block, or an inline block. */
   readonly host: HTMLElement;
   /** The text element inside `host`. */
   readonly content: HTMLElement;
@@ -81,9 +85,10 @@ export interface InlineOptions {
 /**
  * Cuts the text so that it, an ellipsis, the suffix and the buttons after it
  * fill `lines` lines. `cut` is null when nothing is cut, and when not even the
- * first piece fits. Measures on a hidden copy of `host`; null when it is not laid out.
+ * first piece fits. `fills`: the whole text is as wide as the room, so not only forced breaks make its lines.
+ * Measures on a hidden copy of `host`; null when it is not laid out.
  */
-export function fitInline(options: InlineOptions): { readonly truncated: boolean; readonly text: string; readonly cut: InlineCut | null } | null {
+export function fitInline(options: InlineOptions): { readonly truncated: boolean; readonly text: string; readonly cut: InlineCut | null; readonly fills: boolean } | null {
   const { host, content, expand, depth, pieces, suffix, lines } = options;
   const doc = host.ownerDocument;
   if (host.offsetWidth === 0 || !host.parentNode) return null;
@@ -104,18 +109,20 @@ export function fitInline(options: InlineOptions): { readonly truncated: boolean
 
   for (const el of [clone, ...clone.children]) for (const name of ['data-lines', 'data-suffix']) el.removeAttribute(name);
   for (const el of [clone, ...clone.querySelectorAll('[id]')]) el.removeAttribute('id');
-  clone.setAttribute('data-inline', '');
+  clone.setAttribute('data-inline', 'clamp');
   clone.setAttribute('aria-hidden', 'true');
   clone.setAttribute('inert', '');
-  Object.assign(clone.style, { position: 'absolute', visibility: 'hidden', inlineSize: getComputedStyle(host).inlineSize, maxInlineSize: 'none', blockSize: 'auto', minBlockSize: '0', maxBlockSize: 'none' });
+  const { display, inlineSize } = getComputedStyle(host);
+  Object.assign(clone.style, { visibility: 'hidden', maxInlineSize: 'none', blockSize: 'auto', minBlockSize: '0', maxBlockSize: 'none' });
 
   const units = pieces ? pieces.map((piece) => (typeof piece === 'string' || typeof piece === 'number' ? graphemes(String(piece)) : null)) : [graphemes(options.text ?? '')];
-  const slots = (pieces ? Array.from(target.children) : [doc.createElement('span')]) as HTMLElement[];
+  // After the pieces of a cut text come the ellipsis and the text left out.
+  const slots = (pieces ? Array.from(target.children).slice(0, pieces.length) : [doc.createElement('span')]) as HTMLElement[];
   const end = doc.createTextNode('');
   /** Shows the first `count` units (a character of a string, or a whole element); all of them without a count. */
-  const write = (count?: number): InlineCut | null => {
+  const write = (count?: number): Omit<InlineCut, 'rest'> | null => {
     let left = count ?? Infinity;
-    let cut: InlineCut | null = null;
+    let cut: Omit<InlineCut, 'rest'> | null = null;
     for (const [index, slot] of slots.entries()) {
       const unit = units[index];
       const size = unit ? unit.length : 1;
@@ -130,8 +137,22 @@ export function fitInline(options: InlineOptions): { readonly truncated: boolean
     return cut;
   };
 
+  target.replaceChildren(...slots, end);
+  write();
+  const texts = slots.map((slot) => slot.textContent ?? '');
   host.parentNode.insertBefore(clone, host.nextSibling);
   try {
+    // An inline block is as wide as its text, which is cut: the room is that of its containing block.
+    let width = inlineSize;
+    let fills = true;
+    if (display.startsWith('inline')) {
+      Object.assign(clone.style, { inlineSize: 'fit-content', maxInlineSize: '100%' });
+      const natural = clone.offsetWidth;
+      Object.assign(clone.style, { inlineSize: '100%', maxInlineSize: 'none' });
+      width = getComputedStyle(clone).inlineSize;
+      fills = natural >= clone.offsetWidth;
+    }
+    Object.assign(clone.style, { position: 'absolute', inlineSize: width });
     /** Height of `count` lines, with the buttons on the last one. */
     const height = (count: number): number => {
       target.replaceChildren();
@@ -147,7 +168,7 @@ export function fitInline(options: InlineOptions): { readonly truncated: boolean
     controls.hidden = controls.childElementCount === 1;
     write();
     const text = target.textContent ?? '';
-    if (clone.offsetHeight <= max) return { truncated: false, text, cut: null };
+    if (clone.offsetHeight <= max) return { truncated: false, text, cut: null, fills };
 
     button.hidden = false;
     controls.hidden = false;
@@ -160,7 +181,7 @@ export function fitInline(options: InlineOptions): { readonly truncated: boolean
       else high = middle - 1;
     }
     const cut = write(low);
-    return { truncated: true, text, cut: cut?.index === 0 && cut.text === null ? null : cut };
+    return { truncated: true, text, cut: !cut || (cut.index === 0 && cut.text === null) ? null : { ...cut, rest: texts.slice(cut.index).join('') }, fills };
   } finally {
     clone.remove();
   }

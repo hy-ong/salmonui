@@ -11,6 +11,7 @@ import { Children, isValidElement, lazy, Suspense, useEffect, useId, useMemo, us
 import { lineHeight, nearestSorted, pct, textWidth, type LegendLayout } from '#viz';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
+import { emptyContent } from '../internal/viz/empty.js';
 import { warnOnce } from '@salmonui/core/internal/dev';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { useStableHandle } from '../internal/handle.js';
@@ -184,6 +185,7 @@ export function Chart(props: ChartProps): ReactNode {
   const legendToggle = legendOpt.toggle !== false && (legendOpt.mode ?? 'series') === 'series';
   const text = { ...DEFAULT_TEXT, ...ownText };
   const renderer = props.renderer ?? 'svg';
+  const empty = model.empty ? emptyContent('Chart', props.renderEmpty) : undefined;
   const canvas = renderer === 'canvas' || (renderer === 'auto' && model.drawnPoints > 20_000);
   const selectedKeys = useMemo(() => new Set(selected.map((p) => `${p.seriesId}:${p.index}`)), [selected]);
   const dimmed = useMemo(() => {
@@ -573,16 +575,16 @@ export function Chart(props: ChartProps): ReactNode {
       extra={{ onClick: props.onClick, onDoubleClick: props.onDoubleClick, onContextMenu: props.onContextMenu, onPointerDown: props.onPointerDown, onPointerUp: props.onPointerUp, onPointerMove: props.onPointerMove, onPointerLeave: props.onPointerLeave }}
     >
       <div ref={svgHost} className="salmon-chart-drawing" onClick={props.onAxisLabelClick || props.onAxisLabelGroupClick ? onDrawingClick : undefined}>
-        <ChartSvg model={model} clipId={`${uid}-clip`} canvas={canvas} legendItems={legendItems} legendPage={legendPage} selected={selectedKeys} dimmed={dimmed} highlighted={highlightId} emptyText={polarOn && !polar ? '' : text.noData} renderEmpty={props.renderEmpty} pointContent={pointContent} legendCustom={customLegend} />
+        <ChartSvg model={model} clipId={`${uid}-clip`} canvas={canvas} legendItems={legendItems} legendPage={legendPage} selected={selectedKeys} dimmed={dimmed} highlighted={highlightId} emptyText={polarOn && !polar ? '' : text.noData} customEmpty={empty !== undefined} pointContent={pointContent} legendCustom={customLegend} />
       </div>
       {canvas ? (
         <div className="salmon-viz-canvas" style={{ left: pct(plot.x - 1, model.width), top: pct(plot.y - 1, model.height), width: pct(plot.width + 2, model.width), height: pct(plot.height + 2, model.height) }}>
           <VizCanvas marks={canvasMarks} originX={plot.x - 1} originY={plot.y - 1} width={Math.ceil(plot.width + 2)} height={Math.ceil(plot.height + 2)} className="salmon-chart-canvas" />
         </div>
       ) : null}
-      {model.empty && props.renderEmpty ? (
+      {empty !== undefined ? (
         <div className="salmon-chart-empty" style={{ left: pct(plot.x, model.width), top: pct(plot.y, model.height), width: pct(plot.width, model.width), height: pct(plot.height, model.height) }}>
-          {props.renderEmpty()}
+          {empty}
         </div>
       ) : null}
       {hydrated ? (

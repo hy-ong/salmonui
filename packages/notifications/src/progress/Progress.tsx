@@ -1,5 +1,6 @@
 // Progress and Meter. Renders in Server
-// Components: no hooks, the root is the `Sized` client island. Values are inline custom properties
+// Components: no hooks; the size of `ConfigProvider` is read by client islands (`Sized`, and for the
+// round shapes round.tsx). Values are inline custom properties
 // (`--salmon-progress-value`, `--salmon-progress-buffer`), so server and
 // client markup match, a value change is one style write, and the CSS does
 // the drawing: a scaled bar for `linear`, one inline SVG with
@@ -9,6 +10,8 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';
 import { Sized } from '@salmonui/core/internal/sized';
 import { formatPercent } from '../internal/format.js';
+import { RoundCircle, RoundRoot } from './round.js';
+import { COMPACT, ringOf, SIZES } from './sizes.js';
 
 /** Color role: the neutral scale plus the five theme seeds. */
 export type ProgressTone = 'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger';
@@ -123,9 +126,6 @@ export type MeterProps = ProgressBaseProps &
     value: number;
   };
 
-const SIZES: Record<ProgressSize, number> = { sm: 32, md: 48, lg: 64 };
-/** Round shapes up to this diameter have no room for text: the label is a tooltip. */
-const COMPACT = 32;
 /** Arcs a gradient is drawn with on a round shape. */
 const ARCS = 24;
 // 16x16 stroke glyphs: a check and a cross.
@@ -205,11 +205,10 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
   const completed = whole(done);
   const buffered = whole(buffer == null ? null : share(buffer));
   const linear = shape === 'linear';
-  const size = ownSize ?? 'md';
-  const diameter = typeof size === 'number' ? size : SIZES[size];
-  // SVG user units: the viewBox is 100 wide, so the stroke scales with the diameter.
-  const stroke = ((thickness ?? (linear ? 0 : diameter / 8)) / diameter) * 100;
-  const r = 50 - stroke / 2;
+  // Without its own size a round shape has the provider's: a stroke in pixels is then sized by
+  // `RoundCircle`; the default stroke is the same part of every diameter.
+  const diameter = typeof ownSize === 'number' ? ownSize : SIZES[ownSize ?? 'md'];
+  const ring = ringOf(diameter, thickness);
   // Every visible arc is 100 path units long, whatever part of the circle it covers.
   const gap = clamp(gapAngle, 0, 295);
   const pathLength = shape === 'semicircle' ? 200 : shape === 'dashboard' ? 36000 / (360 - gap) : 100;
@@ -232,16 +231,17 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
     '--salmon-progress-success': completed ?? undefined,
     '--salmon-progress-segments': segments,
     '--salmon-progress-segment-gap': segmentGap == null ? undefined : `${segmentGap}${linear ? 'px' : 'deg'}`,
-    '--salmon-progress-size': typeof size === 'number' ? `${size}px` : undefined,
+    '--salmon-progress-size': typeof ownSize === 'number' ? `${ownSize}px` : undefined,
     '--salmon-progress-thickness': thickness == null ? undefined : `${thickness}px`,
     '--salmon-progress-c': plain,
     '--salmon-progress-rail': trackColor,
     '--salmon-progress-gap': shape === 'dashboard' ? `${gap}deg` : undefined,
   } as CSSProperties;
   // The round line cap draws a dot on an empty arc: no cap at 0.
-  const circle = (part: string, filled?: number | null, own?: CSSProperties, key?: number) => (
-    <circle key={key} className={`salmon-progress-${part}`} style={filled === 0 || own ? { ...own, ...(filled === 0 ? { strokeLinecap: 'butt' as const } : null) } : undefined} cx="50" cy="50" r={r} strokeWidth={stroke} pathLength={pathLength} />
-  );
+  const circle = (part: string, filled?: number | null, own?: CSSProperties, key?: number) => {
+    const shared = { className: `salmon-progress-${part}`, style: filled === 0 || own ? { ...own, ...(filled === 0 ? { strokeLinecap: 'butt' as const } : null) } : undefined, cx: '50', cy: '50', pathLength };
+    return ownSize === undefined && thickness !== undefined ? <RoundCircle key={key} {...shared} thickness={thickness} /> : <circle key={key} {...shared} {...ring} />;
+  };
   // One arc from `start` to `end` (0..1 of the visible arc) in one color.
   const arc = (key: number, start: number, end: number, strokeColor: string | undefined, cap: boolean) =>
     circle('bar', undefined, { stroke: strokeColor, strokeDasharray: `${(end - start) * 100} 999`, strokeDashoffset: -start * 100, ...(cap ? null : { strokeLinecap: 'butt' as const }) }, key);
@@ -254,37 +254,33 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
     return circle('bar', filled);
   };
   const inside = linear && labelPlacement === 'inside';
-  return (
-    <Sized
-      as="div"
-      fallback="md"
-      {...dom}
-      ref={ref}
-      role={role}
-      aria-valuemin={min}
-      aria-valuemax={max}
-      aria-valuenow={value ?? undefined}
-      aria-valuetext={valueText}
-      className={`salmon-${role === 'meter' ? 'meter salmon-progress' : 'progress'}${className ? ` ${className}` : ''}`}
-      style={vars}
-      data-shape={shape}
-      data-tone={(typeof tone === 'function' ? tone(value) : tone) ?? (status === 'success' ? 'success' : status === 'exception' ? 'danger' : 'primary')}
-      // The diameter of a round shape is computed here, so only a bar follows the provider.
-      data-size={typeof ownSize === 'number' ? null : (ownSize ?? (linear ? undefined : 'md'))}
-      data-status={status === 'normal' ? undefined : status}
-      data-color={plain ? '' : undefined}
-      data-cap={lineCap}
-      data-gap={shape === 'dashboard' ? gapPlacement : undefined}
-      data-indeterminate={value == null ? '' : undefined}
-      data-striped={striped && linear ? '' : undefined}
-      data-segments={segments ? '' : undefined}
-      data-segment-colors={linear && colors ? '' : undefined}
-      data-compact={!linear && diameter <= COMPACT ? '' : undefined}
-      data-label-placement={inside ? 'inside' : undefined}
-      data-label-align={linear ? labelAlign : undefined}
-      // A short bar cannot hold its label: it then sits on the track, in the text color.
-      data-label-overflow={inside && (filled ?? 0) < 0.15 ? '' : undefined}
-    >
+  const root = {
+    ...dom,
+    ref,
+    role,
+    'aria-valuemin': min,
+    'aria-valuemax': max,
+    'aria-valuenow': value ?? undefined,
+    'aria-valuetext': valueText,
+    className: `salmon-${role === 'meter' ? 'meter salmon-progress' : 'progress'}${className ? ` ${className}` : ''}`,
+    style: vars,
+    'data-shape': shape,
+    'data-tone': (typeof tone === 'function' ? tone(value) : tone) ?? (status === 'success' ? 'success' : status === 'exception' ? 'danger' : 'primary'),
+    'data-status': status === 'normal' ? undefined : status,
+    'data-color': plain ? '' : undefined,
+    'data-cap': lineCap,
+    'data-gap': shape === 'dashboard' ? gapPlacement : undefined,
+    'data-indeterminate': value == null ? '' : undefined,
+    'data-striped': striped && linear ? '' : undefined,
+    'data-segments': segments ? '' : undefined,
+    'data-segment-colors': linear && colors ? '' : undefined,
+    'data-label-placement': inside ? 'inside' : undefined,
+    'data-label-align': linear ? labelAlign : undefined,
+    // A short bar cannot hold its label: it then sits on the track, in the text color.
+    'data-label-overflow': inside && (filled ?? 0) < 0.15 ? '' : undefined,
+  };
+  const content = (
+    <>
       {linear ? (
         <div className="salmon-progress-track">
           {buffer == null ? null : <div className="salmon-progress-buffer" />}
@@ -300,6 +296,12 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
         </svg>
       )}
       {shown == null || shown === '' ? null : <span className="salmon-progress-label">{shown}</span>}
+    </>
+  );
+  if (!linear && ownSize === undefined) return <RoundRoot {...root}>{content}</RoundRoot>;
+  return (
+    <Sized as="div" fallback="md" {...root} data-size={typeof ownSize === 'number' ? null : ownSize} data-compact={!linear && diameter <= COMPACT ? '' : undefined}>
+      {content}
     </Sized>
   );
 }

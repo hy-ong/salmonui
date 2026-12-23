@@ -20,7 +20,8 @@ export interface ChartSvgProps {
   /** Series under legend hover or focus (`data-highlighted`). */
   readonly highlighted?: string | null | undefined;
   readonly emptyText: string;
-  readonly renderEmpty?: (() => ReactNode) | undefined;
+  /** Custom content covers the empty plot: no text. */
+  readonly customEmpty?: boolean | undefined;
   /** Custom marker and data label content per point, or undefined. */
   readonly pointContent?: ((kind: 'marker' | 'label', seriesId: string, index: number) => ReactNode) | undefined;
   /** Legend items drawn as HTML content instead. */
@@ -228,7 +229,7 @@ export function ChartSvg(props: ChartSvgProps): ReactNode {
         ))}
       </g>
       {model.empty ? (
-        props.renderEmpty ? null : (
+        props.customEmpty ? null : (
           <text className="salmon-viz-empty" x={n2(plot.x + plot.width / 2)} y={n2(plot.y + plot.height / 2)} textAnchor="middle">
             {props.emptyText}
           </text>

@@ -13,7 +13,8 @@
 // or the DOM, never in React state.
 
 import { computeRange, createVariableRowMetrics, type VariableRowMetrics } from '@salmonui/core/virtual';
-import { Children, isValidElement, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { Children, isValidElement, use, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
@@ -282,6 +283,8 @@ export function ConversationRoot(props: ConversationProps): ReactNode {
   });
 
   const setSize = hasOlder ? -1 : ids.length;
+  const empty = ids.length > 0 ? null : renderEmpty ? renderEmpty() : use(ConfigContext)?.renderEmpty?.('Conversation');
+  const hasEmpty = empty !== undefined && empty !== null && empty !== false;
   return (
     <ConversationInstanceContext value={instance}>
       <ConversationConfigContext value={config}>
@@ -314,7 +317,7 @@ export function ConversationRoot(props: ConversationProps): ReactNode {
                 </div>
               ) : null}
               <div className="salmon-conversation-spacer" data-edge="start" aria-hidden="true" />
-              {ids.length === 0 && renderEmpty ? <div className="salmon-conversation-empty">{renderEmpty()}</div> : null}
+              {hasEmpty ? <div className="salmon-conversation-empty">{empty}</div> : null}
               <Feed instance={instance} geometry={geometry} setSize={setSize} busy={loadingOlder} label={config.text('feedLabel')} className={classNames?.feed} style={styles?.feed} />
               <div className="salmon-conversation-spacer" data-edge="end" aria-hidden="true" />
             </div>

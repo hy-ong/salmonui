@@ -39,10 +39,10 @@ text. Colors, density and fonts stay in
 
 | Setting | Components |
 | --- | --- |
-| `size` | Every field, Button, ToggleButton, ButtonGroup, ToggleButtonGroup, SegmentedControl, MenuButton, SplitButton, Tag, TagGroup, Tabs, Accordion, Stepper, Pager, Table, List, Descriptions, Compact.Addon, Avatar, Spinner, SkeletonAvatar, SkeletonButton, SkeletonInput, linear Progress and Meter, DateField, TimeField |
+| `size` | Every field, Button, ToggleButton, ButtonGroup, ToggleButtonGroup, SegmentedControl, MenuButton, SplitButton, Tag, TagGroup, Tabs, Accordion, Stepper, Pager, Table, List, Descriptions, Compact.Addon, Avatar, Spinner, SkeletonAvatar, SkeletonButton, SkeletonInput, Badge, Progress and Meter, DateField, TimeField |
 | `disabled` | Every field, Button, ToggleButton, ButtonGroup, ToggleButtonGroup, SegmentedControl, PeriodSelector, MenuButton, SplitButton, Tag, TagGroup, Tabs, Accordion, Pager, Toolbar, TreeView, Breadcrumbs, Splitter, Calendar, RangeCalendar, DateField, TimeField, InlineEdit, MarkdownEditor, RichTextEditor, QueryBuilder, RangeSelector, Conversation.Composer |
 | `variant` | TextField, SearchField, TextArea, NumberField, MaskedField, ColorField, OtpField, Select, Combobox, AutoComplete, Cascader, TreeSelect, DatePicker, DateRangePicker, TimePicker, TimeRangePicker |
-| `renderEmpty` | Select, Combobox, Cascader, TreeSelect, Listbox, Transfer, Mention, DataGrid, List |
+| `renderEmpty` | Select, Combobox, Cascader, TreeSelect, Listbox, Transfer, Mention, DataGrid, List, Chart (also inside StockChart and BulletChart), PieChart, FunnelChart, Conversation |
 | `popupContainer` | Popover, Popconfirm, Tooltip, Tour, Dialog with `modal={false}`, MenuButton, SplitButton, ContextMenu, Select, Combobox, AutoComplete, Cascader, TreeSelect, Mention, ColorPicker, InlineEdit, the menus of Tabs, Toolbar, MarkdownEditor and DataGrid, the tooltips of Gantt and Scheduler |
 | `spinnerIndicator` | Spinner |
 
@@ -54,23 +54,20 @@ text. Colors, density and fonts stay in
 
 ## Application shell
 
-Mount the toast region and the dialog queue once, near the root:
+[`AppProvider`](/docs/layout/app-provider) mounts the toast region and the
+dialog queue once, near the root:
 
 ```tsx
 'use client';
 import type { ReactNode } from 'react';
 import { ConfigProvider } from '@salmonui/core/config';
-import { Toaster } from '@salmonui/notifications/toast';
-import { DialogProvider } from '@salmonui/overlays/dialog';
-import '@salmonui/notifications/toast/styles.css';
-import '@salmonui/overlays/dialog/styles.css';
+import { AppProvider } from '@salmonui/overlays/app';
+import '@salmonui/overlays/app/styles.css';
 
 export function App({ children }: { children: ReactNode }) {
   return (
     <ConfigProvider size="md">
-      <Toaster>
-        <DialogProvider>{children}</DialogProvider>
-      </Toaster>
+      <AppProvider>{children}</AppProvider>
     </ConfigProvider>
   );
 }

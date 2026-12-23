@@ -689,6 +689,9 @@ export const BUDGETS = [
   // 3.64 KB (2026-12-10): the title endAdornment, measured 3.47 KB + 5 %.
   // 3.75 KB (2026-12-22): component review fixes, measured 3.71 KB.
   { name: '@salmonui/overlays/dialog/styles.css', css: ['@salmonui/overlays/dialog/styles.css'], budget: 4.53 * KB, external: [] }, // Component parity (2026-12-22): measured 4.48 KB.
+  // AppProvider (2026-12-23): the DialogProvider of /dialog and the Toaster, which its stylesheet carries too.
+  { name: '@salmonui/overlays/app', exports: ['@salmonui/overlays/app'], scope: 'initial', budget: 9.88 * KB, external: [...REACT, familyEntry('button')] }, // measured 9.83 KB.
+  { name: '@salmonui/overlays/app/styles.css', css: ['@salmonui/overlays/app/styles.css'], budget: 5.54 * KB, external: [] }, // measured 5.49 KB.
   // Drawer (no proposed budget; not part of sidebar-layout): the dialog core
   // plus the edge panel, set at about measured + 5 %.
   // 3.36 KB (2026-12-10): the title endAdornment, measured 3.20 KB + 5 %.

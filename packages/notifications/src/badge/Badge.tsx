@@ -1,7 +1,9 @@
 // Badge: one server-safe component with two modes.
-// No "use client", no hooks, no browser globals anywhere in this graph
-// (server:boundary:check), so a React Server Component renders it as is.
+// No hooks and no browser globals, so it renders in React Server Components;
+// the size of `ConfigProvider` is read by client islands (`Sized`, rendered.tsx).
 import type { CSSProperties, HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
+import { Sized } from '@salmonui/core/internal/sized';
+import { RenderedBadge } from './rendered.js';
 
 /** Color role: the neutral scale plus the five theme seeds. */
 export type BadgeTone = 'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger';
@@ -38,7 +40,7 @@ interface BadgeCommonProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'conten
   shape?: BadgeShape | undefined;
   /** Any CSS color; wins over the color of `tone`. */
   color?: string | undefined;
-  /** Default `'md'`. */
+  /** Default the size of `ConfigProvider` (`'lg'` shows as `'md'`), else `'md'`. */
   size?: BadgeSize | undefined;
   /** The root element: the badge inline, the host wrapper in overlay mode. */
   ref?: Ref<HTMLSpanElement> | undefined;
@@ -144,7 +146,8 @@ export function Badge(props: BadgeProps): ReactElement {
   if (!('content' in props || dot)) {
     const inline = { ...rest, className: cx('salmon-badge', className), ...own, children } as BadgeRenderProps;
     if (color) inline.style = { ...rest.style, ...colorStyle(color) };
-    return render ? render(inline) : <span {...(inline as HTMLAttributes<HTMLSpanElement>)} />;
+    if (!render) return <Sized as="span" {...(inline as HTMLAttributes<HTMLElement>)} data-size={size} />;
+    return size ? render(inline) : <RenderedBadge>{render(inline)}</RenderedBadge>;
   }
   const hidden = invisible || !(dot || content || (showZero && content === 0));
   // A dot has no text of its own: `label`, else a string `title`, else it is decorative.
@@ -156,9 +159,9 @@ export function Badge(props: BadgeProps): ReactElement {
   return (
     <span {...rest} className={cx('salmon-badge-host', className)} data-placement={placement} data-overlap={overlap} data-standalone={children == null || children === false ? '' : undefined}>
       {children}
-      <span className="salmon-badge" {...own} data-dot={dot || undefined} style={style} hidden={hidden} aria-hidden={dot || label ? true : undefined}>
+      <Sized as="span" className="salmon-badge" {...own} data-dot={dot || undefined} style={style} hidden={hidden} aria-hidden={dot || label ? true : undefined}>
         {typeof content === 'number' ? content > cap ? `${cap.toLocaleString(locale ?? 'en-US')}+` : content.toLocaleString(locale ?? 'en-US') : content}
-      </span>
+      </Sized>
       {text && !hidden ? <span className="salmon-visually-hidden">{text}</span> : null}
     </span>
   );

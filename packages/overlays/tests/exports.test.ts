@@ -3,6 +3,7 @@
 import { describeExportSurface } from '../../core/tests/export-surface.ts';
 
 describeExportSurface('@salmonui/overlays', {
+  './app': ['AppProvider'],
   './dialog': ['Dialog', 'DialogTrigger', 'DialogTitle', 'DialogDescription', 'DialogBody', 'DialogFooter', 'DialogSpacer', 'DialogClose', 'AlertDialog', 'DialogProvider', 'useConfirm', 'useAlert', 'useDialogs', 'dialog'],
   './drawer': ['Drawer', 'DrawerTrigger', 'DrawerTitle', 'DrawerDescription', 'DrawerBody', 'DrawerFooter', 'DrawerSpacer', 'DrawerClose'],
   './popconfirm': ['Popconfirm'],

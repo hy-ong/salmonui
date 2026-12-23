@@ -15,6 +15,7 @@ for (const name of ['window', 'document', 'navigator', 'HTMLElement', 'requestAn
 
 const { createElement: h } = await import('react');
 const { renderToString } = await import('react-dom/server');
+const { ConfigProvider } = await import('@salmonui/core/config');
 const { Conversation, ConversationItem } = await import('@salmonui/chat/conversation');
 
 const users = [
@@ -88,6 +89,7 @@ describe('Conversation SSR', () => {
   });
 
   it('renders the empty state', () => {
+    assert.match(renderToString(h(ConfigProvider, { renderEmpty: (name) => `No ${name}` }, h(Conversation, { currentUser: 'u1', users, defaultMessages: [] }))), /class="salmon-conversation-empty">No Conversation</);
     const html = render({ defaultMessages: [], renderEmpty: () => 'No messages yet' });
     assert.match(html, /salmon-conversation-empty">No messages yet</);
   });

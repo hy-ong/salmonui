@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
+import { ConfigProvider } from '@salmonui/core/config';
 import { Barcode, QRCode } from '../dist/barcode.js';
 import { Chart } from '../dist/chart.js';
 import { BulletChart } from '../dist/chart-bullet.js';
@@ -106,6 +107,17 @@ describe('plain array data and nested field paths on every data-bound family', (
 });
 
 describe('empty state', () => {
+  it('renderEmpty of ConfigProvider gets the component name; without content the text stays', () => {
+    const wrap = (child: ReactElement, content = true) => html(h(ConfigProvider, { renderEmpty: (name) => (content ? `None: ${name}` : null) }, child));
+    const chart = h(Chart, { data: [], series: [{ xField: 'm', yField: 'n' }] });
+    assert.match(wrap(chart), />None: Chart</);
+    assert.doesNotMatch(wrap(chart), /salmon-viz-empty/);
+    assert.match(wrap(chart, false), /salmon-viz-empty/);
+    const pie = wrap(h(PieChart, { data: [], valueField: 'n', labelField: 'm' }));
+    assert.match(pie, />None: PieChart</);
+    assert.doesNotMatch(pie, /salmon-viz-empty/);
+  });
+
   it('Chart, StockChart and PieChart show the localized no-data text or renderEmpty', () => {
     assert.match(html(h(Chart, { data: [], series: [{ xField: 'm', yField: 'n' }], text: { noData: 'Nichts' } })), />Nichts</);
     assert.match(html(h(Chart, { data: [], series: [{ xField: 'm', yField: 'n' }], renderEmpty: () => h('b', null, 'Soon') })), /<b>Soon<\/b>/);

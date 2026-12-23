@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { createElement as h } from 'react';
 import { renderToString } from 'react-dom/server';
+import { ConfigProvider } from '@salmonui/core/config';
 import { Meter, Progress, type MeterProps, type ProgressProps } from '@salmonui/notifications/progress';
 
 const progress = (props: Partial<ProgressProps> = {}) => renderToString(h(Progress, { 'aria-label': 'Upload', value: 42, ...props } as ProgressProps));
@@ -102,6 +103,14 @@ describe('Progress markup', () => {
     assert.match(attr(custom, 'style') ?? '', /--salmon-progress-size:100px;--salmon-progress-thickness:10px/);
     assert.match(custom, /r="45" stroke-width="10"/);
     assert.match(progress({ thickness: 6 }), /--salmon-progress-thickness:6px/);
+  });
+
+  it('a round shape without a size takes the one of ConfigProvider, with the stroke of its diameter', () => {
+    const small = (props: Partial<ProgressProps>) => renderToString(h(ConfigProvider, { size: 'sm' }, h(Progress, { 'aria-label': 'Upload', value: 42, shape: 'circular', ...props } as ProgressProps)));
+    assert.equal(attr(small({}), 'data-size'), 'sm');
+    assert.equal(attr(small({}), 'data-compact'), '');
+    assert.match(small({ thickness: 8 }), /r="37.5" stroke-width="25"/);
+    assert.equal(attr(small({ size: 'lg' }), 'data-size'), 'lg');
   });
 
   it('label true shows the percent; a node or a function is shown as is', () => {

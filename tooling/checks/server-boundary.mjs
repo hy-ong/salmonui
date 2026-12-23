@@ -200,7 +200,7 @@ for (const spec of CONVERTERS) {
 // themselves and are checked up to the "use client" modules they import.
 const SERVER_COMPONENT_ENTRIES = {
   '@salmonui/buttons/icon': 'server-safe',
-  '@salmonui/notifications/badge': 'server-safe',
+  '@salmonui/notifications/badge': 'island',
   '@salmonui/notifications/progress': 'island',
   '@salmonui/notifications/spinner': 'island',
   '@salmonui/notifications/skeleton': 'island',
