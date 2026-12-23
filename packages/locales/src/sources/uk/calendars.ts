@@ -61,6 +61,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Скасувати',
   presets: 'Готові діапазони',
   removeDate: 'Вилучити: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({

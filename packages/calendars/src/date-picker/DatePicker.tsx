@@ -43,9 +43,9 @@ import {
 } from '../internal/picker.js';
 import { compareTimes } from '../internal/time-list.js';
 import type { TimeColumnsOptions } from '../internal/time-columns.js';
-import { DatePickerMultiple, type DatePickerMultipleProps } from './DatePickerMultiple.js';
+import { DatePickerMultiple, type DatePickerMultipleProps, type DatePickerTagContext } from './DatePickerMultiple.js';
 
-export type { DatePickerMultipleProps };
+export type { DatePickerMultipleProps, DatePickerTagContext };
 
 export type DatePickerGranularity = PickerGranularity;
 
@@ -69,6 +69,8 @@ export interface DatePickerLocaleText {
   readonly presets: PickerMessage;
   /** Accessible name of the remove button of a date (`{date}`; `selectionMode="multiple"`). */
   readonly removeDate: PickerMessage;
+  /** The dates past `maxVisibleValues` (`{count}`; `selectionMode="multiple"`). */
+  readonly moreDates: PickerMessage;
 }
 
 export type {} from '@salmonui/core/locale';
@@ -93,6 +95,7 @@ export const DATE_PICKER_DEFAULT_LOCALE_TEXT: DatePickerLocaleText = Object.free
   cancel: 'Cancel',
   presets: 'Presets',
   removeDate: 'Remove {date}',
+  moreDates: '+{count}',
 });
 
 /** Second argument of `onValueChange`. */

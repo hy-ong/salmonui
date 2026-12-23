@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'రద్దు చేయండి',
   presets: 'ముందే సిద్ధం చేసిన పరిధులు',
   removeDate: 'తీసివేయండి: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({

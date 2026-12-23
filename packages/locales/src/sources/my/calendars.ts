@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'မလုပ်တော့ပါ',
   presets: 'ကြိုတင်သတ်မှတ်ချက်များ',
   removeDate: 'ဖယ်ရှားရန်: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({

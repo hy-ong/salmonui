@@ -29,7 +29,7 @@ locale's order) or `'list'`. It defaults to `'columns'`, or to `'list'` when
 `step` or `renderOption` is given.
 
 ```tsx
-<TimePicker label="Alarm" minuteStep={5} showNowButton />
+<TimePicker label="Alarm" minuteStep={5} />
 ```
 
 - `hourStep`, `minuteStep`, `secondStep` (default 1) set the column
@@ -39,7 +39,7 @@ locale's order) or `'list'`. It defaults to `'columns'`, or to `'list'` when
 - `confirm` defaults to `true` with columns: choices change a draft until
   Apply, and Cancel, Escape or an outside press discard it. It defaults to
   `false` with the list.
-- `showNowButton` (default `false`) adds a Now button that commits and
+- `showNowButton` (default `true`) adds a Now button that commits and
   closes; it is disabled when the current time is disabled.
 - `renderFooter`, `renderPanel`, `placement`, `variant`, `warning`, `startAdornment`,
   `endAdornment` and `triggerIcon` work as in `DatePicker`.

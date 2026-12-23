@@ -55,6 +55,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'റദ്ദാക്കുക',
   presets: 'മുൻകൂട്ടി നിശ്ചയിച്ചവ',
   removeDate: '{date} നീക്കം ചെയ്യുക',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({

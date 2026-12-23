@@ -7,7 +7,7 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 // CSS: `@salmonui/calendars/date-picker/styles.css`.
 
 export { DatePicker, DATE_PICKER_DEFAULT_LOCALE_TEXT } from './date-picker/DatePicker.js';
-export type { DatePickerCalendarProps, DatePickerGranularity, DatePickerLocaleText, DatePickerMultipleProps, DatePickerProps, DatePickerValueChangeDetails, DatePreset } from './date-picker/DatePicker.js';
+export type { DatePickerCalendarProps, DatePickerGranularity, DatePickerLocaleText, DatePickerMultipleProps, DatePickerProps, DatePickerTagContext, DatePickerValueChangeDetails, DatePreset } from './date-picker/DatePicker.js';
 export { DateField } from './date-field/DateField.js';
 export type { DateFieldDateProps, DateFieldDateTimeProps, DateFieldProps } from './date-field/DateField.js';
 export type { FieldBaseProps, FieldChangeDetails, FieldLocaleText } from './date-field/types.js';

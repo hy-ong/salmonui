@@ -57,6 +57,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Fagi lé e',
   presets: 'Àwọn àṣàyàn tó ti wà nílẹ̀',
   removeDate: 'Yọ {date} kúrò',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({

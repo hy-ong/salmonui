@@ -55,6 +55,7 @@ export const datePicker = /* @__PURE__ */ Object.freeze({
   cancel: 'Cancel',
   presets: 'Presets',
   removeDate: 'Remove {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker = /* @__PURE__ */ Object.freeze({

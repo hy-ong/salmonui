@@ -192,6 +192,76 @@ test.describe('DatePicker', () => {
   });
 });
 
+test.describe('DatePicker with several dates', () => {
+  test('typing the last digit or Enter adds a date; Backspace in the empty field removes the last one', async ({ page }) => {
+    const problems = await load(page);
+    const s = section(page, 'dp-multiple');
+    const tags = s.getByRole('listitem');
+    await segments(s).first().focus();
+    await page.keyboard.type('12252026');
+    await expect(tags).toHaveText(['12/24/2026', '12/25/2026']);
+    await expect(segments(s).first()).toBeFocused();
+    await expect(s.locator('[aria-valuenow]')).toHaveCount(0);
+    // Past `max`: the entry stays, invalid, and leaving the picker drops it.
+    await page.keyboard.type('01012027');
+    await expect(segments(s).first()).toHaveAttribute('aria-invalid', 'true');
+    await expect(tags).toHaveCount(2);
+    await page.locator('#outside').click();
+    await expect(s.locator('[aria-valuenow]')).toHaveCount(0);
+    await segments(s).first().focus();
+    await page.keyboard.press('Backspace');
+    await expect(tags).toHaveText(['12/24/2026']);
+    expect((await logOf(page, 'dp-multiple', 'value')).map((e) => [e.details?.iso, e.details?.reason])).toEqual([
+      ['2026-12-24,2026-12-25', 'input'],
+      ['2026-12-24', 'clear'],
+    ]);
+    expect(problems).toEqual([]);
+  });
+
+  test('maxVisibleValues="responsive" keeps one line and counts the rest', async ({ page }) => {
+    await load(page);
+    const s = section(page, 'dp-multiple-fit');
+    await expect(s.locator('.salmon-date-picker__more')).toHaveText(/^\+[1-4]$/);
+    await expect(s.locator('.salmon-picker__control')).toHaveJSProperty('offsetHeight', 32);
+  });
+});
+
+test.describe('TimeRangePicker', () => {
+  const paste = (page: Page, text: string) =>
+    page.evaluate((t) => {
+      const data = new DataTransfer();
+      data.setData('text', t);
+      document.activeElement!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    }, text);
+
+  test('a pasted range fills both ends; an open end, presets and Now', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 10, 23, 14, 5));
+    const problems = await load(page);
+    const s = section(page, 'trp');
+    await segments(s).first().focus();
+    await paste(page, '09:00 - 17:30');
+    await paste(page, '08:00/16:15');
+    await s.getByRole('button', { name: 'Clear' }).click();
+    await page.keyboard.type('1000');
+    const popup = await openDate(page, 'trp');
+    await popup.getByRole('option', { name: 'Morning' }).click();
+    await expect(popup).toHaveCount(0);
+    await segments(s).nth(2).focus();
+    await page.keyboard.press('Alt+ArrowDown');
+    await popup.getByRole('button', { name: 'Now' }).click();
+    await popup.getByRole('button', { name: 'Apply' }).click();
+    expect((await logOf(page, 'trp', 'value')).map((e) => [e.details?.iso, e.details?.reason])).toEqual([
+      ['09:00/17:30', 'input'],
+      ['08:00/16:15', 'input'],
+      ['', 'clear'],
+      ['10:00/', 'input'],
+      ['09:00/12:00', 'preset'],
+      ['09:00/14:05', 'apply'],
+    ]);
+    expect(problems).toEqual([]);
+  });
+});
+
 test.describe('DateTimePicker fold', () => {
   test('a date then a time from the window at timeStep', async ({ page }) => {
     await load(page);

@@ -84,11 +84,23 @@ The value is a `PlainDate` on day 1 (January 1), and the form value is
 
 `selectionMode="multiple"` takes arrays in `value`, `defaultValue` and
 `onValueChange`. The chosen dates show as removable tags and the form value
-joins them with commas. Only granularities without a time are supported.
+joins them with commas. Only granularities without a time are supported, as
+in Ant Design.
+
+A segmented field follows the tags. A date is added when its last segment is
+complete, on Enter, on paste, and when focus leaves the picker; one that is
+out of range or disabled stays in the field as invalid and is dropped on
+blur. Backspace in the empty field removes the last tag. `editable={false}`
+leaves the field out.
 
 ```tsx
 <DatePicker label="Holidays" selectionMode="multiple" defaultValue={['2026-12-24', '2026-12-31']} name="holidays" />
 ```
+
+- `maxVisibleValues`: a number of tags, or `'responsive'` for as many as fit
+  on one line; the rest is counted in a "+N" (`localeText.moreDates`).
+- `renderTag({ date, label, disabled, remove })` replaces a tag, its remove
+  button included.
 
 ## Presets and actions
 
@@ -96,8 +108,10 @@ joins them with commas. Only granularities without a time are supported.
   that returns one. Choosing a preset commits and closes.
 - `confirm` keeps a choice as a draft until Apply; Cancel, Escape and an
   outside press discard it. It is `false` for dates.
-- `showNowButton` (default `false`) adds a Now button that commits and
-  closes. It is disabled when the current time is disabled.
+- `showTodayButton` (default `true` with `granularity="day"` and one date,
+  else `false`) shows Today under the calendar.
+- `showNowButton` (default `true` with a time granularity) shows a Now button
+  that commits and closes. It is disabled when the current time is disabled.
 
 ## Popup and field slots
 
@@ -121,7 +135,8 @@ column's `editorProps` (`min`, `max`, `firstDayOfWeek`, `calendar`,
 `timeStep`, `minTime`, `maxTime`, `locale`, `timeZone`, `popupMode`,
 `strict`, `clearable`, `placeholder`, `className`, `style`) reach the
 picker under the same names, and the options
-apply to every cell of the column:
+apply to every cell of the column. In a cell `clearable`, `showTodayButton`
+and `showNowButton` default to `false`:
 
 ```tsx
 import { datePickerEditor } from '@salmonui/calendars/date-picker/data-grid';

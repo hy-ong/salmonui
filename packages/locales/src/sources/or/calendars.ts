@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'ବାତିଲ କରନ୍ତୁ',
   presets: 'ପୂର୍ବନିର୍ଦ୍ଧାରିତ ବିକଳ୍ପ',
   removeDate: 'ହଟାନ୍ତୁ: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({

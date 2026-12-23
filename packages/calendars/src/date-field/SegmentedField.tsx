@@ -90,6 +90,8 @@ export interface SegmentedFieldProps extends FieldBaseProps {
   readonly isDisabled?: ((value: never) => boolean) | undefined;
   readonly placeholderValue?: unknown;
   readonly className: string;
+  /** Internal (DatePicker with several dates): the last segment took its last digit, or a whole value was pasted. */
+  readonly onComplete?: ((value: Value) => void) | undefined;
 }
 
 const TIME_TYPES = new Set<SegmentType>(['hour', 'minute', 'second', 'dayPeriod']);
@@ -180,6 +182,7 @@ export function SegmentedField(props: SegmentedFieldProps) {
     className,
     style,
     fullWidth,
+    onComplete,
     ref,
     ...rest
   } = props;
@@ -243,7 +246,7 @@ export function SegmentedField(props: SegmentedFieldProps) {
     return Object.freeze({ source, reason, iso });
   };
 
-  const commit = (next: SegmentValues, source: FieldChangeDetails['source'], reason: FieldChangeDetails['reason']): void => {
+  const commit = (next: SegmentValues, source: FieldChangeDetails['source'], reason: FieldChangeDetails['reason'], done = reason === 'paste'): void => {
     const v = toValue(next);
     const iso = isoOf(v, kind, granularity);
     setState({ segs: next, key: iso, valid: v && !rejected(v) ? iso : state.valid, show });
@@ -251,6 +254,7 @@ export function SegmentedField(props: SegmentedFieldProps) {
       setRaw(v);
       (onValueChange as ((v: Value | null, d: FieldChangeDetails) => void) | undefined)?.(v, details(source, reason, v));
     }
+    if (done && v) onComplete?.(v);
   };
 
   const editable = field.segments.filter((s): s is Edit => s.type !== 'literal');
@@ -276,13 +280,13 @@ export function SegmentedField(props: SegmentedFieldProps) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const t = spec.type;
     const [lo, hi] = limits(t, segs);
-    const set = (v: number | undefined, reason: FieldChangeDetails['reason'] = 'input', day = segs.day): void => {
+    const set = (v: number | undefined, reason: FieldChangeDetails['reason'] = 'input', day = segs.day, done = false): void => {
       const next = { ...segs, [t]: v };
       // Keep the day valid when the month or year changes.
       // A year still being typed (`2`, `20`) does not cut week 53.
       if (t === 'year' && next.week !== undefined && (v ?? 0) > 999) next.week = Math.min(next.week, limits('week', next)[1]);
       if ((t === 'month' || t === 'year') && day !== undefined && next.month !== undefined) next.day = Math.min(day, segmentLimits('day', next, field.h12)[1]);
-      commit(next, 'keyboard', reason);
+      commit(next, 'keyboard', reason, done);
     };
     const rtl = groupRef.current ? getComputedStyle(groupRef.current).direction === 'rtl' : false;
     const step = (d: number): void => {
@@ -327,7 +331,7 @@ export function SegmentedField(props: SegmentedFieldProps) {
         pending.current = { type: t, text: r.text, day };
         if (r.done) pending.current = { type: '', text: '' };
         // `00` is no month, day or year; on a 12-hour clock it is hour 12.
-        set(r.value < lo && !(r.done && t === 'hour') ? undefined : r.value, 'input', day);
+        set(r.value < lo && !(r.done && t === 'hour') ? undefined : r.value, 'input', day, r.done && index + 1 === editable.length);
         if (r.done && r.value >= lo && index + 1 < editable.length) focusSegment(index + 1);
       } else if (key.length === 1 && /\p{L}/u.test(key) && (t === 'dayPeriod' || t === 'month')) {
         const k = key.toLocaleLowerCase(locale);

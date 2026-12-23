@@ -33,10 +33,11 @@ These props and behaviors are the same on `DatePicker`, `DateRangePicker`,
 ## Field
 
 - `disabled`: no tab stops, no popup.
-`readOnly`: focusable, no edits, no popup.
+- `readOnly`: focusable, no edits, no popup.
 - `placeholder` is a watermark shown while the field is empty and not
   focused.
-- `clearable` renders a clear button; clearing fires `onValueChange(null)`
+- `clearable` (default `true`) shows a clear button while there is a value;
+  clearing fires `onValueChange(null)`
   with `reason: 'clear'` and `onClear`.
 - `editable={false}` makes the segments
   read-only; a click on the field opens the popup.
@@ -61,8 +62,11 @@ These props and behaviors are the same on `DatePicker`, `DateRangePicker`,
   Escape and an outside press discard it. The default is `true` for time
   columns, date-time ranges and `TimeRangePicker`, and `false` for lists and
   dates.
-- `showNowButton` (`DatePicker`, `TimePicker`): commits the current value and
-  closes (`reason: 'now'`).
+- `showNowButton` (default `true` on `TimePicker` and a `DatePicker` with a
+  time): commits the current value and closes (`reason: 'now'`). On
+  `TimeRangePicker` (default `false`) it sets one end.
+- `showTodayButton` (default `true` on a `DatePicker` of one day): selects
+  today.
 - `renderFooter()`, `renderPanel(panel)`: content under the panel, or a
   wrapper around it.
 - `placement`: `'bottom-start'`, `'bottom-end'`, `'top-start'`, `'top-end'`.

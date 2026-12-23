@@ -48,7 +48,7 @@ reports `2026-03-08T03:30-04:00`.
 - `hourStep`, `minuteStep`, `secondStep` (default 1), `hideDisabledOptions`
   and `changeOnScroll` (default `false`) apply to the columns.
 - `isTimeDisabled(time, date)` disables times.
-- `showNowButton` (default `false`) adds a Now button that commits and
+- `showNowButton` (default `true`) adds a Now button that commits and
   closes; it is disabled when the current time is disabled.
 - `hourCycle: 'h12' | 'h23'` overrides the locale's clock;
   `granularity="second"` adds a seconds segment.

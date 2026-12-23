@@ -30,15 +30,24 @@
 
 .salmon-picker__popup[data-mode='modal'] .salmon-date-picker__body:is([data-presets], :has(> .salmon-date-picker__time)) { grid-template-columns: 1fr; }
 
-/* selectionMode="multiple": the chosen dates as removable tags. */
+/* selectionMode="multiple": the chosen dates as removable tags, then the typed field. */
 .salmon-date-picker__tags {
+  position: relative;
   flex: 1 1 auto;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--salmon-space-1);
   min-inline-size: 8rem;
   padding-block: var(--salmon-space-1);
 }
+
+.salmon-date-picker__tag-list { display: contents; }
+.salmon-date-picker__tags > .salmon-picker__field { flex: none; }
+
+/* `maxVisibleValues="responsive"`: one line. */
+.salmon-date-picker__tags[data-fit-line] { flex-wrap: nowrap; overflow: hidden; }
+.salmon-date-picker__tags[data-fit-line] [role='listitem'] { flex: none; }
 
 .salmon-date-picker__tag {
   display: inline-flex;
@@ -51,7 +60,13 @@
 }
 
 .salmon-date-picker__tag > .salmon-picker__clear { --salmon-control-box: 20px; }
+.salmon-date-picker__more { padding-inline-end: var(--salmon-space-2); }
 .salmon-date-picker__watermark { color: var(--salmon-text-placeholder); }
+
+/* The typed field lies under the watermark until the control has focus. */
+.salmon-date-picker__watermark + .salmon-picker__field { position: absolute; inset-inline-start: 0; }
+.salmon-picker__control:not(:focus-within) .salmon-date-picker__watermark + .salmon-picker__field { opacity: 0; }
+.salmon-picker__control:focus-within .salmon-date-picker__watermark:has(+ .salmon-picker__field) { visibility: hidden; }
 .salmon-picker__popup[data-mode='modal'] .salmon-date-picker__time { padding-inline-start: 0; border-inline-start: 0; }
 /* The bottom sheet is as wide as the screen: the calendar sits in the middle. */
 .salmon-picker__popup[data-mode='modal'] .salmon-date-picker__body > .salmon-calendar {

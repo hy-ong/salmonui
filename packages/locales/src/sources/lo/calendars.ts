@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'ຍົກເລີກ',
   presets: 'ຊ່ວງທີ່ກຳນົດໄວ້',
   removeDate: 'ເອົາ {date} ອອກ',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({

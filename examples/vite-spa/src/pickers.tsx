@@ -14,11 +14,13 @@ import '@salmonui/core/styles.css';
 import '@salmonui/calendars/date-picker/styles.css';
 import '@salmonui/calendars/date-range-picker/styles.css';
 import '@salmonui/calendars/time-picker/styles.css';
+import '@salmonui/calendars/time-range-picker/styles.css';
 import '@salmonui/data-grid/styles.css';
 import './app.css';
 import { DateField, DatePicker, type PickerHandle } from '@salmonui/calendars/date-picker';
 import { DateRangePicker } from '@salmonui/calendars/date-range-picker';
 import { TimeField, TimePicker } from '@salmonui/calendars/time-picker';
+import { TimeRangePicker } from '@salmonui/calendars/time-range-picker';
 import { DataGrid, type DataGridColumn } from '@salmonui/data-grid';
 import { datePickerEditor } from '@salmonui/calendars/date-picker/data-grid';
 
@@ -256,6 +258,15 @@ function App() {
       </Case>
       <Case id="tp-strict" title="Strict time">
         <TimePicker {...events('tp-strict')} label="Office hours" min="09:00" max="17:00" strict defaultValue="10:00" />
+      </Case>
+      <Case id="dp-multiple" title="Several dates">
+        <DatePicker {...events('dp-multiple')} selectionMode="multiple" label="Holidays" placeholder="Choose dates" defaultValue={['2026-12-24']} max="2026-12-31" />
+      </Case>
+      <Case id="dp-multiple-fit" title="Several dates on one line">
+        <DatePicker {...events('dp-multiple-fit')} selectionMode="multiple" label="Shifts" maxVisibleValues="responsive" style={{ inlineSize: 340 }} defaultValue={['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05']} />
+      </Case>
+      <Case id="trp" title="TimeRangePicker">
+        <TimeRangePicker {...events('trp')} label="Hours" hourCycle="h23" allowEmpty={[false, true]} showNowButton presets={[{ label: 'Morning', value: { start: '09:00', end: '12:00' } }]} />
       </Case>
       {only === 'sizes' ? (
         <Case id="sizes" title="Sizes">
