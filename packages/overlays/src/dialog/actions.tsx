@@ -62,7 +62,7 @@ function CancelButton(): ReactElement | null {
       data-autofocus={a.autoFocus ? '' : undefined}
       iconStart={a.cancelIcon}
       {...p}
-      disabled={a.busy || p?.disabled}
+      disabled={a.busy || (p?.disabled ?? false)}
       onClick={(event) => {
         p?.onClick?.(event);
         if (!event.defaultPrevented) a.cancel();
@@ -84,6 +84,7 @@ function ConfirmButton(): ReactElement | null {
       iconStart={a.confirmIcon}
       loadingLabel={a.loadingLabel}
       data-autofocus={a.autoFocus && a.cancelLabel === null ? '' : undefined}
+      disabled={false}
       {...p}
       type={type}
       loading={a.busy || a.confirmLoading || p?.loading}
