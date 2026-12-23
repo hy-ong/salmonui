@@ -8,7 +8,8 @@
 //   ?only=<case>   renders one scenario (perf runs)
 //   ?dir=rtl       sets dir="rtl" on the page
 //   ?only=container adds the pickers whose popup renders into `#popup-host`
-//   ?grid          adds the Data Grid `datePickerEditor` scenario
+//   ?grid          adds the Data Grid `datePickerEditor` scenario; ?grid=new shows the add row and
+//                  renders the popups into `#popup-host`, ?grid=inside renders them into the grid element
 import { StrictMode, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@salmonui/core/styles.css';
@@ -74,8 +75,25 @@ const taskColumns: DataGridColumn<Task>[] = [
   { field: 'at', header: 'At', type: 'datetime', format: 'yyyy-MM-dd HH:mm', width: 300, renderEditor: datePickerEditor({ granularity: 'minute', timeZone: 'UTC', hourCycle: 'h23' }), editorProps: { timeStep: 15 } },
 ];
 
-function TaskGrid() {
-  return <DataGrid<Task> aria-label="Tasks" data={tasks} columns={taskColumns} timeZone="UTC" height={160} editing={{ mode: 'cell' }} />;
+const popupContainers: Record<string, (trigger: Element | null) => Element | null> = {
+  new: () => document.getElementById('popup-host'),
+  inside: (trigger) => trigger?.closest('.salmon-data-grid') ?? null,
+};
+
+function TaskGrid({ scenario }: { scenario: string }) {
+  return (
+    <ConfigProvider popupContainer={popupContainers[scenario]}>
+      <DataGrid<Task>
+        aria-label="Tasks"
+        data={tasks}
+        columns={taskColumns}
+        timeZone="UTC"
+        height={200}
+        editing={scenario === 'new' ? { mode: 'row', showNewRow: true } : { mode: 'cell' }}
+        onEditStart={() => log('grid', 'editStart')()}
+      />
+    </ConfigProvider>
+  );
 }
 
 function Case(props: { id: string; title: string; children: ReactNode }) {
@@ -318,7 +336,7 @@ function App() {
       ) : null}
       {params.has('grid') ? (
         <Case id="grid" title="Data Grid date editors">
-          <TaskGrid />
+          <TaskGrid scenario={params.get('grid') ?? ''} />
         </Case>
       ) : null}
       <Case id="form" title="Forms">

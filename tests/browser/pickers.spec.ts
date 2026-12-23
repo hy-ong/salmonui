@@ -1068,6 +1068,47 @@ test.describe('Data Grid editors', () => {
     await expect(cell('at')).toHaveText('2026-11-16 10:30');
     expect(problems).toEqual([]);
   });
+
+  test('focus and presses in a popup rendered into a container stay in the editor', async ({ page }) => {
+    const problems = await load(page, '?grid=new');
+    const grid = section(page, 'grid');
+    const row = grid.locator('[data-new-row]');
+    const due = row.locator('[data-column-id="due"]');
+    const popup = page.locator('#popup-host .salmon-picker__popup');
+    const starts = async () => (await logOf(page, 'grid', 'editStart')).length;
+    // The untouched add row stays the active row while focus is in the popup and when it comes back.
+    await due.locator('.salmon-picker__trigger').click();
+    await expect(popup).toBeVisible();
+    await expect.poll(() => activeDate(page)).not.toBeNull();
+    await page.keyboard.press('Escape');
+    await expect(popup).toHaveCount(0);
+    await expect(due.locator(':focus')).toHaveCount(1);
+    expect(await starts()).toBe(1);
+    // Focus that leaves the popup for another element ends its edit, as leaving the row does.
+    await due.locator('.salmon-picker__trigger').click();
+    await expect.poll(() => activeDate(page)).not.toBeNull();
+    await section(page, 'form').locator('[role="spinbutton"]').first().focus();
+    await expect(popup).toHaveCount(0);
+    await due.locator('.salmon-picker__trigger').click();
+    await expect.poll(starts).toBe(2);
+    await day(popup, '2026-11-20').click();
+    await row.locator('[data-column-id="id"] input').click();
+    await page.keyboard.type('7');
+    await page.keyboard.press('Enter');
+    await expect(grid.locator('.salmon-data-grid-rows [data-row-id="7"] [data-column-id="due"]')).toHaveText('2026-11-20');
+
+    // Cell mode, the popup in the grid element: a press in it is not a press on another cell.
+    problems.push(...(await load(page, '?grid=inside')));
+    const cell = grid.locator('[role="gridcell"][data-column-id="due"]').first();
+    await cell.dblclick();
+    await cell.locator('.salmon-picker__trigger').click();
+    await day(grid.locator('.salmon-data-grid > .salmon-picker__popup'), '2026-11-20').click();
+    await expect(segments(cell)).toHaveText(['11', '20', '2026']);
+    await page.keyboard.press('Enter');
+    await expect(segments(cell)).toHaveCount(0);
+    await expect(cell).toHaveText('2026-11-20');
+    expect(problems).toEqual([]);
+  });
 });
 
 test.describe('Picker layout', () => {
