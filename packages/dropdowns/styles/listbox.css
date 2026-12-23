@@ -27,6 +27,20 @@
   }
 }
 
+.salmon-listbox[data-warning]:not([data-disabled]) {
+  border-color: var(--salmon-color-warning-border);
+}
+
+.salmon-listbox[data-invalid]:not([data-disabled]) {
+  border-color: var(--salmon-state-invalid);
+}
+
+/* The validation icon of a Form (`hasFeedback`): below the options, at the end. */
+.salmon-listbox::after {
+  margin-block: var(--salmon-space-2);
+  margin-inline: auto var(--salmon-space-4);
+}
+
 .salmon-listbox-search {
   padding: var(--salmon-space-2);
   border-block-end: 1px solid var(--salmon-border-subtle);

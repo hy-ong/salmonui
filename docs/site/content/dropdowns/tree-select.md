@@ -18,8 +18,7 @@ tri-state checks) is the one [TreeView](/docs/navigation/tree-view) uses.
 import { TreeSelect } from '@salmonui/dropdowns/tree-select';
 import '@salmonui/dropdowns/tree-select/styles.css';
 
-<label id="office-label">Office</label>
-<TreeSelect aria-labelledby="office-label" data={offices} defaultValue="osa" placeholder="Pick an office" />
+<TreeSelect label="Office" data={offices} defaultValue="osa" placeholder="Pick an office" />
 ```
 
 The server renders the trigger, the value and (with `name`) the hidden
@@ -200,14 +199,16 @@ checkboxes), `aria-disabled`, and `aria-busy` while children load. The
 active row stays rendered when it scrolls out of the virtual window, so
 `aria-activedescendant` always resolves. The trigger carries
 `aria-expanded`, `aria-controls`, `aria-readonly` and `aria-required`.
-Label it with `aria-labelledby` or a `<label htmlFor>`; there is no
+Label it with `label`, `aria-labelledby` or a `<label htmlFor>`; there is no
 floating label. The placeholder is hidden from assistive technology.
 
 ## Forms and appearance
 
 With `name`, a hidden native `<select>` holds one option per value, so the
 value submits with the form, appears in `FormData` and `required` uses
-native validation; a form `reset` restores `defaultValue`. `form`,
+native validation; a form `reset` restores `defaultValue`. `label`,
+`description`, `errorMessage`, `invalid`, `validation`, `tooltip`,
+`hasFeedback`, `form`,
 `disabled`, `readOnly`, `clearable`, `placeholder`, `variant`, `warning`,
 `startAdornment`, `endAdornment` and `icons` behave as on
 [Select](/docs/dropdowns/dropdown-forms).

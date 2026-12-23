@@ -112,7 +112,7 @@ function usePopupModule(): PopupModule | null {
 export const SELECT_ALL_NODE = -2;
 
 /**
- * A dropdown whose popup is a tree. `ref`
+ * The control without the field parts. `ref`
  * receives the trigger `<button role="combobox">`.
  */
 export function TreeSelect<Item = unknown>(ownProps: TreeSelectProps<Item>): ReactNode {

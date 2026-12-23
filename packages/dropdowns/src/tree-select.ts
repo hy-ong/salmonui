@@ -4,7 +4,7 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 // `@salmonui/dropdowns/tree-select`: TreeSelect (a dropdown with a tree popup).
 // Composes the shared dropdown trigger and popup
 // shell (dropdown/) with the internal tree store; the tree popup is a lazy chunk.
-export { TreeSelect } from './tree-select/TreeSelect.js';
+export { TreeSelect } from './tree-select/TreeSelectField.js';
 export { TREE_SELECT_DEFAULT_LOCALE_TEXT } from './tree-select/locale.js';
 export type {
   TreeSelectCheckedStrategy,

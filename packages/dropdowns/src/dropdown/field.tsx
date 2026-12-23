@@ -1,6 +1,6 @@
 'use client';
 
-// Field parts of Select and Combobox (`DropdownFieldProps`): the public `Select` / `Combobox` render the bare
+// Field parts of the dropdowns and Listbox (`DropdownFieldProps`): the public components render the bare
 // control through `FieldParts`, so packages that import the bare control
 // (`@salmonui/dropdowns/internal/select`, `.../internal/combobox`) and label it
 // themselves carry none of this code.
@@ -20,7 +20,7 @@ export interface FieldAria {
 }
 
 // Pressing the label focuses the control, as a native <label for> does; the popup listbox lives in a portal.
-const focusControl = (event: MouseEvent<HTMLElement>): void => event.currentTarget.closest('.salmon-dropdown-field')?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
+const focusControl = (event: MouseEvent<HTMLElement>): void => event.currentTarget.closest('.salmon-dropdown-field')?.querySelector<HTMLElement>('[role="combobox"], .salmon-listbox-list')?.focus();
 
 /** The control props `FieldParts` reads for `validation` and `name` inside a `Form`. */
 interface ControlProps {
@@ -75,10 +75,11 @@ export function FieldParts<P extends object>({ spec = CHOICE_CONTROL, ...ownProp
               setInner(value);
               own.onValueChange?.(value, event);
             },
-            // Focus moving into the popup (a search field) stays inside the field.
+            // Focus moving into the popup (a search field), or between the parts of a Listbox, stays inside the field.
             onBlur: (event: FocusEvent<HTMLElement>) => {
               own.onBlur?.(event);
-              if (!(event.relatedTarget as Element | null)?.closest('.salmon-dropdown-popup')) blur();
+              const next = event.relatedTarget as Element | null;
+              if (!next?.closest('.salmon-dropdown-popup') && !event.currentTarget.contains(next)) blur();
             },
           }
         : null)}

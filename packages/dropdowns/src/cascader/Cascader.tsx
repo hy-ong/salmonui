@@ -361,6 +361,7 @@ export function Cascader<Item = unknown>(props: CascaderProps<Item>): ReactNode 
         disabled={disabled}
         autoFocus={autoFocus}
         {...controlData(props)}
+        data-salmon-control=""
         className={partClass(controlClass('salmon-cascader-trigger', props), classNames, 'trigger')}
         style={styles?.trigger}
         onClick={(event) => {

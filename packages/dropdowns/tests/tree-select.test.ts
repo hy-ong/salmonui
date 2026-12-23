@@ -36,6 +36,13 @@ function render(props: Partial<TreeSelectProps<Node>> & Record<string, unknown> 
 }
 
 describe('TreeSelect server rendering', () => {
+  it('renders the field parts and names the trigger with the label', () => {
+    const html = render({ 'aria-label': undefined, label: 'Food', errorMessage: 'Pick one', invalid: true });
+    const id = /<label[^>]*id="([^"]+)"[^>]*>Food</.exec(html)?.[1] as string;
+    assert.match(html, new RegExp(`<button[^>]*aria-labelledby="${id}"[^>]*aria-invalid="true"`));
+    assert.match(html, /class="salmon-dropdown-field-error"[^>]*>Pick one</);
+  });
+
   it('renders a select-only combobox with aria-haspopup="tree" and no popup', () => {
     const html = render({ defaultValue: 'lemon' });
     assert.match(html, /<button[^>]*role="combobox"/);

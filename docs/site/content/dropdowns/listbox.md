@@ -197,7 +197,7 @@ row of `columns` items (default 1) is a `role="row"`, and each item is a
 
 The focusable element has `role="listbox"`, with `aria-multiselectable` on
 a multiple list, and each option has `role="option"` with `aria-selected`
-and `aria-disabled`. Name the list with `aria-label` or
+and `aria-disabled`. Name the list with `label`, `aria-label` or
 `aria-labelledby`.
 
 Focus stays on the listbox element; the active option is announced through
@@ -252,6 +252,18 @@ controlled `value` is left to its parent (no `onValueChange` fires):
   <button type="reset">Reset</button>
   <button type="submit">Order</button>
 </form>
+```
+
+`label`, `description`, `errorMessage`, `invalid`, `validation`, `tooltip` and
+`hasFeedback` work as on
+[Select](/docs/dropdowns/dropdown-forms#labels-descriptions-and-errors);
+`warning` colors the border. A list that is not a form field needs none of
+them:
+
+```tsx
+<Form>
+  <Listbox name="fruit" label="Fruit" data={fruits} validation={{ required: true }} />
+</Form>
 ```
 
 ## Localization

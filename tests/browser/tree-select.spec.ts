@@ -594,6 +594,22 @@ test.describe('TreeSelect', () => {
     expect(cv.x + cv.width).toBeLessThan(docs.x + docs.width);
   });
 
+  test('TreeSelect and Listbox validate in a Form: errors on submit, focus on the first, blur only when leaving the list', async ({ page }) => {
+    await load(page);
+    const form = page.locator('#ts-rules');
+    const kind = form.getByRole('listbox', { name: 'Kind' });
+    await form.getByRole('searchbox').focus();
+    await page.keyboard.press('Tab');
+    await expect(kind).toBeFocused();
+    await expect(form.getByText('Pick a kind')).toHaveCount(0);
+    await page.locator('#rules-submit').click();
+    await expect(form.getByText('Pick a folder')).toBeVisible();
+    await expect(form.getByText('Pick a kind')).toBeVisible();
+    await expect(form.getByRole('combobox', { name: 'Folder' })).toBeFocused();
+    await kind.getByRole('option', { name: 'Folder' }).click();
+    await expect(form.getByText('Pick a kind')).toHaveCount(0);
+  });
+
   test('virtualization (DDPERF): ~10k nodes keep the DOM bounded, scrolling renders new rows, the active row stays rendered', async ({ page }) => {
     const problems = await load(page);
     await openBy(page, 'big');

@@ -58,8 +58,9 @@ import '@salmonui/dropdowns/select/styles.css';
 
 ## Labels, descriptions and errors
 
-`Select` and `Combobox` take the field props of `TextField`, so they need
-no wrapping `Field` or hand-written `<label>`:
+`Select`, `Combobox`, `AutoComplete`, `TreeSelect`, `Cascader` and `Listbox`
+take the field props of `TextField`, so they need no wrapping `Field` or
+hand-written `<label>`:
 
 ```tsx
 <Select

@@ -7,9 +7,13 @@ import { StrictMode, useState, type CSSProperties, type ReactNode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { TreeSelect, type TreeSelectExpandOn, type TreeSelectValue } from '@salmonui/dropdowns/tree-select';
+import { Listbox } from '@salmonui/dropdowns/listbox';
 import { ThemeProvider } from '@salmonui/core/theme';
+import { Form } from '@salmonui/inputs/form';
 import '@salmonui/core/styles.css';
+import '@salmonui/dropdowns/listbox/styles.css';
 import '@salmonui/dropdowns/tree-select/styles.css';
+import '@salmonui/inputs/form/styles.css';
 
 interface Node {
   id: string;
@@ -323,6 +327,13 @@ function Main(): ReactNode {
           onValueChange={(v, e) => log('value', 'strategy', [...v], e.reason, e.source)}
         />,
       )}
+      <Form id="ts-rules">
+        <TreeSelect<Node> name="folder" label="Folder" data={FILES} {...nodeAccessors} validation={{ required: [true, 'Pick a folder'] }} />
+        <Listbox name="kind" label="Kind" searchable data={['File', 'Folder']} validation={{ required: [true, 'Pick a kind'] }} />
+        <button type="submit" id="rules-submit">
+          Check
+        </button>
+      </Form>
     </div>
   );
 }
