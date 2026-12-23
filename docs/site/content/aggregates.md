@@ -89,8 +89,12 @@ rows on the current page.
 `summary` adds free-form rows that stick below the header
 (`position: 'top'`) or at the bottom of the grid (the default). Pass an
 array, or a function that receives the data rows of the current page. Each
-cell names the column it starts at; `colSpan` covers the following columns
-of the same frozen zone.
+cell names the column it starts at; `colSpan` covers the following visible
+columns, up to the edge of its frozen zone. A span that reaches a pinned edge
+or a column with `pinned: 'center'` ends there, the columns past it keep their
+own cells, and pinning or moving a column applies the rule again. The function
+runs again when it or the rows change. `summary` can be set, changed and
+removed at any time.
 
 ```tsx
 <DataGrid

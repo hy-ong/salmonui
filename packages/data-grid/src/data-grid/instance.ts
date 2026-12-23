@@ -45,7 +45,7 @@ import { BreakpointWatcher, inheritVisibleFrom } from './breakpoints.js';
 import { FEATURE_TRIGGERS } from './features/detect.js';
 import { readFeatures } from '#data-grid-features';
 import { featureSet, INERT_EDITING, INERT_ROW_DRAG, NO_FEATURES, type DataGridFeatureSet } from './features/inert.js';
-import type { DataGridFeature, DataGridFeatureParts, DataGridFeatureUi, DataGridSpanPlanner, NormalizedProps } from './features/types.js';
+import type { DataGridFeature, DataGridFeatureName, DataGridFeatureUi, DataGridSpanPlanner, NormalizedProps } from './features/types.js';
 import { gridEvent, type DataGridEventSource } from '@salmonui/core/internal/events';
 import { DataGridInteraction, SELECTION_COLUMN_ID } from './interaction.js';
 import { DataGridChrome } from './chrome.js';
@@ -265,23 +265,15 @@ export class DataGridInstance<Row> {
   readonly initialProvided: readonly DataGridFeature[] | undefined;
   /** @internal Development only (null in production builds): render records and development warnings. */
   readonly dev: DataGridInstanceDev<Row> | null;
-  /**
-   * Span planner of the `spans` feature: the
-   * creation one, or the one installed after spans appear on the client
-   * (`syncProps`). Null: nothing spans, the default path.
-   */
-  private spanPlanner: DataGridSpanPlanner | null = null;
-  private spansRequested = false;
-  /** The toolbar part: the creation one, or the one installed after a toolbar appears on the client. */
-  private toolbarPart: DataGridFeatureParts['Toolbar'] = null;
-  private toolbarRequested = false;
+  /** `features` plus the ones installed after creation (`enableLate`): spans, the toolbar and the summary rows. */
+  private live: DataGridFeatureSet;
+  private readonly lateRequested = new Set<DataGridFeatureName>();
 
   constructor(rawProps: AnyProps<Row>, reactId: string, features: readonly DataGridFeature[] = NO_FEATURES) {
     const props = normalizeProps(rawProps);
     this.props = props;
     this.features = featureSet(features);
-    this.spanPlanner = this.features.parts.spans;
-    this.toolbarPart = this.features.parts.Toolbar;
+    this.live = this.features;
     this.initialProvided = rawProps.features;
     this.dev = DEV ? new DataGridInstanceDev(this, props) : null;
     const featureProps = props as NormalizedProps;
@@ -348,7 +340,7 @@ export class DataGridInstance<Row> {
       initialColumnState,
       onWarning: (warning: DataGridWarning) => this.queueWarning(warning),
       // Span-aware focus, selection, and editing; read lazily, so it sees the engine and current props.
-      cellSpans: Object.assign((rowIndex: number, columnIndex: number) => this.spanPlanner?.block(this, rowIndex, columnIndex) ?? null, { active: () => this.spansActive() }),
+      cellSpans: Object.assign((rowIndex: number, columnIndex: number) => this.live.parts.spans?.block(this, rowIndex, columnIndex) ?? null, { active: () => this.spansActive() }),
       dev: DEV,
       // Dev tooling (initial only): off, the engine keeps no log and no counters.
       recordCommands: props.recordCommands || undefined,
@@ -568,7 +560,7 @@ export class DataGridInstance<Row> {
     rowSpans: RowSpanInfo | null = null,
     merge: DataGridMergeCells | undefined = this.props.mergeCells,
   ): RowSpanPlans<Row> | null {
-    const planner = this.spanPlanner;
+    const planner = this.live.parts.spans;
     if (!planner) return null;
     const flags = spanFlags(this.engine.getSnapshot().columns.visible, merge);
     if (!flags.col && !rowSpans) return null;
@@ -591,64 +583,39 @@ export class DataGridInstance<Row> {
     return clamped ? { left, center, right, clamped } : { left, center, right };
   }
 
-  /** The span planner the body renders with (`useSyncExternalStore` over the column render version). */
-  readonly getSpanPlanner = (): DataGridSpanPlanner | null => this.spanPlanner;
-  /** The server and hydration snapshot: the creation planner (a late one is client-only). */
+  /** The features the view renders with (`useSyncExternalStore` over the column render version). */
+  readonly getLiveFeatures = (): DataGridFeatureSet => this.live;
+  /** The server and hydration snapshot: the creation set (a late feature is client-only). */
+  readonly getServerFeatures = (): DataGridFeatureSet => this.features;
+  /** The span planner the body renders with; null: nothing spans, the default path. */
+  readonly getSpanPlanner = (): DataGridSpanPlanner | null => this.live.parts.spans;
   readonly getServerSpanPlanner = (): DataGridSpanPlanner | null => this.features.parts.spans;
 
   private spansActive(): boolean {
-    if (!this.spanPlanner) return false;
+    if (!this.live.parts.spans) return false;
     const flags = spanFlags(this.engine.getSnapshot().columns.visible, this.props.mergeCells);
     return flags.col || flags.row;
   }
 
   /**
-   * Late enable of `spans`: spans that appear
-   * after creation load the feature through the registry on the client and
-   * install it, then bump the column render version so the body, rows and
-   * cells re-render once. Until then the grid renders as if nothing spans.
+   * Late enable: a feature made of parts and selectors only, whose prop
+   * appears after creation, loads through the registry on the client, joins
+   * the live set and bumps the column render version so the view re-renders
+   * once. Until then the grid renders as without it.
    */
-  private enableSpansLate(): void {
-    if (this.spansRequested) return;
-    this.spansRequested = true;
+  private enableLate(name: DataGridFeatureName, props: AnyProps<Row>): void {
+    if (this.live.names.has(name) || this.lateRequested.has(name) || !FEATURE_TRIGGERS[name]?.(props as NormalizedProps)) return;
+    this.lateRequested.add(name);
     const install = (list: readonly DataGridFeature[]): void => {
-      const planner = list.find((f) => f.name === 'spans')?.parts?.spans;
-      if (!planner || this.spanPlanner || this.engine.disposed) return;
-      this.spanPlanner = planner;
+      const feature = list.find((f) => f.name === name);
+      if (!feature || this.engine.disposed) return;
+      this.live = featureSet([...this.live.list, feature]);
       this.bumpColumnRender([]);
     };
-    const read = readFeatures(['spans'], this.initialProvided);
+    const read = readFeatures([name], this.initialProvided);
     if ('then' in read) {
       read.then(install, () => {
-        this.spansRequested = false; // the next column change retries
-      });
-    } else install(read);
-  }
-
-  /** The toolbar part the view renders (`useSyncExternalStore` over the column render version). */
-  readonly getToolbarPart = (): DataGridFeatureParts['Toolbar'] => this.toolbarPart;
-  /** The server and hydration snapshot: the creation part (a late one is client-only). */
-  readonly getServerToolbarPart = (): DataGridFeatureParts['Toolbar'] => this.features.parts.Toolbar;
-
-  /**
-   * Late enable of `toolbar`, as for `spans`: a
-   * toolbar that appears after creation loads the feature through the
-   * registry on the client, installs its part and bumps the column render
-   * version so the view re-renders once. Until then no toolbar renders.
-   */
-  private enableToolbarLate(): void {
-    if (this.toolbarRequested) return;
-    this.toolbarRequested = true;
-    const install = (list: readonly DataGridFeature[]): void => {
-      const part = list.find((f) => f.name === 'toolbar')?.parts?.Toolbar;
-      if (!part || this.toolbarPart || this.engine.disposed) return;
-      this.toolbarPart = part;
-      this.bumpColumnRender([]);
-    };
-    const read = readFeatures(['toolbar'], this.initialProvided);
-    if ('then' in read) {
-      read.then(install, () => {
-        this.toolbarRequested = false; // the next props change retries
+        this.lateRequested.delete(name); // the next props change retries
       });
     } else install(read);
   }
@@ -819,8 +786,9 @@ export class DataGridInstance<Row> {
       this.query.sync(prev, props);
       for (const ui of this.featureUis) ui.sync?.(props as NormalizedProps, prev as NormalizedProps);
     });
-    if (!this.spanPlanner && FEATURE_TRIGGERS.spans?.(props as NormalizedProps)) this.enableSpansLate();
-    if (!this.toolbarPart && FEATURE_TRIGGERS.toolbar?.(props as NormalizedProps)) this.enableToolbarLate();
+    this.enableLate('spans', props);
+    this.enableLate('toolbar', props);
+    this.enableLate('summary', props);
     if (DEV) this.dev?.checkFeatureSet(rawProps, props);
     this.dataUi.sync();
     this.dataUi.syncLoading(prev);

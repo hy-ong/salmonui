@@ -18,7 +18,7 @@ export interface DataGridSummaryCell {
   /** Column (field or id) the cell starts at. */
   readonly field: string;
   readonly content: ReactNode;
-  /** Visible columns covered, within one frozen zone. */
+  /** Visible columns covered; the span ends at the edge of the frozen zone and before a `pinned: 'center'` column. */
   readonly colSpan?: number;
   readonly align?: 'start' | 'center' | 'end';
   readonly className?: string;

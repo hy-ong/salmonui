@@ -227,9 +227,10 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
     () => (searchDescriptor && searchLeaves ? searchHighlighter(searchDescriptor, instance.engine.getSnapshot().columns as never) : null),
     [instance, searchHighlighter, searchDescriptor, searchLeaves],
   );
-  // The toolbar part, installed late too; the server snapshot is the creation part, so
+  // The toolbar and the summary rows are installed late too; the server snapshot is the creation set, so
   // hydration renders what the server rendered.
-  const Toolbar = useSyncExternalStore(instance.subscribeColumnRender, instance.getToolbarPart, instance.getServerToolbarPart);
+  const live = useSyncExternalStore(instance.subscribeColumnRender, instance.getLiveFeatures, instance.getServerFeatures);
+  const { Toolbar, SummaryRows } = live.parts;
   const direction = instance.resolvedDir(props);
   const { columnMenu, filtering, toolbar } = props;
   const filterBar = instance.chrome.filterBarEnabled(props);
@@ -237,7 +238,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   const headerBand = showHeader ? headerDepth + (filterBar ? 1 : 0) : 0;
   // The `summary` render feature owns the summary rows (inert: none). The top ones count as header rows, the bottom ones as footer rows.
   const summary = props.summary as DataGridProps<unknown>['summary'];
-  const summaryCounts = instance.features.selectors.summaryCounts;
+  const summaryCounts = live.selectors.summaryCounts;
   const [summaryTop, summaryBottom] = useEngineSelector(instance, () => summaryCounts(instance as unknown as DataGridInstance<unknown>, summary)).split(',').map(Number) as [number, number];
   const headerRows = headerBand + summaryTop;
   const frozenTop = Math.max(0, Math.floor(props.stickyRows ?? 0));
@@ -325,7 +326,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   const { EditSlot, RowDragLayer } = instance.features.parts;
 
   // The `aggregates` render feature owns the footer rows (inert `null` without it).
-  const { FooterRows, SummaryRows } = instance.features.parts;
+  const { FooterRows } = instance.features.parts;
   const grid: ReactNode = (
     <div
       ref={rootRef}

@@ -16,7 +16,7 @@ import type { DataGridProps } from './types.js';
  * `lookup`: its display part needs no chunk (the core module computes display values, the header status is a static
  * structural read), so a lookup column added later works whenever the engine has the creation-only `lookup` module.
  */
-const LATE_ENABLE: ReadonlySet<string> = new Set(['spans', 'toolbar', 'lookup']);
+const LATE_ENABLE: ReadonlySet<string> = new Set(['spans', 'toolbar', 'summary', 'lookup']);
 
 /** DataGrid-level templates that feed the render context (identity check). */
 const DATA_GRID_TEMPLATE_PROPS = ['renderRow', 'renderEmpty', 'getRowProps', 'getHeaderRowProps', 'rowClassName', 'getCellProps'] as const;
