@@ -19,6 +19,9 @@ sudo -n unshare -n -- sh -c '
   # A dummy interface with a default route, so Chromium still reports
   # navigator.onLine === true; packets to it go nowhere.
   ip link add salmon0 type dummy && ip addr add 10.254.254.1/24 dev salmon0 && ip link set salmon0 up && ip route add default dev salmon0
+  # The test server ports are inside the range outgoing connections take their
+  # source port from; a suite that runs beside another could find its port taken.
+  echo 41700-43999 > /proc/sys/net/ipv4/ip_local_reserved_ports
   user=$1; dir=$2; envfile=$3; shift 3
   exec sudo -n -u "$user" sh -c ". \"\$0\"; cd \"\$1\"; shift; exec \"\$@\"" "$envfile" "$dir" "$@"
 ' netns "$(id -un)" "$(pwd)" "$envfile" "$@"
