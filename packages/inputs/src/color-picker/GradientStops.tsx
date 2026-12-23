@@ -3,7 +3,7 @@
 import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { clamp, fraction1D, keyMove, usePointerDrag } from '@salmonui/core/internal/pointer-drag';
 import { isRtl } from './color.js';
-import { colorAt, type GradientStop } from './gradient.js';
+import { colorAt, cssColor, type GradientStop } from './gradient.js';
 
 /** What caused a stop change. */
 export type GradientStopReason = 'drag' | 'keyboard' | 'add' | 'remove';
@@ -122,7 +122,7 @@ export function GradientStops(props: GradientStopsProps): ReactNode {
 
   const list = [...stops]
     .sort((a, b) => a.percent - b.percent)
-    .map((s) => `${s.color} ${s.percent}%`)
+    .map((s) => `${cssColor(s.color)} ${s.percent}%`)
     .join(', ');
 
   return (
@@ -151,7 +151,7 @@ export function GradientStops(props: GradientStopsProps): ReactNode {
             aria-disabled={disabled ? true : undefined}
             data-stop={index}
             data-active={index === active ? '' : undefined}
-            style={{ '--salmon-color-slider-position': `${stop.percent}%`, '--salmon-color-slider-thumb': stop.color } as CSSProperties}
+            style={{ '--salmon-color-slider-position': `${stop.percent}%`, '--salmon-color-slider-thumb': cssColor(stop.color) } as CSSProperties}
             onFocus={() => {
               if (index !== active) props.onActiveChange(index);
             }}
