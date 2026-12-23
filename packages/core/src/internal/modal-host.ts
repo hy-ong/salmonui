@@ -13,6 +13,8 @@
 // so both helpers fall back: to the theme
 // scope, and to no modal host.
 
+import type { ConfigValue } from './config.js';
+
 /** The nearest open modal `<dialog>` (`:modal`, which also matches a fullscreen element) or `ThemeProvider` scope. */
 export const PORTAL_SCOPE = ':modal,.salmon-theme-scope';
 
@@ -21,8 +23,15 @@ export const PORTAL_SCOPE = ':modal,.salmon-theme-scope';
  * its document body. The nearer of a modal dialog and a theme scope is inside
  * the dialog when there is one (a theme scope nearer than the dialog lies
  * inside it), and theme variables inherit into a dialog placed in a theme scope.
+ * With `config`, the `popupContainer` of `ConfigProvider` comes first, unless a
+ * modal dialog around `el` makes that element inert.
  */
-export function portalScopeOf(el: Element): Element {
+export function portalScopeOf(el: Element, config?: ConfigValue | null): Element {
+  const own = config?.popupContainer?.(el);
+  if (own) {
+    const host = modalHostOf(el);
+    if (!host || host.contains(own)) return own;
+  }
   try {
     return el.closest(PORTAL_SCOPE) ?? el.ownerDocument.body;
   } catch {

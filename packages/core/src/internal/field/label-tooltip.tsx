@@ -5,8 +5,9 @@
 // button, so assistive technology reads it without opening anything. Styles:
 // `@salmonui/inputs/form/styles.css`.
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { use, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { ConfigContext } from '../config.js';
 import { themeScopeOf, useOverlayPosition, usePortalTarget, useTopLayer } from '../overlay.js';
 
 const CLOSE_DELAY = 100;
@@ -56,7 +57,8 @@ export function LabelTooltip({ children }: { readonly children: ReactNode }): Re
 
 function Hint({ anchor, children, onEnter, onLeave }: { readonly anchor: { readonly current: HTMLButtonElement | null }; readonly children: ReactNode; readonly onEnter: () => void; readonly onLeave: () => void }): ReactNode {
   const ref = useRef<HTMLDivElement | null>(null);
-  const target = usePortalTarget(() => themeScopeOf(anchor.current));
+  const config = use(ConfigContext);
+  const target = usePortalTarget(() => themeScopeOf(anchor.current, config));
   useTopLayer(ref, true, 'hint');
   useOverlayPosition(ref, () => anchor.current, { placement: 'top', offset: 6 });
   if (!target) return null;

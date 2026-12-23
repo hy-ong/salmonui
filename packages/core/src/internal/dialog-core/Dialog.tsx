@@ -28,6 +28,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { ConfigContext } from '../config.js';
 import { useMergedRef } from '../merge-ref.js';
 import { useDialogHost } from '../dialog-host.js';
 import { pressSource, type PressSource } from '../press.js';
@@ -113,7 +114,7 @@ export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
   readonly initialFocus?: RefObject<HTMLElement | null> | false | undefined;
   /** Return focus to the invoker on close. Default true. */
   readonly returnFocus?: boolean | undefined;
-  /** Modeless only: render the dialog inside this element (positioned in it) instead of in place. Mounted after hydration. */
+  /** Modeless only: render the dialog inside this element (positioned in it) instead of in place. Mounted after hydration. Default the `popupContainer` of `ConfigProvider`. */
   readonly container?: Element | null | undefined;
   /** Render the closed `<dialog>` too (content in the server HTML). */
   readonly keepMounted?: boolean | undefined;
@@ -233,9 +234,12 @@ export interface RootProps extends DialogProps {
 export function DialogRoot(props: RootProps): ReactElement {
   const [open, request] = useOpenRequest(props);
   const id = useId();
-  const contained = props.modal === false && props.container ? props.container : null;
   // Hydration gate for `container` (inline: sharing internal/hydrated.js with a lazy importer splits it into its own chunk).
   const hydrated = useSyncExternalStore(noopSubscribe, isClient, isServer);
+  const config = use(ConfigContext);
+  const placed = props.modal === false && Boolean(props.container ?? config?.popupContainer);
+  // `popupContainer` may read the DOM: a store snapshot, not the render body.
+  const contained = useSyncExternalStore(noopSubscribe, () => (placed ? (props.container ?? config?.popupContainer?.(null) ?? null) : null), () => null);
   // A modal dialog (not `keepMounted`) renders in the nearest `dir` element or theme scope, else
   // the body, so it never nests in the page's <form>s and keeps their direction and theme: a
   // marker rendered in place first finds it. Server and hydration render the dialog in place
@@ -255,11 +259,11 @@ export function DialogRoot(props: RootProps): ReactElement {
   return (
     <DialogContext value={value}>
       {props.trigger}
-      {(open || props.keepMounted) && (!contained || hydrated) ? (
+      {(open || props.keepMounted) && (!placed || hydrated) ? (
         moved && hydrated && !scope ? (
           <template ref={(el) => void (el && setScope(el.closest('[dir],.salmon-theme-scope,body')!))} />
         ) : (
-          portal(<DialogSurface {...props} open={open && (hydrated || !moved)} request={request} id={id} link={link} hydrated={hydrated} />)
+          portal(<DialogSurface {...props} container={contained} open={open && (hydrated || !moved)} request={request} id={id} link={link} hydrated={hydrated} />)
         )
       ) : null}
     </DialogContext>

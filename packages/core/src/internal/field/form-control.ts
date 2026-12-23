@@ -2,8 +2,8 @@
 // component calls `useFormControl` on its props first: in a form that holds
 // its values the component gets the form's value and a change handler that
 // writes it back, as if a parent controlled it, so no component has form
-// code of its own. The `size` and `disabled` of the form, then of `ConfigProvider`, are filled in here too,
-// and the shared props that no native element may get (`tooltip`,
+// code of its own. The `size` and `disabled` of the form, then of `ConfigProvider`, are filled in here too
+// (and the `variant` of `ConfigProvider` for a field with one), and the shared props that no native element may get (`tooltip`,
 // `hasFeedback`, `normalize`) are taken off the props.
 
 import { use, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -55,8 +55,8 @@ export const CHOICE_CONTROL = controlSpec((props) => (props['multiple'] === true
 const noSubscribe = (): (() => void) => () => {};
 const FROM_FORM = Object.freeze({ source: 'api', reason: 'reset' });
 
-/** `props` with the form's value, and the size and disabled state of the form or `ConfigProvider` (see the file comment). */
-export function useFormControl<P extends object>(props: P, spec: ControlSpec): P {
+/** `props` with the form's value, and the size and disabled state of the form or `ConfigProvider` (see the file comment). `framed`: the field has a `variant`. */
+export function useFormControl<P extends object>(props: P, spec: ControlSpec, framed = false): P {
   const form = use(FormContext);
   const config = use(ConfigContext);
   const own = props as Readonly<Record<string, unknown>>;
@@ -85,12 +85,14 @@ export function useFormControl<P extends object>(props: P, spec: ControlSpec): P
   // The component's own prop, then the form, then `ConfigProvider`.
   const size = own['size'] ?? form?.size ?? config?.size;
   const disabled = own['disabled'] ?? form?.disabled ?? config?.disabled;
-  if (done || (!store && !extras && normalize === undefined && hasFeedback === undefined && size === own['size'] && disabled === own['disabled'])) return props;
+  const variant = own['variant'] ?? (framed ? config?.variant : undefined);
+  if (done || (!store && !extras && normalize === undefined && hasFeedback === undefined && size === own['size'] && disabled === own['disabled'] && variant === own['variant'])) return props;
 
   const { tooltip: _tooltip, hasFeedback: _hasFeedback, normalize: _normalize, ...out } = own as Record<string | symbol, unknown>;
   if (extras) out[EXTRAS] = { tooltip, hasFeedback: hasFeedback === true } satisfies FieldExtras;
   if (size !== undefined) out['size'] = size;
   if (disabled !== undefined) out['disabled'] = disabled;
+  if (variant !== undefined) out['variant'] = variant;
   if (store) {
     out[DONE] = true;
     if (!controlled) out[spec.value] = stored;
