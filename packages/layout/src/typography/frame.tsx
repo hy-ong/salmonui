@@ -1,7 +1,7 @@
 // Markup shared by the server and client renders: the text decorations and the
 // element with its controls. No hooks.
 
-import { createElement, type ReactElement, type ReactNode } from 'react';
+import { createElement, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import type { TypographyRenderProps } from './Typography.js';
 
 export type TypographyKind = 'text' | 'title' | 'paragraph' | 'link';
@@ -22,6 +22,8 @@ export interface FrameOptions {
   readonly content: ReactNode;
   readonly start?: ReactNode;
   readonly end?: ReactNode;
+  readonly rowClassName?: string | undefined;
+  readonly rowStyle?: CSSProperties | undefined;
   /** Attributes a Title or Link row shares with its element. */
   readonly rowData?: Record<`data-${string}`, string | undefined> | undefined;
 }
@@ -32,7 +34,7 @@ export interface FrameOptions {
  * allowed in a link, and would become part of a heading's name.
  */
 export function frame(options: FrameOptions): ReactElement {
-  const { tag, kind, rootProps, render, row, content, start = null, end = null, rowData } = options;
+  const { tag, kind, rootProps, render, row, content, start = null, end = null, rowClassName, rowStyle, rowData } = options;
   const outside = row && (kind === 'title' || kind === 'link');
   const props: TypographyRenderProps = {
     ...rootProps,
@@ -50,7 +52,7 @@ export function frame(options: FrameOptions): ReactElement {
   if (!outside) return element;
   const Row = kind === 'title' ? 'div' : 'span';
   return (
-    <Row {...rowData} className="salmon-typography-row" data-kind={kind}>
+    <Row {...rowData} className={rowClassName ? `salmon-typography-row ${rowClassName}` : 'salmon-typography-row'} style={rowStyle} data-kind={kind}>
       {start}
       {element}
       {end}

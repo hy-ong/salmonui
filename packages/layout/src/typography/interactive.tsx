@@ -3,16 +3,19 @@
 // Copy and truncation behind `copyable` and `truncate`. The cut is CSS, so the
 // server render is already clamped; effects only detect whether text is hidden
 // and, with a `suffix`, shorten the string so that the suffix stays visible.
+// Several lines with an expand button are the exception: after hydration the
+// text and its buttons flow as one (`data-inline`), and the text is cut so that
+// the buttons end the last line.
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { announce, liveRegionProps } from '@salmonui/core/internal/live-region';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { copyText } from './clipboard.js';
 import { decorate, frame, type TypographyKind, type TypographyMark } from './frame.js';
-import { fitSuffix, overflows } from './measure.js';
-import type { CopyableOptions, CopyButtonProps, TruncateOptions, TypographyLocaleText, TypographyRenderProps } from './Typography.js';
+import { fitInline, fitSuffix, overflows, type InlineCut } from './measure.js';
+import type { CopyableOptions, CopyButtonProps, TruncateOptions, TypographyLocaleText, TypographyPart, TypographyRenderProps } from './Typography.js';
 
 /** @internal English `localeText` (read by the locale coverage test; not part of the entry). */
 export const TYPOGRAPHY_DEFAULT_LOCALE_TEXT = {
@@ -49,10 +52,13 @@ export interface TypographyInteractiveProps {
   readonly disabled: boolean | undefined;
   readonly localeText: TypographyLocaleText | undefined;
   readonly render: ((props: TypographyRenderProps) => ReactElement) | undefined;
+  readonly classNames: Partial<Record<TypographyPart, string>> | undefined;
+  readonly styles: Partial<Record<TypographyPart, CSSProperties>> | undefined;
 }
 
 export function TypographyInteractive(props: TypographyInteractiveProps): ReactElement {
-  const { tag, kind, rootProps, marks, children, copyable, truncate, actions, actionsPlacement, disabled, render } = props;
+  const { tag, kind, rootProps, marks, children, copyable, truncate, actions, actionsPlacement, disabled, render, classNames, styles } = props;
+  const cx = (name: TypographyPart): string => `salmon-typography-${name}${classNames?.[name] ? ` ${classNames[name]}` : ''}`;
   const localeText = useLocaleText('typography', props.localeText);
   const copy: CopyableOptions | undefined = copyable === true ? {} : copyable || undefined;
   const cut: TruncateOptions | undefined = truncate === true ? {} : truncate || undefined;
@@ -64,12 +70,18 @@ export function TypographyInteractive(props: TypographyInteractiveProps): ReactE
   const full = suffix === undefined ? undefined : `${plain}${suffix}`;
   const clamped = cut !== undefined && !expanded;
   const detect = Boolean(expandable || cut?.tooltip || cut?.renderTooltip || cut?.onTruncatedChange);
+  // The buttons end the last line: the text is cut by measuring, not by CSS.
+  const inline = lines > 1 && expandable !== false;
+  const pieces = inline && plain === undefined ? Children.toArray(children) : undefined;
+  const [ready, setReady] = useState(false);
+  useLayoutEffect(() => setReady(inline), [inline]);
   const measures = clamped && (suffix !== undefined || detect);
 
   const root = useRef<HTMLElement | null>(null);
   const setRef = useMergedRef(rootProps.ref, root);
   const content = useRef<HTMLSpanElement | null>(null);
-  const [state, setState] = useState<{ truncated: boolean; text: string; short: string | null }>({ truncated: false, text: full ?? plain ?? '', short: null });
+  const expand = useRef<HTMLButtonElement | null>(null);
+  const [state, setState] = useState<{ truncated: boolean; text: string; short: string | null; cut: InlineCut | null }>({ truncated: false, text: full ?? plain ?? '', short: null, cut: null });
   const reported = useRef(false);
   const onTruncatedChange = useRef(cut?.onTruncatedChange);
   useLayoutEffect(() => {
@@ -80,12 +92,26 @@ export function TypographyInteractive(props: TypographyInteractiveProps): ReactE
   useLayoutEffect(() => {
     const el = content.current;
     const win = el?.ownerDocument.defaultView;
-    if (!measures || !el || !win) return;
+    if (!measures || !el || !win || (inline && !ready)) return;
+    const host = kind === 'title' || kind === 'link' ? root.current?.parentElement : root.current;
     const measure = (): void => {
-      const short = suffix === undefined ? null : fitSuffix(el, plain as string, suffix, lines);
-      const truncated = suffix === undefined ? overflows(el, lines) : short !== null;
-      const text = full ?? el.textContent ?? '';
-      setState((s) => (s.truncated === truncated && s.text === text && s.short === short ? s : { truncated, text, short }));
+      let short: string | null = null;
+      let cut: InlineCut | null = null;
+      let truncated: boolean;
+      let text: string;
+      if (inline) {
+        if (!host || !expand.current) return;
+        const fit = fitInline({ host, content: el, expand: expand.current, depth: marks.length, pieces, text: plain, suffix: suffix ?? '', lines });
+        if (!fit) return;
+        ({ truncated, text } = fit);
+        if (pieces) cut = fit.cut;
+        else if (fit.cut) short = `${fit.cut.text ?? ''}…${suffix ?? ''}`;
+      } else {
+        short = suffix === undefined ? null : fitSuffix(el, plain as string, suffix, lines);
+        truncated = suffix === undefined ? overflows(el, lines) : short !== null;
+        text = full ?? el.textContent ?? '';
+      }
+      setState((s) => (s.truncated === truncated && s.text === text && s.short === short && s.cut?.index === cut?.index && s.cut?.text === cut?.text ? s : { truncated, text, short, cut }));
       if (reported.current !== truncated) {
         reported.current = truncated;
         onTruncatedChange.current?.(truncated);
@@ -94,10 +120,15 @@ export function TypographyInteractive(props: TypographyInteractiveProps): ReactE
     measure();
     if (!win.ResizeObserver) return;
     const observer = new win.ResizeObserver(measure);
-    observer.observe(el);
+    // Inline text has no box of its own to observe.
+    observer.observe(inline && host ? host : el);
     return () => observer.disconnect();
     // A suffix needs string children, so `full` covers them; other children re-measure when they change.
-  }, [measures, lines, suffix, full, suffix === undefined ? children : null]);
+  }, [measures, lines, suffix, full, suffix === undefined ? children : null, inline, ready]);
+
+  const cutNow = clamped ? state.cut : null;
+  // An element too long to keep, first in the text, leaves nothing to show: CSS clamps it, with the button below.
+  const flow = inline && (expanded || (ready && !(state.truncated && !state.cut && state.short === null)));
 
   const [copied, setCopied] = useState(false);
   const live = useRef<HTMLSpanElement | null>(null);
@@ -119,7 +150,7 @@ export function TypographyInteractive(props: TypographyInteractiveProps): ReactE
     if (!copy || copying.current) return;
     copying.current = true;
     try {
-      const source = typeof copy.text === 'function' ? copy.text() : (copy.text ?? full ?? content.current?.textContent ?? '');
+      const source = typeof copy.text === 'function' ? copy.text() : (copy.text ?? full ?? plain ?? (cutNow ? state.text : content.current?.textContent) ?? '');
       // A string is written within the click: browsers require the user gesture.
       const text = typeof source === 'string' ? source : await source;
       await copyText(button.ownerDocument, text, copy.format, button.parentElement ?? undefined);
@@ -150,7 +181,9 @@ export function TypographyInteractive(props: TypographyInteractiveProps): ReactE
   if (copy) {
     const buttonProps: CopyButtonProps & { readonly 'data-copied': string | undefined } = {
       type: 'button',
-      className: 'salmon-typography-copy',
+      className: cx('copy'),
+      style: styles?.copy,
+      tabIndex: copy.tabIndex,
       'aria-label': copied ? copiedLabel : copyLabel,
       title: copy.tooltip === false ? undefined : copied ? copiedLabel : copyLabel,
       disabled,
@@ -162,10 +195,14 @@ export function TypographyInteractive(props: TypographyInteractiveProps): ReactE
   }
 
   const showExpand = expandable !== false && (expanded ? expandable === 'collapsible' : state.truncated);
-  const expandButton = showExpand ? (
+  // Mounted hidden while everything fits: measuring needs its width.
+  const expandButton = showExpand || (inline && ready && !expanded) ? (
     <button
+      ref={expand}
+      hidden={!showExpand}
       type="button"
-      className="salmon-typography-expand"
+      className={cx('expand')}
+      style={styles?.expand}
       aria-expanded={expanded}
       disabled={disabled}
       onClick={(event) => {
@@ -186,33 +223,47 @@ export function TypographyInteractive(props: TypographyInteractiveProps): ReactE
         {hasActions ? actions : null}
       </>
     ) : null;
-  const lead = actionsPlacement === 'start' && own ? <span className="salmon-typography-controls">{own}</span> : null;
+  const lead = actionsPlacement === 'start' && own ? <span className={cx('controls')} style={styles?.controls}>{own}</span> : null;
   const tail = actionsPlacement === 'end' ? own : null;
   const trail =
     tail || expandButton ? (
-      <span className="salmon-typography-controls">
+      <span className={cx('controls')} style={styles?.controls} hidden={!tail && !showExpand}>
         {tail}
         {expandButton}
       </span>
     ) : null;
 
-  const short = clamped && suffix !== undefined ? state.short : null;
+  const short = clamped ? state.short : null;
   const clamp = cut === undefined ? undefined : lines > 1 ? 'multi' : 'single';
   let text: ReactElement = (
-    <span ref={content} className="salmon-typography-content" data-clamp={clamped ? clamp : undefined} data-suffix={suffix === undefined ? undefined : ''}>
+    <span ref={content} className={cx('content')} style={styles?.content} data-clamp={clamped && !flow ? clamp : undefined} data-suffix={suffix === undefined ? undefined : ''}>
       {short === null ? (
-        decorate(full ?? children, marks)
+        decorate(
+          pieces ? (
+            <>
+              {pieces.map((piece, index) => (
+                <span key={isValidElement(piece) ? piece.key : index} className="salmon-typography-piece" hidden={cutNow !== null && (index > cutNow.index || (index === cutNow.index && cutNow.text === null))}>
+                  {cutNow?.index === index ? (cutNow.text ?? piece) : piece}
+                </span>
+              ))}
+              {cutNow ? '…' : null}
+            </>
+          ) : (
+            (full ?? children)
+          ),
+          marks,
+        )
       ) : (
         <>
           <span aria-hidden="true">{decorate(short, marks)}</span>
-          <span className="salmon-visually-hidden">{full}</span>
+          <span className="salmon-visually-hidden">{full ?? plain}</span>
         </>
       )}
     </span>
   );
   if (cut?.renderTooltip) text = cut.renderTooltip(text, { truncated: clamped && state.truncated, text: state.text });
 
-  const layout: Record<`data-${string}`, string | undefined> = { 'data-lines': clamp, 'data-suffix': suffix === undefined ? undefined : '' };
+  const layout: Record<`data-${string}`, string | undefined> = flow ? { 'data-inline': '' } : { 'data-lines': clamp, 'data-suffix': suffix === undefined ? undefined : '' };
   const tooltip = cut?.tooltip;
   const elementProps: TypographyRenderProps = {
     ...rootProps,
@@ -228,6 +279,8 @@ export function TypographyInteractive(props: TypographyInteractiveProps): ReactE
     rootProps: elementProps,
     render,
     row: copy !== undefined || hasActions || expandable !== false,
+    rowClassName: classNames?.row,
+    rowStyle: styles?.row,
     rowData: layout,
     content: text,
     start: lead,

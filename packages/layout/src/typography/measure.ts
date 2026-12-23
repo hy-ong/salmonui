@@ -55,3 +55,113 @@ export function fitSuffix(content: HTMLElement, text: string, suffix: string, li
   clone.remove();
   return result;
 }
+
+/** Where a text of several pieces is cut: the pieces before `index` show, then `text` of that piece (`null`: it is an element and is left out). */
+export interface InlineCut {
+  readonly index: number;
+  readonly text: string | null;
+}
+
+export interface InlineOptions {
+  /** The block the text and its buttons flow in. */
+  readonly host: HTMLElement;
+  /** The text element inside `host`. */
+  readonly content: HTMLElement;
+  /** The expand button inside `host`, shown while the text is cut. */
+  readonly expand: HTMLElement;
+  /** Decoration elements around the text. */
+  readonly depth: number;
+  /** The children of the text, each in an element of its own; undefined for a plain `text`. */
+  readonly pieces: readonly unknown[] | undefined;
+  readonly text: string | undefined;
+  readonly suffix: string;
+  readonly lines: number;
+}
+
+/**
+ * Cuts the text so that it, an ellipsis, the suffix and the buttons after it
+ * fill `lines` lines. `cut` is null when nothing is cut, and when not even the
+ * first piece fits. Measures on a hidden copy of `host`; null when it is not laid out.
+ */
+export function fitInline(options: InlineOptions): { readonly truncated: boolean; readonly text: string; readonly cut: InlineCut | null } | null {
+  const { host, content, expand, depth, pieces, suffix, lines } = options;
+  const doc = host.ownerDocument;
+  if (host.offsetWidth === 0 || !host.parentNode) return null;
+  const clone = host.cloneNode(true) as HTMLElement;
+  /** The copy of a node of `host`. */
+  const twin = (node: Node): HTMLElement => {
+    const path: number[] = [];
+    for (let n = node; n !== host; n = n.parentNode!) path.unshift(Array.prototype.indexOf.call(n.parentNode!.childNodes, n));
+    return path.reduce<Node>((n, i) => n.childNodes[i]!, clone) as HTMLElement;
+  };
+  let target = twin(content);
+  const button = twin(expand);
+  const controls = button.parentElement!;
+  target.removeAttribute('data-clamp');
+  // Shortened plain text is inside one more element, beside the full text for screen readers.
+  const shortened = pieces === undefined && target.firstElementChild?.hasAttribute('aria-hidden');
+  for (let i = depth + (shortened ? 1 : 0); i > 0; i--) target = target.firstElementChild as HTMLElement;
+
+  for (const el of [clone, ...clone.children]) for (const name of ['data-lines', 'data-suffix']) el.removeAttribute(name);
+  for (const el of [clone, ...clone.querySelectorAll('[id]')]) el.removeAttribute('id');
+  clone.setAttribute('data-inline', '');
+  clone.setAttribute('aria-hidden', 'true');
+  clone.setAttribute('inert', '');
+  Object.assign(clone.style, { position: 'absolute', visibility: 'hidden', inlineSize: getComputedStyle(host).inlineSize, maxInlineSize: 'none', blockSize: 'auto', minBlockSize: '0', maxBlockSize: 'none' });
+
+  const units = pieces ? pieces.map((piece) => (typeof piece === 'string' || typeof piece === 'number' ? graphemes(String(piece)) : null)) : [graphemes(options.text ?? '')];
+  const slots = (pieces ? Array.from(target.children) : [doc.createElement('span')]) as HTMLElement[];
+  const end = doc.createTextNode('');
+  /** Shows the first `count` units (a character of a string, or a whole element); all of them without a count. */
+  const write = (count?: number): InlineCut | null => {
+    let left = count ?? Infinity;
+    let cut: InlineCut | null = null;
+    for (const [index, slot] of slots.entries()) {
+      const unit = units[index];
+      const size = unit ? unit.length : 1;
+      const whole = !cut && left >= size;
+      const shown = unit ? (whole ? unit : unit.slice(0, cut ? 0 : left)).join('') : null;
+      if (unit) slot.textContent = whole ? shown : shown!.trimEnd();
+      slot.hidden = !whole && (cut !== null || !unit);
+      if (whole) left -= size;
+      else cut ??= { index, text: unit ? shown!.trimEnd() : null };
+    }
+    end.data = cut ? `…${suffix}` : suffix;
+    return cut;
+  };
+
+  host.parentNode.insertBefore(clone, host.nextSibling);
+  try {
+    /** Height of `count` lines, with the buttons on the last one. */
+    const height = (count: number): number => {
+      target.replaceChildren();
+      for (let i = 0; i < count; i++) target.append(...(i ? [doc.createElement('br')] : []), 'x');
+      return clone.offsetHeight;
+    };
+    const limit = height(lines);
+    // Half a line of tolerance: a decoration may make a line a little taller.
+    const max = limit + (limit - height(1)) / (lines - 1) / 2;
+    target.replaceChildren(...slots, end);
+
+    button.hidden = true;
+    controls.hidden = controls.childElementCount === 1;
+    write();
+    const text = target.textContent ?? '';
+    if (clone.offsetHeight <= max) return { truncated: false, text, cut: null };
+
+    button.hidden = false;
+    controls.hidden = false;
+    let low = 0;
+    let high = units.reduce((sum, unit) => sum + (unit ? unit.length : 1), 0) - 1;
+    while (low < high) {
+      const middle = Math.ceil((low + high) / 2);
+      write(middle);
+      if (clone.offsetHeight <= max) low = middle;
+      else high = middle - 1;
+    }
+    const cut = write(low);
+    return { truncated: true, text, cut: cut?.index === 0 && cut.text === null ? null : cut };
+  } finally {
+    clone.remove();
+  }
+}

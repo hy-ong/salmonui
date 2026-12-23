@@ -93,6 +93,36 @@
   }
 }
 
+/* Direction sign: -1 under the nearest dir="rtl", 1 under dir="ltr". */
+:where([dir='rtl']) { --salmon-dir: -1; }
+:where([dir='ltr']) { --salmon-dir: 1; }
+
+/* A light over the text, toward the inline end: the text shows a background
+   of its own color under a moving band. Screen only: print drops backgrounds. */
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .salmon-typography[data-shimmer] {
+    --salmon-typography-own-light: color-mix(in srgb, currentColor 25%, var(--salmon-surface-base));
+    background:
+      linear-gradient(90deg, transparent, var(--salmon-typography-own-light) 40% 60%, transparent) 0 0 / 40% 100% no-repeat,
+      linear-gradient(currentColor, currentColor);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: salmon-typography-shimmer calc((var(--salmon-typography-own-motion) + var(--salmon-typography-own-wait)) * 1s) linear infinite;
+  }
+
+  /* With a background or a color of their own. */
+  .salmon-typography[data-shimmer] :is(code, kbd, mark, .salmon-typography-controls) {
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+/* From just before the inline start to just past the end, then on for the length of the pause. */
+@keyframes salmon-typography-shimmer {
+  from { background-position: calc(50% - 116.6667% * var(--salmon-dir, 1)) 0, 0 0; }
+  to { background-position: calc(50% + (116.6667% + 233.3333% * var(--salmon-typography-own-wait) / var(--salmon-typography-own-motion)) * var(--salmon-dir, 1)) 0, 0 0; }
+}
+
 /* Truncation. The content is clamped, so the controls next to it stay visible. */
 .salmon-typography[data-lines],
 .salmon-typography-row[data-lines] {
@@ -151,6 +181,24 @@ span.salmon-typography-row[data-lines] {
 .salmon-typography-content[data-suffix] {
   flex: 1 1 auto;
   align-self: stretch;
+}
+
+/* Several lines with an expand button, once measured: the text and its
+   buttons flow as one, so the buttons end the last line. */
+.salmon-typography[data-inline],
+.salmon-typography-row[data-inline] {
+  display: block;
+}
+
+.salmon-typography-row[data-inline] > .salmon-typography { display: inline; }
+
+/* One child of the text, no box of its own. */
+.salmon-typography-piece { display: contents; }
+
+.salmon-typography-piece[hidden],
+.salmon-typography-controls[hidden],
+.salmon-typography-expand[hidden] {
+  display: none;
 }
 
 /* A Title or Link with controls: the element and its buttons side by side. */

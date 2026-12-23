@@ -4,6 +4,8 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 export { Text, Title, Paragraph, Link } from './typography/Typography.js';
 export type {
   TypographyTone,
+  TypographyPart,
+  ShimmerOptions,
   TypographyRenderProps,
   TypographyLocaleText,
   TextProps,
