@@ -556,8 +556,16 @@ export function Carousel(props: CarouselProps): ReactElement {
   useEffect(() => {
     const track = trackRef.current;
     if (!track || !scrolling) return;
+    let touching = false;
+    let waiting = false;
     const check = (): void => {
       if (phase.current) return;
+      // Without `scrollend`, a finger holding the track still looks like a settled scroll:
+      // placing the slides now would pull the track from under it.
+      if (touching) {
+        waiting = true;
+        return;
+      }
       busyUntil.current = 0;
       track.removeAttribute('data-moving');
       const s = (snapped.current = flow ? slideAt(track, 2) : centered(track, vertical));
@@ -583,6 +591,14 @@ export function Carousel(props: CarouselProps): ReactElement {
       settleTimer.current = setTimeout(check, type === 'scroll' ? 150 : 50);
     };
     settle.current = onScroll;
+    const onTouch = (event: TouchEvent): void => {
+      touching = event.touches.length > 0;
+      if (touching || !waiting) return;
+      waiting = false;
+      onScroll();
+    };
+    const touches = ['touchstart', 'touchend', 'touchcancel'] as const;
+    for (const t of touches) track.addEventListener(t, onTouch, { passive: true });
     // Placing the wrapped slides scrolls at once; its `scrollend` arrives while the smooth scroll
     // after it runs. A scroll after a `scrollend` is one still running: its own end settles.
     const onMove = (): void => clearTimeout(settleTimer.current);
@@ -603,6 +619,7 @@ export function Carousel(props: CarouselProps): ReactElement {
     track.addEventListener(type, onScroll, { passive: true });
     return () => {
       clearTimeout(settleTimer.current);
+      for (const t of touches) track.removeEventListener(t, onTouch);
       track.removeEventListener('scroll', onMove);
       track.removeEventListener('scroll', turn);
       track.removeEventListener(type, onScroll);
