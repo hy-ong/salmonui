@@ -112,6 +112,7 @@ merges new options into the toast. The same methods exist on every queue.
 | `placement` | Position of this toast; default: the `Toaster`'s |
 | `duration` | Time on screen in ms: 5000 by default, `Infinity` keeps the toast |
 | `progress` | Shows the countdown bar |
+| `pauseOnHover` | Pauses the timers while the pointer is over this toast; default: the `Toaster`'s |
 | `dismissible` | Shows a close button; Escape on the focused toast closes it too |
 | `actions` | `{ label, onAction, altText }[]` buttons |
 | `className`, `style` | Go to the toast element, for example a width |
@@ -131,7 +132,10 @@ An update that sets `duration`, or changes the default one (`loading`,
 - The timer counts only while the toast is visible. It pauses while the
   pointer is over a toast, while focus is inside the region, and while the
   document is hidden, then resumes with the remaining time.
-  `pauseOnHover={false}` on the `Toaster` turns the pointer pause off.
+  `pauseOnHover={false}` on the `Toaster` turns the pointer pause off, and a
+  toast's own `pauseOnHover` wins over the `Toaster`'s. The toast under the
+  pointer decides for all timers; the space between two toasts keeps the last
+  decision until the pointer reaches another toast or leaves.
   There is no separate extended timeout after hover: raise `duration` when
   a toast needs more time.
 - A toast with `actions` stays until it is used or dismissed unless you set

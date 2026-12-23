@@ -90,6 +90,11 @@ export interface ToastOptions {
    * while visible and not paused.
    */
   duration?: number | undefined;
+  /**
+   * Pauses the timers while the pointer is over this toast. Focus and a hidden
+   * document always pause. Default: the `Toaster`'s `pauseOnHover`.
+   */
+  pauseOnHover?: boolean | undefined;
   /** Shows a close button; Escape on the focused toast also closes it. Default `false`. */
   dismissible?: boolean | undefined;
   /** Shows the countdown bar (a CSS animation paused with the timer). */
