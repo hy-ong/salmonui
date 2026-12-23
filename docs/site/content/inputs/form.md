@@ -207,10 +207,12 @@ when one of those values changes; without, on every value or message change.
 
 ## Field hints and feedback
 
-`tooltip` on a field puts a hint button after the label. `hasFeedback` shows
-the state (valid, warning, invalid, validating) as an icon in controls with an
-input box (text, number, select and picker fields). `Checkbox` and `Switch`
-have neither prop.
+`tooltip` on a field puts a hint button after the label (after the text of a
+`Checkbox` or `Switch`). `hasFeedback` shows the state (valid, warning,
+invalid, validating) as an icon: inside controls with an input box (text,
+number, select and picker fields), beside a `Checkbox`, `Switch`, `Rating`,
+`Slider`, `RadioGroup` or `CheckboxGroup`. A `Checkbox` in a group takes
+`tooltip` only; the group shows the state.
 
 ```tsx
 <TextField name="code" label="Code" tooltip="Printed on the badge" hasFeedback validation={{ length: 6 }} />

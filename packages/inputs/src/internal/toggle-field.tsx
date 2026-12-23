@@ -9,7 +9,7 @@ import { cx, FieldHelp, FieldStateContext, useField, type FieldCommonProps, type
 import { controlSpec, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
-import { details, ToggleInput, useChangeSource, type ChoiceChangeDetails, type LabelPlacement } from './toggle-input.js';
+import { details, ToggleInput, ToggleRow, useChangeSource, type ChoiceChangeDetails, type LabelPlacement } from './toggle-input.js';
 
 /** Second argument of `onCheckedChange`: `reason` is `'toggle'` (click, Space) or `'reset'` (form reset). */
 export type CheckedChangeDetails = ChoiceChangeDetails<'toggle' | 'reset'>;
@@ -17,7 +17,7 @@ export type CheckedChangeDetails = ChoiceChangeDetails<'toggle' | 'reset'>;
 type NativeToggle = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'checked' | 'defaultChecked' | 'size' | 'children' | 'className' | 'style' | 'value'>;
 
 /** Props of a standalone two-state field (Checkbox, Switch). */
-export interface ToggleFieldProps extends Omit<FieldCommonProps, 'label' | 'tooltip' | 'hasFeedback'>, NativeToggle {
+export interface ToggleFieldProps extends Omit<FieldCommonProps, 'label'>, NativeToggle {
   readonly checked?: boolean | undefined;
   readonly defaultChecked?: boolean | undefined;
   readonly onCheckedChange?: ((checked: boolean, details: CheckedChangeDetails) => void) | undefined;
@@ -36,7 +36,7 @@ export interface ToggleFieldProps extends Omit<FieldCommonProps, 'label' | 'tool
   readonly ref?: Ref<HTMLInputElement> | undefined;
 }
 
-const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'checked', 'defaultChecked', 'onCheckedChange', 'indeterminate', 'children', 'labelPlacement', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'group', 'thumbIcon', 'loading', 'checkedContent', 'uncheckedContent'];
+const OWN = ['label', 'description', 'errorMessage', 'invalid', 'validation', 'validateOn', 'size', 'checked', 'defaultChecked', 'onCheckedChange', 'indeterminate', 'children', 'labelPlacement', 'localeText', 'className', 'style', 'classNames', 'ref', 'onChange', 'onBlur', 'group', 'thumbIcon', 'loading', 'checkedContent', 'uncheckedContent', 'tooltip', 'hasFeedback', 'normalize', 'preserve'];
 
 /** Props that go to the native input: everything the component does not own. */
 export function nativeOf(props: object): Record<string, unknown> {
@@ -71,34 +71,36 @@ export function ToggleField({ kind, busy, indeterminate, extra, trackContent, ..
   return (
     <FieldStateContext value={field}>
       <div className={cx('salmon-field', `salmon-${kind}`, props.className)} style={props.style} data-size={props.size ?? 'md'} {...field.rootProps} onPointerDown={source.onPointerDown} onKeyDown={source.onKeyDown}>
-        <ToggleInput
-          {...nativeOf(props)}
-          {...field.inputProps}
-          {...(busy ? { 'aria-busy': true, 'aria-disabled': true, onClick: refuse } : null)}
-          type="checkbox"
-          kind={kind}
-          role={kind === 'switch' ? 'switch' : props.role}
-          ref={setRef}
-          checked={checked}
-          controlled={props.checked !== undefined}
-          indeterminate={indeterminate}
-          labelPlacement={props.labelPlacement}
-          parts={{ input: props.classNames?.input, label: props.classNames?.label }}
-          extra={extra}
-          trackContent={trackContent}
-          onChange={(event: ChangeEvent<HTMLInputElement>) => {
-            // React reports the change of a click even when the click is refused.
-            if (busy) return;
-            props.onChange?.(event);
-            setChecked(event.currentTarget.checked, details(props.onCheckedChange, { source: source.take(), reason: 'toggle' }));
-          }}
-          onBlur={(event: FocusEvent<HTMLInputElement>) => {
-            props.onBlur?.(event);
-            field.onBlur();
-          }}
-        >
-          {props.children}
-        </ToggleInput>
+        <ToggleRow tooltip={field.tooltip} feedback={field.rootProps['data-feedback'] === ''}>
+          <ToggleInput
+            {...nativeOf(props)}
+            {...field.inputProps}
+            {...(busy ? { 'aria-busy': true, 'aria-disabled': true, onClick: refuse } : null)}
+            type="checkbox"
+            kind={kind}
+            role={kind === 'switch' ? 'switch' : props.role}
+            ref={setRef}
+            checked={checked}
+            controlled={props.checked !== undefined}
+            indeterminate={indeterminate}
+            labelPlacement={props.labelPlacement}
+            parts={{ input: props.classNames?.input, label: props.classNames?.label }}
+            extra={extra}
+            trackContent={trackContent}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => {
+              // React reports the change of a click even when the click is refused.
+              if (busy) return;
+              props.onChange?.(event);
+              setChecked(event.currentTarget.checked, details(props.onCheckedChange, { source: source.take(), reason: 'toggle' }));
+            }}
+            onBlur={(event: FocusEvent<HTMLInputElement>) => {
+              props.onBlur?.(event);
+              field.onBlur();
+            }}
+          >
+            {props.children}
+          </ToggleInput>
+        </ToggleRow>
         <FieldHelp field={field} description={props.description} classNames={props.classNames} />
       </div>
     </FieldStateContext>

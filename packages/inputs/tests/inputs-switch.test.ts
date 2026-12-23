@@ -38,6 +38,13 @@ describe('Switch markup', () => {
     assert.match(out, /<span class="salmon-toggle-extra" aria-hidden="true"><span class="salmon-switch-spinner"><\/span><\/span>/);
   });
 
+  it('tooltip renders a hint button outside the label; hasFeedback marks the root', () => {
+    const out = html(h(Switch, { tooltip: 'Uses the 5 GHz band', hasFeedback: true }, 'W'));
+    assert.match(out, /<\/label><button[^>]*class="salmon-label-tooltip"/);
+    assert.match(out, /data-feedback=""/);
+    assert.doesNotMatch(out, /hasFeedback|tooltip="/);
+  });
+
   it('checkedContent and uncheckedContent are decorative track content', () => {
     const out = html(h(Switch, { checkedContent: 'On', uncheckedContent: 'Off' }, 'W'));
     assert.match(out, /<span class="salmon-switch-content" aria-hidden="true"><span class="salmon-switch-content-checked">On<\/span><span class="salmon-switch-content-unchecked">Off<\/span><\/span>/);

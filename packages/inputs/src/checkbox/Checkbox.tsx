@@ -9,7 +9,7 @@ import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { nativeOf, ToggleField, useIndeterminate, type CheckedChangeDetails, type ToggleFieldProps } from '../internal/toggle-field.js';
-import { ChoiceGroupFrame, details, ToggleInput, useChangeSource, useFirstInput, type ChangeSource, type ChoiceChangeDetails } from '../internal/toggle-input.js';
+import { ChoiceGroupFrame, details, ToggleInput, ToggleRow, useChangeSource, useFirstInput, type ChangeSource, type ChoiceChangeDetails } from '../internal/toggle-input.js';
 
 export type { CheckedChangeDetails } from '../internal/toggle-field.js';
 export type { LabelPlacement } from '../internal/toggle-input.js';
@@ -87,29 +87,31 @@ function GroupCheckbox({ group, ...props }: CheckboxProps & { readonly group: Gr
   const item = props.value ?? 'on';
   useIndeterminate(inputRef, props.indeterminate === true);
   return (
-    <ToggleInput
-      {...nativeOf(props)}
-      type="checkbox"
-      kind="checkbox"
-      ref={setRef}
-      name={props.name ?? group.name}
-      form={props.form ?? group.form}
-      value={String(item)}
-      disabled={props.disabled || group.disabled}
-      checked={group.value.includes(item)}
-      controlled={group.controlled}
-      indeterminate={props.indeterminate}
-      labelPlacement={props.labelPlacement}
-      aria-invalid={group.invalid ? true : undefined}
-      parts={{ root: props.className, input: props.classNames?.input, label: props.classNames?.label, style: props.style }}
-      onChange={(event: ChangeEvent<HTMLInputElement>) => {
-        props.onChange?.(event);
-        group.toggle(item, event.currentTarget.checked, group.source.take());
-      }}
-      onBlur={props.onBlur}
-    >
-      {props.children}
-    </ToggleInput>
+    <ToggleRow tooltip={props.tooltip}>
+      <ToggleInput
+        {...nativeOf(props)}
+        type="checkbox"
+        kind="checkbox"
+        ref={setRef}
+        name={props.name ?? group.name}
+        form={props.form ?? group.form}
+        value={String(item)}
+        disabled={props.disabled || group.disabled}
+        checked={group.value.includes(item)}
+        controlled={group.controlled}
+        indeterminate={props.indeterminate}
+        labelPlacement={props.labelPlacement}
+        aria-invalid={group.invalid ? true : undefined}
+        parts={{ root: props.className, input: props.classNames?.input, label: props.classNames?.label, style: props.style }}
+        onChange={(event: ChangeEvent<HTMLInputElement>) => {
+          props.onChange?.(event);
+          group.toggle(item, event.currentTarget.checked, group.source.take());
+        }}
+        onBlur={props.onBlur}
+      >
+        {props.children}
+      </ToggleInput>
+    </ToggleRow>
   );
 }
 

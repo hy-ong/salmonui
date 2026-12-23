@@ -12,9 +12,9 @@ import { FormContext, type FieldBinding } from './context.js';
 
 /** Props `useFormControl` handles for every field. */
 export interface FormControlProps {
-  /** A hint shown from a button after the label (styles: `@salmonui/inputs/form/styles.css`). */
+  /** A hint shown from a button after the label, or after a Checkbox or Switch (styles: `@salmonui/inputs/form/styles.css`). */
   readonly tooltip?: ReactNode;
-  /** Shows the validation state as an icon in the control (styles: `@salmonui/inputs/form/styles.css`). */
+  /** Shows the validation state as an icon in the control, or beside one without an input box (styles: `@salmonui/inputs/form/styles.css`). */
   readonly hasFeedback?: boolean | undefined;
   /** Changes the value the user entered before a `Form` that holds its values stores it. */
   readonly normalize?: { bivarianceHack(value: unknown, previous: unknown, values: object): unknown }['bivarianceHack'] | undefined;

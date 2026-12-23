@@ -106,6 +106,7 @@ from `useId` and the checked state is right before hydration.
 | `loading` | `boolean` | `false` |
 | `name`, `value`, `form`, `required`, `disabled` | native | `value: 'on'` |
 | `description`, `errorMessage`, `invalid`, `validation`, `validateOn` | see [Field](/docs/inputs/field) | |
+| `tooltip`, `hasFeedback` | [Form](/docs/inputs/form#field-hints-and-feedback) | |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
 | `classNames` | `{ input, label, description, error }` | |
 | `ref` | `HTMLInputElement` | |

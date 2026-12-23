@@ -138,6 +138,7 @@ on [Field](/docs/inputs/field#design-notes).
 | `value` | `string \| number \| boolean` | `'on'` |
 | `name`, `form`, `required`, `disabled` | native | |
 | `description`, `errorMessage`, `invalid`, `validation`, `validateOn` | see [Field](/docs/inputs/field) | |
+| `tooltip`, `hasFeedback` | [Form](/docs/inputs/form#field-hints-and-feedback) | |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
 | `classNames` | `{ input, label, description, error }` | |
 | `ref` | `HTMLInputElement` | |
