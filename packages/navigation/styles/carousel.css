@@ -68,6 +68,20 @@
   translate: 0 calc((100% + var(--salmon-carousel-gap)) * var(--salmon-carousel-total, 0));
 }
 
+/* Two slides: the free place before them is a snap position too. The browser picks where a swipe ends when
+   it starts, before the script has moved the other slide there (`data-turned`: it has, and the slide is the
+   snap position). It takes no room: the negative margin is its size and gap. */
+.salmon-carousel:not([data-orientation='vertical']) .salmon-carousel-track[data-wrap]:not([data-turned]):has(> :first-child:nth-last-child(2))::before {
+  content: '';
+  flex: 0 0 100%;
+  margin-inline-end: calc(-100% - var(--salmon-carousel-gap));
+  scroll-snap-align: center;
+}
+
+.salmon-carousel:not([data-orientation='vertical']) .salmon-carousel-track[data-wrap]:not([data-turned]):has(> :first-child:nth-last-child(2) + [data-wrapped])::before {
+  translate: calc((100% + var(--salmon-carousel-gap)) * var(--salmon-dir, 1)) 0;
+}
+
 /* A timed move or a drag holds the track. */
 .salmon-carousel-track[data-moving] {
   scroll-snap-type: none;

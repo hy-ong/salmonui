@@ -253,6 +253,7 @@ function arrange(track: HTMLElement, count: number, anchor: number, vertical: bo
     track.style.setProperty('--salmon-carousel-round', `${slides.reduce((sum, el) => sum + el.offsetHeight + gap, 0)}px`);
   }
   track.toggleAttribute('data-wrap', count > 0);
+  track.removeAttribute('data-turned');
   wrap(track, count);
   const by = middle(slide, vertical) - before;
   if (Math.abs(by) >= 1) scrollBy(track, by, vertical, 'instant');
@@ -593,7 +594,10 @@ export function Carousel(props: CarouselProps): ReactElement {
       const slide = track.children[i];
       if (n !== 2 || !slide || !track.hasAttribute('data-wrap') || busyUntil.current || phase.current === 'glide') return;
       const by = distance(track, slide, vertical, flow);
-      if (Math.abs(by) >= 1) wrap(track, wrappedAt(i, n) - (by > 0 !== (!vertical && isRtl(track)) ? 1 : 0));
+      if (Math.abs(by) < 1) return;
+      const back = by > 0 !== (!vertical && isRtl(track));
+      if (back) track.toggleAttribute('data-turned', true);
+      wrap(track, wrappedAt(i, n) - (back ? 1 : 0));
     };
     if (loop) track.addEventListener('scroll', turn, { passive: true });
     track.addEventListener(type, onScroll, { passive: true });
