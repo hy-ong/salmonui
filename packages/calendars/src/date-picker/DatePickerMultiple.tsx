@@ -34,7 +34,7 @@ import {
   type PickerHandle,
 } from '../internal/picker.js';
 import { isPeriod, periodFormat, periodSegments, weekSettings } from '../internal/period.js';
-import { isoOf, valueOf, type PickerCalendarProps } from '../internal/picker-values.js';
+import { headerProps, isoOf, valueOf, type PickerCalendarProps } from '../internal/picker-values.js';
 import { useFitCount } from './use-fit-count.js';
 import { DATE_PICKER_DEFAULT_LOCALE_TEXT, type DatePickerLocaleText, type DatePickerValueChangeDetails, type DatePreset } from './DatePicker.js';
 
@@ -48,7 +48,7 @@ export interface DatePickerTagContext {
   remove(): void;
 }
 
-export interface DatePickerMultipleProps extends Omit<PickerFieldProps, 'strict' | 'hourCycle'>, PickerCalendarProps {
+export interface DatePickerMultipleProps extends Omit<PickerFieldProps, 'strict' | 'hourCycle' | 'previewValue'>, PickerCalendarProps {
   readonly selectionMode: 'multiple';
   readonly value?: readonly DateInput[] | undefined;
   readonly defaultValue?: readonly DateInput[] | undefined;
@@ -425,7 +425,8 @@ export function DatePickerMultiple(ownProps: DatePickerMultipleProps) {
           isDateDisabled={props.isDateDisabled}
           renderDay={props.renderDay}
           renderCell={props.renderCell}
-          renderHeader={props.renderHeader}
+          {...headerProps(props)}
+          renderAction={props.renderAction}
           getDayProps={props.getDayProps}
           firstDayOfWeek={props.firstDayOfWeek}
           showWeekNumbers={props.showWeekNumbers}

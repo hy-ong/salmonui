@@ -21,6 +21,8 @@ export interface TimeColumnsProps extends TimeColumnsConfig {
   readonly placeholderValue?: PlainTimeLike | null | undefined;
   readonly isDisabled: (t: PlainTime) => boolean;
   readonly onChange: (t: PlainTime, source: ChangeSource) => void;
+  /** The time the option under the pointer would choose, `null` when it leaves. */
+  readonly onHover?: ((t: PlainTime | null) => void) | undefined;
   /** Enter in a column. */
   readonly onEnter: () => void;
   /** Names the group of columns. */
@@ -42,7 +44,7 @@ export function TimeColumns(props: TimeColumnsProps) {
   const digits = numberFormat(locale, 2);
   const hours = numberFormat(locale, model.h12 ? 1 : 2);
   return (
-    <div ref={root} role="group" aria-label={props['aria-label']} className="salmon-time-columns">
+    <div ref={root} role="group" aria-label={props['aria-label']} className="salmon-time-columns" onPointerLeave={() => props.onHover?.(null)}>
       {model.units.map((unit, i) => {
         const all = columnOptions(model, start, unit);
         const disabled = (o: number): boolean => chooseTime(model, isDisabled, disabledBase(value, unit), unit, o) === null;
@@ -62,6 +64,7 @@ export function TimeColumns(props: TimeColumnsProps) {
               const t = chooseTime(model, isDisabled, value, unit, o);
               if (t) props.onChange(t, source);
             }}
+            onHover={(o) => props.onHover?.(chooseTime(model, isDisabled, value, unit, o))}
             onEnter={props.onEnter}
             onMove={(dir) => root.current?.querySelectorAll<HTMLElement>('[role="listbox"]')[i + dir]?.focus()}
           />
@@ -86,6 +89,7 @@ interface TimeColumnProps {
   readonly changeOnScroll: boolean;
   readonly grab: boolean;
   readonly onChoose: (option: number, source: ChangeSource) => void;
+  readonly onHover: (option: number) => void;
   readonly onEnter: () => void;
   readonly onMove: (dir: 1 | -1) => void;
 }
@@ -166,6 +170,7 @@ function TimeColumn(props: TimeColumnProps) {
           aria-disabled={off[i] || undefined}
           data-selected={i === at ? '' : undefined}
           data-disabled={off[i] ? '' : undefined}
+          onPointerEnter={() => props.onHover(o)}
           onClick={(e) => {
             if (!off[i]) props.onChoose(o, sourceOf(e));
           }}

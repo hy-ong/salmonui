@@ -29,6 +29,7 @@ import {
   PICKER_CALLBACKS,
   sourceOf,
   useLazyModule,
+  usePreview,
   usePickerField,
   usePickerOpen,
   useTimeZone,
@@ -256,7 +257,9 @@ export function TimePicker(ownProps: TimePickerProps) {
     const t = nowTime();
     return !t || off(t);
   };
+  const [preview, setPreview] = usePreview<PlainTime>(props, open);
   const actions = {
+    renderAction: props.renderAction,
     now: props.showNowButton !== false ? formatText(text.now, {}, locale) : undefined,
     cancel: confirm ? formatText(text.cancel, {}, locale) : undefined,
     apply: confirm ? formatText(text.apply, {}, locale) : undefined,
@@ -365,6 +368,7 @@ export function TimePicker(ownProps: TimePickerProps) {
       data-readonly={props.readOnly ? '' : undefined}
       data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
+      data-preview={preview ? '' : undefined}
       {...appearance(props)}
       {...field.attrs}
       onPointerDownCapture={() => {
@@ -385,6 +389,7 @@ export function TimePicker(ownProps: TimePickerProps) {
             ref: fieldRef,
             className: 'salmon-picker__field',
             value: value,
+            preview: preview ?? undefined,
             onValueChange: onFieldValue,
             granularity: granularity,
             locale: locale,
@@ -498,6 +503,7 @@ export function TimePicker(ownProps: TimePickerProps) {
             isDisabled={off}
             aria-label={formatText(text.timeList, {}, locale)}
             onChange={choose}
+            onHover={setPreview}
             onEnter={() => (confirm ? apply('keyboard') : hide('keyboard', 'select', true))}
             actions={actions}
             nowDisabled={nowDisabled}
@@ -515,6 +521,7 @@ export function TimePicker(ownProps: TimePickerProps) {
             renderOption={props.renderOption}
             aria-label={formatText(text.timeList, {}, locale)}
             onActiveChange={setActive}
+            onHover={setPreview}
             onSelect={(t, e) => {
               choose(t, sourceOf(e));
               if (!confirm) hide(sourceOf(e), 'select', true);

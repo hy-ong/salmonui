@@ -23,7 +23,7 @@ export interface DatePickerEditorContext {
 export type DatePickerEditorOptions = Omit<DatePickerProps, 'value' | 'defaultValue' | 'onValueChange'>;
 
 /** Column `editorProps` keys mapped to `DatePicker` props of the same name. */
-export const DATE_PICKER_EDITOR_PROPS: readonly string[] = ['min', 'max', 'firstDayOfWeek', 'calendar', 'weekRule', 'showWeekNumbers', 'weekdayFormat', 'showTodayButton', 'showOutsideDays', 'isDateDisabled', 'format', 'inputFormats', 'hourCycle', 'timePanel', 'timeStep', 'hourStep', 'minuteStep', 'secondStep', 'hideDisabledOptions', 'changeOnScroll', 'isTimeDisabled', 'showNowButton', 'confirm', 'presets', 'renderFooter', 'renderPanel', 'placement', 'variant', 'minTime', 'maxTime', 'locale', 'timeZone', 'popupMode', 'strict', 'clearable', 'placeholder', 'className', 'style'];
+export const DATE_PICKER_EDITOR_PROPS: readonly string[] = ['min', 'max', 'firstDayOfWeek', 'calendar', 'weekRule', 'showWeekNumbers', 'weekdayFormat', 'showTodayButton', 'showOutsideDays', 'isDateDisabled', 'format', 'inputFormats', 'hourCycle', 'timePanel', 'timeStep', 'hourStep', 'minuteStep', 'secondStep', 'hideDisabledOptions', 'changeOnScroll', 'isTimeDisabled', 'showNowButton', 'confirm', 'presets', 'renderFooter', 'renderPanel', 'renderAction', 'previewValue', 'showYearButtons', 'previousIcon', 'nextIcon', 'previousYearIcon', 'nextYearIcon', 'placement', 'variant', 'minTime', 'maxTime', 'locale', 'timeZone', 'popupMode', 'strict', 'clearable', 'placeholder', 'className', 'style'];
 
 const isoDay = (d: Date): string => d.toISOString().slice(0, 10);
 

@@ -25,12 +25,12 @@
   transform: none;
 }
 
-.salmon-date-range-picker .salmon-picker__control:not(:focus-within) .salmon-picker__cell[data-empty]:has(> .salmon-picker__placeholder) > .salmon-picker__field {
+.salmon-date-range-picker .salmon-picker__control:not(:focus-within) .salmon-picker__cell[data-empty]:not([data-preview]):has(> .salmon-picker__placeholder) > .salmon-picker__field {
   opacity: 0;
 }
 
 /* Hidden with the fields under the empty watermark (picker.css). */
-.salmon-picker[data-empty] .salmon-picker__control:not(:focus-within):has(.salmon-picker__placeholder) .salmon-date-range-picker__separator:not([data-split]) {
+.salmon-picker[data-empty]:not([data-preview]) .salmon-picker__control:not(:focus-within):has(.salmon-picker__placeholder) .salmon-date-range-picker__separator:not([data-split]) {
   opacity: 0;
 }
 

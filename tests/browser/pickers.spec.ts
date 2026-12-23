@@ -226,6 +226,43 @@ test.describe('DatePicker with several dates', () => {
   });
 });
 
+test.describe('preview, year buttons and custom actions', () => {
+  test('the field shows the option under the pointer; leaving or closing brings the value back', async ({ page }) => {
+    const problems = await load(page);
+    const s = section(page, 'dp-custom');
+    const field = s.locator('.salmon-picker__field');
+    const watermark = s.locator('.salmon-picker__placeholder');
+    const popup = await openDate(page, 'dp-custom');
+    await expect(watermark).toBeVisible();
+    await popup.locator('[data-day="2026-11-12"]').hover();
+    await expect(field).toHaveText('11/12/2026');
+    await expect(watermark).toBeHidden();
+    await expect(field.locator('[aria-valuenow]')).toHaveCount(0);
+    await page.mouse.move(0, 0);
+    await expect(watermark).toBeVisible();
+    // Year step, custom icon and custom action buttons.
+    await popup.getByRole('button', { name: 'Next year' }).click();
+    await expect(popup.locator('.salmon-calendar__heading')).toHaveText('November 2027');
+    await expect(popup.getByRole('button', { name: 'Next month' })).toHaveText('→');
+    await popup.locator('[data-day="2027-11-12"]').click();
+    await popup.locator('[data-action="apply"]').click();
+    await expect(field).toHaveText('11/12/2027');
+    expect((await logOf(page, 'dp-custom', 'value')).map((e) => [e.details?.iso, e.details?.source, e.details?.reason])).toEqual([['2027-11-12', 'pointer', 'apply']]);
+
+    const range = section(page, 'drp-preview');
+    const fields = range.locator('.salmon-picker__field');
+    const panel = await openDate(page, 'drp-preview');
+    await panel.locator('[data-day="2026-11-20"]').hover();
+    await expect(fields).toHaveText(['11/20/2026', '11/04/2026']);
+    await panel.locator('[data-day="2026-11-20"]').click();
+    await panel.locator('[data-day="2026-11-17"]').hover();
+    await expect(fields).toHaveText(['11/17/2026', '11/20/2026']);
+    await page.keyboard.press('Escape');
+    await expect(fields).toHaveText(['11/02/2026', '11/04/2026']);
+    expect(problems).toEqual([]);
+  });
+});
+
 test.describe('TimeRangePicker', () => {
   const paste = (page: Page, text: string) =>
     page.evaluate((t) => {

@@ -27,6 +27,7 @@ import {
   PICKER_CALLBACKS,
   sourceOf,
   useLazyModule,
+  usePreview,
   usePickerField,
   usePickerOpen,
   useTimeZone,
@@ -436,6 +437,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps<TimeRangeAllowEmp
   };
 
   const empty = current.start === null && current.end === null;
+  const [preview, setPreview] = usePreview<Ends>(props as PickerFieldProps, open);
   const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null, field.warnings != null ? warningId : null) || undefined;
   const placeholders = typeof props.placeholder === 'object' ? props.placeholder : null;
   const timeField = (side: Side) => {
@@ -450,6 +452,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps<TimeRangeAllowEmp
           className: cx('salmon-picker__field', !placeholders && `salmon-time-range-picker__${side}`),
           'aria-label': formatText(side === 'start' ? text.startTime : text.endTime, {}, locale),
           value: current[side],
+          preview: preview?.[side] ?? undefined,
           onValueChange: (t: PlainTime | null, details: FieldChangeDetails) => onEnd(side, t ? timeOf(t, null, granularity) : null, details),
           granularity,
           locale,
@@ -473,7 +476,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps<TimeRangeAllowEmp
     );
     if (!placeholders) return input;
     return (
-      <span className={cx('salmon-picker__cell', `salmon-time-range-picker__${side}`)}>
+      <span className={cx('salmon-picker__cell', `salmon-time-range-picker__${side}`)} data-preview={preview?.[side] ? '' : undefined}>
         {input}
         {current[side] === null ? (
           <span className="salmon-picker__placeholder" aria-hidden="true">
@@ -507,6 +510,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps<TimeRangeAllowEmp
       data-readonly={props.readOnly ? '' : undefined}
       data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
+      data-preview={preview ? '' : undefined}
       {...appearance(shared)}
       {...field.attrs}
       onPointerDownCapture={() => {
@@ -633,6 +637,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps<TimeRangeAllowEmp
           onChange={choose}
           side={nowSide}
           onSide={setSide}
+          onHover={setPreview}
           presets={props.presets}
           presetsLabel={formatText(text.presets, {}, locale)}
           shown={shown}
@@ -641,6 +646,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps<TimeRangeAllowEmp
           nowDisabled={() => nowTime() === null}
           onEnter={() => (confirm ? apply('keyboard') : hide('keyboard', 'select', true))}
           actions={{
+            renderAction: props.renderAction,
             now: props.showNowButton ? formatText(text.now, {}, locale) : undefined,
             onNow: chooseNow,
             cancel: confirm || mode === 'modal' ? formatText(text.cancel, {}, locale) : undefined,

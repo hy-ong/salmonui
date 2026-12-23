@@ -32,6 +32,7 @@ import {
   PICKER_CALLBACKS,
   sourceOf,
   useLazyModule,
+  usePreview,
   usePickerField,
   usePickerOpen,
   useTimeZone,
@@ -256,6 +257,21 @@ function DatePickerSingle(ownProps: DatePickerProps) {
     setDraft(undefined);
   }
   const shown = draft === undefined || draftKey !== openKey ? value : draft;
+  const [preview, setPreview] = usePreview<PlainDate | PlainDateTime>(props, open);
+  /** A day of the calendar; with a time, the time part (or the placeholder's, or the window start) stays. */
+  const onDay = (date: PlainDate): PlainDate | PlainDateTime | null => {
+    if (!withTime) return toValue(date, null);
+    const t = (shown as PlainDateTime | null) ?? (placeholderValue as PlainDateTime | null) ?? minTime ?? plainTime(0, 0);
+    return plainDateTime(date, plainTime(t.hour, t.minute, t.second ?? 0));
+  };
+  /** A time of the popup on the chosen day; `null` while the list has no day to put it on. */
+  const atTime = (t: PlainTime): PlainDate | PlainDateTime | null => {
+    const base = shown ?? placeholderValue;
+    // Columns: a time without a day goes on today, or the nearest day in range.
+    const today = columns && !base ? wallOf(Date.now(), zone ?? undefined) : null;
+    const date = base ? toPlainDate(base) : today && toPlainDate(min && compare(today, min) < 0 ? min : max && compare(today, max) > 0 ? max : today);
+    return date && toValue(plainDateTime(date, t), null);
+  };
 
   // ISO and instant of a value.
   const detailsOf = (next: PlainDate | PlainDateTime | null): { iso: string; epochMilliseconds?: number } => {
@@ -357,6 +373,7 @@ function DatePickerSingle(ownProps: DatePickerProps) {
       data-readonly={props.readOnly ? '' : undefined}
       data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
+      data-preview={preview ? '' : undefined}
       {...field.attrs}
       data-granularity={granularity}
       onPointerDownCapture={() => {
@@ -377,6 +394,7 @@ function DatePickerSingle(ownProps: DatePickerProps) {
             ref: fieldRef,
             className: 'salmon-picker__field',
             value,
+            preview: preview ?? undefined,
             onValueChange: (next: PlainDate | PlainDateTime | null, details: FieldChangeDetails) => commit(next ? toValue(next, null) : null, details.source, fieldReason(details)),
             granularity,
             firstDayOfWeek: props.firstDayOfWeek,
@@ -494,22 +512,17 @@ function DatePickerSingle(ownProps: DatePickerProps) {
           listId={listId}
           timeRef={timeRef}
           formatTime={formatTime}
+          onHover={setPreview}
+          onDay={onDay}
+          atTime={atTime}
           onDate={(date, source) => {
-            if (!withTime) return choose(toValue(date, null), source, 'calendar', true);
-            // Keep the time part (or the placeholder's, or the window start).
-            const t = (shown as PlainDateTime | null) ?? (placeholderValue as PlainDateTime | null) ?? minTime ?? plainTime(0, 0);
-            choose(plainDateTime(date, plainTime(t.hour, t.minute, t.second ?? 0)), source, 'calendar', false);
+            choose(onDay(date), source, 'calendar', !withTime);
             // The columns are in reach; the list is edited from its time field.
-            if (!columns) requestAnimationFrame(() => focusFirst(timeRef.current));
+            if (withTime && !columns) requestAnimationFrame(() => focusFirst(timeRef.current));
           }}
           onTime={(t, source, close) => {
-            const base = shown ?? placeholderValue;
-            // Columns: a time without a day goes on today, or the nearest day in range.
-            const today = columns && !base ? wallOf(Date.now(), zone ?? undefined) : null;
-            const date = base ? toPlainDate(base) : today && toPlainDate(min && compare(today, min) < 0 ? min : max && compare(today, max) > 0 ? max : today);
-            // List: no day to put the time on yet, so the popup stays open for one.
-            if (!date) return;
-            choose(toValue(plainDateTime(date, t), null), source, 'time', close);
+            const next = atTime(t);
+            if (next) choose(next, source, 'time', close);
           }}
           onCommit={(next, source, reason) => {
             commit(toValue(next, null), source, reason);

@@ -265,6 +265,25 @@ function App() {
       <Case id="dp-multiple-fit" title="Several dates on one line">
         <DatePicker {...events('dp-multiple-fit')} selectionMode="multiple" label="Shifts" maxVisibleValues="responsive" style={{ inlineSize: 340 }} defaultValue={['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05']} />
       </Case>
+      <Case id="dp-custom" title="Year buttons, icons and custom actions">
+        <DatePicker
+          {...events('dp-custom')}
+          label="Review"
+          placeholder="Choose a review date"
+          showYearButtons
+          nextIcon={<b>→</b>}
+          defaultFocusedValue="2026-11-10"
+          confirm
+          renderAction={({ action, text, disabled, onClick }) => (
+            <button type="button" data-action={action} disabled={disabled} onClick={onClick}>
+              {text}
+            </button>
+          )}
+        />
+      </Case>
+      <Case id="drp-preview" title="Range preview">
+        <DateRangePicker {...events('drp-preview')} label="Trip" defaultValue={{ start: '2026-11-02', end: '2026-11-04' }} />
+      </Case>
       <Case id="trp" title="TimeRangePicker">
         <TimeRangePicker {...events('trp')} label="Hours" hourCycle="h23" allowEmpty={[false, true]} showNowButton presets={[{ label: 'Morning', value: { start: '09:00', end: '12:00' } }]} />
       </Case>

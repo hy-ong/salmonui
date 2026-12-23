@@ -4,7 +4,7 @@
 // the top-layer popover or `<dialog>` sheet on the shared overlay
 // primitives, and the `aria-activedescendant` bridge of the time lists.
 
-import { useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref, type RefObject } from 'react';
 import { useDismiss } from '@salmonui/core/internal/dismiss';
 import { useFocusScope } from '@salmonui/core/internal/focus-scope';
 import { closeFocusReturn, openFocusReturn, settleFocusReturn } from '@salmonui/core/internal/focus-return';
@@ -161,7 +161,8 @@ export function PickerPopup(props: PickerPopupProps) {
   );
 }
 
-export interface PickerActionsProps {
+export interface PickerActionsProps extends Pick<PickerPanelProps, 'renderAction'> {
+  readonly ref?: Ref<HTMLDivElement> | undefined;
   /** Visible button texts; a button without one is not shown. */
   readonly now?: string | undefined;
   readonly cancel?: string | undefined;
@@ -176,23 +177,22 @@ export interface PickerActionsProps {
 /** The button row of a popup: Now at the start, Cancel and Apply at the end. */
 export function PickerActions(props: PickerActionsProps) {
   if (!props.now && !props.cancel && !props.apply) return null;
+  const button = (action: 'now' | 'cancel' | 'apply', run: ((source: ChangeSource) => void) | undefined, disabled = false): ReactNode => {
+    const text = props[action];
+    if (!text) return null;
+    const onClick = (e?: Parameters<typeof sourceOf>[0]): void => run?.(sourceOf(e));
+    if (props.renderAction) return <Fragment key={action}>{props.renderAction({ action, text, disabled, onClick })}</Fragment>;
+    return (
+      <button key={action} type="button" className="salmon-picker__button" data-now={action === 'now' ? '' : undefined} data-primary={action === 'apply' ? '' : undefined} disabled={disabled} onClick={onClick}>
+        {text}
+      </button>
+    );
+  };
   return (
-    <div className="salmon-picker__actions">
-      {props.now ? (
-        <button type="button" className="salmon-picker__button" data-now="" disabled={props.nowDisabled} onClick={(e) => props.onNow?.(sourceOf(e))}>
-          {props.now}
-        </button>
-      ) : null}
-      {props.cancel ? (
-        <button type="button" className="salmon-picker__button" onClick={(e) => props.onCancel?.(sourceOf(e))}>
-          {props.cancel}
-        </button>
-      ) : null}
-      {props.apply ? (
-        <button type="button" className="salmon-picker__button" data-primary="" disabled={props.applyDisabled} onClick={(e) => props.onApply?.(sourceOf(e))}>
-          {props.apply}
-        </button>
-      ) : null}
+    <div ref={props.ref} className="salmon-picker__actions">
+      {button('now', props.onNow, props.nowDisabled)}
+      {button('cancel', props.onCancel)}
+      {button('apply', props.onApply, props.applyDisabled)}
     </div>
   );
 }

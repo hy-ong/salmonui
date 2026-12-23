@@ -7,10 +7,10 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { getRangeDays, compare, plainDateTime, plainTime, toPlainDate, type DateRange, type PlainDate, type PlainTime } from '@salmonui/core/internal/dates/index';
 import { RangeCalendar, type RangeCalendarProps } from '../calendar.js';
-import { defined, formatText, sourceOf, type ChangeSource } from '../internal/picker.js';
-import { PickerPopup, type PickerPopupProps } from '../internal/picker-popup.js';
+import { defined, formatText, type ChangeSource } from '../internal/picker.js';
+import { PickerActions, PickerPopup, type PickerPopupProps } from '../internal/picker-popup.js';
 import { PresetList } from '../internal/PresetList.js';
-import { TIME_GRANULARITIES } from '../internal/picker-values.js';
+import { headerProps, TIME_GRANULARITIES } from '../internal/picker-values.js';
 import { TimeColumns } from '../internal/TimeColumns.js';
 import type { TimeGranularity } from '../internal/time-columns.js';
 import { fullRange, isRange, rangeOf, sameRange, type DateRangeAllowEmpty, type DateRangePickerLocaleText, type DateRangePickerProps, type Granularity } from './DateRangePicker.js';
@@ -36,6 +36,8 @@ interface RangePopupProps extends Omit<DateRangePickerProps<DateRangeAllowEmpty>
   readonly openLabel: (r: DateRange<PlainDate | null>) => string;
   /** The field the popup opened from: the end one-click choices fill when both may stay empty. */
   readonly side: 'start' | 'end';
+  /** The ends under the pointer (`previewValue`); a `null` one shows its value. */
+  readonly onHover?: ((range: DateRange<PlainDate | null> | null) => void) | undefined;
   onCommit(range: DateRange<PlainDate | null>, source: ChangeSource, reason: 'calendar' | 'preset' | 'apply'): void;
   /** `confirm={false}`: the open-ended range a single click chose, committed when the popup closes. */
   onPending(range: DateRange<PlainDate | null>): void;
@@ -133,6 +135,14 @@ function RangePopupContent(props: RangePopupProps) {
     setDraft(next);
     if (!confirm) props.onPending(next);
   };
+  const { onHover } = props;
+  /** The first day fills one end, the second one both; a disabled end stays. */
+  const hoverDay = (d: PlainDate | null, anchor: PlainDate | null): void => {
+    if (!d) onHover?.(null);
+    else if (locked) onHover?.(half(d, movableSide));
+    else if (!anchor) onHover?.(half(d, halfSide ?? 'start'));
+    else onHover?.(compare(d, anchor) < 0 ? { start: at(d, 'start'), end: at(anchor, 'end') } : { start: at(anchor, 'start'), end: at(d, 'end') });
+  };
   const choosePreset = (range: DateRange | null, source: ChangeSource): void => {
     if (!range) return;
     setDraft(range);
@@ -191,6 +201,7 @@ function RangePopupContent(props: RangePopupProps) {
         aria-label={formatText(props.text.presets, {}, locale)}
         items={presets.map((p) => ({ label: p.label, selected: p.range !== null && draft !== null && sameRange(p.range, draft), disabled: p.range === null }))}
         onChoose={(i, source) => choosePreset(presets[i]?.range ?? null, source)}
+        onHover={onHover && ((i) => onHover(i === null ? null : (presets[i]?.range ?? null)))}
       />
       <div className="salmon-date-range-picker__main">
         <div className="salmon-date-range-picker__panel">
@@ -202,6 +213,9 @@ function RangePopupContent(props: RangePopupProps) {
               fixedEnd: locked?.date ? { side: locked.side, date: day(locked.date) } : undefined,
               onValueChange: (r: DateRange | null, details: { source: 'pointer' | 'keyboard' | 'api' }) => r && chooseRange(r, details.source),
               onRangeStart: chooseStart,
+              onHover: onHover && hoverDay,
+              ...headerProps(props),
+              renderAction: props.renderAction,
               firstIsEnd: halfSide === 'end' || (emptyLock && movableSide === 'end'),
               visibleMonths: props.visibleMonths ?? (timed ? 1 : 2),
               granularity: timed ? 'day' : granularity,
@@ -213,6 +227,7 @@ function RangePopupContent(props: RangePopupProps) {
               rangeOverDisabled: props.rangeOverDisabled,
               isDateDisabled: props.isDateDisabled,
               renderDay: props.renderDay,
+              renderCell: props.renderCell,
               getDayProps: props.getDayProps,
               firstDayOfWeek: props.firstDayOfWeek,
               showWeekNumbers: props.showWeekNumbers,
@@ -253,6 +268,7 @@ function RangePopupContent(props: RangePopupProps) {
                     value={times[end]}
                     isDisabled={(t) => locked?.side === end || timeOff(t, date, end)}
                     onChange={(t) => chooseTimeOf(end, t)}
+                    onHover={onHover && ((t) => onHover(t && date ? { start: null, end: null, [end]: plainDateTime(date, t) } : null))}
                     onEnter={() => apply('keyboard')}
                   />
                 </div>
@@ -274,18 +290,15 @@ function RangePopupContent(props: RangePopupProps) {
               formatText(props.text.noRange, {}, locale)
             )}
           </div>
-          {confirm || props.mode === 'modal' ? (
-            <div ref={actionsRef} className="salmon-picker__actions">
-              <button type="button" className="salmon-picker__button" onClick={(e) => props.onCancel(sourceOf(e))}>
-                {formatText(props.text.cancel, {}, locale)}
-              </button>
-              {confirm ? (
-                <button type="button" className="salmon-picker__button" data-primary="" disabled={!applicable} onClick={(e) => apply(sourceOf(e))}>
-                  {formatText(props.text.apply, {}, locale)}
-                </button>
-              ) : null}
-            </div>
-          ) : null}
+          <PickerActions
+            ref={actionsRef}
+            renderAction={props.renderAction}
+            cancel={confirm || props.mode === 'modal' ? formatText(props.text.cancel, {}, locale) : undefined}
+            onCancel={props.onCancel}
+            apply={confirm ? formatText(props.text.apply, {}, locale) : undefined}
+            applyDisabled={!applicable}
+            onApply={apply}
+          />
         </div>
       </div>
     </div>

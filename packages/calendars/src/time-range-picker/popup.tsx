@@ -25,7 +25,7 @@ export interface TimeRangeEnd {
 export interface TimeRangePickerPopupProps {
   readonly shell: Omit<PickerPopupProps, 'children'>;
   readonly id: string;
-  readonly columns: Omit<TimeColumnsProps, 'id' | 'value' | 'placeholderValue' | 'isDisabled' | 'onChange' | 'onEnter' | 'aria-label' | 'focusFirst'>;
+  readonly columns: Omit<TimeColumnsProps, 'id' | 'value' | 'placeholderValue' | 'isDisabled' | 'onChange' | 'onEnter' | 'onHover' | 'aria-label' | 'focusFirst'>;
   /** The enabled ends. */
   readonly ends: readonly TimeRangeEnd[];
   readonly onChange: (side: 'start' | 'end', t: PlainTime, source: ChangeSource) => void;
@@ -33,6 +33,8 @@ export interface TimeRangePickerPopupProps {
   readonly side: 'start' | 'end';
   /** The columns of an end took focus. */
   readonly onSide: (side: 'start' | 'end') => void;
+  /** The ends under the pointer (`previewValue`); a `null` one shows its value. */
+  readonly onHover?: ((range: Ends | null) => void) | undefined;
   readonly onEnter: () => void;
   readonly presets: readonly TimeRangePreset[] | undefined;
   readonly presetsLabel: string;
@@ -51,6 +53,7 @@ const same = (a: PlainTime | null, b: PlainTime | null): boolean => (a && b ? co
 /** Mounted with the shell, so its effect runs when the columns are in the DOM. */
 function RangeBody(props: Omit<TimeRangePickerPopupProps, 'shell'> & { readonly focusOpen: PickerPopupProps['focusOpen'] }) {
   const body = useRef<HTMLDivElement | null>(null);
+  const { onHover } = props;
   const [first] = useState(props.side);
   // Preset functions run once per open, on the client.
   const [presets] = useState(() => (props.presets ?? []).map((p) => ({ label: p.label, range: props.presetRange(typeof p.value === 'function' ? p.value() : p.value) })));
@@ -67,6 +70,7 @@ function RangeBody(props: Omit<TimeRangePickerPopupProps, 'shell'> & { readonly 
           const range = presets[i]?.range;
           if (range) props.onPreset(range, source);
         }}
+        onHover={onHover && ((i) => onHover(i === null ? null : (presets[i]?.range ?? null)))}
       />
       <div className="salmon-time-range-picker__ends">
         {props.ends.map((end) => (
@@ -74,7 +78,7 @@ function RangeBody(props: Omit<TimeRangePickerPopupProps, 'shell'> & { readonly 
             <div className="salmon-time-range-picker__title" aria-hidden="true">
               {end.title}
             </div>
-            <TimeColumns {...props.columns} id={`${props.id}-${end.side}`} value={end.value} placeholderValue={end.placeholderValue} isDisabled={end.isDisabled} onChange={(t, source) => props.onChange(end.side, t, source)} onEnter={props.onEnter} aria-label={end.title} focusFirst={end.side === first} />
+            <TimeColumns {...props.columns} id={`${props.id}-${end.side}`} value={end.value} placeholderValue={end.placeholderValue} isDisabled={end.isDisabled} onChange={(t, source) => props.onChange(end.side, t, source)} onHover={onHover && ((t) => onHover(t && { start: null, end: null, [end.side]: t }))} onEnter={props.onEnter} aria-label={end.title} focusFirst={end.side === first} />
           </div>
         ))}
       </div>

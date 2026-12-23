@@ -6,7 +6,7 @@
 // the visually hidden form value input, the field shell (label,
 // description, error message) and the client-only host time zone.
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FocusEvent as ReactFocusEvent, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FocusEvent as ReactFocusEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { useHydrated } from '@salmonui/core/internal/hydrated';
 import { requiredBy, useFormField, viewAttrs } from '@salmonui/core/internal/field/form-field';
 import { fieldExtrasOf, type FormControlProps } from '@salmonui/core/internal/field/form-control';
@@ -212,14 +212,27 @@ export type PickerVariant = 'outlined' | 'filled' | 'borderless' | 'underlined';
 /** Side and alignment of the popup; it flips when there is no room. */
 export type PickerPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
 
+/** One action button of a popup, passed to `renderAction`. */
+export interface PickerActionContext {
+  /** `'cancel'` is also the Close button of a bottom sheet. */
+  readonly action: 'today' | 'now' | 'cancel' | 'apply';
+  /** The localized text of the button. */
+  readonly text: string;
+  readonly disabled: boolean;
+  /** Runs the action; pass the click event on so that `details.source` is known. */
+  readonly onClick: (event?: MouseEvent) => void;
+}
+
 /** Popup props that every picker hands to its popup shell. */
 export interface PickerPanelProps {
   /** Default `'bottom-start'`. */
   readonly placement?: PickerPlacement | undefined;
-  /** Content under the panel, above the action buttons. */
+  /** Content under the panel and its action buttons. */
   readonly renderFooter?: (() => ReactNode) | undefined;
   /** Wraps or replaces the panel: gets the built-in one, returns what the popup shows. */
   readonly renderPanel?: ((panel: ReactNode) => ReactNode) | undefined;
+  /** Replaces the Today, Now, Cancel and Apply buttons. */
+  readonly renderAction?: ((action: PickerActionContext) => ReactNode) | undefined;
 }
 
 /** Common field props of the pickers. */
@@ -228,6 +241,8 @@ export interface PickerFieldProps extends PickerOpenProps, PickerPanelProps, Pic
   readonly openOnFocus?: boolean | undefined;
   /** `false` makes the segments read-only; a click on the field opens the popup. */
   readonly editable?: boolean | undefined;
+  /** `'hover'` (default): the field shows the option under the pointer; `false` keeps showing the value. */
+  readonly previewValue?: false | 'hover' | undefined;
   /** A clear button while there is a value. Default `true`. */
   readonly clearable?: boolean | undefined;
   readonly onClear?: (() => void) | undefined;
@@ -293,6 +308,14 @@ export const appearance = (props: PickerFieldProps) => ({
 
 /** The popup shell props a picker passes on. */
 export const panelProps = (props: PickerPanelProps): PickerPanelProps => ({ placement: props.placement, renderFooter: props.renderFooter, renderPanel: props.renderPanel });
+
+/** The value under the pointer in the open popup (`previewValue`), and its setter; no setter with `false`. */
+export function usePreview<T>(props: PickerFieldProps, open: boolean): readonly [T | null, ((value: T | null) => void) | undefined] {
+  const [preview, setPreview] = useState<T | null>(null);
+  // Closing removes the option under the pointer without a leave event.
+  if (!open && preview !== null) setPreview(null);
+  return [open ? preview : null, props.previewValue === false ? undefined : setPreview];
+}
 
 /** A `startAdornment` or `endAdornment`. */
 export const adornment = (content: ReactNode, side: 'start' | 'end'): ReactNode =>

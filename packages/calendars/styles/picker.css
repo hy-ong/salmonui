@@ -159,11 +159,13 @@
 }
 
 /* Transparent, not hidden: the segments stay focusable under the watermark. */
-.salmon-picker[data-empty] .salmon-picker__control:not(:focus-within):has(.salmon-picker__placeholder) .salmon-picker__field {
+.salmon-picker[data-empty]:not([data-preview]) .salmon-picker__control:not(:focus-within):has(.salmon-picker__placeholder) .salmon-picker__field {
   opacity: 0;
 }
 
-.salmon-picker__control:focus-within .salmon-picker__placeholder { visibility: hidden; }
+.salmon-picker__control:focus-within .salmon-picker__placeholder,
+.salmon-picker[data-preview] .salmon-picker__control > .salmon-picker__placeholder,
+.salmon-picker__cell[data-preview] > .salmon-picker__placeholder { visibility: hidden; }
 
 /* DatePicker and TimePicker (one field, then the placeholder): a
    placeholder longer than the empty field widens the control instead of

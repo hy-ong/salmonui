@@ -90,6 +90,8 @@ export interface SegmentedFieldProps extends FieldBaseProps {
   readonly isDisabled?: ((value: never) => boolean) | undefined;
   readonly placeholderValue?: unknown;
   readonly className: string;
+  /** Internal (`previewValue` of the pickers): shown instead of the segments, which keep their values. */
+  readonly preview?: unknown;
   /** Internal (DatePicker with several dates): the last segment took its last digit, or a whole value was pasted. */
   readonly onComplete?: ((value: Value) => void) | undefined;
 }
@@ -182,6 +184,7 @@ export function SegmentedField(props: SegmentedFieldProps) {
     className,
     style,
     fullWidth,
+    preview,
     onComplete,
     ref,
     ...rest
@@ -407,6 +410,8 @@ export function SegmentedField(props: SegmentedFieldProps) {
   const errId = `${id}e`;
   const ariaDescribedBy = [description ? descId : '', invalid && errorMessage ? errId : '', rest['aria-describedby'] ?? ''].filter(Boolean).join(' ') || undefined;
   const deferred = !zoneReady && isInstant(raw);
+  const previewed = normalize(preview);
+  const previewSegs = previewed && toSegs(previewed);
   let editIndex = -1;
   const parts: ReactNode[] = field.segments.map((spec, i) => {
     if (spec.type === 'literal') {
@@ -428,7 +433,7 @@ export function SegmentedField(props: SegmentedFieldProps) {
         role="spinbutton"
         className="salmon-date-field__segment"
         data-type={t}
-        data-placeholder={v === undefined || undefined}
+        data-placeholder={v === undefined || previewSegs !== null || undefined}
         tabIndex={disabled ? -1 : 0}
         inputMode={numeric ? 'numeric' : undefined}
         aria-label={segName(t)}
@@ -445,7 +450,7 @@ export function SegmentedField(props: SegmentedFieldProps) {
           if (pending.current.type !== t) pending.current = { type: '', text: '' };
         }}
       >
-        {deferred ? '' : v === undefined ? text(`${t}Placeholder`) : shown}
+        {previewSegs ? segmentText(locale, spec, previewSegs, field.h12) : deferred ? '' : v === undefined ? text(`${t}Placeholder`) : shown}
       </span>
     );
   });
