@@ -65,8 +65,7 @@ With `alt` or `name` the avatar is an image: `role="img"` and an
 | `tone` | `'neutral' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'neutral'` |
 | `variant` | `'soft'` (a tinted fill, tone-colored initials) or `'solid'` (the tone fill, on-color initials) | `'soft'` |
 
-The default shape differs from antd, whose `Avatar` is a circle: pass
-`shape="circle"` for the same look.
+Pass `shape="circle"` for a round avatar.
 
 A number sets the avatar to that many pixels and scales the initials with
 it, for sizes between the named steps such as a 22px avatar beside the

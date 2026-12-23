@@ -86,8 +86,7 @@ The value is a `PlainDate` on day 1 (January 1), and the form value is
 
 `selectionMode="multiple"` takes arrays in `value`, `defaultValue` and
 `onValueChange`. The chosen dates show as removable tags and the form value
-joins them with commas. Only granularities without a time are supported, as
-in Ant Design.
+joins them with commas. Only granularities without a time are supported.
 
 A segmented field follows the tags. A date is added when its last segment is
 complete, on Enter, on paste, and when focus leaves the picker; one that is

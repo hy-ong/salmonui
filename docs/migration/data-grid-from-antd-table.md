@@ -1,10 +1,4 @@
----
-title: From antd Table
-description: antd Table props mapped to DataGrid props.
-category: Data Binding
-order: 95
-demos: []
----
+# From antd Table to DataGrid
 
 ## Table props
 
