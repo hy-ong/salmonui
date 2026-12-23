@@ -33,7 +33,8 @@ import '@salmonui/layout/result/styles.css';
 - children: more detail, in a filled box below the actions.
 
 The parts are `.salmon-result-icon`, `-title`, `-description`, `-action` and
-`-content`. Set `--salmon-result-padding` to change the outer padding.
+`-content`; `classNames` and `styles` take `icon`, `title`, `description`,
+`action` and `content`. Set `--salmon-result-padding` to change the outer padding.
 
 ## Localization
 
