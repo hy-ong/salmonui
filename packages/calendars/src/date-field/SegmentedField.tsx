@@ -10,6 +10,7 @@
 // segment is empty the value is null. The typed digit buffer lives in a ref.
 
 import { useId, useLayoutEffect, useRef, useState, type ClipboardEvent, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useDisabled } from '@salmonui/core/internal/config';
 import {
   compare,
   dayPeriods,
@@ -167,7 +168,7 @@ export function SegmentedField(props: SegmentedFieldProps) {
     inputFormats,
     parse,
     strict = false,
-    disabled = false,
+    disabled: ownDisabled,
     readOnly = false,
     required = false,
     invalid: invalidProp = false,
@@ -183,6 +184,7 @@ export function SegmentedField(props: SegmentedFieldProps) {
     ref,
     ...rest
   } = props;
+  const disabled = useDisabled(ownDisabled);
   const locale = useLocale(ownLocale) ?? 'en-US';
   const localeText = useLocaleText('dateField', ownText);
   const id = useId();

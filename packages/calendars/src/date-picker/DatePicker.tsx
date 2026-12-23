@@ -177,7 +177,7 @@ export function DatePicker(props: DatePickerProps | DatePickerMultipleProps): Re
 }
 
 function DatePickerSingle(ownProps: DatePickerProps) {
-  const props = useFormControl(ownProps, NULL_CONTROL);
+  const props = useFormControl(ownProps, NULL_CONTROL, true);
   const locale = useLocale(props.locale) ?? 'en-US';
   const granularity = props.granularity ?? 'day';
   const withTime = TIME_GRANULARITIES.has(granularity);
@@ -373,6 +373,7 @@ function DatePickerSingle(ownProps: DatePickerProps) {
             id,
             ref: fieldRef,
             className: 'salmon-picker__field',
+            size: 'md',
             value,
             onValueChange: (next: PlainDate | PlainDateTime | null, details: FieldChangeDetails) => commit(next ? toValue(next, null) : null, details.source, fieldReason(details)),
             granularity,

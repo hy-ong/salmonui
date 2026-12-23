@@ -4,6 +4,7 @@
 // input (hour, minute, optional second, day period on a 12-hour clock),
 // the field the TimePicker composes. Values are `PlainTime`.
 
+import { useSize } from '@salmonui/core/internal/config';
 import type { PlainTime, TimeInput } from '@salmonui/core/internal/dates/index';
 import { SegmentedField } from './SegmentedField.js';
 import type { FieldBaseProps, FieldChangeDetails } from './types.js';
@@ -28,7 +29,7 @@ export function TimeField(props: TimeFieldProps) {
   return (
     <SegmentedField
       {...(rest as Omit<TimeFieldProps, 'className' | 'granularity' | 'isTimeDisabled'>)}
-      data-size={size ?? 'md'}
+      data-size={useSize(size) ?? 'md'}
       kind="time"
       granularity={granularity}
       isDisabled={isTimeDisabled as ((v: never) => boolean) | undefined}

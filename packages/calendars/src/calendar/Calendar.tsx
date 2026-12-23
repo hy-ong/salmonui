@@ -10,6 +10,7 @@
 // neither.
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useDisabled } from '@salmonui/core/internal/config';
 import {
   addCalendarMonths,
   calendarLabels,
@@ -128,7 +129,7 @@ function CalendarRoot(props: RootProps) {
     timeZone,
     showTodayButton = false,
     showOutsideDays = granularity === 'week' || layout === 'full',
-    disabled = false,
+    disabled: ownDisabled,
     readOnly = false,
     localeText: ownText,
     visibleMonths = 1,
@@ -142,6 +143,7 @@ function CalendarRoot(props: RootProps) {
     ref,
     ...rest
   } = props;
+  const disabled = useDisabled(ownDisabled);
   const locale = useLocale(ownLocale) ?? 'en-US';
   const localeText = useLocaleText('calendar', ownText);
   const id = useId();

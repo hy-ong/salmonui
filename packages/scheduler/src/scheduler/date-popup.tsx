@@ -27,6 +27,7 @@ export function DatePopup(props: {
   return (
     <Overlay anchor={props.anchor} placement="bottom-start" role="dialog" aria-label={props.label} className="salmon-scheduler__date-popup" onDismiss={props.onClose} focus={{ autoFocus: false, tab: 'contain' }}>
       <Calendar
+        disabled={false}
         aria-label={props.label}
         value={String(value)}
         defaultFocusedValue={String(value)}

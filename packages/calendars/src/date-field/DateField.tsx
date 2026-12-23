@@ -3,6 +3,7 @@
 // DateField: a segmented date or
 // date-time input with no popup, the field the DatePicker composes.
 
+import { useSize } from '@salmonui/core/internal/config';
 import type { DateInput, DateTimeInput, PlainDate, PlainDateTime, WeekRule } from '@salmonui/core/internal/dates/index';
 import { SegmentedField } from './SegmentedField.js';
 import type { FieldBaseProps, FieldChangeDetails } from './types.js';
@@ -51,7 +52,7 @@ export function DateField(props: DateFieldProps) {
   return (
     <SegmentedField
       {...(rest as Omit<DateFieldDateProps, 'className' | 'granularity' | 'isDateDisabled'>)}
-      data-size={size ?? 'md'}
+      data-size={useSize(size) ?? 'md'}
       kind="date"
       granularity={granularity}
       isDisabled={isDateDisabled as ((v: never) => boolean) | undefined}
