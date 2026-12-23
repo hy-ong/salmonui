@@ -35,8 +35,8 @@ export type FocusIntent = { readonly axis: 'column'; readonly columnId: ColumnId
 export interface FocusOptions {
   /** Rows per PageUp/PageDown when the command carries no `pageSize`. Default 10. */
   readonly pageSize?: number;
-  /** Whether ArrowUp from the first row enters the header. Default true. */
-  readonly headerNavigation?: boolean;
+  /** Whether ArrowUp from the first row enters the header; a function is asked on every move. Default true. */
+  readonly headerNavigation?: boolean | (() => boolean);
 }
 
 export type FocusSetCommand = { type: 'focus.set'; target: FocusTarget | null };
@@ -264,11 +264,11 @@ function withTarget(state: FocusState, target: FocusTarget | null, intent: Focus
  */
 export function createFocusModule<Row>(): FocusModule<Row> {
   let pageSizeDefault = 10;
-  let headerNavigation = true;
+  let headerNavigation = (): boolean => true;
   let spans: CellSpanResolver | null = null;
   const methods: FocusMethods<Row> = {
     getTarget: (ctx) => (ctx.getModuleState<FocusState>('focus') as FocusState).target,
-    resolveMove: (ctx, direction, pageSize) => move(ctx.getModuleState<FocusState>('focus') as FocusState, ctx, direction, pageSize ?? pageSizeDefault, headerNavigation, spans)?.target ?? null,
+    resolveMove: (ctx, direction, pageSize) => move(ctx.getModuleState<FocusState>('focus') as FocusState, ctx, direction, pageSize ?? pageSizeDefault, headerNavigation(), spans)?.target ?? null,
     getDefaultTarget: (ctx) => defaultTarget(ctx),
   };
   return defineDataGridModule<Row, FocusState, FocusCommand, 'focus', FocusMethods<Row>>({
@@ -279,7 +279,8 @@ export function createFocusModule<Row>(): FocusModule<Row> {
     initialState(options: DataGridOptions<Row>): FocusState {
       const o = (options['focus'] ?? {}) as FocusOptions;
       if (typeof o.pageSize === 'number' && o.pageSize >= 1) pageSizeDefault = Math.floor(o.pageSize);
-      headerNavigation = o.headerNavigation ?? true;
+      const nav = o.headerNavigation ?? true;
+      headerNavigation = typeof nav === 'function' ? nav : () => nav;
       spans = spanResolverOf(options);
       return Object.freeze({ target: null, mode: 'navigate', direction: options.direction ?? 'ltr', lastCell: null, intent: null });
     },
@@ -296,7 +297,7 @@ export function createFocusModule<Row>(): FocusModule<Row> {
         case 'focus.move': {
           if (!DIRECTIONS.has(command.direction)) return ctx.reject('invalidDirection');
           const size = typeof command.pageSize === 'number' && command.pageSize >= 1 ? Math.floor(command.pageSize) : pageSizeDefault;
-          const next = move(state, ctx, command.direction, size, headerNavigation, spans);
+          const next = move(state, ctx, command.direction, size, headerNavigation(), spans);
           return next ? withTarget(state, next.target, next.intent) : state;
         }
         case 'focus.setMode':

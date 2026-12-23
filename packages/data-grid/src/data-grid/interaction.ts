@@ -729,7 +729,8 @@ export class DataGridInteraction<Row> {
     this.registerKeyHandler('header.autoSize', () => this.instance.headerCommand('autoSize', this.headerColumnId()));
   }
 
-  private headerColumnId(): ColumnId | null {
+  /** The column whose heading is the focus target. */
+  headerColumnId(): ColumnId | null {
     const t = this.focusTarget();
     return t?.kind === 'header' ? t.columnId : null;
   }

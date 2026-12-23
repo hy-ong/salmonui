@@ -329,7 +329,7 @@ export class DataGridInstance<Row> {
       currency: props.currency,
       direction: dir,
       // Without header cells the arrow keys stay in the body.
-      focus: props.showHeader === false ? { headerNavigation: false } : undefined,
+      focus: { headerNavigation: () => this.props.showHeader !== false },
       localeText: props.localeText ? localeTextOverrides(props.localeText) : undefined,
       rowHeight,
       estimatedRowHeight: props.estimatedRowHeight,
@@ -769,6 +769,10 @@ export class DataGridInstance<Row> {
     if (!shallowEqual(prev.defaultColumn, props.defaultColumn)) this.columnResolver.invalidate();
     this.layout.setResizeMode(props.resizeMode);
     this.interaction.syncKeyBindings(prev.keyBindings, props.keyBindings);
+    if (props.showHeader === false && prev.showHeader !== false && this.interaction.headerColumnId() !== null) {
+      // The focused heading is gone: the focus goes on in the body.
+      this.syncDispatch({ type: 'focus.set', target: this.interaction.bodyTarget() });
+    }
     const hadSelectionColumn = this.hasSelectionColumn;
     const dir = this.resolvedDir(props);
     if (dir !== undefined && dir !== this.resolvedDir(prev) && (dir === 'rtl') !== this.rtl) this.setDirection(dir);
