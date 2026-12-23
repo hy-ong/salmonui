@@ -44,6 +44,17 @@ test.describe('Splitter', () => {
     expect(await log(page, 'sizes')).toEqual([{ kind: 'sizes', nav: 280 }]);
   });
 
+  test('a drag resizes an uncontrolled splitter without onResize', async ({ page }) => {
+    await open(page);
+    const s = (await sep(page, 'vetoed').boundingBox())!;
+    await page.mouse.move(s.x + s.width / 2, s.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(s.x + s.width / 2 + 60, s.y + 20, { steps: 4 });
+    expect(await width(page, '#vetoed > [data-pane=left]')).toBe(360);
+    await page.mouse.up();
+    expect(await width(page, '#vetoed > [data-pane=left]')).toBe(360);
+  });
+
   test('min and max sizes clamp the drag', async ({ page }) => {
     await open(page);
     const s = (await sep(page, 'main').boundingBox())!;
