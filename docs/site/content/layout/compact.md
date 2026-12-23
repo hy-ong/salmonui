@@ -33,7 +33,7 @@ import '@salmonui/layout/compact/styles.css';
 | --- | --- | --- |
 | `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` |
 | `fullWidth` | the whole width of the container; the fields share what the buttons and addons leave | off |
-| `size` | `'sm'`, `'md'`, `'lg'`: the default size of the controls inside | the nearest [`ConfigProvider`](/docs/config-provider)'s |
+| `size` | `'sm'`, `'md'`, `'lg'`: the default size of the controls inside | the nearest [`ConfigProvider`](/docs/data-grid/config-provider)'s |
 
 `Compact.Addon` (also `CompactAddon`) is a cell for text or an icon, with a
 `size` of `'sm'`, `'md'` or `'lg'` (default the size of the Compact, else

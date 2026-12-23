@@ -66,7 +66,7 @@ except on a control in it.
 `pinned`, `width`, a visible `header`, `showExpandAll` for a button that
 expands or collapses every detail, `hidden` to leave the column out, and
 `renderToggle({ row, rowId, expanded, toggle })` for your own toggle. The
-`expanded` and `collapsed` [icons](/docs/data-grid/icons) change the built-in one.
+`expanded` and `collapsed` [icons](/docs/data-grid/appearance#icons) change the built-in one.
 
 ## Keyboard
 
