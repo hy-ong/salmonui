@@ -204,7 +204,7 @@ export function Rating(ownProps: RatingProps): ReactNode {
               {props.label}
             </FieldLabel>
           ) : null}
-          <div className="salmon-choice-group-items salmon-rating-row">
+          <div className="salmon-choice-group-items salmon-rating-row" data-salmon-feedback={field.rootProps['data-feedback']}>
             <span className={cx('salmon-rating-items', props.classNames?.items)} role="img" aria-label={fill(template, shown, count, locale)} aria-describedby={field.inputProps['aria-describedby']}>
               <Items props={props} value={shown} count={count} half radios={null} exact />
             </span>

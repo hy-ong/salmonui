@@ -125,7 +125,7 @@ export function ToggleInput({ type, kind, children, labelPlacement = 'end', part
 export function ToggleRow({ tooltip, feedback, children }: { readonly tooltip: ReactNode; readonly feedback?: boolean | undefined; readonly children: ReactNode }): ReactNode {
   if (tooltip == null && !feedback) return children;
   return (
-    <span className="salmon-toggle-row">
+    <span className="salmon-toggle-row" data-salmon-feedback={feedback ? '' : undefined}>
       {children}
       {tooltip == null ? null : <LabelTooltip>{tooltip}</LabelTooltip>}
     </span>
@@ -203,7 +203,7 @@ export function ChoiceGroupFrame(props: ChoiceGroupFrameProps): ReactNode {
             {props.label}
           </FieldLabel>
         ) : null}
-        <div className={cx('salmon-choice-group-items', props.classNames?.items)} {...props.itemsProps}>
+        <div className={cx('salmon-choice-group-items', props.classNames?.items)} data-salmon-feedback={field.rootProps['data-feedback']} {...props.itemsProps}>
           {props.children}
         </div>
         {props.after}

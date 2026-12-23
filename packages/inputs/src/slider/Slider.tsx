@@ -747,7 +747,7 @@ export function Slider<T extends SliderValue = number>(ownProps: SliderProps<T>)
         ) : null}
         <div className={cx('salmon-slider-control', props.classNames?.control)} data-ticks={placement} onPointerDown={onPointerDown}>
           {placement === 'before' || placement === 'both' ? renderTicks('before', false) : null}
-          <div ref={trackRef} className={cx('salmon-slider-track', props.classNames?.track)}>
+          <div ref={trackRef} className={cx('salmon-slider-track', props.classNames?.track)} data-salmon-feedback={field.rootProps['data-feedback']}>
             <div className={cx('salmon-slider-range', props.classNames?.range)} />
             {steps > MAX_DOTS ? <div className="salmon-slider-dots" style={{ '--salmon-slider-step': `${100 / steps}%` } as CSSProperties} /> : null}
             {dotList.map((stop) => (

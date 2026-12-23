@@ -30,3 +30,26 @@
 .salmon-choice-group {
   --_salmon-form-box-h: 0px;
 }
+
+/* The feedback icon (`hasFeedback`, form.css): out of flow in a margin kept for it, so a new state moves nothing. */
+.salmon-choice-group-items[data-salmon-feedback] {
+  position: relative;
+  margin-inline-end: calc(16px + var(--salmon-space-3));
+}
+
+.salmon-choice-group-items[data-salmon-feedback]:not([data-full-width]) {
+  align-self: flex-start;
+  justify-self: start;
+}
+
+.salmon-choice-group-items[data-salmon-feedback]::after {
+  position: absolute;
+  inset-inline-start: calc(100% + var(--salmon-space-3));
+  /* The first row of options (24px). */
+  inset-block-start: 4px;
+}
+
+.salmon-choice-group-items[data-salmon-feedback][data-appearance='button']::after {
+  inset-block: 0;
+  margin-block: auto;
+}

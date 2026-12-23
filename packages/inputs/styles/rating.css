@@ -147,3 +147,9 @@
 .salmon-rating {
   --_salmon-form-box-h: 0px;
 }
+
+/* The feedback icon (choice-group.css), in the middle of the stars. */
+.salmon-rating-row[data-salmon-feedback]::after {
+  inset-block: 0;
+  margin-block: auto;
+}

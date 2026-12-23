@@ -387,3 +387,25 @@
 .salmon-slider {
   --_salmon-form-box-h: 0px;
 }
+
+/* The feedback icon (`hasFeedback`, form.css): out of flow in a margin kept for it. */
+.salmon-slider[data-feedback]:not([data-orientation='vertical']) > .salmon-slider-control {
+  margin-inline-end: calc(16px + var(--salmon-space-3));
+}
+
+.salmon-slider-track[data-salmon-feedback]::after {
+  position: absolute;
+  inset-inline-start: calc(100% + var(--salmon-slider-thumb-size) / 2 + var(--salmon-space-3));
+  inset-block-start: calc(50% - 8px);
+  pointer-events: none;
+}
+
+/* Above the top end of a vertical slider. */
+.salmon-slider[data-feedback][data-orientation='vertical'] > .salmon-slider-control {
+  margin-block-start: calc(16px + var(--salmon-space-3));
+}
+
+.salmon-slider[data-orientation='vertical'] .salmon-slider-track[data-salmon-feedback]::after {
+  inset-inline-start: calc(50% - 8px);
+  inset-block: auto calc(100% + var(--salmon-slider-thumb-size) / 2 + var(--salmon-space-3));
+}
