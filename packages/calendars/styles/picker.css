@@ -167,6 +167,14 @@
 .salmon-picker[data-preview] .salmon-picker__control > .salmon-picker__placeholder,
 .salmon-picker__cell[data-preview] > .salmon-picker__placeholder { visibility: hidden; }
 
+/* The control keeps its width during a preview (`usePreview`): a longer text uses the gap and the
+   blank edge of the icon box after the last field, and is cut at the icon. */
+.salmon-picker[data-preview] .salmon-picker__control > :is(.salmon-picker__field, .salmon-picker__cell):not(:has(+ [class*='__separator'])) {
+  overflow-x: clip;
+  padding-inline-end: var(--salmon-space-4);
+  margin-inline-end: calc(-1 * var(--salmon-space-4));
+}
+
 /* DatePicker and TimePicker (one field, then the placeholder): a
    placeholder longer than the empty field widens the control instead of
    running under the buttons; both share the first cell, so focusing does
@@ -232,6 +240,12 @@
 .salmon-picker__button:focus-visible {
   outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
   outline-offset: var(--salmon-state-focus-ring-offset);
+}
+
+/* Room for the clear button while there is no value to clear, so that a value does not widen the control.
+   A preview, during which the control keeps its width, may use it. */
+.salmon-picker:not([data-preview]) .salmon-picker__control[data-clearable]:not(:has(> .salmon-picker__clear)) > .salmon-picker__trigger {
+  margin-inline-start: calc(var(--salmon-control-box, 24px) + var(--salmon-space-2));
 }
 
 /* Built-in icons: calendar box, clock, clear cross; drawn with borders so they follow currentColor.
@@ -312,6 +326,7 @@
   color: var(--salmon-text-primary);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
+  line-height: var(--salmon-line-height-normal);
   background: var(--salmon-surface-overlay);
   border: 1px solid var(--salmon-border-subtle);
   border-radius: var(--salmon-radius-lg);
@@ -489,6 +504,7 @@
 @media (pointer: coarse) {
   .salmon-picker__trigger,
   .salmon-picker__clear { inline-size: 44px; block-size: 44px; }
+  .salmon-picker:not([data-preview]) .salmon-picker__control[data-clearable]:not(:has(> .salmon-picker__clear)) > .salmon-picker__trigger { margin-inline-start: calc(44px + var(--salmon-space-2)); }
   .salmon-picker__control { min-block-size: 44px; }
   .salmon-time-list__option { block-size: 44px; }
   .salmon-time-columns { --salmon-time-option: 44px; }

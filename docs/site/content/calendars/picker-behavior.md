@@ -26,6 +26,11 @@ These props and behaviors are the same on `DatePicker`, `DateRangePicker`,
   `<dialog>` bottom sheet with a Close button; `'auto'` (default) decides
   when opening, in the event handler, with
   `matchMedia('(pointer: coarse) and (max-width: 640px)')`.
+- `container`: the element the popup renders into. Without it, the
+  `popupContainer` of [`ConfigProvider`](/docs/config-provider) applies, and
+  without that the popup renders inside the picker. An element outside the
+  open modal dialog around the picker is not used. The focus events, Tab
+  order and direction stay those of the picker.
 - Keys: Alt+Down opens, Alt+Up and Escape close and return focus
   to the field; in popover mode Tab leaves the popup and closes it, in modal
   mode Tab stays inside.
@@ -36,7 +41,8 @@ These props and behaviors are the same on `DatePicker`, `DateRangePicker`,
 - `readOnly`: focusable, no edits, no popup.
 - `placeholder` is a watermark shown while the field is empty and not
   focused.
-- `clearable` (default `true`) shows a clear button while there is a value;
+- `clearable` (default `true`) shows a clear button while there is a value
+  (its room is kept while there is none, so the width stays the same);
   clearing fires `onValueChange(null)`
   with `reason: 'clear'` and `onClear`.
 - `editable={false}` makes the segments

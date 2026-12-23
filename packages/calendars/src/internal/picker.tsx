@@ -176,6 +176,14 @@ export function FormValue(props: FormValueProps) {
   );
 }
 
+/**
+ * Whether `node` is in the picker or in its popup, which `container` can put
+ * elsewhere in the document. The popup is matched by id: focus moves into it
+ * before a ref to it is set.
+ */
+export const inPicker = (root: Element | null, popupId: string, node: EventTarget | null | undefined): boolean =>
+  Boolean(root?.contains(node as Node | null) || (node as Element | null)?.closest?.(`[id="${popupId}"]`));
+
 /** Focuses the first spinbutton (or focusable) inside `root`. */
 export function focusFirst(root: HTMLElement | null | undefined, options?: FocusOptions): void {
   const target = root?.querySelector<HTMLElement>('[role="spinbutton"]:not([aria-disabled="true"]), button:not([disabled])');
@@ -227,6 +235,8 @@ export interface PickerActionContext {
 export interface PickerPanelProps {
   /** Default `'bottom-start'`. */
   readonly placement?: PickerPlacement | undefined;
+  /** The element the popup renders into. Default the `popupContainer` of `ConfigProvider`, else the picker itself. */
+  readonly container?: Element | null | undefined;
   /** Content under the panel, above its Today, Now, Cancel and Apply buttons. */
   readonly renderFooter?: (() => ReactNode) | undefined;
   /** Wraps or replaces the panel: gets the built-in one, returns what the popup shows. */
@@ -307,14 +317,27 @@ export const appearance = (props: PickerFieldProps) => ({
 });
 
 /** The popup shell props a picker passes on. */
-export const panelProps = (props: PickerPanelProps): PickerPanelProps => ({ placement: props.placement, renderFooter: props.renderFooter, renderPanel: props.renderPanel });
+export const panelProps = (props: PickerPanelProps): PickerPanelProps => ({ placement: props.placement, container: props.container, renderFooter: props.renderFooter, renderPanel: props.renderPanel });
 
-/** The value under the pointer in the open popup (`previewValue`), and its setter; no setter with `false`. */
-export function usePreview<T>(props: PickerFieldProps, open: boolean): readonly [T | null, ((value: T | null) => void) | undefined] {
+/**
+ * The value under the pointer in the open popup (`previewValue`), and its setter; no setter with `false`.
+ * Its text is rarely as wide as the one it stands in for, so the control keeps its width meanwhile.
+ */
+export function usePreview<T>(props: PickerFieldProps, open: boolean, controlRef: RefObject<HTMLElement | null>): readonly [T | null, ((value: T | null) => void) | undefined] {
   const [preview, setPreview] = useState<T | null>(null);
+  const shown = open && preview !== null;
+  useLayoutEffect(() => {
+    if (!shown && controlRef.current) controlRef.current.style.inlineSize = '';
+  }, [shown, open, controlRef]);
   // Closing removes the option under the pointer without a leave event.
   if (!open && preview !== null) setPreview(null);
-  return [open ? preview : null, props.previewValue === false ? undefined : setPreview];
+  const show = (value: T | null): void => {
+    const el = controlRef.current;
+    // Read before the preview renders; a pointer that left before that takes it back.
+    if (el && !shown) el.style.inlineSize = value === null ? '' : getComputedStyle(el).inlineSize;
+    setPreview(value);
+  };
+  return [open ? preview : null, props.previewValue === false ? undefined : show];
 }
 
 /** A `startAdornment` or `endAdornment`. */

@@ -224,6 +224,69 @@ test.describe('DatePicker with several dates', () => {
     await expect(s.locator('.salmon-date-picker__more')).toHaveText(/^\+[1-4]$/);
     await expect(s.locator('.salmon-picker__control')).toHaveJSProperty('offsetHeight', 32);
   });
+
+  test('maxVisibleValues="responsive" without a width follows its container both ways', async ({ page }) => {
+    await load(page);
+    const s = section(page, 'dp-multiple-fit');
+    const tags = s.locator('.salmon-date-picker__tag:not(.salmon-date-picker__more)');
+    const resize = (px: number) => s.evaluate((el, width) => {
+      el.style.inlineSize = `${width}px`;
+      (el.querySelector('.salmon-picker') as HTMLElement).style.inlineSize = '';
+    }, px);
+    await resize(900);
+    await expect(tags).toHaveCount(4);
+    await resize(340);
+    await expect(s.locator('.salmon-date-picker__more')).toBeVisible();
+    expect(await s.locator('.salmon-picker').evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(340);
+    await resize(900);
+    await expect(tags).toHaveCount(4);
+    await expect(s.locator('.salmon-date-picker__more')).toHaveCount(0);
+  });
+});
+
+test.describe('preview width', () => {
+  test('hovering an option does not resize an empty time field', async ({ page }) => {
+    await load(page);
+    const control = section(page, 'trp').locator('.salmon-picker__control');
+    const width = () => control.evaluate((el) => el.getBoundingClientRect().width);
+    const popup = await openDate(page, 'trp');
+    const before = await width();
+    await popup.locator('.salmon-time-columns__option', { hasText: '10' }).first().hover();
+    await expect(section(page, 'trp').locator('.salmon-picker')).toHaveAttribute('data-preview', '');
+    expect(await width()).toBeCloseTo(before, 1);
+    await page.mouse.move(0, 0);
+    await expect(section(page, 'trp').locator('.salmon-picker')).not.toHaveAttribute('data-preview');
+    await expect(control).toHaveJSProperty('style.inlineSize', '');
+  });
+});
+
+test.describe('popup container', () => {
+  test('the popup renders into popupContainer, with the direction, focus events and Tab order of the picker', async ({ page }) => {
+    const problems = await load(page, '?only=container');
+    const s = section(page, 'container');
+    const popup = page.locator('#popup-host > .salmon-picker__popup');
+    await s.locator('[data-row="date"] .salmon-picker__trigger').click();
+    await expect(popup).toHaveAttribute('dir', 'rtl');
+    await expect(day(popup, '2026-11-23')).toBeFocused();
+    await day(popup, '2026-11-24').click();
+    await expect(popup).toHaveCount(0);
+    await expect(s.locator('[data-row="date"] .salmon-picker__trigger')).toBeFocused();
+    // One focus and no blur: the popup belongs to the field group.
+    expect((await logOf(page, 'container')).map((e) => e.type)).toEqual(['focus', 'open', 'value', 'open']);
+    // The columns follow the field; Tab after the popup moves on from the field and closes it.
+    const time = s.locator('[data-row="time"]');
+    await segments(time).last().focus();
+    await expect(popup).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(popup.getByRole('listbox').first()).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(segments(time).last()).toBeFocused();
+    await popup.getByRole('button').last().focus();
+    await page.keyboard.press('Tab');
+    await expect(s.getByRole('button', { name: 'After' })).toBeFocused();
+    await expect(popup).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
 });
 
 test.describe('preview, year buttons and custom actions', () => {
@@ -748,6 +811,21 @@ test.describe('Common behavior', () => {
     ]);
     await expect(page.locator('#controlled-value')).toHaveText('');
     await expect(s.getByRole('button', { name: 'Clear' })).toHaveCount(0);
+  });
+
+  test('clearing keeps the field from its first width: the room of the clear button stays', async ({ page }) => {
+    for (const query of ['', '?dir=rtl']) {
+      await load(page, query);
+      const s = section(page, 'tp');
+      const place = () => s.locator('.salmon-picker__control').evaluate((el) => {
+        const [box, icon, field] = [el, el.querySelector('.salmon-picker__trigger')!, el.querySelector('.salmon-picker__field')!].map((e) => e.getBoundingClientRect());
+        return { beside: Math.round(Math.abs(icon!.x - field!.x) - (icon!.x > field!.x ? field!.width : icon!.width)), inset: Math.round(Math.min(icon!.x - box!.x, box!.right - icon!.right)) };
+      });
+      const before = await place();
+      await s.getByRole('button', { name: 'Clear' }).click();
+      await expect(s.getByRole('button', { name: 'Clear' })).toHaveCount(0);
+      expect(await place()).toEqual(before);
+    }
   });
 
   test('editable={false} makes segments read-only and a click on the field opens the popup', async ({ page }) => {

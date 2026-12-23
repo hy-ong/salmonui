@@ -27,6 +27,7 @@ import {
   focusFirst,
   formatText,
   FormValue,
+  inPicker,
   PickerLabel,
   PickerWarning,
   PICKER_CALLBACKS,
@@ -293,7 +294,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
 
   const { open, mode, setOpen } = usePickerOpen({ ...props, disabled: allOff }, rootRef);
   const lazy = useLazyModule(loadPopup, open);
-  const [preview, setPreview] = usePreview<OpenRange>(props as PickerFieldProps, open);
+  const [preview, setPreview] = usePreview<OpenRange>(props as PickerFieldProps, open, controlRef);
   const isoOfEnd = (d: PlainDate | null): string => (d ? isoOf(d, granularity) : '');
   const isoOfRange = (r: OpenRange | null): string => (r ? `${isoOfEnd(r.start)}/${isoOfEnd(r.end)}` : '');
   const valueIso = isoOfRange(value);
@@ -350,7 +351,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
     focus: (options) => focusFirst((offStart ? endRef : startRef).current, options),
     blur: () => {
       const el = rootRef.current?.ownerDocument.activeElement as HTMLElement | null;
-      if (el && rootRef.current?.contains(el)) el.blur();
+      if (el && inPicker(rootRef.current, dialogId, el)) el.blur();
     },
     open: () => show('api', 'api'),
     close: () => hide('api', 'api', false),
@@ -376,7 +377,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
     }
   };
   const onRootFocus = (e: FocusEvent<HTMLDivElement>): void => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    if (inPicker(e.currentTarget, dialogId, e.relatedTarget)) return;
     props.onFocus?.(e);
     // Not on the trigger: its click follows the focus and would close the popup again.
     if (props.openOnFocus && !open && !focusOpen.current.returning && !(e.target as Element).classList.contains('salmon-picker__trigger')) {
@@ -385,7 +386,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
     }
   };
   const onRootBlur = (e: FocusEvent<HTMLDivElement>): void => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    if (inPicker(e.currentTarget, dialogId, e.relatedTarget)) return;
     // each field clamps itself with `strict`; an incomplete or reversed range reverts.
     // Typing it emptied the value, so the range before it comes back; two emptied fields stay empty.
     // A reversed entry swaps (before `strict`); a disabled end never moves.
@@ -523,6 +524,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
         role="group"
         className="salmon-picker__control"
         data-salmon-control=""
+        data-clearable={props.clearable !== false && !allOff && !props.readOnly ? '' : undefined}
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby'] ?? (props.label ? labelId : undefined)}
         onKeyDownCapture={onControlKeyDown}

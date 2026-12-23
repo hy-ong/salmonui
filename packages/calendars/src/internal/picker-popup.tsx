@@ -4,12 +4,16 @@
 // the top-layer popover or `<dialog>` sheet on the shared overlay
 // primitives, and the `aria-activedescendant` bridge of the time lists.
 
-import { createContext, Fragment, use, useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref, type RefObject } from 'react';
+import { createContext, Fragment, use, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { useDismiss } from '@salmonui/core/internal/dismiss';
-import { useFocusScope } from '@salmonui/core/internal/focus-scope';
+import { focusableIn, useFocusScope } from '@salmonui/core/internal/focus-scope';
 import { closeFocusReturn, openFocusReturn, settleFocusReturn } from '@salmonui/core/internal/focus-return';
 import { keepModal } from '@salmonui/core/internal/keep-modal';
+import { modalHostOf } from '@salmonui/core/internal/modal-host';
 import { useOverlayPosition, useTopLayer } from '@salmonui/core/internal/overlay';
+import { isRtl } from '@salmonui/core/internal/rtl';
 import { sourceOf, type ChangeSource, type FocusOpenFlags, type PickerPanelProps } from './picker.js';
 
 export interface PickerPopupProps extends PickerPanelProps {
@@ -40,11 +44,62 @@ export function PickerFooter() {
 // The geometry the shared overlay positioning expects (internal/overlay.tsx).
 const POPOVER_BOX: CSSProperties = Object.freeze({ position: 'fixed', top: 0, left: 0, right: 'auto', bottom: 'auto', margin: 0 });
 
+const noopSubscribe = (): (() => void) => () => {};
+
+/**
+ * Where the popup renders: `container`, else the `popupContainer` of
+ * `ConfigProvider`; `null` keeps it in the picker, as an element outside the
+ * open modal dialog around the picker does (it is inert).
+ */
+function usePopupContainer(container: Element | null | undefined, anchorRef: RefObject<HTMLElement | null>): Element | null {
+  const config = use(ConfigContext);
+  // Store snapshots: `popupContainer` may read the DOM, which a render body must not.
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => {
+      const target = container ?? config?.popupContainer?.(anchorRef.current) ?? null;
+      const host = target && modalHostOf(anchorRef.current);
+      return host && !host.contains(target) ? null : target;
+    },
+    () => null,
+  );
+}
+
+/**
+ * Tab order of a popup rendered away from the picker: as if it followed the
+ * field, where it renders by default. A list popup (no `dialog`) keeps focus
+ * in the field, so Tab there does not enter it.
+ */
+function useTabOrder(ref: RefObject<HTMLElement | null>, rootRef: RefObject<HTMLElement | null>, enabled: boolean, enter: boolean): void {
+  useLayoutEffect(() => {
+    const popup = ref.current;
+    const root = rootRef.current;
+    if (!enabled || !popup || !root) return;
+    const onKeyDown = (e: globalThis.KeyboardEvent): void => {
+      if (e.key !== 'Tab' || e.defaultPrevented) return;
+      const inside = e.currentTarget === popup;
+      const from = focusableIn(inside ? popup : root);
+      if (e.target !== from.at(inside && e.shiftKey ? 0 : -1) || (!inside && (e.shiftKey || !enter))) return;
+      const to = focusableIn(inside ? root : popup).at(inside ? -1 : 0);
+      if (!to) return;
+      to.focus();
+      // Leaving forward: the browser moves on from the end of the field.
+      if (!inside || e.shiftKey) e.preventDefault();
+    };
+    popup.addEventListener('keydown', onKeyDown);
+    root.addEventListener('keydown', onKeyDown);
+    return () => {
+      popup.removeEventListener('keydown', onKeyDown);
+      root.removeEventListener('keydown', onKeyDown);
+    };
+  }, [ref, rootRef, enabled, enter]);
+}
+
 /**
  * The popup, on the shared overlay primitives.
  * Mounted only while open (never in server HTML) and rendered
  * inside the picker root, so focus moving into it stays inside the field
- * group. Popover mode: top layer (`useTopLayer`), placed at the field
+ * group, or into `container`. Popover mode: top layer (`useTopLayer`), placed at the field
  * with flip and shift (`useOverlayPosition`, re-placed when the content
  * changes size), dismissed by an outside press, focus leaving or an Escape
  * pressed outside the picker (`useDismiss`); Tab leaves (`useFocusScope`).
@@ -59,6 +114,8 @@ export function PickerPopup(props: PickerPopupProps) {
   useLayoutEffect(() => {
     dismiss.current = props.onDismiss;
   });
+  const container = usePopupContainer(props.container, anchorRef);
+  const rtl = useSyncExternalStore(noopSubscribe, () => container !== null && isRtl(anchorRef.current), () => false);
   useTopLayer(ref, popover);
   const place = useOverlayPosition(ref, () => (popover ? anchorRef.current : null), { placement: props.placement ?? 'bottom-start', offset: 4, margin: 4, autoUpdate: popover });
   // Escape in the popup or the field is handled by the picker's own key handlers (they call
@@ -66,6 +123,7 @@ export function PickerPopup(props: PickerPopupProps) {
   // top layer (focus on the control that opened it through `open` or `ref.open()`) closes it here.
   useDismiss(ref, { onDismiss: (reason) => dismiss.current(reason === 'focus-outside' ? 'tab' : reason), insideRefs: [insideRef], outsidePress: popover, focusOutside: popover });
   useFocusScope(ref, { autoFocus: false, tab: popover ? 'leave' : 'contain', restoreFocus: false });
+  useTabOrder(ref, insideRef, popover && container !== null, props.role === 'dialog');
   const session = useRef({});
   useLayoutEffect(() => {
     const popup = ref.current;
@@ -118,13 +176,16 @@ export function PickerPopup(props: PickerPopupProps) {
     'aria-labelledby': props['aria-labelledby'],
     'aria-modal': props.role === 'dialog' && !popover ? true : undefined,
     className: props.className,
+    // Away from the picker it does not inherit the direction.
+    dir: container ? (rtl ? 'rtl' : 'ltr') : undefined,
     'data-mode': mode,
     'data-salmon-overlay': '',
     onKeyDown,
   };
   const content = <FooterContext value={props.renderFooter}>{props.renderPanel ? props.renderPanel(props.children) : props.children}</FooterContext>;
+  const render = (node: ReactNode): ReactNode => (container ? createPortal(node, container) : node);
   if (!popover) {
-    return (
+    return render(
       <dialog
         {...common}
         style={props.style}
@@ -145,10 +206,10 @@ export function PickerPopup(props: PickerPopupProps) {
         }}
       >
         {content}
-      </dialog>
+      </dialog>,
     );
   }
-  return (
+  return render(
     <div
       {...common}
       style={props.style ? { ...POPOVER_BOX, ...props.style } : POPOVER_BOX}
@@ -157,7 +218,7 @@ export function PickerPopup(props: PickerPopupProps) {
       }}
     >
       {content}
-    </div>
+    </div>,
   );
 }
 

@@ -21,6 +21,7 @@ import {
   focusFirst,
   formatText,
   FormValue,
+  inPicker,
   panelProps,
   PickerLabel,
   PickerWarning,
@@ -310,7 +311,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps<TimeRangeAllowEmp
     setOpen(false, { source, reason });
     const doc = rootRef.current?.ownerDocument;
     const active = doc?.activeElement;
-    if (refocus && (!active || active === doc?.body || rootRef.current?.contains(active))) {
+    if (refocus && (!active || active === doc?.body || inPicker(rootRef.current, dialogId, active))) {
       const target = returnFocus.current;
       if (target?.isConnected) target.focus();
       else triggerRef.current?.focus();
@@ -323,7 +324,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps<TimeRangeAllowEmp
     focus: (options) => focusFirst(firstRef.current, options),
     blur: () => {
       const el = rootRef.current?.ownerDocument.activeElement as HTMLElement | null;
-      if (el && rootRef.current?.contains(el)) el.blur();
+      if (el && inPicker(rootRef.current, dialogId, el)) el.blur();
     },
     open: () => show('api', 'api'),
     close: () => hide('api', 'api', false),
@@ -416,7 +417,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps<TimeRangeAllowEmp
     }
   };
   const onRootFocus = (e: FocusEvent<HTMLDivElement>): void => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    if (inPicker(e.currentTarget, dialogId, e.relatedTarget)) return;
     props.onFocus?.(e);
     // Not on the trigger: its click follows the focus and would close the popup again.
     if (props.openOnFocus && !open && !focusOpen.current.returning && !(e.target as Element).classList.contains('salmon-picker__trigger')) {
@@ -425,7 +426,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps<TimeRangeAllowEmp
     }
   };
   const onRootBlur = (e: FocusEvent<HTMLDivElement>): void => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    if (inPicker(e.currentTarget, dialogId, e.relatedTarget)) return;
     if (partial?.start && partial.end) {
       if (swappable && reversed(partial)) commit({ start: partial.end, end: partial.start }, 'keyboard', 'input');
     } else if (props.strict && partial) {
@@ -437,7 +438,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps<TimeRangeAllowEmp
   };
 
   const empty = current.start === null && current.end === null;
-  const [preview, setPreview] = usePreview<Ends>(props as PickerFieldProps, open);
+  const [preview, setPreview] = usePreview<Ends>(props as PickerFieldProps, open, controlRef);
   const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null, field.warnings != null ? warningId : null) || undefined;
   const placeholders = typeof props.placeholder === 'object' ? props.placeholder : null;
   const timeField = (side: Side) => {
@@ -530,6 +531,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps<TimeRangeAllowEmp
         role="group"
         className="salmon-picker__control"
         data-salmon-control=""
+        data-clearable={props.clearable !== false && !startOff && !endOff && !props.readOnly ? '' : undefined}
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby'] ?? (props.label ? labelId : undefined)}
         onKeyDownCapture={onControlKeyDown}

@@ -19,6 +19,7 @@ import {
   focusFirst,
   formatText,
   FormValue,
+  inPicker,
   panelProps,
   PickerLabel,
   PickerWarning,
@@ -185,7 +186,7 @@ export function DatePickerMultiple(ownProps: DatePickerMultipleProps) {
     focus: focusControl,
     blur: () => {
       const el = rootRef.current?.ownerDocument.activeElement as HTMLElement | null;
-      if (el && rootRef.current?.contains(el)) el.blur();
+      if (el && inPicker(rootRef.current, dialogId, el)) el.blur();
     },
     open: () => show('api', 'api'),
     close: () => hide('api', 'api', false),
@@ -210,7 +211,7 @@ export function DatePickerMultiple(ownProps: DatePickerMultipleProps) {
     }
   };
   const onRootFocus = (e: FocusEvent<HTMLDivElement>): void => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    if (inPicker(e.currentTarget, dialogId, e.relatedTarget)) return;
     props.onFocus?.(e);
     if (props.openOnFocus && !open && !focusOpen.current.returning) {
       show('keyboard', 'focus');
@@ -218,7 +219,7 @@ export function DatePickerMultiple(ownProps: DatePickerMultipleProps) {
     }
   };
   const onRootBlur = (e: FocusEvent<HTMLDivElement>): void => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    if (inPicker(e.currentTarget, dialogId, e.relatedTarget)) return;
     // A complete date is added; anything else typed is dropped.
     if (!(entry && add(entry)) && fieldRef.current?.querySelector('[aria-valuenow]')) {
       setEntry(null);
@@ -237,7 +238,7 @@ export function DatePickerMultiple(ownProps: DatePickerMultipleProps) {
 
   const empty = value.length === 0;
   const responsive = props.maxVisibleValues === 'responsive';
-  const fit = useFitCount(tagsRef, value.length, `${iso}/${locale}/${props.size}/${typed}/${value.map(textOf).join()}`, responsive);
+  const fit = useFitCount(tagsRef, value.length, `${iso}/${locale}/${props.size}/${typed}/${entries}/${value.map(textOf).join()}`, responsive);
   const max = typeof props.maxVisibleValues === 'number' ? props.maxVisibleValues : fit.count;
   const describedBy = cx(props['aria-describedby'], props.description ? descriptionId : null, field.message != null ? errorId : null, field.warnings != null ? warningId : null) || undefined;
   const dialogName = formatText(text.chooseDate, {}, locale);
@@ -276,13 +277,14 @@ export function DatePickerMultiple(ownProps: DatePickerMultipleProps) {
         aria-describedby={describedBy}
         className="salmon-picker__control"
         data-salmon-control=""
+        data-clearable={props.clearable !== false && enabled ? '' : undefined}
         onKeyDownCapture={onControlKeyDown}
         onClick={(e) => {
           if (!(e.target as Element).closest('button, .salmon-picker__field')) toggle(sourceOf(e), 'field');
         }}
       >
         {adornment(props.startAdornment, 'start')}
-        <div ref={tagsRef} className="salmon-date-picker__tags" data-fit-line={responsive ? '' : undefined}>
+        <div ref={tagsRef} className="salmon-date-picker__tags" data-fit-line={responsive ? '' : undefined} style={fit.size === undefined ? undefined : { inlineSize: fit.size }}>
           {empty && props.placeholder ? <span className="salmon-date-picker__watermark">{props.placeholder}</span> : null}
           {empty ? null : (
             <span role="list" className="salmon-date-picker__tag-list">

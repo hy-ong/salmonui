@@ -23,6 +23,7 @@ import {
   focusFirst,
   formatText,
   FormValue,
+  inPicker,
   panelProps,
   PickerLabel,
   PickerWarning,
@@ -161,6 +162,8 @@ export function TimePicker(ownProps: TimePickerProps) {
   const stored = touched === undefined ? initial : touched;
   const value = stored;
   const columns = (props.timePanel ?? (props.step !== undefined || props.renderOption ? 'list' : 'columns')) === 'columns';
+  // The popup of the columns is the dialog the trigger controls; the list has its own id inside its popup.
+  const popupId = columns ? listId : `${listId}popup`;
   const confirm = props.confirm ?? columns;
   // The choice not yet applied; `undefined` shows the value.
   const [draft, setDraft] = useState<PlainTime | null | undefined>(undefined);
@@ -217,7 +220,7 @@ export function TimePicker(ownProps: TimePickerProps) {
     // pressed on another control (one that opened the list through `open` or `ref.open()`) leaves it there.
     const doc = rootRef.current?.ownerDocument;
     const active = doc?.activeElement;
-    if (refocus && (!active || active === doc?.body || rootRef.current?.contains(active))) {
+    if (refocus && (!active || active === doc?.body || inPicker(rootRef.current, popupId, active))) {
       const target = returnFocus.current;
       if (target?.isConnected) target.focus();
       else focusFirst(fieldRef.current);
@@ -231,7 +234,7 @@ export function TimePicker(ownProps: TimePickerProps) {
     focus: (options) => focusFirst(fieldRef.current, options),
     blur: () => {
       const el = rootRef.current?.ownerDocument.activeElement as HTMLElement | null;
-      if (el && rootRef.current?.contains(el)) el.blur();
+      if (el && inPicker(rootRef.current, popupId, el)) el.blur();
     },
     open: () => show('api', 'api'),
     close: () => hide('api', 'api', false),
@@ -257,7 +260,7 @@ export function TimePicker(ownProps: TimePickerProps) {
     const t = nowTime();
     return !t || off(t);
   };
-  const [preview, setPreview] = usePreview<PlainTime>(props, open);
+  const [preview, setPreview] = usePreview<PlainTime>(props, open, controlRef);
   const actions = {
     renderAction: props.renderAction,
     now: props.showNowButton !== false ? formatText(text.now, {}, locale) : undefined,
@@ -322,7 +325,7 @@ export function TimePicker(ownProps: TimePickerProps) {
 
   // onFocus / onBlur once for the whole group, popup included.
   const onRootFocus = (e: FocusEvent<HTMLDivElement>): void => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    if (inPicker(e.currentTarget, popupId, e.relatedTarget)) return;
     props.onFocus?.(e);
     // Not on the trigger: its click follows the focus and would close the popup again.
     if (props.openOnFocus && !open && !focusOpen.current.returning && !(e.target as Element).classList.contains('salmon-picker__trigger')) {
@@ -331,7 +334,7 @@ export function TimePicker(ownProps: TimePickerProps) {
     }
   };
   const onRootBlur = (e: FocusEvent<HTMLDivElement>): void => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    if (inPicker(e.currentTarget, popupId, e.relatedTarget)) return;
     props.onBlur?.(e);
     field.blur();
   };
@@ -346,6 +349,7 @@ export function TimePicker(ownProps: TimePickerProps) {
   const empty = value === null;
   const shell = {
     ...panelProps(props),
+    id: popupId,
     anchorRef: controlRef,
     insideRef: rootRef,
     focusOpen,
@@ -380,7 +384,7 @@ export function TimePicker(ownProps: TimePickerProps) {
       <PickerLabel id={labelId} tooltip={field.tooltip} onClick={() => focusFirst(fieldRef.current)}>
         {props.label}
       </PickerLabel>
-      <div {...domRest(props, PICKER_CALLBACKS)} ref={controlRef} className="salmon-picker__control" data-salmon-control="" onKeyDownCapture={onControlKeyDown}>
+      <div {...domRest(props, PICKER_CALLBACKS)} ref={controlRef} className="salmon-picker__control" data-salmon-control="" data-clearable={props.clearable !== false && !props.disabled && !props.readOnly ? '' : undefined} onKeyDownCapture={onControlKeyDown}>
         {adornment(props.startAdornment, 'start')}
         <TimeField
           key={resets}
@@ -488,7 +492,7 @@ export function TimePicker(ownProps: TimePickerProps) {
       {open && mode && lazy ? (
         columns ? (
           <lazy.TimePickerColumnsPopup
-            shell={{ ...shell, mode, id: listId, role: 'dialog' }}
+            shell={{ ...shell, mode, role: 'dialog' }}
             id={`${listId}columns`}
             locale={locale}
             granularity={granularity}
