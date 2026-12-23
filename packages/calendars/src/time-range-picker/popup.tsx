@@ -29,6 +29,8 @@ export interface TimeRangePickerPopupProps {
   /** The enabled ends. */
   readonly ends: readonly TimeRangeEnd[];
   readonly onChange: (side: 'start' | 'end', t: PlainTime, source: ChangeSource) => void;
+  /** The end the popup opened for: its first column takes focus. */
+  readonly side: 'start' | 'end';
   /** The columns of an end took focus. */
   readonly onSide: (side: 'start' | 'end') => void;
   readonly onEnter: () => void;
@@ -49,6 +51,7 @@ const same = (a: PlainTime | null, b: PlainTime | null): boolean => (a && b ? co
 /** Mounted with the shell, so its effect runs when the columns are in the DOM. */
 function RangeBody(props: Omit<TimeRangePickerPopupProps, 'shell'> & { readonly focusOpen: PickerPopupProps['focusOpen'] }) {
   const body = useRef<HTMLDivElement | null>(null);
+  const [first] = useState(props.side);
   // Preset functions run once per open, on the client.
   const [presets] = useState(() => (props.presets ?? []).map((p) => ({ label: p.label, range: props.presetRange(typeof p.value === 'function' ? p.value() : p.value) })));
   useLayoutEffect(() => {
@@ -66,12 +69,12 @@ function RangeBody(props: Omit<TimeRangePickerPopupProps, 'shell'> & { readonly 
         }}
       />
       <div className="salmon-time-range-picker__ends">
-        {props.ends.map((end, i) => (
+        {props.ends.map((end) => (
           <div key={end.side} className="salmon-time-range-picker__end-panel" onFocus={() => props.onSide(end.side)}>
             <div className="salmon-time-range-picker__title" aria-hidden="true">
               {end.title}
             </div>
-            <TimeColumns {...props.columns} id={`${props.id}-${end.side}`} value={end.value} placeholderValue={end.placeholderValue} isDisabled={end.isDisabled} onChange={(t, source) => props.onChange(end.side, t, source)} onEnter={props.onEnter} aria-label={end.title} focusFirst={i === 0} />
+            <TimeColumns {...props.columns} id={`${props.id}-${end.side}`} value={end.value} placeholderValue={end.placeholderValue} isDisabled={end.isDisabled} onChange={(t, source) => props.onChange(end.side, t, source)} onEnter={props.onEnter} aria-label={end.title} focusFirst={end.side === first} />
           </div>
         ))}
       </div>

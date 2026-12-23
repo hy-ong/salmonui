@@ -631,6 +631,7 @@ export function TimeRangePicker(ownProps: TimeRangePickerProps<TimeRangeAllowEmp
               isDisabled: (t: PlainTime) => off(t, side),
             }))}
           onChange={choose}
+          side={nowSide}
           onSide={setSide}
           presets={props.presets}
           presetsLabel={formatText(text.presets, {}, locale)}
