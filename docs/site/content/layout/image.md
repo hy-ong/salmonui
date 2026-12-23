@@ -26,7 +26,7 @@ import '@salmonui/layout/image/styles.css';
   both, the image covers the frame without distortion.
 - `placeholder`: shown behind the image while it loads; `true` is a shimmer,
   `{ progress: 40 }` a bar with that percentage (your code knows how far it
-  is), anything else your own content.
+  is; `src` may come later), anything else your own content.
 - `fallbackSrc`: another image, loaded when `src` fails.
 - `fallback`: content shown when nothing could be loaded. By default an icon
   with the `alt` text.

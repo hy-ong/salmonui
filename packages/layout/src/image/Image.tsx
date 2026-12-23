@@ -32,7 +32,7 @@ export interface ImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 's
   readonly height?: number | string | undefined;
   /**
    * Shown behind the image while it loads: `true` for a shimmer, `{ progress }` for a bar
-   * with a percentage from 0 to 100, or your own content (a blurred thumbnail).
+   * with a percentage from 0 to 100 (also before there is a `src`), or your own content (a blurred thumbnail).
    */
   readonly placeholder?: ReactNode | ImagePlaceholderProgress;
   /** Shown when the image (and `fallbackSrc`) cannot be loaded. Default an icon with `alt`. */
@@ -73,7 +73,7 @@ export function Image(props: ImageProps): ReactElement {
   const group = use(ImageGroupContext);
   const text = { ...IMAGE_DEFAULT_LOCALE_TEXT, ...useLocaleText('image', localeText) };
   const fallbackSrc = ownFallbackSrc ?? group?.fallbackSrc;
-  const load = useImageLoad(src, fallbackSrc);
+  const load = useImageLoad(src, fallbackSrc, isProgress(placeholder));
   const { status } = load;
   const setRef = useMergedRef(ref, load.ref);
 
@@ -128,7 +128,7 @@ export function Image(props: ImageProps): ReactElement {
           srcSet={load.fallback ? undefined : srcSet}
           src={load.url}
           alt={alt ?? ''}
-          hidden={status === 'error' || rest.hidden}
+          hidden={status === 'error' || (isProgress(placeholder) && !load.url) || rest.hidden}
           className={cx('salmon-image-img', classNames?.image)}
           style={styles?.image}
           onLoad={(event: SyntheticEvent<HTMLImageElement>) => {
