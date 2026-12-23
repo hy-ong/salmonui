@@ -53,7 +53,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: '而家',
   apply: '套用',
   cancel: '取消',
-  presets: '預設範圍',
+  presets: '預設選項',
   removeDate: '移除 {date}',
   moreDates: '+{count}',
 });

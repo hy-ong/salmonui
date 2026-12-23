@@ -55,7 +55,7 @@ export const mention: LocalePack['mention'] = /* @__PURE__ */ Object.freeze({
 });
 
 export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
-  sourceList: 'Akwai su',
+  sourceList: 'Waɗanda ake da su',
   targetList: 'Waɗanda aka zaɓa',
   moveToTarget: 'Matsar zuwa waɗanda aka zaɓa',
   moveToSource: 'Mayar zuwa waɗanda ake da su',

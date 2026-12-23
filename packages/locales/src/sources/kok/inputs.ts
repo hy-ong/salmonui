@@ -129,7 +129,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'रंगाचें स्वरूप',
   solid: 'एकूच रंग',
   gradient: 'ग्रेडियंट',
-  stop: 'रंग थांबो {0}',
+  stop: 'रंग बिंदू {0}',
   colorName,
   hueName,
 });

@@ -128,7 +128,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'நிற வடிவம்',
   solid: 'ஒற்றை நிறம்',
   gradient: 'சாய்வுநிறம்',
-  stop: 'நிற நிறுத்தம் {0}',
+  stop: 'நிறப் புள்ளி {0}',
   colorName,
   hueName,
 });

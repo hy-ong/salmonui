@@ -70,7 +70,7 @@ export const rating: LocalePack['rating'] = /* @__PURE__ */ Object.freeze({
 export const slider: LocalePack['slider'] = /* @__PURE__ */ Object.freeze({
   start: 'اصغري ارزښت',
   end: 'اعظمي ارزښت',
-  thumb: '{0} ارزښت',
+  thumb: 'ارزښت {0}',
 });
 
 export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freeze({

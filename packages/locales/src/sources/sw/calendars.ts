@@ -53,7 +53,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Sasa',
   apply: 'Tumia',
   cancel: 'Ghairi',
-  presets: 'Vipindi vilivyowekwa tayari',
+  presets: 'Chaguo zilizowekwa tayari',
   removeDate: 'Ondoa {date}',
   moreDates: '+{count}',
 });

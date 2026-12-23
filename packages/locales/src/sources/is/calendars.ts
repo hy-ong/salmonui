@@ -55,7 +55,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Núna',
   apply: 'Nota',
   cancel: 'Hætta við',
-  presets: 'Tilbúin tímabil',
+  presets: 'Tilbúnir valkostir',
   removeDate: 'Fjarlægja: {date}',
   moreDates: '+{count}',
 });

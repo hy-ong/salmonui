@@ -136,7 +136,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'قالب رنگ',
   solid: 'یکدست',
   gradient: 'گرادیان',
-  stop: 'ایست رنگ {0}',
+  stop: 'نقطهٔ رنگ {0}',
   colorName,
   hueName,
 });

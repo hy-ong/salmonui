@@ -30,7 +30,7 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   // The day periods as Intl writes them.
   dayPeriodPlaceholder: 'غ.م.',
   yearLabel: 'کال',
-  quarterLabel: 'څلورمه برخه',
+  quarterLabel: 'ربع',
   monthLabel: 'میاشت',
   weekLabel: 'اونۍ',
   dayLabel: 'ورځ',
@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'اوس',
   apply: 'پلي کول',
   cancel: 'لغوه کول',
-  presets: 'چمتو مودې',
+  presets: 'چمتو غوراوي',
   removeDate: 'لرې کول: {date}',
   moreDates: '+{count}',
 });

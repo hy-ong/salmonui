@@ -30,7 +30,7 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   secondPlaceholder: '––',
   dayPeriodPlaceholder: 'ت د',
   yearLabel: 'جىل',
-  quarterLabel: 'شيرەك',
+  quarterLabel: 'توقسان',
   monthLabel: 'اي',
   weekLabel: 'اپتا',
   dayLabel: 'كۇن',
@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'قازىر',
   apply: 'قولدانۋ',
   cancel: 'باس تارتۋ',
-  presets: 'دايىن اۋقىمدار',
+  presets: 'دايىن وپتسيالار',
   removeDate: 'الىپ تاستاۋ: {date}',
   moreDates: '+{count}',
 });

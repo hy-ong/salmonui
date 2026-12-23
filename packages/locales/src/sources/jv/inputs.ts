@@ -93,7 +93,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Luwih saka {0} barkas',
   upload: 'Gagal ngunggah',
   remove: 'Gagal nyopot',
-  previewFile: 'Pratinjau {0}',
+  previewFile: 'Pratuduh {0}',
   downloadFile: 'Undhuh {0}',
   rejected: 'Barkas ditolak',
 });

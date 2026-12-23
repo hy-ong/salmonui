@@ -55,7 +55,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Hadda',
   apply: 'Dhaqangeli',
   cancel: 'Baaji',
-  presets: 'Muddooyin diyaarsan',
+  presets: 'Doorashooyin diyaarsan',
   removeDate: 'Ka saar: {date}',
   moreDates: '+{count}',
 });

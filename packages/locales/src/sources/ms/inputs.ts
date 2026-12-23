@@ -137,7 +137,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'Format warna',
   solid: 'Warna padu',
   gradient: 'Kecerunan',
-  stop: 'Hentian warna {0}',
+  stop: 'Titik warna {0}',
   colorName,
   hueName,
 });

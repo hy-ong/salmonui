@@ -62,7 +62,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Nawr',
   apply: 'Rhoi ar waith',
   cancel: 'Canslo',
-  presets: 'Ystodau parod',
+  presets: 'Dewisiadau parod',
   removeDate: 'Tynnu {date}',
   moreDates: '+{count}',
 });

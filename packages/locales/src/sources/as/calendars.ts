@@ -30,7 +30,7 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   secondPlaceholder: '––',
   dayPeriodPlaceholder: 'পূৰ্বাহ্ন',
   yearLabel: 'বছৰ',
-  quarterLabel: 'তিনি মাহ',
+  quarterLabel: 'ত্ৰৈমাসিক',
   monthLabel: 'মাহ',
   weekLabel: 'সপ্তাহ',
   dayLabel: 'দিন',
@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'এতিয়া',
   apply: 'প্ৰয়োগ কৰক',
   cancel: 'বাতিল কৰক',
-  presets: 'পূৰ্বনিৰ্ধাৰিত পৰিসৰ',
+  presets: 'পূৰ্বনিৰ্ধাৰিত বিকল্প',
   removeDate: 'আঁতৰাওক: {date}',
   moreDates: '+{count}',
 });

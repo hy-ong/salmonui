@@ -93,7 +93,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Nisyu achka kipum; aswan achka: {0}',
   upload: 'Manam wicharirqanchu',
   remove: 'Manam hurqukurqanchu',
-  previewFile: 'Ñawpaqta qhaway: {0}',
+  previewFile: 'Ñawpaqta qaway: {0}',
   downloadFile: 'Uraykachiy: {0}',
   rejected: 'Kipuqa manam chaskisqachu',
 });

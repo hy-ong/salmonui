@@ -32,7 +32,7 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   yearLabel: 'ἔτος',
   quarterLabel: 'τρίμηνο',
   monthLabel: 'μήνας',
-  weekLabel: 'εβδομάδα',
+  weekLabel: 'ἑβδομάδα',
   dayLabel: 'ἡμέρα',
   hourLabel: 'ὥρα',
   minuteLabel: 'λεπτό',

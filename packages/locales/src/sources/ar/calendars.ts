@@ -61,7 +61,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'الآن',
   apply: 'تطبيق',
   cancel: 'إلغاء',
-  presets: 'نطاقات جاهزة',
+  presets: 'خيارات جاهزة',
   removeDate: 'إزالة {date}',
   moreDates: '+{count}',
 });

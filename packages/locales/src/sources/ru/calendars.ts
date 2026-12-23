@@ -59,7 +59,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Сейчас',
   apply: 'Применить',
   cancel: 'Отмена',
-  presets: 'Готовые диапазоны',
+  presets: 'Готовые варианты',
   removeDate: 'Удалить: {date}',
   moreDates: '+{count}',
 });

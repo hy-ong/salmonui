@@ -93,7 +93,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: { one: '{0} فائل کان وڌيڪ آهن', other: '{0} فائلن کان وڌيڪ آهن' },
   upload: 'اپلوڊ ناڪام ٿيو',
   remove: 'هٽائڻ ناڪام ٿيو',
-  previewFile: 'اڳڪٿي ڏسو: {0}',
+  previewFile: 'پيش نظارو ڏسو: {0}',
   downloadFile: 'ڊائونلوڊ ڪريو: {0}',
   rejected: 'فائل رد ڪئي وئي',
 });

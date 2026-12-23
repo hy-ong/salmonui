@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'اکنون',
   apply: 'اعمال',
   cancel: 'لغو',
-  presets: 'بازه‌های آماده',
+  presets: 'گزینه‌های آماده',
   removeDate: 'برداشتن {date}',
   moreDates: '+{count}',
 });

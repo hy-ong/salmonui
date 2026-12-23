@@ -30,7 +30,7 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   secondPlaceholder: '––',
   dayPeriodPlaceholder: 'a.m.',
   yearLabel: 'wata',
-  quarterLabel: 'trimestral nisqa',
+  quarterLabel: 'kimsa killa',
   monthLabel: 'killa',
   weekLabel: 'simana',
   dayLabel: 'punchaw',

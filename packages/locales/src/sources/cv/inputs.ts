@@ -42,7 +42,7 @@ function colorName(color: ColorLike): string {
 
 export const textField: LocalePack['textField'] = /* @__PURE__ */ Object.freeze({
   clear: 'Тасат',
-  showPassword: 'Паролĕ кăтарт',
+  showPassword: 'Паролӗ кӑтарт',
   search: 'Шыра',
 });
 

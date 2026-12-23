@@ -55,7 +55,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Hozir',
   apply: 'Qoʻllash',
   cancel: 'Bekor qilish',
-  presets: 'Tayyor oraliqlar',
+  presets: 'Tayyor variantlar',
   removeDate: 'Olib tashlash: {date}',
   moreDates: '+{count}',
 });

@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Азыр',
   apply: 'Колдонуу',
   cancel: 'Жокко чыгаруу',
-  presets: 'Даяр аралыктар',
+  presets: 'Даяр варианттар',
   removeDate: 'Алып салуу: {date}',
   moreDates: '+{count}',
 });

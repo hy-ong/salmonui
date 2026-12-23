@@ -53,7 +53,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'No',
   apply: 'Bruk',
   cancel: 'Avbryt',
-  presets: 'Faste periodar',
+  presets: 'Ferdige val',
   removeDate: 'Fjern {date}',
   moreDates: '+{count}',
 });

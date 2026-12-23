@@ -127,7 +127,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'ಬಣ್ಣದ ಸ್ವರೂಪ',
   solid: 'ಏಕವರ್ಣ',
   gradient: 'ಗ್ರೇಡಿಯಂಟ್',
-  stop: 'ಬಣ್ಣದ ನಿಲುಗಡೆ {0}',
+  stop: 'ಬಣ್ಣದ ಬಿಂದು {0}',
   colorName,
   hueName,
 });

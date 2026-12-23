@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Most',
   apply: 'Alkalmaz',
   cancel: 'Mégse',
-  presets: 'Előre megadott tartományok',
+  presets: 'Előre megadott lehetőségek',
   removeDate: 'Eltávolítás: {date}',
   moreDates: '+{count}',
 });

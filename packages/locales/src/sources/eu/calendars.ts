@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Orain',
   apply: 'Aplikatu',
   cancel: 'Utzi',
-  presets: 'Aurrez zehaztutako tarteak',
+  presets: 'Aurrez zehaztutako aukerak',
   removeDate: 'Kendu: {date}',
   moreDates: '+{count}',
 });

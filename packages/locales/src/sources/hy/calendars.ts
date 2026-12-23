@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Հիմա',
   apply: 'Կիրառել',
   cancel: 'Չեղարկել',
-  presets: 'Պատրաստի միջակայքեր',
+  presets: 'Պատրաստի տարբերակներ',
   removeDate: 'Հեռացնել «{date}»',
   moreDates: '+{count}',
 });

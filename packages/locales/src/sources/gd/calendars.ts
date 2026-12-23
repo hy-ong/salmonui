@@ -58,7 +58,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'An-dràsta',
   apply: 'Cuir an sàs',
   cancel: 'Sguir dheth',
-  presets: 'Raointean deiseil',
+  presets: 'Roghainnean deiseil',
   removeDate: 'Thoir air falbh {date}',
   moreDates: '+{count}',
 });

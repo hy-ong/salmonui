@@ -127,7 +127,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'වර්ණ ආකෘතිය',
   solid: 'තනි වර්ණය',
   gradient: 'අනුක්‍රමණය',
-  stop: 'වර්ණ නැවතුම {0}',
+  stop: 'වර්ණ ලක්ෂ්‍යය {0}',
   colorName,
   hueName,
 });
