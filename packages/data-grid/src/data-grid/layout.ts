@@ -33,6 +33,7 @@ import {
 import { baseView, createSparseRowMetrics, detailRowId, type DetailView } from '@salmonui/data-grid/engine/expansion';
 import { getDataGridInitialRange } from './server-range.js';
 import { fixedVars, fixedView, type FixedView } from './fixed-zone.js';
+import { wholeHeadings } from './header-spans.js';
 
 export interface LayoutConfig<Row> {
   readonly rowHeight: number;
@@ -648,6 +649,10 @@ export class DataGridLayout<Row> {
     const measured = this.measuredColumns;
     if (measured && this.config.virtualColumns) {
       colRange = { ...colRange, overscanStart: Math.min(colRange.overscanStart, measured.start), overscanEnd: Math.min(columns.center.length, Math.max(colRange.overscanEnd, measured.end)) };
+    }
+    if (this.config.virtualColumns && this.measured) {
+      const [overscanStart, overscanEnd] = wholeHeadings(columns, colRange.overscanStart, colRange.overscanEnd);
+      if (overscanStart !== colRange.overscanStart || overscanEnd !== colRange.overscanEnd) colRange = { ...colRange, overscanStart, overscanEnd };
     }
     this.rowRange = rowRange;
     this.colRange = colRange;

@@ -1,0 +1,79 @@
+// Column headings that cover the following headings (`column.headerColSpan`).
+// The covered columns are named by the definition order: a span of 3 covers
+// the next two columns as defined, and only while they directly follow the
+// heading in its pin zone. A covered column that is hidden, moved away or
+// pinned elsewhere drops out, and a column that gets in between ends the
+// span, so a heading never covers a column it was not defined for.
+
+import type { ColumnId, ColumnSnapshot, CompiledColumn } from '@salmonui/data-grid/engine';
+import type { DataGridSpanColumn } from './chrome-types.js';
+
+/** Number of `leaves` the heading at `i` covers, itself included. `leaves` is one pin zone, or the rendered part of it. */
+export function headerSpanAt<Row>(leaves: readonly CompiledColumn<Row>[], i: number, fixed?: ReadonlySet<ColumnId>): number {
+  const column = leaves[i] as CompiledColumn<Row>;
+  const wanted = (column.def as DataGridSpanColumn<Row>).headerColSpan ?? 1;
+  if (!(wanted > 1) || fixed?.has(column.columnId)) return 1;
+  const parent = column.path[column.depth - 1];
+  let end = i + 1;
+  for (; end < leaves.length; end++) {
+    const next = leaves[end] as CompiledColumn<Row>;
+    const distance = next.leafIndex - column.leafIndex;
+    if (distance < 1 || distance >= wanted || next.depth !== column.depth || next.path[next.depth - 1] !== parent || fixed?.has(next.columnId)) break;
+  }
+  return end - i;
+}
+
+interface HeaderSpans {
+  /** Covered column to the column whose heading covers it. */
+  readonly owners: ReadonlyMap<ColumnId, ColumnId>;
+  /** Column whose heading covers others to the covered columns, itself first. */
+  readonly blocks: ReadonlyMap<ColumnId, readonly ColumnId[]>;
+}
+
+const plans = new WeakMap<object, HeaderSpans | null>();
+
+/** Header spans of a column snapshot; null when no heading spans. */
+export function headerSpans<Row>(columns: ColumnSnapshot<Row>): HeaderSpans | null {
+  const cached = plans.get(columns);
+  if (cached !== undefined) return cached;
+  const owners = new Map<ColumnId, ColumnId>();
+  const blocks = new Map<ColumnId, readonly ColumnId[]>();
+  const fixed = columns.fixed.length ? new Set(columns.fixed.map((c) => c.columnId)) : undefined;
+  for (const zone of [columns.left, columns.center, columns.right]) {
+    for (let i = 0; i < zone.length; ) {
+      const span = headerSpanAt(zone, i, fixed);
+      if (span > 1) {
+        const ids = zone.slice(i, i + span).map((c) => c.columnId);
+        const owner = ids[0] as ColumnId;
+        blocks.set(owner, ids);
+        for (const id of ids.slice(1)) owners.set(id, owner);
+      }
+      i += span;
+    }
+  }
+  const plan = blocks.size ? { owners, blocks } : null;
+  plans.set(columns, plan);
+  return plan;
+}
+
+/** The column whose heading stands for `columnId`: itself, or the one that covers it. */
+export function headingOf<Row>(columns: ColumnSnapshot<Row>, columnId: ColumnId): ColumnId {
+  return headerSpans(columns)?.owners.get(columnId) ?? columnId;
+}
+
+/** The columns under a heading, itself first. */
+export function headerBlockOf<Row>(columns: ColumnSnapshot<Row>, columnId: ColumnId): readonly ColumnId[] {
+  return headerSpans(columns)?.blocks.get(columnId) ?? [columnId];
+}
+
+/** A rendered center range grown so that no spanning heading is cut: the covered cells have no heading of their own to render. */
+export function wholeHeadings<Row>(columns: ColumnSnapshot<Row>, start: number, end: number): readonly [number, number] {
+  const plan = headerSpans(columns);
+  const { center } = columns;
+  if (!plan || start >= end) return [start, end];
+  const indexOf = (id: ColumnId | undefined): number => center.findIndex((c) => c.columnId === id);
+  const owner = plan.owners.get((center[start] as CompiledColumn<Row>).columnId);
+  const last = headingOf(columns, (center[end - 1] as CompiledColumn<Row>).columnId);
+  const block = plan.blocks.get(last);
+  return [owner === undefined ? start : indexOf(owner), block ? Math.max(end, indexOf(block[block.length - 1]) + 1) : end];
+}

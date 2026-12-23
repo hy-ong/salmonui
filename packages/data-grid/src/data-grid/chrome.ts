@@ -29,6 +29,7 @@ import type {
   DataGridToolbarItemId,
 } from './chrome-types.js';
 import { columnInfo, columnInfos } from './column-info.js';
+import { headingOf } from './header-spans.js';
 import { pinOfColumn } from './fixed-zone.js';
 import { gridEvent, lazyField, type DataGridEventSource } from '@salmonui/core/internal/events';
 import { canGroupColumn } from './group-static.js';
@@ -701,9 +702,10 @@ export class DataGridChrome<Row> {
   // Open
   // ------------------------------------------------------------------------
 
-  /** Rendered header cell of a column; null outside the rendered window. */
+  /** Rendered header cell of a column, or the one that covers it; null outside the rendered window. */
   headerElement(columnId: ColumnId): HTMLElement | null {
-    return this.instance.root?.querySelector<HTMLElement>(`.salmon-data-grid-header-cell[data-column-id="${CSS.escape(columnId)}"]`) ?? null;
+    const id = headingOf(this.instance.engine.getSnapshot().columns, columnId);
+    return this.instance.root?.querySelector<HTMLElement>(`.salmon-data-grid-header-cell[data-column-id="${CSS.escape(id)}"]`) ?? null;
   }
 
   private anchorFor(columnId: ColumnId, el: Element | null): AnchorRect | null {

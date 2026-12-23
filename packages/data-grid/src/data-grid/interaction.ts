@@ -29,6 +29,7 @@ import type { DataGridText } from './locale-text.js';
 import type { DataGridInstance } from './instance.js';
 import { gridEvent, type DataGridEventSource } from '@salmonui/core/internal/events';
 import { revealPastFixed } from './fixed-zone.js';
+import { headerBlockOf } from './header-spans.js';
 import { dataErrorView } from './view-events.js';
 import type { DataGridCellKey, DataGridFocusedCell, DataGridKeyContext, DataGridKeyDownContext, DataGridKeyHandler, DataGridSelectionChangeEvent } from './types.js';
 
@@ -481,7 +482,9 @@ export class DataGridInteraction<Row> {
       const metrics = layout.getCenterMetrics();
       const extent = layout.centerExtent();
       const offset = metrics.offsetOf(ci);
-      const size = metrics.widthOf(ci);
+      const last = ci + (target.kind === 'header' ? headerBlockOf(this.engine.getSnapshot().columns, target.columnId).length : 1) - 1;
+      // A heading over several columns shows its start when it is wider than the center.
+      const size = last === ci ? metrics.widthOf(ci) : Math.min(metrics.offsetOf(last) + metrics.widthOf(last) - offset, extent);
       if (offset < left) left = offset;
       else if (offset + size > left + extent) left = Math.max(0, offset + size - extent);
       left = revealPastFixed(this.engine.getSnapshot().columns, metrics, ci, left, scroll.left, extent);

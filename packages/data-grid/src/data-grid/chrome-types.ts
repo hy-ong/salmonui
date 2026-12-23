@@ -94,6 +94,11 @@ export interface DataGridSpanColumn<Row> {
   readonly colSpan?: DataGridSpan<Row>;
   /** Covers following rows, also under row virtualization; in tree mode a span ends at a parent boundary. */
   readonly rowSpan?: DataGridSpan<Row>;
+  /**
+   * Columns the heading covers, itself included: the next ones in definition order, while they directly follow it
+   * in its pin zone and header group. A covered column has no heading of its own; 0 on it is accepted and changes nothing.
+   */
+  readonly headerColSpan?: number;
 }
 
 /** Chrome fields of `DataGridColumn`. */

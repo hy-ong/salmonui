@@ -676,7 +676,7 @@ export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQu
    */
   stickyHeader?: boolean | DataGridStickyHeader;
   /**
-   * Extra props on each header row (`role="row"`); `rowIndex` is 0-based from the top.
+   * Extra props on each header row and the filter row (`role="row"`); `rowIndex` is 0-based from the top.
    * Handlers run after the grid's own handler of the same name.
    */
   getHeaderRowProps?: (ctx: { readonly rowIndex: number }) => DataGridElementProps | undefined;
