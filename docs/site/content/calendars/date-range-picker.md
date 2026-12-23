@@ -29,7 +29,8 @@ day count.
 
 ## The popup
 
-- Two months side by side (`visibleMonths`, default 2); under a narrow
+- Two months side by side (`visibleMonths`, default 2, or 1 with a time
+  granularity); under a narrow
   container one month shows, by a CSS container query, without measuring.
 - The first click sets the start, hovering or focusing previews the range
   (`data-in-range`, `data-range-end` on the day cells), the second
@@ -43,19 +44,23 @@ day count.
 - `minDays` / `maxDays` disable the days that would make the span too short
   or too long once a start is chosen. `localeText.tooShort` (`{min}`) and
   `tooLong` (`{max}`) may be plural forms, chosen by that number.
-- `isDateDisabled`, `renderDay` and `getDayProps` work as in `DatePicker`;
+- While the pointer is on a day, a time or a preset, the fields show it
+  (`previewValue`, default `'hover'`; `false` turns it off).
+- `isDateDisabled`, the custom cells and header, `showYearButtons`, the header
+  icons and `renderAction` work as in `DatePicker`; `showTodayButton` defaults
+  to `false`;
   `rangeOverDisabled: 'block' | 'allow'` (default `'block'`) decides whether a
   range may span disabled days; with `'block'` the days past the next
   disabled day cannot end the range.
-- Alt+Right / Alt+Left move between the presets, the calendars and the
-  buttons (mirrored in RTL); Tab follows the same order.
+- Alt+Right / Alt+Left move between the presets, the calendars, the time
+  columns and the buttons (mirrored in RTL); Tab follows the same order.
 
 ## Fields
 
 The two `DateField`s sit in one labelled group with `separator` between them
 (a `ReactNode`, default an en dash). Paste on either field splits
-the text on the separator (or an en dash, `/`, ` - `, ` to `) and parses both
-ends. `format` applies to both fields. `granularity="month"
+the text on the separator (or a dash or `~`, `/`, ` - `, ` to `) and parses
+both ends. `format` applies to both fields. `granularity="month"
 | "year"` picks month or year ranges from the year or decade view, and
 `"week" | "quarter"` picks whole weeks or quarters (the value is the first
 day of each).

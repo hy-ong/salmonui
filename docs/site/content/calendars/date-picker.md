@@ -35,24 +35,26 @@ echoes.
 The calendar props of `Calendar` are forwarded to the popup: `min`, `max`
 (out-of-range days are disabled and navigation stops at the bounds),
 `firstDayOfWeek`, `showWeekNumbers`, `weekRule`, `weekdayFormat`,
-`calendar`, `showTodayButton`; `isDateDisabled`, `renderDay` and
-`getDayProps` also decide validity: a
-typed or pasted disabled date makes the field `aria-invalid` and shows
-`errorMessage`. `view` / `onViewChange` and `focusedValue` /
+`calendar`, `showTodayButton`, `showOutsideDays`, `renderDay`, `renderCell`,
+`renderHeader`, `getDayProps`, `showYearButtons` and the header icons
+(`previousIcon`, `nextIcon`, `previousYearIcon`, `nextYearIcon`).
+`isDateDisabled` also decides validity: a typed or pasted disabled date makes
+the field `aria-invalid` and shows `errorMessage`. `view` / `onViewChange` and `focusedValue` /
 `onFocusedValueChange` control the popup's navigation.
 
 The trigger has `aria-haspopup="dialog"` and `aria-expanded`; the popup is
 in the top layer, below the field, flipped above when there is no room and
-shifted onto the screen. On open, focus moves to the selected day,
-else `placeholderValue`, else today; Escape closes and returns focus to
+shifted onto the screen. On open, focus moves to
+`defaultFocusedValue`, else the selected day, else `placeholderValue`, else
+today; Escape closes and returns focus to
 where it was.
 
 ## Format and parsing
 
 `format` takes `Intl.DateTimeFormatOptions` or a pattern of the Data Grid
 pattern grammar (`'dd/MM/yyyy'`, `'yMMMd'`); the segments follow it.
-Paste on any segment parses the whole text: ISO always, then the locale's
-numeric order, then `inputFormats`, then your `parse(text, { locale })`.
+Paste on any segment parses the whole text: ISO always, then the field's
+own segment order, then `inputFormats`, then your `parse(text, { locale })`.
 
 ## Month and year pickers
 
@@ -107,7 +109,8 @@ leaves the field out.
 - `presets: { label, value }[]`, where `value` is a date input or a function
   that returns one. Choosing a preset commits and closes.
 - `confirm` keeps a choice as a draft until Apply; Cancel, Escape and an
-  outside press discard it. It is `false` for dates.
+  outside press discard it. It is `false` for dates and for the time list,
+  `true` with time columns.
 - `showTodayButton` (default `true` with `granularity="day"` and one date,
   else `false`) shows Today under the calendar.
 - `showNowButton` (default `true` with a time granularity) shows a Now button
@@ -115,7 +118,12 @@ leaves the field out.
 
 ## Popup and field slots
 
-- `renderFooter()` adds content under the panel, above the buttons.
+- `renderAction({ action, text, disabled, onClick })` replaces the buttons of
+  the popup; `action` is `'today'`, `'now'`, `'cancel'` or `'apply'`.
+- `previewValue` (default `'hover'`): the field shows the date, time or
+  preset under the pointer; `false` keeps the value. The value and the form
+  value do not change.
+- `renderFooter()` adds content under the panel and its buttons.
 - `renderPanel(panel)` wraps or replaces the panel.
 - `placement`: `'bottom-start'`, `'bottom-end'`, `'top-start'` or `'top-end'`.
 - `variant`: `'outlined'`, `'filled'`, `'borderless'` or `'underlined'`.
@@ -131,9 +139,13 @@ column with `DatePicker`, pass `datePickerEditor()` from
 `@salmonui/calendars/date-picker/data-grid` as the column's `renderEditor`. The
 column's `editorProps` (`min`, `max`, `firstDayOfWeek`, `calendar`,
 `weekRule`, `showWeekNumbers`, `weekdayFormat`, `showTodayButton`,
-`showOutsideDays`, `isDateDisabled`, `format`, `inputFormats`, `hourCycle`,
-`timeStep`, `minTime`, `maxTime`, `locale`, `timeZone`, `popupMode`,
-`strict`, `clearable`, `placeholder`, `className`, `style`) reach the
+`showOutsideDays`, `showYearButtons`, the header icons, `isDateDisabled`,
+`format`, `inputFormats`, `hourCycle`, `timePanel`, `timeStep`, `hourStep`,
+`minuteStep`, `secondStep`, `hideDisabledOptions`, `changeOnScroll`,
+`isTimeDisabled`, `showNowButton`, `confirm`, `presets`, `previewValue`,
+`renderFooter`, `renderPanel`, `renderAction`, `placement`, `variant`,
+`minTime`, `maxTime`, `locale`, `timeZone`, `popupMode`, `strict`,
+`clearable`, `placeholder`, `className`, `style`) reach the
 picker under the same names, and the options
 apply to every cell of the column. In a cell `clearable`, `showTodayButton`
 and `showNowButton` default to `false`:

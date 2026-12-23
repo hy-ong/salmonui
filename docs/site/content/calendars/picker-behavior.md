@@ -67,8 +67,13 @@ These props and behaviors are the same on `DatePicker`, `DateRangePicker`,
   `TimeRangePicker` (default `false`) it sets one end.
 - `showTodayButton` (default `true` on a `DatePicker` of one day): selects
   today.
-- `renderFooter()`, `renderPanel(panel)`: content under the panel, or a
-  wrapper around it.
+- `previewValue` (default `'hover'`): the field shows the option under the
+  pointer; `false` keeps the value.
+- `renderAction({ action, text, disabled, onClick })` replaces the Today, Now,
+  Cancel and Apply buttons. Pass the click event to `onClick`, so that
+  `details.source` is known.
+- `renderFooter()`, `renderPanel(panel)`: content under the panel and its
+  buttons, or a wrapper around it.
 - `placement`: `'bottom-start'`, `'bottom-end'`, `'top-start'`, `'top-end'`.
 - `variant` (`'outlined'`, `'filled'`, `'borderless'`, `'underlined'`),
   `warning`, `startAdornment`, `endAdornment` and `triggerIcon` change the
@@ -121,7 +126,7 @@ a fixed minute offset could not follow DST).
 
 The API reference for
 [`@salmonui/calendars/date-picker`](/docs/reference/calendars/date-picker),
-[`@salmonui/calendars/date-range-picker`](/docs/reference/calendars/date-range-picker)
-, [`@salmonui/calendars/time-picker`](/docs/reference/calendars/time-picker)
+[`@salmonui/calendars/date-range-picker`](/docs/reference/calendars/date-range-picker),
+[`@salmonui/calendars/time-picker`](/docs/reference/calendars/time-picker)
 and [`@salmonui/calendars/time-range-picker`](/docs/reference/calendars/time-range-picker) lists
 every prop, method and type.

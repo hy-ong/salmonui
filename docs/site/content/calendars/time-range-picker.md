@@ -40,12 +40,12 @@ Pasting two times into either field fills both: `09:00/17:30`,
   the arrow keys begin while a field is empty.
 - `disabled` (boolean or `[start, end]`), `id` (string or `{ start, end }`),
   `placeholder` (string or `[start, end]`).
-- `order` (default `true`): a reversed range is swapped when focus leaves the
-  fields; `order={false}` allows an end before the start.
+- `order` (default `true`): a reversed range is swapped on Apply and when focus
+  leaves the fields; `order={false}` allows an end before the start.
 - `min`, `max`, `granularity`, `format`, `hourCycle`, `separator`.
 - `isTimeDisabled(time, end)`, where `end` is `'start'` or `'end'`.
-- `hourStep`, `minuteStep`, `secondStep`, `hideDisabledOptions` and
-  `changeOnScroll` work as in [TimePicker](/docs/calendars/time-picker).
+- `hourStep`, `minuteStep`, `secondStep`, `hideDisabledOptions`,
+  `changeOnScroll`, `previewValue` and `renderAction` work as in [TimePicker](/docs/calendars/time-picker).
 
 ## API reference
 

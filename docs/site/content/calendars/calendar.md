@@ -59,7 +59,8 @@ bounds and keyboard focus is clamped. The calendar is unbounded by default
 
 `isDateDisabled(date)` disables single days (weekends, holidays). Disabled
 days stay focusable so keyboard users can move through them, but they
-cannot be selected.
+cannot be selected. `disabled` disables the whole calendar; `readOnly` keeps
+navigation and blocks selection.
 
 ```tsx
 <Calendar isDateDisabled={(date) => isWeekend(date) || holidays.has(String(date))} />
@@ -101,6 +102,10 @@ pickers use.
 `ctx` carries `view`, `date` (the focused date), `text` (the default
 heading), `previous()`, `next()`, `previousDisabled`, `nextDisabled`,
 `setDate(date)` and `setView(view)`. The grid keeps its accessible name.
+
+To keep the built-in header, `previousIcon` and `nextIcon` replace the icons
+of its buttons. `showYearButtons` (default `false`) adds previous and next
+year buttons to the month view, with `previousYearIcon` and `nextYearIcon`.
 
 <!-- demo: calendar-full -->
 
@@ -166,7 +171,7 @@ ISO date in every case.
 
 ## Today
 
-`showTodayButton` renders a Today button that selects and focuses today; it
+`showTodayButton` (default `false`) renders a Today button that selects and focuses today; it
 is disabled when today is out of range or disabled. Today carries
 `data-today` and `aria-current="date"`. Both are applied after hydration:
 the server never computes "today", so its markup does not depend on its
