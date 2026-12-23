@@ -258,6 +258,22 @@ describe('FileUpload preparation', () => {
     assert.deepEqual(statuses(), ['a:invalid:rejected']);
   });
 
+  it('each file of a pick is listed as preparing and settles on its own', async () => {
+    const waiting = new Map<string, (out: File | null) => void>();
+    const { store, statuses } = setup({ maxFiles: 2, prepareFile: (f) => (f.name === 'sync' ? undefined : new Promise((resolve) => waiting.set(f.name, resolve))) });
+    store.add([file('a'), file('sync'), file('b'), file('c'), file('d')], 'picker');
+    assert.deepEqual(statuses(), ['a:preparing', 'sync:uploading', 'b:preparing', 'c:preparing', 'd:preparing']);
+    waiting.get('b')!(file('b2'));
+    await tick();
+    assert.deepEqual(statuses(), ['a:preparing', 'sync:uploading', 'b2:uploading', 'c:preparing', 'd:preparing']);
+    store.remove(store.getSnapshot().files[4]!.id);
+    waiting.get('a')!(null);
+    waiting.get('c')!(file('c'));
+    waiting.get('d')!(file('d'));
+    await tick();
+    assert.deepEqual(statuses(), ['sync:uploading', 'b2:uploading', 'c:invalid:tooMany']);
+  });
+
   it('prepareFile can replace a file before the size rules', () => {
     const { store, statuses } = setup({ maxSize: 5, upload: undefined, prepareFile: () => new Blob(['ab']) });
     store.add([file('a', 10)], 'picker');

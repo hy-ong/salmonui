@@ -12,6 +12,7 @@
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { cx, FieldHelp, FieldLabel, FieldStateContext, type FieldState } from './field/field.js';
+import { LabelTooltip } from '@salmonui/core/internal/field/label-tooltip';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type { PressSource } from '@salmonui/core/internal/press';
 
@@ -113,10 +114,21 @@ export function ToggleInput({ type, kind, children, labelPlacement = 'end', part
   if (!hasText) return control;
   const text = <span className={cx('salmon-toggle-label', parts?.label)}>{children}</span>;
   return (
-    <label className={cx('salmon-toggle', parts?.root)} style={parts?.style} htmlFor={input.id} data-label-placement={labelPlacement} data-disabled={input.disabled ? '' : undefined}>
+    <label className={cx('salmon-toggle', parts?.root)} style={parts?.style} htmlFor={input.id} data-label-placement={labelPlacement} data-disabled={input.disabled || input['aria-disabled'] ? '' : undefined}>
       {labelPlacement === 'start' ? text : control}
       {labelPlacement === 'start' ? control : text}
     </label>
+  );
+}
+
+/** Puts the hint button (`tooltip`) after a toggle, outside its `<label>`; its `::after` is the feedback icon. */
+export function ToggleRow({ tooltip, feedback, children }: { readonly tooltip: ReactNode; readonly feedback?: boolean | undefined; readonly children: ReactNode }): ReactNode {
+  if (tooltip == null && !feedback) return children;
+  return (
+    <span className="salmon-toggle-row">
+      {children}
+      {tooltip == null ? null : <LabelTooltip>{tooltip}</LabelTooltip>}
+    </span>
   );
 }
 

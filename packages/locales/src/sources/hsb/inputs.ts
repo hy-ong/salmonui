@@ -82,6 +82,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Přetorhnyć: {0}',
   retryFile: 'Hišće raz spytać: {0}',
   filesAdded: { one: '{0} dataja přidata', two: '{0} dataji přidatej', few: '{0} dataje přidate', other: '{0} datajow přidatych' },
+  preparing: 'Předźěłuje so',
   queued: 'Přihotowane',
   uploading: 'Nahrawa so',
   uploaded: 'Nahrate',

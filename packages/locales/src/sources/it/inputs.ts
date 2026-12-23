@@ -90,6 +90,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Annulla {0}',
   retryFile: 'Riprova {0}',
   filesAdded: { one: '{0} file aggiunto', many: '{0} di file aggiunti', other: '{0} file aggiunti' },
+  preparing: 'Elaborazione in corso',
   queued: 'Pronto',
   uploading: 'Caricamento in corso',
   uploaded: 'Caricato',

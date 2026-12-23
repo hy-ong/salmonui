@@ -70,7 +70,7 @@ export default function SliderLimitsDemo() {
           onValueChange={setRange}
           limits={{ minStart: 6, maxStart: 12, minEnd: 14, maxEnd: 22, startFixed: fixed }}
           ticks={{ placement: 'after', majorStep: 6, minorStep: 1, showMinor: true }}
-          valueLabel={{ show: 'focus', format: hours }}
+          valueLabel={{ format: hours }}
           description="Opening between 06:00 and 12:00, closing between 14:00 and 22:00"
         />
         <output>

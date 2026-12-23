@@ -83,6 +83,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Twa {0} mu',
   retryFile: 'Sɔ {0} hwɛ bio',
   filesAdded: 'Wɔde fael {0} aka ho',
+  preparing: 'Ɛreyɛ ho adwuma',
   queued: 'Ayɛ krado',
   uploading: 'Ɛde reto so',
   uploaded: 'Wɔde ato so',

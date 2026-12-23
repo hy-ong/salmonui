@@ -161,7 +161,7 @@ export class FormStore implements FormValueStore {
     return () => {
       set.delete(binding);
       if (!set.size && this.bindings.get(name) === set) this.bindings.delete(name);
-      if (this.host?.preserve() === false) {
+      if ((binding.preserve ?? this.host?.preserve()) === false) {
         // After the commit: a field that moved to another row, or a StrictMode remount, is bound again by then.
         queueMicrotask(() => {
           if (this.bindings.has(name)) return;

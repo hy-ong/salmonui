@@ -92,6 +92,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Скасувати вивантаження: {0}',
   retryFile: 'Повторити вивантаження: {0}',
   filesAdded: { one: 'Додано {0} файл', few: 'Додано {0} файли', many: 'Додано {0} файлів', other: 'Додано {0} файлу' },
+  preparing: 'Обробляється',
   queued: 'Готово до вивантаження',
   uploading: 'Вивантаження',
   uploaded: 'Вивантажено',

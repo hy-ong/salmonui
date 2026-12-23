@@ -166,12 +166,16 @@ test.describe('NumberField', () => {
     await expect(field).toHaveValue('3.14');
   });
 
-  test('clampBehavior blur clamps; none keeps the value and reports the range error', async ({ page }) => {
+  test('clampBehavior blur clamps on blur and Enter; none keeps the value and reports the range error', async ({ page }) => {
     await open(page);
     const ctl = page.locator('#num-controlled');
     await ctl.fill('42');
     await ctl.blur();
     await expect(page.locator('#num-controlled-out')).toHaveText('10');
+    await ctl.fill('-5');
+    await ctl.press('Enter');
+    await expect(ctl).toHaveValue('0');
+    await expect(page.locator('#num-controlled-out')).toHaveText('0');
     const none = page.locator('#num-none');
     await none.fill('42');
     await none.blur();

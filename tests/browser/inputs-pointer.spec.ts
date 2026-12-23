@@ -227,7 +227,7 @@ test.describe('Slider', () => {
     await expect(page.locator('#sld-vertical .salmon-slider-ticks[data-side="after"] .salmon-slider-tick-label').first()).toHaveText('0%');
   });
 
-  test('value labels show always, on focus, with format and placement', async ({ page }) => {
+  test('value labels show always, on focus, while dragging, with format and placement', async ({ page }) => {
     await open(page);
     await expect(page.locator('#sld-basic .salmon-slider-value-label')).toBeVisible();
     // An always-visible bubble above the thumb gets its own space: it never
@@ -244,6 +244,15 @@ test.describe('Slider', () => {
     await expect(label).toBeVisible();
     await expect(label).toHaveText('60 percent');
     await expect(inputs(page, 'sld-label')).toHaveValue('0.6');
+    // Default label: shown while the thumb is dragged, also with the pointer off it.
+    const fixed = page.locator('#sld-fixed .salmon-slider-value-label').last();
+    await expect(fixed).toBeHidden();
+    const from = await at(page, 'sld-fixed', 0.7);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x, from.y + 60);
+    await expect(fixed).toBeVisible();
+    await page.mouse.up();
   });
 
   test('controlled slider follows its owner (which clamps at 80); disabled and read-only', async ({ page }) => {

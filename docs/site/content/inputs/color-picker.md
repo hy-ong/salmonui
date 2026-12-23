@@ -69,11 +69,14 @@ submitted values stay in `valueFormat`.
 `gradient` adds a solid / gradient switch to the panel, and
 `gradient="only"` edits gradients alone. A gradient value is a CSS string,
 `linear-gradient(90deg, #ff0000ff 0%, #0000ffff 100%)`; the angle of the
-value is kept. The bar holds one slider per color stop: a press on the bar
+value is kept. Angles in `deg`, `turn` and `rad`, sides and corners
+(`to top right`, read as 45 degrees), CSS color names and a stop with two
+positions (`red 10% 30%`, read as two stops) are accepted; an edited value is
+written in degrees with one position per stop. The bar holds one slider per color stop: a press on the bar
 adds a stop, arrow keys move it (Shift and the Page keys by 10), and Delete
 removes it down to two. The rest of the panel edits the active stop.
-`details.stops` lists the stops. Gradients do not join the recent colors, and
-`valueFormat: 'hsb'` writes stops as `rgb()`. `parseGradient(text)` and
+`details.stops` lists the stops, in `valueFormat`; CSS does not read the
+`hsb()` stops of `valueFormat: 'hsb'`. `parseGradient(text)` and
 `formatGradient(gradient)` convert the string.
 
 ```tsx
@@ -114,7 +117,8 @@ removes it down to two. The rest of the panel edits the active stop.
 
 `recentColors` / `defaultRecentColors` / `onRecentColorsChange`:
 when either is set, every committed color is prepended (deduplicated, at
-most `maxRecentColors`, default 10) and shown as a "Recent colors" palette.
+most `maxRecentColors`, default 10) and shown as a "Recent colors" palette,
+gradients included; picking a recent gradient restores the whole gradient.
 Nothing is stored; persist the array yourself if needed.
 
 ## Popover
@@ -157,6 +161,9 @@ blacks while dragging.
   uncontrolled area paints a drag directly and renders once at the end.
 - `ColorSlider channel="hue" | "alpha"`, `orientation` (vertical sliders
   grow upward and never mirror).
+- `ColorArea`, `ColorSlider` and `ColorSwatchPicker` with a `name` take
+  their value from a [`Form` that holds its values](/docs/inputs/form#reading-and-setting-values-from-code).
+  The form holds the color of an area or slider as a string in `valueFormat`.
 - `ColorField`: a text field that parses hex, `rgb()`, `hsl()` and `hsb()` text on
   blur or Enter and reverts text that does not parse; it reports in its own
   `valueFormat` and shares the Field parts (label, description, error,

@@ -88,6 +88,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Fagi lé {0}',
   retryFile: 'Tún gbìyànjú {0}',
   filesAdded: 'Iye fáìlì tí a fi kún un: {0}',
+  preparing: 'Ń ṣiṣẹ́ lórí rẹ̀',
   queued: 'Ó ti ṣetán',
   uploading: 'Ó ń gbé e sókè',
   uploaded: 'A ti gbé e sókè',

@@ -81,6 +81,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Soke {0}',
   retryFile: 'Sake gwada {0}',
   filesAdded: { one: 'An ƙara fayil {0}', other: 'An ƙara fayiloli {0}' },
+  preparing: 'Ana sarrafawa',
   queued: 'A shirye',
   uploading: 'Ana ɗorawa',
   uploaded: 'An ɗora',

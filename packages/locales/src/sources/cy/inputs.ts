@@ -82,6 +82,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   retryFile: 'Ceisio eto: {0}',
   // "ffeil" never mutates.
   filesAdded: 'Ychwanegwyd {0} ffeil',
+  preparing: 'Yn prosesu',
   queued: 'Yn barod',
   uploading: 'Yn llwytho i fyny',
   uploaded: 'Llwythwyd i fyny',

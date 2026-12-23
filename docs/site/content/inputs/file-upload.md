@@ -49,8 +49,9 @@ const upload = createXhrUploader({ url: '/api/files', fieldName: 'file', headers
 
 Each entry (`FileEntry`: `id`, `name`, `size`, `type`, `file`, `path`,
 `status`, `progress`, `error`, `reason`, `result`) moves through
-`queued` → `uploading` → `uploaded` | `error` | `canceled`; files rejected by
-validation are `invalid` with an `error` code:
+`queued` → `uploading` → `uploaded` | `error` | `canceled`; with an
+asynchronous [`prepareFile`](#preparing-files) it starts as `preparing`. Files
+rejected by validation are `invalid` with an `error` code:
 
 | Error code | Cause |
 | --- | --- |
@@ -77,8 +78,11 @@ and count rules. It may return a value or a promise:
 | `undefined` | keeps the file |
 | throw or rejection | `invalid` with error `rejected`; shows the `Error` message or string reason |
 
-Asynchronous files join the list when the whole pick is ready. Clear, a form
-reset and unmounting discard pending results.
+While a promise is pending the file is in the list as `preparing`; each file
+becomes `queued`, `invalid` or leaves the list on its own. A `preparing` file
+does not count toward `maxFiles` or `required` and is not in the native input
+yet. A single upload keeps its file until the new one is prepared. Remove,
+clear, a form reset and unmounting discard pending results.
 
 ## List types, preview and download
 
@@ -149,7 +153,7 @@ restores `defaultFiles`.
 `localeText` keys are the drop zone text (`browse`), the
 toolbar buttons (`uploadAll`, `clearAll`), the per-file button names
 (`removeFile`, `cancelFile`, `retryFile`, `previewFile`, `downloadFile`), the live-region count
-(`filesAdded`), one per status (`queued`, `uploading`, `uploaded`,
+(`filesAdded`), one per status (`preparing`, `queued`, `uploading`, `uploaded`,
 `error`, `canceled`) and one per error code (`type`, `tooSmall`,
 `tooLarge`, `tooMany`, `rejected`, `upload`, `remove`); `{0}` is the file name, the
 limit or the count. `filesAdded` and `tooMany` also take plural forms
@@ -268,7 +272,7 @@ Every exported symbol and type is listed in the reference:
 | `renderFile`, `renderTrigger` | see above | |
 | `label`, `description`, `errorMessage`, `invalid`, `validation`, `validateOn`, `size` | as in [Field](/docs/inputs/field) | |
 | `requiredMark` | `boolean`: the required asterisk without the native constraint ([Required marks](/docs/inputs/form#marking-without-validation)) | the `Form`'s |
-| `localeText` | `{ browse, uploadAll, clearAll, removeFile, cancelFile, retryFile, previewFile, downloadFile, filesAdded, queued, uploading, uploaded, error, canceled, type, tooSmall, tooLarge, tooMany, rejected, upload, remove, validation* }` | English |
+| `localeText` | `{ browse, uploadAll, clearAll, removeFile, cancelFile, retryFile, previewFile, downloadFile, filesAdded, preparing, queued, uploading, uploaded, error, canceled, type, tooSmall, tooLarge, tooMany, rejected, upload, remove, validation* }` | English |
 | `onBeforeFilesAdd`, `onBeforeUpload`, `onBeforeRemove`, `onBeforeClear`, `onUploadProgress`, `onUploadSuccess`, `onUploadError`, `onUploadComplete` | see [Events](#events) | |
 | `locale` | `string` | `'en-US'` |
 | `classNames` | `{ trigger, list, item, label, description, error }` | |

@@ -9,6 +9,7 @@ import '@salmonui/inputs/switch/styles.css';
 
 export function SwitchSection() {
   const [on, setOn] = useState(false);
+  const [saving, setSaving] = useState(false);
   return (
     <Section id="switch" title="Switch">
       <Form id="swt-form" onSubmit={submitTo('swt-form')}>
@@ -31,6 +32,21 @@ export function SwitchSection() {
       <Switch id="swt-controlled" checked={on} onCheckedChange={(c) => (c ? undefined : setOn(c))}>
         Vetoed on
       </Switch>
+      <Form onSubmit={submitTo('swt-loading-form')}>
+        <Switch
+          name="saving"
+          loading={saving}
+          onCheckedChange={(checked) => {
+            log({ kind: 'saving', checked });
+            setSaving(true);
+          }}
+        >
+          Saving
+        </Switch>
+        <button type="submit" id="swt-loading-submit">
+          Submit loading switch
+        </button>
+      </Form>
     </Section>
   );
 }

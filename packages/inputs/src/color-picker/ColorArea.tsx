@@ -6,7 +6,7 @@ import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { fraction2D, keyMove } from '@salmonui/core/internal/pointer-drag';
 import { isRtl, type Color } from './color.js';
-import { describe, styleOf, useColorControl, type ColorPaint, type ColorPartLocaleText, type ColorPartProps } from './control.js';
+import { describe, styleOf, useColorControl, useColorPart, type ColorPaint, type ColorPartLocaleText, type ColorPartProps } from './control.js';
 
 /** User-visible strings of ColorArea. */
 export type ColorAreaLocaleText = ColorPartLocaleText & { readonly label?: string };
@@ -37,7 +37,8 @@ const pct = (n: number): number => Math.round(n);
  * ends of the focused channel. The square renders at its size on the
  * server; nothing is measured until a pointer press.
  */
-export function ColorArea(props: ColorAreaProps): ReactNode {
+export function ColorArea(ownProps: ColorAreaProps): ReactNode {
+  const props = useColorPart(ownProps);
   const t = useLocaleText('colorArea', props.localeText);
   const sat = t?.saturation ?? 'Saturation';
   const bri = t?.brightness ?? 'Brightness';

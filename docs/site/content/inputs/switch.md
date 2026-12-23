@@ -56,9 +56,9 @@ already announces the state.
 <Switch checkedContent="On" uncheckedContent="Off">Wi-Fi</Switch>
 ```
 
-`loading` draws a spinner in the thumb (in place of `thumbIcon`), sets
-`aria-busy` and disables the input, so a loading switch cannot be toggled
-and, like any disabled control, submits nothing with its form.
+`loading` draws a spinner in the thumb (in place of `thumbIcon`) and sets
+`aria-busy` and `aria-disabled`. A loading switch cannot be toggled; it keeps
+the keyboard focus and still submits its value.
 
 ## Form submission
 
@@ -106,6 +106,7 @@ from `useId` and the checked state is right before hydration.
 | `loading` | `boolean` | `false` |
 | `name`, `value`, `form`, `required`, `disabled` | native | `value: 'on'` |
 | `description`, `errorMessage`, `invalid`, `validation`, `validateOn` | see [Field](/docs/inputs/field) | |
+| `tooltip`, `hasFeedback` | [Form](/docs/inputs/form#field-hints-and-feedback) | |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
 | `classNames` | `{ input, label, description, error }` | |
 | `ref` | `HTMLInputElement` | |

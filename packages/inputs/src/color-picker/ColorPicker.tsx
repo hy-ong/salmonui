@@ -9,12 +9,12 @@ import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { formatValidationMessage as fill } from '@salmonui/core/validation';
 import type { Placement } from '@salmonui/core/internal/position';
-import { toColor, type Color, type ColorFormat } from './color.js';
+import { colorName, toColor, type Color, type ColorFormat } from './color.js';
 import { ColorArea } from './ColorArea.js';
 import { ColorField } from './ColorField.js';
 import { ColorSlider } from './ColorSlider.js';
 import { ColorSwatch } from './ColorSwatch.js';
-import { formatGradient, parseGradient, type Gradient, type GradientStop } from './gradient.js';
+import { cssGradient, formatGradient, parseGradient, type Gradient, type GradientStop } from './gradient.js';
 import { GradientStops, type GradientStopReason } from './GradientStops.js';
 import { ColorSwatchPicker, type ColorSwatchGroup, type ColorSwatchItem, type SwatchRenderContext } from './ColorSwatchPicker.js';
 import { DEFAULT_COLOR, type ColorChangeSource, type ColorPartLocaleText } from './control.js';
@@ -200,6 +200,9 @@ function cancellable<T extends object>(fields: T): T & ColorPickerCancelableEven
 /** The gradient a single color starts as. */
 const evenGradient = (color: string): Gradient => ({ angle: 90, stops: [{ color, percent: 0 }, { color, percent: 100 }] });
 
+/** Equal for values that show the same color. */
+const recentKey = (value: string): string => toColor(value)?.toString('hexa') ?? value;
+
 const EMPTY: readonly string[] = Object.freeze([]);
 const FORMATS: readonly ColorPickerFormat[] = ['hex', 'hsb', 'rgb', 'hsl'];
 /** Delay of `openOn: 'hover'`, both ways, so the pointer can cross to the popover. */
@@ -229,15 +232,13 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
   const [working, setWorking] = useState<Color>(() => toColor(props.value === undefined ? initial : props.value) ?? DEFAULT_COLOR);
   // A gradient value; the parts edit the color of its active stop.
   const parsedGradient = props.gradient ? parseGradient(value) : null;
-  const gradient: Gradient | null = parsedGradient ?? (props.gradient === 'only' ? evenGradient((toColor(value) ?? DEFAULT_COLOR).toString(format === 'hsb' ? 'rgb' : format)) : null);
+  const gradient: Gradient | null = parsedGradient ?? (props.gradient === 'only' ? evenGradient((toColor(value) ?? DEFAULT_COLOR).toString(format)) : null);
   const [activeStop, setActiveStop] = useState(0);
   const active = gradient ? Math.min(activeStop, gradient.stops.length - 1) : 0;
-  // CSS has no hsb(): stops are written as rgb.
-  const colorFormat = gradient && format === 'hsb' ? 'rgb' : format;
   const solid = gradient ? gradient.stops[active]!.color : value;
   const parsed = toColor(solid);
   // A value that serializes like the working color keeps the working color (hue of grays, precision).
-  const color = parsed && !parsed.equals(working, colorFormat) ? parsed : working;
+  const color = parsed && !parsed.equals(working, format) ? parsed : working;
   // The value Cancel returns to: the value at open (popover) or at the last Apply (inline).
   const [base, setBase] = useState<string | null>(value);
   const [mode, setMode] = useControllableState<ColorPickerMode>(props.mode, props.defaultMode ?? 'area', props.onModeChange, 'ColorPicker mode');
@@ -278,7 +279,7 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
   };
   const change = (next: Color | null, source: ColorChangeSource, reason: ColorPickerChangeDetails['reason']): string | null => {
     if (next) setWorking(next);
-    const text = next?.toString(colorFormat) ?? null;
+    const text = next?.toString(format) ?? null;
     const v = gradient && text !== null ? formatGradient({ ...gradient, stops: gradient.stops.map((s, i) => (i === active ? { ...s, color: text } : s)) }) : text;
     setValue(v, details(source, reason, next, v));
     return v;
@@ -286,10 +287,9 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
   const commit = (v: string | null, source: ColorChangeSource, reason: ColorPickerChangeDetails['reason'], picked: Color | null = color): void => {
     const c = toColor(v);
     props.onValueCommit?.(v, details(source, reason, c ?? (v === null ? null : picked), v));
-    // Recent colors are single colors.
-    if (!tracked || v === null || !c) return;
-    const key = c.toString('hexa');
-    setRecent([v, ...recent.filter((r) => toColor(r)?.toString('hexa') !== key)].slice(0, Math.max(1, props.maxRecentColors ?? 10)));
+    if (!tracked || v === null) return;
+    const key = recentKey(v);
+    setRecent([v, ...recent.filter((r) => recentKey(r) !== key)].slice(0, Math.max(1, props.maxRecentColors ?? 10)));
   };
   /** A part's pick; commits now with `commitBehavior: 'immediate'` when `final`. */
   const pick = (next: Color | null, source: ColorChangeSource, reason: ColorPickerChangeDetails['reason'], final: boolean): void => {
@@ -302,7 +302,7 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
   const lastStops = useRef<{ readonly value: string; readonly color: Color | null; readonly source: ColorChangeSource } | null>(null);
   const changeStops = (next: readonly GradientStop[], index: number, reason: GradientStopReason, source: ColorChangeSource): void => {
     // An added stop comes as hexa.
-    const stops = reason === 'add' ? next.map((s, i) => (i === index ? { ...s, color: toColor(s.color)?.toString(colorFormat) ?? s.color } : s)) : next;
+    const stops = reason === 'add' ? next.map((s, i) => (i === index ? { ...s, color: toColor(s.color)?.toString(format) ?? s.color } : s)) : next;
     const v = formatGradient({ angle: gradient?.angle ?? 90, stops });
     const c = toColor(next[index]?.color);
     lastStops.current = { value: v, color: c, source };
@@ -315,7 +315,7 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
   };
   const switchKind = (toGradient: boolean, source: ColorChangeSource): void => {
     if (toGradient === (gradient !== null)) return;
-    const v = toGradient ? formatGradient(evenGradient(color.toString(format === 'hsb' ? 'rgb' : format))) : color.toString(format);
+    const v = toGradient ? formatGradient(evenGradient(color.toString(format))) : color.toString(format);
     setActiveStop(0);
     setWorking(color);
     setValue(v, details(source, 'gradient', color, v));
@@ -387,8 +387,21 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
   const gradientLabel = t?.gradient ?? 'Gradient';
   /** A swatch of a value: a color, a gradient or none. */
   const preview = (v: string | null, c: Color | null, label: string | undefined, swatch?: string): ReactNode => {
-    const isGradient = props.gradient && parseGradient(v) !== null;
-    return <ColorSwatch id={swatch} color={isGradient ? DEFAULT_COLOR : c} aria-label={label ?? (isGradient ? gradientLabel : undefined)} colorName={t?.colorName} style={isGradient ? { background: v! } : undefined} />;
+    const g = props.gradient ? parseGradient(v) : null;
+    return <ColorSwatch id={swatch} color={g ? DEFAULT_COLOR : c} aria-label={label ?? (g ? gradientLabel : undefined)} colorName={t?.colorName} style={g ? { background: cssGradient(g) } : undefined} />;
+  };
+  /** A recent gradient is named by its colors. */
+  const recentItem = (v: string): ColorSwatchItem => {
+    const g = props.gradient ? parseGradient(v) : null;
+    return g ? { value: v, label: `${gradientLabel}: ${g.stops.map((s) => (t?.colorName ?? colorName)(toColor(s.color)!)).join(', ')}` } : v;
+  };
+  const pickRecent = (v: string | null, c: Color | null, source: ColorChangeSource): void => {
+    const g = props.gradient ? parseGradient(v) : null;
+    if (!g) return pick(c, source, 'recent', true);
+    const first = toColor(g.stops[0]!.color);
+    setActiveStop(0);
+    setValue(v, details(source, 'recent', first, v));
+    if (!confirm) commit(v, source, 'recent', first);
   };
   const panel = (
     <div className="salmon-color-picker-panel" data-mode={mode}>
@@ -471,7 +484,16 @@ export function ColorPicker(ownProps: ColorPickerProps): ReactNode {
           <div id={recentId}>
             {t?.recentColors ?? 'Recent colors'}
           </div>
-          <ColorSwatchPicker aria-labelledby={recentId} colors={recent} columns={props.columns} disabled={disabled} localeText={t} value={noColor ? null : solid} onValueChange={(_, d) => pick(d.color, d.source, 'recent', true)} />
+          <ColorSwatchPicker
+            aria-labelledby={recentId}
+            colors={recent.map(recentItem)}
+            columns={props.columns}
+            renderSwatch={(s) => preview(s.value, s.color, '')}
+            disabled={disabled}
+            localeText={t}
+            value={noColor ? null : gradient && recent.includes(value) ? value : solid}
+            onValueChange={(v, d) => pickRecent(v, d.color, d.source)}
+          />
         </div>
       ) : null}
       {props.showModeSwitch !== false || confirm ? (

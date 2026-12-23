@@ -9,9 +9,9 @@ demos: [field-custom, field-states, field-forms, inputs-keyboard]
 Every Inputs component renders the same parts: a real `<label for>`, the
 control, a description and an error. `label`, `description`,
 `errorMessage`, `invalid`, `validation`, `validateOn` and `size` are props of
-every field, as are `tooltip`, `hasFeedback` and `normalize`
-([Form](/docs/inputs/form#field-hints-and-feedback); `Checkbox` and `Switch`
-have no `tooltip` or `hasFeedback`). `Field` is public for custom controls.
+every field, as are `tooltip`, `hasFeedback`
+([Form](/docs/inputs/form#field-hints-and-feedback)), `normalize` and
+`preserve` ([Form](/docs/inputs/form#callbacks-and-initial-values)). `Field` is public for custom controls.
 
 `children` is an element or a function. An element receives `controlProps`:
 the value, the change handler, `id`, `disabled`, ARIA wiring and `onBlur`.
@@ -138,7 +138,8 @@ the controls:
 | `onValueChange` | `(value) => void` |
 | `valueProp`, `changeProp` | `string`; default `'value'`, `'onChange'` |
 | `getValueFromEvent` | `(...args) => value` |
-| `normalize`, `tooltip`, `hasFeedback` | [Form](/docs/inputs/form#field-hints-and-feedback) |
+| `tooltip`, `hasFeedback` | [Form](/docs/inputs/form#field-hints-and-feedback) |
+| `normalize`, `preserve` | [Form](/docs/inputs/form#callbacks-and-initial-values) |
 | `name`, `id`, `required`, `disabled` | passed to the control |
 | `label`, `description`, `errorMessage`, `invalid`, `validation`, `validateOn`, `size`, `localeText` | shared field props |
 | `errorPlacement` | `'auto' \| 'manual'` (`'manual'` when the children render `FieldError`) |

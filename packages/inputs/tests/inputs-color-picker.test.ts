@@ -149,12 +149,25 @@ describe('ColorPicker markup', () => {
     const value = 'linear-gradient(90deg, #ff0000ff 0%, #0000ffff 100%)';
     assert.equal(formatGradient(parseGradient('linear-gradient(to right, #ff0000ff, #0000ffff)')!), value);
     assert.equal(parseGradient('#ff0000'), null);
+    assert.equal(formatGradient(parseGradient('linear-gradient(to top right, red, Blue 40% 60%, rgb(0 0 0 / 50%))')!), 'linear-gradient(45deg, #ff0000 0%, #0000ff 40%, #0000ff 60%, rgb(0 0 0 / 50%) 100%)');
+    assert.equal(parseGradient('linear-gradient(0.25turn, red, blue)')!.angle, 90);
+    assert.equal(parseGradient('linear-gradient(3.14159265rad, red, blue)')!.angle, 180);
+    assert.equal(parseGradient('linear-gradient(to top bottom, red, blue)'), null);
+    assert.equal(parseGradient('linear-gradient(re, blue)'), null);
     const out = html(h(ColorPicker, { inline: true, gradient: true, name: 'g', defaultValue: value }));
     assert.equal(count(out, /class="salmon-color-slider-stop"/g), 2);
     assert.match(out, /aria-label="Color stop 2"/);
     assert.match(out, /aria-pressed="true"[^>]*>Gradient</);
     assert.ok(out.includes(`name="g" value="${value}"`));
     assert.equal(count(html(h(ColorPicker, { inline: true, gradient: true })), /salmon-color-slider-stop"/g), 0);
+  });
+
+  it('hsb stops are painted as rgb, and gradients join the recent colors', () => {
+    const value = 'linear-gradient(90deg, hsb(0, 100%, 100%) 0%, hsb(240, 100%, 100%) 100%)';
+    const out = html(h(ColorPicker, { inline: true, gradient: true, name: 'g', valueFormat: 'hsb', defaultValue: value, defaultRecentColors: [value, '#00ff00'] }));
+    assert.ok(out.includes(`name="g" value="${value}"`));
+    assert.equal(count(out, /style="[^"]*hsb\(/g), 0);
+    assert.match(out, /role="option" aria-selected="true" aria-label="Gradient: vibrant red, vibrant blue"/);
   });
 
   it('swatches mode renders the palette as a listbox grid with columns and a no-color swatch', () => {

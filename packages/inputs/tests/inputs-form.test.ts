@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { compileValidationRules, NO_ERRORS, type FieldValidation, type FieldValidatorContext } from '@salmonui/core/validation';
+import { ColorArea, ColorSlider, ColorSwatchPicker } from '@salmonui/inputs/color-picker';
 import { Field, FieldDescription, FieldError, Form, FormList, FormSection, type FieldRenderProps } from '@salmonui/inputs/form';
 import { TextArea, TextField } from '@salmonui/inputs/text-field';
 import { NumberField } from '@salmonui/inputs/number-field';
@@ -173,6 +174,23 @@ describe('Form that holds its values', () => {
       ['address.city', 'Taipei'],
       ['users.0.first', 'Ada'],
       ['users.1.first', 'Bob'],
+    ]);
+  });
+
+  it('the color parts take their value from the form and submit it in valueFormat', () => {
+    const out = html(
+      h(
+        Form,
+        { initialValues: { area: '#ff0000', swatch: '#00ff00' }, onFinish: () => {} },
+        h(ColorArea, { name: 'area', valueFormat: 'rgb' }),
+        h(ColorSlider, { name: 'hue', channel: 'hue', valueFormat: 'hex', defaultValue: '#0000ff' }),
+        h(ColorSwatchPicker, { name: 'swatch', colors: ['#f00', '#0f0'] }),
+      ),
+    );
+    assert.deepEqual([...out.matchAll(/<input type="hidden"[^>]*>/g)].map(([input]) => [attr(input, 'input', 'name'), attr(input, 'input', 'value')]), [
+      ['area', 'rgb(255, 0, 0)'],
+      ['hue', '#0000ff'],
+      ['swatch', '#00ff00'],
     ]);
   });
 });

@@ -81,6 +81,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Katkesta: {0}',
   retryFile: 'Proovi uuesti: {0}',
   filesAdded: { one: 'Lisatud {0} fail', other: 'Lisatud {0} faili' },
+  preparing: 'Töötlemisel',
   queued: 'Ootel',
   uploading: 'Üleslaadimine',
   uploaded: 'Üles laaditud',

@@ -80,6 +80,7 @@ export const fileUpload = /* @__PURE__ */ Object.freeze({
   cancelFile: 'Cancel {0}',
   retryFile: 'Retry {0}',
   filesAdded: { other: '{0} files added' },
+  preparing: 'Processing',
   queued: 'Ready',
   uploading: 'Uploading',
   uploaded: 'Uploaded',

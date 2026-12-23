@@ -81,6 +81,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Saqiy: {0}',
   retryFile: 'Yapamanta kallpachakuy: {0}',
   filesAdded: 'Yapasqa kipukuna: {0}',
+  preparing: 'Ruwakuchkan',
   queued: 'Wakichisqa',
   uploading: 'Wicharichkan',
   uploaded: 'Wicharichisqa',

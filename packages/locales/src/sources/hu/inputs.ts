@@ -86,6 +86,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Megszakítás: {0}',
   retryFile: 'Újra: {0}',
   filesAdded: '{0} fájl hozzáadva',
+  preparing: 'Feldolgozás alatt',
   queued: 'Feltöltésre kész',
   uploading: 'Feltöltés folyamatban',
   uploaded: 'Feltöltve',

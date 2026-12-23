@@ -9,7 +9,7 @@ export type { LabelPlacement } from '../internal/toggle-input.js';
 export interface SwitchProps extends ToggleFieldProps {
   /** Icon drawn inside the thumb; decorative. */
   readonly thumbIcon?: ReactNode;
-  /** Shows a spinner in the thumb (instead of `thumbIcon`), disables the input and sets `aria-busy`. */
+  /** Shows a spinner in the thumb (instead of `thumbIcon`) and sets `aria-busy`. The switch cannot be toggled; it keeps the focus and its form value. */
   readonly loading?: boolean | undefined;
   /** Content inside the track while on; decorative. */
   readonly checkedContent?: ReactNode;
@@ -43,5 +43,5 @@ export function Switch(props: SwitchProps): ReactNode {
         <span className="salmon-switch-content-unchecked">{uncheckedContent}</span>
       </span>
     ) : undefined;
-  return <ToggleField {...props} {...(loading ? { disabled: true, 'aria-busy': true } : null)} kind="switch" extra={extra} trackContent={trackContent} />;
+  return <ToggleField {...props} busy={loading} kind="switch" extra={extra} trackContent={trackContent} />;
 }

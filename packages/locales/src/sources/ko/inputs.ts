@@ -90,6 +90,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: '{0} 취소',
   retryFile: '{0} 다시 시도',
   filesAdded: '파일 {0}개가 추가되었습니다',
+  preparing: '처리 중',
   queued: '준비됨',
   uploading: '업로드 중',
   uploaded: '업로드됨',

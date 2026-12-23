@@ -88,6 +88,7 @@ export const fileUpload = /* @__PURE__ */ Object.freeze({
   cancelFile: '取消 {0}',
   retryFile: '重試 {0}',
   filesAdded: '已新增 {0} 個檔案',
+  preparing: '處理中',
   queued: '就緒',
   uploading: '上傳中',
   uploaded: '已上傳',

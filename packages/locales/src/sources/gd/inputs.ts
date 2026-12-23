@@ -86,6 +86,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
     few: 'Chaidh {0} faidhlichean a chur ris',
     other: 'Chaidh {0} faidhle a chur ris',
   },
+  preparing: '’Ga phròiseasadh',
   queued: 'Deiseil',
   uploading: 'Ga luchdadh suas',
   uploaded: 'Air a luchdadh suas',

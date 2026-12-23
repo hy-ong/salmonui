@@ -83,6 +83,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Cealaigh {0}',
   retryFile: 'Bain triail eile as: {0}',
   filesAdded: { one: 'Cuireadh {0} chomhad leis', two: 'Cuireadh {0} chomhad leis', few: 'Cuireadh {0} chomhad leis', many: 'Cuireadh {0} gcomhad leis', other: 'Cuireadh {0} comhad leis' },
+  preparing: 'Á phróiseáil',
   queued: 'Réidh',
   uploading: 'Á uaslódáil',
   uploaded: 'Uaslódáilte',

@@ -81,6 +81,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'રદ કરો: {0}',
   retryFile: 'ફરી પ્રયાસ કરો: {0}',
   filesAdded: { one: '{0} ફાઇલ ઉમેરી', other: '{0} ફાઇલો ઉમેરી' },
+  preparing: 'પ્રક્રિયા ચાલુ છે',
   queued: 'તૈયાર',
   uploading: 'અપલોડ થઈ રહ્યું છે',
   uploaded: 'અપલોડ થયું',

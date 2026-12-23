@@ -88,6 +88,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Kagbuo {0}',
   retryFile: 'Nwaa {0} ọzọ',
   filesAdded: 'E tinyela faịlụ {0}',
+  preparing: 'Na-ahazi',
   queued: 'Ọ dị njikere',
   uploading: 'Na-ebulite',
   uploaded: 'E bulitela ya',

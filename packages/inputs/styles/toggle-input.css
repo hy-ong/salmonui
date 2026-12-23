@@ -18,13 +18,21 @@
    the row, and a press on the empty space would toggle it. In a field that
    a description or an error makes wider, and in a vertical CheckboxGroup or
    RadioGroup, the label (the hit area) keeps its own width too. */
-.salmon-field:has(> .salmon-toggle) {
+.salmon-field:has(> :is(.salmon-toggle, .salmon-toggle-row)) {
   inline-size: fit-content;
 }
 
 .salmon-field > .salmon-toggle,
 .salmon-field[data-orientation='vertical'] > * > .salmon-toggle {
   align-self: flex-start;
+}
+
+/* The control with its hint button (`tooltip`) and feedback icon (`hasFeedback`). */
+.salmon-toggle-row {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--salmon-space-2);
 }
 
 .salmon-toggle[data-disabled] {
@@ -82,7 +90,7 @@
   border-color: var(--salmon-state-invalid);
 }
 
-.salmon-toggle-input:disabled {
+.salmon-toggle-input:is(:disabled, [aria-disabled='true']) {
   border-color: var(--salmon-border-subtle);
   background: var(--salmon-surface-disabled);
   color: var(--salmon-text-disabled);

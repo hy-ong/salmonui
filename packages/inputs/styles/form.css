@@ -225,9 +225,12 @@
   }
 }
 
-/* Validation feedback icon (`hasFeedback`) at the end of the control box.
+/* Validation feedback icon (`hasFeedback`) at the end of the control box, or
+   beside a control without one (Checkbox, Switch, the choice groups, Rating, Slider).
    Later states win: valid, warning, invalid, validating. */
-:is(.salmon-field, .salmon-dropdown-field, [data-salmon-field])[data-feedback]:is([data-valid], [data-warning], [data-invalid], [data-validating]) :is([data-salmon-control], .salmon-select-trigger, .salmon-combobox-field, .salmon-tree-select-trigger)::after {
+:is(.salmon-field, .salmon-dropdown-field, [data-salmon-field])[data-feedback]:is([data-valid], [data-warning], [data-invalid], [data-validating]) :is([data-salmon-control], .salmon-select-trigger, .salmon-combobox-field, .salmon-tree-select-trigger)::after,
+.salmon-field[data-feedback]:is([data-valid], [data-warning], [data-invalid], [data-validating]) > :is(.salmon-toggle-row, .salmon-choice-group-items)::after,
+.salmon-field[data-feedback]:is([data-valid], [data-warning], [data-invalid], [data-validating]) > .salmon-slider-control > .salmon-slider-track::after {
   content: '';
   flex: none;
   align-self: center;
@@ -257,8 +260,54 @@
   --_salmon-feedback-color: var(--salmon-text-secondary);
 }
 
-:is(.salmon-field, .salmon-dropdown-field, [data-salmon-field])[data-feedback][data-validating] :is([data-salmon-control], .salmon-select-trigger, .salmon-combobox-field, .salmon-tree-select-trigger)::after {
+:is(.salmon-field, .salmon-dropdown-field, [data-salmon-field])[data-feedback][data-validating] :is([data-salmon-control], .salmon-select-trigger, .salmon-combobox-field, .salmon-tree-select-trigger)::after,
+.salmon-field[data-feedback][data-validating] > :is(.salmon-toggle-row, .salmon-choice-group-items)::after,
+.salmon-field[data-feedback][data-validating] > .salmon-slider-control > .salmon-slider-track::after {
   animation: salmon-form-spin 1s linear infinite;
+}
+
+/* Out of flow in a margin kept for it, so a new state moves nothing. */
+.salmon-field[data-feedback] > .salmon-choice-group-items {
+  position: relative;
+  margin-inline-end: calc(16px + var(--salmon-space-3));
+}
+
+.salmon-field[data-feedback] > .salmon-choice-group-items:not([data-full-width]) {
+  align-self: flex-start;
+  justify-self: start;
+}
+
+.salmon-field[data-feedback] > .salmon-choice-group-items::after {
+  position: absolute;
+  inset-inline-start: calc(100% + var(--salmon-space-3));
+  /* The first row of options (24px). */
+  inset-block-start: 4px;
+}
+
+.salmon-field[data-feedback] > .salmon-choice-group-items:is([data-appearance='button'], .salmon-rating-row)::after {
+  inset-block: 0;
+  margin-block: auto;
+}
+
+.salmon-slider[data-feedback]:not([data-orientation='vertical']) > .salmon-slider-control {
+  margin-inline-end: calc(16px + var(--salmon-space-3));
+}
+
+.salmon-slider[data-feedback] > .salmon-slider-control > .salmon-slider-track::after {
+  position: absolute;
+  inset-inline-start: calc(100% + var(--salmon-slider-thumb-size) / 2 + var(--salmon-space-3));
+  inset-block-start: calc(50% - 8px);
+  pointer-events: none;
+}
+
+/* Above the top end of a vertical slider. */
+.salmon-slider[data-feedback][data-orientation='vertical'] > .salmon-slider-control {
+  margin-block-start: calc(16px + var(--salmon-space-3));
+}
+
+.salmon-slider[data-feedback][data-orientation='vertical'] > .salmon-slider-control > .salmon-slider-track::after {
+  inset-inline-start: calc(50% - 8px);
+  inset-block: auto calc(100% + var(--salmon-slider-thumb-size) / 2 + var(--salmon-space-3));
 }
 
 @keyframes salmon-form-spin {
@@ -339,13 +388,17 @@ button.salmon-label-tooltip:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.salmon-field, .salmon-dropdown-field, [data-salmon-field])[data-feedback][data-validating] :is([data-salmon-control], .salmon-select-trigger, .salmon-combobox-field, .salmon-tree-select-trigger)::after {
+  :is(.salmon-field, .salmon-dropdown-field, [data-salmon-field])[data-feedback][data-validating] :is([data-salmon-control], .salmon-select-trigger, .salmon-combobox-field, .salmon-tree-select-trigger)::after,
+  .salmon-field[data-feedback][data-validating] > :is(.salmon-toggle-row, .salmon-choice-group-items)::after,
+  .salmon-field[data-feedback][data-validating] > .salmon-slider-control > .salmon-slider-track::after {
     animation: none;
   }
 }
 
 @media (forced-colors: active) {
   :is(.salmon-field, .salmon-dropdown-field, [data-salmon-field])[data-feedback] :is([data-salmon-control], .salmon-select-trigger, .salmon-combobox-field, .salmon-tree-select-trigger)::after,
+  .salmon-field[data-feedback] > :is(.salmon-toggle-row, .salmon-choice-group-items)::after,
+  .salmon-field[data-feedback] > .salmon-slider-control > .salmon-slider-track::after,
   button.salmon-label-tooltip::before {
     forced-color-adjust: none;
     background: CanvasText;

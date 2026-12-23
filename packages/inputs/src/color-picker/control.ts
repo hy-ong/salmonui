@@ -7,10 +7,12 @@
 // once at the end, so a drag renders nothing; a controlled part reports each
 // frame through `onValueChange` and renders what its owner passes back.
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import { use, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import { FormContext } from '@salmonui/core/internal/field/context';
+import { controlSpec, useFormControl, type FormControlProps } from '@salmonui/core/internal/field/form-control';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { usePointerDrag, type DragRect } from '@salmonui/core/internal/pointer-drag';
-import { colorName, isRtl, rgbColor, toColor, type Color, type ColorFormat, type ColorInput } from './color.js';
+import { colorName, isColor, isRtl, rgbColor, toColor, type Color, type ColorFormat, type ColorInput } from './color.js';
 
 /** Where a change came from. */
 export type ColorChangeSource = 'pointer' | 'keyboard' | 'touch' | 'api';
@@ -41,7 +43,7 @@ declare module '@salmonui/core/locale' {
 }
 
 /** Props shared by ColorArea and ColorSlider. */
-export interface ColorPartProps {
+export interface ColorPartProps extends Pick<FormControlProps, 'normalize' | 'preserve'> {
   /** Controlled color: a string or a `Color` (a `Color` keeps the hue of grays). */
   readonly value?: ColorInput | undefined;
   readonly defaultValue?: ColorInput | undefined;
@@ -49,7 +51,7 @@ export interface ColorPartProps {
   readonly onValueChange?: ((color: Color, details: ColorChangeDetails) => void) | undefined;
   /** The end of a drag, and every keyboard step. */
   readonly onValueCommit?: ((color: Color, details: ColorChangeDetails) => void) | undefined;
-  /** Name of a hidden input carrying the color in `valueFormat`. */
+  /** Name of a hidden input carrying the color in `valueFormat`; a `Form` that holds its values holds that string. */
   readonly name?: string | undefined;
   readonly form?: string | undefined;
   /** Format of the hidden input value. Default `'hexa'`. */
@@ -65,6 +67,21 @@ export interface ColorPartProps {
 
 /** `#008000ff`, the default value. */
 export const DEFAULT_COLOR: Color = rgbColor(0, 128, 0);
+
+const COLOR_CONTROL = controlSpec((props) => DEFAULT_COLOR.toString((props['valueFormat'] as ColorFormat | undefined) ?? 'hexa'));
+
+/** `useFormControl` for a part: the form holds the color as a string in `valueFormat`, the part reports a `Color`. */
+export function useColorPart<P extends ColorPartProps>(own: P): P {
+  const held = !!own.name && !!use(FormContext)?.values;
+  const format = own.valueFormat ?? 'hexa';
+  const text = (color: ColorInput | undefined): string | undefined => (isColor(color) ? color.toString(format) : color);
+  const report = (value: string | null | undefined, details: ColorChangeDetails, color?: Color): void => own.onValueChange?.((color?.toString(format) === value ? color : toColor(value)) ?? DEFAULT_COLOR, details);
+  const props: object = useFormControl(held ? { ...own, value: text(own.value), defaultValue: text(own.defaultValue), onValueChange: report } : own, COLOR_CONTROL);
+  if (!held) return props as P;
+  const { value, onValueChange } = props as { readonly value: string; readonly onValueChange: typeof report };
+  // A `Color` from the parent stays one: it keeps the hue of grays.
+  return { ...props, value: own.value ?? value, onValueChange: (color: Color, details: ColorChangeDetails) => onValueChange(color.toString(format), details, color) } as unknown as P;
+}
 
 export const describe = (color: Color, text: ColorPartLocaleText | undefined): string => (text?.colorName ?? colorName)(color);
 

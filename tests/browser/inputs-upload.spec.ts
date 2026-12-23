@@ -232,6 +232,47 @@ test.describe('FileUpload', () => {
     await expect.poll(() => events(page, 'xhrError')).toEqual([{ kind: 'xhrError', name: 's.txt' }]);
   });
 
+  test('prepareFile lists each file as preparing until its own result arrives', async ({ page }) => {
+    await open(page, 'upload-prepare');
+    const rows = () => page.locator('.salmon-file-upload:has(#upr) .salmon-file-upload-item').evaluateAll((els) => els.map((el) => `${el.querySelector('.salmon-file-upload-name')?.textContent}:${el.getAttribute('data-status')}`));
+    await page.locator('#upr').setInputFiles([file('a.txt'), file('b.txt'), file('c.txt')]);
+    expect(await rows()).toEqual(['a.txt:preparing', 'b.txt:preparing', 'c.txt:preparing']);
+    expect(await page.locator('#upr').evaluate((el: HTMLInputElement) => el.files?.length)).toBe(0);
+    await page.evaluate(() => window.__upload!.prepare('b.txt', 'b2.txt'));
+    await expect.poll(rows).toEqual(['a.txt:preparing', 'b2.txt:uploading', 'c.txt:preparing']);
+    await page.evaluate(() => (window.__upload!.prepare('a.txt', null), window.__upload!.prepare('c.txt', false)));
+    await expect.poll(rows).toEqual(['b2.txt:uploading', 'c.txt:queued']);
+  });
+
+  test('tiles show thumbnails, preview and download; paste adds files; openOnClick and showTrigger', async ({ page }) => {
+    await open(page, 'upload-prepare');
+    const root = page.locator('.salmon-file-upload:has(#upc)');
+    await expect(root).toHaveAttribute('data-list-type', 'picture-card');
+    await expect(root.locator('.salmon-file-upload-thumbnail img')).toHaveCount(1);
+    await page.evaluate(() => {
+      const data = new DataTransfer();
+      data.items.add(new File(['x'], 'pasted.png', { type: 'image/png' }));
+      document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    });
+    await expect(root.locator('.salmon-file-upload-thumbnail img').nth(1)).toHaveAttribute('src', /pasted\.png/);
+    await root.getByRole('button', { name: 'Preview cat.svg' }).click();
+    await root.getByRole('button', { name: 'Download pasted.png' }).click();
+    expect(await events(page, 'preview')).toEqual([{ kind: 'preview', name: 'cat.svg' }]);
+    expect(await events(page, 'download')).toEqual([{ kind: 'download', name: 'pasted.png' }]);
+    await expect(page.getByRole('link', { name: 'terms.pdf' })).toHaveAttribute('href', '/terms.pdf');
+
+    let opened = 0;
+    page.on('filechooser', () => void opened++);
+    const trigger = root.locator('.salmon-file-upload-trigger');
+    await page.locator('#upc-click').click();
+    await trigger.click();
+    await page.locator('#upc-click').click();
+    await Promise.all([page.waitForEvent('filechooser'), trigger.click()]);
+    expect(opened).toBe(1);
+    await page.locator('#upc-trigger').click();
+    await expect(trigger).toBeHidden();
+  });
+
   test('server markup with preloaded files hydrates without warnings', async ({ page }) => {
     const problems = collectProblems(page);
     await open(page, 'upload-native,upload-queue,upload-dir', '&hydrate');

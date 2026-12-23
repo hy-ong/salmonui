@@ -85,6 +85,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
     few: 'Dodate su {0} datoteke',
     other: 'Dodato je {0} datoteka',
   },
+  preparing: 'Obrađuje se',
   queued: 'Spremno',
   uploading: 'Otpremanje',
   uploaded: 'Otpremljeno',

@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { cx } from '../internal/field/field.js';
+import { NULL_CONTROL, useFormControl, type FormControlProps } from '@salmonui/core/internal/field/form-control';
 import { useFormReset } from '@salmonui/core/internal/form';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
@@ -50,7 +51,7 @@ declare module '@salmonui/core/locale' {
   }
 }
 
-export interface ColorSwatchPickerProps {
+export interface ColorSwatchPickerProps extends Pick<FormControlProps, 'normalize' | 'preserve'> {
   /** Flat entries or labelled groups. Default: a 10-column palette of grays and 9 hues in 5 shades. */
   readonly colors?: readonly ColorSwatchItem[] | readonly ColorSwatchGroup[] | undefined;
   /** Swatches per row. Default 10. */
@@ -108,7 +109,8 @@ const norm = (value: string | null): string | null => (value === null ? null : (
  * to the row ends, Ctrl+Home / Ctrl+End to the first and last swatch, Enter
  * or Space (or a click) selects. Groups are labelled `role="group"`s.
  */
-export function ColorSwatchPicker(props: ColorSwatchPickerProps): ReactNode {
+export function ColorSwatchPicker(ownProps: ColorSwatchPickerProps): ReactNode {
+  const props = useFormControl(ownProps, NULL_CONTROL);
   const id = useId();
   const columns = Math.max(1, props.columns ?? 10);
   const [initial] = useState(props.defaultValue ?? null);

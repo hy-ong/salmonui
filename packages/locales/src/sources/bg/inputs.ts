@@ -79,6 +79,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Отказ за {0}',
   retryFile: 'Нов опит за {0}',
   filesAdded: { one: 'Добавен е {0} файл', other: 'Добавени са {0} файла' },
+  preparing: 'Обработва се',
   queued: 'В готовност',
   uploading: 'Качване',
   uploaded: 'Качено',

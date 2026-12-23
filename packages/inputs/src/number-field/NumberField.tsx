@@ -60,7 +60,7 @@ export interface NumberFieldProps<S extends boolean = false> extends FieldCommon
   readonly onStep?: ((value: NumberFieldValue<S>, details: NumberStepDetails) => void) | undefined;
   /** `false`: arrow, Page, Home and End keys leave the value. Default true. */
   readonly keyboard?: boolean | undefined;
-  /** Text of a value, instead of `formatOptions` and `format`. With `parseValue` it also writes the focused text (`editing`). */
+  /** Text of a value, instead of `formatOptions` and `format`. It also writes the focused text (`editing`) when `parseValue`, or without it the locale's number parsing, reads that text back as the same value. */
   readonly formatValue?: ((value: NumberFieldValue<S>, ctx: { readonly editing: boolean }) => string) | undefined;
   /** Reads typed text: the value, `null` for empty, `NaN` for text that is not a number. */
   readonly parseValue?: ((text: string) => number | string | null) | undefined;
@@ -86,7 +86,7 @@ export interface NumberFieldProps<S extends boolean = false> extends FieldCommon
   readonly decimals?: number | undefined;
   /** Refuses typing more fraction digits than `decimals`. */
   readonly restrictDecimals?: boolean | undefined;
-  /** `'blur'` (default) clamps to `min` / `max` on blur; `'none'` keeps the value and reports the range error. */
+  /** `'blur'` (default) clamps to `min` / `max` on blur and Enter; `'none'` keeps the value and reports the range error. */
   readonly clampBehavior?: 'blur' | 'none' | undefined;
   /** Mouse wheel over the focused field steps the value. Default false. */
   readonly incrementOnWheel?: boolean | undefined;
@@ -176,7 +176,7 @@ export function NumberField<S extends boolean = false>(ownProps: NumberFieldProp
   const formatted = (n: Value | null): string => {
     if (n === null || Number.isNaN(n)) return '';
     if (props.formatValue) return props.formatValue(n as NumberFieldValue<S>, { editing: false });
-    if (props.format) return formatValue(Number(n), props.format, { locale, ...(props.currency ? { currency: props.currency } : {}), type: 'number' });
+    if (props.format) return formatValue(n, props.format, { locale, ...(props.currency ? { currency: props.currency } : {}), type: 'number' });
     const digits = decimals ?? (typeof n === 'string' && !percent && !props.currency ? Math.min(100, Math.max(3, options.minimumFractionDigits ?? 0, fractionDigits(n))) : undefined);
     // Intl formats a decimal string exactly.
     return numberFormat(locale, digits !== undefined && options.maximumFractionDigits === undefined ? { ...options, maximumFractionDigits: digits } : options).format(n as number);
@@ -184,7 +184,13 @@ export function NumberField<S extends boolean = false>(ownProps: NumberFieldProp
   // Raw editing text: locale decimal symbol, no grouping; percent shown as the percent number.
   const editText = (n: Value | null): string => {
     if (n === null) return '';
-    if (props.formatValue && props.parseValue) return props.formatValue(n as NumberFieldValue<S>, { editing: true });
+    if (props.formatValue) {
+      const own = props.formatValue(n as NumberFieldValue<S>, { editing: true });
+      if (props.parseValue) return own;
+      // Text the built-in parser reads as another value (`5 pcs`, a rounded number) cannot be edited.
+      const back = parse(own);
+      if (back !== null && compare(back, n) === 0) return own;
+    }
     const raw = !percent ? n : typeof n === 'string' ? shiftDecimal(n, 2) : round(n * 100, 12);
     return numberFormat(locale, { useGrouping: false, maximumFractionDigits: typeof raw === 'string' ? Math.min(100, Math.max(20, fractionDigits(raw))) : 20 }).format(raw as number);
   };
@@ -223,6 +229,15 @@ export function NumberField<S extends boolean = false>(ownProps: NumberFieldProp
     if (draft !== null) setDraft(editText(next));
     emit(next, source, delta > 0 ? 'increment' : 'decrement');
     props.onStep?.(next as NumberFieldValue<S>, { direction: delta > 0 ? 'up' : 'down', offset: Math.abs(delta) * Number(step), source });
+  };
+
+  /** Takes the typed text as the value: rounded, and clamped unless `clampBehavior` is `'none'`. */
+  const commit = (): void => {
+    const parsed = draft === null ? value : parse(draft);
+    if (props.readOnly || parsed === null || Number.isNaN(parsed)) return;
+    let next = roundTo(parsed, decimals);
+    if (clampBehavior === 'blur') next = clamp(next);
+    if (value === null || compare(next, value) !== 0) emit(next, 'keyboard', compare(next, parsed) !== 0 ? 'clamp' : 'input');
   };
 
   useFormReset(inputRef, () => {
@@ -338,19 +353,19 @@ export function NumberField<S extends boolean = false>(ownProps: NumberFieldProp
             }}
             onBlur={(event: FocusEvent<HTMLInputElement>) => {
               props.onBlur?.(event);
-              const parsed = draft === null ? value : parse(draft);
               setDraft(null);
-              if (!props.readOnly && parsed !== null && !Number.isNaN(parsed)) {
-                let next = roundTo(parsed, decimals);
-                if (clampBehavior === 'blur') next = clamp(next);
-                if (value === null || compare(next, value) !== 0) emit(next, 'keyboard', compare(next, parsed) !== 0 ? 'clamp' : 'input');
-              }
+              commit();
               field.onBlur();
             }}
             onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
               props.onKeyDown?.(event);
               if (event.defaultPrevented || clearOnEscape(event, canClear, () => (setDraft(''), emit(null, 'keyboard', 'clear')))) return;
-              onEnter(event, props.onEnterPress);
+              onEnter(event, () => {
+                commit();
+                // The text of the current value; the render that brings the committed one replaces it.
+                setDraft(editText(value));
+                props.onEnterPress?.(event);
+              });
               if (props.keyboard === false) return;
               const k = event.key;
               const handled = k === 'ArrowUp' || k === 'ArrowDown' || k === 'PageUp' || k === 'PageDown' || (k === 'Home' && min !== undefined) || (k === 'End' && max !== undefined);

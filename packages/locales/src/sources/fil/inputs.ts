@@ -83,6 +83,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Kanselahin ang {0}',
   retryFile: 'Subukang muli ang {0}',
   filesAdded: { one: '{0} file ang idinagdag', other: '{0} na file ang idinagdag' },
+  preparing: 'Pinoproseso',
   queued: 'Handa na',
   uploading: 'Ina-upload',
   uploaded: 'Na-upload',

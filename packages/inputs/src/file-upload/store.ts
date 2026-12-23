@@ -3,11 +3,12 @@
 // snapshot; unit tests drive it with fake transports.
 //
 // Per file: queued -> uploading -> uploaded | error | canceled, plus invalid
-// for files rejected by accept / minSize / maxSize / maxFiles. Progress from
+// for files rejected by accept / minSize / maxSize / maxFiles, and preparing
+// before them while an asynchronous `prepareFile` runs. Progress from
 // the transport is coalesced and applied once per scheduled frame.
 
 /** Status of one file entry. */
-export type FileStatus = 'queued' | 'uploading' | 'uploaded' | 'error' | 'canceled' | 'invalid';
+export type FileStatus = 'preparing' | 'queued' | 'uploading' | 'uploaded' | 'error' | 'canceled' | 'invalid';
 /** Why a file is `invalid` (`type`, `tooSmall`, `tooLarge`, `tooMany`, `rejected`) or failed (`upload`, `remove`). */
 export type FileErrorCode = 'type' | 'tooSmall' | 'tooLarge' | 'tooMany' | 'rejected' | 'upload' | 'remove';
 
@@ -164,7 +165,7 @@ export function accepts(accept: string | undefined, name: string, type: string):
 }
 
 /** Counts toward `maxFiles` and the native input. */
-export const counted = (e: FileEntry): boolean => e.status !== 'invalid' && e.status !== 'canceled';
+export const counted = (e: FileEntry): boolean => e.status !== 'preparing' && e.status !== 'invalid' && e.status !== 'canceled';
 
 /** Fills a preload into an entry (status `'uploaded'` unless given). */
 export function toEntry(p: FilePreload, id: string): FileEntry {
@@ -199,9 +200,8 @@ export function createFileStore(initial: readonly FileEntry[], schedule: Schedul
   const progress = new Map<string, number>();
   let unschedule: (() => void) | null = null;
   let batch = false;
-  /** Pending `prepareFile` results are dropped when `epoch` moves (stop, clear, reset). */
+  /** `prepareFile` results that arrive after `stop` are dropped. */
   let epoch = 0;
-  let adds = 0;
 
   const list = (): readonly FileEntry[] => snap.files;
   const find = (id: string): FileEntry | undefined => list().find((e) => e.id === id);
@@ -295,6 +295,21 @@ export function createFileStore(initial: readonly FileEntry[], schedule: Schedul
     pump();
   };
 
+  const autoUpload = (entries: readonly FileEntry[]): void => {
+    if (o.upload && o.autoUpload !== false) enqueue(entries);
+  };
+
+  /** The entry of a prepared file (without its id) after the size and count rules. */
+  const checked = ({ file, path, error: rejected, reason }: Prepared, full: boolean): Omit<FileEntry, 'id'> => {
+    const error =
+      rejected ? rejected
+      : file.size < (o.minSize ?? 0) ? 'tooSmall'
+      : file.size > (o.maxSize ?? Infinity) ? 'tooLarge'
+      : full ? 'tooMany'
+      : null;
+    return { name: file.name, size: file.size, type: file.type, file, path, status: error ? 'invalid' : 'queued', progress: 0, error, ...(rejected === 'rejected' ? { reason } : null) };
+  };
+
   const stop = (): void => {
     epoch++;
     for (const c of running.values()) c.abort();
@@ -328,37 +343,44 @@ export function createFileStore(initial: readonly FileEntry[], schedule: Schedul
       // One file: the first of a single pick, the last when `maxFiles` is 1.
       const picked = !single ? files : o.multiple === true ? files.slice(-1) : files.slice(0, 1);
       const prepare = o.prepareFile;
-      const seq = ++adds;
+      const max = single ? 1 : (o.maxFiles ?? Infinity);
       const started = epoch;
-      const insert = (results: readonly (Prepared | null)[]): void => {
-        const items = results.filter((r): r is Prepared => r !== null);
-        // A newer pick wins over a slower one for the single slot.
-        if (items.length === 0 || started !== epoch || (single && prepare && seq !== adds)) return;
-        if (single) for (const e of list()) abort(e.id);
-        const keep = single ? [] : list();
-        const max = single ? 1 : (o.maxFiles ?? Infinity);
-        let valid = keep.filter(counted).length;
-        const manual = new Set<string>();
-        const added = items.map(({ file, path, manual: held, error: rejected, reason }): FileEntry => {
-          const error =
-            rejected ? rejected
-            : file.size < (o.minSize ?? 0) ? 'tooSmall'
-            : file.size > (o.maxSize ?? Infinity) ? 'tooLarge'
-            : valid >= max ? 'tooMany'
-            : (valid++, null);
-          const id = newId();
-          if (held) manual.add(id);
-          return { id, name: file.name, size: file.size, type: file.type, file, path, status: error ? 'invalid' : 'queued', progress: 0, error, ...(rejected === 'rejected' ? { reason } : null) };
-        });
-        commit([...keep, ...added], 'add', source === 'api', added.length === 1 ? added[0]! : (added.find((e) => e.error) ?? added.length));
-        if (o.upload && o.autoUpload !== false) enqueue(added.filter((e) => !manual.has(e.id)));
+      /** Turns a prepared file into a queued or rejected one, unless it left the list meanwhile. */
+      const settle = (id: string, result: Prepared | null): void => {
+        if (started !== epoch || find(id)?.status !== 'preparing') return;
+        const others = list().filter((e) => e.id !== id);
+        if (!result) return commit(others, 'remove');
+        if (single) for (const e of others) abort(e.id);
+        const entry = { id, ...checked(result, !single && others.filter(counted).length >= max) };
+        commit(single ? [entry] : list().map((e) => (e.id === id ? entry : e)), 'status', true, entry);
+        if (!result.manual) autoUpload([entry]);
       };
-      const results = picked.map((file): Prepared | null | Promise<Prepared | null> => {
-        if (!accepts(o.accept, file.name, file.type)) return { file, path: pathOf(file), error: 'type' };
-        return prepare ? prepareOne(prepare, file, picked) : { file, path: pathOf(file) };
+      const results = picked.flatMap((file): { readonly file: File; readonly result: Prepared | Promise<Prepared | null> }[] => {
+        const path = pathOf(file);
+        if (!accepts(o.accept, file.name, file.type)) return [{ file, result: { file, path, error: 'type' } }];
+        const result = prepare ? prepareOne(prepare, file, picked) : { file, path };
+        return result ? [{ file, result }] : [];
       });
-      if (results.some((r) => r instanceof Promise)) void Promise.all(results).then(insert);
-      else insert(results as (Prepared | null)[]);
+      if (results.length === 0) return;
+      // The single slot keeps its file until the new one is prepared; a newer pick wins over one still in preparation.
+      const waits = single && results[0]!.result instanceof Promise;
+      const keep = !single ? list() : waits ? list().filter((e) => e.status !== 'preparing') : [];
+      if (single && !waits) for (const e of list()) abort(e.id);
+      let valid = keep.filter(counted).length;
+      const ready: FileEntry[] = [];
+      const added = results.map(({ file, result }): FileEntry => {
+        const id = newId();
+        if (result instanceof Promise) {
+          void result.then((prepared) => settle(id, prepared));
+          return { id, name: file.name, size: file.size, type: file.type, file, path: pathOf(file), status: 'preparing', progress: 0, error: null };
+        }
+        const entry = { id, ...checked(result, valid >= max) };
+        if (!entry.error) valid++;
+        if (!result.manual) ready.push(entry);
+        return entry;
+      });
+      commit([...keep, ...added], 'add', source === 'api', added.length === 1 ? added[0]! : (added.find((e) => e.error) ?? added.length));
+      autoUpload(ready);
     },
     upload(ids) {
       enqueue(ids ? ids.map(find) : list());
@@ -393,7 +415,6 @@ export function createFileStore(initial: readonly FileEntry[], schedule: Schedul
       });
     },
     clear(api = false) {
-      if (list().length === 0) epoch++;
       if (list().length === 0 || !allowed(o.onBeforeClear, { files: list() })) return;
       stop();
       commit([], 'clear', api);

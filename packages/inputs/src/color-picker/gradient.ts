@@ -1,5 +1,6 @@
 // Linear gradient values of the ColorPicker's gradient mode. Pure, no DOM.
 import { rgbColor, tryParseColor } from './color.js';
+import { namedColor } from './named-colors.js';
 
 /** A color stop: a color string and its position in percent. */
 export interface GradientStop {
@@ -13,10 +14,25 @@ export interface Gradient {
   readonly stops: readonly GradientStop[];
 }
 
-const SIDES: Readonly<Record<string, number>> = { top: 0, right: 90, bottom: 180, left: 270 };
+/** Angles of the `to` keywords; a corner as in a square box. */
+const SIDES: Readonly<Record<string, number>> = {
+  top: 0,
+  'top right': 45,
+  'right top': 45,
+  right: 90,
+  'bottom right': 135,
+  'right bottom': 135,
+  bottom: 180,
+  'bottom left': 225,
+  'left bottom': 225,
+  left: 270,
+  'top left': 315,
+  'left top': 315,
+};
+const DEGREES: Readonly<Record<string, number>> = { deg: 1, turn: 360, rad: 180 / Math.PI };
 const NUMBER = '[-+]?(?:\\d+\\.?\\d*|\\.\\d+)';
-const ANGLE = new RegExp(`^(${NUMBER})deg$`, 'i');
-const STOP = new RegExp(`^(.*?)(?:\\s+(${NUMBER})%)?$`, 's');
+const ANGLE = new RegExp(`^(${NUMBER})(deg|turn|rad)$`, 'i');
+const STOP = new RegExp(`^(.*?)(?:\\s+(${NUMBER})%)?(?:\\s+(${NUMBER})%)?$`, 's');
 
 /** Splits at the commas that are not inside parentheses. */
 function splitArguments(body: string): string[] {
@@ -43,21 +59,29 @@ export function parseGradient(text: string | null | undefined): Gradient | null 
   const parts = splitArguments(body);
   let angle = 180;
   const first = parts[0] ?? '';
-  const degrees = ANGLE.exec(first)?.[1];
-  const side = /^to\s+(top|right|bottom|left)$/i.exec(first)?.[1];
-  if (degrees !== undefined) angle = Number(degrees);
-  else if (side !== undefined) angle = SIDES[side.toLowerCase()] ?? 180;
-  if (degrees !== undefined || side !== undefined) parts.shift();
+  const turned = ANGLE.exec(first);
+  const side = /^to\s+([a-z\s]+)$/i.exec(first)?.[1];
+  const given = turned ? Number((Number(turned[1]) * DEGREES[turned[2]!.toLowerCase()]!).toFixed(4)) : side === undefined ? undefined : SIDES[side.toLowerCase().replace(/\s+/g, ' ')];
+  if (given !== undefined) {
+    angle = given;
+    parts.shift();
+  }
   if (parts.length < 2) return null;
 
   const colors: string[] = [];
   const positions: (number | undefined)[] = [];
   for (const part of parts) {
     const match = STOP.exec(part);
-    const color = match?.[1]?.trim() ?? '';
-    if (!tryParseColor(color)) return null;
+    const text = match?.[1]?.trim() ?? '';
+    const color = tryParseColor(text) ? text : namedColor(text);
+    if (!color) return null;
     colors.push(color);
     positions.push(match?.[2] === undefined ? undefined : Number(match[2]));
+    // `red 10% 30%` is two stops of one color.
+    if (match?.[3] !== undefined) {
+      colors.push(color);
+      positions.push(Number(match[3]));
+    }
   }
 
   // CSS fix-up: the ends default to 0 and 100, a position never precedes an
@@ -84,6 +108,12 @@ export function formatGradient(g: Gradient): string {
   const stops = [...g.stops].sort((a, b) => a.percent - b.percent).map((s) => `${s.color} ${Math.round(s.percent)}%`);
   return `linear-gradient(${g.angle}deg, ${stops.join(', ')})`;
 }
+
+/** A stop's color for a style: CSS has no `hsb()`. */
+export const cssColor = (color: string): string => tryParseColor(color)?.toString('rgb') ?? color;
+
+/** The gradient as a CSS background. */
+export const cssGradient = (g: Gradient): string => formatGradient({ ...g, stops: g.stops.map((s) => ({ ...s, color: cssColor(s.color) })) });
 
 /** The color at `percent` as `#rrggbbaa`, interpolated between the two surrounding stops. */
 export function colorAt(stops: readonly GradientStop[], percent: number): string {
