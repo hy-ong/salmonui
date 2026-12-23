@@ -143,7 +143,8 @@ function DataGridFeatureGate<Row>({ props, needed, reactId }: { readonly props: 
  * Sized stand-in while a client-only grid waits for its render feature chunk:
  * the grid root class, `className` / `style`,
  * the resolved height and width, `dir`, the label, `aria-busy` and
- * `data-salmon-pending`. No role, rows, chrome or focusable element; the
+ * `data-salmon-pending`. `role="status"`, the role of the other loading states,
+ * so the label is allowed; no rows, chrome or focusable element. The
  * server never renders it, and hydration never shows it.
  */
 export function DataGridPlaceholder({ props }: { readonly props: DataGridProps<unknown> }) {
@@ -155,6 +156,7 @@ export function DataGridPlaceholder({ props }: { readonly props: DataGridProps<u
   if (typeof height === 'string' && height.includes('%') && props.minHeight !== undefined) style.minBlockSize = cssLength(props.minHeight);
   return (
     <div
+      role="status"
       className={joinClass('salmon-data-grid', props.classNames?.root, props.className)}
       style={style}
       dir={resolveDir(props.dir, props.locale)}
