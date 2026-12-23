@@ -33,6 +33,7 @@ export default function TourOptionsDemo() {
       <Tour
         tone="primary"
         mask={false}
+        lockScroll={false}
         open={open}
         onOpenChange={setOpen}
         step={step}

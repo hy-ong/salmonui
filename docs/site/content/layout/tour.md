@@ -55,7 +55,7 @@ none.
 
 The mask (default `true`) darkens the page around a hole at the target and takes
 the presses outside it. It follows the target on scroll and resize.
-`mask={false}` removes it and leaves the page usable. An object,
+`mask={false}` removes it and leaves the presses on the page. An object,
 `{ color, className, style }`, styles it.
 
 `gap` sets the hole: `offset` is the space around the target, one number or
@@ -105,12 +105,12 @@ Call `event.preventDefault()` in `onClick` to stay on the step:
 />
 ```
 
-The arrow keys change the step without calling `onClick`. If a step must not be
-skipped, control `step` and check the change in `onStepChange`, or set
-`keyboard={false}`.
+The arrow keys press the same buttons, so `onClick` runs for them too and a
+disabled button keeps the step.
 
 `renderActions(defaultActions, { step, count })` replaces the buttons;
-`defaultActions` are the built-in ones. `closeButton={false}` hides the close
+`defaultActions` are the built-in ones. Without them the arrow keys change the
+step directly. `closeButton={false}` hides the close
 button and `closeIcon` replaces its icon.
 
 ## Indicators
@@ -143,6 +143,10 @@ primary color.
 shows: a target off the screen goes to the middle, a visible one stays where it
 is. `false` turns it off; a `ScrollIntoViewOptions` object is passed to the
 target's `scrollIntoView()`.
+
+The user cannot scroll the page while the tour is open, with or without a mask.
+`lockScroll={false}` lets them. With a `container` other than `document.body`
+the page scrolls unless you set `lockScroll`.
 
 ## Localization
 
