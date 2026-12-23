@@ -9,8 +9,8 @@ demos: [compact]
 `Compact` joins controls into one: a protocol in front of a `TextField`, a
 unit `Select` after a `NumberField`, a search field with its `Button`. The
 inner corners are square and the touching borders overlap. It lives in
-`@salmonui/layout/compact` with its own stylesheet and has no JavaScript, so
-it renders in React Server Components.
+`@salmonui/layout/compact` with its own stylesheet and renders in React
+Server Components.
 
 ```tsx
 import { Compact } from '@salmonui/layout/compact';
@@ -33,6 +33,7 @@ import '@salmonui/layout/compact/styles.css';
 | --- | --- | --- |
 | `orientation` | `'horizontal'`, `'vertical'` | `'horizontal'` |
 | `fullWidth` | the whole width of the container; the fields share what the buttons and addons leave | off |
+| `size` | `'sm'`, `'md'`, `'lg'`: the default size of the controls inside | the nearest [`ConfigProvider`](/docs/config-provider)'s |
 
 `Compact.Addon` (also `CompactAddon`) is a cell for text or an icon, with a
 `size` of `'sm'`, `'md'` (default) or `'lg'`.
@@ -41,7 +42,8 @@ import '@salmonui/layout/compact/styles.css';
   other text fields, `NumberField`, `Select`, `Combobox`, `TreeSelect`,
   `DateField`, `TimeField`, the date and time pickers, `Button`,
   `ButtonGroup` and `Compact.Addon`.
-- Give every control the same `size`; the Compact does not set it.
+- `size` on the Compact sizes every control in it; a control's own `size`
+  wins.
 - Name the fields with `aria-label`: a visible label or an error message
   makes one child taller than the others. To label the group, wrap it in a
   `Field` or give the Compact an `aria-label` (it is a `role="group"`).
