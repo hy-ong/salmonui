@@ -119,8 +119,8 @@ export function fitInline(options: InlineOptions): { readonly truncated: boolean
     for (const [index, slot] of slots.entries()) {
       const unit = units[index];
       const size = unit ? unit.length : 1;
-      const whole = !cut && left >= size;
-      const shown = unit ? (whole ? unit : unit.slice(0, cut ? 0 : left)).join('') : null;
+      const whole: boolean = !cut && left >= size;
+      const shown: string | null = unit ? (whole ? unit : unit.slice(0, cut ? 0 : left)).join('') : null;
       if (unit) slot.textContent = whole ? shown : shown!.trimEnd();
       slot.hidden = !whole && (cut !== null || !unit);
       if (whole) left -= size;
