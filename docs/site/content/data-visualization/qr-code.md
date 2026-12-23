@@ -65,9 +65,11 @@ With `status` or `bordered` the root is a `<div>` around the `<svg>`:
 
 `renderer="canvas"` draws the symbol on a `<canvas>` at the pixel density of
 the screen, for example so that people can save it as an image from the
-context menu. The root is then a `<div role="img">`; a logo is an element
-over the canvas, so an image saved that way does not have it. The server
-renders the empty canvas in its final size. Default `'svg'`.
+context menu. The root is then a `<div role="img">`. The image of `logoSrc` is
+drawn on the canvas once it has loaded, so the saved image has it; an image of
+another origin needs CORS, and without it stays an element over the canvas, as
+a `logo` node always does. The server renders the empty canvas in its final
+size. Default `'svg'`.
 
 ## Download
 

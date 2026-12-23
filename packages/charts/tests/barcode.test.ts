@@ -462,8 +462,8 @@ describe('Barcode and QRCode components', () => {
   it('renderer="canvas" renders a named box with a canvas, the logo and the caption', () => {
     const html = render(createElement(QRCode, { value: 'API', renderer: 'canvas', logoSrc: '/a.png', text: true }));
     // React puts the preload of the logo image first.
-    assert.match(html, /^<link rel="preload" as="image" href="\/a.png"\/><div [^>]*class="salmon-viz salmon-qr-code"[^>]*role="img"[^>]*data-renderer="canvas"/);
-    assert.match(html, /<canvas [^>]*aria-hidden="true"><\/canvas><div class="salmon-qr-code-logo"[^>]*><img class="salmon-qr-code-logo-image" src="\/a.png" alt=""\/>/);
+    assert.match(html, /^<link rel="preload" as="image" [^>]*><div [^>]*class="salmon-viz salmon-qr-code"[^>]*role="img"[^>]*data-renderer="canvas"/);
+    assert.match(html, /<canvas [^>]*aria-hidden="true"><\/canvas><div class="salmon-qr-code-logo"[^>]*><img class="salmon-qr-code-logo-image" crossorigin="anonymous" src="\/a.png" alt=""\/>/i);
     assert.match(html, /class="salmon-qr-code-caption"[^>]*>API</);
     assert.match(render(createElement(QRCode, { value: '', renderer: 'canvas' })), /^<svg [^>]*data-invalid/);
   });
