@@ -55,7 +55,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'आत्ता',
   apply: 'लागू करा',
   cancel: 'रद्द करा',
-  presets: 'पूर्वनिर्धारित श्रेणी',
+  presets: 'पूर्वनिर्धारित पर्याय',
   removeDate: 'काढून टाका: {date}',
   moreDates: '+{count}',
 });

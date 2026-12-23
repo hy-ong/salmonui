@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { VENDOR_PATTERN } from '../../../tooling/checks/planning-tokens.mjs';
 import { expect, test, type Page } from '@playwright/test';
+import { expectBudget } from '../../../tests/browser/budget';
 import { loadSectionDocs, sitePaths } from '../lib/catalog.mjs';
 import { LANDING_ENVIRONMENT, LANDING_METRICS } from '../lib/landing-metrics';
 import { demosSettled } from './hydrated';
@@ -87,7 +88,23 @@ test('hero grid server-renders, hydrates over 10,000 seeded rows and sorts', asy
   expect(problems).toEqual([]);
 });
 
-test('Load 1,000,000 rows paints its first frame within the mount budget without layout shift', async ({ page }) => {
+/** Clicks "Load 1,000,000 rows"; resolves to the time to the first painted frame, in ms. */
+async function loadMillion(page: Page): Promise<number> {
+  await hero(page).getByRole('button', { name: 'Load 1,000,000 rows' }).click();
+  const timing = hero(page).locator('[data-first-frame-ms]');
+  await expect(timing).toBeVisible({ timeout: 60_000 });
+  return Number(await timing.getAttribute('data-first-frame-ms'));
+}
+
+test('Load 1,000,000 rows paints its first frame within the mount budget', { tag: '@perf' }, async ({ page }) => {
+  test.setTimeout(180_000);
+  await openLanding(page);
+  const frameMs = await loadMillion(page);
+  console.log(`[perf] landing hero 1,000,000-row swap: first frame ${frameMs} ms (budget ${MILLION_MOUNT_BUDGET_MS} ms)`);
+  expectBudget(frameMs, MILLION_MOUNT_BUDGET_MS, 'landing hero 1,000,000-row swap: first frame', { strict: true });
+});
+
+test('Load 1,000,000 rows swaps the rows without layout shift', async ({ page }) => {
   test.setTimeout(180_000);
   const problems = collectProblems(page);
   await observeLayoutShift(page);
@@ -95,13 +112,7 @@ test('Load 1,000,000 rows paints its first frame within the mount budget without
   const frame = hero(page).locator('.lp-hero-grid__frame');
   const before = await frame.boundingBox();
 
-  await hero(page).getByRole('button', { name: 'Load 1,000,000 rows' }).click();
-  const timing = hero(page).locator('[data-first-frame-ms]');
-  await expect(timing).toBeVisible({ timeout: 60_000 });
-  const frameMs = Number(await timing.getAttribute('data-first-frame-ms'));
-  console.log(`[perf] landing hero 1,000,000-row swap: first frame ${frameMs} ms (budget ${MILLION_MOUNT_BUDGET_MS} ms)`);
-  expect(frameMs).toBeGreaterThan(0);
-  expect(frameMs).toBeLessThan(MILLION_MOUNT_BUDGET_MS);
+  expect(await loadMillion(page)).toBeGreaterThan(0);
 
   await expect(hero(page).locator('[data-hero-rows]')).toHaveAttribute('data-hero-rows', '1000000');
   // Header rows (column headers and the filter row) plus 1,000,000 data rows.

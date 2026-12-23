@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Praegu',
   apply: 'Rakenda',
   cancel: 'Loobu',
-  presets: 'Valmisvahemikud',
+  presets: 'Valmisvalikud',
   removeDate: 'Eemalda: {date}',
   moreDates: '+{count}',
 });

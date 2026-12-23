@@ -50,8 +50,9 @@ function storeScheme(scheme: SalmonColorScheme): void {
  * renders (`data-salmon-theme` = the site theme's hash, from
  * `getThemeHash` on the server; `data-salmon-color-scheme` only for an
  * explicit light or dark), without shipping `ThemeProvider` and the theme
- * derivation to the browser: the CSS comes from the layout's server
- * `ThemeStyle`, and nothing on the site reads the theme context. The scheme starts at `auto` on the server and in the
+ * derivation to the browser: the CSS comes from `/theme.css`
+ * (app/theme.css/route.ts), and nothing on the site reads the theme context.
+ * The scheme starts at `auto` on the server and in the
  * first client render (no stored preference is read during render), so
  * hydration matches; a stored choice is applied in an effect after
  * hydration. There is no pre-hydration script, so a brief flash from `auto`

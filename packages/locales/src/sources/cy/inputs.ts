@@ -129,7 +129,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'Fformat lliw',
   solid: 'Solet',
   gradient: 'Graddiant',
-  stop: 'Arosfan lliw {0}',
+  stop: 'Pwynt lliw {0}',
   colorName,
   hueName,
 });

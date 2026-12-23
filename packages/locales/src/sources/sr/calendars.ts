@@ -58,7 +58,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Сада',
   apply: 'Примени',
   cancel: 'Откажи',
-  presets: 'Понуђени периоди',
+  presets: 'Понуђене опције',
   removeDate: 'Уклони: {date}',
   moreDates: '+{count}',
 });

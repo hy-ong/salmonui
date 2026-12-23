@@ -127,7 +127,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'Rəng formatı',
   solid: 'Düz rəng',
   gradient: 'Qradiyent',
-  stop: 'Rəng dayanacağı {0}',
+  stop: 'Rəng nöqtəsi {0}',
   colorName,
   hueName,
 });

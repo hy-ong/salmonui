@@ -13,11 +13,11 @@ export default function DividerDemo() {
         Plain
       </Divider>
       <p>
-        <a href="#profile">Profile</a>
+        <a href="#demo-divider-title">Profile</a>
         <Divider orientation="vertical" />
-        <a href="#billing">Billing</a>
+        <a href="#demo-divider-title">Billing</a>
         <Divider orientation="vertical" />
-        <a href="#security">Security</a>
+        <a href="#demo-divider-title">Security</a>
       </p>
     </div>
   );

@@ -32,7 +32,7 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   yearLabel: 'సంవత్సరం',
   quarterLabel: 'త్రైమాసికం',
   monthLabel: 'నెల',
-  weekLabel: 'వారము',
+  weekLabel: 'వారం',
   dayLabel: 'రోజు',
   hourLabel: 'గంట',
   minuteLabel: 'నిమిషం',
@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'ఇప్పుడు',
   apply: 'వర్తింపజేయండి',
   cancel: 'రద్దు చేయండి',
-  presets: 'ముందే సిద్ధం చేసిన పరిధులు',
+  presets: 'ముందే సిద్ధం చేసిన ఎంపికలు',
   removeDate: 'తీసివేయండి: {date}',
   moreDates: '+{count}',
 });

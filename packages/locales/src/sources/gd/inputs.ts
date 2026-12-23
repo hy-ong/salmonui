@@ -86,7 +86,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
     few: 'Chaidh {0} faidhlichean a chur ris',
     other: 'Chaidh {0} faidhle a chur ris',
   },
-  preparing: '’Ga phròiseasadh',
+  preparing: 'Ga phròiseasadh',
   queued: 'Deiseil',
   uploading: 'Ga luchdadh suas',
   uploaded: 'Air a luchdadh suas',
@@ -138,7 +138,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'Fòrmat datha',
   solid: 'Aon-dathach',
   gradient: 'Caisead',
-  stop: 'Stad datha {0}',
+  stop: 'Puing datha {0}',
   colorName,
   hueName,
 });

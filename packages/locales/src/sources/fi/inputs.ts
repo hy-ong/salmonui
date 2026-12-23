@@ -128,7 +128,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'Värimuoto',
   solid: 'Yksivärinen',
   gradient: 'Liukuväri',
-  stop: 'Väripysäytin {0}',
+  stop: 'Väripiste {0}',
   colorName,
   hueName,
 });

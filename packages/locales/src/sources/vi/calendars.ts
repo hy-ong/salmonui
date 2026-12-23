@@ -53,7 +53,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Bây giờ',
   apply: 'Áp dụng',
   cancel: 'Hủy',
-  presets: 'Khoảng có sẵn',
+  presets: 'Lựa chọn có sẵn',
   removeDate: 'Gỡ bỏ {date}',
   moreDates: '+{count}',
 });

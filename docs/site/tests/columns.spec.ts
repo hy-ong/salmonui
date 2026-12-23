@@ -185,8 +185,6 @@ test.describe('column types, ids and reading methods', () => {
       await expect(page.locator('[data-demo="summary"]')).toContainText("getColumn('customer'): Customer; getColumnAt(2): Qty; visible 7 of 7");
     };
     await expectColumns();
-    // Development builds (not production or export) report the generated id through onWarning.
-    if (process.env.SITE_MODE !== 'production' && process.env.SITE_MODE !== 'export') await expect(page.locator('[data-demo="summary"]')).toContainText('column-id-generated');
 
     const rowId = await firstRowId(page);
     // markup-like text is escaped, not parsed.

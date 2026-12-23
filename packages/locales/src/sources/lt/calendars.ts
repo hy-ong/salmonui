@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Dabar',
   apply: 'Taikyti',
   cancel: 'Atšaukti',
-  presets: 'Parengti intervalai',
+  presets: 'Parengtos parinktys',
   removeDate: 'Pašalinti: {date}',
   moreDates: '+{count}',
 });

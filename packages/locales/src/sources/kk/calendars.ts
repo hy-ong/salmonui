@@ -29,7 +29,7 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   secondPlaceholder: '––',
   dayPeriodPlaceholder: 'AM',
   yearLabel: 'жыл',
-  quarterLabel: 'ширек',
+  quarterLabel: 'тоқсан',
   monthLabel: 'ай',
   weekLabel: 'апта',
   dayLabel: 'күн',
@@ -53,7 +53,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Қазір',
   apply: 'Қолдану',
   cancel: 'Бас тарту',
-  presets: 'Дайын ауқымдар',
+  presets: 'Дайын опциялар',
   removeDate: 'Алып тастау: {date}',
   moreDates: '+{count}',
 });

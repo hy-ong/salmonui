@@ -129,7 +129,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'Krāsas formāts',
   solid: 'Vienkrāsaina',
   gradient: 'Gradients',
-  stop: 'Krāsas pietura {0}',
+  stop: 'Krāsas punkts {0}',
   colorName,
   hueName,
 });

@@ -153,7 +153,7 @@ the page scrolls unless you set `lockScroll`.
 
 The button texts and the close label come from `localeText`
 (`previous`, `next`, `finish`, `close`), on the Tour or for every Tour through
-the `tour` family of [LocaleProvider](/docs/locale-provider):
+the `tour` family of [LocaleProvider](/docs/data-grid/locale-provider):
 
 ```tsx
 <Tour steps={steps} localeText={{ next: 'Continue', finish: 'Got it' }} />

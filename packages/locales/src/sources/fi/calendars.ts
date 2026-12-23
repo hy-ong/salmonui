@@ -30,7 +30,7 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   secondPlaceholder: '––',
   dayPeriodPlaceholder: 'ap.',
   yearLabel: 'vuosi',
-  quarterLabel: 'neljännesvuosi',
+  quarterLabel: 'vuosineljännes',
   monthLabel: 'kuukausi',
   weekLabel: 'viikko',
   dayLabel: 'päivä',
@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Nyt',
   apply: 'Käytä',
   cancel: 'Peruuta',
-  presets: 'Valmiit ajanjaksot',
+  presets: 'Valmiit vaihtoehdot',
   removeDate: 'Poista: {date}',
   moreDates: '+{count}',
 });

@@ -302,6 +302,6 @@ export const barcode: LocalePack['barcode'] = /* @__PURE__ */ Object.freeze({
   dotCapacity: 'DotCode ဒေတာသည် အစက် 200 x 200 တွင် မဆံ့ပါ',
   qrLoading: 'ဖွင့်နေသည်',
   qrExpired: 'QR ကုဒ် သက်တမ်းကုန်သွားပါပြီ',
-  qrRefresh: 'ပြန်လည်စတင်ရန်',
+  qrRefresh: 'ပြန်လည်ဆန်းသစ်ရန်',
   qrScanned: 'စကင်ဖတ်ပြီးပါပြီ',
 });

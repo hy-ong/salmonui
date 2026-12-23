@@ -133,7 +133,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'Színformátum',
   solid: 'Egyszínű',
   gradient: 'Színátmenet',
-  stop: '{0}. színmegálló',
+  stop: '{0}. színpont',
   colorName,
   hueName,
 });

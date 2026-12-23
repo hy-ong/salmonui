@@ -128,7 +128,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'Värvivorming',
   solid: 'Ühtlane',
   gradient: 'Üleminek',
-  stop: 'Värvipeatus {0}',
+  stop: 'Värvipunkt {0}',
   colorName,
   hueName,
 });

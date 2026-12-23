@@ -59,7 +59,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Tagad',
   apply: 'Lietot',
   cancel: 'Atcelt',
-  presets: 'Sagatavotie diapazoni',
+  presets: 'Sagatavotās opcijas',
   removeDate: 'Noņemt: {date}',
   moreDates: '+{count}',
 });

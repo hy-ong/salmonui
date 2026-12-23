@@ -6,8 +6,7 @@ import { demosSettled } from './hydrated';
 // `columns` identity re-renders no header or cell; focus moves and
 // single-row selection re-render only the affected cells.
 
-// The hook exists only in development builds (SITE_MODE=dev, the default).
-test.skip(process.env.SITE_MODE === 'production' || process.env.SITE_MODE === 'export', 'the devtools hook is compiled out of production builds');
+// SITE_MODE=dev only: the hook is compiled out of production builds.
 
 async function open(page: Page): Promise<string[]> {
   const problems: string[] = [];

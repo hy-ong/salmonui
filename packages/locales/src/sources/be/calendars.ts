@@ -59,7 +59,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Цяпер',
   apply: 'Ужыць',
   cancel: 'Скасаваць',
-  presets: 'Гатовыя дыяпазоны',
+  presets: 'Гатовыя варыянты',
   removeDate: 'Выдаліць: {date}',
   moreDates: '+{count}',
 });

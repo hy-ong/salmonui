@@ -60,7 +60,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Zdaj',
   apply: 'Uporabi',
   cancel: 'Prekliči',
-  presets: 'Vnaprej določeni obsegi',
+  presets: 'Vnaprej določene možnosti',
   removeDate: 'Odstrani: {date}',
   moreDates: '+{count}',
 });

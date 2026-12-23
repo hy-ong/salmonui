@@ -101,7 +101,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Numri i skedarëve është më i madh se {0}',
   upload: 'Ngarkimi dështoi',
   remove: 'Heqja dështoi',
-  previewFile: 'Parashiko: {0}',
+  previewFile: 'Shiko paraprakisht: {0}',
   downloadFile: 'Shkarko: {0}',
   rejected: 'Skedari u refuzua',
 });
@@ -136,7 +136,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'Formati i ngjyrës',
   solid: 'E njëtrajtshme',
   gradient: 'Gradient',
-  stop: 'Ndalesa e ngjyrës {0}',
+  stop: 'Pika e ngjyrës {0}',
   colorName,
   hueName,
 });

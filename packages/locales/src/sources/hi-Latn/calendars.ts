@@ -30,7 +30,7 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   secondPlaceholder: '––',
   dayPeriodPlaceholder: 'AM',
   yearLabel: 'saal',
-  quarterLabel: 'quarter',
+  quarterLabel: 'timaahi',
   monthLabel: 'mahina',
   weekLabel: 'hafta',
   dayLabel: 'din',
@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Abhi',
   apply: 'Lagu karein',
   cancel: 'Cancel karein',
-  presets: 'Pehle se tay ranges',
+  presets: 'Pehle se tay options',
   removeDate: 'Hataayein: {date}',
   moreDates: '+{count}',
 });

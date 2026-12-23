@@ -59,7 +59,7 @@ export const transfer: LocalePack['transfer'] = /* @__PURE__ */ Object.freeze({
   sourceList: 'Verfügbar',
   targetList: 'Ausgewählt',
   moveToTarget: 'Zur Auswahl verschieben',
-  moveToSource: 'Zurück zu verfügbaren verschieben',
+  moveToSource: 'Zurück zu den Verfügbaren verschieben',
   remove: '{label} entfernen',
   selectAll: 'Alle auswählen',
   searchLabel: 'Suchen',

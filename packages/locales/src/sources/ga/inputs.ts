@@ -130,7 +130,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'Formáid datha',
   solid: 'Aondathach',
   gradient: 'Grádán',
-  stop: 'Stad datha {0}',
+  stop: 'Pointe datha {0}',
   colorName,
   hueName,
 });

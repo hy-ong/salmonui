@@ -139,7 +139,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'Oblika zapisa barve',
   solid: 'Enobarvno',
   gradient: 'Preliv',
-  stop: 'Barvna postaja {0}',
+  stop: 'Barvna točka {0}',
   colorName,
   hueName,
 });

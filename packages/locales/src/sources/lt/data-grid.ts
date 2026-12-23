@@ -18,7 +18,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Pasirinkti visas eilutes',
   selectionColumnHeader: 'Pasirinkimas',
   rowsSelected: { one: 'Pasirinkta {count} eilutė', few: 'Pasirinktos {count} eilutės', other: 'Pasirinkta {count} eilučių' },
-  invertSelection: 'Invertuoti žymėjimą',
+  invertSelection: 'Invertuoti pasirinkimą',
   selectionCleared: 'Pasirinkimas išvalytas',
   allRowsSelected: 'Pasirinktos visos eilutės: {count}',
   sortAscending: 'Rikiuoti didėjančiai',

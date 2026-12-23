@@ -135,7 +135,7 @@ export const colorPicker: LocalePack['colorPicker'] = /* @__PURE__ */ Object.fre
   format: 'Usoro agba',
   solid: 'Otu agba',
   gradient: 'Ngwakọta agba',
-  stop: 'Nkwụsị agba {0}',
+  stop: 'Ebe nkwụsị agba {0}',
   colorName,
   hueName,
 });

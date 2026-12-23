@@ -6,7 +6,7 @@ export default function TypographyDemo() {
     <Stack gap={3}>
       <Title level={2}>Release notes</Title>
       <Paragraph>
-        Press <Text keyboard>Ctrl</Text> <Text keyboard>K</Text> to search, or read the <Link href="#typography">changelog</Link>.
+        Press <Text keyboard>Ctrl</Text> <Text keyboard>K</Text> to search, or read the <Link href="#demo-typography-title">changelog</Link>.
       </Paragraph>
       <Stack direction="horizontal" gap={4} wrap>
         <Text strong>Strong</Text>
@@ -23,7 +23,7 @@ export default function TypographyDemo() {
         <Text tone="warning">Warning</Text>
         <Text tone="danger">Danger</Text>
         <Text disabled>Disabled</Text>
-        <Link href="#typography" disabled>
+        <Link href="#demo-typography-title" disabled>
           Disabled link
         </Link>
       </Stack>

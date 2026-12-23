@@ -38,8 +38,8 @@ export const image: LocalePack['image'] = /* @__PURE__ */ Object.freeze({
   zoomOut: 'Kiçelt',
   rotateLeft: 'Çepe aýla',
   rotateRight: 'Saga aýla',
-  flipHorizontal: 'Keseligine şekillendir',
-  flipVertical: 'Dikligine şekillendir',
+  flipHorizontal: 'Keseligine öwür',
+  flipVertical: 'Dikligine öwür',
   reset: 'Başlangyç ýagdaýa getir',
 });
 

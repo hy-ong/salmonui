@@ -95,17 +95,17 @@ export const LIMITS = {
    */
   referencePageBytes: 400 * KB,
   referencePageGzip: 64 * KB,
-  landingCeilingGzip: 250 * KB,
+  /** 250 -> 260 KB (2026-12-23, 0.8.0): the new features of the grid the landing page shows, measured 255.0 KB. */
+  landingCeilingGzip: 260 * KB,
 };
 
 /**
- * Recorded landing first-load JavaScript (gzip bytes): second
- * measurement, 2026-11-23 on 828c50b (242.9 KB),
- * after the render feature split (the first, on 28f7982, was 289.6 KB).
- * The landing limit is this value + 10%, never above the 250 KB ceiling
- * (restored 2026-11-23 after the split; 350 KB from 2026-11-16 until then).
+ * Recorded landing first-load JavaScript (gzip bytes): 2026-12-23, 0.8.0
+ * (255.0 KB; 246.1 KB in 0.7.0, 242.9 KB on 2026-11-23). All of the growth
+ * is in the initial code of `@salmonui/data-grid`, which has its own budget.
+ * The landing limit is this value + 10%, never above the ceiling.
  */
-export const LANDING_RECORDED_GZIP = 248738;
+export const LANDING_RECORDED_GZIP = 261072;
 
 /** Landing first-load limit: recorded + 10%, never above the ceiling. */
 export function landingLimit(recorded = LANDING_RECORDED_GZIP, ceiling = LIMITS.landingCeilingGzip) {

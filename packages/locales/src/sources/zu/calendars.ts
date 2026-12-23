@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Manje',
   apply: 'Sebenzisa',
   cancel: 'Khansela',
-  presets: 'Amabanga asethiwe',
+  presets: 'Izinketho ezisethiwe',
   removeDate: 'Susa: {date}',
   moreDates: '+{count}',
 });

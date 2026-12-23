@@ -30,7 +30,7 @@ export const dateField: LocalePack['dateField'] = /* @__PURE__ */ Object.freeze(
   // The day periods of `Intl`: ກ່ອນທ່ຽງ and ຫຼັງທ່ຽງ.
   dayPeriodPlaceholder: 'ກ່ອນທ່ຽງ',
   yearLabel: 'ປີ',
-  quarterLabel: 'ໄຕຣມາດ',
+  quarterLabel: 'ໄຕມາດ',
   monthLabel: 'ເດືອນ',
   weekLabel: 'ອາທິດ',
   dayLabel: 'ວັນທີ',
@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'ດຽວນີ້',
   apply: 'ນຳໃຊ້',
   cancel: 'ຍົກເລີກ',
-  presets: 'ຊ່ວງທີ່ກຳນົດໄວ້',
+  presets: 'ຕົວເລືອກທີ່ກຳນົດໄວ້',
   removeDate: 'ເອົາ {date} ອອກ',
   moreDates: '+{count}',
 });

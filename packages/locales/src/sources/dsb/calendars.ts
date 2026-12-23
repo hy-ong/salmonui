@@ -54,7 +54,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Něnto',
   apply: 'Nałožyś',
   cancel: 'Pśetergnuś',
-  presets: 'Pśeddefiněrowane wobceŕki',
+  presets: 'Pśeddefiněrowane nastajenja',
   removeDate: 'Wótwónoźeś: {date}',
   moreDates: '+{count}',
 });

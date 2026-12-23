@@ -20,7 +20,7 @@ export const dataGrid: LocalePack['dataGrid'] = /* @__PURE__ */ Object.freeze({
   selectAllRows: 'Dewis pob rhes',
   selectionColumnHeader: 'Dewis',
   rowsSelected: { zero: '{count} rhes wedi’u dewis', one: '{count} rhes wedi’i dewis', two: '{count} res wedi’u dewis', few: '{count} rhes wedi’u dewis', many: '{count} rhes wedi’u dewis', other: '{count} rhes wedi’u dewis' },
-  invertSelection: "Gwrthdroi'r dewis",
+  invertSelection: 'Gwrthdroi’r dewis',
   selectionCleared: 'Cliriwyd y dewis',
   allRowsSelected: 'Dewiswyd pob rhes ({count})',
   sortAscending: 'Trefnu’n esgynnol',

@@ -93,7 +93,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   tooMany: 'Fayllar soni chegarasi: {0}',
   upload: 'Yuklab boʻlmadi',
   remove: 'Olib tashlab boʻlmadi',
-  previewFile: 'Oldindan ko‘rish: {0}',
+  previewFile: 'Oldindan koʻrish: {0}',
   downloadFile: 'Yuklab olish: {0}',
   rejected: 'Fayl rad etildi',
 });

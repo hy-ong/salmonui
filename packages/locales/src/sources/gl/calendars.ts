@@ -53,7 +53,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   now: 'Agora',
   apply: 'Aplicar',
   cancel: 'Cancelar',
-  presets: 'Intervalos predefinidos',
+  presets: 'Opcións predefinidas',
   removeDate: 'Quitar {date}',
   moreDates: '+{count}',
 });
