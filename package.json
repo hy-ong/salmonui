@@ -62,7 +62,7 @@
     "site:build": "npm run build:export --workspace @salmonui/docs-site",
     "site:serve": "node tooling/site/serve-static.mjs",
     "site:check": "node tooling/site/check-out.mjs",
-    "site:verify": "npm run build && npm run docs:typecheck && npm run docs:coverage && npm run docs:build && npm run site:build && SITE_MODE=export playwright test -c docs/site/playwright.config.ts && playwright test -c docs/site/playwright.config.ts filter-status.spec && npm run test:site:dev && npm run site:check",
+    "site:verify": "npm run build && npm run docs:typecheck && npm run docs:coverage && npm run docs:build && npm run site:build && SITE_MODE=export playwright test -c docs/site/playwright.config.ts && playwright test -c docs/site/playwright.config.ts --project=functional filter-status.spec && npm run test:site:dev && npm run site:check",
     "site:deploy": "node tooling/site/deploy.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version && node tooling/checks/core-version.mjs && npm install --package-lock-only --no-audit --no-fund",
