@@ -7,6 +7,7 @@
 // calls `onResize`; React state changes once, on release (`onSizesChange`).
 
 import { Children, isValidElement, useId, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode, type Ref, type TransitionEvent } from 'react';
+import { useDisabled } from '@salmonui/core/internal/config';
 import { startPointerDrag } from '@salmonui/core/internal/pointer-drag';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
@@ -158,7 +159,8 @@ const CHEVRONS = { horizontal: ['M10 4 6 8l4 4', 'm6 4 4 4-4 4'], vertical: ['m4
 
 /** Splitter (`.salmon-splitter`, `data-orientation`). */
 export function Splitter(props: SplitterProps): ReactElement {
-  const { children, panes: panesProp, orientation = 'horizontal', sizes: sizesProp, defaultSizes, onSizesChange, onResizeStart, onResize, disabled, collapseIcon, unmountCollapsed, animated, lazy, handleIcon, onSeparatorDoubleClick, resetOnDoubleClick, localeText: ownText, className, ref, ...rest } = props;
+  const { children, panes: panesProp, orientation = 'horizontal', sizes: sizesProp, defaultSizes, onSizesChange, onResizeStart, onResize, disabled: ownDisabled, collapseIcon, unmountCollapsed, animated, lazy, handleIcon, onSeparatorDoubleClick, resetOnDoubleClick, localeText: ownText, className, ref, ...rest } = props;
+  const disabled = useDisabled(ownDisabled);
   const localeText = useLocaleText('splitter', ownText);
   const panes: Pane[] = panesProp
     ? [...panesProp]

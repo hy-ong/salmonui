@@ -1,6 +1,6 @@
 import { expectStylesheet } from '@salmonui/core/internal/dev';
 // `@salmonui/layout/descriptions`: Descriptions, label and value pairs of a record.
-// Server-safe: no 'use client' and no hooks in the graph.
+// Renders in Server Components; its client island reads `ConfigProvider`.
 export { Descriptions } from './descriptions/Descriptions.js';
 export type { DescriptionsProps, DescriptionsItem, DescriptionsPart, DescriptionsBreakpoint, DescriptionsResponsive } from './descriptions/Descriptions.js';
 

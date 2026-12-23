@@ -2,6 +2,7 @@
 // keyframes (styles/motion-spin.css); the app-wide indicator is read by the
 // client island in ./Indicator.
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';
+import { Sized } from '@salmonui/core/internal/sized';
 import { SpinnerIndicator } from './Indicator.js';
 
 /** Spinner metric set; a number is the diameter in pixels. */
@@ -60,7 +61,7 @@ export interface SpinnerProps extends Omit<HTMLAttributes<HTMLElement>, 'childre
  * label; `<Spinner loading={pending}>{content}</Spinner>` covers content while
  * `loading` is true.
  */
-export function Spinner({ label, showLabel, size = 'md', loading = true, overlay, indicator, delay, fullscreen, percent, children, className, style, ref, ...rest }: SpinnerProps) {
+export function Spinner({ label, showLabel, size, loading = true, overlay, indicator, delay, fullscreen, percent, children, className, style, ref, ...rest }: SpinnerProps) {
   // `own`: no children, so the spinner itself is the root and takes the DOM props.
   const own = children == null || children === false;
   const custom = typeof size === 'number' ? ({ '--salmon-spinner-size': `${size}px` } as CSSProperties) : undefined;
@@ -68,12 +69,14 @@ export function Spinner({ label, showLabel, size = 'md', loading = true, overlay
   const progress = label && value !== undefined;
   const delayed = delay ? ({ '--salmon-spinner-delay': `${delay}ms` } as CSSProperties) : undefined;
   const spinner = loading ? (
-    <span
+    <Sized
+      as="span"
+      fallback="md"
       {...(own ? rest : null)}
       ref={own ? ref : undefined}
       className={own && className ? `salmon-spinner ${className}` : 'salmon-spinner'}
       style={own ? { ...style, ...custom, ...delayed } : { ...custom, ...delayed }}
-      data-size={custom ? undefined : size}
+      data-size={typeof size === 'number' ? null : size}
       data-overlay={overlay || fullscreen || !own ? '' : undefined}
       data-fullscreen={fullscreen ? '' : undefined}
       data-delay={delayed ? '' : undefined}
@@ -88,7 +91,7 @@ export function Spinner({ label, showLabel, size = 'md', loading = true, overlay
         <span className="salmon-spinner__ring" data-percent={value ?? 'auto'} style={value === undefined ? undefined : ({ '--salmon-spinner-percent': value } as CSSProperties)} />
       )}
       {label && (showLabel || !progress) ? <span className={showLabel ? 'salmon-spinner__label' : 'salmon-visually-hidden'}>{label}</span> : null}
-    </span>
+    </Sized>
   ) : null;
   return own ? (
     spinner

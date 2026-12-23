@@ -1,6 +1,6 @@
 import { expectStylesheet } from '@salmonui/core/internal/dev';
 // `@salmonui/layout/table`: Table, a native semantic table for form-style rows.
-// Server-safe: no 'use client' and no hooks in the graph.
+// Renders in Server Components; its client island reads `ConfigProvider`.
 export { Table } from './table/Table.js';
 export type { TableProps } from './table/Table.js';
 

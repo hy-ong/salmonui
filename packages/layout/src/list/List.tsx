@@ -1,12 +1,15 @@
 // List: the display list, a
 // `<ul>` / `<ol>` with classes, no JavaScript behavior. Selection lists are
-// `Listbox` (`@salmonui/dropdowns/listbox`). Server-safe. Item layout (a leading
+// `Listbox` (`@salmonui/dropdowns/listbox`). Renders in Server Components: the
+// element (`Sized`) and the provider's empty state are client islands. Item layout (a leading
 // `Avatar`, a trailing `Badge`) is CSS on `.salmon-list-item`: a flex row
 // whose `.salmon-list-item-description` children wrap under the label. With a
 // header, footer, border or loading state the list sits in a
 // `.salmon-list-frame`; its DOM props stay on the `<ul>` / `<ol>`.
 
 import { Children, cloneElement, isValidElement, type CSSProperties, type HTMLAttributes, type LiHTMLAttributes, type ReactElement, type ReactNode } from 'react';
+import { Sized } from '@salmonui/core/internal/sized';
+import { ConfigEmpty } from './config-empty.js';
 import { spacing, type SpacingValue } from '../internal/spacing.js';
 
 export interface ListProps<T = unknown> extends HTMLAttributes<HTMLUListElement | HTMLOListElement> {
@@ -82,10 +85,10 @@ export function List<T = unknown>(props: ListProps<T>): ReactElement | null {
       : children;
   const hasItems = !none && Children.toArray(content).length > 0;
   const skeletons = loading === true && !hasItems;
-  const Tag = ordered ? 'ol' : 'ul';
   const list =
     none || skeletons ? null : (
-      <Tag
+      <Sized
+        as={ordered ? 'ol' : 'ul'}
         {...rest}
         style={columns === undefined ? style : ({ '--salmon-list-own-columns': columns, '--salmon-list-own-gap': spacing(gap ?? 4), ...style } as CSSProperties)}
         className={className ? `salmon-list ${className}` : 'salmon-list'}
@@ -95,15 +98,15 @@ export function List<T = unknown>(props: ListProps<T>): ReactElement | null {
         data-columns={columns}
       >
         {content}
-      </Tag>
+      </Sized>
     );
   // A given prop frames the list even while it is null or false, so toggling it does not remount the items.
-  if ([header, footer, loadMore, pagination, empty, loading, bordered].every((value) => value === undefined)) return list;
+  if ([header, footer, loadMore, pagination, empty, loading, bordered].every((value) => value === undefined)) return none ? <ConfigEmpty framed /> : list;
   return (
     <div className="salmon-list-frame" data-bordered={bordered ? '' : undefined} aria-busy={loading || undefined}>
       {band('header', header)}
       {skeletons ? skeleton() : list}
-      {none && !loading ? band('empty', empty) : null}
+      {none && !loading ? empty === undefined ? <ConfigEmpty /> : band('empty', empty) : null}
       {band('footer', footer)}
       {band('load-more', loadMore)}
       {band('pagination', pagination)}
