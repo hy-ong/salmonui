@@ -5,6 +5,7 @@
 //   search   searchable lists
 //   paged    pageSize={3}
 //   oneway   oneWay with two chosen items
+//   custom   oneWay with both lists drawn by renderList, in a 24rem box
 //
 // Every value change is recorded in `window.__transferChanges`.
 import { StrictMode, useState } from 'react';
@@ -12,7 +13,7 @@ import { createRoot } from 'react-dom/client';
 import '@salmonui/core/styles.css';
 import '@salmonui/dropdowns/transfer/styles.css';
 import './app.css';
-import { Transfer, type TransferKey } from '@salmonui/dropdowns/transfer';
+import { Transfer, type TransferKey, type TransferListRenderProps } from '@salmonui/dropdowns/transfer';
 
 declare global {
   interface Window {
@@ -36,9 +37,9 @@ const fruits = [
 ];
 
 function Page() {
-  const [value, setValue] = useState<readonly TransferKey[]>(scenario === 'oneway' ? ['banana', 'fig'] : ['grape']);
+  const [value, setValue] = useState<readonly TransferKey[]>(scenario === 'oneway' || scenario === 'custom' ? ['banana', 'fig'] : ['grape']);
   return (
-    <section dir={params.get('dir') === 'rtl' ? 'rtl' : 'ltr'} data-salmon-a11y-root="">
+    <section style={scenario === 'custom' ? { inlineSize: '24rem' } : undefined} dir={params.get('dir') === 'rtl' ? 'rtl' : 'ltr'} data-salmon-a11y-root="">
       <Transfer
         data={fruits}
         value={value}
@@ -48,8 +49,28 @@ function Page() {
         }}
         aria-label="Fruit"
         searchable={scenario === 'search'}
-        oneWay={scenario === 'oneway'}
+        oneWay={scenario === 'oneway' || scenario === 'custom'}
         {...(scenario === 'paged' ? { pageSize: 3 } : {})}
+        {...(scenario === 'custom'
+          ? {
+              renderList: ({ side, items, selectedValues, onItemSelect, onItemsRemove }: TransferListRenderProps<(typeof fruits)[number]>) => (
+                <ul>
+                  {items.map((item) => (
+                    <li key={item.value}>
+                      {side === 'source' ? (
+                        <label>
+                          <input type="checkbox" checked={selectedValues.includes(item.value)} onChange={(event) => onItemSelect(item.value, event.target.checked)} />
+                          {item.label}
+                        </label>
+                      ) : (
+                        <button type="button" onClick={() => onItemsRemove([item.value])}>{`Drop ${item.label}`}</button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ),
+            }
+          : {})}
       />
       <output data-testid="value">{value.join(',')}</output>
     </section>

@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes, ReactNode, Ref, UIEvent } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref, RefCallback, UIEvent } from 'react';
 import type { ListboxEventSource, ListboxItemState, ListboxKey } from '../listbox/types.js';
 import type { TransferLocaleText } from './locale.js';
 
@@ -35,6 +35,10 @@ export interface TransferListRenderProps<T> {
   readonly disabled: boolean;
   readonly onItemSelect: (value: TransferKey, selected: boolean) => void;
   readonly onItemsSelect: (values: readonly TransferKey[], selected: boolean) => void;
+  /** Moves items of the target list back to the source list (`oneWay` rows). Does nothing for the source list. */
+  readonly onItemsRemove: (values: readonly TransferKey[]) => void;
+  /** `ref` of the element that takes focus when items move to this list (it needs a `tabIndex`). Default: the scroll container around the list. */
+  readonly listRef: RefCallback<HTMLElement>;
   /** `id` of the element naming this list, for `aria-labelledby`. */
   readonly labelId: string;
 }
