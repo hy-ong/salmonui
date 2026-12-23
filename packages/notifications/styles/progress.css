@@ -137,8 +137,9 @@
   background-size: 16px 16px, auto;
 }
 
+/* Shapes with two ends: the last segment reaches the end, with no gap after it. */
 .salmon-progress[data-segments][data-shape='linear'] .salmon-progress-track {
-  mask: repeating-linear-gradient(90deg, #000 0 calc(100% / var(--salmon-progress-segments) - var(--salmon-progress-segment-gap, 3px)), transparent 0 calc(100% / var(--salmon-progress-segments)));
+  mask: repeating-linear-gradient(90deg, #000 0 calc((100% + var(--salmon-progress-segment-gap, 3px)) / var(--salmon-progress-segments) - var(--salmon-progress-segment-gap, 3px)), transparent 0 calc((100% + var(--salmon-progress-segment-gap, 3px)) / var(--salmon-progress-segments)));
 }
 
 /* Linear only: the circular and semicircle bars are SVG circles with their
@@ -257,11 +258,11 @@
 }
 
 .salmon-progress[data-segments][data-shape='semicircle'] .salmon-progress-svg {
-  mask: repeating-conic-gradient(from -90deg at 50% 100%, #000 0 calc(180deg / var(--salmon-progress-segments) - var(--salmon-progress-segment-gap, 3deg)), transparent 0 calc(180deg / var(--salmon-progress-segments)));
+  mask: repeating-conic-gradient(from -90deg at 50% 100%, #000 0 calc((180deg + var(--salmon-progress-segment-gap, 3deg)) / var(--salmon-progress-segments) - var(--salmon-progress-segment-gap, 3deg)), transparent 0 calc((180deg + var(--salmon-progress-segment-gap, 3deg)) / var(--salmon-progress-segments)));
 }
 
 .salmon-progress[data-segments][data-shape='dashboard'] .salmon-progress-svg {
-  mask: repeating-conic-gradient(from calc(var(--salmon-progress-start) + 90deg), #000 0 calc((360deg - var(--salmon-progress-gap)) / var(--salmon-progress-segments) - var(--salmon-progress-segment-gap, 4deg)), transparent 0 calc((360deg - var(--salmon-progress-gap)) / var(--salmon-progress-segments)));
+  mask: repeating-conic-gradient(from calc(var(--salmon-progress-start) + 90deg), #000 0 calc((360deg - var(--salmon-progress-gap) + var(--salmon-progress-segment-gap, 4deg)) / var(--salmon-progress-segments) - var(--salmon-progress-segment-gap, 4deg)), transparent 0 calc((360deg - var(--salmon-progress-gap) + var(--salmon-progress-segment-gap, 4deg)) / var(--salmon-progress-segments)));
 }
 
 .salmon-progress[data-indeterminate]:not([data-shape='linear']) .salmon-progress-bar {
