@@ -19,6 +19,12 @@ describe('Image', () => {
     assert.match(out, /<button type="button" class="salmon-image-cover" aria-haspopup="dialog" aria-label="Preview: Harbor">/);
   });
 
+  it('a progress placeholder is a progressbar, clamped to 100', () => {
+    const out = html(h(Image, { src: '/a.png', alt: 'Harbor', placeholder: { progress: 140 } }));
+    assert.match(out, /<span class="salmon-image-placeholder"><span class="salmon-image-progress" role="progressbar" aria-label="Harbor" aria-valuenow="100"/);
+    assert.match(html(h(Image, { alt: 'Harbor', placeholder: { progress: 10 } })), /<img [^>]*hidden=""/);
+  });
+
   it('preview={false}, on the image or its group, renders no button; an open preview adds nothing on the server', () => {
     assert.doesNotMatch(html(h(Image, { src: '/a.png', preview: false })), /<button/);
     assert.doesNotMatch(html(h(ImagePreviewGroup, { preview: false }, h(Image, { src: '/a.png' }))), /<button/);

@@ -15,29 +15,98 @@
   --salmon-masonry-own-gap: var(--salmon-masonry-gap, var(--salmon-group-gap, 1rem));
   --salmon-masonry-own-column-gap: initial;
   --salmon-masonry-own-row-gap: initial;
+  --salmon-masonry-own-column-gap-sm: initial;
+  --salmon-masonry-own-column-gap-md: initial;
+  --salmon-masonry-own-column-gap-lg: initial;
+  --salmon-masonry-own-column-gap-xl: initial;
+  --salmon-masonry-own-column-gap-2xl: initial;
+  --salmon-masonry-own-row-gap-sm: initial;
+  --salmon-masonry-own-row-gap-md: initial;
+  --salmon-masonry-own-row-gap-lg: initial;
+  --salmon-masonry-own-row-gap-xl: initial;
+  --salmon-masonry-own-row-gap-2xl: initial;
+  --salmon-masonry-gap-now: var(--salmon-masonry-own-row-gap, var(--salmon-masonry-own-gap));
   --salmon-masonry-count: var(--salmon-masonry-own-base);
   box-sizing: border-box;
+  position: relative;
   display: grid;
   grid-template-columns: repeat(var(--salmon-masonry-count), minmax(0, 1fr));
   align-items: start;
   column-gap: var(--salmon-masonry-own-column-gap, var(--salmon-masonry-own-gap));
-  row-gap: var(--salmon-masonry-own-row-gap, var(--salmon-masonry-own-gap));
+  row-gap: var(--salmon-masonry-gap-now);
+}
+
+/* Known heights, before the script: all in one row, each below the ones above it in its column. */
+.salmon-masonry:where([data-placed]:not([data-ready])) > .salmon-masonry-item {
+  --salmon-masonry-own-column-sm: initial;
+  --salmon-masonry-own-column-md: initial;
+  --salmon-masonry-own-column-lg: initial;
+  --salmon-masonry-own-column-xl: initial;
+  --salmon-masonry-own-column-2xl: initial;
+  --salmon-masonry-own-top-sm: initial;
+  --salmon-masonry-own-top-md: initial;
+  --salmon-masonry-own-top-lg: initial;
+  --salmon-masonry-own-top-xl: initial;
+  --salmon-masonry-own-top-2xl: initial;
+  grid-row: 1;
+  grid-column: var(--salmon-masonry-own-column);
+  margin-block-start: var(--salmon-masonry-own-top);
 }
 
 @media (min-width: 640px) {
-  .salmon-masonry { --salmon-masonry-count: var(--salmon-masonry-own-sm, var(--salmon-masonry-own-base)); }
+  .salmon-masonry {
+    --salmon-masonry-count: var(--salmon-masonry-own-sm, var(--salmon-masonry-own-base));
+    --salmon-masonry-gap-now: var(--salmon-masonry-own-row-gap-sm, var(--salmon-masonry-own-row-gap, var(--salmon-masonry-own-gap)));
+    column-gap: var(--salmon-masonry-own-column-gap-sm, var(--salmon-masonry-own-column-gap, var(--salmon-masonry-own-gap)));
+  }
+  .salmon-masonry:where([data-placed]:not([data-ready])) > .salmon-masonry-item {
+    grid-column: var(--salmon-masonry-own-column-sm, var(--salmon-masonry-own-column));
+    margin-block-start: var(--salmon-masonry-own-top-sm, var(--salmon-masonry-own-top));
+  }
 }
 @media (min-width: 768px) {
-  .salmon-masonry { --salmon-masonry-count: var(--salmon-masonry-own-md, var(--salmon-masonry-own-sm, var(--salmon-masonry-own-base))); }
+  .salmon-masonry {
+    --salmon-masonry-count: var(--salmon-masonry-own-md, var(--salmon-masonry-own-sm, var(--salmon-masonry-own-base)));
+    --salmon-masonry-gap-now: var(--salmon-masonry-own-row-gap-md, var(--salmon-masonry-own-row-gap, var(--salmon-masonry-own-gap)));
+    column-gap: var(--salmon-masonry-own-column-gap-md, var(--salmon-masonry-own-column-gap, var(--salmon-masonry-own-gap)));
+  }
+  .salmon-masonry:where([data-placed]:not([data-ready])) > .salmon-masonry-item {
+    grid-column: var(--salmon-masonry-own-column-md, var(--salmon-masonry-own-column));
+    margin-block-start: var(--salmon-masonry-own-top-md, var(--salmon-masonry-own-top));
+  }
 }
 @media (min-width: 1024px) {
-  .salmon-masonry { --salmon-masonry-count: var(--salmon-masonry-own-lg, var(--salmon-masonry-own-md, var(--salmon-masonry-own-sm, var(--salmon-masonry-own-base)))); }
+  .salmon-masonry {
+    --salmon-masonry-count: var(--salmon-masonry-own-lg, var(--salmon-masonry-own-md, var(--salmon-masonry-own-sm, var(--salmon-masonry-own-base))));
+    --salmon-masonry-gap-now: var(--salmon-masonry-own-row-gap-lg, var(--salmon-masonry-own-row-gap, var(--salmon-masonry-own-gap)));
+    column-gap: var(--salmon-masonry-own-column-gap-lg, var(--salmon-masonry-own-column-gap, var(--salmon-masonry-own-gap)));
+  }
+  .salmon-masonry:where([data-placed]:not([data-ready])) > .salmon-masonry-item {
+    grid-column: var(--salmon-masonry-own-column-lg, var(--salmon-masonry-own-column));
+    margin-block-start: var(--salmon-masonry-own-top-lg, var(--salmon-masonry-own-top));
+  }
 }
 @media (min-width: 1280px) {
-  .salmon-masonry { --salmon-masonry-count: var(--salmon-masonry-own-xl, var(--salmon-masonry-own-lg, var(--salmon-masonry-own-md, var(--salmon-masonry-own-sm, var(--salmon-masonry-own-base))))); }
+  .salmon-masonry {
+    --salmon-masonry-count: var(--salmon-masonry-own-xl, var(--salmon-masonry-own-lg, var(--salmon-masonry-own-md, var(--salmon-masonry-own-sm, var(--salmon-masonry-own-base)))));
+    --salmon-masonry-gap-now: var(--salmon-masonry-own-row-gap-xl, var(--salmon-masonry-own-row-gap, var(--salmon-masonry-own-gap)));
+    column-gap: var(--salmon-masonry-own-column-gap-xl, var(--salmon-masonry-own-column-gap, var(--salmon-masonry-own-gap)));
+  }
+  .salmon-masonry:where([data-placed]:not([data-ready])) > .salmon-masonry-item {
+    grid-column: var(--salmon-masonry-own-column-xl, var(--salmon-masonry-own-column));
+    margin-block-start: var(--salmon-masonry-own-top-xl, var(--salmon-masonry-own-top));
+  }
 }
 @media (min-width: 1536px) {
-  .salmon-masonry { --salmon-masonry-count: var(--salmon-masonry-own-2xl, var(--salmon-masonry-own-xl, var(--salmon-masonry-own-lg, var(--salmon-masonry-own-md, var(--salmon-masonry-own-sm, var(--salmon-masonry-own-base)))))); }
+  .salmon-masonry {
+    --salmon-masonry-count: var(--salmon-masonry-own-2xl, var(--salmon-masonry-own-xl, var(--salmon-masonry-own-lg, var(--salmon-masonry-own-md, var(--salmon-masonry-own-sm, var(--salmon-masonry-own-base))))));
+    --salmon-masonry-gap-now: var(--salmon-masonry-own-row-gap-2xl, var(--salmon-masonry-own-row-gap, var(--salmon-masonry-own-gap)));
+    column-gap: var(--salmon-masonry-own-column-gap-2xl, var(--salmon-masonry-own-column-gap, var(--salmon-masonry-own-gap)));
+  }
+  .salmon-masonry:where([data-placed]:not([data-ready])) > .salmon-masonry-item {
+    grid-column: var(--salmon-masonry-own-column-2xl, var(--salmon-masonry-own-column));
+    margin-block-start: var(--salmon-masonry-own-top-2xl, var(--salmon-masonry-own-top));
+  }
 }
 
 .salmon-masonry > .salmon-masonry-item {
@@ -49,21 +118,43 @@
 @media screen {
   .salmon-masonry:where([data-ready]) {
     display: block;
-    position: relative;
     block-size: var(--salmon-masonry-block-size);
   }
 
-  .salmon-masonry:where([data-ready]) > .salmon-masonry-item {
+  .salmon-masonry:where([data-ready]) > .salmon-masonry-item,
+  .salmon-masonry > .salmon-masonry-item[data-leaving] {
     position: absolute;
     inline-size: var(--salmon-masonry-item-width);
     inset-inline-start: var(--salmon-masonry-item-x);
     inset-block-start: var(--salmon-masonry-item-y);
     transition:
+      opacity var(--salmon-motion-duration-normal) var(--salmon-motion-easing),
       inset-inline-start var(--salmon-motion-duration-normal) var(--salmon-motion-easing),
       inset-block-start var(--salmon-motion-duration-normal) var(--salmon-motion-easing);
   }
+
+  /* An item added later fades in; one removed fades out where it was. */
+  @starting-style {
+    .salmon-masonry:where([data-ready]) > .salmon-masonry-item { opacity: 0; }
+  }
+
+  .salmon-masonry > .salmon-masonry-item[data-leaving] {
+    animation: salmon-masonry-leave var(--salmon-motion-duration-normal) var(--salmon-motion-easing) forwards;
+    /* Added back to the DOM, it would start from @starting-style. */
+    transition: none;
+    pointer-events: none;
+  }
+}
+
+@media print {
+  .salmon-masonry > .salmon-masonry-item[data-leaving] { display: none; }
+}
+
+@keyframes salmon-masonry-leave {
+  to { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .salmon-masonry > .salmon-masonry-item { transition: none; }
+  .salmon-masonry > .salmon-masonry-item,
+  .salmon-masonry > .salmon-masonry-item[data-leaving] { transition: none; animation: none; }
 }

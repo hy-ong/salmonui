@@ -10,7 +10,8 @@ import { useLocaleText } from '@salmonui/core/internal/locale';
 import { encodeQR, type QRErrorCorrection, type QRMode } from './encode/qr.js';
 import { layoutMatrix } from './render.js';
 import { useSymbolName, type BarcodeText, type SymbolTextProps } from './props.js';
-import { SymbolSvg, type BarcodeInvalidEvent, type QRCodeApi } from './SymbolSvg.js';
+import { SymbolCanvas } from './SymbolCanvas.js';
+import { SymbolSvg, type BarcodeInvalidEvent, type QRCodeApi, type SymbolSvgProps } from './SymbolSvg.js';
 
 export type { QRErrorCorrection, QRMode };
 
@@ -66,6 +67,8 @@ export interface QRCodeProps extends SvgPassthrough, SymbolTextProps {
   readonly quietZone?: boolean | undefined;
   /** Optional caption under the symbol: `true` shows the value. */
   readonly text?: boolean | string | undefined;
+  /** `'canvas'` draws the symbol on a `<canvas>` in a `<div>`, after hydration. Default `'svg'`. */
+  readonly renderer?: 'svg' | 'canvas' | undefined;
   /** Module color: a data color, default `#000000`. */
   readonly color?: string | undefined;
   readonly background?: string | undefined;
@@ -79,7 +82,7 @@ export interface QRCodeProps extends SvgPassthrough, SymbolTextProps {
 export const QR_LOGO_FRACTION = 0.22;
 
 export function QRCode(props: QRCodeProps): ReactNode {
-  const { value, errorCorrection, version, mode, gs1, mask, logo, logoSrc, logoSize, boostErrorCorrection: boost, status, onRefresh, renderStatus, bordered, moduleSize, width, quietZone, text, color = '#000000', background = '#ffffff', label: _label, invalidLabel: _invalidLabel, locale: _locale, localeText: _localeText, onInvalid, ref, className, style, ...rest } = props;
+  const { value, errorCorrection, version, mode, gs1, mask, logo, logoSrc, logoSize, boostErrorCorrection: boost, status, onRefresh, renderStatus, bordered, moduleSize, width, quietZone, text, renderer, color = '#000000', background = '#ffffff', label: _label, invalidLabel: _invalidLabel, locale: _locale, localeText: _localeText, onInvalid, ref, className, style, ...rest } = props;
   const hasNode = logo !== undefined && logo !== null && logo !== false;
   const src = hasNode || !logoSrc ? undefined : logoSrc;
   const hasLogo = hasNode || src !== undefined;
@@ -101,6 +104,13 @@ export function QRCode(props: QRCodeProps): ReactNode {
     () => (result.ok ? layoutMatrix(result.symbol, { moduleSize, width, quietZone, logoFraction: hasLogo ? QR_LOGO_FRACTION : 0, logoSize: hasLogo ? logoSize : undefined, text: typeof text === 'string' ? text : text === true ? value : null }) : null),
     [result, moduleSize, width, quietZone, hasLogo, logoSize, text, value],
   );
+  const grid = useMemo(() => {
+    if (renderer !== 'canvas' || !result.ok) return null;
+    // `logoSize` is in px of the drawn symbol: in modules here.
+    const side = result.symbol.width + (quietZone === false ? 0 : result.symbol.quietZone * 2);
+    const module = width ? width / side : (moduleSize ?? 4);
+    return layoutMatrix(result.symbol, { moduleSize: 1, quietZone, logoFraction: hasLogo ? QR_LOGO_FRACTION : 0, logoSize: hasLogo && logoSize ? logoSize / module : undefined, text: null });
+  }, [renderer, result, moduleSize, width, quietZone, hasLogo, logoSize]);
   const clamped = drawing?.logo?.clamped === true && logoSize !== undefined;
   useEffect(() => {
     if (DEV && clamped) warnOnce(`qr-logo-size:${logoSize}`, `QRCode: logoSize ${logoSize} exceeds 30 % of the symbol width and was reduced.`);
@@ -109,24 +119,23 @@ export function QRCode(props: QRCodeProps): ReactNode {
   const name = useSymbolName(result, value, props, true);
   const extra = result.ok ? { ...rest, 'data-version': result.symbol.version, 'data-error-correction': result.symbol.errorCorrection } : rest;
   const framed = status !== undefined || bordered === true;
-  const symbol = (
-    <SymbolSvg
-      family="salmon-qr-code"
-      drawing={drawing}
-      label={name}
-      failure={result.ok ? null : result}
-      color={color}
-      background={background}
-      logo={hasNode ? logo : undefined}
-      logoSrc={src}
-      className={framed ? undefined : className}
-      style={framed ? undefined : style}
-      apiRef={ref}
-      onInvalid={onInvalid}
-      extra={extra}
-      idHint="qr"
-    />
-  );
+  const view: SymbolSvgProps = {
+    family: 'salmon-qr-code',
+    drawing,
+    label: name,
+    failure: result.ok ? null : result,
+    color,
+    background,
+    logo: hasNode ? logo : undefined,
+    logoSrc: src,
+    className: framed ? undefined : className,
+    style: framed ? undefined : style,
+    apiRef: ref,
+    onInvalid,
+    extra,
+    idHint: 'qr',
+  };
+  const symbol = drawing && grid ? <SymbolCanvas {...view} drawing={drawing} grid={grid} /> : <SymbolSvg {...view} />;
   if (!framed) return symbol;
   let layer: ReactNode = null;
   if (status !== undefined && status !== 'active') {

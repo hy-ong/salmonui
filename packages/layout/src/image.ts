@@ -3,7 +3,7 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 // (`image/preview.tsx`) is a lazy chunk, loaded when a preview opens or its thumbnail is hovered or focused.
 export { Image } from './image/Image.js';
 export { ImagePreviewGroup } from './image/group.js';
-export type { ImageProps, ImagePart } from './image/Image.js';
+export type { ImageProps, ImagePart, ImagePlaceholderProgress } from './image/Image.js';
 export type { ImagePreviewGroupProps } from './image/group.js';
 export type { ImageLocaleText } from './image/text.js';
 export type { ImageTransform } from './image/transform.js';
@@ -11,9 +11,12 @@ export type {
   ImagePreviewAction,
   ImagePreviewActions,
   ImagePreviewGroupOptions,
+  ImagePreviewIcons,
   ImagePreviewInfo,
   ImagePreviewItem,
   ImagePreviewOptions,
+  ImagePreviewPart,
+  ImagePreviewToolbarInfo,
   ImagePreviewViewOptions,
 } from './image/types.js';
 

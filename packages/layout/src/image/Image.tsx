@@ -15,7 +15,13 @@ import { BrokenImage, useImageLoad } from './status.js';
 import { IMAGE_DEFAULT_LOCALE_TEXT, type ImageLocaleText } from './text.js';
 import type { ImagePreviewItem, ImagePreviewOptions } from './types.js';
 
-export type ImagePart = 'image' | 'placeholder' | 'fallback' | 'cover';
+export type ImagePart = 'image' | 'placeholder' | 'progress' | 'fallback' | 'cover';
+
+/** A placeholder with a progress bar, for an image that is generated or downloaded by your code. */
+export interface ImagePlaceholderProgress {
+  /** 0 to 100. */
+  readonly progress: number;
+}
 
 export interface ImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'width' | 'height' | 'placeholder' | 'children'> {
   readonly src?: string | undefined;
@@ -24,8 +30,11 @@ export interface ImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 's
   /** Width of the frame: px as a number, or a CSS length. The image covers the frame. */
   readonly width?: number | string | undefined;
   readonly height?: number | string | undefined;
-  /** Shown behind the image while it loads: `true` for a shimmer, or your own content (a blurred thumbnail, a `Progress`). */
-  readonly placeholder?: ReactNode;
+  /**
+   * Shown behind the image while it loads: `true` for a shimmer, `{ progress }` for a bar
+   * with a percentage from 0 to 100 (also before there is a `src`), or your own content (a blurred thumbnail).
+   */
+  readonly placeholder?: ReactNode | ImagePlaceholderProgress;
   /** Shown when the image (and `fallbackSrc`) cannot be loaded. Default an icon with `alt`. */
   readonly fallback?: ReactNode;
   /** Image loaded instead when `src` fails. */
@@ -40,7 +49,20 @@ export interface ImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 's
 }
 
 const cx = (base: string, extra: string | undefined): string => (extra ? `${base} ${extra}` : base);
+const isProgress = (placeholder: ImageProps['placeholder']): placeholder is ImagePlaceholderProgress => typeof placeholder === 'object' && placeholder !== null && 'progress' in placeholder;
 const NO_OPTIONS: ImagePreviewOptions = {};
+
+function LoadProgress({ value, label, className, style }: { readonly value: number; readonly label: string | undefined; readonly className: string; readonly style: CSSProperties | undefined }): ReactElement {
+  const percent = Math.round(Math.min(100, Math.max(0, value)));
+  return (
+    <span className={className} style={style} role="progressbar" aria-label={label || undefined} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+      <span className="salmon-image-progress-track">
+        <span className="salmon-image-progress-bar" style={{ inlineSize: `${percent}%` }} />
+      </span>
+      <span className="salmon-image-progress-value">{percent}%</span>
+    </span>
+  );
+}
 
 /**
  * Image (`.salmon-image`, `data-status="loading|loaded|error"`). `className`
@@ -51,7 +73,7 @@ export function Image(props: ImageProps): ReactElement {
   const group = use(ImageGroupContext);
   const text = { ...IMAGE_DEFAULT_LOCALE_TEXT, ...useLocaleText('image', localeText) };
   const fallbackSrc = ownFallbackSrc ?? group?.fallbackSrc;
-  const load = useImageLoad(src, fallbackSrc);
+  const load = useImageLoad(src, fallbackSrc, isProgress(placeholder));
   const { status } = load;
   const setRef = useMergedRef(ref, load.ref);
 
@@ -87,8 +109,13 @@ export function Image(props: ImageProps): ReactElement {
         data-height={height === undefined ? undefined : ''}
       >
         {status === 'loading' && placeholder != null && placeholder !== false ? (
-          <span className={cx('salmon-image-placeholder', classNames?.placeholder)} style={styles?.placeholder} data-shimmer={placeholder === true ? '' : undefined} aria-hidden="true">
-            {placeholder === true ? null : placeholder}
+          <span
+            className={cx('salmon-image-placeholder', classNames?.placeholder)}
+            style={styles?.placeholder}
+            data-shimmer={placeholder === true ? '' : undefined}
+            aria-hidden={isProgress(placeholder) ? undefined : 'true'}
+          >
+            {isProgress(placeholder) ? <LoadProgress value={placeholder.progress} label={alt} className={cx('salmon-image-progress', classNames?.progress)} style={styles?.progress} /> : placeholder === true ? null : placeholder}
           </span>
         ) : null}
         <img
@@ -101,7 +128,7 @@ export function Image(props: ImageProps): ReactElement {
           srcSet={load.fallback ? undefined : srcSet}
           src={load.url}
           alt={alt ?? ''}
-          hidden={status === 'error' || rest.hidden}
+          hidden={status === 'error' || (isProgress(placeholder) && !load.url) || rest.hidden}
           className={cx('salmon-image-img', classNames?.image)}
           style={styles?.image}
           onLoad={(event: SyntheticEvent<HTMLImageElement>) => {

@@ -57,7 +57,8 @@ hidden from them. The title is not a heading: use a heading element as
 
 ## CSS hooks
 
-`className` and `style` reach the root; the hooks are `.salmon-divider`
+`className` and `style` reach the root, `classNames` and `styles` the `line`
+and `title` of a titled divider; the hooks are `.salmon-divider`
 (`data-orientation`, `data-variant`, `data-size`, `data-title-align`,
 `data-plain`), `.salmon-divider-line` and `.salmon-divider-title`.
 

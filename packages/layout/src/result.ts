@@ -3,7 +3,7 @@ import { expectStylesheet } from '@salmonui/core/internal/dev';
 // Render-safe and server-component friendly: no 'use client' on this entry;
 // the only client code is the built-in title island (`result/Title.tsx`).
 export { Result } from './result/Result.js';
-export type { ResultProps, ResultStatus } from './result/Result.js';
+export type { ResultPart, ResultProps, ResultStatus } from './result/Result.js';
 export type { ResultLocaleText } from './result/text.js';
 
 // Development: warns once when this family renders without its stylesheet. A textual

@@ -1,6 +1,6 @@
-/* Barcode and QRCode (SVG only).
+/* Barcode and QRCode.
    Symbol colors are data colors given as props (dark on light by default in
-   every color scheme, for scanners); the stylesheet sizes the SVG, never
+   every color scheme, for scanners); the stylesheet sizes the symbol, never
    mirrors it in RTL, and draws the QRCode border and status layer. */
 .salmon-barcode,
 .salmon-qr-code {
@@ -10,6 +10,36 @@
   vertical-align: middle;
   direction: ltr;
   font-family: var(--salmon-font-sans);
+}
+
+.salmon-qr-code[data-renderer='canvas'] {
+  /* The colors are for the scanner. */
+  forced-color-adjust: none;
+}
+
+.salmon-qr-code-canvas {
+  position: relative;
+}
+
+.salmon-qr-code-canvas > canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+}
+
+.salmon-qr-code-logo-image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+/* 18px: the room the SVG keeps for its caption. */
+.salmon-qr-code-caption {
+  overflow: hidden;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .salmon-qr-code-logo {

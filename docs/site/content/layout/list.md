@@ -38,7 +38,8 @@ import '@salmonui/layout/avatar/styles.css';
 
 `items` with `renderItem` renders one item per entry and replaces
 `children`. A returned `ListItem` element is used as is; anything else is
-wrapped in one. `getItemKey` gives the React key (default: the index).
+wrapped in one, and `null` leaves the item out. `getItemKey` gives the React
+key (default: the key of the returned element, else the index).
 
 ```tsx
 <List
@@ -72,7 +73,7 @@ flex rows, so there these parts stack.
 | `dividers` | lines between the items | `true` |
 | `layout` | `'horizontal'`, or `'vertical'` (actions under the content, `extra` at the inline end) | `'horizontal'` |
 | `columns` | a grid of up to this many columns, without lines | one item per row |
-| `gap` | gap of the grid: steps of 0.25rem, or a CSS length | `4` |
+| `gap` | gap of the grid: steps of 0.25rem, or a CSS length | `4`; 12px inside a container (see [Spacing](/docs/layout/spacing)) |
 
 The grid drops columns as the list itself narrows, never below a column of
 16rem (`--salmon-list-min-column-size`).
@@ -81,11 +82,12 @@ The grid drops columns as the list itself narrows, never below a column of
 
 `header` and `footer` are bands above and below the list. `loadMore` is
 centred below it and `pagination` sits at the inline end; the list does not
-page by itself. `empty` shows when `items` is an empty array, and no `<ul>`
-is rendered then. `loading` sets `aria-busy`: without items it shows three
+page by itself. When `items` is an empty array no `<ul>` is rendered and
+`empty` shows, by default an [EmptyState](/docs/layout/empty-state);
+`empty={null}` shows nothing. `loading` sets `aria-busy`: without items it shows three
 skeleton rows, with items it dims them and blocks the pointer.
 
-With any of `header`, `footer`, `loadMore`, `pagination`, `empty`,
+When it is empty, or with any of `header`, `footer`, `loadMore`, `pagination`, `empty`,
 `loading` or `bordered`, the list sits in a `<div class="salmon-list-frame">`.
 `className`, `style`, `aria-*` and every other DOM prop stay on the `<ul>` /
 `<ol>`, as on [Table](/docs/layout/table).

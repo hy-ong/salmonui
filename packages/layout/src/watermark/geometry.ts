@@ -2,7 +2,7 @@
 
 /** Text style of a watermark. */
 export interface WatermarkFont {
-  /** A canvas `fillStyle` color (CSS variables are not resolved). Default `--salmon-text-primary` at `opacity`. */
+  /** Any CSS color, `var()` and `light-dark()` included. Default `--salmon-text-primary` at `opacity`. */
   readonly color?: string | undefined;
   /** px. Default 16. */
   readonly size?: number | undefined;

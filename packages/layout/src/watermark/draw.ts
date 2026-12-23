@@ -23,6 +23,8 @@ export interface LayerEnvironment {
   readonly rootFontSize: number;
   readonly rtl: boolean;
   readonly ratio: number;
+  /** The color a CSS color, variables included, has on the layer. */
+  readonly resolve: (color: string) => string;
 }
 
 export interface Tile {
@@ -74,8 +76,7 @@ export function drawTile(doc: Document, options: WatermarkOptions, image: HTMLIm
         ctx.font = fontOf(font);
         ctx.textAlign = align;
         if (!mask) {
-          ctx.fillStyle = env.color;
-          if (font.color !== undefined) ctx.fillStyle = font.color;
+          ctx.fillStyle = font.color === undefined ? env.color : env.resolve(font.color);
           ctx.globalAlpha = font.color === undefined ? (options.opacity ?? 0.15) : 1;
         }
         ctx.fillText(text, align === 'center' ? 0 : (align === 'start') === env.rtl ? width / 2 : -width / 2, top + lineHeight(font) / 2);

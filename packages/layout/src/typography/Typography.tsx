@@ -3,11 +3,19 @@
 // React Server Components. With either one the client component in
 // interactive.tsx renders the same element and adds the behavior.
 
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, CSSProperties, HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
 import { TypographyInteractive } from './interactive.js';
 import { decorate, frame, type TypographyKind, type TypographyMark } from './frame.js';
 
 export type TypographyTone = 'neutral' | 'secondary' | 'primary' | 'info' | 'success' | 'warning' | 'danger';
+
+/** `row` is the element around a Title or Link with buttons; `content` the text of an element with buttons or `truncate`. */
+export type TypographyPart = 'row' | 'content' | 'controls' | 'copy' | 'expand';
+
+export interface ShimmerOptions {
+  /** Seconds the light takes to cross the text, or `[crossing, pause]`. Default `[1, 1]`. */
+  readonly duration?: number | readonly [motion: number, wait: number] | undefined;
+}
 
 /** Props computed for the element (spread them in `render`). */
 export interface TypographyRenderProps extends HTMLAttributes<HTMLElement> {
@@ -29,6 +37,8 @@ export interface CopyableOptions {
   readonly copiedIcon?: ReactNode;
   /** The button's title and accessible name. `false`: no title (the name stays). */
   readonly tooltip?: false | { readonly copy?: string | undefined; readonly copied?: string | undefined } | undefined;
+  /** `tabIndex` of the button. */
+  readonly tabIndex?: number | undefined;
   /** After the text reached the clipboard. */
   readonly onCopy?: ((text: string) => void) | undefined;
   /** When reading or writing the text failed. */
@@ -42,7 +52,11 @@ export interface TruncateOptions {
   readonly lines?: number | undefined;
   /** Kept after the ellipsis, and shown when nothing is cut. `children` must be a string or number. */
   readonly suffix?: string | undefined;
-  /** Adds an expand button. `'collapsible'` also collapses again. */
+  /**
+   * Adds an expand button, at the end of the last line. `'collapsible'` also
+   * collapses again. With several lines, a child element is kept or left out
+   * as a whole where the text is cut.
+   */
   readonly expandable?: boolean | 'collapsible' | undefined;
   /** Controlled expanded state. */
   readonly expanded?: boolean | undefined;
@@ -88,6 +102,8 @@ interface TypographyBaseProps extends HTMLAttributes<HTMLElement> {
   readonly code?: boolean | undefined;
   readonly mark?: boolean | undefined;
   readonly keyboard?: boolean | undefined;
+  /** A light moving across the text, for content on its way ("Thinking…"); sets `aria-busy`. Not with `disabled`. */
+  readonly shimmer?: boolean | ShimmerOptions | undefined;
   /** Adds a copy button. */
   readonly copyable?: boolean | CopyableOptions | undefined;
   /** Cuts the text to one or more lines. */
@@ -97,6 +113,10 @@ interface TypographyBaseProps extends HTMLAttributes<HTMLElement> {
   /** Side of the copy button and `actions`. Default `'end'`. */
   readonly actionsPlacement?: 'start' | 'end' | undefined;
   readonly localeText?: TypographyLocaleText | undefined;
+  /** Extra class per part. */
+  readonly classNames?: Partial<Record<TypographyPart, string>> | undefined;
+  /** Inline style per part. */
+  readonly styles?: Partial<Record<TypographyPart, CSSProperties>> | undefined;
   /** Renders another root element with the computed props. */
   readonly render?: ((props: TypographyRenderProps) => ReactElement) | undefined;
   /** The text element. */
@@ -149,8 +169,18 @@ export function Link({ size, ...props }: LinkProps): ReactElement {
   return typography('a', 'link', { ...rest, ...anchor }, { 'data-size': size });
 }
 
+function shimmerProps(shimmer: true | ShimmerOptions, props: HTMLAttributes<HTMLElement>): TypographyRenderProps {
+  const duration = shimmer === true ? undefined : shimmer.duration;
+  const [motion, wait] = typeof duration === 'object' ? duration : [duration ?? 1, 1];
+  return {
+    'data-shimmer': '',
+    'aria-busy': props['aria-busy'] ?? true,
+    style: { '--salmon-typography-own-motion': motion, '--salmon-typography-own-wait': wait, ...props.style } as CSSProperties,
+  };
+}
+
 function typography(tag: string, kind: TypographyKind, props: TypographyBaseProps, data: Record<`data-${string}`, string | number | undefined>): ReactElement {
-  const { tone, disabled, strong, italic, underline, strikethrough, code, mark, keyboard, copyable, truncate, actions, actionsPlacement = 'end', localeText, render, children, className, ...rest } = props;
+  const { tone, disabled, strong, italic, underline, strikethrough, code, mark, keyboard, shimmer, classNames, styles, copyable, truncate, actions, actionsPlacement = 'end', localeText, render, children, className, ...rest } = props;
   // Outermost first.
   const marks: TypographyMark[] = [];
   if (strong) marks.push('strong');
@@ -168,6 +198,7 @@ function typography(tag: string, kind: TypographyKind, props: TypographyBaseProp
     'data-tone': tone,
     'data-disabled': disabled ? '' : undefined,
     'aria-disabled': disabled || rest['aria-disabled'],
+    ...(shimmer && !disabled ? shimmerProps(shimmer, rest) : null),
   };
   if (copyable || truncate) {
     return (
@@ -183,6 +214,8 @@ function typography(tag: string, kind: TypographyKind, props: TypographyBaseProp
         disabled={disabled}
         localeText={localeText}
         render={render}
+        classNames={classNames}
+        styles={styles}
       >
         {children}
       </TypographyInteractive>
@@ -190,14 +223,16 @@ function typography(tag: string, kind: TypographyKind, props: TypographyBaseProp
   }
   const hasActions = actions !== undefined && actions !== null && actions !== false;
   const decorated = decorate(children, marks);
-  const controls = hasActions ? <span className="salmon-typography-controls">{actions}</span> : null;
+  const controls = hasActions ? <span className={cx('salmon-typography-controls', classNames?.controls)} style={styles?.controls}>{actions}</span> : null;
   return frame({
     tag,
     kind,
     rootProps,
     render,
     row: hasActions,
-    content: hasActions ? <span className="salmon-typography-content">{decorated}</span> : decorated,
+    rowClassName: classNames?.row,
+    rowStyle: styles?.row,
+    content: hasActions ? <span className={cx('salmon-typography-content', classNames?.content)} style={styles?.content}>{decorated}</span> : decorated,
     start: actionsPlacement === 'start' ? controls : null,
     end: actionsPlacement === 'end' ? controls : null,
   });

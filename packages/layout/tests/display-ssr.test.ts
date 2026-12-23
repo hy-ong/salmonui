@@ -10,6 +10,7 @@ import { renderToString } from 'react-dom/server';
 import { Avatar, AvatarGroup, initialsOf } from '@salmonui/layout/avatar';
 import { Badge } from '@salmonui/notifications/badge';
 import { Card, CardActions, CardBody, CardDescription, CardGrid, CardGridItem, CardHeader, CardMedia, CardSeparator, CardTitle } from '@salmonui/layout/card';
+import { useConfig } from '@salmonui/core/config';
 import { Compact, CompactAddon } from '@salmonui/layout/compact';
 import { Container } from '@salmonui/layout/container';
 import { EmptyState } from '@salmonui/layout/empty-state';
@@ -139,6 +140,13 @@ describe('Grid', () => {
     assert.equal(html(h(GridItem, { span: 8, offset: 2, order: 1 })), '<div class="salmon-grid-item" style="--salmon-grid-own-span:8;--salmon-grid-own-offset:2;--salmon-grid-own-order:1" data-cells=""></div>');
   });
 
+  it('Grid.Item grow and basis, and the breakpoints of a zero span', () => {
+    assert.equal(html(h(GridItem, { grow: true })), '<div class="salmon-grid-item" style="--salmon-grid-own-grow:1;--salmon-grid-own-basis:0px" data-cells="" data-flex=""></div>');
+    assert.match(html(h(GridItem, { basis: 200 })), /style="--salmon-grid-own-basis:200px" data-cells="" data-flex=""/);
+    assert.match(html(h(GridItem, { span: { base: 0, md: 8, xl: 0 } })), /data-hidden="base sm xl 2xl"/);
+    assert.match(html(h(GridItem, { span: 0 })), /data-hidden="base sm md lg xl 2xl"/);
+  });
+
   it('Grid.Item span and align', () => {
     assert.equal(Grid.Item, GridItem);
     assert.equal(html(h(GridItem, { span: 'full', align: 'end' }, 'x')), '<div class="salmon-grid-item" data-span="full" data-align="end">x</div>');
@@ -151,6 +159,14 @@ describe('Compact', () => {
       html(h(Compact, { 'aria-label': 'Site', fullWidth: true }, h(CompactAddon, { size: 'sm' }, 'https://'))),
       '<div role="group" aria-label="Site" class="salmon-compact" data-orientation="horizontal" data-full-width=""><div class="salmon-compact-addon" data-size="sm">https://</div></div>',
     );
+  });
+});
+
+describe('Compact size', () => {
+  it('sizes the controls inside through the configuration and adds no element', () => {
+    const Probe = () => useConfig().size ?? 'none';
+    assert.match(html(h(Compact, { size: 'sm' }, h(Probe))), /data-orientation="horizontal">sm<\/div>$/);
+    assert.match(html(h(Compact, null, h(Probe))), />none<\/div>$/);
   });
 });
 

@@ -28,6 +28,20 @@ describe('Typography', () => {
     assert.match(html(h(Paragraph, { copyable: true }, 'P')), /^<p [^>]*><span class="salmon-typography-content">P<\/span><span class="salmon-typography-controls"><button[^>]*aria-label="Copy"/);
   });
 
+  it('shimmer sets the timing and aria-busy, not when disabled', () => {
+    assert.match(html(h(Text, { shimmer: { duration: [2, 0] } }, 'A')), /data-shimmer="" aria-busy="true" style="--salmon-typography-own-motion:2;--salmon-typography-own-wait:0"/);
+    assert.doesNotMatch(html(h(Text, { shimmer: true, disabled: true }, 'A')), /shimmer|aria-busy/);
+  });
+
+  it('part classes reach the row, text and buttons; the copy button takes a tabIndex', () => {
+    const out = html(h(Title, { copyable: { tabIndex: -1 }, classNames: { row: 'r', content: 'c', controls: 'b', copy: 'p' } }, 'T'));
+    assert.match(out, /^<div class="salmon-typography-row r".*class="salmon-typography-content c".*class="salmon-typography-controls b"><button type="button" class="salmon-typography-copy p" tabindex="-1"/);
+  });
+
+  it('a multi-line expandable text is clamped by CSS on the server', () => {
+    assert.match(html(h(Paragraph, { truncate: { lines: 2, expandable: true } }, 'a ', h('b', null, 'c'))), /data-lines="multi".*data-clamp="multi"><span class="salmon-typography-piece">a <\/span><span class="salmon-typography-piece"><b>c<\/b><\/span><\/span><\/p>$/);
+  });
+
   it('clamps on the server and renders the full text with its suffix', () => {
     const out = html(h(Paragraph, { truncate: { lines: 3, suffix: '.pdf', expandable: true } }, 'report'));
     assert.match(out, /--salmon-typography-own-lines:3/);

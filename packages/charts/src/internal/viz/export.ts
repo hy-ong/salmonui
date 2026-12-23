@@ -54,7 +54,8 @@ export function serializeSvg(svg: SVGSVGElement, background?: string): string {
     const cs = getComputedStyle(node);
     if (node.tagName === 'text' || node.tagName === 'tspan') {
       if (!copy.getAttribute('fill')) copy.setAttribute('fill', cs.fill || textColor);
-      copy.setAttribute('font-size', cs.fontSize);
+      // Empty for an SVG outside the page.
+      if (cs.fontSize) copy.setAttribute('font-size', cs.fontSize);
       if (cs.fontWeight && cs.fontWeight !== '400') copy.setAttribute('font-weight', cs.fontWeight);
     } else if (cs.display === 'none' || cs.visibility === 'hidden') {
       copy.setAttribute('display', 'none');

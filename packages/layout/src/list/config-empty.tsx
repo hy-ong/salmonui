@@ -1,16 +1,15 @@
 'use client';
 
-// The empty state of `ConfigProvider` for a List without its own `empty`: a
-// client island, so the list body stays server-renderable. Renders nothing
-// without a provider that sets one.
+// The empty state of a List without its own `empty`: the one of
+// `ConfigProvider`, else an `EmptyState`. A client island, so the list body
+// stays server-renderable.
 
 import { use, type ReactElement } from 'react';
 import { ConfigContext } from '@salmonui/core/internal/config';
+import { EmptyState } from '../empty-state/EmptyState.js';
 
-/** @internal `framed`: the list has no frame of its own. */
-export function ConfigEmpty({ framed }: { readonly framed?: boolean }): ReactElement | null {
+/** @internal */
+export function ConfigEmpty(): ReactElement {
   const content = use(ConfigContext)?.renderEmpty?.('List');
-  if (content == null || content === false) return null;
-  const band = <div className="salmon-list-empty">{content}</div>;
-  return framed ? <div className="salmon-list-frame">{band}</div> : band;
+  return <div className="salmon-list-empty">{content == null || content === false ? <EmptyState /> : content}</div>;
 }

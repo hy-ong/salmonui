@@ -9,6 +9,8 @@ import { spacing, type SpacingValue } from '../internal/spacing.js';
 
 export type DividerVariant = 'solid' | 'dashed' | 'dotted';
 
+export type DividerPart = 'line' | 'title';
+
 const cx = (base: string, extra: string | undefined): string => (extra ? `${base} ${extra}` : base);
 
 export interface DividerProps extends HTMLAttributes<HTMLElement> {
@@ -36,13 +38,17 @@ export interface DividerProps extends HTMLAttributes<HTMLElement> {
   readonly size?: 'none' | 'sm' | 'md' | 'lg' | undefined;
   /** Line width in px. Default 1. */
   readonly thickness?: number | undefined;
+  /** Extra class of the parts of a titled divider. */
+  readonly classNames?: Partial<Record<DividerPart, string>> | undefined;
+  /** Inline style of the parts of a titled divider. */
+  readonly styles?: Partial<Record<DividerPart, CSSProperties>> | undefined;
   /** The root element: `<hr>`, `<span>` (vertical) or `<div>` (titled). */
   readonly ref?: Ref<HTMLElement> | undefined;
 }
 
 /** Divider (`.salmon-divider`, `data-orientation`, `data-variant`, `data-size`). */
 export function Divider(props: DividerProps): ReactElement {
-  const { orientation = 'horizontal', variant = 'solid', children, titleAlign = 'center', titleOffset, plain, size = 'md', thickness, className, style, ref, ...rest } = props;
+  const { orientation = 'horizontal', variant = 'solid', children, titleAlign = 'center', titleOffset, plain, size = 'md', thickness, classNames, styles, className, style, ref, ...rest } = props;
   const own: Record<string, string> = {};
   if (thickness !== undefined) own['--salmon-divider-own-thickness'] = `${thickness}px`;
   const shared = {
@@ -64,11 +70,13 @@ export function Divider(props: DividerProps): ReactElement {
   if (offset !== undefined) own['--salmon-divider-own-offset'] = offset;
   // At offset 0 the near line is left out, so it takes no gap either.
   const flush = offset !== undefined && parseFloat(offset) === 0;
-  const line = <span className="salmon-divider-line" aria-hidden="true" />;
+  const line = <span className={cx('salmon-divider-line', classNames?.line)} style={styles?.line} aria-hidden="true" />;
   return (
     <div {...shared} ref={ref as Ref<HTMLDivElement>} data-title-align={titleAlign} data-plain={plain ? '' : undefined} style={{ ...own, ...style } as CSSProperties}>
       {flush && titleAlign === 'start' ? null : line}
-      <span className="salmon-divider-title">{children}</span>
+      <span className={cx('salmon-divider-title', classNames?.title)} style={styles?.title}>
+        {children}
+      </span>
       {flush && titleAlign === 'end' ? null : line}
     </div>
   );

@@ -41,6 +41,10 @@ from a client component.
 - `strong` (not on `Title`), `italic`, `underline`, `strikethrough`, `code`,
   `mark` and `keyboard` wrap the text in `<strong>`, `<em>`, `<u>`, `<del>`,
   `<code>`, `<mark>` and `<kbd>`.
+- `shimmer` moves a light across the text, for content on its way
+  ("Thinking…"), and sets `aria-busy`. `{ duration: 2 }` is the seconds one pass
+  takes (default 1), `{ duration: [2, 0.5] }` also the pause after it (default
+  1). Nothing moves with reduced motion.
 - `disabled` mutes the text, stops selection, sets `aria-disabled` and
   disables the copy and expand buttons. A disabled `Link` also loses `href`
   and `onClick` and keeps `role="link"`.
@@ -63,6 +67,7 @@ becomes a check mark for three seconds and "Copied" is announced.
 - `icon`, `copiedIcon`: replace the icons.
 - `tooltip`: `{ copy, copied }` sets the title and accessible name of the
   button; `false` removes the title and keeps the name.
+- `tabIndex` of the button.
 - `onCopy(text)`, `onCopyError(error)`.
 - `renderButton(props, { copied })` renders the button, for example inside a
   `Tooltip` (pass `tooltip: false` so that only one tooltip shows).
@@ -91,8 +96,10 @@ uses `document.execCommand('copy')`.
 `truncate` cuts the text to one line; `truncate={{ lines: 3 }}` to three. The
 cut is CSS, so it applies to the server render.
 
-- `expandable`: adds an expand button while text is cut. `'collapsible'` keeps
-  a button that collapses it again.
+- `expandable`: adds an expand button at the end of the last line while text
+  is cut. `'collapsible'` keeps a button that collapses it again. With several
+  `lines` the text is cut to make room for the button after hydration; a child
+  element is then kept or left out as a whole.
 - `expanded`, `defaultExpanded`, `onExpandedChange(expanded)`.
 - `renderSymbol(expanded)`: the content of the button.
 - `suffix`: stays visible after the ellipsis, and follows the text when
@@ -139,15 +146,18 @@ styles.
 
 - The buttons of a `Title` or `Link` are placed outside the heading or anchor,
   so they are not part of its name.
-- Text cut by CSS is still read in full by screen readers.
+- Cut text is still read in full by screen readers, except child elements left
+  out before a multi-line expand button: they are read once expanded.
 - A tooltip on text that is not focusable is out of reach for keyboard users;
   use `expandable` when they need the rest.
 - A `Link` inside a paragraph or another Typography element is underlined.
 
 ## CSS hooks
 
+`className` and `style` reach the text element; `classNames` and `styles` take
+`row`, `content`, `controls`, `copy` and `expand`. The hooks are
 `.salmon-typography` (`data-kind`, `data-level`, `data-size`, `data-tone`,
-`data-disabled`, `data-lines`), `.salmon-typography-row` around a `Title` or
+`data-disabled`, `data-shimmer`, `data-lines`, `data-inline`), `.salmon-typography-row` around a `Title` or
 `Link` with buttons, `.salmon-typography-content`,
 `.salmon-typography-controls`, `.salmon-typography-copy` (`data-copied`) and
 `.salmon-typography-expand`.

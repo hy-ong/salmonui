@@ -6,6 +6,7 @@
 // its box with it (falling back to the medium radius outside a Compact).
 
 import type { HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
+import { ConfigProvider } from '@salmonui/core/config';
 import { Sized } from '@salmonui/core/internal/sized';
 
 export interface CompactProps extends HTMLAttributes<HTMLDivElement> {
@@ -15,17 +16,24 @@ export interface CompactProps extends HTMLAttributes<HTMLDivElement> {
   readonly orientation?: 'horizontal' | 'vertical' | undefined;
   /** Takes the whole inline size of the container; the fields share the space the buttons and addons leave. */
   readonly fullWidth?: boolean | undefined;
+  /** Default `size` of the controls inside; a control's own `size` wins. Default: the nearest `ConfigProvider`'s. */
+  readonly size?: 'sm' | 'md' | 'lg' | undefined;
   readonly ref?: Ref<HTMLDivElement> | undefined;
 }
 
 /** Joined controls (`.salmon-compact`, `role="group"`): inner corners are square and touching borders overlap. */
 export function Compact(props: CompactProps): ReactElement {
-  const { orientation = 'horizontal', fullWidth, className, ...rest } = props;
-  return <div role="group" {...rest} className={className ? `salmon-compact ${className}` : 'salmon-compact'} data-orientation={orientation} data-full-width={fullWidth ? '' : undefined} />;
+  const { orientation = 'horizontal', fullWidth, size, className, children, ...rest } = props;
+  return (
+    <div role="group" {...rest} className={className ? `salmon-compact ${className}` : 'salmon-compact'} data-orientation={orientation} data-full-width={fullWidth ? '' : undefined}>
+      {/* A client component that renders no element, so the children stay direct children. */}
+      {size ? <ConfigProvider size={size}>{children}</ConfigProvider> : children}
+    </div>
+  );
 }
 
 export interface CompactAddonProps extends HTMLAttributes<HTMLDivElement> {
-  /** Control size, the same as the fields beside it. Default `'md'`. */
+  /** Control size. Default: the Compact's, then the nearest `ConfigProvider`'s, else `'md'`. */
   readonly size?: 'sm' | 'md' | 'lg' | undefined;
   readonly ref?: Ref<HTMLDivElement> | undefined;
 }

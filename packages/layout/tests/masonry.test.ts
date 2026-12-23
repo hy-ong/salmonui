@@ -23,6 +23,18 @@ describe('Masonry', () => {
     assert.equal(out, '<div class="salmon-masonry" style="--salmon-masonry-own-base:1;--salmon-masonry-own-md:3"><div class="salmon-masonry-item">x0</div></div>');
   });
 
+  it('writes a gap per breakpoint, filled from the smaller ones, and an axis over it', () => {
+    const out = html(h(Masonry, { gap: { base: 1, md: 4 }, rowGap: 2 }));
+    assert.match(out, /--salmon-masonry-own-column-gap:0\.25rem;--salmon-masonry-own-column-gap-sm:0\.25rem;--salmon-masonry-own-column-gap-md:1rem;.*--salmon-masonry-own-row-gap:0\.5rem/);
+  });
+
+  it('places items with known heights on the server', () => {
+    const out = html(h(Masonry, { columns: 2, classNames: { item: 'x' }, items: [{ key: 1, height: 100 }, { key: 2, height: 50 }, { key: 3, height: 30 }] }));
+    assert.match(out, /data-placed=""/);
+    assert.match(out, /<div style="--salmon-masonry-own-column:2;--salmon-masonry-own-top:calc\(50px \+ 1 \* var\(--salmon-masonry-gap-now\)\);block-size:30px" class="salmon-masonry-item x"><\/div><\/div>$/);
+    assert.doesNotMatch(html(h(Masonry, { items: [{ key: 1, height: 100 }, { key: 2 }] })), /data-placed/);
+  });
+
   it('places into the shortest column, honours a column and clamps it', () => {
     assert.deepEqual(arrangeMasonry([100, 50, 30, 20], [], 2, 10), {
       placements: [

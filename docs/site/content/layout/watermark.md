@@ -37,8 +37,12 @@ measure: anyone with developer tools can get around it.
   `'end'`).
 
 Without a `font.color`, text takes `--salmon-text-primary` at `opacity`
-(0.15) and follows light and dark themes. `color` is a canvas color, so CSS
-variables are not resolved. Images and colored text are drawn as they are.
+(0.15) and follows light and dark themes. `color` is any CSS color;
+`var(--salmon-color-primary)` and `light-dark()` follow the theme too. Images
+and colored text are drawn without the `opacity`.
+
+The mark is drawn again when a web font finishes loading, the pixel ratio
+changes (zoom, another screen) or the theme switches.
 
 ## Layout
 
@@ -49,7 +53,9 @@ variables are not resolved. Images and colored text are drawn as they are.
   gap.
 - `zIndex`: default 9.
 
-The container is `position: relative; overflow: hidden`.
+The container is `position: relative; overflow: hidden`. `className` and
+`style` reach it; `classNames` and `styles` take `layer`, the element with the
+mark. Its position, size and visibility cannot be changed.
 
 ## Dialogs and drawers
 

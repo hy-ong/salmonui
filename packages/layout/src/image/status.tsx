@@ -21,7 +21,8 @@ export interface ImageLoad extends State {
   readonly onError: () => void;
 }
 
-export function useImageLoad(src: string | undefined, fallbackSrc: string | undefined): ImageLoad {
+/** `pending`: a missing `src` is still to come, not a failure. */
+export function useImageLoad(src: string | undefined, fallbackSrc: string | undefined, pending = false): ImageLoad {
   const [state, setState] = useState<State>({ src, fallback: false, status: 'loading' });
   // A new `src` starts over in the same render.
   const now: State = state.src === src ? state : { src, fallback: false, status: 'loading' };
@@ -32,12 +33,13 @@ export function useImageLoad(src: string | undefined, fallbackSrc: string | unde
   // An image that loaded or failed before hydration fired its event already.
   useLayoutEffect(() => {
     const img = ref.current;
-    if (!img?.complete) return;
+    // An <img> without a URL is `complete`.
+    if (!img?.complete || (pending && !url)) return;
     if (img.naturalWidth) onLoad();
     else onError();
     // Only for a new URL: later loads fire their events.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [url]);
+  }, [url, pending]);
   return { ...now, url, ref, onLoad, onError };
 }
 

@@ -1,6 +1,6 @@
 ---
 title: QRCode
-description: A zero-dependency QR Code encoder and SVG component with automatic modes and versions 1 to 40, the four error correction levels, mask selection, GS1 element strings and a logo in a cleared center.
+description: A zero-dependency QR Code encoder and SVG or canvas component with automatic modes and versions 1 to 40, the four error correction levels, mask selection, GS1 element strings and a logo in a cleared center.
 category: Barcodes
 order: 20
 demos: [qr-code-basic, qr-code-status]
@@ -61,10 +61,17 @@ With `status` or `bordered` the root is a `<div>` around the `<svg>`:
 `className` and `style` go to the `<div>`, other SVG attributes stay on the
 `<svg>`. Without them the root is the `<svg>`.
 
+## Canvas
+
+`renderer="canvas"` draws the symbol on a `<canvas>` at the pixel density of
+the screen, for example so that people can save it as an image from the
+context menu. The root is then a `<div role="img">`; a logo is an element
+over the canvas, so an image saved that way does not have it. The server
+renders the empty canvas in its final size. Default `'svg'`.
+
 ## Download
 
-The component is SVG-only (no canvas rendering); download it through the
-`ref`: `export({ format })` with `'png'`, `'jpeg'` or `'svg'`, or
+Download the symbol through the `ref`, the same with both renderers: `export({ format })` with `'png'`, `'jpeg'` or `'svg'`, or
 `toBlob(format)`.
 
 A `logoSrc` that is not a `data:` URL is fetched and inlined for `export`,
@@ -80,9 +87,8 @@ square), `quietZone`, `text` (a caption under the symbol, off by default),
 `color`, `background`, `label`, `invalidLabel`, `localeText`, `locale`,
 `onInvalid` and the `ref` API (`QRCodeApi`, the same as `BarcodeApi`) work as on
 [Barcode](/docs/data-visualization/barcode). The symbol is one
-`<svg role="img">` named by `label` (default the value), renders its final
-markup on the server, and draws only as SVG (see
-[Barcode](/docs/data-visualization/barcode#svg-only)).
+`<svg role="img">` named by `label` (default the value) and renders its final
+markup on the server.
 
 All props and types are in the
 [API reference](/docs/reference/charts/barcode).

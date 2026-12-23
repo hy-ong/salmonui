@@ -1,4 +1,4 @@
-/* @salmonui/react/list: the display List. Self-contained; logical properties only. */
+/* @salmonui/layout/list: the display List. Self-contained; logical properties only. */
 
 .salmon-list {
   box-sizing: border-box;
@@ -48,6 +48,8 @@ ol.salmon-list > .salmon-list-item {
 
 /* Up to `columns` equal columns, fewer as the list narrows (the Grid formula). */
 .salmon-list[data-columns] {
+  /* `gap` writes it inline; reset here, so a nested list does not inherit it. */
+  --salmon-list-own-gap: var(--salmon-group-gap, 1rem);
   display: grid;
   gap: var(--salmon-list-own-gap);
   grid-template-columns: repeat(
@@ -211,6 +213,10 @@ ul.salmon-list[data-layout='vertical'] > .salmon-list-item:has(> .salmon-list-it
 .salmon-list-skeleton-row + .salmon-list-skeleton-row {
   border-block-start: 1px solid var(--salmon-border-subtle);
 }
+
+.salmon-list-skeleton[data-size='sm'] > .salmon-list-skeleton-row { padding-block: var(--salmon-space-1); }
+.salmon-list-skeleton[data-size='lg'] > .salmon-list-skeleton-row { padding-block: var(--salmon-space-3); }
+.salmon-list-skeleton[data-dividers='false'] > .salmon-list-skeleton-row { border-block-start: 0; }
 
 .salmon-list-skeleton-circle,
 .salmon-list-skeleton-line {

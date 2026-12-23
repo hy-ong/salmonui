@@ -1,6 +1,6 @@
 // Public types of the image preview, shared by Image, ImagePreviewGroup and the lazy preview chunk.
 
-import type { ImgHTMLAttributes, ReactElement, ReactNode } from 'react';
+import type { CSSProperties, ImgHTMLAttributes, ReactElement, ReactNode } from 'react';
 import type { ImageTransform } from './transform.js';
 
 /** One image of a preview. */
@@ -35,6 +35,20 @@ export interface ImagePreviewInfo {
   readonly actions: ImagePreviewActions;
 }
 
+/** The built-in buttons, working and labelled, to arrange in a toolbar of your own. */
+export interface ImagePreviewIcons extends Readonly<Record<'flipHorizontal' | 'flipVertical' | 'rotateLeft' | 'rotateRight' | 'zoomOut' | 'zoomIn' | 'reset' | 'close', ReactElement>> {
+  /** Undefined for a single image. */
+  readonly previous: ReactElement | undefined;
+  readonly next: ReactElement | undefined;
+}
+
+export interface ImagePreviewToolbarInfo extends ImagePreviewInfo {
+  readonly icons: ImagePreviewIcons;
+}
+
+/** `button` is every button; `close`, `previous` and `next` add to it. */
+export type ImagePreviewPart = 'root' | 'stage' | 'image' | 'fallback' | 'button' | 'close' | 'previous' | 'next' | 'footer' | 'count' | 'toolbar';
+
 /** Options of the full-screen view. */
 export interface ImagePreviewViewOptions {
   /** Default `1` (fitted to the screen). */
@@ -53,10 +67,14 @@ export interface ImagePreviewViewOptions {
   readonly backdrop?: 'dim' | 'blur' | 'none' | undefined;
   /** Replaces the close button's icon. */
   readonly closeIcon?: ReactNode;
-  /** Replaces or wraps the toolbar (`toolbar` is the built-in one). */
-  readonly renderToolbar?: ((toolbar: ReactElement, info: ImagePreviewInfo) => ReactNode) | undefined;
+  /** Replaces or wraps the toolbar (`toolbar` is the built-in one, `info.icons` its buttons). */
+  readonly renderToolbar?: ((toolbar: ReactElement, info: ImagePreviewToolbarInfo) => ReactNode) | undefined;
   /** Replaces or wraps the image (`image` is the built-in, transformed `<img>`). */
   readonly renderImage?: ((image: ReactElement, info: ImagePreviewInfo) => ReactNode) | undefined;
+  /** Extra class per part of the preview. */
+  readonly classNames?: Partial<Record<ImagePreviewPart, string>> | undefined;
+  /** Inline style per part of the preview. */
+  readonly styles?: Partial<Record<ImagePreviewPart, CSSProperties>> | undefined;
   /** After every completed zoom, move, rotation or flip. */
   readonly onTransformChange?: ((transform: ImageTransform, action: ImagePreviewAction) => void) | undefined;
 }

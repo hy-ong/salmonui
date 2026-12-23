@@ -280,7 +280,8 @@ export const PACKAGES = [
     // container carries stack: `fill` gives a Stack directly inside the height left.
     // card and list carry the shimmer keyframes for their `loading` skeleton.
     families: [
-      ...['container', 'page-layout', 'stack', 'compact', 'grid', 'empty-state', 'section', 'table', 'splitter', 'card', 'avatar', 'timeline', 'list', 'dashboard-layout', 'image', 'result', 'watermark', 'masonry', 'affix', 'border-beam'].map((n) => family(n, n === 'dashboard-layout' ? [A11Y, n] : n === 'image' ? ['@salmonui/core:shimmer', n] : n === 'container' ? ['stack', n] : n === 'card' || n === 'list' ? ['@salmonui/core:shimmer', n] : [n])),
+      ...['container', 'page-layout', 'stack', 'compact', 'grid', 'empty-state', 'section', 'table', 'splitter', 'card', 'avatar', 'timeline', 'dashboard-layout', 'image', 'result', 'watermark', 'masonry', 'affix', 'border-beam'].map((n) => family(n, n === 'dashboard-layout' ? [A11Y, n] : n === 'image' ? ['@salmonui/core:shimmer', n] : n === 'container' ? ['stack', n] : n === 'card' ? ['@salmonui/core:shimmer', n] : [n])),
+      family('list', ['@salmonui/core:shimmer', 'empty-state', 'list'], { composes: ['empty-state'] }),
       family('divider', ['divider']),
       family('descriptions', ['descriptions']),
       family('statistic', ['@salmonui/core:shimmer', 'statistic']),

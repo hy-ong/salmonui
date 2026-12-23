@@ -84,6 +84,8 @@
   --salmon-grid-own-span: 1;
   --salmon-grid-own-offset: 0;
   --salmon-grid-own-order: 0;
+  --salmon-grid-own-grow: 0;
+  --salmon-grid-own-basis: initial;
   --salmon-grid-own-span-now: var(--salmon-grid-own-span);
   --salmon-grid-own-offset-now: var(--salmon-grid-own-offset);
   --salmon-grid-own-order-now: var(--salmon-grid-own-order);
@@ -113,6 +115,10 @@
   flex-basis: calc(var(--salmon-grid-own-cell) * min(var(--salmon-grid-own-span-now), var(--salmon-grid-own-count)) - var(--salmon-grid-own-column-gap) - 0.02px);
 }
 .salmon-grid:has(> .salmon-grid-item[data-cells]) > .salmon-grid-item[data-span='full'] { flex-basis: 100%; }
+/* `grow` and `basis`: a width of its own, plus a share of what the row has left. */
+.salmon-grid:has(> .salmon-grid-item[data-cells]) > .salmon-grid-item[data-flex] {
+  flex: var(--salmon-grid-own-grow) 1 var(--salmon-grid-own-basis, calc(var(--salmon-grid-own-cell) * min(var(--salmon-grid-own-span-now), var(--salmon-grid-own-count)) - var(--salmon-grid-own-column-gap) - 0.02px));
+}
 .salmon-grid-item[data-cells] {
   order: var(--salmon-grid-own-order-now);
   margin-inline-start: calc(var(--salmon-grid-own-cell) * var(--salmon-grid-own-offset-now));
@@ -168,3 +174,11 @@
     --salmon-grid-own-order-now: var(--salmon-grid-own-order-2xl, var(--salmon-grid-own-order));
   }
 }
+
+/* Span 0 at a breakpoint. */
+@media (width < 40rem) { .salmon-grid-item[data-hidden~='base'] { display: none; } }
+@media (40rem <= width < 48rem) { .salmon-grid-item[data-hidden~='sm'] { display: none; } }
+@media (48rem <= width < 64rem) { .salmon-grid-item[data-hidden~='md'] { display: none; } }
+@media (64rem <= width < 80rem) { .salmon-grid-item[data-hidden~='lg'] { display: none; } }
+@media (80rem <= width < 96rem) { .salmon-grid-item[data-hidden~='xl'] { display: none; } }
+@media (width >= 96rem) { .salmon-grid-item[data-hidden~='2xl'] { display: none; } }

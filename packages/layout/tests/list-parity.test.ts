@@ -32,6 +32,23 @@ describe('List parity', () => {
     assert.equal(wrap(h(List, { items: [], renderItem: () => null })), '<div class="salmon-list-frame"><div class="salmon-list-empty">No List</div></div>');
   });
 
+  it('shows the built-in empty state by default and nothing for null', () => {
+    assert.match(html(h(List, { items: [] })), /^<div class="salmon-list-frame"><div class="salmon-list-empty"><div class="salmon-empty-state">.*No data/);
+    assert.equal(html(h(List, { items: [], empty: null })), '<div class="salmon-list-frame"></div>');
+  });
+
+  it('leaves out null items and actions, and keeps the key of a returned element', () => {
+    assert.equal(html(h(List<number>, { items: [1, 2], renderItem: (n: number) => (n === 1 ? null : 'b') })), '<ul class="salmon-list"><li class="salmon-list-item">b</li></ul>');
+    assert.match(html(h(ListItem, { actions: [false, 'edit'] }, 'a')), /<ul class="salmon-list-item-actions"><li>edit<\/li><\/ul>/);
+    assert.doesNotMatch(html(h(ListItem, { actions: [null] }, 'a')), /salmon-list-item-actions/);
+    const list = List<string>({ items: ['x'], renderItem: (id: string) => h(ListItem, { key: id }, id) }) as ReactElement<{ children: ReactElement[] }>;
+    assert.equal(list.props.children[0]?.key, 'x');
+  });
+
+  it('the skeleton follows size and dividers', () => {
+    assert.match(html(h(List, { loading: true, items: [], size: 'sm', columns: 2 })), /class="salmon-list-skeleton" data-size="sm" data-dividers="false"/);
+  });
+
   it('writes size, dividers, layout and the grid variables', () => {
     const out = html(h(List, { size: 'sm', dividers: false, layout: 'vertical', columns: 3, gap: 2 }, h(ListItem, null, 'a')));
     assert.match(out, /^<ul style="--salmon-list-own-columns:3;--salmon-list-own-gap:0.5rem" class="salmon-list" data-size="sm" data-dividers="false" data-layout="vertical" data-columns="3">/);
