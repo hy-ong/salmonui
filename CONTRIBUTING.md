@@ -42,9 +42,9 @@ The repository is an npm workspace:
 | `npm run test:ssr` | Server rendering and hydration tests |
 | `npm run test:a11y` | Accessibility tests (axe-core, keyboard, ARIA snapshots) |
 | `npm run test:examples` | Builds and checks the example apps |
-| `npm run test:site` | Docs site tests |
+| `npm run test:site` | Docs site tests: against the production build, then the development-only specs against `next dev` |
 | `npm run docs:dev` | Docs site dev server |
-| `npm run site:verify` | Full static build of the docs site and its checks |
+| `npm run site:verify` | Full static build of the docs site, its tests against the export, and the export checks |
 | `npm run bench` | Benchmarks against the committed baseline |
 | `npm run release:verify` | Every gate (build, tests, dependency, packaging, bundle size and release checks), in phases (see below); `-- --perf` adds the timing steps and the benchmark |
 
@@ -75,6 +75,11 @@ worker count) and a `timing` project of `@perf` tests on one worker.
   `test.describe.configure({ mode: 'serial' })`. A spec waits for the state
   it needs (a lazily loaded chunk, a measured layout) before it acts;
   `tests/browser/helpers.ts` has `waitForModule` and `listenerCount` for that.
+- The docs site suite runs against a built site: `SITE_MODE=production` (the
+  default, `next start`) or `export` (the static files that are deployed).
+  `SITE_MODE=dev` runs only the specs that need a development build (React and
+  Salmon UI warnings, the devtools hook). `docs/site/playwright.config.ts`
+  lists the specs that belong to one mode.
 - On a Linux machine where Docker containers start and stop during a run,
   each network interface change makes Chromium abort in-flight requests
   (`net::ERR_NETWORK_CHANGED`) and leaves dev-server pages half loaded. Run
