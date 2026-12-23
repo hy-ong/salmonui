@@ -102,6 +102,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'החלה',
   cancel: 'ביטול',
   clear: 'ניקוי',
+  now: 'עכשיו',
+  presets: 'טווחים מוגדרים מראש',
   rangeUnderflow: 'יש לבחור {min} או שעה מאוחרת יותר.',
   rangeOverflow: 'יש לבחור {max} או שעה מוקדמת יותר.',
   unavailable: 'השעה הזו אינה זמינה.',

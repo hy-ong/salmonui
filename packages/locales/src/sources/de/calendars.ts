@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Anwenden',
   cancel: 'Abbrechen',
   clear: 'Leeren',
+  now: 'Jetzt',
+  presets: 'Schnellauswahl',
   rangeUnderflow: 'Früheste zulässige Uhrzeit: {min}.',
   rangeOverflow: 'Späteste zulässige Uhrzeit: {max}.',
   unavailable: 'Diese Uhrzeit ist nicht verfügbar.',

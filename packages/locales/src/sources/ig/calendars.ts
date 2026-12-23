@@ -99,6 +99,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Tinye n’ọrụ',
   cancel: 'Kagbuo',
   clear: 'Kpochapụ',
+  now: 'Ugbu a',
+  presets: 'Nhọrọ a kwadebere',
   rangeUnderflow: 'Họrọ {min} ma ọ bụ oge na-eso ya.',
   rangeOverflow: 'Họrọ {max} ma ọ bụ oge bu ya ụzọ.',
   unavailable: 'A gaghị ahọrọli oge a.',

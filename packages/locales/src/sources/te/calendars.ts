@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'వర్తింపజేయండి',
   cancel: 'రద్దు చేయండి',
   clear: 'క్లియర్ చేయండి',
+  now: 'ఇప్పుడు',
+  presets: 'ముందే సిద్ధం చేసిన పరిధులు',
   rangeUnderflow: '{min} లేదా ఆ తర్వాతి విలువను ఎంచుకోండి.',
   rangeOverflow: '{max} లేదా అంతకు ముందు విలువను ఎంచుకోండి.',
   unavailable: 'ఈ సమయం అందుబాటులో లేదు.',

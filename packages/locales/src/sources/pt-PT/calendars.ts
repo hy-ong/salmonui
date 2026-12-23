@@ -100,6 +100,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Aplicar',
   cancel: 'Cancelar',
   clear: 'Limpar',
+  now: 'Agora',
+  presets: 'Predefinições',
   rangeUnderflow: 'Escolha {min} ou mais tarde.',
   rangeOverflow: 'Escolha {max} ou mais cedo.',
   unavailable: 'Esta hora não está disponível.',

@@ -111,6 +111,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Cuir an sàs',
   cancel: 'Sguir dheth',
   clear: 'Falamhaich',
+  now: 'An-dràsta',
+  presets: 'Raointean deiseil',
   rangeUnderflow: 'Tagh {min} no nas anmoiche.',
   rangeOverflow: 'Tagh {max} no nas tràithe.',
   unavailable: 'Chan eil an t-àm seo ri fhaighinn.',

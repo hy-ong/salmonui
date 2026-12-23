@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Primijeni',
   cancel: 'Otkaži',
   clear: 'Obriši',
+  now: 'Sada',
+  presets: 'Unaprijed definisani rasponi',
   rangeUnderflow: 'Odaberite {min} ili kasnije vrijeme.',
   rangeOverflow: 'Odaberite {max} ili ranije vrijeme.',
   unavailable: 'Ovo vrijeme nije dostupno.',

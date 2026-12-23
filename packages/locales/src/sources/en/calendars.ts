@@ -96,6 +96,8 @@ export const timeRangePicker = /* @__PURE__ */ Object.freeze({
   apply: 'Apply',
   cancel: 'Cancel',
   clear: 'Clear',
+  now: 'Now',
+  presets: 'Presets',
   rangeUnderflow: 'Choose {min} or later.',
   rangeOverflow: 'Choose {max} or earlier.',
   unavailable: 'This time is not available.',

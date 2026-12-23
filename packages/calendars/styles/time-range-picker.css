@@ -26,6 +26,15 @@
   opacity: 0;
 }
 
+.salmon-time-range-picker__body[data-presets] {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: var(--salmon-space-3);
+}
+
+.salmon-time-range-picker__body[data-presets] > .salmon-picker__actions { grid-column: 1 / -1; padding-block-start: 0; }
+.salmon-picker__popup[data-mode='modal'] .salmon-time-range-picker__body[data-presets] { grid-template-columns: 1fr; }
+
 .salmon-time-range-picker__ends {
   display: flex;
   flex-wrap: wrap;

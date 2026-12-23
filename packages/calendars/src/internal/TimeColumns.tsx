@@ -17,6 +17,8 @@ import { stepOption } from './time-list.js';
 export interface TimeColumnsProps extends TimeColumnsConfig {
   readonly id: string;
   readonly value: PlainTimeLike | null;
+  /** Where the columns start without a value. */
+  readonly placeholderValue?: PlainTimeLike | null | undefined;
   readonly isDisabled: (t: PlainTime) => boolean;
   readonly onChange: (t: PlainTime, source: ChangeSource) => void;
   /** Enter in a column. */
@@ -32,6 +34,7 @@ const SETTLE = 120;
 
 export function TimeColumns(props: TimeColumnsProps) {
   const { locale, granularity, format, hourCycle, hourStep, minuteStep, secondStep, value, isDisabled } = props;
+  const start = value ?? props.placeholderValue ?? null;
   const model = useMemo(() => timeColumns({ locale, granularity, format, hourCycle, hourStep, minuteStep, secondStep }), [locale, granularity, format, hourCycle, hourStep, minuteStep, secondStep]);
   const fieldText = useLocaleText('dateField', undefined);
   const root = useRef<HTMLDivElement | null>(null);
@@ -41,7 +44,7 @@ export function TimeColumns(props: TimeColumnsProps) {
   return (
     <div ref={root} role="group" aria-label={props['aria-label']} className="salmon-time-columns">
       {model.units.map((unit, i) => {
-        const all = columnOptions(model, value, unit);
+        const all = columnOptions(model, start, unit);
         const disabled = (o: number): boolean => chooseTime(model, isDisabled, disabledBase(value, unit), unit, o) === null;
         return (
           <TimeColumn
@@ -50,6 +53,7 @@ export function TimeColumns(props: TimeColumnsProps) {
             name={segmentName(locale, fieldText, unit)}
             options={props.hideDisabledOptions ? all.filter((o) => !disabled(o)) : all}
             selected={optionOf(value, unit)}
+            start={optionOf(start, unit)}
             text={(o) => (unit === 'dayPeriod' ? (names[o] as string) : (unit === 'hour' ? hours : digits).format(shownNumber(model, unit, o)))}
             isDisabled={disabled}
             changeOnScroll={Boolean(props.changeOnScroll)}
@@ -75,6 +79,8 @@ interface TimeColumnProps {
   readonly name: string;
   readonly options: readonly number[];
   readonly selected: number | null;
+  /** The option at the top when the column opens. */
+  readonly start: number | null;
   readonly text: (option: number) => string;
   readonly isDisabled: (option: number) => boolean;
   readonly changeOnScroll: boolean;
@@ -89,6 +95,7 @@ function TimeColumn(props: TimeColumnProps) {
   const list = useRef<HTMLDivElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const at = selected === null ? -1 : options.indexOf(selected);
+  const top = props.start === null ? -1 : options.indexOf(props.start);
   const off = options.map(props.isDisabled);
   const height = (): number => list.current?.querySelector<HTMLElement>('[role="option"]')?.offsetHeight || 32;
   const scrollTo = (i: number): void => {
@@ -96,16 +103,17 @@ function TimeColumn(props: TimeColumnProps) {
   };
   // A passive effect: in a bottom sheet the popup is shown by a layout effect of its shell, and a hidden list does not scroll.
   useEffect(() => {
-    if (at >= 0) scrollTo(at);
-  }, [at, options.length]);
+    if (top >= 0) scrollTo(top);
+  }, [top, options.length]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const settle = (): void => {
     const el = list.current;
     if (!el) return;
     const i = Math.min(options.length - 1, Math.round(el.scrollTop / height()));
-    if (i === at || i < 0) return;
-    if (off[i]) scrollTo(Math.max(0, at));
+    // Resting at the top option is no choice.
+    if (i === top || i < 0) return;
+    if (off[i]) scrollTo(Math.max(0, top));
     else props.onChoose(options[i] as number, 'pointer');
   };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {

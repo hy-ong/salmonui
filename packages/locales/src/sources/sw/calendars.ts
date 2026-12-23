@@ -96,6 +96,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Tumia',
   cancel: 'Ghairi',
   clear: 'Safisha',
+  now: 'Sasa',
+  presets: 'Vipindi vilivyowekwa tayari',
   rangeUnderflow: 'Chagua {min} au baadaye.',
   rangeOverflow: 'Chagua {max} au mapema zaidi.',
   unavailable: 'Saa hii haipatikani.',

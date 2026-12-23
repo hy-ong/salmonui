@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Alkalmaz',
   cancel: 'Mégse',
   clear: 'Törlés',
+  now: 'Most',
+  presets: 'Előre megadott tartományok',
   rangeUnderflow: 'Legkorábbi választható időpont: {min}',
   rangeOverflow: 'Legkésőbbi választható időpont: {max}',
   unavailable: 'Ez az időpont nem választható.',

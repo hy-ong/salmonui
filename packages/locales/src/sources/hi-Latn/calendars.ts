@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Lagu karein',
   cancel: 'Cancel karein',
   clear: 'Clear karein',
+  now: 'Abhi',
+  presets: 'Pehle se tay ranges',
   rangeUnderflow: '{min} ya uske baad ka samay chunein.',
   rangeOverflow: '{max} ya usse pehle ka samay chunein.',
   unavailable: 'Yeh samay available nahin hai.',

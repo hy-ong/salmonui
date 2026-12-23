@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Käytä',
   cancel: 'Peruuta',
   clear: 'Tyhjennä',
+  now: 'Nyt',
+  presets: 'Valmiit ajanjaksot',
   rangeUnderflow: 'Aikaisin sallittu kellonaika: {min}.',
   rangeOverflow: 'Viimeinen sallittu kellonaika: {max}.',
   unavailable: 'Tämä kellonaika ei ole valittavissa.',

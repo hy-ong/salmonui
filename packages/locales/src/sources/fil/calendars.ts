@@ -99,6 +99,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Ilapat',
   cancel: 'Kanselahin',
   clear: 'I-clear',
+  now: 'Ngayon',
+  presets: 'Mga preset',
   rangeUnderflow: 'Pumili ng {min} o mas huli.',
   rangeOverflow: 'Pumili ng {max} o mas maaga.',
   unavailable: 'Hindi available ang oras na ito.',

@@ -101,6 +101,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Taikyti',
   cancel: 'Atšaukti',
   clear: 'Išvalyti',
+  now: 'Dabar',
+  presets: 'Parengti intervalai',
   rangeUnderflow: 'Anksčiausia galima reikšmė: {min}.',
   rangeOverflow: 'Vėliausia galima reikšmė: {max}.',
   unavailable: 'Šio laiko pasirinkti negalima.',

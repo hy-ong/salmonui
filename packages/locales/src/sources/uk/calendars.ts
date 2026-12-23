@@ -102,6 +102,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Застосувати',
   cancel: 'Скасувати',
   clear: 'Очистити',
+  now: 'Зараз',
+  presets: 'Готові діапазони',
   rangeUnderflow: 'Найраніший доступний час: {min}.',
   rangeOverflow: 'Найпізніший доступний час: {max}.',
   unavailable: 'Цей час недоступний.',

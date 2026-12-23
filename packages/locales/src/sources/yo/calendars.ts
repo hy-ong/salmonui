@@ -98,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Lò ó',
   cancel: 'Fagi lé e',
   clear: 'Nù kúrò',
+  now: 'Báyìí',
+  presets: 'Àwọn àṣàyàn tó ti wà nílẹ̀',
   rangeUnderflow: 'Yan {min} tàbí èyí tó wà lẹ́yìn rẹ̀.',
   rangeOverflow: 'Yan {max} tàbí èyí tó ṣáájú rẹ̀.',
   unavailable: 'Àkókò yìí kò sí fún yíyàn.',

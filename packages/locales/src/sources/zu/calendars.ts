@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Sebenzisa',
   cancel: 'Khansela',
   clear: 'Sula',
+  now: 'Manje',
+  presets: 'Amabanga asethiwe',
   rangeUnderflow: 'Okuncane okuvumelekile: {min}.',
   rangeOverflow: 'Okukhulu okuvumelekile: {max}.',
   unavailable: 'Lesi sikhathi asitholakali.',

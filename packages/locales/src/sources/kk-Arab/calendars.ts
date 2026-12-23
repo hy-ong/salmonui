@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'قولدانۋ',
   cancel: 'باس تارتۋ',
   clear: 'تازالاۋ',
+  now: 'قازىر',
+  presets: 'دايىن اۋقىمدار',
   rangeUnderflow: '{min} نەمەسە ودان كەيىنگى ٴماندى تاڭداڭىز.',
   rangeOverflow: '{max} نەمەسە ودان بۇرىنعى ٴماندى تاڭداڭىز.',
   unavailable: 'بۇل ۋاقىت قولجەتىمسىز.',

@@ -14,6 +14,7 @@ import { useControllableState } from '@salmonui/core/internal/controllable';
 import { NULL_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { isoOf, TIME_GRANULARITIES, valueOf, type PickerCalendarProps, type PickerGranularity } from '../internal/picker-values.js';
 import { isPeriod, parsePeriod, periodText, weekSettings } from '../internal/period.js';
+import { splitRangeText } from '../internal/range-text.js';
 import type { TimeColumnsOptions } from '../internal/time-columns.js';
 import {
   adornment,
@@ -195,20 +196,6 @@ const sameEnd = (a: PlainDate | null, b: PlainDate | null): boolean => (a && b ?
 export const sameRange = (a: OpenRange | null, b: OpenRange | null): boolean => a === b || (a !== null && b !== null && sameEnd(a.start, b.start) && sameEnd(a.end, b.end));
 /** The range when both ends are set. */
 export const fullRange = (r: OpenRange | null): DateRange | null => (r?.start && r.end ? (r as DateRange) : null);
-// Dates contain '-' and '/': a separator surrounded by space first, then a dash or '~', then '/'.
-const SPLITS: readonly RegExp[] = [/\s+(?:–|—|-|~|\/|to|bis|à|a)\s+/i, /\s*[–—~]\s*/, /\s*\/\s*/];
-
-/** Splits pasted range text on the first separator that leaves exactly two parts. */
-export function splitRangeText(text: string, separator?: string): [string, string] | null {
-  const t = text.trim();
-  const own = separator?.trim();
-  for (const by of own ? [separator as string, own, ...SPLITS] : SPLITS) {
-    const parts = t.split(by);
-    if (parts.length === 2) return [(parts[0] as string).trim(), (parts[1] as string).trim()];
-  }
-  return null;
-}
-
 /**
  * With `allowEmpty`, the value type follows it (`DateRangeValue`). The last
  * signature, without it, is the one `ComponentProps` and `lazy` see.

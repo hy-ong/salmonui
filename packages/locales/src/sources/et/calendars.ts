@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Rakenda',
   cancel: 'Loobu',
   clear: 'Tühjenda',
+  now: 'Praegu',
+  presets: 'Valmisvahemikud',
   rangeUnderflow: 'Varaseim lubatud kellaaeg: {min}.',
   rangeOverflow: 'Hiliseim lubatud kellaaeg: {max}.',
   unavailable: 'See kellaaeg pole saadaval.',

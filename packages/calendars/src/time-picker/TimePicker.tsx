@@ -108,7 +108,7 @@ export interface TimePickerProps extends PickerFieldProps, TimeColumnsOptions {
   readonly granularity?: 'hour' | 'minute' | 'second' | undefined;
   /** Display format of the field (`Intl` options, a skeleton or a pattern); `Intl` options also format the option labels. */
   readonly format?: DateFormat | undefined;
-  /** List position and segment seed without a value. */
+  /** Where the popup starts and what Up / Down seed the empty segments with, without a value. */
   readonly placeholderValue?: TimeInput | null | undefined;
   /** Option content. */
   readonly renderOption?: ((ctx: TimeOptionContext) => ReactNode) | undefined;
@@ -494,6 +494,7 @@ export function TimePicker(ownProps: TimePickerProps) {
             hideDisabledOptions={props.hideDisabledOptions}
             changeOnScroll={props.changeOnScroll}
             value={shown}
+            placeholderValue={placeholderValue}
             isDisabled={off}
             aria-label={formatText(text.timeList, {}, locale)}
             onChange={choose}

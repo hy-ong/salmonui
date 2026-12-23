@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Churay',
   cancel: 'Saqiy',
   clear: 'Pichay',
+  now: 'Kunan',
+  presets: 'Wakichisqa akllanakuna',
   rangeUnderflow: '{min} utaq aswan qipa kaqta akllay.',
   rangeOverflow: '{max} utaq aswan ñawpaq kaqta akllay.',
   unavailable: 'Kay urataqa manam akllayta atikunchu.',

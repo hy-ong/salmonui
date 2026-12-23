@@ -98,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Use am',
   cancel: 'Cancel am',
   clear: 'Clear am',
+  now: 'Nau',
+  presets: 'Dates wey dey ready',
   rangeUnderflow: 'Choose {min} or any time wey dey afta am.',
   rangeOverflow: 'Choose {max} or any time wey dey before am.',
   unavailable: 'You no fit choose dis time.',

@@ -98,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'ተግብር',
   cancel: 'ይቅር',
   clear: 'አጽዳ',
+  now: 'አሁን',
+  presets: 'ቅድመ-ቅምጦች',
   rangeUnderflow: '{min} ወይም ከዚያ በኋላ ያለ ይምረጡ።',
   rangeOverflow: '{max} ወይም ከዚያ በፊት ያለ ይምረጡ።',
   unavailable: 'ይህ ሰዓት አይገኝም።',

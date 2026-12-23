@@ -112,6 +112,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Nałožić',
   cancel: 'Přetorhnyć',
   clear: 'Wuprózdnić',
+  now: 'Nětko',
+  presets: 'Předdefinowane wobłuki',
   rangeUnderflow: 'Najzažniša dowolena hódnota: {min}.',
   rangeOverflow: 'Najpozdźiša dowolena hódnota: {max}.',
   unavailable: 'Tutón čas k dispoziciji njesteji.',

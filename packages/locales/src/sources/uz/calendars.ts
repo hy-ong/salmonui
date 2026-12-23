@@ -98,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Qoʻllash',
   cancel: 'Bekor qilish',
   clear: 'Tozalash',
+  now: 'Hozir',
+  presets: 'Tayyor oraliqlar',
   rangeUnderflow: 'Eng erta vaqt: {min}.',
   rangeOverflow: 'Eng kech vaqt: {max}.',
   unavailable: 'Bu vaqt mavjud emas.',

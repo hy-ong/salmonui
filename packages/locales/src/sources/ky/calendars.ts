@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Колдонуу',
   cancel: 'Жокко чыгаруу',
   clear: 'Тазалоо',
+  now: 'Азыр',
+  presets: 'Даяр аралыктар',
   rangeUnderflow: '{min} же андан кийинкисин тандаңыз.',
   rangeOverflow: '{max} же андан мурункусун тандаңыз.',
   unavailable: 'Бул убакыт жеткиликсиз.',

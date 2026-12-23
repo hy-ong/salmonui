@@ -96,6 +96,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Aiwatar',
   cancel: 'Soke',
   clear: 'Share',
+  now: 'Yanzu',
+  presets: 'Zaɓuɓɓukan da aka shirya',
   rangeUnderflow: 'Zaɓi {min} ko bayansa.',
   rangeOverflow: 'Zaɓi {max} ko kafinsa.',
   unavailable: 'Ba a iya zaɓar wannan lokaci.',

@@ -96,6 +96,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'გამოყენება',
   cancel: 'გაუქმება',
   clear: 'გასუფთავება',
+  now: 'ახლა',
+  presets: 'მზა ვარიანტები',
   rangeUnderflow: 'აირჩიეთ {min} ან უფრო გვიანდელი.',
   rangeOverflow: 'აირჩიეთ {max} ან უფრო ადრეული.',
   unavailable: 'ეს დრო მიუწვდომელია.',

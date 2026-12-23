@@ -98,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Ulan',
   cancel: 'Ýatyr',
   clear: 'Arassala',
+  now: 'Häzir',
+  presets: 'Taýýar aralyklar',
   rangeUnderflow: '{min} ýa-da ondan soňky bahany saýlaň.',
   rangeOverflow: '{max} ýa-da ondan öňki bahany saýlaň.',
   unavailable: 'Bu wagty saýlap bolmaýar.',

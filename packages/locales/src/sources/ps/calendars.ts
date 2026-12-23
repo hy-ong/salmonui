@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'پلي کول',
   cancel: 'لغوه کول',
   clear: 'پاکول',
+  now: 'اوس',
+  presets: 'چمتو مودې',
   rangeUnderflow: '{min} یا وروسته وټاکئ.',
   rangeOverflow: '{max} یا مخکې وټاکئ.',
   unavailable: 'دا وخت د ټاکلو وړ نه دی.',

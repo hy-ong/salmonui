@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Aplikatu',
   cancel: 'Utzi',
   clear: 'Garbitu',
+  now: 'Orain',
+  presets: 'Aurrez zehaztutako tarteak',
   rangeUnderflow: 'Aukera daitekeen lehen ordua: {min}.',
   rangeOverflow: 'Aukera daitekeen azken ordua: {max}.',
   unavailable: 'Ordu hau ez dago erabilgarri.',

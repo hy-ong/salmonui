@@ -96,6 +96,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Trapake',
   cancel: 'Batal',
   clear: 'Kothongake',
+  now: 'Saiki',
+  presets: 'Pilihan cepet',
   rangeUnderflow: 'Pilih {min} utawa sawise.',
   rangeOverflow: 'Pilih {max} utawa sadurunge.',
   unavailable: 'Wektu iki ora bisa dipilih.',

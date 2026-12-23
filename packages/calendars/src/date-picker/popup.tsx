@@ -166,6 +166,7 @@ function DatePickerPopupContent(props: PopupContentProps) {
             hideDisabledOptions={props.hideDisabledOptions}
             changeOnScroll={props.changeOnScroll}
             value={time}
+            placeholderValue={props.placeholderValue && toPlainTime(props.placeholderValue as PlainDateTime)}
             isDisabled={timeOff}
             onChange={(t, source) => props.onTime(t, source, false)}
             onEnter={() => {

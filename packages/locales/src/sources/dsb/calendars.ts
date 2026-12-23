@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Nałožyś',
   cancel: 'Pśetergnuś',
   clear: 'Wuprozniś',
+  now: 'Něnto',
+  presets: 'Pśeddefiněrowane wobceŕki',
   rangeUnderflow: 'Wubjeŕśo {min} abo pózdźej.',
   rangeOverflow: 'Wubjeŕśo {max} abo jěsnjej.',
   unavailable: 'Toś ten cas njejo k dispoziciji.',

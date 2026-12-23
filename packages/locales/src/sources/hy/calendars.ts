@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Կիրառել',
   cancel: 'Չեղարկել',
   clear: 'Մաքրել',
+  now: 'Հիմա',
+  presets: 'Պատրաստի միջակայքեր',
   rangeUnderflow: 'Ամենավաղ հասանելի ժամը՝ {min}',
   rangeOverflow: 'Ամենաուշ հասանելի ժամը՝ {max}',
   unavailable: 'Այս ժամը հասանելի չէ։',

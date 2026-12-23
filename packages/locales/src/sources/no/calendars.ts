@@ -96,6 +96,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Bruk',
   cancel: 'Avbryt',
   clear: 'Tøm',
+  now: 'Nå',
+  presets: 'Forhåndsvalg',
   rangeUnderflow: 'Velg {min} eller senere.',
   rangeOverflow: 'Velg {max} eller tidligere.',
   unavailable: 'Dette klokkeslettet er ikke tilgjengelig.',

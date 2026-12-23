@@ -99,6 +99,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Zbato',
   cancel: 'Anulo',
   clear: 'Pastro',
+  now: 'Tani',
+  presets: 'Periudha të gatshme',
   rangeUnderflow: 'Zgjidhni {min} ose më vonë.',
   rangeOverflow: 'Zgjidhni {max} ose më herët.',
   unavailable: 'Kjo orë nuk është e disponueshme.',

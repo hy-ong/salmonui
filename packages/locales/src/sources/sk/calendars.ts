@@ -98,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Použiť',
   cancel: 'Zrušiť',
   clear: 'Vymazať',
+  now: 'Teraz',
+  presets: 'Predvoľby',
   rangeUnderflow: 'Najskoršia povolená hodnota: {min}.',
   rangeOverflow: 'Najneskoršia povolená hodnota: {max}.',
   unavailable: 'Tento čas nie je k dispozícii.',

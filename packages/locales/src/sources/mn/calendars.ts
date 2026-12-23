@@ -96,6 +96,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Хэрэглэх',
   cancel: 'Цуцлах',
   clear: 'Арилгах',
+  now: 'Одоо',
+  presets: 'Бэлэн сонголтууд',
   rangeUnderflow: '{min} эсвэл түүнээс хойшхыг сонгоно уу.',
   rangeOverflow: '{max} эсвэл түүнээс өмнөхийг сонгоно уу.',
   unavailable: 'Энэ цагийг сонгох боломжгүй.',

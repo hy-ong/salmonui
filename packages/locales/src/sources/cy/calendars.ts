@@ -119,6 +119,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Rhoi ar waith',
   cancel: 'Canslo',
   clear: 'Clirio',
+  now: 'Nawr',
+  presets: 'Ystodau parod',
   rangeUnderflow: 'Yr amser cynharaf a ganiateir: {min}.',
   rangeOverflow: 'Yr amser diweddaraf a ganiateir: {max}.',
   unavailable: 'Nid yw’r amser hwn ar gael.',

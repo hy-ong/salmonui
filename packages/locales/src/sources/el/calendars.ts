@@ -97,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Εφαρμογή',
   cancel: 'Ακύρωση',
   clear: 'Απαλοιφή',
+  now: 'Τώρα',
+  presets: 'Προκαθορισμένες επιλογές',
   rangeUnderflow: 'Επιλέξτε {min} ή αργότερα.',
   rangeOverflow: 'Επιλέξτε {max} ή νωρίτερα.',
   unavailable: 'Αυτή η ώρα δεν είναι διαθέσιμη.',

@@ -98,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Dhaqangeli',
   cancel: 'Baaji',
   clear: 'Nadiifi',
+  now: 'Hadda',
+  presets: 'Muddooyin diyaarsan',
   rangeUnderflow: 'Dooro {min} ama wixii ka dambeeya.',
   rangeOverflow: 'Dooro {max} ama wixii ka horreeya.',
   unavailable: 'Waqtigan lama dooran karo.',
