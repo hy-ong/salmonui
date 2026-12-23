@@ -74,6 +74,18 @@ describe('Progress markup', () => {
     assert.equal(attr(progress({ shape: 'circular', striped: true }), 'data-striped'), null, 'stripes are linear only');
   });
 
+  it('segments draw whole steps; ARIA and the label keep the value', () => {
+    const out = progress({ value: 42, buffer: 75, segments: 4, segmentGap: 6 });
+    assert.match(attr(out, 'style') ?? '', /--salmon-progress-value:0.5;--salmon-progress-buffer:0.75;/);
+    assert.match(attr(out, 'style') ?? '', /--salmon-progress-segment-gap:6px/);
+    assert.equal(attr(out, 'aria-valuenow'), '42');
+    assert.match(out, />42%</);
+    assert.match(attr(progress({ value: 42, segments: 4, segmentRounding: Math.floor }), 'style') ?? '', /--salmon-progress-value:0.25/);
+    const ring = progress({ shape: 'circular', value: 42, segments: 4, segmentGap: 8, color: ['red', 'blue'] });
+    assert.match(attr(ring, 'style') ?? '', /--salmon-progress-segment-gap:8deg/);
+    assert.equal(ring.match(/class="salmon-progress-bar"/g)?.length, 2);
+  });
+
   it('tone defaults to primary and accepts a function of the value', () => {
     assert.equal(attr(progress(), 'data-tone'), 'primary');
     assert.equal(attr(progress({ tone: 'success' }), 'data-tone'), 'success');

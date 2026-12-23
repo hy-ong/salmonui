@@ -62,8 +62,15 @@ interface ProgressBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'aria-l
   gapAngle?: number;
   /** Default `'bottom'`. */
   gapPlacement?: ProgressGapPlacement;
-  /** Equal segments with a fixed gap. */
+  /**
+   * Equal segments with a fixed gap. The drawn fill is rounded to whole
+   * segments; ARIA values, the label and the status keep the exact value.
+   */
   segments?: number;
+  /** Gap between `segments`: pixels for `linear` (default 3), degrees for the round shapes (default 4, `semicircle` 3). */
+  segmentGap?: number;
+  /** Rounds the filled segment count, for example `Math.floor`. Default `Math.round`. */
+  segmentRounding?: (step: number) => number;
   /**
    * Diameter of the round shapes, or the bar thickness of
    * `linear`: `'sm'`, `'md'` (default), `'lg'` or a number of pixels for the
@@ -157,6 +164,8 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
     gapAngle = 75,
     gapPlacement = 'bottom',
     segments,
+    segmentGap,
+    segmentRounding = Math.round,
     size = 'md',
     thickness,
     label = role === 'progressbar',
@@ -189,7 +198,11 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
     ) : (
       text
     );
-  const buffered = buffer == null ? null : share(buffer);
+  // What is drawn: with `segments`, whole segments only.
+  const whole = (v: number | null) => (v == null || !segments ? v : segmentRounding(v * segments) / segments);
+  const filled = whole(fraction);
+  const completed = whole(done);
+  const buffered = whole(buffer == null ? null : share(buffer));
   const linear = shape === 'linear';
   const diameter = typeof size === 'number' ? size : SIZES[size];
   // SVG user units: the viewBox is 100 wide, so the stroke scales with the diameter.
@@ -212,10 +225,11 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
         : undefined;
   const vars = {
     ...style,
-    '--salmon-progress-value': fraction ?? undefined,
+    '--salmon-progress-value': filled ?? undefined,
     '--salmon-progress-buffer': buffered ?? undefined,
-    '--salmon-progress-success': done ?? undefined,
+    '--salmon-progress-success': completed ?? undefined,
     '--salmon-progress-segments': segments,
+    '--salmon-progress-segment-gap': segmentGap == null ? undefined : `${segmentGap}${linear ? 'px' : 'deg'}`,
     '--salmon-progress-size': typeof size === 'number' ? `${size}px` : undefined,
     '--salmon-progress-thickness': thickness == null ? undefined : `${thickness}px`,
     '--salmon-progress-c': plain,
@@ -230,12 +244,12 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
   const arc = (key: number, start: number, end: number, strokeColor: string | undefined, cap: boolean) =>
     circle('bar', undefined, { stroke: strokeColor, strokeDasharray: `${(end - start) * 100} 999`, strokeDashoffset: -start * 100, ...(cap ? null : { strokeLinecap: 'butt' as const }) }, key);
   const bars = (): ReactNode => {
-    if (fraction && colors && segments)
-      return Array.from({ length: Math.ceil(fraction * segments) }, (_, i) => arc(i, i / segments, Math.min(fraction, (i + 1) / segments), segmentColor(i), false));
+    if (filled && colors && segments)
+      return Array.from({ length: Math.round(filled * segments) }, (_, i) => arc(i, i / segments, (i + 1) / segments, segmentColor(i), false));
     // Overlapping by a little hides the seams; only the two ends have a cap.
-    if (fraction && stops)
-      return Array.from({ length: ARCS }, (_, i) => arc(i, (i / ARCS) * fraction, Math.min(1, (i + 1.1) / ARCS) * fraction, colorAt(stops, (i + 0.5) / ARCS), i === 0 || i === ARCS - 1));
-    return circle('bar', fraction);
+    if (filled && stops)
+      return Array.from({ length: ARCS }, (_, i) => arc(i, (i / ARCS) * filled, Math.min(1, (i + 1.1) / ARCS) * filled, colorAt(stops, (i + 0.5) / ARCS), i === 0 || i === ARCS - 1));
+    return circle('bar', filled);
   };
   const inside = linear && labelPlacement === 'inside';
   return (
@@ -264,7 +278,7 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
       data-label-placement={inside ? 'inside' : undefined}
       data-label-align={linear ? labelAlign : undefined}
       // A short bar cannot hold its label: it then sits on the track, in the text color.
-      data-label-overflow={inside && (fraction ?? 0) < 0.15 ? '' : undefined}
+      data-label-overflow={inside && (filled ?? 0) < 0.15 ? '' : undefined}
     >
       {linear ? (
         <div className="salmon-progress-track">
@@ -277,7 +291,7 @@ function render(role: 'progressbar' | 'meter', props: ProgressProps) {
           {circle('track')}
           {buffer == null ? null : circle('buffer', buffered)}
           {bars()}
-          {done == null ? null : circle('success', done, successStyle(success))}
+          {done == null ? null : circle('success', completed, successStyle(success))}
         </svg>
       )}
       {shown == null || shown === '' ? null : <span className="salmon-progress-label">{shown}</span>}
