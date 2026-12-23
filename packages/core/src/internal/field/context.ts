@@ -62,6 +62,8 @@ export interface FieldBinding {
   empty: unknown;
   /** Proposes a value to the parent of a field whose `value` prop is set. */
   propose: ((value: unknown) => void) | undefined;
+  /** The field's own `preserve`; default the form's. */
+  preserve?: boolean | undefined;
 }
 
 /** The values of a `Form` that holds them (`form`, `initialValues`, `onFinish`, ...). Names are paths: `user.address.city`. */

@@ -3,7 +3,7 @@ title: Form
 description: Form validation with @salmonui/inputs/form - one rule vocabulary with the Data Grid, native constraint validation, server errors and React 19 actions.
 category: Components
 order: 1
-demos: [form-validation, form-rules, form-server-errors, form-shared-rules, field-forms, form-state-drawer, inputs-performance]
+demos: [form-validation, form-instance, form-rules, form-server-errors, form-shared-rules, field-forms, form-state-drawer, inputs-performance]
 ---
 
 Form validation is declarative: rules live on each
@@ -99,7 +99,8 @@ try {
   entry is `{ name, value, touched, validating, errors, warnings }`.
 - `initialValues`: values on mount and after a reset, by name path. They win
   over a field's `defaultValue`. A later change applies on the next reset.
-- `preserve={false}` drops a field's value when it unmounts.
+- `preserve={false}` drops a field's value when it unmounts. On a field it
+  applies to that field and wins over the form's.
 
 `normalize(value, previous, values)` on a field changes what the user
 entered before the form stores it.
@@ -142,7 +143,8 @@ import { ErrorList, Form, FormList } from '@salmonui/inputs/form';
 </Form>
 ```
 
-- Use `row.key` as the React key: it stays with the row.
+- Use `row.key` as the React key: it stays with the row. A row that moves
+  keeps its fields' touched state, messages (server errors too) and focus.
 - `add(value?, index?)`, `remove(index | indexes)`, `move(from, to)`.
 - The list's `validation` runs after a row is added, removed or moved, and
   on submit.
@@ -172,6 +174,8 @@ when one of those values changes; without, on every value or message change.
 ```
 
 `useFormInstance()` returns the instance of the enclosing `Form`.
+
+<!-- demo: form-instance -->
 
 ### Several forms: FormProvider
 

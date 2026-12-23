@@ -6,7 +6,7 @@ import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { fraction1D, keyMove } from '@salmonui/core/internal/pointer-drag';
 import { hueName, isRtl, type Color } from './color.js';
-import { styleOf, useColorControl, type ColorPaint, type ColorPartProps } from './control.js';
+import { styleOf, useColorControl, useColorPart, type ColorPaint, type ColorPartProps } from './control.js';
 
 export interface ColorSliderProps extends ColorPartProps {
   /** The channel: `'hue'` (0-360 degrees) or `'alpha'` (0-100 percent). */
@@ -25,7 +25,8 @@ export interface ColorSliderProps extends ColorPartProps {
  * `aria-valuetext` names the hue ("120°, green") or the opacity ("50%").
  * Horizontal sliders mirror in right-to-left content, keys included.
  */
-export function ColorSlider(props: ColorSliderProps): ReactNode {
+export function ColorSlider(ownProps: ColorSliderProps): ReactNode {
+  const props = useColorPart(ownProps);
   const hue = props.channel === 'hue';
   const max = hue ? 360 : 100;
   const vertical = props.orientation === 'vertical';

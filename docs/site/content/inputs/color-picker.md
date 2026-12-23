@@ -161,6 +161,9 @@ blacks while dragging.
   uncontrolled area paints a drag directly and renders once at the end.
 - `ColorSlider channel="hue" | "alpha"`, `orientation` (vertical sliders
   grow upward and never mirror).
+- `ColorArea`, `ColorSlider` and `ColorSwatchPicker` with a `name` take
+  their value from a [`Form` that holds its values](/docs/inputs/form#reading-and-setting-values-from-code).
+  The form holds the color of an area or slider as a string in `valueFormat`.
 - `ColorField`: a text field that parses hex, `rgb()`, `hsl()` and `hsb()` text on
   blur or Enter and reverts text that does not parse; it reports in its own
   `valueFormat` and shares the Field parts (label, description, error,

@@ -47,6 +47,7 @@ export const demoLoaders: Readonly<Record<string, DemoLoader>> = {
   'rating-custom': () => import('./rating-custom/Demo'),
   'otp-field-options': () => import('./otp-field-options/Demo'),
   'form-rules': () => import('./form-rules/Demo'),
+  'form-instance': () => import('./form-instance/Demo'),
   'form-server-errors': () => import('./form-server-errors/Demo'),
   'form-shared-rules': () => import('./form-shared-rules/Demo'),
   'inputs-performance': () => import('./inputs-performance/Demo'),

@@ -4,7 +4,7 @@
 // writes it back, as if a parent controlled it, so no component has form
 // code of its own. The `size` and `disabled` of the form, then of `ConfigProvider`, are filled in here too,
 // and the shared props that no native element may get (`tooltip`,
-// `hasFeedback`, `normalize`) are taken off the props.
+// `hasFeedback`, `normalize`, `preserve`) are taken off the props.
 
 import { use, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ConfigContext } from '../config.js';
@@ -18,6 +18,8 @@ export interface FormControlProps {
   readonly hasFeedback?: boolean | undefined;
   /** Changes the value the user entered before a `Form` that holds its values stores it. */
   readonly normalize?: { bivarianceHack(value: unknown, previous: unknown, values: object): unknown }['bivarianceHack'] | undefined;
+  /** Whether a `Form` that holds its values keeps this one after the field unmounts. Default: the form's `preserve`. */
+  readonly preserve?: boolean | undefined;
 }
 
 /** `tooltip` and `hasFeedback` of a field. */
@@ -67,11 +69,13 @@ export function useFormControl<P extends object>(props: P, spec: ControlSpec): P
   const controlled = given !== undefined;
   const change = own[spec.change] as ((value: unknown, ...rest: unknown[]) => void) | undefined;
   const [binding] = useState<FieldBinding>(() => ({ touched: false, initial: own[spec.initial], empty: undefined, propose: undefined }));
+  const { tooltip, hasFeedback, normalize, preserve } = own as FormControlProps;
   const empty = store ? spec.empty(own) : undefined;
   const read = (): unknown => (store ? ((store.has(name) ? undefined : binding.initial) ?? store.get(name) ?? empty) : undefined);
   const stored = useSyncExternalStore(store?.subscribe ?? noSubscribe, read, read);
   useEffect(() => {
     binding.empty = empty;
+    binding.preserve = preserve;
     binding.propose = controlled ? (value) => change?.(value, FROM_FORM) : undefined;
   });
   useEffect(() => store?.bind(name, binding), [store, name, binding]);
@@ -80,14 +84,13 @@ export function useFormControl<P extends object>(props: P, spec: ControlSpec): P
     if (controlled && !Object.is(stored, given)) store?.mirror(name, given);
   }, [store, name, controlled, given, stored]);
 
-  const { tooltip, hasFeedback, normalize } = own as FormControlProps;
   const extras = tooltip != null || hasFeedback === true;
   // The component's own prop, then the form, then `ConfigProvider`.
   const size = own['size'] ?? form?.size ?? config?.size;
   const disabled = own['disabled'] ?? form?.disabled ?? config?.disabled;
-  if (done || (!store && !extras && normalize === undefined && hasFeedback === undefined && size === own['size'] && disabled === own['disabled'])) return props;
+  if (done || (!store && !extras && normalize === undefined && preserve === undefined && hasFeedback === undefined && size === own['size'] && disabled === own['disabled'])) return props;
 
-  const { tooltip: _tooltip, hasFeedback: _hasFeedback, normalize: _normalize, ...out } = own as Record<string | symbol, unknown>;
+  const { tooltip: _tooltip, hasFeedback: _hasFeedback, normalize: _normalize, preserve: _preserve, ...out } = own as Record<string | symbol, unknown>;
   if (extras) out[EXTRAS] = { tooltip, hasFeedback: hasFeedback === true } satisfies FieldExtras;
   if (size !== undefined) out['size'] = size;
   if (disabled !== undefined) out['disabled'] = disabled;
