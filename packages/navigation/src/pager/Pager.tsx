@@ -10,6 +10,7 @@
 // uncontrolled.
 
 import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { useDisabled, useSize } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { pageSet } from '../internal/page-set.js';
 import { pressSource, type PressSource } from '@salmonui/core/internal/press';
@@ -301,10 +302,10 @@ export function Pager(props: PagerProps): ReactNode {
     localeText: ownText,
     locale: ownLocale,
     icons,
-    size,
+    size: ownSize,
     variant,
     align,
-    disabled = false,
+    disabled: ownDisabled,
     hideOnSinglePage,
     simple,
     renderItem,
@@ -316,6 +317,8 @@ export function Pager(props: PagerProps): ReactNode {
     ref,
     ...rest
   } = props;
+  const size = useSize(ownSize);
+  const disabled = useDisabled(ownDisabled);
   const [rawPage, setPage] = useControllableState<number, [PagerPageChangeEvent | undefined]>(pageProp, defaultPage, onPageChange && ((_, event) => onPageChange(event!)), DEV ? 'Pager page' : undefined);
   const [rawSize, setSize] = useControllableState<number, [PagerPageSizeChangeEvent | undefined]>(pageSizeProp, defaultPageSize, onPageSizeChange && ((_, event) => onPageSizeChange(event!)), DEV ? 'Pager pageSize' : undefined);
   const localeText = useLocaleText('pager', ownText);

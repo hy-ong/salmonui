@@ -1,6 +1,7 @@
 'use client';
 
 import { Children, createContext, isValidElement, use, useRef, useState, useSyncExternalStore, type CSSProperties, type FocusEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type OlHTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react';
+import { useSize } from '@salmonui/core/internal/config';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV } from '@salmonui/core/internal/dev';
@@ -224,7 +225,7 @@ export function Stepper(props: StepperProps): ReactElement {
     orientation: ownOrientation = 'horizontal',
     labelPlacement: ownLabelPlacement,
     variant = 'default',
-    size = 'md',
+    size: ownSize,
     responsive = true,
     percent,
     status,
@@ -236,6 +237,7 @@ export function Stepper(props: StepperProps): ReactElement {
     ref,
     ...rest
   } = props;
+  const size = useSize(ownSize);
   const stacks = responsive && variant !== 'inline' && ownOrientation === 'horizontal';
   const narrow = useSyncExternalStore(stacks ? subscribeNarrow : subscribeNothing, stacks ? isNarrow : isWide, isWide);
   const orientation = variant === 'inline' ? 'horizontal' : narrow ? 'vertical' : ownOrientation;

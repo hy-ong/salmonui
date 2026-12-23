@@ -2,6 +2,7 @@
 
 import { createContext, use, useId, useRef, type ButtonHTMLAttributes, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react';
 import { useCollapse } from '../internal/collapse.js';
+import { useDisabled, useSize } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { DEV } from '@salmonui/core/internal/dev';
 import { pressSource } from '@salmonui/core/internal/press';
@@ -155,7 +156,7 @@ export function Accordion(props: AccordionProps): ReactElement {
     expandIconPlacement = 'end',
     showExpandIcon = true,
     variant = 'outlined',
-    size = 'md',
+    size: ownSize,
     type = 'multiple',
     collapsible = true,
     value,
@@ -165,12 +166,14 @@ export function Accordion(props: AccordionProps): ReactElement {
     headingLevel = 3,
     keepMounted = true,
     forceMount = false,
-    disabled = false,
+    disabled: ownDisabled,
     className,
     onKeyDown,
     ref,
     ...rest
   } = props;
+  const size = useSize(ownSize) ?? 'md';
+  const disabled = useDisabled(ownDisabled);
   const single = type === 'single';
   const [expanded, propose] = useControllableState<readonly string[], [AccordionChangeEvent]>(value, defaultValue ?? NONE, onValueChange, 'Accordion value');
   const root = useRef<HTMLDivElement | null>(null);

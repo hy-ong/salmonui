@@ -23,6 +23,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from 'react';
+import { useDisabled } from '@salmonui/core/internal/config';
 import { holdInput, PRESS_EVENTS } from '@salmonui/core/internal/held-input';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { createFixedRowMetrics, createVariableRowMetrics, type RowMetrics } from '@salmonui/core/internal/virtual-list';
@@ -347,7 +348,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     virtualize = true,
     textWrap = false,
     rowHighlight = 'full',
-    disabled = false,
+    disabled: ownDisabled,
     localeText: ownText,
     className,
     style,
@@ -357,6 +358,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     onPointerDown: userPointerDown,
     ...dom
   } = props;
+  const disabled = useDisabled(ownDisabled);
   const locale = useLocale(ownLocale);
   const localeText = useLocaleText('treeView', ownText);
   const generatedId = useId();

@@ -32,6 +32,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
+import { useDisabled } from '@salmonui/core/internal/config';
 import { LocaleContext } from '@salmonui/core/internal/locale';
 import type { PressSource } from '@salmonui/core/internal/press';
 import type { BreadcrumbsMenuProps } from './ellipsis-menu.js';
@@ -314,7 +315,8 @@ function fire(handler: BreadcrumbsProps['onItemClick'], index: number, item: Bre
  * `.salmon-breadcrumbs-menu`, `.salmon-breadcrumbs-ellipsis`.
  */
 export function Breadcrumbs(props: BreadcrumbsProps): ReactElement {
-  const { children, items: data, params, renderItem, overflow = 'menu', maxItems, separator, currentNavigable = false, disabled = false, onItemClick, localeText, className, ref, ...rest } = props;
+  const { children, items: data, params, renderItem, overflow = 'menu', maxItems, separator, currentNavigable = false, disabled: ownDisabled, onItemClick, localeText, className, ref, ...rest } = props;
+  const disabled = useDisabled(ownDisabled);
   const text = { ...BREADCRUMBS_DEFAULT_LOCALE_TEXT, ...(use(LocaleContext)?.('breadcrumbs', localeText) ?? localeText) };
   const resolved = data ? resolvePaths(data.map((entry) => entry.path), params ?? NO_PARAMS) : null;
   const items = data

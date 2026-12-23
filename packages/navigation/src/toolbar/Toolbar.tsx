@@ -25,6 +25,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
+import { useDisabled } from '@salmonui/core/internal/config';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { focusableIn } from '@salmonui/core/internal/focusable';
 import type { OverflowMode } from '../internal/overflow.js';
@@ -196,7 +197,8 @@ function inputKeepsKey(target: HTMLElement, key: string): boolean {
  * `data-overflow` and `data-disabled`.
  */
 export function Toolbar(props: ToolbarProps): ReactElement {
-  const { children, orientation = 'horizontal', overflow = 'menu', scrollStep = 120, disabled = false, moreIcon, localeText, className, onKeyDown, onFocus, onPointerDown, onClick, ref, ...rest } = props;
+  const { children, orientation = 'horizontal', overflow = 'menu', scrollStep = 120, disabled: ownDisabled, moreIcon, localeText, className, onKeyDown, onFocus, onPointerDown, onClick, ref, ...rest } = props;
+  const disabled = useDisabled(ownDisabled);
   const text = { ...TOOLBAR_DEFAULT_LOCALE_TEXT, ...useLocaleText('toolbar', localeText) };
   const root = useRef<HTMLDivElement | null>(null);
   useImperativeHandle(ref, () => root.current as HTMLDivElement, []);
