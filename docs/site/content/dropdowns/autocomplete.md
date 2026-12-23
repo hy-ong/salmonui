@@ -41,7 +41,7 @@ is set.
 
 | Prop | Meaning |
 | --- | --- |
-| `autoHighlight` | The first suggestion becomes active, so Enter picks it; default `true` |
+| `autoHighlight` | The suggestion whose label is the typed text, else the first one, becomes active, so Enter picks it; default `true` |
 | `backfill` | Arrow keys show the active suggestion in the input; it becomes the value when picked; default `false` |
 | `minSearchLength` | Characters before suggestions show; default 0 |
 | `openOnClick` | A click in the input opens the suggestions; default `true` |

@@ -63,6 +63,17 @@ test.describe('Combobox', () => {
     expect(problems).toEqual([]);
   });
 
+  test('the option whose label is the typed text is active, not an earlier partial match', async ({ page }) => {
+    await open(page);
+    const input = page.locator('#cbx-exact');
+    await input.click();
+    await page.keyboard.type('apple');
+    await expect(page.getByRole('option')).toHaveText(['Apple pie', 'Pineapple', 'Apple']);
+    await expect.poll(() => activeLabel(page)).toBe('Apple');
+    await page.keyboard.press('Enter');
+    await expect(input).toHaveValue('Apple');
+  });
+
   test('the trigger button toggles the popup and stays out of the tab order', async ({ page }) => {
     await open(page);
     const button = page.locator('[data-fixture="cbx-basic"] .salmon-combobox-trigger');

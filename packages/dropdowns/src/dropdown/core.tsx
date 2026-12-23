@@ -14,6 +14,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
 import type { SortDescriptor } from '@salmonui/core/data';
 import { createCollection, defaultItemDisabled, defaultItemLabel, defaultItemValue, type Collection } from '../internal/collection/collection.js';
+import { foldText } from '../internal/collection/fold.js';
 import { flattenGroups } from '../internal/collection/groups.js';
 import type { RemoteCollection, RemoteSnapshot } from '../internal/collection/remote.js';
 import type { SearchOperatorName } from '../internal/collection/search.js';
@@ -251,7 +252,7 @@ export interface DropdownController<Item> {
   setActive(row: number): void;
   /** Moves the active row; returns the new row. */
   move(to: 'next' | 'prev' | 'first' | 'last' | 'pageDown' | 'pageUp'): number;
-  /** Makes the first enabled match active (never the select-all row); none while the rows are stale. */
+  /** Makes the enabled match whose label is the search text active, else the first enabled one (never the select-all row); none while the rows are stale. */
   activateMatch(): void;
   /** Active row on open: the (first) selected item, else the first enabled item. */
   initialActive(): number;
@@ -462,6 +463,24 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
     return -1;
   };
 
+  /** The first enabled row whose folded label equals the search text, or -1. */
+  const exactRow = (): number => {
+    const needle = foldText(searchText, ignoreAccents, matchCase);
+    if (!needle) return -1;
+    for (let r = 0; r < count; r++) {
+      const code = view.code(r);
+      if (code < 0) continue;
+      const item = view.item(code);
+      // The rows of a remote source that are not loaded.
+      if (item === undefined) break;
+      const label = labelOf(item);
+      // Lowercasing never shortens a label: a longer one needs no folding.
+      if (!ignoreAccents && label.length > needle.length) continue;
+      if (foldText(label, ignoreAccents, matchCase) === needle && isRowEnabled(r)) return r;
+    }
+    return -1;
+  };
+
   const showSelectAll = multiple && props.showSelectAll === true && !source;
 
   const scrolled = (scrollTop: number): void => {
@@ -585,7 +604,8 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
       return row;
     },
     activateMatch() {
-      setActive(stale ? -1 : findRow(0, 1));
+      const exact = stale ? -1 : exactRow();
+      setActive(stale ? -1 : exact >= 0 ? exact : findRow(0, 1));
     },
     initialActive() {
       if (values.length && !source) {

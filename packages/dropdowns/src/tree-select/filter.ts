@@ -14,7 +14,7 @@ export interface TreeFilterResult {
   /** Per node: shown siblings and 1-based position among them (0 when hidden). */
   readonly setsize: Int32Array;
   readonly posinset: Int32Array;
-  /** Per node: 1 when the node itself matches. */
+  /** Per node: 1 when the node itself matches, 2 when its label is the search text. */
   readonly matched: Uint8Array;
   /** Number of matching nodes. */
   readonly matches: number;
@@ -31,19 +31,15 @@ export function filterTree<T>(model: TreeModel<T>, label: (node: number) => stri
   const op = options.operator ?? 'startsWith';
   const accents = options.ignoreAccents === true;
   const exact = options.matchCase === true;
-  const needle = typeof op === 'function' ? text : foldText(text, accents, exact);
+  const needle = foldText(text, accents, exact);
   const matched = new Uint8Array(n);
   const keep = new Uint8Array(n);
   let matches = 0;
   for (let i = n - 1; i >= 0; i--) {
-    let hit: boolean;
-    if (typeof op === 'function') hit = op(model.items[i] as T, text);
-    else {
-      const hay = foldText(label(i), accents, exact);
-      hit = op === 'contains' ? hay.includes(needle) : op === 'endsWith' ? hay.endsWith(needle) : hay.startsWith(needle);
-    }
+    const hay = foldText(label(i), accents, exact);
+    const hit = typeof op === 'function' ? op(model.items[i] as T, text) : op === 'contains' ? hay.includes(needle) : op === 'endsWith' ? hay.endsWith(needle) : hay.startsWith(needle);
     if (hit) {
-      matched[i] = 1;
+      matched[i] = hay === needle ? 2 : 1;
       matches++;
       keep[i] = 1;
     }
