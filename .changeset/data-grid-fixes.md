@@ -5,7 +5,7 @@
 Data Grid fixes.
 
 - Filtering and search: a search applied before its remote answer arrives no longer filters by the previous values, a failed facet read raises `onError`, a condition applied elsewhere replaces typed text that was not applied, and an unchanged filter is evaluated again when the columns or the time zone change.
-- Editing: deleting a row with a draft keeps the dirty count right, a rejected write keeps the drafts of other rows, edits made during a write are kept, rows added to child arrays get their relation field, and settings removed from `editing` stop applying.
+- Editing: deleting a row with a draft keeps the dirty count right, a rejected write keeps the drafts of other rows, edits made during a write are kept, rows added to child arrays get their relation field, and settings removed from `editing` stop applying. A popup that a click in a cell opens outside the cell keeps the focus instead of losing it to the cell.
 - Child grids: events, focus and lookups of a nested grid no longer reach the parent grid.
 - Grouping and tree: blank group keys form one group, group captions follow the locale and currency, group chips can be dragged in both directions, a failed or aborted load settles and can be retried, and expanded rows whose load was dropped load again.
 - Merged cells no longer hide differing values inside a block.

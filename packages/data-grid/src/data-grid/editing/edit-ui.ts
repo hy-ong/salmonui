@@ -16,6 +16,7 @@ import { EDIT_DIRTY } from '@salmonui/data-grid/engine/edit-state';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { gridEvent, lazyField, type DataGridEventSource } from '@salmonui/core/internal/events';
 import type { DataGridInstance } from '../instance.js';
+import { inPopup } from '../interaction.js';
 import type { DataGridKeyHandler, DataGridProps } from '../types.js';
 import type { DataGridText } from '../locale-text.js';
 import { editingOf, messagesOf, requestAnimationFrameSafe, scalarOptions, type EditKeyCommand, type EditUiCommand, type Facade, type DataGridEditUi } from './edit-host.js';
@@ -241,16 +242,6 @@ export class DataGridEditController<Row> {
   }
 
   /**
-   * Whether `target` is in a popup an editor opened, which `popupContainer` can
-   * render anywhere: every Salmon overlay root carries `data-salmon-overlay`.
-   * An overlay that holds the grid itself (a Dialog) is not such a popup.
-   */
-  private inPopup(target: Element | null): boolean {
-    const overlay = target?.closest?.('[data-salmon-overlay]');
-    return overlay != null && !overlay.contains(this.instance.root);
-  }
-
-  /**
    * Focus left the untouched add row, or a popup of its editors: it stops being
    * the active row (a touched one stays open). Listens on the document, as the
    * popup can be outside the grid.
@@ -260,10 +251,11 @@ export class DataGridEditController<Row> {
     const id = state?.newRowId;
     if (!id || state.active?.rowId !== id) return;
     const target = event.target as Element | null;
-    const inRow = (el: Element | null): boolean => el !== null && this.instance.root?.contains(el) === true && this.ownTarget(el).closest<HTMLElement>('[data-new-row]')?.dataset['rowId'] === id;
-    if (!inRow(target) && !this.inPopup(target)) return;
+    const root = this.instance.root;
+    const inRow = (el: Element | null): boolean => el !== null && root?.contains(el) === true && this.ownTarget(el).closest<HTMLElement>('[data-new-row]')?.dataset['rowId'] === id;
+    if (!inRow(target) && !inPopup(root, target)) return;
     const to = event.relatedTarget as Element | null;
-    if (inRow(to) || this.inPopup(to) || this.newRowTouched(id)) return;
+    if (inRow(to) || inPopup(root, to) || this.newRowTouched(id)) return;
     this.quiet = true;
     try {
       this.dispatch(this.instance.currentSource(), { type: 'edit.commit' });
@@ -522,7 +514,7 @@ export class DataGridEditController<Row> {
     const mode = this.mode();
     if (!active || (mode !== 'batch' && mode !== 'cell') || event.button !== 0) return;
     const target = this.ownTarget(event.target as Element);
-    if (target.closest('.salmon-data-grid-editor') || this.inPopup(target)) return;
+    if (target.closest('.salmon-data-grid-editor') || inPopup(this.instance.root, target)) return;
     const cell = target.closest<HTMLElement>('.salmon-data-grid-cell');
     const rowId = cell?.closest<HTMLElement>('[data-row-id]')?.dataset['rowId'];
     if (cell && rowId === active.rowId && cell.dataset['columnId'] === active.columnId) return;

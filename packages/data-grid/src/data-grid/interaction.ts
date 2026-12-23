@@ -111,6 +111,16 @@ export function isInteractiveTarget(target: Element, within: Element): boolean {
   return el !== null && within.contains(el);
 }
 
+/**
+ * Whether `el` is in a popup a control of the grid opened, which `popupContainer`
+ * can render anywhere, the grid element included: every Salmon overlay root carries
+ * `data-salmon-overlay`. An overlay that holds the grid itself (a Dialog) is not such a popup.
+ */
+export function inPopup(root: Element | null, el: Element | null): boolean {
+  const overlay = el?.closest?.('[data-salmon-overlay]');
+  return overlay != null && !overlay.contains(root);
+}
+
 /** A key pressed on an element inside a body cell (a template's button or link), not on the cell itself: the element owns it. */
 function fromCellContent(event: KeyboardEvent): boolean {
   const target = event.target as Element | null;
@@ -517,9 +527,10 @@ export class DataGridInteraction<Row> {
   /**
    * One user action: commands in one engine batch and one synchronous React
    * commit (the newly focused cell, and rows that enter after a scroll, are in
-   * the DOM before the frame paints), then the scroll write and DOM focus.
+   * the DOM before the frame paints), then the scroll write and DOM focus
+   * (`'press'`: unless the pressed control opened a popup that took it).
    */
-  private act(source: DataGridEventSource, run: () => void, domFocus: boolean): void {
+  private act(source: DataGridEventSource, run: () => void, domFocus: boolean | 'press'): void {
     let scroll: { top: number; left: number } | null = null;
     flushSync(() => {
       this.engine.batch(() => {
@@ -534,7 +545,7 @@ export class DataGridInteraction<Row> {
       scroll = this.reveal(this.focusTarget());
     });
     this.writeScroll(scroll);
-    if (domFocus) this.syncDomFocus(true);
+    if (domFocus && !(domFocus === 'press' && inPopup(this.instance.root, this.doc()?.activeElement ?? null))) this.syncDomFocus(true);
   }
 
   private followsFocus(): boolean {
@@ -1088,7 +1099,7 @@ export class DataGridInteraction<Row> {
           }
         }
       },
-      true,
+      'press',
     );
     } finally {
       this.inputContext = null;

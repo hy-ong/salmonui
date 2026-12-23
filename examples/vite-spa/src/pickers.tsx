@@ -9,7 +9,8 @@
 //   ?dir=rtl       sets dir="rtl" on the page
 //   ?only=container adds the pickers whose popup renders into `#popup-host`
 //   ?grid          adds the Data Grid `datePickerEditor` scenario; ?grid=new shows the add row and
-//                  renders the popups into `#popup-host`, ?grid=inside renders them into the grid element
+//                  renders the popups into `#popup-host`; ?grid=host and ?grid=inside render those of the
+//                  cell editors there and into the grid element
 import { StrictMode, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@salmonui/core/styles.css';
@@ -75,8 +76,10 @@ const taskColumns: DataGridColumn<Task>[] = [
   { field: 'at', header: 'At', type: 'datetime', format: 'yyyy-MM-dd HH:mm', width: 300, renderEditor: datePickerEditor({ granularity: 'minute', timeZone: 'UTC', hourCycle: 'h23' }), editorProps: { timeStep: 15 } },
 ];
 
+const popupHost = () => document.getElementById('popup-host');
 const popupContainers: Record<string, (trigger: Element | null) => Element | null> = {
-  new: () => document.getElementById('popup-host'),
+  new: popupHost,
+  host: popupHost,
   inside: (trigger) => trigger?.closest('.salmon-data-grid') ?? null,
 };
 
