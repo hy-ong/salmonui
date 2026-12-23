@@ -33,6 +33,7 @@
 }
 
 .salmon-time-range-picker__body[data-presets] > .salmon-picker__actions { grid-column: 1 / -1; padding-block-start: 0; }
+.salmon-time-range-picker__body[data-presets] > .salmon-picker__footer { grid-column: 1 / -1; margin-block-start: 0; }
 .salmon-picker__popup[data-mode='modal'] .salmon-time-range-picker__body[data-presets] { grid-template-columns: 1fr; }
 
 .salmon-time-range-picker__ends {

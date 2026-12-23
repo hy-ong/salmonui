@@ -4,7 +4,7 @@
 // the top-layer popover or `<dialog>` sheet on the shared overlay
 // primitives, and the `aria-activedescendant` bridge of the time lists.
 
-import { Fragment, useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref, type RefObject } from 'react';
+import { createContext, Fragment, use, useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref, type RefObject } from 'react';
 import { useDismiss } from '@salmonui/core/internal/dismiss';
 import { useFocusScope } from '@salmonui/core/internal/focus-scope';
 import { closeFocusReturn, openFocusReturn, settleFocusReturn } from '@salmonui/core/internal/focus-return';
@@ -26,6 +26,15 @@ export interface PickerPopupProps extends PickerPanelProps {
   readonly style?: CSSProperties | undefined;
   readonly children: ReactNode;
   readonly onDismiss: (reason: 'escape' | 'outside' | 'tab') => void;
+}
+
+// The `renderFooter` content of the popup around a panel; the panel places it above its buttons.
+const FooterContext = createContext<(() => ReactNode) | undefined>(undefined);
+
+/** The `renderFooter` content, above the first button row of the panel. */
+export function PickerFooter() {
+  const footer = use(FooterContext)?.();
+  return footer ? <div className="salmon-picker__footer">{footer}</div> : null;
 }
 
 // The geometry the shared overlay positioning expects (internal/overlay.tsx).
@@ -113,16 +122,7 @@ export function PickerPopup(props: PickerPopupProps) {
     'data-salmon-overlay': '',
     onKeyDown,
   };
-  const footer = props.renderFooter?.();
-  const panel = footer ? (
-    <>
-      {props.children}
-      <div className="salmon-picker__footer">{footer}</div>
-    </>
-  ) : (
-    props.children
-  );
-  const content = props.renderPanel ? props.renderPanel(panel) : panel;
+  const content = <FooterContext value={props.renderFooter}>{props.renderPanel ? props.renderPanel(props.children) : props.children}</FooterContext>;
   if (!popover) {
     return (
       <dialog

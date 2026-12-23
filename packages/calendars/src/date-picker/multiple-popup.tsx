@@ -7,7 +7,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { compare, type PlainDate } from '@salmonui/core/internal/dates/index';
 import { Calendar, type CalendarMultipleProps } from '../calendar.js';
 import { defined, formatText, type ChangeSource, type PickerPanelProps } from '../internal/picker.js';
-import { PickerActions, PickerPopup, type PickerPopupProps } from '../internal/picker-popup.js';
+import { PickerActions, PickerFooter, PickerPopup, type PickerPopupProps } from '../internal/picker-popup.js';
 import { headerProps, type PickerCalendarProps } from '../internal/picker-values.js';
 import { PresetList } from '../internal/PresetList.js';
 import type { DatePickerLocaleText, DatePreset } from './DatePicker.js';
@@ -76,12 +76,14 @@ function Content(props: Omit<DatePickerMultiplePopupProps, 'shell'> & { readonly
           weekRule: props.weekRule,
           weekdayFormat: props.weekdayFormat,
           showTodayButton: props.showTodayButton,
+          footer: props.showTodayButton ? <PickerFooter /> : undefined,
           showOutsideDays: props.showOutsideDays,
           locale,
           calendar: props.calendar,
           timeZone: props.timeZone,
         }) as unknown as CalendarMultipleProps)}
       />
+      {props.showTodayButton ? null : <PickerFooter />}
       <PickerActions
         renderAction={props.renderAction}
         cancel={props.confirm ? formatText(text.cancel, {}, locale) : props.modal ? formatText(text.close, {}, locale) : undefined}

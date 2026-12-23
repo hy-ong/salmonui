@@ -72,7 +72,7 @@ These props and behaviors are the same on `DatePicker`, `DateRangePicker`,
 - `renderAction({ action, text, disabled, onClick })` replaces the Today, Now,
   Cancel and Apply buttons. Pass the click event to `onClick`, so that
   `details.source` is known.
-- `renderFooter()`, `renderPanel(panel)`: content under the panel and its
+- `renderFooter()`, `renderPanel(panel)`: content under the panel, above its
   buttons, or a wrapper around it.
 - `placement`: `'bottom-start'`, `'bottom-end'`, `'top-start'`, `'top-end'`.
 - `variant` (`'outlined'`, `'filled'`, `'borderless'`, `'underlined'`),

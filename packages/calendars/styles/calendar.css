@@ -35,6 +35,8 @@
 }
 
 .salmon-calendar__footer { justify-content: center; }
+/* `renderFooter` of a picker, above the Today button: 12px with the gap. */
+.salmon-calendar > .salmon-picker__footer { margin-block-start: calc(var(--salmon-space-4) - var(--salmon-space-2)); }
 
 .salmon-calendar__body {
   display: flex;

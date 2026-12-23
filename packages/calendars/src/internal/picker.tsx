@@ -227,7 +227,7 @@ export interface PickerActionContext {
 export interface PickerPanelProps {
   /** Default `'bottom-start'`. */
   readonly placement?: PickerPlacement | undefined;
-  /** Content under the panel and its action buttons. */
+  /** Content under the panel, above its Today, Now, Cancel and Apply buttons. */
   readonly renderFooter?: (() => ReactNode) | undefined;
   /** Wraps or replaces the panel: gets the built-in one, returns what the popup shows. */
   readonly renderPanel?: ((panel: ReactNode) => ReactNode) | undefined;

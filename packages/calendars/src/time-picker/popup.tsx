@@ -6,7 +6,7 @@
 // (TimePicker.tsx).
 
 import { useLayoutEffect, useRef, type RefObject } from 'react';
-import { PickerActions, PickerPopup, useActiveDescendant, type PickerActionsProps, type PickerPopupProps } from '../internal/picker-popup.js';
+import { PickerActions, PickerFooter, PickerPopup, useActiveDescendant, type PickerActionsProps, type PickerPopupProps } from '../internal/picker-popup.js';
 import { TimeColumns, type TimeColumnsProps } from '../internal/TimeColumns.js';
 import { TimeList, type TimeListProps } from '../internal/TimeList.js';
 
@@ -22,7 +22,12 @@ export interface TimePickerPopupProps extends TimeListProps, ActionsProps {
   readonly controlRef: RefObject<HTMLElement | null>;
 }
 
-const actionRow = ({ actions, nowDisabled }: ActionsProps) => <PickerActions {...actions} nowDisabled={actions.now !== undefined && nowDisabled()} />;
+const actionRow = ({ actions, nowDisabled }: ActionsProps) => (
+  <>
+    <PickerFooter />
+    <PickerActions {...actions} nowDisabled={actions.now !== undefined && nowDisabled()} />
+  </>
+);
 
 export function TimePickerPopup(props: TimePickerPopupProps) {
   const { shell, controlRef, actions, nowDisabled, ...list } = props;

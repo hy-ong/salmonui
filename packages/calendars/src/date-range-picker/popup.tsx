@@ -8,7 +8,7 @@ import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type Reac
 import { getRangeDays, compare, plainDateTime, plainTime, toPlainDate, type DateRange, type PlainDate, type PlainTime } from '@salmonui/core/internal/dates/index';
 import { RangeCalendar, type RangeCalendarProps } from '../calendar.js';
 import { defined, formatText, type ChangeSource } from '../internal/picker.js';
-import { PickerActions, PickerPopup, type PickerPopupProps } from '../internal/picker-popup.js';
+import { PickerActions, PickerFooter, PickerPopup, type PickerPopupProps } from '../internal/picker-popup.js';
 import { PresetList } from '../internal/PresetList.js';
 import { headerProps, TIME_GRANULARITIES } from '../internal/picker-values.js';
 import { TimeColumns } from '../internal/TimeColumns.js';
@@ -235,6 +235,7 @@ function RangePopupContent(props: RangePopupProps) {
               weekRule: props.weekRule,
               weekdayFormat: props.weekdayFormat,
               showTodayButton: props.showTodayButton,
+              footer: props.showTodayButton && !timed ? <PickerFooter /> : undefined,
               showOutsideDays: props.showOutsideDays,
               view: props.view,
               defaultView: props.defaultView,
@@ -278,6 +279,7 @@ function RangePopupContent(props: RangePopupProps) {
           </div>
         ) : null}
         </div>
+        {props.showTodayButton && !timed ? null : <PickerFooter />}
         <div className="salmon-date-range-picker__footer">
           <div className="salmon-date-range-picker__summary" aria-live="polite">
             {full ? (

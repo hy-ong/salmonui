@@ -94,6 +94,8 @@ interface RootProps extends CalendarBaseProps {
   readonly onHover?: ((date: PlainDate | null, anchor: PlainDate | null) => void) | undefined;
   /** Internal: replaces the Today button. */
   readonly renderAction?: PickerPanelProps['renderAction'];
+  /** Internal (`renderFooter` of the pickers): above the Today button. */
+  readonly footer?: ReactNode;
   /** Internal: the first day alone is the end of an open-ended range (announced as the end). */
   readonly firstIsEnd?: boolean;
   /** Internal (DateRangePicker with one disabled end): that end stays, and one selection moves the other. */
@@ -149,6 +151,7 @@ function CalendarRoot(props: RootProps) {
     onRangeStart,
     onHover,
     renderAction,
+    footer,
     firstIsEnd = false,
     fixedEnd,
     className,
@@ -711,6 +714,7 @@ function CalendarRoot(props: RootProps) {
           renderUnits(units(view), view)
         )}
       </div>
+      {footer}
       {showTodayButton ? (
         <div className="salmon-calendar__footer">
           {renderAction ? (

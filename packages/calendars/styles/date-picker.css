@@ -16,6 +16,7 @@
 
 .salmon-date-picker__body[data-presets]:has(> .salmon-date-picker__time) { grid-template-columns: auto auto auto; }
 .salmon-date-picker__body:is([data-presets], :has(> .salmon-date-picker__time)) > .salmon-picker__actions { grid-column: 1 / -1; padding-block-start: 0; }
+.salmon-date-picker__body:is([data-presets], :has(> .salmon-date-picker__time)) > .salmon-picker__footer { grid-column: 1 / -1; margin-block-start: 0; }
 
 .salmon-date-picker__time {
   display: flex;

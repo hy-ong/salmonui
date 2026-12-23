@@ -10,7 +10,7 @@ import { useLocale } from '@salmonui/core/internal/locale';
 import { Calendar, type CalendarSingleProps } from '../calendar.js';
 import { TimeField, type TimeFieldProps } from '../date-field/TimeField.js';
 import { defined, formatText, sourceOf, type ChangeSource, type PickerPanelProps } from '../internal/picker.js';
-import { PickerActions, PickerPopup, useActiveDescendant, type PickerPopupProps } from '../internal/picker-popup.js';
+import { PickerActions, PickerFooter, PickerPopup, useActiveDescendant, type PickerPopupProps } from '../internal/picker-popup.js';
 import { headerProps, TIME_GRANULARITIES, valueOf } from '../internal/picker-values.js';
 import { PresetList } from '../internal/PresetList.js';
 import { TimeColumns } from '../internal/TimeColumns.js';
@@ -68,6 +68,7 @@ function DatePickerPopupContent(props: PopupContentProps) {
   const { value, min, max, minTime, maxTime, granularity } = props;
   const locale = useLocale(props.locale) ?? 'en-US';
   const withTime = TIME_GRANULARITIES.has(granularity);
+  const showToday = props.showTodayButton ?? granularity === 'day';
   const dayOf = (v: PlainDate | PlainDateTime | null): PlainDate | null => (v ? toPlainDate(v) : null);
   const selectedDay = dayOf(value);
 
@@ -155,7 +156,8 @@ function DatePickerPopupContent(props: PopupContentProps) {
           showWeekNumbers: props.showWeekNumbers,
           weekRule: props.weekRule,
           weekdayFormat: props.weekdayFormat,
-          showTodayButton: props.showTodayButton ?? granularity === 'day',
+          showTodayButton: showToday,
+          footer: showToday && !withTime ? <PickerFooter /> : undefined,
           showOutsideDays: props.showOutsideDays,
           locale,
           calendar: props.calendar,
@@ -224,6 +226,7 @@ function DatePickerPopupContent(props: PopupContentProps) {
           />
         </div>
       ) : null}
+      {showToday && !withTime ? null : <PickerFooter />}
       <PickerActions
         renderAction={props.renderAction}
         now={now ? formatText(props.text.now, {}, locale) : undefined}

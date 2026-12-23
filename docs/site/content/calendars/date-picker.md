@@ -123,7 +123,7 @@ leaves the field out.
 - `previewValue` (default `'hover'`): the field shows the date, time or
   preset under the pointer; `false` keeps the value. The value and the form
   value do not change.
-- `renderFooter()` adds content under the panel and its buttons.
+- `renderFooter()` adds content under the panel, above its buttons.
 - `renderPanel(panel)` wraps or replaces the panel.
 - `placement`: `'bottom-start'`, `'bottom-end'`, `'top-start'` or `'top-end'`.
 - `variant`: `'outlined'`, `'filled'`, `'borderless'` or `'underlined'`.

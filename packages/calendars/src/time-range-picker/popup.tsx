@@ -5,7 +5,7 @@
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { PlainTime, TimeInput } from '@salmonui/core/internal/dates/index';
-import { PickerActions, PickerPopup, type PickerActionsProps, type PickerPopupProps } from '../internal/picker-popup.js';
+import { PickerActions, PickerFooter, PickerPopup, type PickerActionsProps, type PickerPopupProps } from '../internal/picker-popup.js';
 import type { ChangeSource } from '../internal/picker.js';
 import { PresetList } from '../internal/PresetList.js';
 import { TimeColumns, type TimeColumnsProps } from '../internal/TimeColumns.js';
@@ -82,6 +82,7 @@ function RangeBody(props: Omit<TimeRangePickerPopupProps, 'shell'> & { readonly 
           </div>
         ))}
       </div>
+      <PickerFooter />
       <PickerActions {...props.actions} nowDisabled={props.actions.now !== undefined && props.nowDisabled()} />
     </div>
   );

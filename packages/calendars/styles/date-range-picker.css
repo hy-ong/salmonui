@@ -64,6 +64,9 @@
   border-block-start: 1px solid var(--salmon-border-subtle);
 }
 
+/* `renderFooter` content sits above the row, 12px from its line. */
+.salmon-date-range-picker__main > .salmon-picker__footer { margin-block-end: var(--salmon-space-4); }
+
 /* The footer already sits 12px below the calendars. */
 .salmon-date-range-picker__footer > .salmon-picker__actions { padding-block-start: 0; }
 
