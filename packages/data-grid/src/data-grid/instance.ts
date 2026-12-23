@@ -455,9 +455,8 @@ export class DataGridInstance<Row> {
       return from ? { ...column, columns: column.columns.map((c) => inheritVisibleFrom(c, from)) } : column;
     }
     const prepared = this.prepareBuiltIn(this.withDefaultColumn(column));
-    if (!prepared.visibleFrom) return prepared;
-    this.usesBreakpoints = true;
-    return !prepared.hidden && this.breakpoints?.isBelow(prepared.visibleFrom) ? { ...prepared, hidden: true } : prepared;
+    if (prepared.visibleFrom) this.usesBreakpoints = true;
+    return prepared;
   };
 
   private withDefaultColumn(column: DataGridColumn<Row>): DataGridColumn<Row> {
@@ -466,13 +465,15 @@ export class DataGridInstance<Row> {
     return { ...definedEntries(defaults), ...definedEntries(column) } as DataGridColumn<Row>;
   }
 
-  /** Re-prepares the columns for the current breakpoints: commands without events. */
+  /** Tells the engine which columns are below their breakpoint, apart from the user's own choices: a command without events. */
   private readonly applyBreakpoints = (): void => {
-    this.columnResolver.invalidate();
-    const resolved = this.resolveColumns(this.props);
-    this.engine.setColumns(resolved.columns);
-    if (resolved.renderChanged.length) this.bumpColumnRender(resolved.renderChanged);
-    for (const command of resolved.commands) this.syncDispatch(command);
+    const breakpoints = this.breakpoints;
+    if (!breakpoints || !this.usesBreakpoints) return;
+    const narrow = this.engine.getSnapshot().columns.leaves.filter((c) => {
+      const from = (c.def as DataGridColumn<Row>).visibleFrom;
+      return from !== undefined && breakpoints.isBelow(from);
+    });
+    this.syncDispatch({ type: 'columns.setResponsive', narrow: narrow.map((c) => c.columnId) });
   };
 
   /** Selection column defaults (header text, width, no sort/filter/group/edit/resize/reorder, locked, not hideable). */
@@ -717,9 +718,8 @@ export class DataGridInstance<Row> {
     const offUrl = (): void => {
       for (const off of offFeatures) off();
     };
-    // After the features: a restored state does not show a column below its breakpoint.
     this.breakpoints = new BreakpointWatcher(this.applyBreakpoints);
-    if (this.usesBreakpoints) this.applyBreakpoints();
+    this.applyBreakpoints();
     const offBreakpoints = (): void => {
       this.breakpoints?.dispose();
       this.breakpoints = null;
@@ -811,6 +811,7 @@ export class DataGridInstance<Row> {
     if (resolved.commands.length) this.withSync(() => {
       for (const command of resolved.commands) this.engine.dispatch(command);
     });
+    this.applyBreakpoints();
     if (this.source && props.data !== prev.data && !isDataSource(props.data)) this.source.setRows(props.data ?? []);
     if (DEV) this.dev?.checkTemplateIdentity(prev, props);
     // One batch: query props that change together (filters and the page) read the source once.
@@ -907,7 +908,7 @@ export class DataGridInstance<Row> {
       this.pendingColumnEvent = { kind: 'reorder', event };
       return;
     }
-    if (next.visibility === state.visibility) return;
+    if (next.visibility === state.visibility && next.keepShown === state.keepShown) return;
     const hidden: string[] = [];
     const shown: string[] = [];
     for (const col of snap.columns.leaves) {

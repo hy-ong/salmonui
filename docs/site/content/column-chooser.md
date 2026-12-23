@@ -81,6 +81,13 @@ viewport is narrower than 640, 768, 1024, 1280 or 1536 px. The server renders
 every column; the breakpoint applies after mount, without visibility events. A
 column with `hidden: true` stays hidden.
 
+A user's choice wins over the breakpoint. A column shown (chooser, column menu
+or `api.showColumns`) while its breakpoint hides it stays shown at every
+width; a column hidden by the user stays hidden at every width. Showing it
+again on a wide viewport hands it back to the breakpoint, and so does Reset in
+the chooser. `getState()` and `persistState` hold the user's choices only,
+never a column that the breakpoint hides.
+
 ## API reference
 
 [`DataGridColumnChooser`](/docs/reference/data-grid/DataGridColumnChooser)

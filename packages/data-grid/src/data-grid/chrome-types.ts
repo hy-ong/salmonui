@@ -103,8 +103,8 @@ export interface DataGridChromeColumn<Row> extends DataGridSpanColumn<Row> {
   /**
    * Hide the column while the viewport is narrower than this breakpoint
    * (640 / 768 / 1024 / 1280 / 1536 px). Applied after mount: the server
-   * renders every column. On a group it applies to all its columns. Needs
-   * an `id` or `field`.
+   * renders every column. On a group it applies to all its columns. A column
+   * the user shows below its breakpoint stays shown.
    */
   readonly visibleFrom?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 }

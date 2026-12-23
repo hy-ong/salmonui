@@ -10,7 +10,7 @@
 // `getDataGridState`, `restoreDataGridState`, `serializeDataGridState`,
 // `deserializeDataGridState`, `normalizeDataGridState`, `createDataGridStateApi`.
 
-import { orderLeaves, type ColumnsState } from './columns.js';
+import { isColumnChosen, orderLeaves, type ColumnsState } from './columns.js';
 import { stableStringify } from '@salmonui/core/data';
 import type { RowPinningState } from './row-pinning.js';
 import type { SerializedSelection } from './selection.js';
@@ -47,6 +47,8 @@ export type PersistedColumn = {
   readonly id: ColumnId;
   readonly field: string | null;
   readonly hidden: boolean;
+  /** The user showed the column below its breakpoint. */
+  readonly keepShown?: boolean;
   /** Runtime width in px; absent when the definition width applies. */
   readonly width?: number;
 };
@@ -178,7 +180,8 @@ export function getDataGridState<Row>(engine: DataGridEngine<Row>, options: Data
   if (parts.has('columns')) {
     const state = engine.getModuleState<ColumnsState>('columns') as ColumnsState;
     out['columns'] = orderLeaves(cols.leaves, state.order).map((c) => {
-      const entry: Record<string, unknown> = { id: c.columnId, field: c.field, hidden: !(state.visibility[c.columnId] ?? !(c.def.hidden ?? false)) };
+      const entry: Record<string, unknown> = { id: c.columnId, field: c.field, hidden: !isColumnChosen(c, state) };
+      if (state.keepShown?.includes(c.columnId)) entry['keepShown'] = true;
       const width = state.widths[c.columnId];
       if (width !== undefined) entry['width'] = width;
       return entry;
@@ -284,13 +287,15 @@ export function restoreDataGridState<Row>(engine: DataGridEngine<Row>, input: Da
       let differs = false;
       for (const column of cols.leaves) {
         const id = column.columnId;
-        const now = current.visibility[id] ?? !(column.def.hidden ?? false);
+        const now = isColumnChosen(column, current);
         const saved = persisted.get(id);
         const next = saved ? !saved.hidden : now;
         visibility[id] = next;
         if (next !== now) differs = true;
       }
-      if (differs) run({ type: 'columns.setVisibility', visibility });
+      if (differs) run({ type: 'columns.setVisibility', visibility, declared: true });
+      const keepShown = entries.filter((x) => x.c.keepShown).map((x) => x.id);
+      if (!sameJson(keepShown, current.keepShown ?? [])) run({ type: 'columns.setResponsive', keepShown });
       const widths: Record<ColumnId, number> = {};
       for (const [id, c] of persisted) if (typeof c.width === 'number') widths[id] = c.width;
       if (!sameJson(widths, current.widths)) run({ type: 'columns.setWidths', widths, replace: true });
@@ -494,6 +499,7 @@ export function normalizeDataGridState(raw: unknown, options: DeserializeDataGri
       const id = str(c['id']) ?? str(c['field']);
       if (id === undefined) return [];
       const entry: Record<string, unknown> = { id, field: str(c['field']) ?? null, hidden: c['hidden'] === true };
+      if (c['keepShown'] === true) entry['keepShown'] = true;
       const width = finite(c['width']);
       if (width !== undefined && width > 0) entry['width'] = width;
       return [entry];
