@@ -12,6 +12,8 @@ export interface TreeDragController {
   readonly group: string | undefined;
   idOf(row: Element): TreeKey | undefined;
   canDrag(id: TreeKey): boolean;
+  /** A long press has opened a menu: moving the finger that is still down drags nothing. */
+  isHeld(): boolean;
   dragIds(id: TreeKey): TreeKey[];
   itemsOf(ids: readonly TreeKey[]): readonly unknown[];
   accepts(targetId: TreeKey, ids: readonly TreeKey[], sameTree: boolean): boolean;
@@ -101,7 +103,7 @@ export function attachTreeDrag(root: HTMLElement, controller: () => TreeDragCont
   const onPointerMove = (event: PointerEvent): void => {
     if (!press || event.pointerId !== press.pointerId) return;
     if (!ids) {
-      if (!pastThreshold(event.clientX - press.x, event.clientY - press.y)) return;
+      if (!pastThreshold(event.clientX - press.x, event.clientY - press.y) || controller().isHeld()) return;
       ids = controller().dragIds(press.id);
       // A held press replayed after a touch release has no pointer left to capture.
       try {

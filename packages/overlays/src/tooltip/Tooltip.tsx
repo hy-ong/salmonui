@@ -3,8 +3,8 @@
 // Tooltip (APG Tooltip): opens on hover
 // and keyboard focus, closes on Escape, blur and pointer leave (after
 // `closeDelay`), stays open while its content is hovered (WCAG 1.4.13),
-// on touch only with `touch` (long press) or a `click` / `contextMenu`
-// trigger. Content renders only while open (client only); the
+// on touch only with a `click` trigger or a long press (`contextMenu`
+// trigger or `touch`). Content renders only while open (client only); the
 // trigger's `aria-describedby` is set only while open, so server and client
 // markup match. Lean by design (4 KB budget): positioning and top layer
 // (`popover="hint"`) come from the overlay primitives; no dismiss stack or
@@ -26,10 +26,12 @@ import {
   type ReactElement,
   type ReactNode,
   type Ref,
+  type TouchEvent as ReactTouchEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { ConfigContext } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
+import { createLongPress } from '@salmonui/core/internal/long-press';
 import { themeScopeOf, useHydrated, useOverlayPosition, usePortalTarget, useTopLayer } from '@salmonui/core/internal/overlay';
 import { splitOffset, toPlacement, type OverlayOffset, type OverlayPlacement } from '../internal/placement.js';
 import { pointRect, type AnchorLike } from '@salmonui/core/internal/position';
@@ -97,10 +99,11 @@ export interface TooltipTriggerProps {
   readonly onClick?: ((event: ReactMouseEvent<HTMLElement>) => void) | undefined;
   /** Present with the `contextMenu` trigger or `touch`. */
   readonly onContextMenu?: ((event: ReactMouseEvent<HTMLElement>) => void) | undefined;
-  /** Present with `touch`. */
-  readonly onClickCapture?: ((event: ReactMouseEvent<HTMLElement>) => void) | undefined;
   readonly onPointerUp?: ((event: ReactPointerEvent<HTMLElement>) => void) | undefined;
   readonly onPointerCancel?: ((event: ReactPointerEvent<HTMLElement>) => void) | undefined;
+  readonly onTouchEnd?: ((event: ReactTouchEvent<HTMLElement>) => void) | undefined;
+  /** For the stylesheet: no callout and no text selection under a long press. */
+  readonly 'data-salmon-long-press'?: string | undefined;
 }
 
 export type TooltipPart = 'content' | 'arrow';
@@ -137,7 +140,7 @@ export interface TooltipProps {
   readonly closeDelay?: number | undefined;
   /** Follows the pointer over the trigger (CSS translate written per frame, never React state). */
   readonly followCursor?: boolean | undefined;
-  /** What opens it. Default `['hover', 'focus']`. */
+  /** What opens it. `'contextMenu'` is also a 500 ms touch long press. Default `['hover', 'focus']`. */
   readonly trigger?: TooltipTrigger | readonly TooltipTrigger[] | undefined;
   /** Also opens on a 500 ms touch long press. Default false. */
   readonly touch?: boolean | undefined;
@@ -177,16 +180,14 @@ export function Tooltip(props: TooltipProps): ReactElement {
   const open = openState && hydrated && !disabled;
   const id = useId();
   // Transients: timers, the trigger element, the pointer point. Never state.
-  const live = useState<{ timer: number; trigger: HTMLElement | null; point: AnchorLike | null; place: () => void; atPoint: boolean; pinned: boolean; press: number; x: number; y: number; long: boolean }>(() => ({ timer: 0, trigger: null, point: null, place: () => {}, atPoint: false, pinned: false, press: 0, x: 0, y: 0, long: false }))[0];
+  const live = useState<{ timer: number; trigger: HTMLElement | null; point: AnchorLike | null; place: () => void; atPoint: boolean; pinned: boolean }>(() => ({ timer: 0, trigger: null, point: null, place: () => {}, atPoint: false, pinned: false }))[0];
+  const press = useState(createLongPress)[0];
+  const [pinned, setPinned] = useState(false);
   const triggers = typeof props.trigger === 'string' ? [props.trigger] : (props.trigger ?? DEFAULT_TRIGGER);
   const hover = triggers.includes('hover');
   const byClick = triggers.includes('click');
   const byMenu = triggers.includes('contextMenu');
-  const touch = props.touch === true;
-  const cancelPress = (): void => {
-    globalThis.clearTimeout(live.press);
-    live.press = 0;
-  };
+  const byPress = byMenu || props.touch === true;
   const clear = (): void => {
     globalThis.clearTimeout(live.timer);
     live.timer = 0;
@@ -198,6 +199,7 @@ export function Tooltip(props: TooltipProps): ReactElement {
       if (next) {
         if (shared.close !== close) shared.close?.();
         shared.close = close;
+        setPinned(live.pinned);
       } else {
         if (shared.close === close) shared.close = null;
         live.pinned = false;
@@ -214,7 +216,7 @@ export function Tooltip(props: TooltipProps): ReactElement {
   useEffect(
     () => () => {
       clear();
-      cancelPress();
+      press.cancel();
       // Removed while open: the provider's next tooltip must not close this one.
       if (shared.close === close) shared.close = null;
     },
@@ -258,11 +260,6 @@ export function Tooltip(props: TooltipProps): ReactElement {
     schedule(true, 0, reason, source);
     if (open) live.place();
   };
-  const longPress = (): void => {
-    cancelPress();
-    live.long = true;
-    pin('longPress', 'pointer', false);
-  };
   const triggerProps: TooltipTriggerProps = {
     'aria-describedby': open ? id : undefined,
     ref: (el) => {
@@ -276,11 +273,12 @@ export function Tooltip(props: TooltipProps): ReactElement {
       if (followCursor) live.point = pointRect(event.clientX, event.clientY);
       schedule(true, openDelay(), 'hover', 'pointer');
     },
-    ...((followCursor && hover) || touch
+    ...(byPress ? { ...press.handlers, 'data-salmon-long-press': '' } : null),
+    ...(followCursor && hover
       ? {
           onPointerMove: (event: ReactPointerEvent<HTMLElement>) => {
-            if (live.press && Math.hypot(event.clientX - live.x, event.clientY - live.y) > 10) cancelPress();
-            if (!followCursor || !hover || live.atPoint) return;
+            if (byPress) press.handlers.onPointerMove(event);
+            if (live.atPoint) return;
             live.point = pointRect(event.clientX, event.clientY);
             live.place();
           },
@@ -294,12 +292,12 @@ export function Tooltip(props: TooltipProps): ReactElement {
       schedule(false, closeDelay, 'leave', 'pointer');
     },
     onPointerDown: (event) => {
-      live.long = false;
-      if (touch && !disabled && event.pointerType === 'touch') {
-        cancelPress();
-        live.x = event.clientX;
-        live.y = event.clientY;
-        live.press = globalThis.setTimeout(longPress, 500) as unknown as number;
+      if (byPress && !disabled) {
+        const { clientX: x, clientY: y } = event;
+        press.start(event, () => {
+          if (byMenu) live.point = pointRect(x, y);
+          pin(byMenu ? 'contextMenu' : 'longPress', 'pointer', byMenu);
+        });
       }
       // With `click` the click decides; a right press is left to `contextMenu`.
       if (byClick || (byMenu && event.button === 2)) clear();
@@ -328,34 +326,18 @@ export function Tooltip(props: TooltipProps): ReactElement {
           },
         }
       : null),
-    ...(byMenu || touch
+    ...(byPress
       ? {
           onContextMenu: (event: ReactMouseEvent<HTMLElement>) => {
             if (disabled) return;
             // The platform's long-press menu, before or after our own timer.
-            if (live.press || live.long) {
-              event.preventDefault();
-              if (live.press) longPress();
-              return;
-            }
+            if (press.menu()) return event.preventDefault();
             if (!byMenu) return;
             event.preventDefault();
             // A keyboard context menu may carry no coordinates: place at the trigger then.
             const atPoint = event.clientX !== 0 || event.clientY !== 0;
             if (atPoint) live.point = pointRect(event.clientX, event.clientY);
             pin('contextMenu', atPoint ? 'pointer' : 'keyboard', atPoint);
-          },
-        }
-      : null),
-    ...(touch
-      ? {
-          onPointerUp: cancelPress,
-          onPointerCancel: cancelPress,
-          onClickCapture: (event: ReactMouseEvent<HTMLElement>) => {
-            if (!live.long || event.detail === 0) return;
-            live.long = false;
-            event.preventDefault();
-            event.stopPropagation();
           },
         }
       : null),
@@ -373,7 +355,7 @@ export function Tooltip(props: TooltipProps): ReactElement {
   return (
     <>
       {trigger}
-      {open ? <TooltipContent {...props} id={id} live={live} onEnter={clear} onLeave={() => (hover && !live.pinned ? schedule(false, closeDelay, 'leave', 'pointer') : undefined)} describe={!render} /> : null}
+      {open ? <TooltipContent {...props} id={id} live={live} pinned={pinned} onEnter={clear} onLeave={() => (hover && !live.pinned ? schedule(false, closeDelay, 'leave', 'pointer') : undefined)} describe={!render} /> : null}
     </>
   );
 }
@@ -381,6 +363,8 @@ export function Tooltip(props: TooltipProps): ReactElement {
 interface ContentProps extends TooltipProps {
   readonly id: string;
   readonly live: { trigger: HTMLElement | null; point: AnchorLike | null; place: () => void; atPoint: boolean };
+  /** Opened by a press: closed by our own handlers only. */
+  readonly pinned: boolean;
   readonly onEnter: () => void;
   readonly onLeave: () => void;
   /** Wrapper mode: write `aria-describedby` on the trigger element while mounted. */
@@ -392,7 +376,8 @@ function TooltipContent(props: ContentProps): ReactNode {
   const own = useRef<HTMLDivElement | null>(null);
   const setRef = useMergedRef(ref, own);
   const { main, cross } = splitOffset(props.offset, 6);
-  useTopLayer(own, true, 'hint');
+  // The browser closes a `hint` when a press outside it ends, also the press that opened it.
+  useTopLayer(own, true, props.pinned ? 'manual' : 'hint');
   const place = useOverlayPosition(own, () => ((props.followCursor || live.atPoint) && live.point) || live.trigger, {
     placement: toPlacement(props.placement, 'top'),
     offset: main,

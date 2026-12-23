@@ -22,7 +22,9 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
+  type SyntheticEvent,
 } from 'react';
+import { createLongPress } from '@salmonui/core/internal/long-press';
 import { useDisabled } from '@salmonui/core/internal/config';
 import { holdInput, PRESS_EVENTS } from '@salmonui/core/internal/held-input';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
@@ -312,6 +314,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     renderExpandIcon,
     filter,
     filterMode = 'hide',
+    filterText,
     onFilterLoad,
     selection = 'single',
     selected,
@@ -376,6 +379,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     if (DEV) {
       const dupes = store.model.duplicates;
       if (dupes.length > 0) warnOnce(`tree-view-dupes-${treeId}`, `TreeView "${treeId}": item ids must be unique; duplicates: ${dupes.slice(0, 5).map(String).join(', ')}.`);
+      if (typeof filter === 'function' && onFilterLoad && filterText === undefined) warnOnce('tree-view-filter-text', 'TreeView: onFilterLoad has no text to search for with a filter function; pass it as filterText.');
     }
   });
 
@@ -469,13 +473,17 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     store.loadPending();
   }, [store]);
   // Matches below items not loaded yet: the application names the items to load.
-  const searches = onFilterLoad !== undefined && query !== '';
+  const byTest = typeof filter === 'function';
+  const search = byTest ? (filterText?.trim() ?? '') : query;
+  const searches = onFilterLoad !== undefined && search !== '';
+  // A new test is a new search too, also for the same text.
+  const condition = byTest ? filter : null;
   useEffect(() => {
     if (!searches) return;
     const controller = new AbortController();
     const { signal } = controller;
     const timer = setTimeout(() => {
-      latest.current.onFilterLoad?.(query, { signal }).then(
+      latest.current.onFilterLoad?.(search, { signal }).then(
         (ids) => {
           if (!signal.aborted) store.loadIds(ids);
         },
@@ -488,7 +496,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
       controller.abort();
       store.loadIds(NO_IDS);
     };
-  }, [store, searches, query]);
+  }, [store, searches, search, condition]);
   useEffect(() => () => store.dispose(), [store]);
 
   // --- subscriptions ------------------------------------------------------------
@@ -546,6 +554,8 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
   const lastPointer = useRef<string | null>(null);
   // The row's link is being clicked for the row: that click bubbles back to the row, already handled.
   const following = useRef(false);
+  const press = useState(createLongPress)[0];
+  useEffect(() => press.cancel, [press]);
   const typeahead = useTypeahead();
 
   function onScroll(): void {
@@ -885,6 +895,8 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
       if (expandOn === 'doubleClick' || (expandOn === 'auto' && lastPointer.current !== 'touch')) setExpanded(id, !store.isExpanded(n), 'pointer');
     },
     rowContextMenu(id, event) {
+      // The browser's event of a long press already reported.
+      if (event.type === 'contextmenu' && press.menu()) return;
       const handler = latest.current.onItemContextMenu;
       const item = itemOf(id);
       // The rename field keeps the browser's text menu.
@@ -1119,13 +1131,15 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
 
   // --- drag and drop (lazy chunk) ---------------------------------------------------------------
   const dragRef = useRef<TreeDragController | null>(null);
+  const idOfRow = (el: Element | null): TreeKey | undefined => {
+    for (const [id, row] of elements.current) if (row === el) return id;
+    return undefined;
+  };
   const dragController: TreeDragController = {
     treeId,
     group: dragGroup,
-    idOf: (el) => {
-      for (const [id, row] of elements.current) if (row === el) return id;
-      return undefined;
-    },
+    idOf: idOfRow,
+    isHeld: () => press.fired,
     canDrag: (id) => !disabled && store.nodeOf(id) >= 0 && !isDisabled(store.nodeOf(id)),
     dragIds: (id) => movedIds(id),
     itemsOf: (ids) => ids.map((x) => itemOf(x) as T),
@@ -1244,10 +1258,20 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
     if (p >= 0) rows.push(row(p, node, tabStop));
   }
 
+  // A long press reports `onItemContextMenu` where the browser has no `contextmenu` for it (iOS).
+  const pressHandlers: Record<string, unknown> = {};
+  if (onItemContextMenu)
+    for (const [name, handler] of Object.entries(press.handlers) as [string, (event: SyntheticEvent) => void][])
+      pressHandlers[name] = (event: SyntheticEvent) => {
+        (dom as Record<string, unknown> as Record<string, typeof handler | undefined>)[name]?.(event);
+        handler(event);
+      };
+
   return (
     <>
       <div
         {...dom}
+        {...pressHandlers}
         id={idProp}
         ref={rootRef}
         role="tree"
@@ -1262,6 +1286,7 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
         data-variant={variant === 'default' ? undefined : variant}
         data-checkable={checkable ? '' : undefined}
         data-disabled={disabled ? '' : undefined}
+        data-context-menu={onItemContextMenu ? '' : undefined}
         onKeyDown={onKeyDown}
         onScroll={(event) => {
           userScroll?.(event);
@@ -1270,6 +1295,10 @@ export function TreeView<T>(props: TreeViewProps<T>): ReactNode {
         onPointerDown={(event) => {
           userPointerDown?.(event);
           lastPointer.current = event.pointerType;
+          const target = event.target as Element;
+          if (!onItemContextMenu || target.closest('input')) return;
+          const id = idOfRow(target.closest('[role="treeitem"]'));
+          if (id !== undefined) press.start(event, () => stableActions.rowContextMenu(id, event));
         }}
       >
         <div className="salmon-tree-view-sizer" style={virtualize ? { blockSize: metrics.totalHeight } : undefined}>

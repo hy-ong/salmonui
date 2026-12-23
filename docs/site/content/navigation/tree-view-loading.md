@@ -67,8 +67,22 @@ matches that arrive.
 
 It runs for a text that has not changed for 300 ms, and a newer text aborts it.
 If it rejects, the matches among the loaded items stay. Loading for a filter
-does not expand anything: `expanded` stays as it was. A `filter` function has
-no text to send, so `onFilterLoad` does not run for it.
+does not expand anything: `expanded` stays as it was.
+
+A `filter` function has no text to send. Pass the text as `filterText`:
+`onFilterLoad` then runs for a new text and for a new function. Without
+`filterText`, or with an empty one, it does not run.
+
+```tsx
+const matches = useCallback((item: Folder) => item.kind === kind && item.name.includes(search), [kind, search]);
+
+<TreeView
+  filter={matches}
+  filterText={search}
+  onFilterLoad={(text, { signal }) => findAncestorIds(text, kind, signal)}
+  /* loadChildren, ... */
+/>
+```
 
 ## Remote data
 
@@ -83,7 +97,7 @@ items.
 
 ## API reference
 
-`hasChildren`, `loadChildren`, `onFilterLoad`, `loaded`, `onLoadedChange`, `onLoadError` and the `loading`, `loadError`
+`hasChildren`, `loadChildren`, `filterText`, `onFilterLoad`, `loaded`, `onLoadedChange`, `onLoadError` and the `loading`, `loadError`
 and `retry` texts of `TreeViewLocaleText` are in the
 [`@salmonui/navigation/tree-view` reference](/docs/reference/navigation/tree-view);
 imports and styles are on the [Tree View](/docs/navigation/tree-view) page.

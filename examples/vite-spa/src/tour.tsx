@@ -25,6 +25,9 @@ function Page() {
       <label>
         <input ref={first} type="checkbox" id="accept" /> Accept
       </label>
+      <div id="box" style={{ blockSize: 60, inlineSize: 120, overflow: 'auto' }}>
+        <div style={{ blockSize: 200 }} />
+      </div>
       <button ref={second} type="button" id="second" style={{ position: 'absolute', insetBlockStart: 2000 }}>
         Second
       </button>

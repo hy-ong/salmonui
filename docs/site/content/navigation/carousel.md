@@ -85,8 +85,8 @@ play (`onPlayingChange` reports `source: 'reducedMotion'`).
 `loop` (default `true`) continues from the last slide to the first in the same
 direction, for swipes and `peek` too: the first slides move after the last one
 by CSS, without cloned slides that would duplicate content for assistive
-technology. Two slides loop both ways too, but `peek` shows the other one on
-one side only, the side you move to. With `loop={false}` the edge
+technology. Two slides loop both ways too; `peek` then shows the other one on
+both sides, one of them a picture of it (see below). With `loop={false}` the edge
 buttons are disabled and auto-play stops at the last slide.
 
 `effect` is `'slide'` (smooth scroll, default), `'none'` (instant scroll) or
@@ -106,7 +106,11 @@ motion):
 ```
 
 `peek` shows part of the previous and next slides; a string sets the width
-(`peek="15%"`, default `10%`).
+(`peek="15%"`, default `10%`). With `loop` the first and the last slide have
+neighbours on both sides too. With two slides, or vertical ones, a neighbour can
+be a picture: an `inert`, `aria-hidden` copy of the slide's current DOM in the
+track (`.salmon-carousel-ghost`), without ids, that assistive technology, Tab and
+the indicators do not see. Frames in it stay empty and media do not play.
 
 `adaptiveHeight` animates the height to the selected slide; without it the
 tallest slide sets the height.
@@ -116,8 +120,7 @@ tallest slide's, measured after mount, or the selected one's with
 `adaptiveHeight`. The wheel and touch move the slides, and past the first or the
 last one they scroll the page, also with `loop`: a carousel that wrapped under
 the wheel would never let the page go on. The buttons, keys, auto-play and
-`draggable` do wrap. For the same reason `peek` shows no slide before the first
-and after the last one while the carousel rests.
+`draggable` do wrap, and `peek` shows the slides they lead to.
 
 ## Buttons and indicators
 
@@ -183,7 +186,7 @@ Styling hooks: `.salmon-carousel` (`data-effect`, `data-controls`,
 `data-orientation`, `data-indicators` when not at the bottom,
 `data-peek`, `data-playing`, `data-ready` after mount), `-viewport`,
 `-track`, `-slide` (`data-active`, `data-position`), `-previous`, `-next`,
-`-play`, `-indicators` (`data-type`), `-indicator`, `-progress`. Colors come
+`-play`, `-indicators` (`data-type`), `-indicator`, `-progress`, `-ghost`. Colors come
 from the theme; directions use logical properties.
 
 ## Server rendering

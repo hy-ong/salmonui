@@ -182,6 +182,26 @@ test.describe('Tooltip', () => {
     await context.close();
   });
 
+  test('trigger="contextMenu": a touch long press opens it at the finger and the release leaves it open', async ({ browser }) => {
+    const context = await browser.newContext({ hasTouch: true });
+    const page = await context.newPage();
+    await open(page);
+    const box = (await page.locator('#menu').boundingBox())!;
+    const at = { x: box.x + 6, y: box.y + 6 };
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+    await expect(tip(page)).toBeVisible();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(200);
+    await expect(tip(page)).toBeVisible();
+    const shown = (await tip(page).boundingBox())!;
+    expect(Math.abs(shown.x + shown.width / 2 - at.x)).toBeLessThan(2);
+    expect((await log(page, 'menu')).map((e) => [e['open'], e['reason']])).toEqual([[true, 'contextMenu']]);
+    await page.touchscreen.tap(5, 5);
+    await expect(tip(page)).toHaveCount(0);
+    await context.close();
+  });
+
   test('hydration: zero warnings; axe clean open in light, dark and RTL', async ({ page }) => {
     const problems = collectProblems(page);
     await open(page, '?hydrate');

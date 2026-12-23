@@ -44,7 +44,7 @@ Salmon UI does not clone children. Two forms attach the tooltip:
   press on the trigger closes it.
 - Escape closes the tooltip only: a surrounding dialog or popover stays
   open. The Escape listener exists only while a tooltip is open.
-- Touch does not open a hover or focus tooltip unless `touch` is set. Put
+- Touch opens a hover or focus tooltip only with `touch`. Put
   essential information in the label or use a
   [Popover](/docs/layout/popover).
 - `disabled` never opens.
@@ -64,15 +64,18 @@ array of them (default `['hover', 'focus']`). Ways that are not listed do not
 open the tooltip.
 
 - `click` toggles it.
-- `contextMenu` opens it at the pointer and prevents the native menu.
-- `touch` (default `false`) also opens it on a 500 ms touch long press.
-  Moving more than 10 px or releasing early cancels; after a long press the
-  following context menu and click are suppressed.
+- `contextMenu` opens it at the pointer and prevents the native menu; on
+  touch, a 500 ms long press opens it, on iOS too.
+- `touch` (default `false`) opens a tooltip with other triggers on a long
+  press as well, next to the trigger (reason `'longPress'`).
+
+Moving more than 8 px or releasing early cancels a long press, and its release
+is no click. The trigger's text cannot be selected by touch then.
 
 A tooltip opened by click, context menu or long press stays open when the
 pointer leaves, and closes on Escape or a press outside. With `render`, the
-computed props include `onClick` / `onContextMenu` only when needed: call
-your own handler and then the one from the props.
+computed props include `onClick`, `onContextMenu` and the touch handlers only
+when needed: call your own handler and then the one from the props.
 
 ```tsx
 <Tooltip content="Copied from the last order" trigger="click">

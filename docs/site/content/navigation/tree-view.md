@@ -133,8 +133,9 @@ whole row shows hover and selection; `'label'` highlights the label
 only.
 
 `onItemClick({ id, item, source })` fires on a click or Enter.
-`onItemContextMenu({ id, item, event })` fires on a right-click or the
-context menu key; call `event.preventDefault()` and open your own menu.
+`onItemContextMenu({ id, item, event })` fires on a right-click, the
+context menu key or a 500 ms touch long press; call `event.preventDefault()`
+and open your own menu.
 
 ## Keyboard
 

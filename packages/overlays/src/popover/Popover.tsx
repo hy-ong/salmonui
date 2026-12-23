@@ -25,9 +25,9 @@ import {
   type ReactNode,
   type Ref,
   type RefObject,
-  type TouchEvent,
 } from 'react';
 import { useControllableState } from '@salmonui/core/internal/controllable';
+import { createLongPress, type LongPress } from '@salmonui/core/internal/long-press';
 import { Overlay, useHydrated } from '@salmonui/core/internal/overlay';
 import { splitOffset, toPlacement, type OverlayOffset, type OverlayPlacement } from '../internal/placement.js';
 import { pressSource, type PressSource } from '@salmonui/core/internal/press';
@@ -106,14 +106,10 @@ interface PopoverContextValue {
   readonly point: PointAnchor | null;
 }
 
-interface TriggerHandlers {
+interface TriggerHandlers extends Partial<LongPress['handlers']> {
   onClick?: (event: MouseEvent<HTMLElement>) => void;
   onContextMenu?: (event: MouseEvent<HTMLElement>) => void;
   onPointerDown?: (event: PointerEvent<HTMLElement>) => void;
-  onPointerMove?: (event: PointerEvent<HTMLElement>) => void;
-  onPointerUp?: (event: PointerEvent<HTMLElement>) => void;
-  onPointerCancel?: (event: PointerEvent<HTMLElement>) => void;
-  onTouchEnd?: (event: TouchEvent<HTMLElement>) => void;
   onPointerEnter?: (event: PointerEvent<HTMLElement>) => void;
   onPointerLeave?: (event: PointerEvent<HTMLElement>) => void;
   onFocus?: (event: FocusEvent<HTMLElement>) => void;
@@ -125,11 +121,8 @@ interface PointAnchor {
   closest(selector: string): Element;
 }
 
-/** A touch held this long (ms) without moving further than the slop (px) opens a `contextMenu` popover, as in ContextMenu. */
-const LONG_PRESS_MS = 500;
-const LONG_PRESS_SLOP = 8;
-/** iOS: a long press on a link or an image shows no callout over the popover. */
-const NO_CALLOUT: CSSProperties = { WebkitTouchCallout: 'none' };
+/** On the trigger of a `contextMenu` popover: the stylesheet keeps the browser's own long press away. */
+const LONG_PRESS = { 'data-salmon-long-press': '' };
 
 const PopoverContext = createContext<PopoverContextValue | null>(null);
 
@@ -153,7 +146,7 @@ export function Popover(props: PopoverProps): ReactElement {
   const [passive, setPassive] = useState(false);
   const [point, setPoint] = useState<PointAnchor | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const press = useRef<{ timer?: ReturnType<typeof setTimeout> | undefined; x: number; y: number; fired: boolean }>({ x: 0, y: 0, fired: false });
+  const press = useState(createLongPress)[0];
   const openAtPress = useRef(false);
   const returning = useRef(false);
   const base = useId();
@@ -161,16 +154,12 @@ export function Popover(props: PopoverProps): ReactElement {
   // client only); an initially open popover opens right after hydration.
   const hydrated = useHydrated();
   const shown = open && hydrated;
-  const endPress = (): void => {
-    clearTimeout(press.current.timer);
-    press.current.timer = undefined;
-  };
   useEffect(
     () => () => {
       clearTimeout(timer.current);
-      clearTimeout(press.current.timer);
+      press.cancel();
     },
-    [],
+    [press],
   );
   // Closing gives the focus back to the trigger, which must not open a `focus` popover again.
   useLayoutEffect(() => {
@@ -236,34 +225,17 @@ export function Popover(props: PopoverProps): ReactElement {
     };
     handlers.onContextMenu = (event) => {
       event.preventDefault();
-      endPress();
-      // The browser's own long-press event after the one below.
-      if (press.current.fired) return;
-      openAt(event.currentTarget, event.clientX, event.clientY, pressSource(event));
+      if (press.menu()) return;
+      // Its `detail` is 0 for the mouse too, so `pressSource` cannot tell.
+      openAt(event.currentTarget, event.clientX, event.clientY, event.button === 2 || (event.nativeEvent as globalThis.PointerEvent).pointerType ? 'pointer' : 'keyboard');
     };
-    // iOS sends no contextmenu event for a long press.
     const pointerDown = handlers.onPointerDown;
     handlers.onPointerDown = (event) => {
       pointerDown?.(event);
-      endPress();
-      press.current.fired = false;
-      if (event.pointerType !== 'touch' || !event.isPrimary) return;
       const { currentTarget: el, clientX: x, clientY: y } = event;
-      press.current.x = x;
-      press.current.y = y;
-      press.current.timer = setTimeout(() => {
-        press.current.fired = true;
-        openAt(el, x, y, 'touch');
-      }, LONG_PRESS_MS);
+      press.start(event, () => openAt(el, x, y, 'touch'));
     };
-    handlers.onPointerMove = (event) => {
-      if (Math.hypot(event.clientX - press.current.x, event.clientY - press.current.y) > LONG_PRESS_SLOP) endPress();
-    };
-    handlers.onPointerUp = handlers.onPointerCancel = endPress;
-    // The release of a long press is no click: it would toggle the popover or move the focus out of it.
-    handlers.onTouchEnd = (event) => {
-      if (press.current.fired) event.preventDefault();
-    };
+    Object.assign(handlers, press.handlers);
   }
   const value: PopoverContextValue = {
     open: shown,
@@ -313,7 +285,7 @@ export function PopoverAnchor({ children }: { readonly children?: ReactNode }): 
     else el.removeAttribute('aria-controls');
   });
   return (
-    <span ref={wrapper} style={{ display: 'contents', ...(handlers.onContextMenu && NO_CALLOUT) }} {...handlers}>
+    <span ref={wrapper} style={{ display: 'contents' }} {...(handlers.onContextMenu && LONG_PRESS)} {...handlers}>
       {children}
     </span>
   );
@@ -360,7 +332,7 @@ function popoverButton(ctx: PopoverContextValue, props: PopoverTriggerProps, par
 export function PopoverTrigger(props: PopoverTriggerProps): ReactElement {
   const ctx = usePopoverContext();
   const ref = useMergedRef(props.ref, ctx.triggerRef as { current: HTMLButtonElement | null });
-  const extra = { 'aria-haspopup': 'dialog', 'aria-expanded': ctx.open, 'aria-controls': ctx.open ? ctx.contentId : undefined, ...(ctx.handlers.onContextMenu && { style: { ...NO_CALLOUT, ...props.style } }) };
+  const extra = { 'aria-haspopup': 'dialog', 'aria-expanded': ctx.open, 'aria-controls': ctx.open ? ctx.contentId : undefined, ...(ctx.handlers.onContextMenu && LONG_PRESS) };
   return popoverButton(ctx, props, 'trigger', extra, ref);
 }
 

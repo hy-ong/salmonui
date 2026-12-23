@@ -331,6 +331,65 @@ test.describe('Carousel', () => {
     expect((await log(page)).changes.every((c) => c.source === 'scroll')).toBe(true);
   });
 
+  test('without scrollend, a finger that rests on the way keeps the track until it lifts', async ({ browser }) => {
+    const context = await browser.newContext({ hasTouch: true });
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      delete (HTMLElement.prototype as { onscrollend?: unknown }).onscrollend;
+      delete (Element.prototype as { onscrollend?: unknown }).onscrollend;
+    });
+    await open(page, 'n=2');
+    expect(await track(page).evaluate((t) => 'onscrollend' in t)).toBe(false);
+    const box = (await track(page).boundingBox())!;
+    const cdp = await context.newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x: box.x + x, y: box.y + 30 }] });
+    await touch('touchStart', 500);
+    for (let x = 480; x >= 100; x -= 20) await touch('touchMove', x);
+    await page.waitForTimeout(500);
+    await expect(active(page)).toHaveAttribute('data-index', '0', { timeout: 0 });
+    await touch('touchEnd');
+    await expect(active(page)).toHaveAttribute('data-index', '1');
+    await expect.poll(() => shown(page)).toBe(1);
+    await context.close();
+  });
+
+  for (const query of ['n=2', 'n=2&dir=rtl', 'n=2&vertical', 'n=4&vertical', 'n=3&vertical&adaptive'])
+    test(`loop with peek shows a neighbour on both sides of every slide: ${query}`, async ({ page }) => {
+      await open(page, `peek&${query}`);
+      const n = Number(new URLSearchParams(query).get('n'));
+      const vertical = query.includes('vertical');
+      /** The slides at both edges and the middle of the track, by their text. */
+      const seen = () =>
+        track(page).evaluate((t, down) => {
+          const r = t.getBoundingClientRect();
+          const boxes = [...t.querySelectorAll('.salmon-carousel-slide')].map((s) => ({ s, b: s.getBoundingClientRect() }));
+          return [2, 0.5, -2].map((at) => {
+            const size = down ? r.height : r.width;
+            const p = (down ? r.top : r.left) + (at === 0.5 ? size / 2 : at > 0 ? at : size + at);
+            const hit = boxes.find(({ b }) => (down ? b.top <= p && b.bottom >= p : b.left <= p && b.right >= p));
+            return Number(hit?.s.textContent?.match(/Slide (\d+)/)?.[1]) - 1;
+          });
+        }, vertical);
+      const range = () => track(page).evaluate((t, down) => (down ? t.scrollHeight - t.clientHeight : 0), vertical);
+      const flip = query.includes('rtl') ? -1 : 1;
+      await expect(page.locator('.salmon-carousel-ghost')).toHaveCount(2);
+      for (let step = 0; step <= n; step++) {
+        const i = step % n;
+        await expect(active(page)).toHaveAttribute('data-index', String(i));
+        await settled(page);
+        await expect.poll(seen).toEqual([(i - flip + n) % n, i, (i + flip + n) % n]);
+        // The page takes over where a vertical track ends: at its edge slides.
+        if (vertical && !query.includes('adaptive')) {
+          const slideSize = await slide(page, 0).evaluate((s) => s.getBoundingClientRect().height);
+          await expect.poll(async () => Math.abs((await range()) - (n - 1) * (slideSize + 4))).toBeLessThan(2);
+          await expect.poll(async () => Math.abs((await track(page).evaluate((t) => t.scrollTop)) - ((await range()) / (n - 1)) * i)).toBeLessThan(1);
+        }
+        await page.locator('.salmon-carousel-next').click();
+      }
+      await expect(page.locator('.salmon-carousel-indicator')).toHaveCount(n);
+      await expect(page.getByRole('group', { name: /of \d$/ })).toHaveCount(n);
+    });
+
   test('vertical: the wheel moves the slides and scrolls the page past the last one; the buttons wrap', async ({ page }) => {
     await open(page, 'vertical&n=3');
     await mouseOver(page);

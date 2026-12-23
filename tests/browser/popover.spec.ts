@@ -217,6 +217,9 @@ test.describe('Popover', () => {
     const prevented = await trigger.evaluate((el) => !el.dispatchEvent(new Event('touchend', { bubbles: true, cancelable: true })));
     expect(prevented).toBe(true);
     expect(await log(page, 'context')).toEqual([{ id: 'context', open: true, reason: 'contextMenu', source: 'touch' }]);
+    await page.keyboard.press('Escape');
+    await trigger.click({ button: 'right' });
+    expect((await log(page, 'context')).at(-1)).toMatchObject({ open: true, reason: 'contextMenu', source: 'pointer' });
   });
 });
 

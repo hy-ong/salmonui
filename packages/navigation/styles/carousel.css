@@ -71,15 +71,28 @@
 /* Two slides: the free place before them is a snap position too. The browser picks where a swipe ends when
    it starts, before the script has moved the other slide there (`data-turned`: it has, and the slide is the
    snap position). It takes no room: the negative margin is its size and gap. */
-.salmon-carousel:not([data-orientation='vertical']) .salmon-carousel-track[data-wrap]:not([data-turned]):has(> :first-child:nth-last-child(2))::before {
+.salmon-carousel:not([data-orientation='vertical']) .salmon-carousel-track[data-pair][data-wrap]:not([data-turned])::before {
   content: '';
   flex: 0 0 100%;
   margin-inline-end: calc(-100% - var(--salmon-carousel-gap));
   scroll-snap-align: center;
 }
 
-.salmon-carousel:not([data-orientation='vertical']) .salmon-carousel-track[data-wrap]:not([data-turned]):has(> :first-child:nth-last-child(2) + [data-wrapped])::before {
+.salmon-carousel:not([data-orientation='vertical']) .salmon-carousel-track[data-pair][data-wrap]:not([data-turned]):has(> :nth-child(2)[data-wrapped])::before {
   translate: calc((100% + var(--salmon-carousel-gap)) * var(--salmon-dir, 1)) 0;
+}
+
+/* `peek`: a picture of a slide where no real one can stand (peek.ts sets its place and length). A scroll
+   container, so the copy inside is no snap position of the track. */
+.salmon-carousel-ghost {
+  position: absolute;
+  inset-block: 0;
+  overflow: hidden;
+}
+
+.salmon-carousel[data-orientation='vertical'] .salmon-carousel-ghost {
+  inset-block: auto;
+  inset-inline: 0;
 }
 
 /* A timed move or a drag holds the track. */
