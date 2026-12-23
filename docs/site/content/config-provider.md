@@ -54,23 +54,20 @@ text. Colors, density and fonts stay in
 
 ## Application shell
 
-Mount the toast region and the dialog queue once, near the root:
+[`AppProvider`](/docs/layout/app-provider) mounts the toast region and the
+dialog queue once, near the root:
 
 ```tsx
 'use client';
 import type { ReactNode } from 'react';
 import { ConfigProvider } from '@salmonui/core/config';
-import { Toaster } from '@salmonui/notifications/toast';
-import { DialogProvider } from '@salmonui/overlays/dialog';
-import '@salmonui/notifications/toast/styles.css';
-import '@salmonui/overlays/dialog/styles.css';
+import { AppProvider } from '@salmonui/overlays/app';
+import '@salmonui/overlays/app/styles.css';
 
 export function App({ children }: { children: ReactNode }) {
   return (
     <ConfigProvider size="md">
-      <Toaster>
-        <DialogProvider>{children}</DialogProvider>
-      </Toaster>
+      <AppProvider>{children}</AppProvider>
     </ConfigProvider>
   );
 }

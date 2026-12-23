@@ -1,6 +1,6 @@
 # @salmonui/overlays
 
-Dialog, AlertDialog, Drawer, Popover, Popconfirm, Tooltip and Tour for Salmon UI.
+Dialog, AlertDialog, AppProvider, Drawer, Popover, Popconfirm, Tooltip and Tour for Salmon UI.
 
 ```sh
 npm install @salmonui/overlays @salmonui/core react react-dom
@@ -31,6 +31,7 @@ module it renders, so it is the only stylesheet that family needs.
 
 Public entry points:
 
+- `@salmonui/overlays/app` (needs `@salmonui/notifications`, an optional peer)
 - `@salmonui/overlays/dialog`
 - `@salmonui/overlays/drawer`
 - `@salmonui/overlays/popconfirm`

@@ -44,6 +44,8 @@
 //   import, plus markup rendered from a carried module whose rules are
 //   not carried (the SidebarLayout overlay); the docs pages, the Agent
 //   Skills and the MCP index state exactly these (css-composition.test).
+// - per family `aggregate: false`: its stylesheet stays out of the package's
+//   `./styles.css`, which would otherwise carry the rules of an optional peer.
 // - `internal`: true when the package exposes `./internal/*` to other
 //   @salmonui packages (private, not semver, never documented).
 // - `localePacks`: true for the package whose `./*` is every generated
@@ -261,11 +263,13 @@ export const PACKAGES = [
   {
     name: '@salmonui/overlays',
     dir: 'packages/overlays',
-    description: 'Dialog, AlertDialog, Drawer, Popover, Popconfirm, Tooltip and Tour for Salmon UI.',
+    description: 'Dialog, AlertDialog, AppProvider, Drawer, Popover, Popconfirm, Tooltip and Tour for Salmon UI.',
     deps: ['@salmonui/core', '@salmonui/buttons'],
-    optionalPeers: [],
+    // `/app` only: AppProvider mounts the Toaster next to the DialogProvider. A peer, so that
+    // the other families (and the packages built on them) do not install it.
+    optionalPeers: ['@salmonui/notifications'],
     react: 'required',
-    families: [family('dialog', [DIALOG_CORE, 'dialog'], { carries: ['button'] }), family('drawer', [DIALOG_CORE, '@salmonui/core:drawer']), family('popover', ['popover']), family('popconfirm', ['popover', 'popconfirm'], { composes: ['popover'], carries: ['button'] }), family('tooltip', ['tooltip']), family('tour', ['tour'], { carries: ['button'] })],
+    families: [family('app', [DIALOG_CORE, 'dialog'], { composes: ['dialog'], carries: ['button', 'toast'], peers: ['@salmonui/notifications'], aggregate: false }), family('dialog', [DIALOG_CORE, 'dialog'], { carries: ['button'] }), family('drawer', [DIALOG_CORE, '@salmonui/core:drawer']), family('popover', ['popover']), family('popconfirm', ['popover', 'popconfirm'], { composes: ['popover'], carries: ['button'] }), family('tooltip', ['tooltip']), family('tour', ['tour'], { carries: ['button'] })],
     extra: {},
     classes: { dialog: ['salmon-alert-dialog'], popover: ['salmon-popover'], popconfirm: ['salmon-popconfirm'], tooltip: ['salmon-tooltip'], tour: ['salmon-tour'] },
     thirdParty: [],

@@ -1,7 +1,7 @@
 {
   "name": "@salmonui/overlays",
   "version": "0.7.0",
-  "description": "Dialog, AlertDialog, Drawer, Popover, Popconfirm, Tooltip and Tour for Salmon UI.",
+  "description": "Dialog, AlertDialog, AppProvider, Drawer, Popover, Popconfirm, Tooltip and Tour for Salmon UI.",
   "keywords": [
     "react",
     "react19",
@@ -11,6 +11,7 @@
     "dialog",
     "modal",
     "alert-dialog",
+    "app-provider",
     "drawer",
     "popover",
     "popconfirm",
@@ -32,6 +33,10 @@
     "**/*.css"
   ],
   "exports": {
+    "./app": {
+      "types": "./dist/app.d.ts",
+      "import": "./dist/app.js"
+    },
     "./dialog": {
       "types": "./dist/dialog.d.ts",
       "import": "./dist/dialog.js"
@@ -56,6 +61,7 @@
       "types": "./dist/tour.d.ts",
       "import": "./dist/tour.js"
     },
+    "./app/styles.css": "./dist/app.css",
     "./dialog/styles.css": "./dist/dialog.css",
     "./drawer/styles.css": "./dist/drawer.css",
     "./popconfirm/styles.css": "./dist/popconfirm.css",
@@ -76,7 +82,13 @@
   },
   "peerDependencies": {
     "react": ">=19",
-    "react-dom": ">=19"
+    "react-dom": ">=19",
+    "@salmonui/notifications": "0.7.0"
+  },
+  "peerDependenciesMeta": {
+    "@salmonui/notifications": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=22"
