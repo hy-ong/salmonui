@@ -39,6 +39,19 @@ test.describe('Cascader', () => {
     expect(problems).toEqual([]);
   });
 
+  test('maxVisibleValues="responsive" without a set width follows its container both ways', async ({ page }) => {
+    await load(page);
+    const chips = page.locator('#cs-fit .salmon-cascader-chip');
+    const resize = (width: string) => page.locator('#cs-fit > div').evaluate((el, w) => void (el.style.inlineSize = w), width);
+    await expect(page.locator('#cs-fit .salmon-cascader-more')).toBeVisible();
+    expect(await chips.count()).toBeLessThan(3);
+    await resize('640px');
+    await expect(chips).toHaveCount(3);
+    await expect(page.locator('#cs-fit .salmon-cascader-more')).toHaveCount(0);
+    await resize('220px');
+    await expect(page.locator('#cs-fit .salmon-cascader-more')).toBeVisible();
+  });
+
   test('keyboard selection', async ({ page }) => {
     await load(page);
     await trigger(page, 'single').focus();

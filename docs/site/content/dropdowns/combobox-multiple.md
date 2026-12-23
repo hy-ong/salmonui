@@ -45,7 +45,7 @@ otherwise those of [Combobox](/docs/dropdowns/combobox).
 | Remove chips | Each chip has a remove button named `localeText.removeValue(label)`; `clearable` clears all |
 | Show or hide the dropdown button | `showTrigger` |
 | Split typed or pasted text into values | `tokenSeparators={[',', '\n']}`: each part selects the item with that label, or is created with `creatable` |
-| Keep the chips on one line | `maxVisibleValues="responsive"` shows as many chips as fit and a "+N" chip, and follows the field's width |
+| Keep the chips on one line | `maxVisibleValues="responsive"` shows as many chips as fit and a "+N" chip, and follows the field's width (without a set width, its container's) |
 | Shorten long labels | `maxChipLength={12}`: the whole label stays in the chip's `title` |
 | Custom chip content | `renderChip({ item, label, remove, disabled })` |
 

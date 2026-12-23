@@ -390,7 +390,7 @@ export function Cascader<Item = unknown>(props: CascaderProps<Item>): ReactNode 
         }}
       >
         <Adornment>{startAdornment}</Adornment>
-        <span ref={valueRef} className={partClass('salmon-cascader-value', classNames, 'value')} style={styles?.value}>
+        <span ref={valueRef} data-fit-line={fit.line} className={partClass('salmon-cascader-value', classNames, 'value')} style={fit.width === undefined ? styles?.value : { inlineSize: fit.width, ...styles?.value }}>
           {display}
         </span>
         <Adornment end>{endAdornment}</Adornment>

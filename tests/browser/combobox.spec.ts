@@ -229,6 +229,13 @@ test.describe('Combobox', () => {
     await root.evaluate((el) => (el.style.inlineSize = '640px'));
     await expect(root.locator('[data-fit]')).toHaveCount(4);
     await expect(root.locator('.salmon-combobox-more')).toHaveCount(0);
+    // Without a set width the container limits it, both ways.
+    const auto = page.locator('#cbx-fit-box');
+    for (const [width, fits] of [[220, false], [640, true], [220, false]] as const) {
+      await auto.evaluate((el, w) => void (el.style.inlineSize = `${w}px`), width);
+      await expect(auto.locator('.salmon-combobox-more')).toHaveCount(fits ? 0 : 1);
+      expect((await auto.locator('.salmon-combobox').boundingBox())!.width).toBeLessThanOrEqual(width);
+    }
   });
 
   test('AutoComplete: the value is the text; the first suggestion is active, arrows backfill, Enter picks its value', async ({ page }) => {

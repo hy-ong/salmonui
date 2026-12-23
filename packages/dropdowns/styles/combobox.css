@@ -87,9 +87,18 @@
   min-inline-size: 0;
 }
 
-/* `maxVisibleValues="responsive"`: chips and input on one line. */
+/* `maxVisibleValues="responsive"`: chips and input on one line. The grid
+   column may be narrower than the chips, which keep their width, so without a
+   set width the container limits the Combobox. */
+.salmon-combobox:not([data-full-width]):has(> [data-fit-line]) {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: min(8rem, 100%);
+}
+
 .salmon-combobox-field[data-fit-line] {
   flex-wrap: nowrap;
+  max-inline-size: 100%;
   overflow: hidden;
 }
 
@@ -214,6 +223,10 @@
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-surface-sunken);
   font-size: var(--salmon-font-size-sm);
+}
+
+:where([data-fit-line='measure']) .salmon-combobox-chip {
+  max-inline-size: none;
 }
 
 .salmon-combobox-more {

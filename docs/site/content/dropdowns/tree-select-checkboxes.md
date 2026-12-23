@@ -85,7 +85,7 @@ a value by unchecking it in the popup, or clear everything with
 
 Chips wrap onto more lines as the value grows, and the trigger grows with
 them. To keep one line, use `maxVisibleValues="responsive"` (as many chips as
-fit, then "+N") or `valueDisplay="count"`. `maxChipLength` cuts long chip
+fit, then "+N"; without a set width the trigger grows up to its container) or `valueDisplay="count"`. `maxChipLength` cuts long chip
 labels and keeps the whole label in `title`.
 
 ```tsx

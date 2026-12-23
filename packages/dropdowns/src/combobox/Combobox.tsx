@@ -762,7 +762,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
         settle('keyboard');
       }}
     >
-      <div ref={fieldRef} {...controlData(props)} data-fit-line={responsive ? '' : undefined} className={partClass(controlClass('salmon-combobox-field', props), props as never, 'trigger')} style={partStyle(props as never, 'trigger')}>
+      <div ref={fieldRef} {...controlData(props)} data-fit-line={fit.line} className={partClass(controlClass('salmon-combobox-field', props), props as never, 'trigger')} style={fit.width === undefined ? partStyle(props as never, 'trigger') : { inlineSize: fit.width, ...partStyle(props as never, 'trigger') }}>
         {custom ? null : <Adornment>{startAdornment}</Adornment>}
         {valuesNode}
         {custom ? custom(inputProps) : <input {...inputProps} className={partClass('salmon-combobox-input', props as never, 'input')} style={partStyle(props as never, 'input')} />}

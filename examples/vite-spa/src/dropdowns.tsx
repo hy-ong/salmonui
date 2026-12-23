@@ -334,6 +334,11 @@ function Gallery() {
       <Field id="cbx-fit" label="One line">
         <Combobox id="cbx-fit" aria-labelledby="cbx-fit-label" multiple maxVisibleValues="responsive" data={FRUITS} defaultValue={['apple', 'kiwi', 'lime', 'apricot']} style={{ inlineSize: 240 }} />
       </Field>
+      <Field id="cbx-fit-auto" label="One line in a narrow box">
+        <div id="cbx-fit-box" style={{ inlineSize: 220 }}>
+          <Combobox id="cbx-fit-auto" aria-labelledby="cbx-fit-auto-label" multiple maxVisibleValues="responsive" data={FRUITS} defaultValue={['apple', 'kiwi', 'lime', 'apricot']} />
+        </div>
+      </Field>
       <Paged />
       <Field id="ac" label="Suggestions">
         <AutoComplete

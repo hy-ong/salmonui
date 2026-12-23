@@ -216,6 +216,11 @@
 
 .salmon-cascader[data-responsive]:not([data-empty]) .salmon-cascader-value {
   flex-wrap: nowrap;
+  box-sizing: border-box;
+}
+
+:where([data-fit-line='measure']) .salmon-cascader-chip {
+  max-inline-size: none;
 }
 
 /* The chips keep their width: it is what the fit is measured by. */
