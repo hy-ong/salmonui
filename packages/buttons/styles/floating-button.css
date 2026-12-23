@@ -1,6 +1,7 @@
-/* @salmonui/buttons/floating-button/styles.css: the positioned group. The
-   buttons are styled by button.css (data-floating='group'). Logical
-   properties only; --salmon-dir (button.css) mirrors the centering. */
+/* @salmonui/buttons/floating-button/styles.css: the positioned group and the
+   scroll progress ring of BackToTop. The buttons are styled by button.css
+   (data-floating='group'). Logical properties only; --salmon-dir (button.css)
+   mirrors the centering. */
 
 .salmon-floating-button-group {
   --salmon-floating-button-inset: 16px;
@@ -70,4 +71,25 @@
 [data-direction='end'] > .salmon-floating-button-list {
   inset-inline-start: 100%;
   padding-inline-start: var(--salmon-space-4);
+}
+
+/* BackToTop showProgress: a 2px ring along the edge, clockwise from 12 o'clock
+   in both directions. Inside the border, since the button clips its overflow;
+   currentColor is the icon color, so it shows on every tone and variant. */
+.salmon-button[data-scroll-progress]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(currentColor calc(var(--salmon-back-to-top-progress, 0) * 1turn), transparent 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .salmon-button[data-scroll-progress]::after {
+    forced-color-adjust: none;
+    background: conic-gradient(Highlight calc(var(--salmon-back-to-top-progress, 0) * 1turn), transparent 0);
+  }
 }
