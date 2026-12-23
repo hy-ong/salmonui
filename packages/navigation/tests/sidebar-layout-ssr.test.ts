@@ -154,6 +154,8 @@ describe('footers and panel triggers', () => {
     const rail = layout({ defaultCollapsed: true, railSize: 0 }, { zeroWidthTrigger: true });
     assert.match(tag(rail, /<aside[^>]*>/), /inert=""/);
     assert.match(rail, /salmon-sidebar-zero-trigger/);
+    for (const railSize of ['0rem', '0%', '0.0px']) assert.match(layout({ defaultCollapsed: true, railSize }, { zeroWidthTrigger: true }), /zero-trigger/, railSize);
+    assert.doesNotMatch(layout({ defaultCollapsed: true, railSize: '0.5rem' }, { zeroWidthTrigger: true }), /zero-trigger/);
     assert.doesNotMatch(layout({ defaultOpen: false, collapseBelow: 500 }, { zeroWidthTrigger: true }), /zero-trigger/);
   });
 });

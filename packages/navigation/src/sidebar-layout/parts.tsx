@@ -141,9 +141,16 @@ export function SidebarPanel(props: SidebarPanelProps): ReactElement {
           icon={zeroWidthTrigger === true ? chevron(ctx.side === 'start') : zeroWidthTrigger}
           onClick={(event) => {
             // The drawer moves focus itself, and the button stays behind it.
-            refocus.current = !overlay;
-            // Opening a closed panel whose rail is 0 also expands it.
-            if (!ctx.open && railGone) ctx.requestCollapsed(false, sourceOf(event));
+            if (overlay) return;
+            if (!ctx.open) {
+              // Handled here: a refused opening leaves the rail and the focus alone.
+              event.preventDefault();
+              const source = sourceOf(event);
+              if (!ctx.requestOpen(true, 'trigger', source)) return;
+              // Opening a closed panel whose rail is 0 also expands it.
+              if (railGone) ctx.requestCollapsed(false, source);
+            }
+            refocus.current = true;
           }}
         />
       ) : null}

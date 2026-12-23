@@ -80,7 +80,8 @@ export interface SidebarContextValue {
   readonly side: 'start' | 'end';
   readonly text: SidebarLayoutLocaleText;
   readonly panelRef: RefObject<HTMLElement | null>;
-  readonly requestOpen: (open: boolean, reason: SidebarOpenChangeReason, source: SidebarSource) => void;
+  /** False when `onBeforeOpenChange` refused. */
+  readonly requestOpen: (open: boolean, reason: SidebarOpenChangeReason, source: SidebarSource) => boolean;
   readonly requestCollapsed: (collapsed: boolean, source: SidebarSource) => void;
 }
 
@@ -194,8 +195,8 @@ export function SidebarLayout(props: SidebarLayoutProps): ReactElement {
   const presentation: SidebarPresentation | undefined = mode === 'overlay' ? 'overlay' : !adaptive ? 'push' : narrow === null ? undefined : narrow ? 'overlay' : 'push';
   const effectiveOpen = presentation === 'overlay' ? open && hydrated : open;
 
-  const requestOpen = (next: boolean, reason: SidebarOpenChangeReason, source: SidebarSource): void => {
-    if (next === open) return;
+  const requestOpen = (next: boolean, reason: SidebarOpenChangeReason, source: SidebarSource): boolean => {
+    if (next === open) return true;
     if (onBeforeOpenChange) {
       let prevented = false;
       onBeforeOpenChange(
@@ -211,9 +212,10 @@ export function SidebarLayout(props: SidebarLayoutProps): ReactElement {
           },
         }),
       );
-      if (prevented) return;
+      if (prevented) return false;
     }
     setOpen(next, (onOpenChange ? freeze({ reason, source }) : undefined) as SidebarOpenChangeEvent);
+    return true;
   };
   const requestCollapsed = (next: boolean, source: SidebarSource): void =>
     setCollapsed(next, (onCollapsedChange ? freeze({ reason: 'trigger' as const, source }) : undefined) as SidebarCollapsedChangeEvent);
@@ -271,7 +273,8 @@ export function SidebarLayout(props: SidebarLayoutProps): ReactElement {
   const rule = adaptive
     ? `${typeof collapseBelow === 'number' ? `@container salmon-sidebar-layout (width < ${collapseBelow}px)` : `@media ${cleanQuery(collapseBelow as string)}`}{.salmon-sidebar-panel[data-layout="${id}"]:not([data-presentation]){position:absolute;inset-inline-start:0;inline-size:var(--salmon-sidebar-size);visibility:hidden}}`
     : null;
-  const zeroRail = railSize === 0 || railSize === '0' || railSize === '0px';
+  // Zero in any unit: `0`, `'0px'`, `'0rem'`, `'0.0%'`.
+  const zeroRail = /^[+-]?(0+\.?0*|\.0+)([a-z]+|%)?$/i.test(String(railSize).trim());
   const value: SidebarContextValue = { id, panelId, open: effectiveOpen, collapsed, zeroRail, presentation, side, text, panelRef, requestOpen, requestCollapsed };
   return (
     <SidebarContext value={value}>
