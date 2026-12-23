@@ -224,6 +224,24 @@ test.describe('DatePicker with several dates', () => {
     await expect(s.locator('.salmon-date-picker__more')).toHaveText(/^\+[1-4]$/);
     await expect(s.locator('.salmon-picker__control')).toHaveJSProperty('offsetHeight', 32);
   });
+
+  test('maxVisibleValues="responsive" without a width follows its container both ways', async ({ page }) => {
+    await load(page);
+    const s = section(page, 'dp-multiple-fit');
+    const tags = s.locator('.salmon-date-picker__tag:not(.salmon-date-picker__more)');
+    const resize = (px: number) => s.evaluate((el, width) => {
+      el.style.inlineSize = `${width}px`;
+      (el.querySelector('.salmon-picker') as HTMLElement).style.inlineSize = '';
+    }, px);
+    await resize(900);
+    await expect(tags).toHaveCount(4);
+    await resize(340);
+    await expect(s.locator('.salmon-date-picker__more')).toBeVisible();
+    expect(await s.locator('.salmon-picker').evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(340);
+    await resize(900);
+    await expect(tags).toHaveCount(4);
+    await expect(s.locator('.salmon-date-picker__more')).toHaveCount(0);
+  });
 });
 
 test.describe('preview width', () => {

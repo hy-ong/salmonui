@@ -46,7 +46,8 @@
 .salmon-date-picker__tag-list { display: contents; }
 .salmon-date-picker__tags > .salmon-picker__field { flex: none; }
 
-/* `maxVisibleValues="responsive"`: one line. */
+/* `maxVisibleValues="responsive"`: one line, no wider than the container. */
+.salmon-date-picker:has([data-fit-line]) { max-inline-size: 100%; }
 .salmon-date-picker__tags[data-fit-line] { flex-wrap: nowrap; overflow: hidden; }
 .salmon-date-picker__tags[data-fit-line] [role='listitem'] { flex: none; }
 
