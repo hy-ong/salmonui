@@ -1,6 +1,18 @@
 /* @salmonui/react/popover: Popover content, title, description, close and arrow.
    The trigger is unstyled (wrap a Button through `render`). Logical properties only. */
 
+/* A touch long press opens it: no callout and no text selection under the finger. */
+[data-salmon-long-press] {
+  -webkit-touch-callout: none;
+}
+
+@media (pointer: coarse) {
+  [data-salmon-long-press] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
 .salmon-popover {
   box-sizing: border-box;
   inset: 0 auto auto 0;
