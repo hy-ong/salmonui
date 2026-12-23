@@ -69,7 +69,7 @@ const OWN = new Set(['fullWidth', 'variant', 'warning', 'startAddon', 'endAddon'
  * the raw or masked value. `ref` is the visible input.
  */
 export function MaskedField(ownProps: MaskedFieldProps): ReactNode {
-  const props = useFormControl(ownProps, TEXT_CONTROL);
+  const props = useFormControl(ownProps, TEXT_CONTROL, true);
   const { mask: maskText, tokens, placeholderChar = '_', submitValue = 'raw' } = props;
   const localeText = useLocaleText('maskedField', props.localeText);
   const validationText = useLocaleText('validation', localeText);

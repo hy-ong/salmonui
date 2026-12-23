@@ -86,7 +86,7 @@ const OWN = ['variant', 'warning', 'label', 'description', 'errorMessage', 'inva
  * `className` / `style` to the root.
  */
 export function OtpField(ownProps: OtpFieldProps): ReactNode {
-  const props = useFormControl(ownProps, TEXT_CONTROL);
+  const props = useFormControl(ownProps, TEXT_CONTROL, true);
   const length = props.length ?? 6;
   const type = props.type ?? 'numeric';
   const transform = props.transform ?? 'none';

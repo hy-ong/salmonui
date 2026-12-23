@@ -61,7 +61,7 @@ const OWN = new Set(['fullWidth', 'variant', 'warning', 'value', 'defaultValue',
  * value.
  */
 export function ColorField(ownProps: ColorFieldProps): ReactNode {
-  const props = useFormControl(ownProps, NULL_CONTROL);
+  const props = useFormControl(ownProps, NULL_CONTROL, true);
   const format = props.valueFormat ?? 'hexa';
   const asString = (v: ColorInput | null | undefined): string | null | undefined => (v === undefined ? undefined : v === null ? null : (toColor(v)?.toString(format) ?? null));
   const [initial] = useState(() => asString(props.defaultValue) ?? null);
