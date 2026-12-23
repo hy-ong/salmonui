@@ -7,7 +7,7 @@ demos: [descriptions]
 ---
 
 `Descriptions` shows the fields of one record as label and value pairs in a
-`<dl>`. It has no client code, so it renders in React Server Components. It
+`<dl>`. It renders in React Server Components. It
 lives in `@salmonui/layout/descriptions` with its own stylesheet.
 
 ```tsx

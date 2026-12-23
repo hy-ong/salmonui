@@ -15,7 +15,7 @@ import '@salmonui/notifications/spinner/styles.css';
 
 `Spinner` renders in React Server Components: the entry has no
 `"use client"` directive and the spinner has no hooks. Its only client code
-is a small island that reads the app-wide indicator. The ring is one CSS animation (the shared `salmon-spin` keyframes),
+is two small islands that read the app-wide indicator and the default size. The ring is one CSS animation (the shared `salmon-spin` keyframes),
 stopped under `prefers-reduced-motion`.
 
 <!-- demo: spinner-overlay -->

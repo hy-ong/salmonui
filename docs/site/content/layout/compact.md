@@ -9,8 +9,8 @@ demos: [compact]
 `Compact` joins controls into one: a protocol in front of a `TextField`, a
 unit `Select` after a `NumberField`, a search field with its `Button`. The
 inner corners are square and the touching borders overlap. It lives in
-`@salmonui/layout/compact` with its own stylesheet and has no JavaScript, so
-it renders in React Server Components.
+`@salmonui/layout/compact` with its own stylesheet and
+renders in React Server Components.
 
 ```tsx
 import { Compact } from '@salmonui/layout/compact';

@@ -16,9 +16,10 @@ import '@salmonui/notifications/skeleton/styles.css';
 </div>;
 ```
 
-`Skeleton` is a server component: no `"use client"` directive, no hooks and
-no client JavaScript, so the placeholders are in the server HTML and there
-is nothing to hydrate.
+`Skeleton` is a server component: no `"use client"` directive and no hooks,
+so the placeholders are in the server HTML. `SkeletonAvatar`,
+`SkeletonButton` and `SkeletonInput` read the default size in a small client
+island.
 
 <!-- demo: skeleton-card -->
 

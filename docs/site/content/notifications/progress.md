@@ -1,6 +1,6 @@
 ---
 title: Progress and Meter
-description: Linear, circular, semicircle and dashboard progress indicators and meters drawn with CSS and one inline SVG, with statuses, colors and gradients, a value label, indeterminate, buffer, success part, segments and stripes, rendered in Server Components with zero client JavaScript.
+description: Linear, circular, semicircle and dashboard progress indicators and meters drawn with CSS and one inline SVG, with statuses, colors and gradients, a value label, indeterminate, buffer, success part, segments and stripes, rendered in Server Components.
 category: Components
 order: 40
 demos: [progress-linear, progress-circular]
@@ -15,8 +15,8 @@ import '@salmonui/notifications/progress/styles.css';
 <Meter aria-label="Disk usage" value={85} tone={(v) => (v > 80 ? 'danger' : 'success')} />;
 ```
 
-`Progress` (`role="progressbar"`) and `Meter` (`role="meter"`) are server
-components with no client JavaScript. The value is written as inline custom
+`Progress` (`role="progressbar"`) and `Meter` (`role="meter"`) render in
+Server Components. The value is written as inline custom
 properties (`--salmon-progress-value`, `--salmon-progress-buffer`), so server
 and client markup match and a value change is one style write: the owner's
 render is the only React work.
@@ -136,8 +136,9 @@ Not included, on purpose:
 
 ## SSR
 
-`Progress` and `Meter` are server components: the subpath has no
+`Progress` and `Meter` render in Server Components: the subpath has no
 `"use client"` directive, they use no hooks, and the server HTML is final
-(no measurement, no hydration work).
+(no measurement). The root element is a small client island that reads the
+default size.
 
 API reference: [`@salmonui/notifications/progress`](/docs/reference/notifications/progress).
