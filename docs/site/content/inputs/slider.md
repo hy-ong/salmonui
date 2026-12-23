@@ -86,7 +86,8 @@ const [stops, setStops] = useState<readonly number[]>([10, 40, 80]);
 style }`: each draws a dot, and its label below the track selects the value
 when pressed. They add to the stops of `step`; with `step={null}` they are
 the only ones, and an arrow key moves to the next mark. `dots` also draws a
-dot at every step, up to 200. Marks do not apply to `values`.
+dot at every step; above 200 steps they are thin lines drawn as one element
+instead of a dot each. Marks do not apply to `values`.
 
 ```tsx
 <Slider label="Temperature" step={null} defaultValue={26} marks={[0, { value: 26, label: '26°C' }, 100]} />
@@ -105,9 +106,10 @@ comes from `aria-valuetext`.
 
 ## Value label
 
-`valueLabel: { show, placement, formatOptions, format }` shows a
-bubble over each thumb: `show` is `'focus'` (default: keyboard focus or
-hover), `'hover'`, `'always'` or `'never'`; `placement` is `'before'`
+A bubble over each thumb shows its value on hover, while dragging and on
+keyboard focus. `valueLabel: { show, placement, formatOptions, format }`
+changes it: `show` is `'focus'` (default), `'hover'` (hover and dragging
+only), `'always'` or `'never'`; `placement` is `'before'`
 (above, or the inline start of a vertical slider) or `'after'`.
 `format(value)` returns the bubble text. The bubble is CSS only and `aria-hidden`; the part class is
 `classNames.valueLabel`.
@@ -197,7 +199,7 @@ work and submit before hydration.
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | `ticks` | `{ placement, majorStep, minorStep, showMinor, formatOptions }` | no ticks |
 | `renderTick` | `({ value, label, major, percent }) => ReactNode` | major labels |
-| `valueLabel` | `{ show, placement, formatOptions, format }` | no label |
+| `valueLabel` | `{ show, placement, formatOptions, format }` | `show: 'focus'` |
 | `formatOptions` | `Intl.NumberFormatOptions` | |
 | `locale` | `string` | `'en-US'` |
 | `limits` | `{ minStart, maxStart, minEnd, maxEnd, startFixed, endFixed }` | |

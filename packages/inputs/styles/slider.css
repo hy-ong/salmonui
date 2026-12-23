@@ -129,6 +129,39 @@
   margin-block: 0 -4px;
 }
 
+/* Dots of more than 200 steps: lines a third of a step wide, the ones on the fill colored. */
+.salmon-slider-dots {
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc(50% - 4px);
+  background: var(--salmon-border-default);
+  mask: repeating-linear-gradient(90deg, black 0 calc(var(--salmon-slider-step) / 6), transparent 0 calc(var(--salmon-slider-step) * 5 / 6), black 0 var(--salmon-slider-step));
+  pointer-events: none;
+}
+
+.salmon-slider[data-fill] .salmon-slider-dots::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: var(--salmon-slider-start) calc(100% - var(--salmon-slider-end));
+  background: var(--salmon-color-primary);
+}
+
+.salmon-slider[data-orientation='vertical'] .salmon-slider-dots {
+  inset-block: 0;
+  inset-inline: calc(50% - 4px);
+  mask: repeating-linear-gradient(0deg, black 0 calc(var(--salmon-slider-step) / 6), transparent 0 calc(var(--salmon-slider-step) * 5 / 6), black 0 var(--salmon-slider-step));
+}
+
+.salmon-slider[data-orientation='vertical'][data-fill] .salmon-slider-dots::before {
+  inset-block: calc(100% - var(--salmon-slider-end)) var(--salmon-slider-start);
+  inset-inline: 0;
+}
+
+.salmon-slider[data-disabled][data-fill] .salmon-slider-dots::before {
+  background: var(--salmon-border-strong);
+}
+
 .salmon-slider-marks {
   position: relative;
   block-size: 1.5em;
@@ -232,7 +265,8 @@
   inset-inline-start: 50%;
   inset-block-end: calc(100% + var(--salmon-space-3));
   translate: -50%;
-  visibility: hidden;
+  /* Not laid out while hidden: it would add to the scroll width of a container. */
+  display: none;
   padding: var(--salmon-space-1) var(--salmon-space-3);
   border-radius: var(--salmon-radius-sm);
   background: var(--salmon-text-primary);
@@ -268,8 +302,9 @@
 .salmon-slider[data-value-label='always'] .salmon-slider-value-label,
 .salmon-slider[data-value-label='hover'] .salmon-slider-thumb:hover .salmon-slider-value-label,
 .salmon-slider[data-value-label='focus'] .salmon-slider-thumb:hover .salmon-slider-value-label,
+.salmon-slider:is([data-value-label='hover'], [data-value-label='focus'])[data-dragging] .salmon-slider-thumb:has(.salmon-slider-input:focus) .salmon-slider-value-label,
 .salmon-slider[data-value-label='focus'] .salmon-slider-thumb:has(.salmon-slider-input:focus-visible) .salmon-slider-value-label {
-  visibility: visible;
+  display: block;
 }
 
 .salmon-slider-ticks {

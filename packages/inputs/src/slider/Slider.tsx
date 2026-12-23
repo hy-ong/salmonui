@@ -82,7 +82,7 @@ export interface SliderTickContext {
 
 /** The value bubble over each thumb. */
 export interface SliderValueLabel {
-  /** When the bubble shows. Default `'focus'` (focus or hover). */
+  /** When the bubble shows. Default `'focus'`: keyboard focus, hover or drag; `'hover'` leaves out the keyboard focus. */
   readonly show?: 'focus' | 'hover' | 'always' | 'never' | undefined;
   /** Above (`'before'`) or below the thumb; start / end for vertical sliders. Default `'before'`. */
   readonly placement?: 'before' | 'after' | undefined;
@@ -139,7 +139,7 @@ export interface SliderProps<T extends SliderValue = number> extends FieldCommon
   readonly fill?: boolean | undefined;
   /** Stops at any value, drawn as dots with optional labels; ignored with `values`. */
   readonly marks?: readonly (number | SliderMark)[] | undefined;
-  /** Draws a dot at every step (up to 200). */
+  /** Draws a dot at every step; above 200 steps, thin lines drawn as one element. */
   readonly dots?: boolean | undefined;
   /** Puts `min` at the end and `max` at the start (`min` at the top when vertical). */
   readonly reverse?: boolean | undefined;
@@ -155,6 +155,7 @@ export interface SliderProps<T extends SliderValue = number> extends FieldCommon
   readonly ticks?: SliderTicks | undefined;
   /** Tick content; default the label of major ticks. */
   readonly renderTick?: ((ctx: SliderTickContext) => ReactNode) | undefined;
+  /** The value bubble; shown by default, `{ show: 'never' }` turns it off. */
   readonly valueLabel?: SliderValueLabel | undefined;
   /** `Intl.NumberFormat` options of `aria-valuetext` and the default labels. */
   readonly formatOptions?: Intl.NumberFormatOptions | undefined;
@@ -193,6 +194,7 @@ export interface SliderProps<T extends SliderValue = number> extends FieldCommon
 
 const NO_DETAILS: SliderChangeDetails = Object.freeze({ source: 'api', reason: 'input', thumb: 0 });
 const MAX_TICKS = 1000;
+/** Dots with an element each; more are one element with a repeating gradient. */
 const MAX_DOTS = 200;
 /** Pixels off the track at which a dragged thumb of an `editable` slider is removed. */
 const REMOVE_DISTANCE = 100;
@@ -477,6 +479,7 @@ export function Slider<T extends SliderValue = number>(ownProps: SliderProps<T>)
       event,
       {
         onStart: (e, rect) => {
+          rootRef.current?.setAttribute('data-dragging', '');
           const l = latest.current;
           const p = mark ? Number(mark.dataset['stop']) : at(e.clientX, e.clientY, rect);
           const current = l.positions;
@@ -521,6 +524,7 @@ export function Slider<T extends SliderValue = number>(ownProps: SliderProps<T>)
           move(at(e.clientX, e.clientY, rect));
         },
         onEnd: (_e, _rect, canceled) => {
+          rootRef.current?.removeAttribute('data-dragging');
           removing?.removeAttribute('data-removing');
           if (refused()) {
             live.current = null;
@@ -637,17 +641,18 @@ export function Slider<T extends SliderValue = number>(ownProps: SliderProps<T>)
 
   const [start, end] = edges(positions, lo, hi, reverse);
   const rootStyle = { ...props.style, '--salmon-slider-start': pct(start), '--salmon-slider-end': pct(end) } as CSSProperties;
+  const steps = props.dots && step > 0 ? (hi - lo) / step : 0;
   const isActive = (stop: number): '' | undefined => (props.fill !== false && filled(stop, positions) ? '' : undefined);
   // The dots of the marks and, with `dots`, of the steps.
   const dotList = marks.map((m) => m.value);
-  if (props.dots && step > 0 && (hi - lo) / step <= MAX_DOTS) {
-    for (let i = 0; i <= Math.floor((hi - lo) / step + 1e-9); i++) {
+  if (steps > 0 && steps <= MAX_DOTS) {
+    for (let i = 0; i <= Math.floor(steps + 1e-9); i++) {
       const p = Number((lo + i * step).toPrecision(12));
       if (!dotList.includes(p)) dotList.push(p);
     }
   }
   const labelId = field.labelId;
-  const show = props.valueLabel ? (props.valueLabel.show ?? 'focus') : 'never';
+  const show = props.valueLabel?.show ?? 'focus';
   const placement = props.ticks ? (props.ticks.placement ?? 'after') : 'none';
   const tickList = useMemo(() => (placement === 'none' ? null : buildTicks(lo, hi, discrete, props.ticks!)), [placement, lo, hi, discrete, props.ticks?.majorStep, props.ticks?.minorStep, props.ticks?.showMinor]);
   const tickNf = numberFormat(locale, props.ticks?.formatOptions ?? props.formatOptions);
@@ -744,6 +749,7 @@ export function Slider<T extends SliderValue = number>(ownProps: SliderProps<T>)
           {placement === 'before' || placement === 'both' ? renderTicks('before', false) : null}
           <div ref={trackRef} className={cx('salmon-slider-track', props.classNames?.track)}>
             <div className={cx('salmon-slider-range', props.classNames?.range)} />
+            {steps > MAX_DOTS ? <div className="salmon-slider-dots" style={{ '--salmon-slider-step': `${100 / steps}%` } as CSSProperties} /> : null}
             {dotList.map((stop) => (
               <span key={stop} className="salmon-slider-dot" data-stop={stop} data-active={isActive(stop)} style={{ '--salmon-slider-tick': pct(visual(stop, lo, hi, reverse)) } as CSSProperties} />
             ))}

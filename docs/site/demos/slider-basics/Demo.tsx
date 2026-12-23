@@ -9,7 +9,7 @@ export default function SliderBasicsDemo() {
   const [committed, setCommitted] = useState(40);
   return (
     <div style={{ display: 'grid', gap: 24, maxInlineSize: 360 }}>
-      <Slider label="Volume" defaultValue={40} valueLabel={{ show: 'focus' }} onValueChange={setLive} onValueCommit={setCommitted} />
+      <Slider label="Volume" defaultValue={40} onValueChange={setLive} onValueCommit={setCommitted} />
       <output>
         Live {live}, committed {committed}
       </output>

@@ -207,7 +207,8 @@ describe('Slider markup', () => {
     const plain = renderToString(h(Slider, { defaultValue: 3, valueLabel: { formatOptions: { minimumFractionDigits: 1 } } }));
     assert.match(plain, /data-value-label="focus"/);
     assert.match(plain, /data-placement="before" aria-hidden="true">3.0</);
-    assert.match(renderToString(h(Slider, {})), /data-value-label="never"/);
+    assert.match(renderToString(h(Slider, {})), /data-value-label="focus"/);
+    assert.doesNotMatch(renderToString(h(Slider, { valueLabel: { show: 'never' } })), /salmon-slider-value-label/);
     assert.equal(attr(inputs(renderToString(h(Slider, { defaultValue: 1234, locale: 'de-DE', max: 2000 })))[0]!, 'aria-valuetext'), '1.234');
   });
 
