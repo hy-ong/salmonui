@@ -85,7 +85,8 @@ play (`onPlayingChange` reports `source: 'reducedMotion'`).
 `loop` (default `true`) continues from the last slide to the first in the same
 direction, for swipes and `peek` too: the first slides move after the last one
 by CSS, without cloned slides that would duplicate content for assistive
-technology (with two slides, a swipe wraps forward only). With `loop={false}` the edge
+technology. Two slides loop both ways too, but `peek` shows the other one on
+one side only, the side you move to. With `loop={false}` the edge
 buttons are disabled and auto-play stops at the last slide.
 
 `effect` is `'slide'` (smooth scroll, default), `'none'` (instant scroll) or
@@ -111,8 +112,12 @@ motion):
 tallest slide sets the height.
 
 `orientation="vertical"` moves the slides up and down. The height is the
-tallest slide's, measured after mount. The wheel and touch scroll the page, not
-the carousel: the buttons, indicators, keys and `draggable` move it.
+tallest slide's, measured after mount, or the selected one's with
+`adaptiveHeight`. The wheel and touch move the slides, and past the first or the
+last one they scroll the page, also with `loop`: a carousel that wrapped under
+the wheel would never let the page go on. The buttons, keys, auto-play and
+`draggable` do wrap. For the same reason `peek` shows no slide before the first
+and after the last one while the carousel rests.
 
 ## Buttons and indicators
 
