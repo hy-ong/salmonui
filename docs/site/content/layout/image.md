@@ -25,14 +25,15 @@ import '@salmonui/layout/image/styles.css';
 - `width`, `height`: size of the frame, px as a number or a CSS length. With
   both, the image covers the frame without distortion.
 - `placeholder`: shown behind the image while it loads; `true` is a shimmer,
-  anything else is your own content.
+  `{ progress: 40 }` a bar with that percentage (your code knows how far it
+  is), anything else your own content.
 - `fallbackSrc`: another image, loaded when `src` fails.
 - `fallback`: content shown when nothing could be loaded. By default an icon
   with the `alt` text.
 
 `className` and `style` reach the frame (`.salmon-image`, with
 `data-status`), every other attribute and `ref` the `<img>`. `classNames` and
-`styles` take `image`, `placeholder`, `fallback` and `cover`.
+`styles` take `image`, `placeholder`, `progress`, `fallback` and `cover`.
 
 ## Preview
 
@@ -49,6 +50,10 @@ import '@salmonui/layout/image/styles.css';
 - `closeIcon`, `renderToolbar(toolbar, info)`, `renderImage(image, info)`:
   wrap or replace the parts. `info` has the `image`, `current`, `total`, the
   `transform` and the `actions` (`zoomIn`, `rotateLeft`, `goTo`, `close`, ...).
+  For `renderToolbar`, `info.icons` also has the built-in buttons
+  (`zoomIn`, `rotateLeft`, `reset`, `close`, `previous`, ...) to arrange yourself.
+- `classNames`, `styles`: `root`, `stage`, `image`, `fallback`, `button`
+  (all buttons), `close`, `previous`, `next`, `footer`, `count` and `toolbar`.
 - `onTransformChange(transform, action)`: after every completed change.
 
 The preview is a modal `<dialog>` named after `alt`: the page behind is

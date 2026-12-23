@@ -10,7 +10,7 @@
 // a zoomed image; in a group the horizontal ones change the image (mirrored
 // in RTL) and move it with Shift.
 
-import { use, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactElement, type ReactNode, type SyntheticEvent } from 'react';
+import { use, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactElement, type ReactNode, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useDialogHost } from '@salmonui/core/internal/dialog-host';
 import { useLocaleText } from '@salmonui/core/internal/locale';
@@ -19,7 +19,7 @@ import type { PreviewHostProps } from './host.js';
 import { BrokenImage, useImageLoad } from './status.js';
 import { IMAGE_DEFAULT_LOCALE_TEXT } from './text.js';
 import { clamp, clampPan, cssTransform, initialTransform, panLimit, turn, zoomAt, type ImageTransform, type Point } from './transform.js';
-import type { ImagePreviewAction, ImagePreviewActions, ImagePreviewInfo } from './types.js';
+import type { ImagePreviewAction, ImagePreviewActions, ImagePreviewIcons, ImagePreviewInfo, ImagePreviewPart } from './types.js';
 
 const ICONS = {
   close: 'M4 4l8 8M12 4l-8 8',
@@ -35,15 +35,15 @@ const ICONS = {
 } as const;
 
 const Icon = ({ name }: { readonly name: keyof typeof ICONS }): ReactElement => (
-  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+  <svg className={name === 'previous' || name === 'next' ? 'salmon-image-preview-arrow' : undefined} viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
     <path d={ICONS[name]} />
   </svg>
 );
 
 /** `aria-disabled`, not `disabled`: at the last image or scale the button keeps the focus, and with it the keys. */
-function Command(props: { readonly label: string; readonly className?: string; readonly disabled?: boolean; readonly onPress: () => void; readonly children: ReactNode }): ReactElement {
+function Command(props: { readonly label: string; readonly className: string; readonly style: CSSProperties | undefined; readonly disabled?: boolean; readonly onPress: () => void; readonly children: ReactNode }): ReactElement {
   return (
-    <button type="button" className={`salmon-image-preview-button ${props.className ?? ''}`.trim()} aria-label={props.label} title={props.label} aria-disabled={props.disabled || undefined} onClick={props.disabled ? undefined : props.onPress}>
+    <button type="button" className={props.className} style={props.style} aria-label={props.label} title={props.label} aria-disabled={props.disabled || undefined} onClick={props.disabled ? undefined : props.onPress}>
       {props.children}
     </button>
   );
@@ -68,7 +68,16 @@ export function ImagePreview(props: PreviewHostProps): ReactElement {
 
 function Surface(props: PreviewHostProps): ReactElement {
   const { items, current, onCurrentChange, onClose, options, renderCount, fallbackSrc, localeText } = props;
-  const { minScale = 1, maxScale = 50, scaleStep = 0.5, movable = true, wheel = true, dismissible = true, backdrop = 'dim', closeIcon, renderToolbar, renderImage } = options;
+  const { minScale = 1, maxScale = 50, scaleStep = 0.5, movable = true, wheel = true, dismissible = true, backdrop = 'dim', closeIcon, renderToolbar, renderImage, classNames, styles } = options;
+  const part = (name: ImagePreviewPart): { className: string; style: CSSProperties | undefined } => ({
+    className: `salmon-image-preview${name === 'root' ? '' : name === 'image' ? '-img' : `-${name}`}${classNames?.[name] ? ` ${classNames[name]}` : ''}`,
+    style: styles?.[name],
+  });
+  const button = (name?: 'close' | 'previous' | 'next'): { className: string; style: CSSProperties | undefined } => {
+    const base = part('button');
+    const own = name && part(name);
+    return own ? { className: `${base.className} ${own.className}`, style: { ...base.style, ...own.style } } : base;
+  };
   const text = { ...IMAGE_DEFAULT_LOCALE_TEXT, ...useLocaleText('image', localeText) };
   const image = items[current]!;
   const total = items.length;
@@ -230,31 +239,44 @@ function Surface(props: PreviewHostProps): ReactElement {
       alt={image.alt ?? ''}
       hidden={load.status === 'error'}
       draggable={false}
-      className="salmon-image-preview-img"
+      {...part('image')}
       onLoad={load.onLoad}
       onError={load.onError}
     />
   );
-  const command = (name: keyof typeof ICONS & keyof ImagePreviewActions & keyof typeof text, disabled = false): ReactElement => (
-    <Command label={text[name]} disabled={disabled} onPress={actions[name] as () => void}>
-      <Icon name={name} />
+  const presses = { ...actions, previous: () => actions.goTo(current - 1), next: () => actions.goTo(current + 1) };
+  const command = (name: keyof typeof ICONS, disabled = false): ReactElement => (
+    <Command key={name} {...button()} label={text[name]} disabled={disabled} onPress={presses[name]}>
+      {name === 'close' && closeIcon ? closeIcon : <Icon name={name} />}
     </Command>
   );
+  const icons: ImagePreviewIcons = {
+    flipHorizontal: command('flipHorizontal'),
+    flipVertical: command('flipVertical'),
+    rotateLeft: command('rotateLeft'),
+    rotateRight: command('rotateRight'),
+    zoomOut: command('zoomOut', transform.scale <= minScale),
+    zoomIn: command('zoomIn', transform.scale >= maxScale),
+    reset: command('reset'),
+    close: command('close'),
+    previous: total > 1 ? command('previous', current === 0) : undefined,
+    next: total > 1 ? command('next', current === total - 1) : undefined,
+  };
   const toolbar = (
-    <div className="salmon-image-preview-toolbar">
-      {command('flipHorizontal')}
-      {command('flipVertical')}
-      {command('rotateLeft')}
-      {command('rotateRight')}
-      {command('zoomOut', transform.scale <= minScale)}
-      {command('zoomIn', transform.scale >= maxScale)}
-      {command('reset')}
+    <div {...part('toolbar')}>
+      {icons.flipHorizontal}
+      {icons.flipVertical}
+      {icons.rotateLeft}
+      {icons.rotateRight}
+      {icons.zoomOut}
+      {icons.zoomIn}
+      {icons.reset}
     </div>
   );
   return (
     <dialog
       ref={dialog}
-      className="salmon-image-preview"
+      {...part('root')}
       aria-label={image.alt || text.preview}
       data-backdrop={backdrop}
       data-status={load.status}
@@ -267,12 +289,12 @@ function Surface(props: PreviewHostProps): ReactElement {
       onKeyDown={onKeyDown}
     >
       {/* First in the document, so it gets the initial focus. */}
-      <Command label={text.close} className="salmon-image-preview-close" onPress={onClose}>
+      <Command {...button('close')} label={text.close} onPress={onClose}>
         {closeIcon ?? <Icon name="close" />}
       </Command>
       <div
         ref={stage}
-        className="salmon-image-preview-stage"
+        {...part('stage')}
         data-movable={movable && transform.scale > 1 ? '' : undefined}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -290,28 +312,28 @@ function Surface(props: PreviewHostProps): ReactElement {
       >
         {renderImage ? renderImage(img, info) : img}
         {load.status === 'error' ? (
-          <span className="salmon-image-preview-fallback" {...(image.alt ? { role: 'img', 'aria-label': image.alt } : null)}>
+          <span {...part('fallback')} {...(image.alt ? { role: 'img', 'aria-label': image.alt } : null)}>
             <BrokenImage alt={image.alt} />
           </span>
         ) : null}
       </div>
       {total > 1 ? (
         <>
-          <Command label={text.previous} className="salmon-image-preview-previous" disabled={current === 0} onPress={() => actions.goTo(current - 1)}>
+          <Command {...button('previous')} label={text.previous} disabled={current === 0} onPress={() => actions.goTo(current - 1)}>
             <Icon name="previous" />
           </Command>
-          <Command label={text.next} className="salmon-image-preview-next" disabled={current === total - 1} onPress={() => actions.goTo(current + 1)}>
+          <Command {...button('next')} label={text.next} disabled={current === total - 1} onPress={() => actions.goTo(current + 1)}>
             <Icon name="next" />
           </Command>
         </>
       ) : null}
-      <div className="salmon-image-preview-footer">
+      <div {...part('footer')}>
         {total > 1 ? (
-          <div className="salmon-image-preview-count" aria-live="polite">
+          <div {...part('count')} aria-live="polite">
             {renderCount ? renderCount(current + 1, total) : `${current + 1} / ${total}`}
           </div>
         ) : null}
-        {renderToolbar ? renderToolbar(toolbar, info) : toolbar}
+        {renderToolbar ? renderToolbar(toolbar, { ...info, icons }) : toolbar}
       </div>
     </dialog>
   );
