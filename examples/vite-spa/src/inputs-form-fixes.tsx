@@ -13,7 +13,7 @@ import { MarkdownEditor } from '@salmonui/editors/markdown-editor';
 import { Select } from '@salmonui/dropdowns/select';
 import { Checkbox, CheckboxGroup } from '@salmonui/inputs/checkbox';
 import { ColorPicker } from '@salmonui/inputs/color-picker';
-import { Field, Form } from '@salmonui/inputs/form';
+import { Field, Form, FormList, FormWatch } from '@salmonui/inputs/form';
 import { MaskedField } from '@salmonui/inputs/masked-field';
 import { NumberField } from '@salmonui/inputs/number-field';
 import { OtpField } from '@salmonui/inputs/otp-field';
@@ -57,6 +57,40 @@ function PressCounter() {
     <button type="button" id="ff-press" onClick={() => setCount((c) => c + 1)} data-count={count}>
       Pressed {count}
     </button>
+  );
+}
+
+const PEOPLE = { people: [{ first: 'Ada' }, { first: 'Bob' }], kept: 'a', dropped: 'b' };
+const TAKEN = { 'people.0.first': 'Taken' };
+
+/** Rows that move with their state, and fields with their own `preserve`. */
+function Rows() {
+  const [shown, setShown] = useState(true);
+  return (
+    <Form id="ff-rows-form" initialValues={PEOPLE} validationErrors={TAKEN}>
+      <FormList name="people">
+        {(rows, { move }) =>
+          rows.map((row) => (
+            <div key={row.key}>
+              <TextField name={`${row.name}.first`} label={`Person ${row.index}`} />
+              <button type="button" onClick={() => move(row.index, 1 - row.index)}>
+                Move {row.index}
+              </button>
+            </div>
+          ))
+        }
+      </FormList>
+      {shown ? (
+        <>
+          <TextField name="kept" label="Kept" />
+          <TextField name="dropped" label="Dropped" preserve={false} />
+        </>
+      ) : null}
+      <button type="button" id="ff-rows-hide" onClick={() => setShown(false)}>
+        Hide
+      </button>
+      <FormWatch>{(form) => <output id="ff-rows-out">{JSON.stringify([form.isFieldTouched('people.0.first'), form.isFieldTouched('people.1.first'), form.getFieldsValue(true)])}</output>}</FormWatch>
+    </Form>
   );
 }
 
@@ -149,6 +183,7 @@ export function FormFixesSection() {
       <Form id="ff-server-form" validationErrors={{ parent: 'Pick another parent.' }}>
         <Select id="ff-server-select" name="parent" label="Parent" data={FRUITS} />
       </Form>
+      <Rows />
       <Form id="ff-custom-form" onSubmit={submitTo('ff-custom')}>
         <Field id="ff-custom" name="custom" label="Custom" value="x" validation={{ validate: [() => false, 'Custom error'] }}>
           {(f) => <div {...f.inputProps} ref={f.inputProps.ref as never} tabIndex={-1} role="group" />}

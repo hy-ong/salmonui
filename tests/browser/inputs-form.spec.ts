@@ -274,6 +274,25 @@ test.describe('Form fields beyond TextField', () => {
     await expect(select).not.toHaveAttribute('aria-invalid', 'true');
   });
 
+  test('a FormList row that moves takes its value, touched state, server error and focus along; a field with preserve false drops its value', async ({ page }) => {
+    await openFields(page);
+    const form = page.locator('#ff-rows-form');
+    const out = page.locator('#ff-rows-out');
+    const row = (index: number) => form.locator('.salmon-field').nth(index);
+    await expect(row(0).locator('.salmon-field-error')).toHaveText('Taken');
+    await page.getByLabel('Person 1').fill('Bea');
+    const button = await page.getByRole('button', { name: 'Move 0' }).elementHandle();
+    await button!.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByLabel('Person 1')).toHaveValue('Ada');
+    await expect(row(1).locator('.salmon-field-error')).toHaveText('Taken');
+    await expect(row(0).locator('.salmon-field-error')).toHaveCount(0);
+    expect(await button!.evaluate((el) => el === document.activeElement)).toBe(true);
+    await expect(out).toHaveText(JSON.stringify([true, false, { people: [{ first: 'Bea' }, { first: 'Ada' }], kept: 'a', dropped: 'b' }]));
+    await page.locator('#ff-rows-hide').click();
+    await expect(out).toHaveText(JSON.stringify([true, false, { people: [{ first: 'Bea' }, { first: 'Ada' }], kept: 'a' }]));
+  });
+
   test('a form reset leaves a controlled field to its parent', async ({ page }) => {
     await openFields(page);
     await clear(page);

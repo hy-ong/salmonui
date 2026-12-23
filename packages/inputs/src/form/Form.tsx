@@ -41,7 +41,7 @@ export interface FormProps<Values extends object = Record<string, unknown>> exte
   readonly form?: FormInstance<Values> | undefined;
   /** Values of the fields on mount and after a reset, by name path. They win over a field's `defaultValue`. */
   readonly initialValues?: FormPartial<Values> | undefined;
-  /** `false` drops the value of a field when it unmounts. Default `true`. */
+  /** `false` drops the value of a field when it unmounts; a field's own `preserve` wins. Default `true`. */
   readonly preserve?: boolean | undefined;
   /** A submit passed validation. Without `action` the native submission is prevented. */
   readonly onFinish?: ((values: Values) => void) | undefined;
@@ -265,7 +265,13 @@ export function Form<Values extends object = Record<string, unknown>>(props: For
         let token = 0;
         let rules = NO_ERRORS;
         let warned = NO_ERRORS;
-        let dismissed: object | undefined;
+        // The server errors of the field's name when they arrived: a `FormList` row that moves takes them along.
+        let serverFrom: object | undefined;
+        let server = NO_ERRORS;
+        const dismiss = (): void => {
+          serverFrom = latest.current.validationErrors;
+          server = NO_ERRORS;
+        };
         let timer: ReturnType<typeof setTimeout> | undefined;
         // What the component shows; null until the first update, which always reaches it.
         let shown: FormFieldView | null = null;
@@ -273,8 +279,11 @@ export function Form<Values extends object = Record<string, unknown>>(props: For
         let ownPassed = false;
         const update = (): void => {
           const all = latest.current.validationErrors;
-          const server = field.name && all && dismissed !== all ? all[field.name] : undefined;
-          const errors = field.disabled ? NO_ERRORS : revealed && rules.length ? rules : server ? [server].flat() : NO_ERRORS;
+          if (all !== serverFrom) {
+            serverFrom = all;
+            server = [(field.name && all?.[field.name]) || NO_ERRORS].flat();
+          }
+          const errors = field.disabled ? NO_ERRORS : revealed && rules.length ? rules : server;
           const warnings = revealed && !field.disabled ? warned : NO_ERRORS;
           const valid = revealed && !field.disabled && !validating && !errors.length && !warnings.length;
           if (shown && sameTexts(errors, shown.errors) && sameTexts(warnings, shown.warnings) && validating === shown.validating && valid === shown.valid) return;
@@ -323,7 +332,7 @@ export function Form<Values extends object = Record<string, unknown>>(props: For
         field.changed = () => {
           const byForm = resetting;
           // A value restored by a form reset (React 19 resets a form after its action) keeps server errors.
-          if (!byForm) dismissed = latest.current.validationErrors;
+          if (!byForm) dismiss();
           resetting = false;
           if (field.name) value.valueChanged(field.name);
           clearTimeout(timer);
@@ -348,7 +357,7 @@ export function Form<Values extends object = Record<string, unknown>>(props: For
             ownPassed = false;
             warned = NO_ERRORS;
             resetting = true;
-            if (edited) dismissed = latest.current.validationErrors;
+            if (edited) dismiss();
             onUserAction(() => (resetting = false));
             update();
           },

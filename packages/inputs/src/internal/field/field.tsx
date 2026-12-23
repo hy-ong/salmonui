@@ -55,7 +55,7 @@ import {
 } from '@salmonui/core/validation';
 import { useFormReset, formOf } from '@salmonui/core/internal/form';
 import { LocaleContext, useLocaleText } from '@salmonui/core/internal/locale';
-import { afterPress, FormContext, type FieldEntry, type ValidateOn } from '@salmonui/core/internal/field/context';
+import { afterPress, FormContext, type FieldEntry, type ValidateOn, type ValidationErrors } from '@salmonui/core/internal/field/context';
 
 /** Field size (a fixed metric set, not density). */
 export type FieldSize = 'sm' | 'md' | 'lg';
@@ -149,6 +149,12 @@ function shallowEqual(a: object | undefined, b: object | undefined): boolean {
   return true;
 }
 
+/** The server errors of the field `name`. */
+const serverErrorsOf = (from: ValidationErrors | undefined, name: string | undefined): { readonly from: ValidationErrors | undefined; readonly errors: readonly string[] } => ({
+  from,
+  errors: [(name && from?.[name]) || NO_ERRORS].flat(),
+});
+
 const isPromise = <T,>(x: T | Promise<T>): x is Promise<T> => typeof (x as Promise<unknown> | null)?.then === 'function';
 
 /** Runs `callback` once at the next user action: until then a value change belongs to the form reset that came before. */
@@ -184,11 +190,12 @@ export function useField(options: FieldOptions): FieldState {
   const [shown, setShown] = useState<readonly string[]>(NO_ERRORS);
   const [warned, setWarned] = useState<readonly string[]>(NO_ERRORS);
   const [validating, setValidating] = useState(false);
-  const [dismissed, setDismissed] = useState<object | null>(null);
+  // Read once per `validationErrors`: a `FormList` row that moves gets another name and takes its errors along.
+  const [server, setServer] = useState(() => serverErrorsOf(form?.validationErrors, options.name));
+  if (server.from !== form?.validationErrors) setServer(serverErrorsOf(form?.validationErrors, options.name));
+  const dismissServer = (): void => setServer((prev) => (prev.errors.length ? { from: prev.from, errors: NO_ERRORS } : prev));
 
-  const server = options.name && form?.validationErrors && dismissed !== form.validationErrors ? form.validationErrors[options.name] : undefined;
-  const serverErrors: readonly string[] = server ? [server].flat() : NO_ERRORS;
-  const visible = options.disabled ? NO_ERRORS : revealed && shown.length ? shown : serverErrors;
+  const visible = options.disabled ? NO_ERRORS : revealed && shown.length ? shown : server.errors;
   const warnings = options.disabled || !revealed ? NO_ERRORS : warned;
   const status: FieldStatus = { errors: visible, warnings, validating };
 
@@ -283,7 +290,7 @@ export function useField(options: FieldOptions): FieldState {
     previous.current = { value: options.value };
     // A value restored by a form reset (React 19 resets a form after its action) keeps server errors.
     const byForm = resetting.current;
-    if (changed && form?.validationErrors && !byForm) setDismissed(form.validationErrors);
+    if (changed && !byForm) dismissServer();
     if (changed) resetting.current = false;
     if (changed && options.name) form?.valueChanged(options.name);
     const reveal = revealed || (changed && !byForm && (validateOn === 'change' || options.revealOnChange));
@@ -349,7 +356,7 @@ export function useField(options: FieldOptions): FieldState {
       conceal: (edited) => {
         hide();
         expectReset();
-        if (edited) setDismissed(latest.current.form?.validationErrors ?? null);
+        if (edited) dismissServer();
       },
       dependencies: () => latest.current.options.validation?.dependencies,
       revalidate: () => {
@@ -381,7 +388,7 @@ export function useField(options: FieldOptions): FieldState {
   useEffect(() => {
     if (reported.current && registered.current) form?.statusChanged(registered.current);
     reported.current = true;
-    // The texts: server errors are a new array on every render.
+    // The texts: the lists may be new arrays with the same messages.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible.join('\n'), warnings.join('\n'), validating]);
 
