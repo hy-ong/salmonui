@@ -1,5 +1,91 @@
 # @salmonui/dropdowns
 
+## 0.8.0
+
+### Minor Changes
+
+- 4024166: `ConfigProvider` (`@salmonui/core/config`) sets component defaults that are not theme or text for a subtree: `size`, `disabled`, field `variant` (`'outlined'`, `'filled'`, `'borderless'`, `'underlined'`), `renderEmpty`, `popupContainer`, `direction` and `spinnerIndicator`. Providers nest and merge entry by entry; a component's own prop wins, then its group or `Form`, then the nearest provider. `useConfig()` returns the merged values. The Config provider docs page lists which components read each setting.
+- 4024166: Mention inserts the value.
+  
+  - **Breaking:** picking a suggestion in a text field inserts the trigger, the item's value and a space (`@value `) instead of the label. A custom `getInsertText` gets the trigger character and the space around its text too. For the previous text pass `keepChar: false` and `suffix: ''` in the trigger, and a `getInsertText` that returns the label to `Mention`. Editor targets keep the label.
+  - `validateSearch`, `renderPopup`, `placement`, `onPopupScroll` and `onScrollToEnd`.
+- 4024166: New dropdown components.
+  
+  - `AutoComplete`: a text field with suggestions whose value is the text, with `backfill`, `autoHighlight`, a custom input through `renderInput` and remote suggestions.
+  - `Cascader` and `CascaderPanel`: a path through nested data, one column per level, single or multiple with tri-state checks, `changeOnSelect`, hover expansion, search over paths and lazy levels.
+  - `Transfer`: two lists with search, select all, paging, a one-way mode, footers and custom list content. The lists stack in a narrow container.
+- 4024166: Select and Combobox additions.
+  
+  - **Breaking:** `Combobox` makes a match active while searching, the option whose label is the typed text or else the first one, so Enter picks it. Pass `autoHighlight={false}` for the previous behavior. A Combobox with `columns` did this before and still does, except with `creatable`: there nothing is active and Enter creates the text. `autofill` always makes a match active.
+  - Groups written in the data, `searchSort`, `placement`, `matchTriggerWidth`, `onPopupScroll`, `onScrollToEnd`, start and end adornments, icons, `variant`, `warning` and `renderMoreValues`.
+  - `Combobox` with `multiple`: `tokenSeparators`, `maxChipLength` and `maxVisibleValues="responsive"`.
+- 4024166: TreeSelect and Listbox.
+  
+  - **Breaking:** `TreeSelect` with `indicator="checkbox"` and cascading checks holds only the checked leaves in its value, no longer their parents. Pass `checkedStrategy="all"` for the previous value, or `"parent"` for the topmost full branches.
+  - `TreeSelect`: `defaultExpandAll`, `showLines`, `renderExpandIcon`, `maxSelected`, `maxChipLength`, `maxVisibleValues="responsive"`, `renderMoreValues`, `placement`, popup width and scroll props, adornments, icons, `variant` and `warning`.
+  - `TreeSelect` and `Listbox` take `label`, `description`, `errorMessage`, `invalid`, `validation`, `tooltip` and `hasFeedback` like `Select`. `onBlur` of a Listbox also fires for its search field and select-all row.
+- 4024166: `Form` can hold the values of its fields.
+  
+  - **Breaking:** `Form` marks its required fields by default. Pass `requiredMark={false}` to leave the marks out, or `requiredMark={{ optional: '(optional)' }}` to mark the other fields.
+  - `useForm` reads, writes, validates, resets and submits a form. `onFinish`, `initialValues`, nested names, `FormList`, `useWatch`, `FormWatch`, `FormProvider` and `ErrorList` build on it, and `preserve` keeps or drops the value of an unmounted field.
+  - `Form` takes `layout`, `size`, `disabled` and `scrollToFirstError`.
+  - New rules: length, enum, whitespace, transform, warning-only, debounce, validate-first and dependencies.
+  - Fields, Select, Combobox, TreeSelect, Listbox, AutoComplete, Cascader, Transfer and the date and time pickers read and write the form's values and take a label `tooltip` and `hasFeedback`; the text fields, dropdowns and pickers also take `warning`.
+- 4024166: New `Compact` (`@salmonui/layout/compact`) joins fields, selects, pickers and buttons into one control, with addon cells and a shared `size`. The boxes of the controls read the new `--salmon-control-radius` variable before the `md` radius.
+- 4024166: Corner radii follow the nesting level of each component.
+  
+  - A framed container inside a Card, Dialog, Drawer or Popover (Data Grid, Table, Accordion, Calendar, Listbox, Message, the editors, Gantt, Scheduler, Kanban columns and others) takes the `md` radius instead of repeating the `lg` of its parent, through the new `--salmon-container-radius` variable. Popups and dialogs keep `lg`.
+  - Rows of the Select, Combobox and TreeSelect popups, Listbox, TreeView, the Data Grid filter value list and the Pivot Table member list sit 4px from the frame with the `sm` radius, like Menu items; they were square and ran to the frame.
+  - Segments of ToggleButtonGroup, the Scheduler view switcher, the QueryBuilder And / Or switch and the Gantt pane switcher, and other inner corners, are concentric with the corner around them.
+
+### Patch Changes
+
+- d93df87: Buttons, text and number fields, selects, comboboxes, tree selects, date fields and pickers read their `md` font size from `--salmon-control-font-size-md`, falling back to `--salmon-font-size-md`, the way they read `--salmon-control-height-md` with a fallback. The theme does not set it; a container that sizes the controls placed in it sets it (the Data Grid filter row gives its controls the cells' font size this way, instead of changing the `--salmon-font-size-md` theme token for everything inside the cell). Nothing changes where it is not set.
+  
+  A single-value Combobox narrower than its input's 4rem plus its buttons (a `renderFilterCell` Combobox in a 160px filter row column) keeps its clear and trigger buttons on its one line; the field wrapped the trigger onto a second line and grew to twice the height. A Combobox whose container sets `--salmon-control-height-md` below 28px (the compact filter row: 27px) keeps that height; its 24px trigger box made it 28px. Chips still wrap as before.
+- f54f3d6: The default theme separates headers, striped rows, hover and selection, which ran together before. The neutral ramp follows the common neutral scale (gray 50, 100, 200, …), and a new `--salmon-surface-striped` token colors alternate rows (Data Grid striped rows and the striped Combobox grid; it was `--salmon-surface-sunken` in the Combobox). In the light scheme the page (`--salmon-surface-base`) is gray 100 under white panels, the neutral header surface (`--salmon-surface-header`) and the hover take gray 100 (one step off the white rows), striped rows gray 50, and `--salmon-surface-selected` / `-selected-hover` move one primary step deeper (100 and 200), so a selected row stands apart from hovered and striped ones. In the dark scheme the page is gray 950, striped rows step down to 950 under the 900 rows, and the selection uses primary 900 with selected-hover 950. The Data Grid pager now sits on `--salmon-surface-raised`, part of the grid's panel instead of a header band, and the SidebarMenu selected item uses `--salmon-surface-selected` (was `--salmon-color-primary-subtle`). The neutral soft Badge has a raised fill inside its edge, so it stays visible on a selected row.
+  
+  The primary and warning text colors are now chosen to keep 4.5:1 on their subtle-hover fill too (for the primary, the selection fill), so links (`--salmon-text-link`) and `--salmon-color-primary-text` are one step darker for the default primary; `--salmon-border-selected`, `--salmon-state-focus-ring` and `--salmon-state-drag-indicator` keep 3:1 on the selected fills and move to the primary color itself. No token is renamed or removed.
+- d93be0c: Table column headings now take the primary color by default, with the text, sort, filter and menu icons, the select-all checkbox, the resize handle and the focus ring colored automatically from it: near-white on a dark primary, near-black on a light one, at 4.5:1 or more for text and icons and 3:1 for the focus ring. This applies to the column headings of the Data Grid, Tree Grid and Pivot Table, the `Table` header row, the multi-column Combobox and the Gantt timeline (one header band with its grid pane). The Data Grid filter bar, summary and footer rows, the pivot grand total and the editor toolbars keep the neutral `--salmon-surface-header`. The table header surface (`surfaces.tableHeader`) now defaults to `'primary'`; set it to another hex color for a different header color. In the dark scheme a `'primary'` surface (the default table header, and a sidebar or app bar set to `'primary'`) takes the dark scheme's own primary (`--salmon-color-primary`, `#5c94a5` for a `#0e4d5c` seed) instead of the seed, so it stands apart from the dark rows, with its text and icons colored from that; a hex surface keeps one color in both schemes. Under `prefers-contrast: more` a surface whose text has under 7:1 moves its color away from the text until it has (the default blue header darkens to `#0f4cd3`). A nested `ThemeProvider` paints its tables with its own primary color. Adjacent column headings of the Data Grid (also Tree Grid and Pivot Table), the `Table` header row and the multi-column Combobox are separated by a short, vertically centered line in the header surface's border color, none after the last column; it takes no width, gives way to the resize line on hover and to the full-height lines of `gridLines` `'both'` and `'vertical'`. A sorted column heading (each one of a multi-column sort) takes the header surface's hover step, with its sort arrow in the header text color at 4.5:1 or more; the data cells keep the row colors.
+  
+  In forced-colors mode the Data Grid's built-in icons (sort, filter, column menu, group and detail toggles, pager arrows and the rest) paint with the system text colors. They used the theme color the system color replaced, so they disappeared on a light-text header or in the dark scheme.
+- 4024166: Dropdown fixes.
+  
+  - Select all keeps created items and values from `selectedItems`, TreeSelect keeps checked values whose nodes are not loaded, and an item picked from a remote source keeps its label.
+  - Controls in `popupHeader` and `popupFooter` can be used without the popup closing.
+  - Combobox: Escape no longer clears a read-only value and is left to an enclosing dialog when there is nothing to clear, `onInputChange` reports the label of the committed value, and an inline `sorting.sortBy` keeps the user's sort.
+  - Searching makes the option whose label is the typed text active before other matches, in `Select`, `Combobox` and `TreeSelect`, and `autofill` no longer completes a text that already is a label.
+  - Listbox: Escape clears a search with no matches, the Shift range survives a search or new data, and the active option is no longer hidden under a sticky group header.
+  - Remote lists no longer stay in a loading state when reads are aborted or held by `minSearchLength`. Keys of an IME composition no longer pick, toggle or commit.
+- c4e545b: One set of spacing levels across the components (the new Spacing docs page): 16px page gutter; 12px inset on every side of a framed or filled container and 12px between its groups; 8px between the controls of a row; 4px from a label to its field and 8px from an icon to its text. Within a container every band starts and ends on the same line. Visible changes:
+  
+  - Data Grid: the pager pads 8px above and below its controls, like the toolbar, so both are 49px tall (the pager was 41px), and its sides use the cells' inline padding (12px, was 8px), so its first button and the page information line up with the header and cell text. The toolbar, group panel, adaptive bar, detail rows and loading row pad their sides with `--salmon-data-grid-cell-padding-inline` (10px under compact density, in line with the cells; it was 12px at both densities), toolbar items and pager buttons with the control padding. Toolbar items, group chips and filter-builder controls are 8px apart (were 4px), an icon is 8px from its label (was 4px), and a checkbox or radio 8px from its label in the filter menu and column chooser (was 2px or 4px). Dialog popovers (filter menu, column chooser, filter builder, date picker) pad 12px (was 4px); their action rows are 8px apart and 12px below the fields; the edit dialog spaces fields 12px apart with 4px from label to editor.
+  - Dialog and Drawer: the parts share the 12px inset; title to body and body to footer are 12px (were 8px and 12px), title to description 4px, footer buttons 8px apart (were 4px).
+  - A Stack, Grid or FormRenderer without its own gap spaces its children 12px apart inside a Card body, a Dialog or Drawer body, a Popover, a TabPanel, an Accordion panel and a Dashboard panel (was 16px), through the new `--salmon-group-gap` variable; on the page it stays 16px and a Stack directly inside a Container keeps the gutter. Card actions are 8px apart (were 4px).
+  - Fields: a label is 4px from its control, and a control from its description or error (was 2px), in TextField and the other Inputs fields, Select, Combobox, the date and time pickers, CheckboxGroup and RadioGroup legends, and the field labels of the Data Grid, Gantt, Scheduler, Kanban, Pivot Table, Markdown editor, image editor and signature pad dialogs and panels.
+  - Button: an icon is 8px from the text (was 6px; 4px at `sm`, 8px at `lg` as before). TagGroup: tags 8px apart (was 6px) with 8px inline padding (was 10px). Badge `dot`: 4px from the dot to the text (was 6px).
+  - Tabs in a container: a TabPanel inside a Card body, a Dialog or Drawer body, a Popover, an Accordion panel, a Dashboard panel or another TabPanel adds no padding (was 12px on every side), so its content lines up with the container's title and tab list on the 12px inset and the container's padding is the space below it; it keeps 12px from the tab list as a margin. Containers say so through the new `--salmon-parent-inset` variable. A Data Grid in a `TabPanel fill` in a Drawer or Dialog now sits on the inset with its pager 12px above the footer buttons (was 24px). Tabs on the page are unchanged.
+  - Accordion: 12px inline padding in the header and the panel and 12px below the panel content (was 16px). Message: 12px on every side (was 10px by 12px), icon to text 8px (was 10px). Toast: icon to text 8px (was 10px), actions 8px apart (was 6px). Popover: title to content 12px, title to description 4px (was 2px), description to content 12px (was 4px).
+  - Side menu: icon to label 8px (was 10px); a submenu level indents 24px (was 26px) so it still starts under the parent's label; the group heading inset is the item inset plus the item padding (20px, unchanged).
+  - The standalone Pager pads 8px by 12px like the Data Grid pager. Calendar, the picker popups, the color picker, inline edit popover, Scheduler date popup, inline assist panel, image editor panel, QueryBuilder groups, FileUpload drop zone and Dashboard panels pad 12px (were 8px or 4px); the Pivot Table dialog pads 12px (was 16px). Gantt and Scheduler toolbars pad 8px by 12px with 8px between controls (were 4px by 8px and 4px). Action rows of the pickers, the date range picker, color picker, inline edit, Markdown and rich text dialogs, Kanban and Scheduler editors, signature pad, file upload toolbar, stock chart toolbar and Pivot Table toolbars are 8px apart (were 4px).
+  - Tooltips of charts, sparklines, Gantt, Scheduler and Kanban use the Tooltip's 4px by 8px padding; the Slider value label and the Rating tooltip 2px by 8px (were 2px by 6px). Chat: message bubbles pad 8px by 12px (were 6px by 10px), suggestions and the footer 8px by 12px (were 6px by 12px), icon to label 8px (was 6px).
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [fccd4f8]
+- Updated dependencies [f54f3d6]
+- Updated dependencies [d93be0c]
+- Updated dependencies [e6ea8e9]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [c4e545b]
+- Updated dependencies [93cb4b0]
+  - @salmonui/core@0.8.0
+
 ## 0.7.0
 
 ### Minor Changes

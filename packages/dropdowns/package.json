@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/dropdowns",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "ListBox, Select, Combobox, AutoComplete, TreeSelect, Transfer, Cascader and Mention for Salmon UI.",
   "keywords": [
     "react",
@@ -86,7 +86,7 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.7.0"
+    "@salmonui/core": "0.8.0"
   },
   "peerDependencies": {
     "react": ">=19",

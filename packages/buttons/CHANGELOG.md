@@ -1,5 +1,71 @@
 # @salmonui/buttons
 
+## 0.8.0
+
+### Minor Changes
+
+- 4024166: Button and ToggleButtonGroup additions, and the new `SegmentedControl`.
+  
+  - `Button`: the `dashed` and `filled` variants, `shape`, `loadingDelay`, `href` links and a corner `badge`.
+  - `ToggleButtonGroup`: `options`, `shape` and `fullWidth`; the selected segment slides.
+  - `SegmentedControl` always keeps one option selected and accepts number values.
+- 4024166: Menus open on hover and from any trigger, and `Menubar` can mark the current item.
+  
+  - **Breaking:** `Menubar` items that do not fit move into a trailing "More options" menu (`overflow="menu"`). Pass `overflow="none"` for the previous default.
+  - `Menubar`: `selected`, `defaultSelected` and `onSelectedChange` highlight the current item and the top-level menu that contains it.
+  - `MenuButton` and `SplitButton`: `openOn="hover"` (close reason `leave`), `arrow` and the 12 logical placements. `MenuButton` takes `renderTrigger`, and menu items take `extra` content at the inline end.
+- 4024166: New button families, and tags outside a group.
+  
+  - `Icon` (`@salmonui/buttons/icon`) sizes, spins, rotates and names a custom SVG or SVG component. It ships no icon set.
+  - `FloatingButtonGroup` and `BackToTop` (`@salmonui/buttons/floating-button`): a stack of floating buttons, always shown or opened by click or hover, and a button that appears after scrolling, with an optional progress ring (`showProgress`).
+  - **Breaking:** a `Tag` outside a `TagGroup` is an inline `span` label, not a `div` with the `row` role. It takes `color`, `variant`, `size`, `href` and an `onClose` button. `TagGroup` takes `variant` and `removeIcon` for its tags.
+- 4024166: `ConfigProvider` (`@salmonui/core/config`) sets component defaults that are not theme or text for a subtree: `size`, `disabled`, field `variant` (`'outlined'`, `'filled'`, `'borderless'`, `'underlined'`), `renderEmpty`, `popupContainer`, `direction` and `spinnerIndicator`. Providers nest and merge entry by entry; a component's own prop wins, then its group or `Form`, then the nearest provider. `useConfig()` returns the merged values. The Config provider docs page lists which components read each setting.
+- 4024166: New `Compact` (`@salmonui/layout/compact`) joins fields, selects, pickers and buttons into one control, with addon cells and a shared `size`. The boxes of the controls read the new `--salmon-control-radius` variable before the `md` radius.
+- 4024166: Corner radii follow the nesting level of each component.
+  
+  - A framed container inside a Card, Dialog, Drawer or Popover (Data Grid, Table, Accordion, Calendar, Listbox, Message, the editors, Gantt, Scheduler, Kanban columns and others) takes the `md` radius instead of repeating the `lg` of its parent, through the new `--salmon-container-radius` variable. Popups and dialogs keep `lg`.
+  - Rows of the Select, Combobox and TreeSelect popups, Listbox, TreeView, the Data Grid filter value list and the Pivot Table member list sit 4px from the frame with the `sm` radius, like Menu items; they were square and ran to the frame.
+  - Segments of ToggleButtonGroup, the Scheduler view switcher, the QueryBuilder And / Or switch and the Gantt pane switcher, and other inner corners, are concentric with the corner around them.
+
+### Patch Changes
+
+- 4024166: Button, menu and tag fixes.
+  
+  - Button: disabled chip and ghost buttons look disabled, `hidden` works on full-width buttons and groups, `progress={NaN}` shows no progress, and a `ToggleButton` in a disabled `ButtonGroup` no longer submits its value. The tab stop of a single-select `ToggleButtonGroup` is the checked item, and its arrow keys skip disabled items and no longer select loading ones.
+  - Menu: disabled items no longer run `onClick`, a held Enter that opens a menu no longer runs its first item, a loading `MenuButton` does not open from the arrow keys, and an open submenu can be entered again from the keyboard. `ContextMenu` binds to targets that mount later, no longer opens together with a nested one or after the application prevented the event, and its menu clicks no longer reach the wrapper's `onClick`. A controlled `Menubar` whose parent ignores a change accepts the next one. Arrow icons mirror under any `dir` ancestor, and `SplitButton fullWidth` works.
+  - TagGroup: a removal that is applied later no longer takes focus from another field, focus lands on the tag that took the removed one's place, `empty` shows for `false` and `null` children, and the drag ghost follows the pointer in RTL.
+- d93df87: Buttons, text and number fields, selects, comboboxes, tree selects, date fields and pickers read their `md` font size from `--salmon-control-font-size-md`, falling back to `--salmon-font-size-md`, the way they read `--salmon-control-height-md` with a fallback. The theme does not set it; a container that sizes the controls placed in it sets it (the Data Grid filter row gives its controls the cells' font size this way, instead of changing the `--salmon-font-size-md` theme token for everything inside the cell). Nothing changes where it is not set.
+  
+  A single-value Combobox narrower than its input's 4rem plus its buttons (a `renderFilterCell` Combobox in a 160px filter row column) keeps its clear and trigger buttons on its one line; the field wrapped the trigger onto a second line and grew to twice the height. A Combobox whose container sets `--salmon-control-height-md` below 28px (the compact filter row: 27px) keeps that height; its 24px trigger box made it 28px. Chips still wrap as before.
+- c4e545b: One set of spacing levels across the components (the new Spacing docs page): 16px page gutter; 12px inset on every side of a framed or filled container and 12px between its groups; 8px between the controls of a row; 4px from a label to its field and 8px from an icon to its text. Within a container every band starts and ends on the same line. Visible changes:
+  
+  - Data Grid: the pager pads 8px above and below its controls, like the toolbar, so both are 49px tall (the pager was 41px), and its sides use the cells' inline padding (12px, was 8px), so its first button and the page information line up with the header and cell text. The toolbar, group panel, adaptive bar, detail rows and loading row pad their sides with `--salmon-data-grid-cell-padding-inline` (10px under compact density, in line with the cells; it was 12px at both densities), toolbar items and pager buttons with the control padding. Toolbar items, group chips and filter-builder controls are 8px apart (were 4px), an icon is 8px from its label (was 4px), and a checkbox or radio 8px from its label in the filter menu and column chooser (was 2px or 4px). Dialog popovers (filter menu, column chooser, filter builder, date picker) pad 12px (was 4px); their action rows are 8px apart and 12px below the fields; the edit dialog spaces fields 12px apart with 4px from label to editor.
+  - Dialog and Drawer: the parts share the 12px inset; title to body and body to footer are 12px (were 8px and 12px), title to description 4px, footer buttons 8px apart (were 4px).
+  - A Stack, Grid or FormRenderer without its own gap spaces its children 12px apart inside a Card body, a Dialog or Drawer body, a Popover, a TabPanel, an Accordion panel and a Dashboard panel (was 16px), through the new `--salmon-group-gap` variable; on the page it stays 16px and a Stack directly inside a Container keeps the gutter. Card actions are 8px apart (were 4px).
+  - Fields: a label is 4px from its control, and a control from its description or error (was 2px), in TextField and the other Inputs fields, Select, Combobox, the date and time pickers, CheckboxGroup and RadioGroup legends, and the field labels of the Data Grid, Gantt, Scheduler, Kanban, Pivot Table, Markdown editor, image editor and signature pad dialogs and panels.
+  - Button: an icon is 8px from the text (was 6px; 4px at `sm`, 8px at `lg` as before). TagGroup: tags 8px apart (was 6px) with 8px inline padding (was 10px). Badge `dot`: 4px from the dot to the text (was 6px).
+  - Tabs in a container: a TabPanel inside a Card body, a Dialog or Drawer body, a Popover, an Accordion panel, a Dashboard panel or another TabPanel adds no padding (was 12px on every side), so its content lines up with the container's title and tab list on the 12px inset and the container's padding is the space below it; it keeps 12px from the tab list as a margin. Containers say so through the new `--salmon-parent-inset` variable. A Data Grid in a `TabPanel fill` in a Drawer or Dialog now sits on the inset with its pager 12px above the footer buttons (was 24px). Tabs on the page are unchanged.
+  - Accordion: 12px inline padding in the header and the panel and 12px below the panel content (was 16px). Message: 12px on every side (was 10px by 12px), icon to text 8px (was 10px). Toast: icon to text 8px (was 10px), actions 8px apart (was 6px). Popover: title to content 12px, title to description 4px (was 2px), description to content 12px (was 4px).
+  - Side menu: icon to label 8px (was 10px); a submenu level indents 24px (was 26px) so it still starts under the parent's label; the group heading inset is the item inset plus the item padding (20px, unchanged).
+  - The standalone Pager pads 8px by 12px like the Data Grid pager. Calendar, the picker popups, the color picker, inline edit popover, Scheduler date popup, inline assist panel, image editor panel, QueryBuilder groups, FileUpload drop zone and Dashboard panels pad 12px (were 8px or 4px); the Pivot Table dialog pads 12px (was 16px). Gantt and Scheduler toolbars pad 8px by 12px with 8px between controls (were 4px by 8px and 4px). Action rows of the pickers, the date range picker, color picker, inline edit, Markdown and rich text dialogs, Kanban and Scheduler editors, signature pad, file upload toolbar, stock chart toolbar and Pivot Table toolbars are 8px apart (were 4px).
+  - Tooltips of charts, sparklines, Gantt, Scheduler and Kanban use the Tooltip's 4px by 8px padding; the Slider value label and the Rating tooltip 2px by 8px (were 2px by 6px). Chat: message bubbles pad 8px by 12px (were 6px by 10px), suggestions and the footer 8px by 12px (were 6px by 12px), icon to label 8px (was 6px).
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [fccd4f8]
+- Updated dependencies [f54f3d6]
+- Updated dependencies [d93be0c]
+- Updated dependencies [e6ea8e9]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [c4e545b]
+- Updated dependencies [93cb4b0]
+  - @salmonui/core@0.8.0
+
 ## 0.7.0
 
 ### Minor Changes

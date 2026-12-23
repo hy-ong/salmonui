@@ -1,5 +1,11 @@
 # @salmonui/mcp
 
+## 0.8.0
+
+### Patch Changes
+
+- 4024166: Search terms such as `constructor` no longer throw, imports are read from code without semicolons, and suggested fixes keep `export ... from` and `as` aliases.
+
 ## 0.7.0
 
 No changes in this release.

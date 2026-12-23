@@ -1,5 +1,99 @@
 # @salmonui/navigation
 
+## 0.8.0
+
+### Minor Changes
+
+- 4024166: `ConfigProvider` (`@salmonui/core/config`) sets component defaults that are not theme or text for a subtree: `size`, `disabled`, field `variant` (`'outlined'`, `'filled'`, `'borderless'`, `'underlined'`), `renderEmpty`, `popupContainer`, `direction` and `spinnerIndicator`. Providers nest and merge entry by entry; a component's own prop wins, then its group or `Form`, then the nearest provider. `useConfig()` returns the merged values. The Config provider docs page lists which components read each setting.
+- 4024166: Accordion data form and header options.
+  
+  - **Breaking:** the expand icon is at the start of the header. Pass `expandIconPlacement="end"` to keep it at the end.
+  - `items`, `extra` content beside the header button, `toggleArea`, `renderExpandIcon`, `showExpandIcon`, `variant` and `size`.
+- 4024166: New `Anchor` (`@salmonui/navigation/anchor`): in-page navigation that marks the section being read with `aria-current="location"`. Links come from `items` or `Anchor.Link` children, nested or horizontal, with a scroll container, offsets, history control, smooth scrolling and sticky positioning.
+- 4024166: `Breadcrumbs` takes `items` with route paths, `params` and `renderItem`, a menu per item and a separator per item.
+- 4024166: Carousel loop, vertical slides and timing.
+  
+  - `loop` goes on in the same direction for buttons, swipes and peek instead of jumping back.
+  - `peek` shows part of the slides on both sides, also with two slides or vertical ones; there a neighbour can be an inert picture of the slide.
+  - `items`, `orientation`, `indicatorPlacement`, `adaptiveHeight`, `duration`, `easing`, `waitForAnimation` and `draggable`. The wheel and touch scroll a vertical Carousel until its first or last slide, then the page.
+- 4024166: Pager defaults and layout options.
+  
+  - **Breaking:** `Pager` and Data Grid paging start at 10 items per page (was 12), and `pageSizeOptions: true` offers 10, 20, 50 and 100 (was All, 5, 10, 12 and 20). Pass `defaultPageSize={12}` to `Pager`, `pageSize: 12` to the grid's `paging`, or an options array for the previous values.
+  - **Breaking:** `Pager` without `pageSizeOptions` shows a page size select once `totalCount` is greater than `pageSizeThreshold` (default 50), except in `simple` mode or with a `pageSize` without `onPageSizeChange`. Pass `pageSizeOptions={false}` to hide it.
+  - `Pager`: `size="lg"`, `align`, `disabled`, `hideOnSinglePage`, `simple`, `renderItem`, `pageJump.goButton`, `buttonTitles` and the item range of the page in the render context.
+- 4024166: SidebarMenu and SidebarLayout additions.
+  
+  - `SidebarMenu`: `selection` (`'single'`, `'multiple'`, `'none'`) with array values, divider entries (now part of the entry union), `danger` and `extra` on items, `renderExpandIcon`, `onSubmenuClick`, flyout offset, class and wrapper props, and `forceMountFlyouts`.
+  - `SidebarFooter` is a last row across the layout. `SidebarPanel` takes `footer`, `trigger` and `zeroWidthTrigger`, which reopens a panel without width.
+- 4024166: Stepper variants and responsive layout.
+  
+  - **Breaking:** a horizontal `Stepper` lays out vertically on viewports narrower than 40rem. Pass `responsive={false}` to keep it horizontal; `variant="inline"` always is.
+  - `items`, `subLabel`, the `dot`, `inline`, `navigation` and `panel` variants, `size="sm"`, `percent`, `startIndex`, a `status` with `'error'` and `renderIndicator`. The connector into an invalid step uses the danger color.
+- 4024166: `Tabs` takes `items`, card tabs, sizes, alignment, a gap, an indicator length, content on both sides of the list, a new-tab button, one close handler for every tab, custom icons, a custom More tabs menu, a scroll callback and `panelMount` per panel. The selection line slides to the new tab by default (`animated={false}` turns it off); panels can fade in. The rules of a tab list no longer reach a `Tabs` nested in a panel.
+- 4024166: `TreeView` can filter: `filter` searches the loaded items by text or a function and shows the ancestors of a match open without changing the expanded ids, and `onFilterLoad` loads the branches above matches that are not loaded yet (with a `filter` function, pass the text as `filterText`). Also `defaultExpanded`, `defaultSelected`, `renderExpandIcon`, `showLines`, `variant="directory"`, `loaded` with `onLoadedChange`, and `onItemContextMenu` for a right click, the context menu key or a touch long press, on iOS too.
+- 4024166: Corner radii follow the nesting level of each component.
+  
+  - A framed container inside a Card, Dialog, Drawer or Popover (Data Grid, Table, Accordion, Calendar, Listbox, Message, the editors, Gantt, Scheduler, Kanban columns and others) takes the `md` radius instead of repeating the `lg` of its parent, through the new `--salmon-container-radius` variable. Popups and dialogs keep `lg`.
+  - Rows of the Select, Combobox and TreeSelect popups, Listbox, TreeView, the Data Grid filter value list and the Pivot Table member list sit 4px from the frame with the `sm` radius, like Menu items; they were square and ran to the frame.
+  - Segments of ToggleButtonGroup, the Scheduler view switcher, the QueryBuilder And / Or switch and the Gantt pane switcher, and other inner corners, are concentric with the corner around them.
+
+### Patch Changes
+
+- f54f3d6: The default theme separates headers, striped rows, hover and selection, which ran together before. The neutral ramp follows the common neutral scale (gray 50, 100, 200, …), and a new `--salmon-surface-striped` token colors alternate rows (Data Grid striped rows and the striped Combobox grid; it was `--salmon-surface-sunken` in the Combobox). In the light scheme the page (`--salmon-surface-base`) is gray 100 under white panels, the neutral header surface (`--salmon-surface-header`) and the hover take gray 100 (one step off the white rows), striped rows gray 50, and `--salmon-surface-selected` / `-selected-hover` move one primary step deeper (100 and 200), so a selected row stands apart from hovered and striped ones. In the dark scheme the page is gray 950, striped rows step down to 950 under the 900 rows, and the selection uses primary 900 with selected-hover 950. The Data Grid pager now sits on `--salmon-surface-raised`, part of the grid's panel instead of a header band, and the SidebarMenu selected item uses `--salmon-surface-selected` (was `--salmon-color-primary-subtle`). The neutral soft Badge has a raised fill inside its edge, so it stays visible on a selected row.
+  
+  The primary and warning text colors are now chosen to keep 4.5:1 on their subtle-hover fill too (for the primary, the selection fill), so links (`--salmon-text-link`) and `--salmon-color-primary-text` are one step darker for the default primary; `--salmon-border-selected`, `--salmon-state-focus-ring` and `--salmon-state-drag-indicator` keep 3:1 on the selected fills and move to the primary color itself. No token is renamed or removed.
+- 4024166: Navigation fixes.
+  
+  - Tabs: disabled link tabs and the close button inside a link tab no longer navigate, a tab chosen in `onClose` is kept, a selected disabled tab is no longer a second tab stop, and switching the overflow or orientation measures the tabs again.
+  - TreeView: disabled items render no link, following a row's link no longer fires `onItemClick` twice, Alt+Arrow no longer loses items of a multiple selection, a rename committed by blur leaves the focus where it went, and a tree that grows or was hidden at mount shows its rows.
+  - Stepper: `null` and `false` children no longer shift the numbering, and a value past the last step keeps a tab stop.
+  - Accordion: find-in-page works again on items that were hidden and shown.
+  - Carousel: auto-play goes on after a prevented change, and a finger resting half way no longer changes the slide in browsers without `scrollend`.
+  - Toolbar: labelled groups no longer clip the last item, and scroll icons follow the nearest `dir`.
+  - SidebarMenu: choosing a flyout item returns focus to its trigger, and a new `items` array keeps the branches the user closed.
+  - Breadcrumbs: collapsed items keep their `onClick` and `rel`. Pager: Enter in the page field no longer submits an outer form.
+  - Arrow keys with Alt, Ctrl or Cmd in Stepper and Accordion, and with Alt or Cmd in a TreeView that does not move items, are left to the browser.
+- c4e545b: One set of spacing levels across the components (the new Spacing docs page): 16px page gutter; 12px inset on every side of a framed or filled container and 12px between its groups; 8px between the controls of a row; 4px from a label to its field and 8px from an icon to its text. Within a container every band starts and ends on the same line. Visible changes:
+  
+  - Data Grid: the pager pads 8px above and below its controls, like the toolbar, so both are 49px tall (the pager was 41px), and its sides use the cells' inline padding (12px, was 8px), so its first button and the page information line up with the header and cell text. The toolbar, group panel, adaptive bar, detail rows and loading row pad their sides with `--salmon-data-grid-cell-padding-inline` (10px under compact density, in line with the cells; it was 12px at both densities), toolbar items and pager buttons with the control padding. Toolbar items, group chips and filter-builder controls are 8px apart (were 4px), an icon is 8px from its label (was 4px), and a checkbox or radio 8px from its label in the filter menu and column chooser (was 2px or 4px). Dialog popovers (filter menu, column chooser, filter builder, date picker) pad 12px (was 4px); their action rows are 8px apart and 12px below the fields; the edit dialog spaces fields 12px apart with 4px from label to editor.
+  - Dialog and Drawer: the parts share the 12px inset; title to body and body to footer are 12px (were 8px and 12px), title to description 4px, footer buttons 8px apart (were 4px).
+  - A Stack, Grid or FormRenderer without its own gap spaces its children 12px apart inside a Card body, a Dialog or Drawer body, a Popover, a TabPanel, an Accordion panel and a Dashboard panel (was 16px), through the new `--salmon-group-gap` variable; on the page it stays 16px and a Stack directly inside a Container keeps the gutter. Card actions are 8px apart (were 4px).
+  - Fields: a label is 4px from its control, and a control from its description or error (was 2px), in TextField and the other Inputs fields, Select, Combobox, the date and time pickers, CheckboxGroup and RadioGroup legends, and the field labels of the Data Grid, Gantt, Scheduler, Kanban, Pivot Table, Markdown editor, image editor and signature pad dialogs and panels.
+  - Button: an icon is 8px from the text (was 6px; 4px at `sm`, 8px at `lg` as before). TagGroup: tags 8px apart (was 6px) with 8px inline padding (was 10px). Badge `dot`: 4px from the dot to the text (was 6px).
+  - Tabs in a container: a TabPanel inside a Card body, a Dialog or Drawer body, a Popover, an Accordion panel, a Dashboard panel or another TabPanel adds no padding (was 12px on every side), so its content lines up with the container's title and tab list on the 12px inset and the container's padding is the space below it; it keeps 12px from the tab list as a margin. Containers say so through the new `--salmon-parent-inset` variable. A Data Grid in a `TabPanel fill` in a Drawer or Dialog now sits on the inset with its pager 12px above the footer buttons (was 24px). Tabs on the page are unchanged.
+  - Accordion: 12px inline padding in the header and the panel and 12px below the panel content (was 16px). Message: 12px on every side (was 10px by 12px), icon to text 8px (was 10px). Toast: icon to text 8px (was 10px), actions 8px apart (was 6px). Popover: title to content 12px, title to description 4px (was 2px), description to content 12px (was 4px).
+  - Side menu: icon to label 8px (was 10px); a submenu level indents 24px (was 26px) so it still starts under the parent's label; the group heading inset is the item inset plus the item padding (20px, unchanged).
+  - The standalone Pager pads 8px by 12px like the Data Grid pager. Calendar, the picker popups, the color picker, inline edit popover, Scheduler date popup, inline assist panel, image editor panel, QueryBuilder groups, FileUpload drop zone and Dashboard panels pad 12px (were 8px or 4px); the Pivot Table dialog pads 12px (was 16px). Gantt and Scheduler toolbars pad 8px by 12px with 8px between controls (were 4px by 8px and 4px). Action rows of the pickers, the date range picker, color picker, inline edit, Markdown and rich text dialogs, Kanban and Scheduler editors, signature pad, file upload toolbar, stock chart toolbar and Pivot Table toolbars are 8px apart (were 4px).
+  - Tooltips of charts, sparklines, Gantt, Scheduler and Kanban use the Tooltip's 4px by 8px padding; the Slider value label and the Rating tooltip 2px by 8px (were 2px by 6px). Chat: message bubbles pad 8px by 12px (were 6px by 10px), suggestions and the footer 8px by 12px (were 6px by 12px), icon to label 8px (was 6px).
+- 93cb4b0: `TabPanel fill` with a Data Grid at `height="100%"` in a Dialog without a `height` no longer collapses the grid to its border (2 px) with the Dialog stuck at a small height. The Dialog now keeps its content height with few rows, the grid as tall as its rows; with more rows it grows to its maximum height (the screen less 32 px), then the rows scroll inside the grid and its pager stays at the bottom above the footer, while the body does not scroll. The same content still fills a Drawer or a Dialog with a `height`, so one `Tabs` serves both. A Data Grid at a percentage height placed directly in a Dialog or Drawer body behaves the same way.
+  
+  A Dialog or Drawer body lays out a child marked `data-salmon-fill` (the percentage-height Data Grid, and `Tabs` while a `fill` panel is selected) as a flexible child, and a percentage-height Data Grid inside counts its rows' height there. Elsewhere a percentage height works as before and needs a parent with a definite height.
+- 80f5a25: `TabPanel fill`: while that panel is selected, `Tabs` takes the full height of its parent (a Drawer or Dialog body, a Card body, a `Stack.Item grow`, any parent with a definite height) and the panel the height the tab list leaves, so a Data Grid at `height="100%"` in it fills the space, keeps its pager at the bottom and scrolls its rows inside. With another panel selected `Tabs` keeps its content height and the parent scrolls. In every placement.
+  
+  A `Tabs` with a set height no longer hides its tab list under a taller panel: the panel track was `1fr`, whose minimum is the panel's content height, so the list (minimum height 0) got a zero track and the panel covered it, taking the clicks. The panel track is now `minmax(0, 1fr)`; without a set height it is still the panel's content height.
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [d93df87]
+- Updated dependencies [4024166]
+- Updated dependencies [fccd4f8]
+- Updated dependencies [f54f3d6]
+- Updated dependencies [d93be0c]
+- Updated dependencies [e6ea8e9]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [c4e545b]
+- Updated dependencies [93cb4b0]
+  - @salmonui/buttons@0.8.0
+  - @salmonui/core@0.8.0
+
 ## 0.7.0
 
 ### Minor Changes

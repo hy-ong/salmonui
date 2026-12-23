@@ -1,5 +1,92 @@
 # @salmonui/layout
 
+## 0.8.0
+
+### Minor Changes
+
+- 4024166: A Data Grid (with its toolbar, group panel, adaptive bar and pager) or a `Table` placed directly in a `Card`, or in the body of a `padding="none"` Card, drops its outer border and corners, so the Card is the frame. It keeps one line where it touches a header, actions or another part.
+- 4024166: `ConfigProvider` (`@salmonui/core/config`) sets component defaults that are not theme or text for a subtree: `size`, `disabled`, field `variant` (`'outlined'`, `'filled'`, `'borderless'`, `'underlined'`), `renderEmpty`, `popupContainer`, `direction` and `spinnerIndicator`. Providers nest and merge entry by entry; a component's own prop wins, then its group or `Form`, then the nearest provider. `useConfig()` returns the merged values. The Config provider docs page lists which components read each setting.
+- 4024166: Card shorthand props and a default EmptyState.
+  
+  - **Breaking:** `title` of `Card` is now its heading, not the HTML `title` attribute.
+  - `Card`: `title`, `extra`, `cover` and `actions` build the parts of a plain card. Also loading, hoverable, borderless and inner looks, `Card.Grid` cells and an inset for `Tabs` placed directly in it.
+  - **Breaking:** an `EmptyState` without an `icon` draws a small illustration, and without a title or description it says "No data" in the locale. `image={false}` leaves the picture out; `image` also takes a URL or a node, and `size` sets three sizes.
+- 4024166: New `Compact` (`@salmonui/layout/compact`) joins fields, selects, pickers and buttons into one control, with addon cells and a shared `size`. The boxes of the controls read the new `--salmon-control-radius` variable before the `md` radius.
+- 4024166: Grid and Stack additions.
+  
+  - `Grid.Item` takes a numeric `span` (`0` hides the item), `offset`, `order`, `grow` and `basis`, for a fixed 12 or 24 column system. `columns`, `span`, `offset` and `order` accept a value per breakpoint; `Grid` gains axis gaps, `align`, `justify` and `wrap`. Without them a Grid still drops columns by its own width.
+  - `useBreakpoint` gives the same breakpoints in JavaScript.
+  - `Stack` takes `rowGap`, `columnGap`, `around` and `evenly` in `justify`, a reversed `wrap`, a `separator` between children and a `render` prop.
+- 4024166: New display components.
+  
+  - `Image` and `ImagePreviewGroup`: placeholder, load progress, fallback and a full-screen preview with zoom, drag, pinch, rotation, flips and keyboard control.
+  - `Result`: status graphic, title, description, actions and detail for an outcome or a 404, 403 or 500 page.
+  - `Watermark`: a repeated text or image layer that is restored when removed and carries into dialogs and drawers opened inside it.
+- 4024166: Additions to existing layout components.
+  
+  - `List`: `items` with `renderItem`, header, footer, load-more and pagination bands, loading and empty states (an `EmptyState` for an empty array; `empty={null}` shows nothing), a border, sizes, dividers, a vertical item layout and a column grid. `ListItem` takes `actions` and `extra`; `ListItemMeta` lines up media, title and description.
+  - `Table`: size, stripes, column borders and row hover.
+  - `Timeline`: loading items, a pending entry, a side or color per item, the opposite column width and hollow dots.
+  - `Avatar`: sizes per breakpoint, `srcSet`, `sizes`, `crossOrigin`, `draggable` and `onImageError`; text longer than two characters now shrinks to fit. `AvatarGroup` can wrap its "+N" avatar, for example in a popover.
+- 4024166: New layout helpers.
+  
+  - `Masonry`: items of different heights placed in the shortest column, with gaps per breakpoint; items with a known `height` skip the measurement.
+  - `Affix`: keeps content in view at the top or bottom edge of the window or a scroll container.
+  - `BorderBeam`: a decorative light along a container's border, hidden with reduced motion and in forced colors.
+  - `PageLayout`: a header, content and footer frame at least as tall as the screen, for pages without a sidebar.
+- 4024166: New components for records and figures.
+  
+  - `Divider`: horizontal or vertical, solid, dashed or dotted, with an optional title.
+  - `Descriptions`: the fields of one record as label and value pairs, with columns and spans per breakpoint, bordered and vertical layouts and three sizes.
+  - `Statistic` and `StatisticTimer`: a titled value formatted in the locale, with precision, prefix, suffix, tones and a loading skeleton; the timer counts down to a time or up from one.
+- 4024166: Splitter collapse buttons and resize options.
+  
+  - **Breaking:** a `collapsible` pane shows collapse and expand buttons on the separator on hover, on focus and on devices without hover. `collapsible={{ start: true, end: true, showButton: false }}` hides them.
+  - `lazy` previews the separator and resizes on release; `onSeparatorDoubleClick`, `resetOnDoubleClick`, `handleIcon`, `unmountCollapsed` and `animated` are new.
+  - With two collapsible panes around a separator, Enter expands the collapsed one, and the second pane's collapse button is in the Tab order.
+- 4024166: New `Typography` family (`@salmonui/layout/typography`): `Text`, `Title`, `Paragraph` and `Link` with tones and decorations, a copy button, truncation by lines with expand, suffix and tooltip, and a `shimmer` for text in progress. Without `copyable` or `truncate` they render without client code.
+- 4024166: Corner radii follow the nesting level of each component.
+  
+  - A framed container inside a Card, Dialog, Drawer or Popover (Data Grid, Table, Accordion, Calendar, Listbox, Message, the editors, Gantt, Scheduler, Kanban columns and others) takes the `md` radius instead of repeating the `lg` of its parent, through the new `--salmon-container-radius` variable. Popups and dialogs keep `lg`.
+  - Rows of the Select, Combobox and TreeSelect popups, Listbox, TreeView, the Data Grid filter value list and the Pivot Table member list sit 4px from the frame with the `sm` radius, like Menu items; they were square and ran to the frame.
+  - Segments of ToggleButtonGroup, the Scheduler view switcher, the QueryBuilder And / Or switch and the Gantt pane switcher, and other inner corners, are concentric with the corner around them.
+
+### Patch Changes
+
+- d93be0c: Table column headings now take the primary color by default, with the text, sort, filter and menu icons, the select-all checkbox, the resize handle and the focus ring colored automatically from it: near-white on a dark primary, near-black on a light one, at 4.5:1 or more for text and icons and 3:1 for the focus ring. This applies to the column headings of the Data Grid, Tree Grid and Pivot Table, the `Table` header row, the multi-column Combobox and the Gantt timeline (one header band with its grid pane). The Data Grid filter bar, summary and footer rows, the pivot grand total and the editor toolbars keep the neutral `--salmon-surface-header`. The table header surface (`surfaces.tableHeader`) now defaults to `'primary'`; set it to another hex color for a different header color. In the dark scheme a `'primary'` surface (the default table header, and a sidebar or app bar set to `'primary'`) takes the dark scheme's own primary (`--salmon-color-primary`, `#5c94a5` for a `#0e4d5c` seed) instead of the seed, so it stands apart from the dark rows, with its text and icons colored from that; a hex surface keeps one color in both schemes. Under `prefers-contrast: more` a surface whose text has under 7:1 moves its color away from the text until it has (the default blue header darkens to `#0f4cd3`). A nested `ThemeProvider` paints its tables with its own primary color. Adjacent column headings of the Data Grid (also Tree Grid and Pivot Table), the `Table` header row and the multi-column Combobox are separated by a short, vertically centered line in the header surface's border color, none after the last column; it takes no width, gives way to the resize line on hover and to the full-height lines of `gridLines` `'both'` and `'vertical'`. A sorted column heading (each one of a multi-column sort) takes the header surface's hover step, with its sort arrow in the header text color at 4.5:1 or more; the data cells keep the row colors.
+  
+  In forced-colors mode the Data Grid's built-in icons (sort, filter, column menu, group and detail toggles, pager arrows and the rest) paint with the system text colors. They used the theme color the system color replaced, so they disappeared on a light-text header or in the dark scheme.
+- 276ec56: Even spacing on a list page. A `Container` pads all four sides by one gutter, the new public `--salmon-container-gutter` variable (16px; `--salmon-container-padding-block` and `--salmon-container-padding-inline` still override one axis): the inline padding was 16px to 32px and the block padding 24px. A `Stack` directly inside a Container defaults its gap to that gutter instead of 1rem, so the sections of a page sit as far apart as they sit from the sidebar and the app bar; a `gap` prop or `--salmon-stack-gap` still wins and nested Stacks keep their own default (1rem on the page, 12px inside a container such as a Card body). A `Card` without `padding` pads its parts 12px on both axes (the same as `sm`) instead of 8px block and 12px inline. The Data Grid toolbar and group panel pad 8px above and below their 32px controls instead of 4px, so a toolbar is 49px tall instead of 44px and its controls sit on whole pixels (they were 1.5px off center); the inline padding, in line with the header text, is unchanged.
+- 4024166: A `Splitter` without `onResize` can be resized by pointer. A pane without a size no longer moves the separator away from the pointer, cancelled and rejected resizes put the rendered sizes back, and a separator next to a collapsed pane no longer resizes it. `DashboardLayout` calls a panel's own `onPointerDown`, `onKeyDown` and `onBlur`. A disabled Timeline item mutes its custom marker and opposite text.
+- c4e545b: One set of spacing levels across the components (the new Spacing docs page): 16px page gutter; 12px inset on every side of a framed or filled container and 12px between its groups; 8px between the controls of a row; 4px from a label to its field and 8px from an icon to its text. Within a container every band starts and ends on the same line. Visible changes:
+  
+  - Data Grid: the pager pads 8px above and below its controls, like the toolbar, so both are 49px tall (the pager was 41px), and its sides use the cells' inline padding (12px, was 8px), so its first button and the page information line up with the header and cell text. The toolbar, group panel, adaptive bar, detail rows and loading row pad their sides with `--salmon-data-grid-cell-padding-inline` (10px under compact density, in line with the cells; it was 12px at both densities), toolbar items and pager buttons with the control padding. Toolbar items, group chips and filter-builder controls are 8px apart (were 4px), an icon is 8px from its label (was 4px), and a checkbox or radio 8px from its label in the filter menu and column chooser (was 2px or 4px). Dialog popovers (filter menu, column chooser, filter builder, date picker) pad 12px (was 4px); their action rows are 8px apart and 12px below the fields; the edit dialog spaces fields 12px apart with 4px from label to editor.
+  - Dialog and Drawer: the parts share the 12px inset; title to body and body to footer are 12px (were 8px and 12px), title to description 4px, footer buttons 8px apart (were 4px).
+  - A Stack, Grid or FormRenderer without its own gap spaces its children 12px apart inside a Card body, a Dialog or Drawer body, a Popover, a TabPanel, an Accordion panel and a Dashboard panel (was 16px), through the new `--salmon-group-gap` variable; on the page it stays 16px and a Stack directly inside a Container keeps the gutter. Card actions are 8px apart (were 4px).
+  - Fields: a label is 4px from its control, and a control from its description or error (was 2px), in TextField and the other Inputs fields, Select, Combobox, the date and time pickers, CheckboxGroup and RadioGroup legends, and the field labels of the Data Grid, Gantt, Scheduler, Kanban, Pivot Table, Markdown editor, image editor and signature pad dialogs and panels.
+  - Button: an icon is 8px from the text (was 6px; 4px at `sm`, 8px at `lg` as before). TagGroup: tags 8px apart (was 6px) with 8px inline padding (was 10px). Badge `dot`: 4px from the dot to the text (was 6px).
+  - Tabs in a container: a TabPanel inside a Card body, a Dialog or Drawer body, a Popover, an Accordion panel, a Dashboard panel or another TabPanel adds no padding (was 12px on every side), so its content lines up with the container's title and tab list on the 12px inset and the container's padding is the space below it; it keeps 12px from the tab list as a margin. Containers say so through the new `--salmon-parent-inset` variable. A Data Grid in a `TabPanel fill` in a Drawer or Dialog now sits on the inset with its pager 12px above the footer buttons (was 24px). Tabs on the page are unchanged.
+  - Accordion: 12px inline padding in the header and the panel and 12px below the panel content (was 16px). Message: 12px on every side (was 10px by 12px), icon to text 8px (was 10px). Toast: icon to text 8px (was 10px), actions 8px apart (was 6px). Popover: title to content 12px, title to description 4px (was 2px), description to content 12px (was 4px).
+  - Side menu: icon to label 8px (was 10px); a submenu level indents 24px (was 26px) so it still starts under the parent's label; the group heading inset is the item inset plus the item padding (20px, unchanged).
+  - The standalone Pager pads 8px by 12px like the Data Grid pager. Calendar, the picker popups, the color picker, inline edit popover, Scheduler date popup, inline assist panel, image editor panel, QueryBuilder groups, FileUpload drop zone and Dashboard panels pad 12px (were 8px or 4px); the Pivot Table dialog pads 12px (was 16px). Gantt and Scheduler toolbars pad 8px by 12px with 8px between controls (were 4px by 8px and 4px). Action rows of the pickers, the date range picker, color picker, inline edit, Markdown and rich text dialogs, Kanban and Scheduler editors, signature pad, file upload toolbar, stock chart toolbar and Pivot Table toolbars are 8px apart (were 4px).
+  - Tooltips of charts, sparklines, Gantt, Scheduler and Kanban use the Tooltip's 4px by 8px padding; the Slider value label and the Rating tooltip 2px by 8px (were 2px by 6px). Chat: message bubbles pad 8px by 12px (were 6px by 10px), suggestions and the footer 8px by 12px (were 6px by 12px), icon to label 8px (was 6px).
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [fccd4f8]
+- Updated dependencies [f54f3d6]
+- Updated dependencies [d93be0c]
+- Updated dependencies [e6ea8e9]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [c4e545b]
+- Updated dependencies [93cb4b0]
+  - @salmonui/core@0.8.0
+
 ## 0.7.0
 
 ### Minor Changes

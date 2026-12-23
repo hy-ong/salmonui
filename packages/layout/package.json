@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/layout",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Container, PageLayout, Stack, Compact, Grid, EmptyState, Section, Table, Splitter, Card, Avatar, Timeline, List, Divider, Descriptions, Statistic, Typography, DashboardLayout, Image, Result, Watermark, Masonry, Affix and BorderBeam for Salmon UI.",
   "keywords": [
     "react",
@@ -182,7 +182,7 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.7.0"
+    "@salmonui/core": "0.8.0"
   },
   "peerDependencies": {
     "react": ">=19",

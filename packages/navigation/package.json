@@ -1,6 +1,6 @@
 {
   "name": "@salmonui/navigation",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Accordion, Breadcrumbs, Carousel, SidebarLayout, SidebarMenu, Tabs, Toolbar, TreeView, Stepper, Pager and Anchor for Salmon UI.",
   "keywords": [
     "react",
@@ -99,8 +99,8 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@salmonui/core": "0.7.0",
-    "@salmonui/buttons": "0.7.0"
+    "@salmonui/core": "0.8.0",
+    "@salmonui/buttons": "0.8.0"
   },
   "peerDependencies": {
     "react": ">=19",

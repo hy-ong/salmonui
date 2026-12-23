@@ -1,5 +1,81 @@
 # @salmonui/calendars
 
+## 0.8.0
+
+### Minor Changes
+
+- 4024166: Calendar and picker additions.
+  
+  - `Calendar` and `RangeCalendar`: week and quarter selection, `layout="full"` with room for content in the cells, `renderCell`, `renderHeader`, `showYearButtons` and icons for the previous and next buttons.
+  - `DateField`: weeks (`2026-W12`) and quarters (`2026-Q1`).
+  - `DatePicker`: week and quarter granularities, `presets`, `isTimeDisabled` and `selectionMode="multiple"` with typed entry, removable tags, `renderTag` and `maxVisibleValues`.
+  - `DateRangePicker`: time, week and quarter ranges, disabling a single end, and ids and placeholders per end.
+  - The pickers take `variant`, `warning`, adornments, `placement`, `container` (the element the popup renders into) and `renderAction`, which replaces the Today, Now, Cancel and Apply buttons.
+- 4024166: Date and time picker defaults.
+  
+  - **Breaking:** every picker shows a clear button while it has a value, a `DatePicker` of one day a Today button, and `DatePicker` and `TimePicker` with a time a Now button. Pass `clearable={false}`, `showTodayButton={false}` or `showNowButton={false}` to leave one out.
+  - **Breaking:** `TimePicker` and a `DatePicker` with a time show time columns and commit on Apply. `timePanel="list"` or `timeStep` on `DatePicker`, and `step` on `TimePicker`, keep the time list.
+  - **Breaking:** `DateRangePicker` without a time commits on the second date. Pass `confirm` to keep the Apply and Cancel buttons.
+  - **Breaking:** `DateRangePicker` swaps a typed or pasted range whose end is before its start, instead of showing an error. `order={false}` accepts such a range as it is.
+  - **Breaking:** `renderFooter` content sits above the picker buttons, not below them.
+  - The field shows the option under the pointer; `previewValue={false}` keeps showing the value.
+- 4024166: New `TimeRangePicker` (`@salmonui/calendars/time-range-picker`): two time fields with one popup, `presets`, `showNowButton`, `allowEmpty`, `placeholderValue` and `order` (`false` allows a range over midnight). A pasted `09:00 - 17:30` fills both ends.
+- 4024166: `ConfigProvider` (`@salmonui/core/config`) sets component defaults that are not theme or text for a subtree: `size`, `disabled`, field `variant` (`'outlined'`, `'filled'`, `'borderless'`, `'underlined'`), `renderEmpty`, `popupContainer`, `direction` and `spinnerIndicator`. Providers nest and merge entry by entry; a component's own prop wins, then its group or `Form`, then the nearest provider. `useConfig()` returns the merged values. The Config provider docs page lists which components read each setting.
+- 4024166: `Form` can hold the values of its fields.
+  
+  - **Breaking:** `Form` marks its required fields by default. Pass `requiredMark={false}` to leave the marks out, or `requiredMark={{ optional: '(optional)' }}` to mark the other fields.
+  - `useForm` reads, writes, validates, resets and submits a form. `onFinish`, `initialValues`, nested names, `FormList`, `useWatch`, `FormWatch`, `FormProvider` and `ErrorList` build on it, and `preserve` keeps or drops the value of an unmounted field.
+  - `Form` takes `layout`, `size`, `disabled` and `scrollToFirstError`.
+  - New rules: length, enum, whitespace, transform, warning-only, debounce, validate-first and dependencies.
+  - Fields, Select, Combobox, TreeSelect, Listbox, AutoComplete, Cascader, Transfer and the date and time pickers read and write the form's values and take a label `tooltip` and `hasFeedback`; the text fields, dropdowns and pickers also take `warning`.
+- 4024166: New `Compact` (`@salmonui/layout/compact`) joins fields, selects, pickers and buttons into one control, with addon cells and a shared `size`. The boxes of the controls read the new `--salmon-control-radius` variable before the `md` radius.
+- 4024166: Corner radii follow the nesting level of each component.
+  
+  - A framed container inside a Card, Dialog, Drawer or Popover (Data Grid, Table, Accordion, Calendar, Listbox, Message, the editors, Gantt, Scheduler, Kanban columns and others) takes the `md` radius instead of repeating the `lg` of its parent, through the new `--salmon-container-radius` variable. Popups and dialogs keep `lg`.
+  - Rows of the Select, Combobox and TreeSelect popups, Listbox, TreeView, the Data Grid filter value list and the Pivot Table member list sit 4px from the frame with the `sm` radius, like Menu items; they were square and ran to the frame.
+  - Segments of ToggleButtonGroup, the Scheduler view switcher, the QueryBuilder And / Or switch and the Gantt pane switcher, and other inner corners, are concentric with the corner around them.
+
+### Patch Changes
+
+- 4024166: Calendar and picker fixes.
+  
+  - Calendar: the old range is hidden while a new one is picked, previous and next move the whole window with several months, month and year cells whose day is disabled are disabled, and Today selects the first day of the period in month and year calendars.
+  - DateField: typing a year no longer turns February 29 into 28, `00` is no month, day or year, and `autoFocus` works.
+  - Pickers: only the first invalid control of a form takes the focus, a form reset clears partly typed segments, a modal sheet with `openOnFocus` no longer reopens itself, and Enter in a time list skips disabled times.
+  - A picker without a set width no longer grows when its clear button appears: the room of the button is kept while the picker is empty.
+  - DatePicker marks `minTime` and `maxTime` errors on the segments. DateRangePicker pastes ranges in the field format, and order and length errors mark both fields. TimePicker compares values down to its granularity.
+- d93df87: Buttons, text and number fields, selects, comboboxes, tree selects, date fields and pickers read their `md` font size from `--salmon-control-font-size-md`, falling back to `--salmon-font-size-md`, the way they read `--salmon-control-height-md` with a fallback. The theme does not set it; a container that sizes the controls placed in it sets it (the Data Grid filter row gives its controls the cells' font size this way, instead of changing the `--salmon-font-size-md` theme token for everything inside the cell). Nothing changes where it is not set.
+  
+  A single-value Combobox narrower than its input's 4rem plus its buttons (a `renderFilterCell` Combobox in a 160px filter row column) keeps its clear and trigger buttons on its one line; the field wrapped the trigger onto a second line and grew to twice the height. A Combobox whose container sets `--salmon-control-height-md` below 28px (the compact filter row: 27px) keeps that height; its 24px trigger box made it 28px. Chips still wrap as before.
+- c4e545b: One set of spacing levels across the components (the new Spacing docs page): 16px page gutter; 12px inset on every side of a framed or filled container and 12px between its groups; 8px between the controls of a row; 4px from a label to its field and 8px from an icon to its text. Within a container every band starts and ends on the same line. Visible changes:
+  
+  - Data Grid: the pager pads 8px above and below its controls, like the toolbar, so both are 49px tall (the pager was 41px), and its sides use the cells' inline padding (12px, was 8px), so its first button and the page information line up with the header and cell text. The toolbar, group panel, adaptive bar, detail rows and loading row pad their sides with `--salmon-data-grid-cell-padding-inline` (10px under compact density, in line with the cells; it was 12px at both densities), toolbar items and pager buttons with the control padding. Toolbar items, group chips and filter-builder controls are 8px apart (were 4px), an icon is 8px from its label (was 4px), and a checkbox or radio 8px from its label in the filter menu and column chooser (was 2px or 4px). Dialog popovers (filter menu, column chooser, filter builder, date picker) pad 12px (was 4px); their action rows are 8px apart and 12px below the fields; the edit dialog spaces fields 12px apart with 4px from label to editor.
+  - Dialog and Drawer: the parts share the 12px inset; title to body and body to footer are 12px (were 8px and 12px), title to description 4px, footer buttons 8px apart (were 4px).
+  - A Stack, Grid or FormRenderer without its own gap spaces its children 12px apart inside a Card body, a Dialog or Drawer body, a Popover, a TabPanel, an Accordion panel and a Dashboard panel (was 16px), through the new `--salmon-group-gap` variable; on the page it stays 16px and a Stack directly inside a Container keeps the gutter. Card actions are 8px apart (were 4px).
+  - Fields: a label is 4px from its control, and a control from its description or error (was 2px), in TextField and the other Inputs fields, Select, Combobox, the date and time pickers, CheckboxGroup and RadioGroup legends, and the field labels of the Data Grid, Gantt, Scheduler, Kanban, Pivot Table, Markdown editor, image editor and signature pad dialogs and panels.
+  - Button: an icon is 8px from the text (was 6px; 4px at `sm`, 8px at `lg` as before). TagGroup: tags 8px apart (was 6px) with 8px inline padding (was 10px). Badge `dot`: 4px from the dot to the text (was 6px).
+  - Tabs in a container: a TabPanel inside a Card body, a Dialog or Drawer body, a Popover, an Accordion panel, a Dashboard panel or another TabPanel adds no padding (was 12px on every side), so its content lines up with the container's title and tab list on the 12px inset and the container's padding is the space below it; it keeps 12px from the tab list as a margin. Containers say so through the new `--salmon-parent-inset` variable. A Data Grid in a `TabPanel fill` in a Drawer or Dialog now sits on the inset with its pager 12px above the footer buttons (was 24px). Tabs on the page are unchanged.
+  - Accordion: 12px inline padding in the header and the panel and 12px below the panel content (was 16px). Message: 12px on every side (was 10px by 12px), icon to text 8px (was 10px). Toast: icon to text 8px (was 10px), actions 8px apart (was 6px). Popover: title to content 12px, title to description 4px (was 2px), description to content 12px (was 4px).
+  - Side menu: icon to label 8px (was 10px); a submenu level indents 24px (was 26px) so it still starts under the parent's label; the group heading inset is the item inset plus the item padding (20px, unchanged).
+  - The standalone Pager pads 8px by 12px like the Data Grid pager. Calendar, the picker popups, the color picker, inline edit popover, Scheduler date popup, inline assist panel, image editor panel, QueryBuilder groups, FileUpload drop zone and Dashboard panels pad 12px (were 8px or 4px); the Pivot Table dialog pads 12px (was 16px). Gantt and Scheduler toolbars pad 8px by 12px with 8px between controls (were 4px by 8px and 4px). Action rows of the pickers, the date range picker, color picker, inline edit, Markdown and rich text dialogs, Kanban and Scheduler editors, signature pad, file upload toolbar, stock chart toolbar and Pivot Table toolbars are 8px apart (were 4px).
+  - Tooltips of charts, sparklines, Gantt, Scheduler and Kanban use the Tooltip's 4px by 8px padding; the Slider value label and the Rating tooltip 2px by 8px (were 2px by 6px). Chat: message bubbles pad 8px by 12px (were 6px by 10px), suggestions and the footer 8px by 12px (were 6px by 12px), icon to label 8px (was 6px).
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [fccd4f8]
+- Updated dependencies [f54f3d6]
+- Updated dependencies [d93be0c]
+- Updated dependencies [e6ea8e9]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [c4e545b]
+- Updated dependencies [93cb4b0]
+  - @salmonui/core@0.8.0
+
 ## 0.7.0
 
 ### Minor Changes

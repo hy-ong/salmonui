@@ -1,5 +1,32 @@
 # @salmonui/export
 
+## 0.8.0
+
+### Patch Changes
+
+- 4024166: Export fixes.
+  
+  - XLSX: number formats use the grid's currency, dates before March 1900 are correct, `bigint`, `NaN` and `Infinity` cells carry their text, a format's own time zone applies, and text over 32,767 characters or sheet names with outer apostrophes no longer make Excel repair the file.
+  - PDF: a Node `Buffer` font is no longer changed in place, narrow spaces, U+2212 and direction marks print, group captions keep their aggregates, and SVG arcs, percentage sizes and text anchors draw correctly.
+  - iCalendar: January events in zones with daylight saving time have an offset.
+  - Pivot exports: `streamPivotCsv` honors `rowRange`, outer labels are kept across row windows and `includeRow`, and XLSX and raw CSV write the text of a cell hook.
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [fccd4f8]
+- Updated dependencies [f54f3d6]
+- Updated dependencies [d93be0c]
+- Updated dependencies [e6ea8e9]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [4024166]
+- Updated dependencies [c4e545b]
+- Updated dependencies [93cb4b0]
+  - @salmonui/core@0.8.0
+
 ## 0.7.0
 
 ### Patch Changes

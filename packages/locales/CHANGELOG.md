@@ -1,5 +1,92 @@
 # @salmonui/locales
 
+## 0.8.0
+
+### Minor Changes
+
+- 4024166: New button families, and tags outside a group.
+  
+  - `Icon` (`@salmonui/buttons/icon`) sizes, spins, rotates and names a custom SVG or SVG component. It ships no icon set.
+  - `FloatingButtonGroup` and `BackToTop` (`@salmonui/buttons/floating-button`): a stack of floating buttons, always shown or opened by click or hover, and a button that appears after scrolling, with an optional progress ring (`showProgress`).
+  - **Breaking:** a `Tag` outside a `TagGroup` is an inline `span` label, not a `div` with the `row` role. It takes `color`, `variant`, `size`, `href` and an `onClose` button. `TagGroup` takes `variant` and `removeIcon` for its tags.
+- 4024166: Calendar and picker additions.
+  
+  - `Calendar` and `RangeCalendar`: week and quarter selection, `layout="full"` with room for content in the cells, `renderCell`, `renderHeader`, `showYearButtons` and icons for the previous and next buttons.
+  - `DateField`: weeks (`2026-W12`) and quarters (`2026-Q1`).
+  - `DatePicker`: week and quarter granularities, `presets`, `isTimeDisabled` and `selectionMode="multiple"` with typed entry, removable tags, `renderTag` and `maxVisibleValues`.
+  - `DateRangePicker`: time, week and quarter ranges, disabling a single end, and ids and placeholders per end.
+  - The pickers take `variant`, `warning`, adornments, `placement`, `container` (the element the popup renders into) and `renderAction`, which replaces the Today, Now, Cancel and Apply buttons.
+- 4024166: New `TimeRangePicker` (`@salmonui/calendars/time-range-picker`): two time fields with one popup, `presets`, `showNowButton`, `allowEmpty`, `placeholderValue` and `order` (`false` allows a range over midnight). A pasted `09:00 - 17:30` fills both ends.
+- 4024166: QRCode: `status` covers the symbol with a loading, expired or scanned layer and an optional refresh button, `logoSrc` and `logoSize` draw an image logo that the export inlines, `bordered` frames the symbol, `boostErrorCorrection` controls the error correction level and `renderer="canvas"` draws on a canvas, the `logoSrc` image included when it is of the same origin or sent with CORS headers.
+- 4024166: Row selection.
+  
+  - **Breaking:** selected rows stay selected across sort, filter, search, grouping and page changes. Pass `selection={{ persistent: false }}` to clear them as before. After select all over a remote source, a changed filter or search still clears the selection.
+  - Select all under a filter keeps the rows it covered when the filter changes, and select all, its removal and invert leave selected rows hidden by a filter alone.
+  - `selection.control: 'radio'`, `selection.isRowSelectable` and `selection.menu`, a header menu with select all, invert, clear and custom items.
+- 4024166: New dropdown components.
+  
+  - `AutoComplete`: a text field with suggestions whose value is the text, with `backfill`, `autoHighlight`, a custom input through `renderInput` and remote suggestions.
+  - `Cascader` and `CascaderPanel`: a path through nested data, one column per level, single or multiple with tri-state checks, `changeOnSelect`, hover expansion, search over paths and lazy levels.
+  - `Transfer`: two lists with search, select all, paging, a one-way mode, footers and custom list content. The lists stack in a narrow container.
+- 4024166: ColorPicker commits, formats and gradients.
+  
+  - **Breaking:** every pick commits at once. Pass `commitBehavior="confirm"` to keep the Apply and Cancel buttons.
+  - `gradient` edits CSS `linear-gradient()` values, beside solid colors or alone.
+  - The `hsb` format, a format select in the panel (`showFormatSwitch={false}` hides it), `showText`, `renderTrigger`, `openOn="hover"`, `renderPanel`, `placement` and `arrow`.
+  - `ColorArea`, `ColorSlider` and `ColorSwatchPicker` with a `name` take their value, size and disabled state from the `Form`.
+- 4024166: FileUpload lists, previews and preparation.
+  
+  - **Breaking:** with `multiple` and `maxFiles={1}` a new file replaces the current one instead of being marked `tooMany`.
+  - `listType`, `createThumbnail`, `onPreview`, `downloadable`, `onDownload`, `pasteable`, `openOnClick`, `showTrigger`, and `url` and `thumbnailUrl` on entries.
+  - `prepareFile` changes or rejects a file before it is queued; the file is listed as `preparing` meanwhile.
+- 4024166: Slider marks, thumbs and value label.
+  
+  - **Breaking:** `Slider` fills its track by default. Pass `fill={false}` for no fill, which now also removes the fill of a range.
+  - **Breaking:** the value label shows on hover, while dragging and on keyboard focus. Pass `valueLabel={{ show: 'never' }}` to turn it off.
+  - An array value of any length renders a thumb per entry, and `editable` lets the user add and remove them; `thumb` in the change details is therefore any `number`. Also `marks`, `step={null}` to stop only at the marks, `dots`, `reverse` and `draggableRange`.
+- 4024166: Text field additions.
+  
+  - **Breaking:** `OtpField` has 6 cells by default (was 4). Pass `length={4}` for the previous count.
+  - `SearchField` is a `TextField` with an attached search button.
+  - `TextField` and `TextArea`: `variant`, `warning`, `onEnterPress` and a count rule. `TextField` also takes addons, `showCount` and a controlled password reveal. `MaskedField`, `ColorField` and `OtpField` take `variant` and `warning`, `MaskedField` addons, and `OtpField` a separator and a `transform` function.
+  - `NumberField`: `stringMode` for exact decimal strings, custom formatters, `onStep` and side buttons. Enter now rounds and clamps the typed value, as blur does.
+- 4024166: Card shorthand props and a default EmptyState.
+  
+  - **Breaking:** `title` of `Card` is now its heading, not the HTML `title` attribute.
+  - `Card`: `title`, `extra`, `cover` and `actions` build the parts of a plain card. Also loading, hoverable, borderless and inner looks, `Card.Grid` cells and an inset for `Tabs` placed directly in it.
+  - **Breaking:** an `EmptyState` without an `icon` draws a small illustration, and without a title or description it says "No data" in the locale. `image={false}` leaves the picture out; `image` also takes a URL or a node, and `size` sets three sizes.
+- 4024166: New display components.
+  
+  - `Image` and `ImagePreviewGroup`: placeholder, load progress, fallback and a full-screen preview with zoom, drag, pinch, rotation, flips and keyboard control.
+  - `Result`: status graphic, title, description, actions and detail for an outcome or a 404, 403 or 500 page.
+  - `Watermark`: a repeated text or image layer that is restored when removed and carries into dialogs and drawers opened inside it.
+- 4024166: Splitter collapse buttons and resize options.
+  
+  - **Breaking:** a `collapsible` pane shows collapse and expand buttons on the separator on hover, on focus and on devices without hover. `collapsible={{ start: true, end: true, showButton: false }}` hides them.
+  - `lazy` previews the separator and resizes on release; `onSeparatorDoubleClick`, `resetOnDoubleClick`, `handleIcon`, `unmountCollapsed` and `animated` are new.
+  - With two collapsible panes around a separator, Enter expands the collapsed one, and the second pane's collapse button is in the Tab order.
+- 4024166: New `Typography` family (`@salmonui/layout/typography`): `Text`, `Title`, `Paragraph` and `Link` with tones and decorations, a copy button, truncation by lines with expand, suffix and tooltip, and a `shimmer` for text in progress. Without `copyable` or `truncate` they render without client code.
+- 4024166: `Tabs` takes `items`, card tabs, sizes, alignment, a gap, an indicator length, content on both sides of the list, a new-tab button, one close handler for every tab, custom icons, a custom More tabs menu, a scroll callback and `panelMount` per panel. The selection line slides to the new tab by default (`animated={false}` turns it off); panels can fade in. The rules of a tab list no longer reach a `Tabs` nested in a panel.
+- 4024166: New `Tour` (`@salmonui/overlays/tour`): a guided walk over the elements of a page, with a panel at each step's target or in the center, a mask with a hole, controlled `open` and step, custom buttons and indicators, and keyboard navigation. The page does not scroll while a tour is open; pass `lockScroll={false}` to let it.
+
+### Patch Changes
+
+- eb5522c: The Excel filter dialog (`filtering.ui: 'excel'`) is laid out as a spreadsheet's filter: a menu at the top with the column's two sort items ("Sort A to Z" / "Sort Z to A", "Sort smallest to largest" / "Sort largest to smallest", "Sort oldest to newest" / "Sort newest to oldest"; shown when the grid sorts and the column is sortable, the current direction checked, `sorting.order` respected, a controlled `sorting` raises the usual sort events), Clear filter (disabled while the column has no filter), and a Text, Number, Date or Date and time filters submenu (none for booleans) with the column's operators and Custom filter…. A submenu item opens a custom filter dialog in place of the Excel dialog: "Show rows where:", the column name, two operator and value rows joined by And or Or, and Match case for text columns (the conditions carry `matchCase`). ↑ ↓ move in the menu, → or Enter open the submenu, ← or Escape return. The Excel dialog's buttons are OK and Cancel (Clear moved into the menu as Clear filter); the checklist keeps OK and Clear. `onBeforeFilterMenuOpen` / `onFilterMenuOpen` report the custom filter dialog with `dialog: 'custom'` (before, it was the custom-condition section inside the dialog); preventing it keeps the Excel dialog open.
+  
+  The filter dialogs' value fields show an "Enter value" placeholder; date and date-time conditions use the grid's own date editor (a text field with a calendar button, loaded with the first date filter dialog) instead of the native date input; a column shown through `valueFormatter` or a lookup offers a select of its shown values for Equal and Not equal; and `renderFilter` now also replaces the value editor of both conditions in the custom filter dialog.
+  
+  The value editors of the filter dialogs, built-in or from `renderFilter` (a `Select`, `Combobox`, `DatePicker`, ...), fill the condition's width without a `style` and take the built-in fields' height, font size and padding, as in a filter row cell. Picking in such a control's popup (a `Select` list) no longer closes the filter dialog: a press inside any Salmon overlay that does not hold the grid counts as inside. The grid's popovers place themselves again when their content grows or shrinks (a list that loads, the custom filter dialog), so they stay inside the window; a dialog taller than the window scrolls with its button row kept in view at the bottom.
+  
+  Auto-fit (double-clicking a resize handle, `autoSizeColumns`) measures a sortable heading with its sort arrow, so sorting the column later does not truncate the title.
+  
+  A remote source without `capabilities.facets` no longer shows "Filter is not available" in the checklist and Excel dialogs: the dialog says "The list of values is not available" in place of the search box, Select All and the list, and the sort items, Clear filter and the custom filter dialog work as usual.
+  
+  A filtered column's header button shows a solid funnel with a dot (was the outline funnel in the primary text color), so the state reads without color, also in forced colors; the idle funnel is drawn as an outline. The last button of a heading ends its glyph on the column's text line.
+  
+  The filter row's built-in cells have a clear button at the input's end, shown while the cell has text, is filtered or holds focus; it removes the column's filter, is reachable with Tab and is named "Clear {column} filter". A `renderFilterCell` cell gets none. The filter row inputs now start and end on the column's text line (the cells' inline padding, 12px, or 10px under compact density) instead of 4px from the cell edges.
+  
+  New `localeText` keys, translated in every locale of `@salmonui/locales`: `sortAtoZ`, `sortZtoA`, `sortSmallestToLargest`, `sortLargestToSmallest`, `sortOldestToNewest`, `sortNewestToOldest`, `filterValuePlaceholder`, `filterValuesUnavailable`, `clearFilter`, `textFilter`, `numberFilter`, `dateFilter`, `dateTimeFilter`, `customFilter`, `customFilterCaption` and `filterBarClear`. The `clearFilter` icon name of the `icons` prop replaces the Clear filter item's icon.
+
 ## 0.7.0
 
 No changes in this release.
