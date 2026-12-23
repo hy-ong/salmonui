@@ -54,6 +54,7 @@ import type {
   ListboxItemProps,
   ListboxItemState,
   ListboxKey,
+  ListboxLayoutProps,
   ListboxMatchRange,
   ListboxProps,
   ListboxValueChangeEvent,
@@ -194,12 +195,9 @@ function useStoreField<K extends 'active' | 'first' | 'last' | 'itemHeight' | 's
   );
 }
 
-/**
- * A persistent list of options (WAI-ARIA APG listbox) with single or
- * multiple selection. `ref` receives the `role="listbox"` element.
- */
+/** The control without the field parts; `ref` receives the `role="listbox"` element. */
 export function Listbox<T>(ownProps: ListboxProps<T>): ReactNode {
-  const props = useFormControl(ownProps, CHOICE_CONTROL);
+  const props = useFormControl<ListboxProps<T> & ListboxLayoutProps>(ownProps, CHOICE_CONTROL);
   const {
     data,
     getItemValue,
@@ -259,6 +257,10 @@ export function Listbox<T>(ownProps: ListboxProps<T>): ReactNode {
     id: idProp,
     onKeyDown: userKeyDown,
     onFocus: userFocus,
+    onBlur,
+    size: _size,
+    fullWidth: _fullWidth,
+    warning,
     onClick: userClick,
     onPointerDown: userPointerDown,
     onScroll: userScroll,
@@ -1053,6 +1055,7 @@ export function Listbox<T>(ownProps: ListboxProps<T>): ReactNode {
   const listHeight = `calc(${Math.max(1, Math.min(rows, maxVisibleItems)) * itemHeight}px + 2 * var(--salmon-space-2, 4px))`;
   const emptyReason = count === 0 && !busy && remoteError === null ? (search || (snapshot?.held ?? false) ? 'noMatch' : 'noData') : null;
   const activeId = activeEntry >= 0 && view.code(activeEntry) >= 0 ? optionId(view.code(activeEntry)) : undefined;
+  const invalid = dom['aria-invalid'] === true || dom['aria-invalid'] === 'true';
   const userSized = style?.height !== undefined || style?.blockSize !== undefined;
   useLayoutEffect(() => {
     if (gridModule && listRef.current) gridModule.syncTabStops(listRef.current, activeId);
@@ -1065,9 +1068,14 @@ export function Listbox<T>(ownProps: ListboxProps<T>): ReactNode {
       data-multiple={multiple ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       data-readonly={readOnly ? '' : undefined}
+      data-invalid={invalid ? '' : undefined}
+      data-warning={warning ? '' : undefined}
+      data-salmon-control=""
       data-virtual={virtual ? '' : undefined}
       data-layout={grid ? 'grid' : undefined}
       data-indicator-position={indicatorPosition === 'end' ? 'end' : undefined}
+      // On the root: the search field and "select all" are outside the list element.
+      onBlur={onBlur}
     >
       {searchable ? (
         <div className={cx('salmon-listbox-search', classNames?.search)} style={styles?.search}>
@@ -1113,6 +1121,7 @@ export function Listbox<T>(ownProps: ListboxProps<T>): ReactNode {
         aria-disabled={disabled || undefined}
         aria-readonly={readOnly || undefined}
         aria-required={(required && !grid) || undefined}
+        aria-invalid={grid ? undefined : dom['aria-invalid']}
         aria-rowcount={grid ? rows : undefined}
         aria-busy={busy || undefined}
         className={cx('salmon-listbox-list', classNames?.list)}

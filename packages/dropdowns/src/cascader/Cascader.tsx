@@ -15,7 +15,7 @@ import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale } from '@salmonui/core/internal/locale';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import type { CascaderResults } from './popup.js';
-import type { CascaderPart, CascaderPath, CascaderProps } from './types.js';
+import type { CascaderPart, CascaderPath, CascaderPathProps, CascaderProps } from './types.js';
 import { pathKey, useCascader, type CascaderModel } from './use-cascader.js';
 
 /** Chips rendered of a multiple value unless `maxVisibleValues` says otherwise. */
@@ -38,6 +38,12 @@ function usePopupModule(): PopupModule | null {
 const partClass = (base: string, classNames: Partial<Record<CascaderPart, string>> | undefined, part: CascaderPart): string => {
   const extra = classNames?.[part];
   return extra ? `${base} ${extra}` : base;
+};
+
+/** Whether a press at `x`, `y` hits `el`, whose target is at least 24px. */
+const hits = (el: Element, x: number, y: number): boolean => {
+  const r = el.getBoundingClientRect();
+  return Math.abs(x - (r.left + r.right) / 2) <= Math.max(24, r.width) / 2 && Math.abs(y - (r.top + r.bottom) / 2) <= Math.max(24, r.height) / 2;
 };
 
 /** The control without the field parts; `ref` receives the trigger `<button role="combobox">`. */
@@ -73,6 +79,7 @@ export function Cascader<Item = unknown>(props: CascaderProps<Item>): ReactNode 
     popupMode = 'popover',
     renderValue,
     renderPath,
+    renderMoreValues,
     pathSeparator = ' / ',
     valueDisplay = 'chips',
     maxVisibleValues,
@@ -99,6 +106,9 @@ export function Cascader<Item = unknown>(props: CascaderProps<Item>): ReactNode 
     size,
     fullWidth,
     placement: _placement,
+    matchTriggerWidth: _matchTriggerWidth,
+    onPopupScroll: _onPopupScroll,
+    onScrollToEnd: _onScrollToEnd,
     startAdornment,
     endAdornment,
     icons,
@@ -238,10 +248,12 @@ export function Cascader<Item = unknown>(props: CascaderProps<Item>): ReactNode 
   const setRef = useMergedRef(ref, triggerRef);
 
   // --- value display -------------------------------------------------------------
-  const pathText = (path: CascaderPath): ReactNode => (renderPath ? renderPath({ items: model.itemsOf(path), labels: model.labelsOf(path) }) : model.labelsOf(path).join(pathSeparator));
+  const pathProps = (path: CascaderPath): CascaderPathProps<Item> => ({ items: model.itemsOf(path), labels: model.labelsOf(path) });
+  const pathText = (path: CascaderPath): ReactNode => (renderPath ? renderPath(pathProps(path)) : model.labelsOf(path).join(pathSeparator));
   const chips = multiple && valueDisplay === 'chips' && !empty && !renderValue;
+  const moreText = (hidden: readonly CascaderPath[]): ReactNode => (renderMoreValues ? renderMoreValues({ count: hidden.length, paths: hidden.map(pathProps) }) : text.moreValues(hidden.length));
   const responsive = chips && maxVisibleValues === 'responsive';
-  const fit = useFitCount(valueRef, values.length, responsive ? `${size ?? 'md'}|${values.map((path) => model.labelsOf(path).join(pathSeparator)).join('|')}` : '', responsive);
+  const fit = useFitCount(valueRef, values.length, responsive ? `${size ?? 'md'}|${disabled || readOnly}|${values.map((path) => model.labelsOf(path).join(pathSeparator)).join('|')}` : '', responsive);
   let display: ReactNode;
   if (empty) display = placeholder !== undefined ? <span className="salmon-cascader-placeholder" aria-hidden="true">{placeholder}</span> : null;
   else if (!multiple) {
@@ -255,21 +267,28 @@ export function Cascader<Item = unknown>(props: CascaderProps<Item>): ReactNode 
     if (chips) {
       display = (
         <>
-          {shown.map((path) => (
+          {shown.map((path, i) => (
             <span key={pathKey(path)} className={partClass('salmon-cascader-chip', classNames, 'chip')} style={styles?.chip} data-fit={responsive ? '' : undefined}>
-              {pathText(path)}
+              <span className="salmon-cascader-chip-label">{pathText(path)}</span>
+              {model.canRemove(path) ? (
+                // Not a button: it sits in the trigger, whose click handler removes the path.
+                <span className="salmon-cascader-chip-remove" data-remove={i} aria-hidden="true">
+                  {icons?.remove ?? <Icon d={ICON_X} size={14} />}
+                </span>
+              ) : null}
             </span>
           ))}
           {rest > 0 || (responsive && fit.measuring) ? (
             <span className="salmon-cascader-more" data-fit-more={responsive ? '' : undefined}>
-              {text.moreValues(rest > 0 ? rest : values.length)}
+              {moreText(rest > 0 ? values.slice(shown.length) : values)}
             </span>
           ) : null}
         </>
       );
     } else {
-      const more = rest > 0 ? ` ${text.moreValues(rest)}` : '';
-      display = renderPath ? (
+      const more = rest > 0 ? moreText(values.slice(shown.length)) : null;
+      const join = more === null ? '' : ' ';
+      display = renderPath || renderMoreValues ? (
         <>
           {shown.map((path, i) => (
             <span key={pathKey(path)}>
@@ -277,10 +296,11 @@ export function Cascader<Item = unknown>(props: CascaderProps<Item>): ReactNode 
               {pathText(path)}
             </span>
           ))}
+          {join}
           {more}
         </>
       ) : (
-        `${joinLabels(shown.map((path) => model.labelsOf(path).join(pathSeparator)), undefined, locale)}${more}`
+        `${joinLabels(shown.map((path) => model.labelsOf(path).join(pathSeparator)), undefined, locale)}${join}${(more as string | null) ?? ''}`
       );
     }
   }
@@ -343,6 +363,7 @@ export function Cascader<Item = unknown>(props: CascaderProps<Item>): ReactNode 
         disabled={disabled}
         autoFocus={autoFocus}
         {...controlData(props)}
+        data-salmon-control=""
         className={partClass(controlClass('salmon-cascader-trigger', props), classNames, 'trigger')}
         style={styles?.trigger}
         onClick={(event) => {
@@ -350,6 +371,12 @@ export function Cascader<Item = unknown>(props: CascaderProps<Item>): ReactNode 
           if (event.defaultPrevented || readOnly) return;
           // Keyboard clicks are handled in keydown.
           if (event.detail === 0) return;
+          // The press point decides, not the target: some browsers report the button for a press on its content.
+          const remove = chips ? Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[data-remove]')).find((el) => hits(el, event.clientX, event.clientY)) : undefined;
+          if (remove) {
+            model.remove(values[Number(remove.dataset.remove)] as CascaderPath, sourceOf(event));
+            return;
+          }
           setOpen(!open, sourceOf(event), 'trigger');
         }}
         onKeyDown={(event) => {

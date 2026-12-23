@@ -27,7 +27,7 @@ import { portalScopeOf } from '@salmonui/core/internal/modal-host';
 import { pressSource } from '@salmonui/core/internal/press';
 import { DROPDOWN_DEFAULT_LOCALE_TEXT } from './locale.js';
 import { isRtl } from '@salmonui/core/internal/position';
-import type { DropdownCommonProps, DropdownControlProps, DropdownEventSource, DropdownLocaleText, DropdownPart, DropdownPartProps, DropdownValue, DropdownValueChangeEvent, DropdownValueChangeReason, RemoteSource } from './types.js';
+import type { DropdownCommonProps, DropdownControlProps, DropdownEventSource, DropdownLocaleText, DropdownMoreValuesRenderProps, DropdownPart, DropdownPartProps, DropdownValue, DropdownValueChangeEvent, DropdownValueChangeReason, RemoteSource } from './types.js';
 
 export { OVERSCAN };
 /** Above this many entries the list is windowed unless `virtualization={false}`. */
@@ -88,11 +88,11 @@ export function partStyle(props: DropdownCommonProps<unknown>, part: DropdownPar
 }
 
 /** Class of the element that carries the frame; the `variant` and `warning` rules are in control.css. */
-export function controlClass(base: string, props: DropdownControlProps): string {
+export function controlClass(base: string, props: Pick<DropdownControlProps, 'variant' | 'warning'>): string {
   return props.variant || props.warning ? `${base} salmon-dropdown-control` : base;
 }
 
-export function controlData(props: DropdownControlProps): { 'data-variant': string | undefined; 'data-warning': '' | undefined } {
+export function controlData(props: Pick<DropdownControlProps, 'variant' | 'warning'>): { 'data-variant': string | undefined; 'data-warning': '' | undefined } {
   return { 'data-variant': props.variant, 'data-warning': props.warning ? '' : undefined };
 }
 
@@ -234,8 +234,10 @@ export interface DropdownController<Item> {
   readonly loading: boolean;
   readonly listRef: RefObject<HTMLDivElement | null>;
   readonly showSelectAll: boolean;
-  /** Changes when a new result set arrives (search text, index loaded, remote generation): callers reset the window and the active option on it. */
+  /** Changes when a new result set arrives (search text, index loaded, remote generation, first rows of an empty list): callers reset the window and the active option on it. */
   readonly resultKey: string;
+  /** The rows are not the matches of `searchText` yet (search index loading, remote search pending). */
+  readonly stale: boolean;
   optionId(row: number): string;
   rowInfo(row: number): RowInfo<Item>;
   valueOf(item: Item): DropdownValue;
@@ -249,6 +251,8 @@ export interface DropdownController<Item> {
   setActive(row: number): void;
   /** Moves the active row; returns the new row. */
   move(to: 'next' | 'prev' | 'first' | 'last' | 'pageDown' | 'pageUp'): number;
+  /** Makes the first enabled match active (never the select-all row); none while the rows are stale. */
+  activateMatch(): void;
   /** Active row on open: the (first) selected item, else the first enabled item. */
   initialActive(): number;
   /** Chooses an item row: single selects, multiple toggles. Returns false when nothing changed. */
@@ -526,6 +530,8 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
     return out;
   };
 
+  const stale = searchText !== '' && (source ? !snapshot || snapshot.search !== searchText || (snapshot.total < 0 && snapshot.error === null) : !index);
+
   const ctl: DropdownController<Item> = {
     kind,
     props,
@@ -550,7 +556,8 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
     loading,
     listRef,
     showSelectAll,
-    resultKey: `${searchText}|${index ? 1 : 0}|${snapshot ? `${snapshot.generation}:${snapshot.total >= 0 ? 1 : 0}` : ''}`,
+    resultKey: `${searchText}|${index ? 1 : 0}|${snapshot ? `${snapshot.generation}:${snapshot.total >= 0 ? 1 : 0}` : ''}|${count > 0 ? 1 : 0}`,
+    stale,
     optionId,
     rowInfo,
     valueOf,
@@ -576,6 +583,9 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
       if (row === -1) row = active;
       setActive(row);
       return row;
+    },
+    activateMatch() {
+      setActive(stale ? -1 : findRow(0, 1));
     },
     initialActive() {
       if (values.length && !source) {
@@ -715,6 +725,20 @@ export function joinLabels(labels: readonly string[], separator: string | undefi
   return new Intl.ListFormat(locale, { type: 'conjunction', style: 'narrow' }).format(labels);
 }
 
+/** The "+N" of the `hidden` values, or what `render` (`renderMoreValues`) draws for them. */
+export function moreValues<Item, V extends DropdownValue>(render: ((props: DropdownMoreValuesRenderProps<Item>) => ReactNode) | undefined, text: Pick<DropdownLocaleText, 'moreValues'>, hidden: readonly V[], itemsFor: (values: readonly V[]) => readonly Item[], labelFor: (value: V) => string): ReactNode {
+  if (!render) return text.moreValues(hidden.length);
+  return render({
+    count: hidden.length,
+    get items() {
+      return itemsFor(hidden);
+    },
+    get labels() {
+      return hidden.map(labelFor);
+    },
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Forms
 // ---------------------------------------------------------------------------
@@ -739,10 +763,11 @@ const noop = (): void => {};
  * accessibility tree; an invalid submit moves focus to the visible control.
  */
 /**
- * The trigger's width source, like a native `<select>`: the longest option
+ * The value's width source, like a native `<select>`: the longest option
  * labels (by length, read once per data change) and the placeholder, laid
- * out invisibly in the trigger's grid cell, so a Select without a set width
- * fits its widest option and keeps that width as the value changes. The
+ * out invisibly in the grid cell of the value, between the adornments and
+ * the chevron, so a Select without a set width fits its widest option and
+ * keeps that width as the value changes. The
  * labels are drawn by `::before { content: attr(data-label) }`, not text
  * nodes, so they stay out of the control's `textContent` (and of queries by
  * text, find in page and copy).

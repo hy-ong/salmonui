@@ -1,4 +1,4 @@
-/* Field parts of Select and Combobox (`label`, `description`, `errorMessage`):
+/* Field parts of the dropdowns and Listbox (`label`, `description`, `errorMessage`):
    the TextField layout, rendered only when one of
    them is set. Logical properties only; colors from --salmon-* variables. */
 

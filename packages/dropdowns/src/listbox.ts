@@ -1,5 +1,5 @@
 import { expectStylesheet } from '@salmonui/core/internal/dev';
-export { Listbox } from './listbox/Listbox.js';
+export { Listbox } from './listbox/ListboxField.js';
 export { moveItems, reorderItems } from './listbox/move.js';
 export { LISTBOX_DEFAULT_LOCALE_TEXT } from './listbox/locale.js';
 export type { ListboxLocaleMessage, ListboxLocaleText } from './listbox/locale.js';

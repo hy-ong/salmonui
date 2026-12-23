@@ -61,6 +61,14 @@ export interface DropdownChipRenderProps<Item> {
   readonly disabled: boolean;
 }
 
+/** `renderMoreValues` argument: the values left out of the control. `items` and `labels` are read on first access. */
+export interface DropdownMoreValuesRenderProps<Item> {
+  readonly count: number;
+  /** The loaded items of the hidden values. */
+  readonly items: readonly Item[];
+  readonly labels: readonly string[];
+}
+
 /** Pure per-item props merged onto the rendered option or chip (rendered items only). */
 export interface DropdownPartProps {
   readonly className?: string | undefined;
@@ -211,6 +219,8 @@ export interface DropdownCommonProps<Item> extends DropdownControlProps {
   readonly renderItem?: (props: DropdownItemRenderProps<Item>) => ReactNode;
   readonly renderValue?: (props: { readonly items: readonly Item[]; readonly labels: readonly string[] }) => ReactNode;
   readonly renderChip?: (props: DropdownChipRenderProps<Item>) => ReactNode;
+  /** Replaces "+N" (`localeText.moreValues`) of `maxVisibleValues`. */
+  readonly renderMoreValues?: ((props: DropdownMoreValuesRenderProps<Item>) => ReactNode) | undefined;
   readonly renderGroupHeader?: (props: { readonly group: string }) => ReactNode;
   readonly renderEmpty?: (props: { readonly reason: 'noData' | 'noMatch' }) => ReactNode;
   readonly renderError?: (props: { readonly error: unknown; readonly retry: () => void }) => ReactNode;

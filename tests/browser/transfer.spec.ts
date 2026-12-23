@@ -56,6 +56,18 @@ test.describe('Transfer', () => {
     await expect(target.getByRole('grid')).toBeFocused();
   });
 
+  test('renderList: focus follows the items and stays after a removal; the lists stack in a narrow box', async ({ page }) => {
+    const { source, target } = await open(page, 'custom');
+    const box = async (group: typeof source) => (await group.boundingBox())!;
+    expect((await box(target)).y).toBeGreaterThan((await box(source)).y + (await box(source)).height);
+    await source.getByRole('checkbox', { name: 'Apple' }).check();
+    await page.getByRole('button', { name: 'Move to selected' }).click();
+    await expect(target.locator('.salmon-transfer-body')).toBeFocused();
+    await target.getByRole('button', { name: 'Drop Fig' }).press('Enter');
+    await expect(page.getByTestId('value')).toHaveText('apple,banana');
+    await expect(target.locator('.salmon-transfer-body')).toBeFocused();
+  });
+
   test('axe: zero violations with and without checks, and one-way', async ({ page }) => {
     const { source } = await open(page, 'search');
     await expectClean(page, 'transfer');

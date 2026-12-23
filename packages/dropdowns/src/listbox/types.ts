@@ -1,5 +1,6 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';
 import type { DataSourceRequest, DataSourceResult, FilterEntry, SortDescriptor } from '@salmonui/core/data';
+import type { DropdownFieldProps } from '../dropdown/types.js';
 import type { ListboxLocaleText } from './locale.js';
 
 /** An item value: one stable, unique key per item (`getItemValue`). */
@@ -109,8 +110,16 @@ export interface ListboxDropEvent<T> {
 
 type ListboxDomProps = Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange' | 'children' | 'className' | 'style' | 'role' | 'onDrag' | 'onDrop' | 'onDragStart'>;
 
+/** Layout props a `Form` or the field parts pass to every control; a list has one size and fills its container. */
+export interface ListboxLayoutProps {
+  readonly size?: string | undefined;
+  readonly fullWidth?: boolean | undefined;
+}
+
 /** Props shared by single and multiple `Listbox`. */
-export interface ListboxBaseProps<T> extends ListboxDomProps {
+export interface ListboxBaseProps<T> extends ListboxDomProps, DropdownFieldProps {
+  /** Warning state: `data-warning` on the root and the warning border. Not announced, unlike `invalid`. */
+  readonly warning?: boolean | undefined;
   /** Items (an array, never copied), or a remote `@salmonui/data` source. */
   readonly data: readonly T[] | ListboxDataSource<T>;
   /** Default: a primitive is its own value; objects read `value`. Keep accessors stable (module scope or `useCallback`). */

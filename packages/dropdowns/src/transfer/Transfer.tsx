@@ -43,6 +43,20 @@ const FORWARD = 'm6 3.5 4.5 4.5L6 12.5';
 const BACKWARD = 'M10 3.5 5.5 8l4.5 4.5';
 const CROSS = 'm4.5 4.5 7 7m0-7-7 7';
 
+/** Focuses the list of a panel: the default Listbox, else what `renderList` gave `listRef`, else the container around it. */
+function focusList(body: HTMLElement | null, custom: HTMLElement | null): void {
+  if (!body) return;
+  const list = custom ?? body.querySelector<HTMLElement>('.salmon-transfer-list-items') ?? body;
+  list.focus();
+  if (list.ownerDocument.activeElement !== list) body.focus();
+}
+
+/** The focus target of each list. */
+interface ListElements {
+  readonly body: Record<TransferDirection, HTMLElement | null>;
+  readonly custom: Record<TransferDirection, HTMLElement | null>;
+}
+
 interface PanelProps<T> {
   readonly props: TransferProps<T>;
   readonly side: TransferDirection;
@@ -51,14 +65,15 @@ interface PanelProps<T> {
   /** Checked keys that are on this side. */
   readonly selected: readonly TransferKey[];
   readonly onSelectedChange: (next: readonly TransferKey[]) => void;
-  readonly onRemove: (value: TransferKey, source: ListboxEventSource) => void;
+  readonly onRemove: (values: readonly TransferKey[], source: ListboxEventSource) => void;
+  readonly elements: ListElements;
   readonly text: TransferLocaleText;
   readonly valueOf: (item: T) => TransferKey;
   readonly labelOf: (item: T) => string;
   readonly disabledOf: (item: T) => boolean;
 }
 
-function Panel<T>({ props, side, id, items, selected, onSelectedChange, onRemove, text, valueOf, labelOf, disabledOf }: PanelProps<T>): ReactNode {
+function Panel<T>({ props, side, id, items, selected, onSelectedChange, onRemove, elements, text, valueOf, labelOf, disabledOf }: PanelProps<T>): ReactNode {
   const {
     titles,
     oneWay = false,
@@ -90,6 +105,9 @@ function Panel<T>({ props, side, id, items, selected, onSelectedChange, onRemove
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const listRef = useRef<HTMLDivElement | null>(null);
+  // Stable refs: a new callback would detach and attach the elements on every render.
+  const [setBody] = useState(() => (el: HTMLElement | null) => void (elements.body[side] = el));
+  const [setCustom] = useState(() => (el: HTMLElement | null) => void (elements.custom[side] = el));
   const checkboxRef = useRef<HTMLInputElement | null>(null);
 
   const filtered = useMemo(() => {
@@ -137,6 +155,14 @@ function Panel<T>({ props, side, id, items, selected, onSelectedChange, onRemove
     disabled,
     onItemSelect: (value, on) => select([value], on),
     onItemsSelect: select,
+    onItemsRemove: (values) => {
+      if (side === 'source' || disabled) return;
+      const body = elements.body.target;
+      // The focused control leaves with its row: keep focus in the list.
+      if (body?.contains(body.ownerDocument.activeElement)) focusList(body, elements.custom.target);
+      onRemove(values, 'api');
+    },
+    listRef: setCustom,
     labelId,
   });
   const isCustom = custom !== undefined;
@@ -178,7 +204,7 @@ function Panel<T>({ props, side, id, items, selected, onSelectedChange, onRemove
               onClick={(event) => {
                 // The button leaves with its row: keep focus in the list.
                 listRef.current?.focus();
-                onRemove(state.value, sourceOf(event));
+                onRemove([state.value], sourceOf(event));
               }}
             >
               <Icon path={CROSS} />
@@ -250,6 +276,8 @@ function Panel<T>({ props, side, id, items, selected, onSelectedChange, onRemove
         </div>
       ) : null}
       <div
+        ref={setBody}
+        tabIndex={isCustom ? -1 : undefined}
         className={cx('salmon-transfer-body', classNames?.list)}
         style={styles?.list}
         data-custom={isCustom ? '' : undefined}
@@ -325,6 +353,7 @@ export function Transfer<T>(ownProps: TransferProps<T>): ReactNode {
     ...dom
   } = props;
   const id = useId();
+  const [elements] = useState<ListElements>(() => ({ body: { source: null, target: null }, custom: { source: null, target: null } }));
   const localeText = useLocaleText('transfer', ownText);
   const text: TransferLocaleText = { ...TRANSFER_DEFAULT_LOCALE_TEXT, ...localeText };
   const valueOf = (getItemValue ?? defaultItemValue) as (item: T) => TransferKey;
@@ -376,7 +405,8 @@ export function Transfer<T>(ownProps: TransferProps<T>): ReactNode {
       items={side === 'source' ? sourceItems : targetItems}
       selected={side === 'source' ? sourceSelected : targetSelected}
       onSelectedChange={(next) => setSelection({ ...selection, [side]: next })}
-      onRemove={(key, source) => move('source', [key], source)}
+      onRemove={(keys, source) => move('source', keys, source)}
+      elements={elements}
       text={text}
       valueOf={valueOf}
       labelOf={labelOf}
@@ -396,7 +426,7 @@ export function Transfer<T>(ownProps: TransferProps<T>): ReactNode {
         disabled={!enabled}
         onClick={(event) => {
           // This button is disabled once the items leave: focus goes to the list that receives them.
-          event.currentTarget.ownerDocument.getElementById(`${id}-${to}-list`)?.focus();
+          focusList(elements.body[to], elements.custom[to]);
           move(to, to === 'target' ? sourceSelected : targetSelected, sourceOf(event));
         }}
       >
@@ -420,12 +450,15 @@ export function Transfer<T>(ownProps: TransferProps<T>): ReactNode {
       data-full-width={fullWidth ? '' : undefined}
       data-one-way={oneWay ? '' : undefined}
     >
-      {panel('source')}
-      <div className={cx('salmon-transfer-actions', classNames?.actions)} style={styles?.actions}>
-        {action('target', canMove(sourceItems, sourceSelected))}
-        {oneWay ? null : action('source', canMove(targetItems, targetSelected))}
+      {/* The root is the size container: the lists stack when it is narrow. */}
+      <div className="salmon-transfer-content">
+        {panel('source')}
+        <div className={cx('salmon-transfer-actions', classNames?.actions)} style={styles?.actions}>
+          {action('target', canMove(sourceItems, sourceSelected))}
+          {oneWay ? null : action('source', canMove(targetItems, targetSelected))}
+        </div>
+        {panel('target')}
       </div>
-      {panel('target')}
     </div>
   );
 }

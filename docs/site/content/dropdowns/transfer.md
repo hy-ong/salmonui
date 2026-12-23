@@ -60,14 +60,24 @@ operators. Checks are kept while items are hidden by the search.
 With `oneWay` the target list has no checkboxes: each row has a remove
 button, and only the button towards the target is shown.
 
+## Narrow containers
+
+In a container narrower than 28rem the lists stack, the source above the
+target.
+
 ## Custom content
 
 `renderItem` draws the content of an option and `renderFooter` adds a
 footer to a list. `renderList` replaces a list, for example with a table or
 a tree; return `undefined` to keep the default list for that side. It gets
 the filtered `items`, the `selectedValues`, `onItemSelect`,
-`onItemsSelect` and `labelId`. A replaced list is not paged, and in one-way
-mode it has no remove buttons.
+`onItemsSelect`, `onItemsRemove`, `labelId` and `listRef`. A replaced list
+is not paged. In one-way mode draw the remove buttons of the target list
+yourself: `onItemsRemove(values)` moves the items back.
+
+After a move, focus goes to the list that received the items. For a replaced
+list that is the scroll container around it, or the element you give
+`listRef` (it needs a `tabIndex`).
 
 <!-- demo: transfer-custom -->
 

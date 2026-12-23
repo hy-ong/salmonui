@@ -22,7 +22,7 @@ export const EDITOR_PROPS = {
   ndsc: 'locale',
   d: 'firstDayOfWeek granularity hourCycle inputFormats isDateDisabled parse placeholderValue strict timeZone weekRule',
   b: 'indeterminate labelPlacement onCheckedChange',
-  sc: 'closeOnSelect debounce defaultOpen getChipProps getItemGroup getItemIcon getItemLabel getItemProps getItemValue groupSelection hideSelected highlightMatches icons ignoreAccents indicator isItemDisabled loading matchCase matchTriggerWidth maxResults maxSelected maxVisibleItems maxVisibleValues minSearchLength onLoadError onOpenChange onPopupScroll onScrollToEnd placement popupFooter popupHeader popupMode query renderChip renderEmpty renderError renderGroupHeader renderItem renderLoading renderValue searchFields searchOperator searchSort selectedItems showSelectAll styles valueSeparator virtualization',
+  sc: 'closeOnSelect debounce defaultOpen getChipProps getItemGroup getItemIcon getItemLabel getItemProps getItemValue groupSelection hideSelected highlightMatches icons ignoreAccents indicator isItemDisabled loading matchCase matchTriggerWidth maxResults maxSelected maxVisibleItems maxVisibleValues minSearchLength onLoadError onOpenChange onPopupScroll onScrollToEnd placement popupFooter popupHeader popupMode query renderChip renderEmpty renderError renderGroupHeader renderItem renderLoading renderMoreValues renderValue searchFields searchOperator searchSort selectedItems showSelectAll styles valueSeparator virtualization',
   s: 'onSearchChange searchPlaceholder searchable valueDisplay',
   c: 'autoHighlight autofill columns commitOnBlur creatable defaultInputValue gridLines inputValue maxChipLength onCreateItem onInputChange openOnClick rowHeight showTrigger sorting striped tokenSeparators',
 } as const;

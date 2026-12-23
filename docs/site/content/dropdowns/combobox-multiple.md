@@ -54,6 +54,6 @@ Arrow at the start of the input moves focus to the last chip's remove
 button; Left / Right move between chips (mirrored under `dir="rtl"`); Delete
 or Backspace removes the focused chip; Right from the last chip, or Escape,
 returns to the input. `maxVisibleValues` shows the first chips and a "+N"
-chip.
+chip; `renderMoreValues({ count, items, labels })` replaces its text.
 
 See the [API reference](/docs/reference/dropdowns/combobox) for every prop.

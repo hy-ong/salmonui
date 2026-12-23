@@ -3,7 +3,7 @@
 
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';
 import type { CheckedStrategy } from '../internal/checked-strategy.js';
-import type { DropdownControlProps, DropdownEventSource, DropdownLocaleText, DropdownOpenChangeEvent, DropdownPartProps, DropdownValueChangeEvent } from '../dropdown/types.js';
+import type { DropdownControlProps, DropdownEventSource, DropdownFieldProps, DropdownLocaleText, DropdownMoreValuesRenderProps, DropdownOpenChangeEvent, DropdownPartProps, DropdownValueChangeEvent } from '../dropdown/types.js';
 
 /** A node value (what `getItemValue` returns): a string or a number. */
 export type TreeSelectValue = string | number;
@@ -51,7 +51,7 @@ export interface TreeSelectExpandedChangeEvent<Item> {
 /** `'auto'`: a click on a non-selectable parent toggles it; `'click'`: a click on any parent toggles it (Enter or Space selects); `'doubleClick'`: double-click toggles; `'none'`: only the twisty and the arrow keys. */
 export type TreeSelectExpandOn = 'auto' | 'click' | 'doubleClick' | 'none';
 
-interface TreeSelectOwnProps<Item> extends DropdownControlProps, Omit<HTMLAttributes<HTMLElement>, 'defaultValue' | 'onChange' | 'children' | 'className' | 'style' | 'id' | 'role' | 'placeholder' | 'autoFocus'> {
+interface TreeSelectOwnProps<Item> extends DropdownControlProps, DropdownFieldProps, Omit<HTMLAttributes<HTMLElement>, 'defaultValue' | 'onChange' | 'children' | 'className' | 'style' | 'id' | 'role' | 'placeholder' | 'autoFocus'> {
   /** Items: nested (`getChildren`) or flat (`getParentId`). */
   readonly data: readonly Item[];
   /** Default: `item.value`, or `item.id` when there is no `value` field. */
@@ -136,6 +136,8 @@ interface TreeSelectOwnProps<Item> extends DropdownControlProps, Omit<HTMLAttrib
   readonly renderExpandIcon?: ((props: { readonly item: Item; readonly expanded: boolean }) => ReactNode) | undefined;
   readonly renderItem?: (props: TreeSelectItemRenderProps<Item>) => ReactNode;
   readonly renderValue?: (props: { readonly items: readonly Item[]; readonly labels: readonly string[] }) => ReactNode;
+  /** Replaces "+N" (`localeText.moreValues`) of `maxVisibleValues`. */
+  readonly renderMoreValues?: ((props: DropdownMoreValuesRenderProps<Item>) => ReactNode) | undefined;
   readonly renderEmpty?: (props: { readonly reason: 'noData' | 'noMatch' }) => ReactNode;
   readonly renderError?: (props: { readonly error: unknown; readonly item: Item; readonly retry: () => void }) => ReactNode;
   readonly renderLoading?: (props: { readonly item: Item }) => ReactNode;

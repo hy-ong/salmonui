@@ -197,7 +197,7 @@ export const PACKAGES = [
     deps: ['@salmonui/core'],
     optionalPeers: [],
     react: 'required',
-    families: [family('listbox', ['listbox']), family('select', ['dropdown', 'field', 'select', 'control']), family('combobox', ['dropdown', 'field', 'combobox', 'control']), family('auto-complete', ['dropdown', 'field', 'combobox', 'control'], { composes: ['combobox'] }), family('tree-select', ['dropdown', 'tree-select', 'control']), family('transfer', ['listbox', 'transfer'], { composes: ['listbox'] }), family('cascader', ['dropdown', 'field', 'cascader', 'control']), family('mention', ['mention'])],
+    families: [family('listbox', ['field', 'listbox']), family('select', ['dropdown', 'field', 'select', 'control']), family('combobox', ['dropdown', 'field', 'combobox', 'control']), family('auto-complete', ['dropdown', 'field', 'combobox', 'control'], { composes: ['combobox'] }), family('tree-select', ['dropdown', 'field', 'tree-select', 'control']), family('transfer', ['listbox', 'transfer'], { composes: ['listbox'] }), family('cascader', ['dropdown', 'field', 'cascader', 'control']), family('mention', ['mention'])],
     extra: {},
     classes: { dropdown: ['salmon-dropdown'], field: ['salmon-dropdown-field'], listbox: ['salmon-listbox'], select: ['salmon-select'], combobox: ['salmon-combobox'], 'tree-select': ['salmon-tree-select'], transfer: ['salmon-transfer'], cascader: ['salmon-cascader'], mention: ['salmon-mention'] },
     thirdParty: [],

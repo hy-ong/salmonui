@@ -14,6 +14,7 @@ export type {
   DropdownItemGroup as SelectItemGroup,
   DropdownItemRenderProps as SelectItemRenderProps,
   DropdownLocaleText as SelectLocaleText,
+  DropdownMoreValuesRenderProps as SelectMoreValuesRenderProps,
   DropdownOpenChangeEvent as SelectOpenChangeEvent,
   DropdownOpenChangeReason as SelectOpenChangeReason,
   DropdownPart as SelectPart,

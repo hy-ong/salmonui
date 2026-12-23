@@ -2,9 +2,10 @@
    inside loses its own frame) with the move buttons between them. */
 
 .salmon-transfer {
-  display: grid;
-  grid-template-columns: minmax(0, 15rem) auto minmax(0, 15rem);
-  gap: var(--salmon-space-3);
+  container-type: inline-size;
+  /* Containment hides the width of the content: a parent that sizes to it gets both lists, the gaps and the buttons. */
+  contain-intrinsic-inline-size: calc(30rem + 2 * var(--salmon-space-3) + var(--salmon-control-height-md, 32px));
+  min-inline-size: 0;
   color: var(--salmon-text-primary);
   font-family: var(--salmon-font-sans);
   font-size: var(--salmon-font-size-md);
@@ -12,8 +13,17 @@
 }
 
 .salmon-transfer[data-full-width] {
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   inline-size: 100%;
+}
+
+.salmon-transfer-content {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) auto minmax(0, 15rem);
+  gap: var(--salmon-space-3);
+}
+
+.salmon-transfer[data-full-width] > .salmon-transfer-content {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 
 .salmon-transfer-panel {
@@ -182,12 +192,22 @@
   overflow: auto;
 }
 
+.salmon-transfer-body[data-custom]:focus-visible {
+  outline: var(--salmon-state-focus-ring-width) solid var(--salmon-state-focus-ring);
+  outline-offset: calc(-1 * var(--salmon-state-focus-ring-width));
+}
+
 /* The panel is the frame. */
 .salmon-transfer .salmon-transfer-list {
   flex: 1 1 auto;
   border: 0;
   border-radius: 0;
   background: transparent;
+}
+
+/* No validation icon of a Form in each list. */
+.salmon-transfer .salmon-transfer-list::after {
+  display: none;
 }
 
 .salmon-transfer .salmon-transfer-list-items[data-count='0'] {
@@ -307,6 +327,22 @@
 
 [dir='rtl'] .salmon-transfer-icon {
   transform: scaleX(-1);
+}
+
+/* Narrow: the source above the target, the arrows pointing down and up in either direction. */
+@container (width < 28rem) {
+  .salmon-transfer:is([data-full-width], *) > .salmon-transfer-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .salmon-transfer-actions {
+    flex-direction: row;
+    justify-self: center;
+  }
+
+  .salmon-transfer-actions .salmon-transfer-icon {
+    transform: rotate(90deg);
+  }
 }
 
 @media (forced-colors: active) {

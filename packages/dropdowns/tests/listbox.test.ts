@@ -166,6 +166,15 @@ describe('Listbox server rendering', () => {
     assert.doesNotMatch(render({ data: fruits, 'aria-label': 'Fruit' }), /<select/);
   });
 
+  it('renders the field parts and names the list with the label; without them only the list', () => {
+    const html = render({ data: fruits, label: 'Fruit', errorMessage: 'Pick one', invalid: true });
+    const id = /<label[^>]*id="([^"]+)"[^>]*>Fruit</.exec(html)?.[1] as string;
+    assert.match(html, new RegExp(`<div[^>]*aria-labelledby="${id}"[^>]*aria-invalid="true"[^>]*role="listbox"`));
+    assert.match(html, /class="salmon-listbox"[^>]*data-invalid=""/);
+    assert.match(html, /class="salmon-dropdown-field-error"[^>]*>Pick one</);
+    assert.doesNotMatch(render({ data: fruits, 'aria-label': 'Fruit' }), /salmon-dropdown-field/);
+  });
+
   it('disabled and readOnly', () => {
     const d = render({ data: fruits, disabled: true, name: 'f', 'aria-label': 'Fruit' });
     assert.match(d, /tabindex="-1"/);

@@ -4,7 +4,7 @@
   --salmon-control-h: var(--salmon-control-height-md, 32px);
   --salmon-control-px: var(--salmon-control-padding-md, 12px);
   position: relative;
-  /* One grid cell holds the trigger and the sizer: without a set width the
+  /* The sizer inside the trigger: without a set width the
      Select is as wide as its widest option (like a native select);
      a set or stretched width wins, and the value ellipsizes. */
   display: inline-grid;
@@ -97,8 +97,16 @@
   border-color: var(--salmon-state-invalid);
 }
 
-.salmon-select-value {
+/* The value and the sizer share one grid cell. */
+.salmon-select-cell {
+  display: grid;
   flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+}
+
+.salmon-select-value {
+  grid-area: 1 / 1;
   min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -152,7 +160,7 @@
 }
 
 /* The clear button sits before the chevron: an end adornment moves out of its way, and without a chevron it takes its place. */
-.salmon-select:has(> .salmon-select-clear) .salmon-select-value:has(+ .salmon-dropdown-adornment) {
+.salmon-select:has(> .salmon-select-clear) .salmon-select-cell:has(+ .salmon-dropdown-adornment) > :is(.salmon-select-value, .salmon-select-sizer) {
   padding-inline-end: 0;
 }
 
@@ -199,8 +207,7 @@
   }
 }
 
-/* Invisible, zero-height copy of the longest labels with the trigger's inline
-   chrome (padding, border, gap and chevron; the clear button when clearable). */
+/* Invisible, zero-height copy of the longest labels, with room for the clear button when clearable. */
 .salmon-select-sizer {
   grid-area: 1 / 1;
   display: flex;
@@ -209,14 +216,12 @@
   block-size: 0;
   overflow: hidden;
   visibility: hidden;
-  padding-inline: var(--salmon-control-px, 12px) calc(var(--salmon-control-px, 12px) + var(--salmon-space-3) + var(--salmon-control-glyph, 16px));
-  border-inline: 1px solid transparent;
   white-space: nowrap;
   pointer-events: none;
 }
 
 .salmon-select-sizer[data-clearable] {
-  padding-inline-end: calc(var(--salmon-control-px, 12px) + var(--salmon-space-3) + var(--salmon-control-glyph, 16px) + var(--salmon-control-box, 24px));
+  padding-inline-end: var(--salmon-control-box, 24px);
 }
 
 /* The label is generated content, not a text node: it sizes the cell without

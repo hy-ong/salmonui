@@ -11,7 +11,7 @@ import type { DropdownValue } from '../dropdown/types.js';
 import { ConfigContext } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { createTypeahead, isTypeaheadKey, typeahead as typeaheadMatch, TYPEAHEAD_MS } from '@salmonui/core/internal/roving';
-import { Adornment, changeEvent, controlClass, controlData, isImeKey, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, TriggerSizer, ICON_CHEVRON, ICON_X, rootClass, joinLabels, Spinner, partClass, partStyle, preventFocusLoss, sourceOf, useDropdownController, type DropdownController } from '../dropdown/core.js';
+import { Adornment, changeEvent, controlClass, controlData, isImeKey, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, TriggerSizer, ICON_CHEVRON, ICON_X, rootClass, joinLabels, moreValues, Spinner, partClass, partStyle, preventFocusLoss, sourceOf, useDropdownController, type DropdownController } from '../dropdown/core.js';
 import { DROPDOWN_DEFAULT_LOCALE_TEXT } from '../dropdown/locale.js';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
@@ -79,6 +79,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
     valueSeparator,
     locale: ownLocale,
     renderValue,
+    renderMoreValues,
     className,
     style,
     size,
@@ -354,7 +355,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
           break;
         case 'Enter':
           if (active !== -1) choose(active, 'keyboard');
-          else if (!multiple) setOpen(false, 'keyboard', 'keyboard');
+          else if (!multiple && !ctl.stale) setOpen(false, 'keyboard', 'keyboard');
           break;
         case ' ': {
           if (inSearch) return;
@@ -411,7 +412,17 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
     // Text display: up to `maxVisibleValues` labels (default 100), then "+N"; the line ellipsizes, which is all `'responsive'` asks for.
     const max = typeof maxVisibleValues === 'number' ? maxVisibleValues : 100;
     const shown = joinLabels(values.slice(0, max).map(labelAt), valueSeparator, locale);
-    display = values.length > max ? `${shown} ${text.moreValues(values.length - max)}` : shown;
+    if (values.length <= max) display = shown;
+    else {
+      const more = moreValues(renderMoreValues, text, values.slice(max), ctl.itemsFor, ctl.labelFor);
+      display = renderMoreValues ? (
+        <>
+          {shown} {more}
+        </>
+      ) : (
+        `${shown} ${more as string}`
+      );
+    }
   }
 
   const sheet = popupContext?.mode === 'sheet';
@@ -452,7 +463,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
     store.set({ first: 0, last: 0 });
     // The window follows the list's own offset and height (Escape clears a scrolled result; a sheet is taller than `maxVisibleItems`).
     if (ctl.virtual && ctl.listRef.current) ctl.scrolled(ctl.listRef.current.scrollTop);
-    if (search) ctl.setActive(ctl.move('first') === SELECT_ALL_ROW ? SELECT_ALL_ROW : store.getState().active);
+    if (search) ctl.activateMatch();
     // Only when a new result set arrives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctl.resultKey]);
@@ -506,8 +517,11 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
         }}
       >
         <Adornment>{startAdornment}</Adornment>
-        <span className={partClass('salmon-select-value', props as never, 'value')} style={partStyle(props as never, 'value')}>
-          {display}
+        <span className="salmon-select-cell">
+          <span className={partClass('salmon-select-value', props as never, 'value')} style={partStyle(props as never, 'value')}>
+            {display}
+          </span>
+          <TriggerSizer className="salmon-select-sizer" count={ctl.collection.size} labelAt={sizerLabel} placeholder={placeholder} clearable={clearable} />
         </span>
         <Adornment end>{endAdornment}</Adornment>
         {/* Loading (a pending remote read or `loading`) replaces the chevron with the spinner, also while closed. */}
@@ -517,7 +531,6 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
           </span>
         ) : null}
       </button>
-      <TriggerSizer className="salmon-select-sizer" count={ctl.collection.size} labelAt={sizerLabel} placeholder={placeholder} clearable={clearable} />
       {clearable && !empty && !disabled && !readOnly ? (
         <button type="button" tabIndex={-1} className="salmon-select-clear" aria-label={text.clear} onPointerDown={preventFocusLoss} onClick={(event) => ctl.clear(sourceOf(event))}>
           {icons?.clear ?? <Icon d={ICON_X} />}
