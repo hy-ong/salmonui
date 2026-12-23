@@ -7,9 +7,10 @@
 //   upload-dir     directory picks and drops
 //   upload-xhr     createXhrUploader against a route the test intercepts
 //   upload-states  one preloaded file per status (axe-core coverage)
+//   upload-prepare prepareFile settled by window.__upload.prepare, tiles, preview, download, paste
 //   upload-perf    mounts a 500-file list on demand
 import { useLayoutEffect, useRef, useState } from 'react';
-import { FileUpload, type FileEntry, type FileUploadApi, type UploadTransport } from '@salmonui/inputs/file-upload';
+import { FileUpload, type FileEntry, type FileUploadApi, type PrepareFile, type UploadTransport } from '@salmonui/inputs/file-upload';
 import { createXhrUploader } from '@salmonui/inputs/file-upload/xhr';
 import { Form } from '@salmonui/inputs/form';
 import { entries, log, Section } from './inputs-shared.tsx';
@@ -30,6 +31,8 @@ declare global {
       resolve(name: string, value?: unknown): void;
       reject(name: string): void;
       api: () => FileUploadApi | null;
+      /** Settles the `prepareFile` promise of a file: a text renames it, `null` ignores it, `false` keeps it out of the upload. */
+      prepare(name: string, out: string | null | false): void;
     };
     __perf?: { start: number; mount: number | null; frame?: number };
   }
@@ -45,6 +48,9 @@ const fake: UploadTransport = (file, { signal, onProgress }) =>
       reject(new DOMException('canceled', 'AbortError'));
     });
   });
+const preparing = new Map<string, (out: File | null | false) => void>();
+const prepareFile: PrepareFile = (file) => new Promise((resolve) => preparing.set(file.name, resolve));
+const prepare = (name: string, out: string | null | false): void => preparing.get(name)?.(typeof out === 'string' ? new File(['ready'], out, { type: 'text/plain' }) : out);
 const summary = (files: readonly FileEntry[]) => files.map((e) => `${e.name}:${e.status}${e.error ? `:${e.error}` : ''}`);
 
 function Queue() {
@@ -55,6 +61,7 @@ function Queue() {
     resolve: (name, value = 'ok') => (pending.get(name)?.resolve(value), pending.delete(name)),
     reject: (name) => (pending.get(name)?.reject(new Error('server said no')), pending.delete(name)),
     api: () => api.current,
+    prepare,
   };
   return (
     <FileUpload
@@ -94,6 +101,38 @@ function Manual() {
         External drop area
       </div>
       <FileUpload id="upm" label="Manual" multiple autoUpload={false} upload={fake} dropTarget={zone} dropEffect="move" onFilesChange={(files, d) => log({ kind: 'manual', reason: d.reason, files: summary(files) })} />
+    </>
+  );
+}
+
+function Prepare() {
+  const [openOnClick, setOpenOnClick] = useState(true);
+  const [showTrigger, setShowTrigger] = useState(true);
+  window.__upload = { pending: () => [...pending.keys()], progress: () => {}, resolve: () => {}, reject: () => {}, api: () => null, prepare };
+  return (
+    <>
+      <FileUpload id="upr" label="Prepared" multiple prepareFile={prepareFile} upload={fake} />
+      <button type="button" id="upc-click" onClick={() => setOpenOnClick((v) => !v)}>
+        Toggle openOnClick
+      </button>
+      <button type="button" id="upc-trigger" onClick={() => setShowTrigger((v) => !v)}>
+        Toggle showTrigger
+      </button>
+      <FileUpload
+        id="upc"
+        label="Cards"
+        multiple
+        listType="picture-card"
+        pasteable
+        openOnClick={openOnClick}
+        showTrigger={showTrigger}
+        downloadable
+        createThumbnail={async (file) => `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' id='${file.name}'/>`}
+        onPreview={(e) => log({ kind: 'preview', name: e.name })}
+        onDownload={(e) => log({ kind: 'download', name: e.name })}
+        defaultFiles={[{ name: 'cat.svg', size: 10, type: 'image/svg+xml', url: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>" }]}
+      />
+      <FileUpload id="upl" label="Links" defaultFiles={[{ name: 'terms.pdf', size: 10, url: '/terms.pdf' }]} />
     </>
   );
 }
@@ -174,6 +213,9 @@ export function UploadSection() {
             { id: 's6', name: 'huge.pdf', size: 5000, status: 'invalid', error: 'tooLarge' },
           ]}
         />
+      </Section>
+      <Section id="upload-prepare" title="FileUpload: preparation, tiles, preview, download and paste">
+        <Prepare />
       </Section>
       <Section id="upload-perf" title="FileUpload: 500 files">
         <Perf />

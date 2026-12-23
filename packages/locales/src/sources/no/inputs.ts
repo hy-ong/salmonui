@@ -83,6 +83,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Avbryt {0}',
   retryFile: 'Prøv på nytt: {0}',
   filesAdded: { one: '{0} fil er lagt til', other: '{0} filer er lagt til' },
+  preparing: 'Behandles',
   queued: 'Klar',
   uploading: 'Laster opp',
   uploaded: 'Lastet opp',

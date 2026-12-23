@@ -80,6 +80,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'අවලංගු කරන්න: {0}',
   retryFile: 'නැවත උත්සාහ කරන්න: {0}',
   filesAdded: 'එක් කළ ගොනු: {0}',
+  preparing: 'සකසමින්',
   queued: 'සූදානම්',
   uploading: 'උඩුගත කරමින්',
   uploaded: 'උඩුගත කරන ලදී',

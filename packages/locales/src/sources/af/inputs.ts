@@ -84,6 +84,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Kanselleer {0}',
   retryFile: 'Probeer weer: {0}',
   filesAdded: { one: '{0} lêer bygevoeg', other: '{0} lêers bygevoeg' },
+  preparing: 'Word verwerk',
   queued: 'Gereed',
   uploading: 'Laai tans op',
   uploaded: 'Opgelaai',

@@ -81,6 +81,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: '取消 {0}',
   retryFile: '再试 {0}',
   filesAdded: '加咗 {0} 个文件',
+  preparing: '处理紧',
   queued: '准备好',
   uploading: '上传紧',
   uploaded: '上传咗',

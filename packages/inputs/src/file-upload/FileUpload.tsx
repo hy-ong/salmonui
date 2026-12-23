@@ -46,6 +46,7 @@ export const FILE_UPLOAD_DEFAULT_LOCALE_TEXT: { readonly [K in TextKey]: string 
   downloadFile: 'Download {0}',
   rejected: 'File rejected',
   filesAdded: '{0} files added',
+  preparing: 'Processing',
   queued: 'Ready',
   uploading: 'Uploading',
   uploaded: 'Uploaded',

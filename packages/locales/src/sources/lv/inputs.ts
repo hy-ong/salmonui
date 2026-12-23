@@ -82,6 +82,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Atcelt: {0}',
   retryFile: 'Mēģināt vēlreiz: {0}',
   filesAdded: { zero: 'Pievienoti {0} faili', one: 'Pievienots {0} fails', other: 'Pievienoti {0} faili' },
+  preparing: 'Notiek apstrāde',
   queued: 'Gatavs augšupielādei',
   uploading: 'Notiek augšupielāde',
   uploaded: 'Augšupielādēts',

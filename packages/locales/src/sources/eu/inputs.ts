@@ -91,6 +91,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Utzi bertan behera: {0}',
   retryFile: 'Saiatu berriro: {0}',
   filesAdded: { one: 'Fitxategi bat gehitu da', other: '{0} fitxategi gehitu dira' },
+  preparing: 'Prozesatzen',
   queued: 'Prest',
   uploading: 'Igotzen',
   uploaded: 'Igota',

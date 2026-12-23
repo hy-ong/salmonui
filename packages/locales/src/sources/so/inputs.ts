@@ -89,6 +89,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Baaji: {0}',
   retryFile: 'Isku day mar kale: {0}',
   filesAdded: '{0} fayl oo lagu daray',
+  preparing: 'Waa la farsameynayaa',
   queued: 'Diyaar',
   uploading: 'Kor ayaa loo rarayaa',
   uploaded: 'Kor waa loo raray',

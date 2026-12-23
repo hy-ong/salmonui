@@ -92,6 +92,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Zrušit nahrávání: {0}',
   retryFile: 'Zopakovat nahrávání: {0}',
   filesAdded: { one: 'Přidán {0} soubor', few: 'Přidány {0} soubory', other: 'Přidáno {0} souborů' },
+  preparing: 'Zpracovává se',
   queued: 'Připraveno k nahrání',
   uploading: 'Nahrávání',
   uploaded: 'Nahráno',

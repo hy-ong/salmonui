@@ -81,6 +81,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Batalake {0}',
   retryFile: 'Coba maneh {0}',
   filesAdded: '{0} barkas ditambahake',
+  preparing: 'Lagi diproses',
   queued: 'Siyap',
   uploading: 'Lagi diunggah',
   uploaded: 'Wis diunggah',

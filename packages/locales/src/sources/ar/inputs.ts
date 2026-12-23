@@ -110,6 +110,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
     many: 'تمت إضافة {0} ملفًا',
     other: 'تمت إضافة {0} ملف',
   },
+  preparing: 'قيد المعالجة',
   queued: 'جاهز',
   uploading: 'جارٍ التحميل',
   uploaded: 'تم التحميل',

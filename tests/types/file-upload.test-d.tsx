@@ -8,7 +8,7 @@ type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ?
 const expectType = <T extends true>(_: T): void => undefined;
 
 expectType<Equal<ReturnType<typeof formatFileSize>, string>>(true);
-expectType<Equal<FileStatus, 'queued' | 'uploading' | 'uploaded' | 'error' | 'canceled' | 'invalid'>>(true);
+expectType<Equal<FileStatus, 'preparing' | 'queued' | 'uploading' | 'uploaded' | 'error' | 'canceled' | 'invalid'>>(true);
 
 // The XHR transport fits the upload prop and resolves with status and body.
 const xhr = createXhrUploader({ url: '/api/files', headers: { 'X-CSRF': 't' }, fieldName: 'file', withCredentials: true });

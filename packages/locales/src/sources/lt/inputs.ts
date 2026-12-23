@@ -82,6 +82,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Atšaukti: {0}',
   retryFile: 'Bandyti dar kartą: {0}',
   filesAdded: { one: 'Pridėtas {0} failas', few: 'Pridėti {0} failai', other: 'Pridėta {0} failų' },
+  preparing: 'Apdorojama',
   queued: 'Parengta',
   uploading: 'Įkeliama',
   uploaded: 'Įkelta',

@@ -83,6 +83,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Ýatyr: {0}',
   retryFile: 'Täzeden synanyş: {0}',
   filesAdded: 'Goşulan faýl: {0}',
+  preparing: 'Işlenýär',
   queued: 'Taýýar',
   uploading: 'Ýüklenýär',
   uploaded: 'Ýüklendi',

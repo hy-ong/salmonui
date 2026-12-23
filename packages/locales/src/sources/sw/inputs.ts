@@ -81,6 +81,7 @@ export const fileUpload: LocalePack['fileUpload'] = /* @__PURE__ */ Object.freez
   cancelFile: 'Ghairi {0}',
   retryFile: 'Jaribu tena: {0}',
   filesAdded: 'Faili zilizoongezwa: {0}',
+  preparing: 'Inachakatwa',
   queued: 'Iko tayari',
   uploading: 'Inapakia',
   uploaded: 'Imepakiwa',
