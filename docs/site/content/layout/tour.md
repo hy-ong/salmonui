@@ -144,7 +144,8 @@ shows: a target off the screen goes to the middle, a visible one stays where it
 is. `false` turns it off; a `ScrollIntoViewOptions` object is passed to the
 target's `scrollIntoView()`.
 
-The user cannot scroll the page while the tour is open, with or without a mask.
+The user cannot scroll the page while the tour is open, with or without a mask;
+scroll boxes in the panel and the target still scroll, also by touch.
 `lockScroll={false}` lets them. With a `container` other than `document.body`
 the page scrolls unless you set `lockScroll`.
 

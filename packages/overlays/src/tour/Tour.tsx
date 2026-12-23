@@ -166,22 +166,59 @@ const CLOSE_ICON = (
 const resolveTarget = (target: TourTarget | undefined): Element | null => (typeof target === 'function' ? target() : target && 'current' in target ? target.current : target) ?? null;
 
 /** Open tours per document and what the first one replaced on its root element. */
-const scrollLocks = new WeakMap<Document, { count: number; readonly overflow: string; readonly gutter: string }>();
+const scrollLocks = new WeakMap<Document, { count: number; readonly overflow: string; readonly gutter: string; readonly guard: ReturnType<typeof touchScrollGuard> }>();
+
+/**
+ * iOS Safari scrolls the page in spite of `overflow: hidden` (with its toolbars collapsed or the
+ * keyboard open), so a touch move that no scroll container under the finger can use is cancelled.
+ * Pinch zoom, panning a zoomed page and sliders keep their moves.
+ */
+function touchScrollGuard(doc: Document): { readonly start: (event: TouchEvent) => void; readonly move: (event: TouchEvent) => void } {
+  let x = 0;
+  let y = 0;
+  return {
+    start({ touches: [touch] }) {
+      if (touch) ({ clientX: x, clientY: y } = touch);
+    },
+    move(event) {
+      const [touch] = event.touches;
+      const from = event.composedPath()[0] as Element;
+      if (!touch || !event.cancelable || event.touches.length > 1 || (doc.defaultView?.visualViewport?.scale ?? 1) > 1 || from.matches?.('input[type="range"]')) return;
+      const dx = x - touch.clientX;
+      const dy = y - touch.clientY;
+      const across = Math.abs(dx) > Math.abs(dy);
+      for (let el: Element | null = from.nodeType === 1 ? from : from.parentElement; el && el !== doc.body && el !== doc.documentElement; el = el.parentElement ?? (el.getRootNode() as ShadowRoot).host ?? null) {
+        const room = across ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight;
+        if (room < 1) continue;
+        const { overflowX, overflowY } = getComputedStyle(el);
+        if (!/auto|scroll/.test(across ? overflowX : overflowY)) continue;
+        // Right to left, `scrollLeft` runs from -room to 0.
+        const at = across ? el.scrollLeft + (isRtl(el) ? room : 0) : el.scrollTop;
+        if ((across ? dx : dy) > 0 ? at < room - 1 : at > 1) return;
+      }
+      event.preventDefault();
+    },
+  };
+}
 
 /** Stops the page from scrolling until the returned function runs. */
 function lockPageScroll(doc: Document): () => void {
   const root = doc.documentElement;
   const { style } = root;
-  const lock = scrollLocks.get(doc) ?? { count: 0, overflow: style.overflow, gutter: style.scrollbarGutter };
+  const lock = scrollLocks.get(doc) ?? { count: 0, overflow: style.overflow, gutter: style.scrollbarGutter, guard: touchScrollGuard(doc) };
   scrollLocks.set(doc, lock);
   if (lock.count++ === 0) {
     // The room of a visible scrollbar stays, so the page keeps its width.
     if ((doc.defaultView?.innerWidth ?? 0) > root.clientWidth) style.scrollbarGutter = 'stable';
     style.overflow = 'hidden';
+    doc.addEventListener('touchstart', lock.guard.start, { passive: true, capture: true });
+    doc.addEventListener('touchmove', lock.guard.move, { passive: false, capture: true });
   }
   return () => {
     if (--lock.count > 0) return;
     scrollLocks.delete(doc);
+    doc.removeEventListener('touchstart', lock.guard.start, true);
+    doc.removeEventListener('touchmove', lock.guard.move, true);
     style.overflow = lock.overflow;
     style.scrollbarGutter = lock.gutter;
   };
