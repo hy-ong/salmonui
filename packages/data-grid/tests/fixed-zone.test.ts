@@ -53,6 +53,11 @@ describe('fixed zone markup', () => {
     assert.match(html, /--salmon-data-grid-fx-0:0px;--salmon-data-grid-fx-2:80px;--salmon-data-grid-fe-2:70px;--salmon-data-grid-fe-0:160px/);
   });
 
+  it('the insets follow the width of a column beside them while it is resized', () => {
+    const { layout } = newInstance<Person>({ data: people(1), columns, 'aria-label': 'People' }, ':fx:');
+    assert.equal(layout.previewLayout(new Map([['id', 200]])).cssVars['--salmon-data-grid-fx-2'], '200px');
+  });
+
   it('renders nothing extra without a fixed column', () => {
     const html = render({ rows: 2, columns: columns.map((c) => ({ ...c, pinned: c.pinned === 'center' ? undefined : c.pinned }) as DataGridColumn<Person>) });
     assert.equal(count(html, /salmon-data-grid-fixed|data-fixed|--salmon-data-grid-fx-|--salmon-data-grid-fe-/), 0);

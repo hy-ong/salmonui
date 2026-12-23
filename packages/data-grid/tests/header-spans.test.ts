@@ -3,8 +3,9 @@
 // the rendered column range under column virtualization.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { FocusState } from '@salmonui/data-grid/engine';
+import { createColumnMetrics, type FocusState } from '@salmonui/data-grid/engine';
 import type { DataGridColumn } from '@salmonui/data-grid';
+import { revealPastFixed } from '../dist/data-grid/fixed-zone.js';
 import { headerBlockOf, shareWidth, wholeHeadings } from '../dist/data-grid/header-spans.js';
 import { count, newInstance, people, render, type Person } from './fixtures.ts';
 
@@ -97,6 +98,14 @@ describe('headerColSpan', () => {
     const pair = [byId.get('name'), byId.get('age')] as never;
     assert.deepEqual(shareWidth(pair, [100, 300], 200), [50, 150]);
     assert.deepEqual(shareWidth(pair, [100, 300], 401).reduce((a, b) => a + b), 401);
+  });
+
+  it('is revealed whole before a fixed column', () => {
+    const { engine } = newInstance<Person>({ data: people(5), columns: [...columns.slice(0, 3), { ...columns[3], pinned: 'center' }], 'aria-label': 'People' }, ':hs3:');
+    const snapshot = engine.getSnapshot().columns;
+    // Columns of 100 px, 250 px of center, the fixed column stuck to the end: the heading ends at 300 of 150.
+    assert.equal(revealPastFixed(snapshot, createColumnMetrics([100, 100, 100, 100]), 1, 200, 50, 0, 250), 100);
+    assert.equal(revealPastFixed(snapshot, createColumnMetrics([100, 100, 100, 100]), 1, 100, 0, 0, 250), 50);
   });
 
   it('a rendered column range that cuts a heading grows to the whole heading', () => {

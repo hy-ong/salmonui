@@ -1202,8 +1202,11 @@ export class DataGridInstance<Row> {
     root.dataset['resizing'] = '';
     let fitted: ColumnLayout | null = null;
     const write = (next: readonly number[]): void => {
-      fitted = this.layout.previewResize(new Map(columns.map((c, i) => [c.columnId, next[i] as number])));
+      const preview = new Map(columns.map((c, i) => [c.columnId, next[i] as number]));
+      fitted = this.layout.previewResize(preview);
       if (fitted) return writeLayoutVars(root, fitted); // resizeMode 'auto'
+      // The sticky insets of `pinned: 'center'` columns follow the widths beside them.
+      if (this.engine.getSnapshot().columns.fixed.length) return writeLayoutVars(root, this.layout.previewLayout(preview));
       const delta = sumOf(next) - total;
       columns.forEach((c, i) => root.style.setProperty(widthVar(c.leafIndex), `${next[i]}px`));
       root.style.setProperty(`--salmon-data-grid-${zone}-width`, `${zoneWidth + delta}px`);
