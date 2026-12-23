@@ -1,12 +1,22 @@
 // Column headings that cover the following headings (`column.headerColSpan`).
-// The covered columns are named by the definition order: a span of 3 covers
-// the next two columns as defined, and only while they directly follow the
-// heading in its pin zone, in any order. A covered column that is hidden, moved away or
+// The covered columns are named by the current order of the `columns` prop: a
+// span of 3 covers the next two columns there, and only while they directly
+// follow the heading in its pin zone, in any order. A covered column that is hidden, moved away or
 // pinned elsewhere drops out, and a column that gets in between ends the
 // span, so a heading never covers a column it was not defined for.
 
 import type { ColumnId, ColumnSnapshot, CompiledColumn } from '@salmonui/data-grid/engine';
 import type { DataGridSpanColumn } from './chrome-types.js';
+
+/**
+ * Position of a leaf in the `columns` prop, written on its engine definition by the column resolver. A reordered prop
+ * keeps the compiled columns (`columns.setOrder`), so `leafIndex` stays the position of the first definition.
+ */
+export const PROP_POSITION: unique symbol = Symbol('position');
+
+function positionOf<Row>(column: CompiledColumn<Row>): number {
+  return (column.def as { readonly [PROP_POSITION]?: number })[PROP_POSITION] ?? column.leafIndex;
+}
 
 /** Number of `leaves` the heading at `i` covers, itself included. `leaves` is one pin zone, or the rendered part of it. */
 export function headerSpanAt<Row>(leaves: readonly CompiledColumn<Row>[], i: number, fixed?: ReadonlySet<ColumnId>): number {
@@ -17,7 +27,7 @@ export function headerSpanAt<Row>(leaves: readonly CompiledColumn<Row>[], i: num
   let end = i + 1;
   for (; end < leaves.length; end++) {
     const next = leaves[end] as CompiledColumn<Row>;
-    const distance = next.leafIndex - column.leafIndex;
+    const distance = positionOf(next) - positionOf(column);
     if (distance < 1 || distance >= wanted || next.depth !== column.depth || next.path[next.depth - 1] !== parent || fixed?.has(next.columnId)) break;
   }
   return end - i;
@@ -54,6 +64,13 @@ export function headerSpans<Row>(columns: ColumnSnapshot<Row>): HeaderSpans | nu
   const plan = blocks.size ? { owners, blocks } : null;
   plans.set(columns, plan);
   return plan;
+}
+
+/** After a reorder of the `columns` prop, which may leave the snapshot as it is: plans the spans again. True when a heading spans or did. */
+export function renewHeaderSpans<Row>(columns: ColumnSnapshot<Row>): boolean {
+  const before = plans.get(columns);
+  plans.delete(columns);
+  return Boolean(before) || headerSpans(columns) !== null;
 }
 
 /** The column whose heading stands for `columnId`: itself, or the one that covers it. */

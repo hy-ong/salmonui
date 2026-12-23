@@ -63,6 +63,21 @@ describe('headerColSpan', () => {
     assert.deepEqual(block(), ['name']);
   });
 
+  it('follows a reordered columns prop, also when the grid already shows that order', () => {
+    const { instance, engine, visible } = make();
+    const block = () => headerBlockOf(engine.getSnapshot().columns, 'name');
+    const sync = (order: readonly number[]) =>
+      instance.syncProps({ data: instance.props.data ?? [], columns: order.map((i) => columns[i] as DataGridColumn<Person>), reorderable: true, 'aria-label': 'People' });
+    sync([0, 1, 3, 2]);
+    assert.deepEqual(visible(), ['id', 'name', 'active', 'age']);
+    assert.deepEqual(block(), ['name', 'active']);
+    engine.dispatch({ type: 'columns.move', columnId: 'age', toIndex: 2 });
+    assert.deepEqual(block(), ['name']);
+    sync([0, 1, 2, 3]);
+    assert.deepEqual(visible(), ['id', 'name', 'age', 'active']);
+    assert.deepEqual(block(), ['name', 'age']);
+  });
+
   it('a rendered column range that cuts a heading grows to the whole heading', () => {
     const snapshot = make().engine.getSnapshot().columns;
     assert.deepEqual(wholeHeadings(snapshot, 2, 4), [1, 4]);

@@ -142,10 +142,12 @@ const columns: DataGridColumn<Contact>[] = [
 ];
 ```
 
-- The covered columns are the next ones in definition order (0 on them is
-  optional). A heading covers them while they directly follow it in the same
-  pinned zone and column group: the span ends at a pinned edge, at a column
-  with `pinned: 'center'` and at a column moved in between.
+- The covered columns are the next ones in the `columns` array (0 on them is
+  optional); a reordered array covers the ones that are next now. A heading
+  covers them while they directly follow it in the same pinned zone and column
+  group: the span ends at a pinned edge, at a column with `pinned: 'center'`
+  and at a column moved in between. Moves in the grid and restored states
+  change the order shown, not which columns the heading belongs to.
 - Hiding, pinning or moving a covered column takes it out of the span; outside
   it the column shows its own `header`. That text also names the column in the
   column chooser, the filter row, menus and exports. Moved

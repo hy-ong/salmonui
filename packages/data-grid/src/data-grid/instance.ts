@@ -45,7 +45,7 @@ import { normalizeProps } from './normalize-props.js';
 import { BreakpointWatcher, inheritVisibleFrom } from './breakpoints.js';
 import { FEATURE_TRIGGERS } from './features/detect.js';
 import { readFeatures } from '#data-grid-features';
-import { headerBlockOf, headerSpans, headingOf } from './header-spans.js';
+import { headerBlockOf, headerSpans, headingOf, renewHeaderSpans } from './header-spans.js';
 import { featureSet, INERT_EDITING, INERT_ROW_DRAG, NO_FEATURES, type DataGridFeatureSet } from './features/inert.js';
 import type { DataGridFeature, DataGridFeatureName, DataGridFeatureUi, DataGridSpanPlanner, NormalizedProps } from './features/types.js';
 import { gridEvent, type DataGridEventSource } from '@salmonui/core/internal/events';
@@ -497,7 +497,7 @@ export class DataGridInstance<Row> {
   }
 
   /** Stable engine definitions for `props.columns`, plus the runtime commands of reactive column fields. */
-  private resolveColumns(props: AnyProps<Row>): { columns: readonly DataGridColumn<Row>[]; commands: readonly DataGridCommand[]; renderChanged: readonly ColumnId[] } {
+  private resolveColumns(props: AnyProps<Row>): { columns: readonly DataGridColumn<Row>[]; commands: readonly DataGridCommand[]; renderChanged: readonly ColumnId[]; reordered: boolean } {
     const menu = Boolean(selectionOf(props.selection)?.menu);
     if (menu !== this.selectionMenu) {
       this.selectionMenu = menu;
@@ -505,7 +505,7 @@ export class DataGridInstance<Row> {
     }
     const resolved = this.columnResolver.resolve(withUtilityColumns(props, props.columns ?? [], this.features.parts) as readonly DataGridColumn<unknown>[], this.prepareColumn as (c: DataGridColumn<unknown>) => DataGridColumn<unknown>);
     this.hasSelectionColumn = leafColumns(resolved.columns as readonly DataGridColumn<Row>[]).some(isSelectionColumnDef);
-    return resolved as { columns: readonly DataGridColumn<Row>[]; commands: readonly DataGridCommand[]; renderChanged: readonly ColumnId[] };
+    return resolved as { columns: readonly DataGridColumn<Row>[]; commands: readonly DataGridCommand[]; renderChanged: readonly ColumnId[]; reordered: boolean };
   }
 
   // Render-only column fields (`renderCell`, `cellClassName`, ...) change
@@ -786,6 +786,8 @@ export class DataGridInstance<Row> {
     if (resolved.commands.length) this.withSync(() => {
       for (const command of resolved.commands) this.engine.dispatch(command);
     });
+    // The heading spans follow the prop order, also when the grid already shows the columns in it.
+    if (resolved.reordered && renewHeaderSpans(this.engine.getSnapshot().columns)) this.bumpColumnRender([]);
     this.applyBreakpoints();
     if (this.source && props.data !== prev.data && !isDataSource(props.data)) this.source.setRows(props.data ?? []);
     if (DEV) this.dev?.checkTemplateIdentity(prev, props);
