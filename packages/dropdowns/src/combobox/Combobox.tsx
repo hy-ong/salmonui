@@ -59,7 +59,7 @@ interface ComboboxOwnProps<Item> extends DropdownCommonProps<Item>, DropdownFiel
   readonly tokenSeparators?: readonly string[] | undefined;
   /** Longer chip labels are cut to this many characters and an ellipsis; the whole label stays in `title`. */
   readonly maxChipLength?: number | undefined;
-  /** The first match becomes active while typing, so Enter picks it. Default `false`. */
+  /** The first match becomes active while typing, so Enter picks it. Default `true`; `false` with `creatable`, where Enter creates the typed text. */
   readonly autoHighlight?: boolean | undefined;
   /** Table popup (MultiColumn ComboBox): a lightweight `role="grid"`. */
   readonly columns?: readonly ComboboxColumn<Item>[];
@@ -148,7 +148,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
     searchSort: _searchSort,
     tokenSeparators,
     maxChipLength,
-    autoHighlight = false,
+    autoHighlight,
     freeText,
     inputValue: inputValueProp,
     defaultInputValue,
@@ -272,6 +272,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
     sorting: columns && sortBy.length ? sortBy : undefined,
   });
   const { store, text } = ctl;
+  const highlight = autofill || (autoHighlight ?? (ctl.searchText !== '' && !creatable));
 
   const selectedLabel = !multiple && values.length ? ctl.labelFor(values[0] as DropdownValue) : '';
   const shown = preview ?? inputValueProp ?? completion ?? typed ?? (multiple ? '' : selectedLabel);
@@ -299,6 +300,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
       wasOpen.current = true;
       store.set({ first: 0, last: 0 });
       if (store.getState().active === -1 && (freeText ? autoHighlight : typed === null)) ctl.setActive(ctl.initialActive());
+      else if (store.getState().active === -1 && highlight) ctl.activateMatch();
       else ctl.setActive(store.getState().active);
     } else if (!open && wasOpen.current) {
       wasOpen.current = false;
@@ -323,12 +325,12 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
     };
   }, [open, popupContext, popupModule, store, ctl.listId]);
 
-  // A new search resets the window; the first match becomes active with autofill or `autoHighlight`.
+  // A new search resets the window; the first match becomes active.
   useLayoutEffect(() => {
     if (!open || !popupContext || typed === null) return;
     store.set({ active: -1, first: 0, last: 0 });
     if (ctl.listRef.current) ctl.listRef.current.scrollTop = 0;
-    if (autofill || autoHighlight || (columns !== undefined && typed !== '')) ctl.setActive(ctl.move('first'));
+    if (highlight) ctl.activateMatch();
     // Only when a new result set arrives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctl.resultKey]);
@@ -511,7 +513,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
             if (closeOnSelect ?? !multiple) setOpen(false, 'keyboard', 'select');
           } else handled = showing;
         } else handled = showing;
-        if (open && !multiple && active === -1) setOpen(false, 'keyboard', 'keyboard');
+        if (open && !multiple && active === -1 && !ctl.stale) setOpen(false, 'keyboard', 'keyboard');
         break;
       }
       case 'Escape': {

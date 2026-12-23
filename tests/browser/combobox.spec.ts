@@ -31,8 +31,8 @@ test.describe('Combobox', () => {
     // startsWith (ComboBox default), case-insensitive.
     await expect(page.getByRole('option')).toHaveText(['Apple', 'Apricot']);
     await expect(page.getByRole('listbox')).toHaveAttribute('id', (await input.getAttribute('aria-controls')) as string);
-    expect(await activeLabel(page)).toBeNull();
-    await page.keyboard.press('ArrowDown');
+    // The first match is active, so Enter would pick it.
+    await expect.poll(() => activeLabel(page)).toBe('Apple');
     await page.keyboard.press('ArrowDown');
     expect(await activeLabel(page)).toBe('Apricot');
     await page.keyboard.press('Enter');

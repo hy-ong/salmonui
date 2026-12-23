@@ -233,8 +233,10 @@ export interface DropdownController<Item> {
   readonly loading: boolean;
   readonly listRef: RefObject<HTMLDivElement | null>;
   readonly showSelectAll: boolean;
-  /** Changes when a new result set arrives (search text, index loaded, remote generation): callers reset the window and the active option on it. */
+  /** Changes when a new result set arrives (search text, index loaded, remote generation, first rows of an empty list): callers reset the window and the active option on it. */
   readonly resultKey: string;
+  /** The rows are not the matches of `searchText` yet (search index loading, remote search pending). */
+  readonly stale: boolean;
   optionId(row: number): string;
   rowInfo(row: number): RowInfo<Item>;
   valueOf(item: Item): DropdownValue;
@@ -248,6 +250,8 @@ export interface DropdownController<Item> {
   setActive(row: number): void;
   /** Moves the active row; returns the new row. */
   move(to: 'next' | 'prev' | 'first' | 'last' | 'pageDown' | 'pageUp'): number;
+  /** Makes the first enabled match active (never the select-all row); none while the rows are stale. */
+  activateMatch(): void;
   /** Active row on open: the (first) selected item, else the first enabled item. */
   initialActive(): number;
   /** Chooses an item row: single selects, multiple toggles. Returns false when nothing changed. */
@@ -525,6 +529,8 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
     return out;
   };
 
+  const stale = searchText !== '' && (source ? !snapshot || snapshot.search !== searchText || (snapshot.total < 0 && snapshot.error === null) : !index);
+
   const ctl: DropdownController<Item> = {
     kind,
     props,
@@ -549,7 +555,8 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
     loading,
     listRef,
     showSelectAll,
-    resultKey: `${searchText}|${index ? 1 : 0}|${snapshot ? `${snapshot.generation}:${snapshot.total >= 0 ? 1 : 0}` : ''}`,
+    resultKey: `${searchText}|${index ? 1 : 0}|${snapshot ? `${snapshot.generation}:${snapshot.total >= 0 ? 1 : 0}` : ''}|${count > 0 ? 1 : 0}`,
+    stale,
     optionId,
     rowInfo,
     valueOf,
@@ -575,6 +582,9 @@ export function useDropdownController<Item>(config: ControllerConfig<Item>): Dro
       if (row === -1) row = active;
       setActive(row);
       return row;
+    },
+    activateMatch() {
+      setActive(stale ? -1 : findRow(0, 1));
     },
     initialActive() {
       if (values.length && !source) {

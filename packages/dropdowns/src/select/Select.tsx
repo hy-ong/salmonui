@@ -352,7 +352,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
           break;
         case 'Enter':
           if (active !== -1) choose(active, 'keyboard');
-          else if (!multiple) setOpen(false, 'keyboard', 'keyboard');
+          else if (!multiple && !ctl.stale) setOpen(false, 'keyboard', 'keyboard');
           break;
         case ' ': {
           if (inSearch) return;
@@ -450,7 +450,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
     store.set({ first: 0, last: 0 });
     // The window follows the list's own offset and height (Escape clears a scrolled result; a sheet is taller than `maxVisibleItems`).
     if (ctl.virtual && ctl.listRef.current) ctl.scrolled(ctl.listRef.current.scrollTop);
-    if (search) ctl.setActive(ctl.move('first') === SELECT_ALL_ROW ? SELECT_ALL_ROW : store.getState().active);
+    if (search) ctl.activateMatch();
     // Only when a new result set arrives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctl.resultKey]);
