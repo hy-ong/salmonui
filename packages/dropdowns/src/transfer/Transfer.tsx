@@ -155,7 +155,7 @@ function Panel<T>({ props, side, id, items, selected, onSelectedChange, onRemove
     onItemSelect: (value, on) => select([value], on),
     onItemsSelect: select,
     onItemsRemove: (values) => {
-      if (side === 'source') return;
+      if (side === 'source' || disabled) return;
       const body = elements.body.target;
       // The focused control leaves with its row: keep focus in the list.
       if (body?.contains(body.ownerDocument.activeElement)) focusList(body, elements.custom.target);

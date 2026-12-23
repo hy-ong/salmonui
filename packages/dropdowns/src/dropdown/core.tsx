@@ -725,7 +725,7 @@ export function joinLabels(labels: readonly string[], separator: string | undefi
 }
 
 /** The "+N" of the `hidden` values, or what `render` (`renderMoreValues`) draws for them. */
-export function moreValues<Item>(render: ((props: DropdownMoreValuesRenderProps<Item>) => ReactNode) | undefined, text: Pick<DropdownLocaleText, 'moreValues'>, hidden: readonly DropdownValue[], itemsFor: (values: readonly DropdownValue[]) => readonly Item[], labelFor: (value: DropdownValue) => string): ReactNode {
+export function moreValues<Item, V extends DropdownValue>(render: ((props: DropdownMoreValuesRenderProps<Item>) => ReactNode) | undefined, text: Pick<DropdownLocaleText, 'moreValues'>, hidden: readonly V[], itemsFor: (values: readonly V[]) => readonly Item[], labelFor: (value: V) => string): ReactNode {
   if (!render) return text.moreValues(hidden.length);
   return render({
     count: hidden.length,

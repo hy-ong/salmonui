@@ -205,6 +205,11 @@
   background: transparent;
 }
 
+/* No validation icon of a Form in each list. */
+.salmon-transfer .salmon-transfer-list::after {
+  display: none;
+}
+
 .salmon-transfer .salmon-transfer-list-items[data-count='0'] {
   flex: none;
 }
