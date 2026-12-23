@@ -41,7 +41,7 @@ async function axeViolations(page: Page): Promise<string[]> {
 }
 
 test('the dropdowns section has its demos', () => {
-  expect(demos.length).toBe(31);
+  expect(demos.length).toBe(36);
 });
 
 for (const demo of demos) {

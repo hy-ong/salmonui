@@ -72,7 +72,7 @@ for (const demo of sectionDemos) {
   test(`demo ${demo.category}/${demo.id} server-renders and hydrates cleanly`, async ({ page }) => {
     const problems = collectProblems(page);
     await openHydrated(page, `/demos/${demo.category}/${demo.id}`);
-    await expect(page.locator(`[data-demo-id="${demo.id}"] .demo__stage`)).not.toBeEmpty();
+    await expect(page.locator(`[data-demo-id="${demo.id}"] .demo__stage > *`)).not.toHaveCount(0);
     expect(problems).toEqual([]);
   });
 }
@@ -86,7 +86,7 @@ for (const { section, docs: pages } of sections) {
     for (const doc of pages) {
       await openHydrated(page, `/docs/${section}/${doc.slug}`);
       await expect(page.locator('h1')).toHaveText(doc.title);
-      for (const id of doc.demos) await expect(page.locator(`[data-demo-id="${id}"] .demo__stage`)).not.toBeEmpty();
+      for (const id of doc.demos) await expect(page.locator(`[data-demo-id="${id}"] .demo__stage > *`)).not.toHaveCount(0);
     }
     expect(problems).toEqual([]);
   });
