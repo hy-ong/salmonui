@@ -41,6 +41,18 @@ function assign(vars: Vars, name: string, value: Responsive<number> | undefined)
   }
 }
 
+/** The breakpoints where the item's span is 0, for `data-hidden`; undefined when there is none. */
+function hiddenAt(span: GridItemProps['span']): string | undefined {
+  if (span === undefined || span === 'full') return undefined;
+  let last = typeof span === 'number' ? span : span.base;
+  const hidden = last === 0 ? ['base'] : [];
+  for (const [breakpoint] of BREAKPOINTS) {
+    if (typeof span === 'object') last = span[breakpoint] ?? last;
+    if (last === 0) hidden.push(breakpoint);
+  }
+  return hidden.length ? hidden.join(' ') : undefined;
+}
+
 const styled = (vars: Vars, style: CSSProperties | undefined): CSSProperties | undefined => (Object.keys(vars).length ? ({ ...vars, ...style } as CSSProperties) : style);
 
 export interface GridProps extends HTMLAttributes<HTMLDivElement> {
@@ -94,7 +106,8 @@ export interface GridItemProps extends HTMLAttributes<HTMLDivElement> {
    * `'full'`: the item takes a whole row at every column count (a TextArea, a
    * section title). A number: how many of the Grid's `columns` it takes, at
    * most all of them, or one number per viewport breakpoint
-   * (`{ base: 24, md: 12 }`). A numeric span, `offset` or `order` on any item
+   * (`{ base: 24, md: 12 }`); `0` hides the item. A numeric span, `offset`,
+   * `order`, `grow` or `basis` on any item
    * keeps the Grid at its `columns` instead of dropping them.
    */
   readonly span?: 'full' | Responsive<number> | undefined;
@@ -102,6 +115,16 @@ export interface GridItemProps extends HTMLAttributes<HTMLDivElement> {
   readonly offset?: Responsive<number> | undefined;
   /** Visual position among the items (CSS `order`); reading and Tab order stay the DOM's. Default 0. */
   readonly order?: Responsive<number> | undefined;
+  /**
+   * Takes a share of the space its row has left: `true` is one share, a number
+   * that many. Without a `span` or `basis` the item starts from no width.
+   */
+  readonly grow?: boolean | number | undefined;
+  /**
+   * Inline size of the item instead of a number of columns: pixels, a CSS
+   * length, or `'auto'` for the size of its content. Wins over `span`.
+   */
+  readonly basis?: number | string | undefined;
   /**
    * Block alignment of the item in its row. Default: the item fills the row
    * height, its content at the top. `'end'` lines the item's bottom up with
@@ -115,11 +138,14 @@ export interface GridItemProps extends HTMLAttributes<HTMLDivElement> {
 
 /** A Grid cell (`.salmon-grid-item`) for spanning columns or a row, moving or aligning one item. */
 export function GridItem(props: GridItemProps): ReactElement {
-  const { span, offset, order, align, className, style, ...rest } = props;
+  const { span, offset, order, grow, basis, align, className, style, ...rest } = props;
   const vars: Vars = {};
   if (span !== 'full') assign(vars, 'span', span);
   assign(vars, 'offset', offset);
   assign(vars, 'order', order);
+  if (grow) vars['--salmon-grid-own-grow'] = Number(grow);
+  if (basis !== undefined) vars['--salmon-grid-own-basis'] = typeof basis === 'number' ? `${basis}px` : basis;
+  else if (grow && span === undefined) vars['--salmon-grid-own-basis'] = '0px';
   const cells = Object.keys(vars).length > 0;
   const responsive = [span, offset, order].some((value) => typeof value === 'object');
   return (
@@ -129,6 +155,8 @@ export function GridItem(props: GridItemProps): ReactElement {
       style={styled(vars, style)}
       data-span={span === 'full' ? span : undefined}
       data-cells={cells ? '' : undefined}
+      data-flex={grow || basis !== undefined ? '' : undefined}
+      data-hidden={hiddenAt(span)}
       data-responsive={responsive ? '' : undefined}
       data-align={align}
     />

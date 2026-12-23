@@ -115,16 +115,25 @@ usual 12 or 24 column system, without separate row and column components:
 
 - `span` is the number of columns, at most all of them. An item, or another
   child, without one takes a single column.
+- `span={0}` hides the item, at one breakpoint with
+  `span={{ base: 0, md: 8 }}`.
+- `grow` gives the item the space left in its row (`true`), or a number of
+  shares of it. `basis` is a width of its own in place of columns: pixels, a
+  CSS length or `'auto'`.
 - `offset` leaves columns empty before the item, and `order` moves it among the
   others visually; screen readers and the Tab key keep the DOM order.
-- Each takes a number, or one per viewport breakpoint
+- `span`, `offset` and `order` take a number, or one per viewport breakpoint
   (`{ base: 24, md: 12 }`).
 - On the Grid, `justify` (`'start'`, `'center'`, `'end'`, `'between'`,
   `'around'`, `'evenly'`) distributes a row that does not fill the columns,
   and `wrap={false}` keeps all items on one row.
 
-For a row where one item takes the space left, use a horizontal
-[`Stack`](/docs/layout/stack) with `Stack.Item grow`.
+```tsx
+<Grid columns={24}>
+  <Grid.Item basis={200}>…</Grid.Item>
+  <Grid.Item grow>…</Grid.Item>
+</Grid>
+```
 
 ## The breakpoint in JavaScript
 
