@@ -21,6 +21,7 @@ export type {
 export type {
   DropdownEventSource as TreeSelectEventSource,
   DropdownIcons as TreeSelectIcons,
+  DropdownMoreValuesRenderProps as TreeSelectMoreValuesRenderProps,
   DropdownOpenChangeEvent as TreeSelectOpenChangeEvent,
   DropdownOpenChangeReason as TreeSelectOpenChangeReason,
   DropdownPartProps as TreeSelectPartProps,

@@ -43,7 +43,8 @@ reports the whole next array, with `reason` `'select'`, `'deselect'`,
 | Summarize many values | `valueDisplay="count"` (`localeText.selectedCount`, plural through `Intl.PluralRules`) or `maxVisibleValues` with "+N"; `maxVisibleValues="responsive"` leaves the cut to the trigger's width (the text ends in an ellipsis) |
 
 The text display shows up to `maxVisibleValues` labels (default 100), then
-"+N", so a select all over 100,000 items costs no label work.
+"+N", so a select all over 100,000 items costs no label work. `renderMoreValues({ count, items, labels })` replaces
+"+N"; `items` and `labels` belong to the values left out.
 
 ## Design notes
 

@@ -11,7 +11,7 @@
 // a lazy chunk loaded after mount.
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
-import { Adornment, changeEvent, controlClass, controlData, HiddenSelect, Icon, ICON_CHEVRON, isImeKey, TriggerSizer, ICON_X, joinLabels, preventFocusLoss, resolvePopupContext, rootClass, sourceOf, useFitCount, type PopupContext } from '../dropdown/core.js';
+import { Adornment, changeEvent, controlClass, controlData, HiddenSelect, Icon, ICON_CHEVRON, isImeKey, TriggerSizer, ICON_X, joinLabels, moreValues, preventFocusLoss, resolvePopupContext, rootClass, sourceOf, useFitCount, type PopupContext } from '../dropdown/core.js';
 import type { DropdownEventSource, DropdownOpenChangeEvent, DropdownOpenChangeReason, DropdownValueChangeEvent, DropdownValueChangeReason } from '../dropdown/types.js';
 import { checkedByStrategy } from '../internal/checked-strategy.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
@@ -182,6 +182,7 @@ export function TreeSelect<Item = unknown>(ownProps: TreeSelectProps<Item>): Rea
     locale: ownLocale,
     renderItem: _renderItem,
     renderValue,
+    renderMoreValues,
     renderEmpty: _renderEmpty,
     renderError: _renderError,
     renderLoading: _renderLoading,
@@ -682,7 +683,7 @@ export function TreeSelect<Item = unknown>(ownProps: TreeSelectProps<Item>): Rea
   else {
     const max = typeof maxVisibleValues === 'number' ? maxVisibleValues : responsive ? fit.count : 100;
     const shown = values.slice(0, max);
-    const more = values.length > max ? text.moreValues(values.length - max) : responsive && fit.measuring ? text.moreValues(values.length) : null;
+    const more = values.length > max || (responsive && fit.measuring) ? moreValues(renderMoreValues, text, values.length > max ? values.slice(max) : values, itemsFor, labelFor) : null;
     if (valueDisplay === 'chips') {
       display = (
         <>
@@ -704,7 +705,15 @@ export function TreeSelect<Item = unknown>(ownProps: TreeSelectProps<Item>): Rea
       );
     } else {
       const joined = joinLabels(shown.map(labelFor), valueSeparator, locale);
-      display = more !== null ? `${joined} ${more}` : joined;
+      if (more === null) display = joined;
+      else
+        display = renderMoreValues ? (
+          <>
+            {joined} {more}
+          </>
+        ) : (
+          `${joined} ${more as string}`
+        );
     }
   }
 
@@ -786,8 +795,11 @@ export function TreeSelect<Item = unknown>(ownProps: TreeSelectProps<Item>): Rea
         }}
       >
         <Adornment>{startAdornment}</Adornment>
-        <span ref={valueRef} data-fit-line={responsive ? '' : undefined} className={partClass('salmon-tree-select-value', classNames, 'value')} style={styles?.value}>
-          {display}
+        <span className="salmon-tree-select-cell">
+          <span ref={valueRef} data-fit-line={responsive ? '' : undefined} className={partClass('salmon-tree-select-value', classNames, 'value')} style={styles?.value}>
+            {display}
+          </span>
+          <TriggerSizer className="salmon-tree-select-sizer" count={model.count} labelAt={sizerLabel} placeholder={placeholder} clearable={clearable} />
         </span>
         <Adornment end>{endAdornment}</Adornment>
         {showTrigger && icons?.trigger !== null ? (
@@ -796,7 +808,6 @@ export function TreeSelect<Item = unknown>(ownProps: TreeSelectProps<Item>): Rea
           </span>
         ) : null}
       </button>
-      <TriggerSizer className="salmon-tree-select-sizer" count={model.count} labelAt={sizerLabel} placeholder={placeholder} clearable={clearable} />
       {clearable && !empty && !disabled && !readOnly ? (
         <button type="button" tabIndex={-1} className="salmon-tree-select-clear" aria-label={text.clear} onPointerDown={preventFocusLoss} onClick={(event) => clear(sourceOf(event))}>
           {icons?.clear ?? <Icon d={ICON_X} />}

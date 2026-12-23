@@ -16,6 +16,7 @@ export type {
   DropdownItemGroup as ComboboxItemGroup,
   DropdownItemRenderProps as ComboboxItemRenderProps,
   DropdownLocaleText as ComboboxLocaleText,
+  DropdownMoreValuesRenderProps as ComboboxMoreValuesRenderProps,
   DropdownOpenChangeEvent as ComboboxOpenChangeEvent,
   DropdownOpenChangeReason as ComboboxOpenChangeReason,
   DropdownPart as ComboboxPart,

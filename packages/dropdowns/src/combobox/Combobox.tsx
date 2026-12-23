@@ -14,7 +14,7 @@ import type { DropdownValue } from '../dropdown/types.js';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { isRtl } from '@salmonui/core/internal/position';
 import { DEV } from '@salmonui/core/internal/dev';
-import { Adornment, changeEvent, controlClass, controlData, isImeKey, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, ICON_CHEVRON, ICON_X, partClass, partStyle, preventFocusLoss, rootClass, sourceOf, Spinner, useDropdownController, useFitCount } from '../dropdown/core.js';
+import { Adornment, changeEvent, controlClass, controlData, isImeKey, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, ICON_CHEVRON, ICON_X, moreValues, partClass, partStyle, preventFocusLoss, rootClass, sourceOf, Spinner, useDropdownController, useFitCount } from '../dropdown/core.js';
 import { DROPDOWN_DEFAULT_LOCALE_TEXT } from '../dropdown/locale.js';
 import { useLocale, useLocaleText } from '@salmonui/core/internal/locale';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
@@ -131,6 +131,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
     closeOnSelect,
     maxVisibleValues,
     renderChip,
+    renderMoreValues,
     getChipProps,
     className,
     style,
@@ -624,7 +625,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
           })}
           {values.length > max || fit.measuring ? (
             <span role="listitem" data-fit-more={responsive ? '' : undefined} className="salmon-combobox-chip salmon-combobox-more">
-              {text.moreValues(values.length > max ? values.length - max : values.length)}
+              {moreValues(renderMoreValues, text, values.length > max ? values.slice(max) : values, ctl.itemsFor, ctl.labelFor)}
             </span>
           ) : null}
         </span>

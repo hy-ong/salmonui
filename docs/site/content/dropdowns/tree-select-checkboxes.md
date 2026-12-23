@@ -78,7 +78,8 @@ controlled `value` holding every node value.
 | A count or custom summary (such as "3 item(s) selected") | `valueDisplay="count"` (`localeText.selectedCount`), or `renderValue({ items, labels })` |
 
 `maxVisibleValues` caps the labels or chips shown; the rest become a
-"+N" summary (`localeText.moreValues`). Chips are not interactive: remove
+"+N" summary (`localeText.moreValues`, or `renderMoreValues({ count, items,
+labels })` for your own content). Chips are not interactive: remove
 a value by unchecking it in the popup, or clear everything with
 `clearable`.
 

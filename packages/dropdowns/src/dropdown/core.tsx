@@ -26,7 +26,7 @@ import { portalScopeOf } from '@salmonui/core/internal/modal-host';
 import { pressSource } from '@salmonui/core/internal/press';
 import { DROPDOWN_DEFAULT_LOCALE_TEXT } from './locale.js';
 import { isRtl } from '@salmonui/core/internal/position';
-import type { DropdownCommonProps, DropdownControlProps, DropdownEventSource, DropdownLocaleText, DropdownPart, DropdownPartProps, DropdownValue, DropdownValueChangeEvent, DropdownValueChangeReason, RemoteSource } from './types.js';
+import type { DropdownCommonProps, DropdownControlProps, DropdownEventSource, DropdownLocaleText, DropdownMoreValuesRenderProps, DropdownPart, DropdownPartProps, DropdownValue, DropdownValueChangeEvent, DropdownValueChangeReason, RemoteSource } from './types.js';
 
 export { OVERSCAN };
 /** Above this many entries the list is windowed unless `virtualization={false}`. */
@@ -724,6 +724,20 @@ export function joinLabels(labels: readonly string[], separator: string | undefi
   return new Intl.ListFormat(locale, { type: 'conjunction', style: 'narrow' }).format(labels);
 }
 
+/** The "+N" of the `hidden` values, or what `render` (`renderMoreValues`) draws for them. */
+export function moreValues<Item>(render: ((props: DropdownMoreValuesRenderProps<Item>) => ReactNode) | undefined, text: Pick<DropdownLocaleText, 'moreValues'>, hidden: readonly DropdownValue[], itemsFor: (values: readonly DropdownValue[]) => readonly Item[], labelFor: (value: DropdownValue) => string): ReactNode {
+  if (!render) return text.moreValues(hidden.length);
+  return render({
+    count: hidden.length,
+    get items() {
+      return itemsFor(hidden);
+    },
+    get labels() {
+      return hidden.map(labelFor);
+    },
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Forms
 // ---------------------------------------------------------------------------
@@ -748,10 +762,11 @@ const noop = (): void => {};
  * accessibility tree; an invalid submit moves focus to the visible control.
  */
 /**
- * The trigger's width source, like a native `<select>`: the longest option
+ * The value's width source, like a native `<select>`: the longest option
  * labels (by length, read once per data change) and the placeholder, laid
- * out invisibly in the trigger's grid cell, so a Select without a set width
- * fits its widest option and keeps that width as the value changes. The
+ * out invisibly in the grid cell of the value, between the adornments and
+ * the chevron, so a Select without a set width fits its widest option and
+ * keeps that width as the value changes. The
  * labels are drawn by `::before { content: attr(data-label) }`, not text
  * nodes, so they stay out of the control's `textContent` (and of queries by
  * text, find in page and copy).
