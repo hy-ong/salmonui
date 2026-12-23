@@ -16,9 +16,9 @@ import '@salmonui/notifications/badge/styles.css';
 </Badge>;
 ```
 
-`Badge` is a server component: the entry has no `"use client"` directive, no
-hooks and no client JavaScript, so a React Server Component renders it
-directly. It has two modes, chosen by its props:
+`Badge` renders in Server Components: the entry has no `"use client"` directive
+and no hooks. A small client island reads the default size of a
+`ConfigProvider`. It has two modes, chosen by its props:
 
 - **Inline** (no `content`, no `dot`): `children` is the badge text, rendered
   in a `<span class="salmon-badge">`. Use it inside any content: a table cell,
@@ -42,7 +42,8 @@ directly. It has two modes, chosen by its props:
   `'circle'` for a single character or digit.
 - `size`: `'md'` (default, 20px high) or `'sm'` (16px high, 10px text; an
   overlay dot shrinks from 10px to 6px). It does not change the text of a
-  status dot.
+  status dot. The size of a `ConfigProvider` is the default; its `'lg'` shows
+  as `'md'`.
 - `color`: any CSS color, winning over the color of `tone`, in every variant
   and on overlay dots. Solid fills get black or white text by the lightness of
   the color; soft fills are a 14% tint with the primary text color.

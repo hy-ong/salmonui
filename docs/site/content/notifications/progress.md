@@ -145,7 +145,7 @@ Not included, on purpose:
 
 `Progress` and `Meter` render in Server Components: the subpath has no
 `"use client"` directive, they use no hooks, and the server HTML is final
-(no measurement). The root element is a small client island that reads the
-default size.
+(no measurement). Small client islands read the default size of a
+`ConfigProvider`, which also sets the diameter of the round shapes.
 
 API reference: [`@salmonui/notifications/progress`](/docs/reference/notifications/progress).

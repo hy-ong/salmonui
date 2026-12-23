@@ -9,6 +9,7 @@ import { fillEmpty, layoutFrame, n2, numberFormatter, readField, seriesColor, ta
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale } from '@salmonui/core/internal/locale';
 import { formatMessage, type LocaleMessage } from '../internal/message.js';
+import { emptyContent } from '../internal/viz/empty.js';
 import { VizFigure } from '../internal/viz/figure.js';
 import { changeEvent, FrameTitles, pointerSource, surfaceStyle, toDrawing, toggleIn, useFrame, useVizInstance, type Frame, type VizChangeSource } from '../internal/viz/frame.js';
 import { isShortcut } from '../internal/viz/keyboard.js';
@@ -73,6 +74,8 @@ export interface GeometryInput {
 }
 
 export interface AccumulationFigureProps {
+  /** Component name for `renderEmpty` of `ConfigProvider`. */
+  readonly name: string;
   readonly base: AccumulationBaseProps;
   readonly series?: readonly AccumulationSeries[] | undefined;
   /** Root class (`salmon-pie-chart`). */
@@ -270,6 +273,7 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
 
   const describe = (p: AccumulationPoint) => `${p.label}: ${format(p.value)}, ${pct(p.fraction)}`;
   const visibleCount = outer.items.filter((it) => it.value > 0 && !hidden.has(it.index)).length;
+  const empty = visibleCount === 0 ? emptyContent(props.name, base.renderEmpty) : undefined;
   const multi = rings.length > 1;
   const summary =
     base.description ??
@@ -367,14 +371,14 @@ export function AccumulationFigure(props: AccumulationFigureProps): ReactNode {
             ))}
           </g>
         ) : null}
-        {visibleCount === 0 ? (
+        {visibleCount === 0 && empty === undefined ? (
           <text className="salmon-viz-empty" x={n2(layout.plot.x + layout.plot.width / 2)} y={n2(layout.plot.y + layout.plot.height / 2)} textAnchor="middle">
             {text.noData}
           </text>
         ) : null}
         {layout.legend ? <LegendSvg layout={layout.legend} items={legendItems} page={legendPager.page} /> : null}
       </svg>
-      {visibleCount === 0 && base.renderEmpty ? <div className="salmon-accumulation-empty">{base.renderEmpty()}</div> : null}
+      {empty === undefined ? null : <div className="salmon-accumulation-empty">{empty}</div>}
       {geo.overlay}
       {base.annotations?.map((a, i) => (
         <div key={i} className="salmon-viz-annotation" style={{ left: place(a.x, size.width), top: place(a.y, size.height) }}>

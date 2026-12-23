@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
+import { ConfigProvider } from '@salmonui/core/config';
 import { Badge, BadgeRibbon, type BadgeProps } from '@salmonui/notifications/badge';
 import { Alert, Message, type MessageProps } from '@salmonui/notifications/message';
 
@@ -28,10 +29,17 @@ describe('Badge markup', () => {
     assert.equal(attr(custom, 'title'), 'hint');
   });
 
-  it('a server component renders it without a client boundary (plain function call, no hooks, no "use client")', () => {
+  it('takes the size of ConfigProvider after its own, in every mode', () => {
+    const small = (props: BadgeProps) => attr(html(h(ConfigProvider, { size: 'sm' }, h(Badge, props))), 'data-size');
+    assert.equal(small({ children: 'x' }), 'sm');
+    assert.equal(small({ content: 3 }), 'sm');
+    assert.equal(small({ children: 'x', render: (props) => h('a', props) }), 'sm');
+    assert.equal(small({ children: 'x', size: 'md' }), 'md');
+  });
+
+  it('a server component renders it (plain function call, no hooks, no "use client")', () => {
     // Called outside React rendering: any hook would throw here.
     const element = Badge({ children: 'Paid', tone: 'success' }) as ReactElement<{ className: string }>;
-    assert.equal(element.type, 'span');
     assert.equal(element.props.className, 'salmon-badge');
     const overlay = Badge({ content: 3, children: 'Inbox' }) as ReactElement;
     assert.equal(overlay.type, 'span');

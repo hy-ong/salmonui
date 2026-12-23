@@ -26,6 +26,7 @@ export function PieChart(props: PieChartProps): ReactNode {
   const text = { ...ACC_TEXT, pieChart: 'Pie chart', doughnutChart: 'Doughnut chart', others: 'Others', summary: '{chart}, {count} slices.', ...useLocaleText('pieChart', props.text) };
   return (
     <AccumulationFigure
+      name="PieChart"
       base={props}
       series={props.series}
       family="salmon-pie-chart"

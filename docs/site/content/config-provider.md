@@ -39,10 +39,10 @@ text. Colors, density and fonts stay in
 
 | Setting | Components |
 | --- | --- |
-| `size` | Every field, Button, ToggleButton, ButtonGroup, ToggleButtonGroup, SegmentedControl, MenuButton, SplitButton, Tag, TagGroup, Tabs, Accordion, Stepper, Pager, Table, List, Descriptions, Compact.Addon, Avatar, Spinner, SkeletonAvatar, SkeletonButton, SkeletonInput, linear Progress and Meter, DateField, TimeField |
+| `size` | Every field, Button, ToggleButton, ButtonGroup, ToggleButtonGroup, SegmentedControl, MenuButton, SplitButton, Tag, TagGroup, Tabs, Accordion, Stepper, Pager, Table, List, Descriptions, Compact.Addon, Avatar, Spinner, SkeletonAvatar, SkeletonButton, SkeletonInput, Badge, Progress and Meter, DateField, TimeField |
 | `disabled` | Every field, Button, ToggleButton, ButtonGroup, ToggleButtonGroup, SegmentedControl, PeriodSelector, MenuButton, SplitButton, Tag, TagGroup, Tabs, Accordion, Pager, Toolbar, TreeView, Breadcrumbs, Splitter, Calendar, RangeCalendar, DateField, TimeField, InlineEdit, MarkdownEditor, RichTextEditor, QueryBuilder, RangeSelector, Conversation.Composer |
 | `variant` | TextField, SearchField, TextArea, NumberField, MaskedField, ColorField, OtpField, Select, Combobox, AutoComplete, Cascader, TreeSelect, DatePicker, DateRangePicker, TimePicker, TimeRangePicker |
-| `renderEmpty` | Select, Combobox, Cascader, TreeSelect, Listbox, Transfer, Mention, DataGrid, List |
+| `renderEmpty` | Select, Combobox, Cascader, TreeSelect, Listbox, Transfer, Mention, DataGrid, List, Chart (also inside StockChart and BulletChart), PieChart, FunnelChart, Conversation |
 | `popupContainer` | Popover, Popconfirm, Tooltip, Tour, Dialog with `modal={false}`, MenuButton, SplitButton, ContextMenu, Select, Combobox, AutoComplete, Cascader, TreeSelect, Mention, ColorPicker, InlineEdit, the menus of Tabs, Toolbar, MarkdownEditor and DataGrid, the tooltips of Gantt and Scheduler |
 | `spinnerIndicator` | Spinner |
 

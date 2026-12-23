@@ -218,7 +218,8 @@ it.
 `layout="compact"` puts every message at the inline start, as in a team
 chat log; the default
 `'bubbles'` aligns your own messages to the inline end. `renderEmpty()`
-renders when there are no messages.
+renders when there are no messages; without it, the one of a
+`ConfigProvider` does.
 
 `renderItem({ message, index, defaultItem })` renders the content of each
 item. Return `defaultItem` wrapped or decorated, or compose

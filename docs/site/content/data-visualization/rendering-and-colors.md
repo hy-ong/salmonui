@@ -25,8 +25,9 @@ is a multi-thumb slider.
 Data is a plain array on every data-bound component, with per-series
 `data` on `Chart` and dotted field paths (`'price.close'`) everywhere a
 field is named. An empty chart keeps its axes and shows the
-localized `text.noData`, or `renderEmpty()` on `Chart`, `StockChart` and
-`PieChart`.
+localized `text.noData`, or `renderEmpty()` on `Chart`, `StockChart`,
+`PieChart` and `FunnelChart`, else the one of a
+[`ConfigProvider`](/docs/data-grid/config-provider).
 
 <!-- demo: chart-rendering -->
 
