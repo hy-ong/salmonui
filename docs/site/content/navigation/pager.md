@@ -53,12 +53,17 @@ styles, so pages without them load no extra CSS.
 <Pager size="sm" variant="outline" totalCount={96} pageSize={25} showInfo={false} />
 ```
 
-`pageSizeOptions` adds the page size control: `true` offers
-10, 20, 50 and 100 (the Data Grid defaults), an array offers
-its own values, and `'all'` makes one page of every item. A `pageSize`
-outside the options is still shown as the selected value.
-`pageSizeThreshold={50}` shows the control only when the total is greater
-than 50 (it stays while the total is unknown).
+The page size control appears once the total is greater than 50, offering
+10, 20, 50 and 100 (the Data Grid defaults). `pageSizeThreshold` changes
+that limit. It does not appear by itself while the total is unknown, in
+`simple` mode, or when `pageSize` is passed without `onPageSizeChange`.
+`pageSizeOptions={false}` removes it.
+
+Passing `pageSizeOptions` shows the control at any total: `true` offers the
+four defaults, an array offers its own values, and `'all'` makes one page of
+every item. A `pageSize` outside the options is still shown as the selected
+value. With `pageSizeThreshold` as well, the control shows only when the
+total is greater than it (it stays while the total is unknown).
 
 `pageJump` adds a "Go to page" field after the page size control. It shows
 the current page; type a page and press Enter, or leave the field, to go

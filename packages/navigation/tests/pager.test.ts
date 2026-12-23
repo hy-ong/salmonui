@@ -236,8 +236,18 @@ describe('Pager server markup', () => {
     const odd = pager({ pageSizeOptions: [20, 50], pageSize: 30 });
     assert.match(odd, /<option value="30" selected="">30<\/option>/, 'a page size outside the options is still shown');
     assert.match(pager({ pageSizeOptions: ['all', 10], pageSize: 1000 }), /<option value="all" selected="">All<\/option>/);
-    assert.doesNotMatch(pager({}), /<select/);
     assert.doesNotMatch(pager({ pageSizeOptions: ['all', 10], totalCount: null }), /value="all"/);
+  });
+
+  it('without pageSizeOptions the select appears above pageSizeThreshold (default 50)', () => {
+    assert.match(pager({ totalCount: 60 }), /<option value="10" selected="">10<\/option><option value="20">/);
+    assert.doesNotMatch(pager({ totalCount: 50 }), /<select/);
+    assert.match(pager({ totalCount: 30, pageSizeThreshold: 20 }), /<select/);
+    assert.doesNotMatch(pager({ pageSizeOptions: false }), /<select/);
+    assert.doesNotMatch(pager({ simple: true }), /<select/);
+    assert.doesNotMatch(pager({ totalCount: null }), /<select/);
+    assert.doesNotMatch(pager({ pageSize: 10 }), /<select/);
+    assert.match(pager({ pageSize: 10, onPageSizeChange: () => {} }), /<select/);
   });
 
   it('renderPageSize replaces the native select (seam for the Dropdowns Select)', () => {

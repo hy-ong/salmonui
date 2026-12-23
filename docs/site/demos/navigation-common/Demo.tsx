@@ -19,7 +19,7 @@ const TEXT = {
   en: {
     breadcrumbs: { label: 'Breadcrumb' },
     tabs: { scrollBackward: 'Scroll tabs backward', scrollForward: 'Scroll tabs forward' },
-    pager: { label: 'Pagination', nextPage: 'Next page', previousPage: 'Previous page', pagerInfo: '{page} of {pageCount} pages' },
+    pager: { label: 'Pagination', nextPage: 'Next page', previousPage: 'Previous page', pagerInfo: '{page} of {pageCount} pages', pageSize: 'Items per page' },
     crumbs: ['Home', 'Reports', 'Sales'],
     tabNames: ['Overview', 'Regions', 'Products', 'Channels', 'Forecast', 'Returns', 'Archive'],
     showing: 'Showing page',
@@ -27,7 +27,7 @@ const TEXT = {
   de: {
     breadcrumbs: { label: 'Brotkrumen' },
     tabs: { scrollBackward: 'Tabs zurück blättern', scrollForward: 'Tabs vor blättern' },
-    pager: { label: 'Seitennavigation', nextPage: 'Nächste Seite', previousPage: 'Vorherige Seite', pagerInfo: 'Seite {page} von {pageCount}' },
+    pager: { label: 'Seitennavigation', nextPage: 'Nächste Seite', previousPage: 'Vorherige Seite', pagerInfo: 'Seite {page} von {pageCount}', pageSize: 'Einträge pro Seite' },
     crumbs: ['Start', 'Berichte', 'Umsatz'],
     tabNames: ['Übersicht', 'Regionen', 'Produkte', 'Kanäle', 'Prognose', 'Retouren', 'Archiv'],
     showing: 'Seite',
