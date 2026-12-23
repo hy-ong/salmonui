@@ -1,6 +1,18 @@
 /* @salmonui/react/tooltip: Tooltip content and arrow. Self-contained; logical properties
    except where the resolved physical side (`data-side`) positions the arrow. */
 
+/* A touch long press opens it: no callout and no text selection under the finger. */
+[data-salmon-long-press] {
+  -webkit-touch-callout: none;
+}
+
+@media (pointer: coarse) {
+  [data-salmon-long-press] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
 .salmon-tooltip {
   box-sizing: border-box;
   inset: 0 auto auto 0;
