@@ -206,7 +206,7 @@ export function Tour(props: TourProps): ReactNode {
   return (
     <>
       <template ref={marker} />
-      {container ? <TourSurface {...props} container={container} close={(reason, step) => setOpen(false, Object.freeze({ reason, step }))} /> : null}
+      {container ? <TourSurface {...props} container={container} lockScroll={props.lockScroll ?? (props.container == null || props.container === container.ownerDocument.body)} close={(reason, step) => setOpen(false, Object.freeze({ reason, step }))} /> : null}
     </>
   );
 }
@@ -280,12 +280,13 @@ function TourBackdrop({ container, target, mask, gapX, gapY, radius, interactive
 
 interface SurfaceProps extends TourProps {
   readonly container: Element;
+  readonly lockScroll: boolean;
   readonly close: (reason: TourOpenChangeReason, step: number) => void;
 }
 
 /** The open tour. Mounted per opening, so an uncontrolled step starts over. */
 function TourSurface(props: SurfaceProps): ReactElement {
-  const { steps, container, close, onFinish, renderIndicators, renderActions, keyboard = true } = props;
+  const { steps, container, lockScroll, close, onFinish, renderIndicators, renderActions, keyboard = true } = props;
   const [index, setIndex] = useControllableState(props.step, props.defaultStep ?? 0, props.onStepChange, 'Tour step');
   const count = steps.length;
   const step = Math.min(Math.max(0, index), count - 1);
@@ -311,7 +312,6 @@ function TourSurface(props: SurfaceProps): ReactElement {
   const arrow = !centered && (current.arrow ?? props.arrow ?? true);
   const closable = current.closeButton ?? props.closeButton ?? true;
 
-  const lockScroll = props.lockScroll ?? (props.container == null || props.container === container.ownerDocument.body);
   useLayoutEffect(() => (lockScroll ? lockPageScroll(container.ownerDocument) : undefined), [lockScroll, container]);
 
   // The middle of the target or the screen, as a point the panel is placed below at half its height up.
