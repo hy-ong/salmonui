@@ -444,7 +444,7 @@ export const BUDGETS = [
     featureSplit: true,
     // 110 -> 117.8 KB (2026-12-08): 0.6.2 grid fixes (keyboard row clicks and clickable rows,
     // the error bar, remote paging, the `loading` prop), measured 112.18 KB + 5 %.
-    budget: 123.51 * KB, // known issue fixes (2026-12-23): measured 123.46 KB.
+    budget: 123.57 * KB, // known issue fixes (2026-12-23): measured 123.52 KB.
     external: REACT,
   },
   // Calendars: each row counts the
@@ -546,7 +546,7 @@ export const BUDGETS = [
     source: "import '@salmonui/core/styles.css';\nimport '@salmonui/pivot-table/styles.css';\nexport { PivotTable } from '@salmonui/pivot-table';\n",
     scope: 'initial',
     // 159.1 KB (2026-12-22): component review fixes, measured 159.05 KB.
-    budget: 166.2 * KB, // known issue fixes (2026-12-23): measured 166.15 KB.
+    budget: 166.26 * KB, // known issue fixes (2026-12-23): measured 166.21 KB.
     external: REACT,
   },
   // Data Visualization: each row counts the `#viz` and

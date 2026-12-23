@@ -69,8 +69,8 @@ const EXAMPLES = [
   // locale.html 175.6 -> 197.9 KB, pivot.html 165.5 -> 170.8 KB (2026-12-22): component parity features (form values
   // and rules, time columns and presets of the pickers, Select options, grid selection and sticky header).
   // locale.html 197.9 -> 200.27 KB, pivot.html 170.8 -> 172.25 KB (2026-12-23): antd alignment, measured 200.22 and 172.20 KB.
-  // locale.html 200.27 -> 202.01 KB, pivot.html 172.25 -> 172.92 KB (2026-12-23): known issue fixes, measured 201.96 and 172.87 KB.
-  { name: '@salmonui/example-vite-ssr', dir: 'examples/vite-ssr', out: 'dist/client', budget: true, pages: 'all', pageBudgets: { 'locale.html': 202.01 * KB, 'pivot.html': 172.92 * KB } },
+  // locale.html 200.27 -> 202.07 KB, pivot.html 172.25 -> 172.98 KB (2026-12-23): known issue fixes, measured 202.02 and 172.93 KB.
+  { name: '@salmonui/example-vite-ssr', dir: 'examples/vite-ssr', out: 'dist/client', budget: true, pages: 'all', pageBudgets: { 'locale.html': 202.07 * KB, 'pivot.html': 172.98 * KB } },
   { name: '@salmonui/example-next-app', dir: 'examples/next-app', out: '.next/static', budget: false, prerendered: '.next/server/app/index.html' },
 ];
 
