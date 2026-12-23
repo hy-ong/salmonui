@@ -1,13 +1,14 @@
 /* `variant` and `warning` of a dropdown control (the element with the frame), shared by Select, Combobox,
    TreeSelect and Cascader. filled: a fill instead of the border until focus. borderless: neither. underlined: only
    the bottom edge, square corners. A module of its own after the family modules: its cascade layer outranks their
-   frame rules. */
-.salmon-dropdown-control[data-variant='filled']:not(:disabled) {
+   frame rules. The root around the frame carries `data-disabled` (the Combobox frame is a `<div>`, which
+   `:disabled` never matches). State borders come last, at the specificity of the focus border. */
+.salmon-dropdown-control[data-variant='filled']:not([data-disabled] > *) {
   border-color: transparent;
   background: var(--salmon-surface-sunken);
 }
 
-.salmon-dropdown-control[data-variant='filled']:not(:disabled):hover {
+.salmon-dropdown-control[data-variant='filled']:not([data-disabled] > *):hover:not(:focus-within) {
   background: var(--salmon-surface-hover);
 }
 
@@ -22,7 +23,7 @@
   background: transparent;
 }
 
-.salmon-dropdown-control[data-variant='filled']:not(:disabled):is(:focus-visible, :focus-within) {
+.salmon-dropdown-control[data-variant='filled']:focus-within {
   border-color: var(--salmon-border-selected);
   background: var(--salmon-surface-raised);
 }
@@ -33,11 +34,11 @@
   box-shadow: 0 1px 0 0 var(--salmon-border-selected);
 }
 
-.salmon-dropdown-control[data-warning]:not(:disabled, [data-variant='borderless']) {
+.salmon-dropdown-control[data-warning]:not([data-disabled] > *, [data-variant='borderless']) {
   border-color: var(--salmon-color-warning-border);
 }
 
-.salmon-dropdown-control:is([aria-invalid='true'], :has(> [aria-invalid='true'])):not(:disabled, [data-variant='borderless']) {
+.salmon-dropdown-control:is([aria-invalid='true'], :has(> [aria-invalid='true'])):not([data-disabled] > *, [data-variant='borderless']) {
   border-color: var(--salmon-state-invalid);
 }
 

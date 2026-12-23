@@ -190,8 +190,13 @@
   white-space: nowrap;
 }
 
-.salmon-cascader[data-responsive] .salmon-cascader-value {
+.salmon-cascader[data-responsive]:not([data-empty]) .salmon-cascader-value {
   flex-wrap: nowrap;
+}
+
+/* The chips keep their width: it is what the fit is measured by. */
+.salmon-cascader[data-responsive] .salmon-cascader-value > * {
+  flex: none;
 }
 
 .salmon-cascader-search {

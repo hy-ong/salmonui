@@ -456,7 +456,7 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
     return it === undefined ? String(v) : ctl.labelOf(it);
   });
   const responsive = multiple && maxVisibleValues === 'responsive';
-  const fit = useFitCount(fieldRef, values.length, responsive ? `${size}|${maxChipLength}|${labels.join('|')}` : '', responsive);
+  const fit = useFitCount(fieldRef, values.length, responsive ? `${size}|${maxChipLength}|${disabled || readOnly}|${labels.join('|')}` : '', responsive);
   const maxChips = typeof maxVisibleValues === 'number' ? maxVisibleValues : responsive ? fit.count : values.length;
 
   const focusChip = (index: number): void => {
@@ -697,9 +697,9 @@ export function Combobox<Item = unknown>(props: ComboboxProps<Item> & { readonly
     },
     onPaste: (event) => {
       dom.onPaste?.(event as never);
-      // A single-line input drops the line breaks of pasted text, so text split at them is read here.
+      // A single-line input drops the line breaks of pasted text, so a separator that has one is applied here.
       const pasted = event.clipboardData.getData('text');
-      if (event.defaultPrevented || readOnly || !tokenSeparators || !/[\r\n]/.test(pasted)) return;
+      if (event.defaultPrevented || readOnly || !tokenSeparators?.some((s) => /[\r\n]/.test(s)) || !/[\r\n]/.test(pasted)) return;
       const el = event.currentTarget;
       if (addTokens(el.value.slice(0, el.selectionStart ?? 0) + pasted.replace(/\r\n?/g, '\n') + el.value.slice(el.selectionEnd ?? 0))) event.preventDefault();
     },
