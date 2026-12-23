@@ -215,7 +215,7 @@ const SERVER_COMPONENT_ENTRIES = {
   '@salmonui/layout/table': 'server-safe',
   '@salmonui/layout/card': 'server-safe',
   '@salmonui/layout/timeline': 'server-safe',
-  '@salmonui/layout/list': 'server-safe',
+  '@salmonui/layout/list': 'island',
   '@salmonui/layout/divider': 'server-safe',
   '@salmonui/layout/descriptions': 'server-safe',
   '@salmonui/layout/statistic': 'island',
