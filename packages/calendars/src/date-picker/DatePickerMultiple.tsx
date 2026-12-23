@@ -19,6 +19,7 @@ import {
   focusFirst,
   formatText,
   FormValue,
+  inPicker,
   panelProps,
   PickerLabel,
   PickerWarning,
@@ -185,7 +186,7 @@ export function DatePickerMultiple(ownProps: DatePickerMultipleProps) {
     focus: focusControl,
     blur: () => {
       const el = rootRef.current?.ownerDocument.activeElement as HTMLElement | null;
-      if (el && rootRef.current?.contains(el)) el.blur();
+      if (el && inPicker(rootRef.current, dialogId, el)) el.blur();
     },
     open: () => show('api', 'api'),
     close: () => hide('api', 'api', false),
@@ -210,7 +211,7 @@ export function DatePickerMultiple(ownProps: DatePickerMultipleProps) {
     }
   };
   const onRootFocus = (e: FocusEvent<HTMLDivElement>): void => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    if (inPicker(e.currentTarget, dialogId, e.relatedTarget)) return;
     props.onFocus?.(e);
     if (props.openOnFocus && !open && !focusOpen.current.returning) {
       show('keyboard', 'focus');
@@ -218,7 +219,7 @@ export function DatePickerMultiple(ownProps: DatePickerMultipleProps) {
     }
   };
   const onRootBlur = (e: FocusEvent<HTMLDivElement>): void => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    if (inPicker(e.currentTarget, dialogId, e.relatedTarget)) return;
     // A complete date is added; anything else typed is dropped.
     if (!(entry && add(entry)) && fieldRef.current?.querySelector('[aria-valuenow]')) {
       setEntry(null);

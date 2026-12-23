@@ -226,6 +226,35 @@ test.describe('DatePicker with several dates', () => {
   });
 });
 
+test.describe('popup container', () => {
+  test('the popup renders into popupContainer, with the direction, focus events and Tab order of the picker', async ({ page }) => {
+    const problems = await load(page, '?only=container');
+    const s = section(page, 'container');
+    const popup = page.locator('#popup-host > .salmon-picker__popup');
+    await s.locator('[data-row="date"] .salmon-picker__trigger').click();
+    await expect(popup).toHaveAttribute('dir', 'rtl');
+    await expect(day(popup, '2026-11-23')).toBeFocused();
+    await day(popup, '2026-11-24').click();
+    await expect(popup).toHaveCount(0);
+    await expect(s.locator('[data-row="date"] .salmon-picker__trigger')).toBeFocused();
+    // One focus and no blur: the popup belongs to the field group.
+    expect((await logOf(page, 'container')).map((e) => e.type)).toEqual(['focus', 'open', 'value', 'open']);
+    // The columns follow the field; Tab after the popup moves on from the field and closes it.
+    const time = s.locator('[data-row="time"]');
+    await segments(time).last().focus();
+    await expect(popup).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(popup.getByRole('listbox').first()).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(segments(time).last()).toBeFocused();
+    await popup.getByRole('button').last().focus();
+    await page.keyboard.press('Tab');
+    await expect(s.getByRole('button', { name: 'After' })).toBeFocused();
+    await expect(popup).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+});
+
 test.describe('preview, year buttons and custom actions', () => {
   test('the field shows the option under the pointer; leaving or closing brings the value back', async ({ page }) => {
     const problems = await load(page);

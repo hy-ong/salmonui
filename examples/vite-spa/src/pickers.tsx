@@ -7,6 +7,7 @@
 //
 //   ?only=<case>   renders one scenario (perf runs)
 //   ?dir=rtl       sets dir="rtl" on the page
+//   ?only=container adds the pickers whose popup renders into `#popup-host`
 //   ?grid          adds the Data Grid `datePickerEditor` scenario
 import { StrictMode, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -17,6 +18,7 @@ import '@salmonui/calendars/time-picker/styles.css';
 import '@salmonui/calendars/time-range-picker/styles.css';
 import '@salmonui/data-grid/styles.css';
 import './app.css';
+import { ConfigProvider } from '@salmonui/core/config';
 import { DateField, DatePicker, type PickerHandle } from '@salmonui/calendars/date-picker';
 import { DateRangePicker } from '@salmonui/calendars/date-range-picker';
 import { TimeField, TimePicker } from '@salmonui/calendars/time-picker';
@@ -301,6 +303,19 @@ function App() {
           ))}
         </Case>
       ) : null}
+      {only === 'container' ? (
+        <Case id="container" title="Popup container">
+          <ConfigProvider popupContainer={() => document.getElementById('popup-host')}>
+            <div dir="rtl" data-row="date">
+              <DatePicker {...events('container')} aria-label="Date" defaultValue="2026-11-23" />
+            </div>
+            <div data-row="time">
+              <TimePicker aria-label="Time" openOnFocus defaultValue="10:30" />
+            </div>
+          </ConfigProvider>
+          <button type="button">After</button>
+        </Case>
+      ) : null}
       {params.has('grid') ? (
         <Case id="grid" title="Data Grid date editors">
           <TaskGrid />
@@ -312,6 +327,7 @@ function App() {
       <div id="outside" style={{ blockSize: 40 }}>
         Outside
       </div>
+      <div id="popup-host" />
     </main>
   );
 }

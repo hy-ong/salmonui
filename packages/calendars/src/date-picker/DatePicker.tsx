@@ -24,6 +24,7 @@ import {
   focusFirst,
   formatText,
   FormValue,
+  inPicker,
   PickerLabel,
   PickerWarning,
   defined,
@@ -315,7 +316,7 @@ function DatePickerSingle(ownProps: DatePickerProps) {
     focus: (options) => focusFirst(fieldRef.current, options),
     blur: () => {
       const el = rootRef.current?.ownerDocument.activeElement as HTMLElement | null;
-      if (el && rootRef.current?.contains(el)) el.blur();
+      if (el && inPicker(rootRef.current, dialogId, el)) el.blur();
     },
     open: () => show('api', 'api'),
     close: () => hide('api', 'api', false),
@@ -334,7 +335,7 @@ function DatePickerSingle(ownProps: DatePickerProps) {
     }
   };
   const onRootFocus = (e: FocusEvent<HTMLDivElement>): void => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    if (inPicker(e.currentTarget, dialogId, e.relatedTarget)) return;
     props.onFocus?.(e);
     // Not on the trigger: its click follows the focus and would close the popup again.
     if (props.openOnFocus && !open && !focusOpen.current.returning && (e.target as Element) !== triggerRef.current) {
@@ -343,7 +344,7 @@ function DatePickerSingle(ownProps: DatePickerProps) {
     }
   };
   const onRootBlur = (e: FocusEvent<HTMLDivElement>): void => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    if (inPicker(e.currentTarget, dialogId, e.relatedTarget)) return;
     props.onBlur?.(e);
     field.blur();
   };

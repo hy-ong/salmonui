@@ -176,6 +176,14 @@ export function FormValue(props: FormValueProps) {
   );
 }
 
+/**
+ * Whether `node` is in the picker or in its popup, which `container` can put
+ * elsewhere in the document. The popup is matched by id: focus moves into it
+ * before a ref to it is set.
+ */
+export const inPicker = (root: Element | null, popupId: string, node: EventTarget | null | undefined): boolean =>
+  Boolean(root?.contains(node as Node | null) || (node as Element | null)?.closest?.(`[id="${popupId}"]`));
+
 /** Focuses the first spinbutton (or focusable) inside `root`. */
 export function focusFirst(root: HTMLElement | null | undefined, options?: FocusOptions): void {
   const target = root?.querySelector<HTMLElement>('[role="spinbutton"]:not([aria-disabled="true"]), button:not([disabled])');
@@ -227,6 +235,8 @@ export interface PickerActionContext {
 export interface PickerPanelProps {
   /** Default `'bottom-start'`. */
   readonly placement?: PickerPlacement | undefined;
+  /** The element the popup renders into. Default the `popupContainer` of `ConfigProvider`, else the picker itself. */
+  readonly container?: Element | null | undefined;
   /** Content under the panel, above its Today, Now, Cancel and Apply buttons. */
   readonly renderFooter?: (() => ReactNode) | undefined;
   /** Wraps or replaces the panel: gets the built-in one, returns what the popup shows. */
@@ -307,7 +317,7 @@ export const appearance = (props: PickerFieldProps) => ({
 });
 
 /** The popup shell props a picker passes on. */
-export const panelProps = (props: PickerPanelProps): PickerPanelProps => ({ placement: props.placement, renderFooter: props.renderFooter, renderPanel: props.renderPanel });
+export const panelProps = (props: PickerPanelProps): PickerPanelProps => ({ placement: props.placement, container: props.container, renderFooter: props.renderFooter, renderPanel: props.renderPanel });
 
 /** The value under the pointer in the open popup (`previewValue`), and its setter; no setter with `false`. */
 export function usePreview<T>(props: PickerFieldProps, open: boolean): readonly [T | null, ((value: T | null) => void) | undefined] {
