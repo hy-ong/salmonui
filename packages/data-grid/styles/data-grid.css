@@ -1148,8 +1148,19 @@
  * ------------------------------------------------------------------------ */
 
 /* Stacked headers: a leaf above the deepest level spans the rows below it. */
-.salmon-data-grid-header[data-stacked] .salmon-data-grid-pin {
+.salmon-data-grid-header[data-stacked] .salmon-data-grid-pin,
+.salmon-data-grid-header[data-stacked] > .salmon-data-grid-header-row:not(.salmon-data-grid-filter-bar) > .salmon-data-grid-center > .salmon-data-grid-fixed {
   background: transparent;
+}
+
+/* The sticky boxes of the rows below lie over the lower part of a pinned leaf: the pointer goes through to it. */
+.salmon-data-grid-header[data-stacked] > .salmon-data-grid-header-row:not(.salmon-data-grid-filter-bar) > .salmon-data-grid-pin,
+.salmon-data-grid-header[data-stacked] > .salmon-data-grid-header-row:not(.salmon-data-grid-filter-bar) > .salmon-data-grid-center > .salmon-data-grid-fixed {
+  pointer-events: none;
+}
+
+.salmon-data-grid-header[data-stacked] > .salmon-data-grid-header-row .salmon-data-grid-header-cell {
+  pointer-events: auto;
 }
 
 .salmon-data-grid-header-cell[data-rowspan] {
