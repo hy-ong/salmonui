@@ -36,6 +36,7 @@ import type { MatchRange } from '../internal/collection/search.js';
 type SearchModule = typeof import('../internal/collection/search.js');
 type GridModule = typeof import('./grid.js');
 import { selectAllValues } from '../internal/collection/selection.js';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { CHOICE_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { createCollectionStore, type CollectionStore } from '@salmonui/core/internal/collection/store';
 import { isTypeaheadKey, useTypeahead } from '@salmonui/core/internal/roving';
@@ -1166,7 +1167,7 @@ export function Listbox<T>(ownProps: ListboxProps<T>): ReactNode {
       </div>
       {emptyReason ? (
         <div className={cx('salmon-listbox-empty', classNames?.empty)} style={styles?.empty}>
-          {renderEmpty ? renderEmpty({ reason: emptyReason }) : formatListboxText(emptyReason === 'noMatch' ? text.noResults : text.noData)}
+          {renderEmpty ? renderEmpty({ reason: emptyReason }) : (use(ConfigContext)?.renderEmpty?.('Listbox') ?? formatListboxText(emptyReason === 'noMatch' ? text.noResults : text.noData))}
         </div>
       ) : null}
       {busy && count === 0 ? <div className="salmon-listbox-loading">{renderLoading ? renderLoading() : formatListboxText(text.loading)}</div> : null}

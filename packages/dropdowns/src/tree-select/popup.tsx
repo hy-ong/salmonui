@@ -9,11 +9,12 @@
 // the open popup (`onTreeKey`) lives here too, so the initial chunk carries
 // only the trigger.
 
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { use, memo, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { preventFocusLoss, type PopupContext } from '../dropdown/core.js';
 import { Popup, useListScroll } from '../dropdown/overlay.js';
 import type { DropdownEventSource, DropdownValue } from '../dropdown/types.js';
 import { matchRanges } from '../internal/collection/search.js';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { nextWindow, OVERSCAN, revealOffset, windowRange } from '@salmonui/core/internal/collection/virtual';
 import { BIT_CHECKED, BIT_ERROR, BIT_EXPANDED, BIT_FOCUSED, BIT_LOADING, BIT_MIXED, BIT_SELECTED, DISABLED, HAS_CHILDREN, type TreeKey, type TreeStore } from '@salmonui/core/internal/tree-store';
 import { createTypeahead, isTypeaheadKey, typeahead as typeaheadMatch } from '@salmonui/core/internal/typeahead';
@@ -433,7 +434,7 @@ export function TreeSelectPopup(props: TreeSelectPopupProps): ReactNode {
           rows
         )}
       </div>
-      {empty ? <div className="salmon-dropdown-empty">{p.renderEmpty ? p.renderEmpty({ reason: searchText ? 'noMatch' : 'noData' }) : searchText ? text.noResults : text.noData}</div> : null}
+      {empty ? <div className="salmon-dropdown-empty">{p.renderEmpty ? p.renderEmpty({ reason: searchText ? 'noMatch' : 'noData' }) : (use(ConfigContext)?.renderEmpty?.('TreeSelect') ?? (searchText ? text.noResults : text.noData))}</div> : null}
       {p.popupFooter !== undefined ? <div className="salmon-dropdown-popup-footer">{p.popupFooter}</div> : null}
       <div ref={liveRef} className="salmon-dropdown-live" aria-live="polite" aria-atomic="true" />
     </Popup>

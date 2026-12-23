@@ -10,10 +10,11 @@
 // active treeitem is `aria-activedescendant`. The popup and its keyboard are
 // a lazy chunk loaded after mount.
 
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { use, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { Adornment, changeEvent, controlClass, controlData, HiddenSelect, Icon, ICON_CHEVRON, isImeKey, TriggerSizer, ICON_X, joinLabels, preventFocusLoss, resolvePopupContext, rootClass, sourceOf, useFitCount, type PopupContext } from '../dropdown/core.js';
 import type { DropdownEventSource, DropdownOpenChangeEvent, DropdownOpenChangeReason, DropdownValueChangeEvent, DropdownValueChangeReason } from '../dropdown/types.js';
 import { checkedByStrategy } from '../internal/checked-strategy.js';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { CHOICE_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { createCollectionStore, type CollectionStore } from '@salmonui/core/internal/collection/store';
@@ -116,7 +117,7 @@ export const SELECT_ALL_NODE = -2;
  * receives the trigger `<button role="combobox">`.
  */
 export function TreeSelect<Item = unknown>(ownProps: TreeSelectProps<Item>): ReactNode {
-  const props = useFormControl(ownProps, CHOICE_CONTROL);
+  const props = useFormControl(ownProps, CHOICE_CONTROL, true);
   const {
     data,
     getItemValue,
@@ -242,6 +243,7 @@ export function TreeSelect<Item = unknown>(ownProps: TreeSelectProps<Item>): Rea
   );
   const [open, setOpenState] = useControllableState<boolean, [DropdownOpenChangeEvent]>(openProp, false, onOpenChange, 'TreeSelect open');
   const [popupContext, setPopupContext] = useState<PopupContext | null>(null);
+  const config = use(ConfigContext);
   const popupModule = usePopupModule();
   const [search, setSearch] = useState('');
 
@@ -333,7 +335,7 @@ export function TreeSelect<Item = unknown>(ownProps: TreeSelectProps<Item>): Rea
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useLayoutEffect(() => {
-    if (open && !popupContext && rootRef.current) setPopupContext(resolvePopupContext(popupMode, rootRef.current));
+    if (open && !popupContext && rootRef.current) setPopupContext(resolvePopupContext(popupMode, rootRef.current, config));
   }, [open, popupContext, popupMode]);
 
   // --- helpers -----------------------------------------------------------------
@@ -424,7 +426,7 @@ export function TreeSelect<Item = unknown>(ownProps: TreeSelectProps<Item>): Rea
     if (next === open) return;
     if (next) {
       if (disabled || readOnly) return;
-      if (rootRef.current) setPopupContext(resolvePopupContext(popupMode, rootRef.current));
+      if (rootRef.current) setPopupContext(resolvePopupContext(popupMode, rootRef.current, config));
       prepareOpen();
     } else {
       if (search) {

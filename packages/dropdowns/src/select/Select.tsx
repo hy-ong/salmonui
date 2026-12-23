@@ -6,8 +6,9 @@
 // leaves the trigger (or the search input of `searchable`). Covers
 // DropDownList and the non-typing MultiSelect modes (CheckBox, Delimiter).
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref } from 'react';
+import { use, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref } from 'react';
 import type { DropdownValue } from '../dropdown/types.js';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { createTypeahead, isTypeaheadKey, typeahead as typeaheadMatch, TYPEAHEAD_MS } from '@salmonui/core/internal/roving';
 import { Adornment, changeEvent, controlClass, controlData, isImeKey, resolvePopupContext, usePopupModule, type PopupContext, HiddenSelect, Icon, TriggerSizer, ICON_CHEVRON, ICON_X, rootClass, joinLabels, Spinner, partClass, partStyle, preventFocusLoss, sourceOf, useDropdownController, type DropdownController } from '../dropdown/core.js';
@@ -164,6 +165,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
   );
   const [open, setOpenState] = useControllableState<boolean, [DropdownOpenChangeEvent]>(openProp, false, onOpenChange, 'Select open');
   const [popupContext, setPopupContext] = useState<PopupContext | null>(null);
+  const config = use(ConfigContext);
   const popupModule = usePopupModule();
   const [search, setSearch] = useState('');
 
@@ -195,7 +197,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
 
   // A popup opened by a prop (controlled `open`, `defaultOpen`) resolves its portal and mode here.
   useLayoutEffect(() => {
-    if (open && !popupContext && rootRef.current) setPopupContext(resolvePopupContext(popupMode, rootRef.current));
+    if (open && !popupContext && rootRef.current) setPopupContext(resolvePopupContext(popupMode, rootRef.current, config));
   }, [open, popupContext, popupMode]);
 
   // On open: the active row starts at the selected item; search focus for `searchable`.
@@ -238,7 +240,7 @@ export function Select<Item = unknown>(props: SelectProps<Item>) {
     if (next === open) return;
     if (next) {
       if (disabled || readOnly) return;
-      if (rootRef.current) setPopupContext(resolvePopupContext(popupMode, rootRef.current));
+      if (rootRef.current) setPopupContext(resolvePopupContext(popupMode, rootRef.current, config));
     } else {
       if (search) {
         setSearch('');

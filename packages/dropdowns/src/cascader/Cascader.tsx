@@ -7,9 +7,10 @@
 // field) and the active treeitem is `aria-activedescendant`. The popup, its
 // columns and its keyboard are a lazy chunk loaded after mount.
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { use, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Adornment, controlClass, controlData, HiddenSelect, Icon, ICON_CHEVRON, ICON_X, isImeKey, joinLabels, preventFocusLoss, resolvePopupContext, rootClass, sourceOf, useFitCount, type PopupContext } from '../dropdown/core.js';
 import type { DropdownEventSource, DropdownOpenChangeEvent, DropdownOpenChangeReason } from '../dropdown/types.js';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { useLocale } from '@salmonui/core/internal/locale';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
@@ -124,6 +125,7 @@ export function Cascader<Item = unknown>(props: CascaderProps<Item>): ReactNode 
 
   const [open, setOpenState] = useControllableState<boolean, [DropdownOpenChangeEvent]>(openProp, false, onOpenChange, 'Cascader open');
   const [popupContext, setPopupContext] = useState<PopupContext | null>(null);
+  const config = use(ConfigContext);
   const popupModule = usePopupModule();
   const [search, setSearch] = useState('');
 
@@ -136,7 +138,7 @@ export function Cascader<Item = unknown>(props: CascaderProps<Item>): ReactNode 
     if (next === open) return;
     if (next) {
       if (disabled || readOnly) return;
-      if (rootRef.current) setPopupContext(resolvePopupContext(popupMode, rootRef.current));
+      if (rootRef.current) setPopupContext(resolvePopupContext(popupMode, rootRef.current, config));
       model.revealValue();
     } else {
       if (search) clearSearch(source);
@@ -160,7 +162,7 @@ export function Cascader<Item = unknown>(props: CascaderProps<Item>): ReactNode 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useLayoutEffect(() => {
-    if (open && !popupContext && rootRef.current) setPopupContext(resolvePopupContext(popupMode, rootRef.current));
+    if (open && !popupContext && rootRef.current) setPopupContext(resolvePopupContext(popupMode, rootRef.current, config));
   }, [open, popupContext, popupMode]);
 
   // On open: reveal the value (again, for a controlled `open`) and focus the search field; on close the columns reset.

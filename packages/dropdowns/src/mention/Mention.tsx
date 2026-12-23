@@ -7,8 +7,9 @@
 // composition) lives in refs; the suggestion list lives in a store read
 // through useSyncExternalStore.
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { use, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { warnOnce } from '@salmonui/core/internal/dev';
 import { useLocaleText } from '@salmonui/core/internal/locale';
 import { caretOffset, caretRect, type CaretOffset, type MentionField } from '../internal/caret.js';
@@ -107,8 +108,11 @@ export function Mention<T = MentionItem>(props: MentionProps<T>): ReactNode {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const setRef = useMergedRef(ref, rootRef);
   const propsRef = useRef(props);
+  const config = use(ConfigContext);
+  const configRef = useRef(config);
   useLayoutEffect(() => {
     propsRef.current = props;
+    configRef.current = config;
   });
   const open = useSyncExternalStore(store.subscribe, () => store.get().open, () => false);
   const container = useSyncExternalStore(store.subscribe, () => store.get().container, () => null);
@@ -154,7 +158,7 @@ export function Mention<T = MentionItem>(props: MentionProps<T>): ReactNode {
 
     const setOpen = (next: boolean, reason: MentionOpenChangeReason, source: MentionEventSource): void => {
       if (store.get().open === next) return;
-      store.set(next ? { open: true, container: p().container ?? portalScopeOf(el), dir: doc.defaultView?.getComputedStyle(el).direction === 'rtl' ? 'rtl' : 'ltr' } : { open: false });
+      store.set(next ? { open: true, container: p().container ?? portalScopeOf(el, configRef.current), dir: doc.defaultView?.getComputedStyle(el).direction === 'rtl' ? 'rtl' : 'ltr' } : { open: false });
       // The field keeps its own role (textbox), on which aria-expanded is not allowed; the
       // list is announced through aria-controls and aria-activedescendant.
       if (next) {
@@ -532,7 +536,7 @@ function MentionPopup<T>({ store, ctl, props, baseId, popupId }: PopupProps<T>):
   let body: ReactNode;
   if (status === 'loading') body = <div className="salmon-mention-status" role="status">{props.renderLoading ? props.renderLoading() : locale.loading}</div>;
   else if (status === 'error') body = <div className="salmon-mention-status" role="alert" data-error="">{props.renderError ? props.renderError({ error }) : locale.loadError}</div>;
-  else if (items.length === 0) body = <div className="salmon-mention-status" role="status">{props.renderEmpty ? props.renderEmpty() : locale.noResults}</div>;
+  else if (items.length === 0) body = <div className="salmon-mention-status" role="status">{props.renderEmpty ? props.renderEmpty() : (use(ConfigContext)?.renderEmpty?.('Mention') ?? locale.noResults)}</div>;
   else
     body = (
       <ul role="listbox" id={`${baseId}-list`} aria-label={locale.listLabel} className={join('salmon-mention-list', classNames?.list)} style={styles?.list}>
