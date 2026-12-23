@@ -24,6 +24,8 @@ export interface TimeListProps {
   readonly renderOption?: ((ctx: TimeOptionContext) => ReactNode) | undefined;
   readonly onSelect: (t: PlainTime, event: MouseEvent | KeyboardEvent) => void;
   readonly onActiveChange: (index: number) => void;
+  /** The enabled option under the pointer, `null` when it leaves. */
+  readonly onHover?: ((t: PlainTime | null) => void) | undefined;
   readonly 'aria-label': string;
   readonly className?: string | undefined;
 }
@@ -87,6 +89,7 @@ export function TimeList(props: TimeListProps) {
         // An active option outside the window stays mounted but out of the flow.
         style={outside ? { position: 'absolute', insetBlockStart: i * h, inlineSize: '100%' } : undefined}
         onPointerDown={(e) => e.preventDefault()}
+        onPointerEnter={() => props.onHover?.(disabled ? null : t)}
         onPointerMove={() => {
           if (!disabled && i !== active) props.onActiveChange(i);
         }}
@@ -120,6 +123,7 @@ export function TimeList(props: TimeListProps) {
       className={props.className ? `salmon-time-list ${props.className}` : 'salmon-time-list'}
       data-virtual={virtual ? '' : undefined}
       onScroll={virtual ? syncRange : undefined}
+      onPointerLeave={() => props.onHover?.(null)}
     >
       {virtual ? (
         <div className="salmon-time-list__sizer" style={{ blockSize: count * h, position: 'relative' }}>

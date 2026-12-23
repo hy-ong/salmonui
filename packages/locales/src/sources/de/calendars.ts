@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Abbrechen',
   presets: 'Schnellauswahl',
   removeDate: '{date} entfernen',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Anwenden',
   cancel: 'Abbrechen',
   clear: 'Leeren',
+  now: 'Jetzt',
+  presets: 'Schnellauswahl',
   rangeUnderflow: 'Früheste zulässige Uhrzeit: {min}.',
   rangeOverflow: 'Späteste zulässige Uhrzeit: {max}.',
   unavailable: 'Diese Uhrzeit ist nicht verfügbar.',

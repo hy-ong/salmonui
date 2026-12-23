@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Utzi',
   presets: 'Aurrez zehaztutako tarteak',
   removeDate: 'Kendu: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Aplikatu',
   cancel: 'Utzi',
   clear: 'Garbitu',
+  now: 'Orain',
+  presets: 'Aurrez zehaztutako tarteak',
   rangeUnderflow: 'Aukera daitekeen lehen ordua: {min}.',
   rangeOverflow: 'Aukera daitekeen azken ordua: {max}.',
   unavailable: 'Ordu hau ez dago erabilgarri.',

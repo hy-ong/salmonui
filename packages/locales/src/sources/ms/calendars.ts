@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Batal',
   presets: 'Pilihan pantas',
   removeDate: 'Alih keluar {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Gunakan',
   cancel: 'Batal',
   clear: 'Kosongkan',
+  now: 'Sekarang',
+  presets: 'Pilihan pantas',
   rangeUnderflow: 'Pilih {min} atau selepasnya.',
   rangeOverflow: 'Pilih {max} atau sebelumnya.',
   unavailable: 'Masa ini tidak tersedia.',

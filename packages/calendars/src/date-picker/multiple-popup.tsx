@@ -6,13 +6,13 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { compare, type PlainDate } from '@salmonui/core/internal/dates/index';
 import { Calendar, type CalendarMultipleProps } from '../calendar.js';
-import { defined, formatText, type ChangeSource } from '../internal/picker.js';
+import { defined, formatText, type ChangeSource, type PickerPanelProps } from '../internal/picker.js';
 import { PickerActions, PickerPopup, type PickerPopupProps } from '../internal/picker-popup.js';
-import type { PickerCalendarProps } from '../internal/picker-values.js';
+import { headerProps, type PickerCalendarProps } from '../internal/picker-values.js';
 import { PresetList } from '../internal/PresetList.js';
 import type { DatePickerLocaleText, DatePreset } from './DatePicker.js';
 
-export interface DatePickerMultiplePopupProps extends PickerCalendarProps {
+export interface DatePickerMultiplePopupProps extends PickerCalendarProps, Pick<PickerPanelProps, 'renderAction'> {
   readonly shell: Omit<PickerPopupProps, 'children'>;
   readonly value: readonly PlainDate[];
   readonly granularity: 'day' | 'week' | 'month' | 'quarter' | 'year';
@@ -68,7 +68,8 @@ function Content(props: Omit<DatePickerMultiplePopupProps, 'shell'> & { readonly
           isDateDisabled: props.isDateDisabled,
           renderDay: props.renderDay,
           renderCell: props.renderCell,
-          renderHeader: props.renderHeader,
+          ...headerProps(props),
+          renderAction: props.renderAction,
           getDayProps: props.getDayProps,
           firstDayOfWeek: props.firstDayOfWeek,
           showWeekNumbers: props.showWeekNumbers,
@@ -82,6 +83,7 @@ function Content(props: Omit<DatePickerMultiplePopupProps, 'shell'> & { readonly
         }) as unknown as CalendarMultipleProps)}
       />
       <PickerActions
+        renderAction={props.renderAction}
         cancel={props.confirm ? formatText(text.cancel, {}, locale) : props.modal ? formatText(text.close, {}, locale) : undefined}
         onCancel={props.onCancel}
         apply={props.confirm ? formatText(text.apply, {}, locale) : undefined}

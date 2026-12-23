@@ -6,10 +6,11 @@ import { DateField, DatePicker } from '@salmonui/calendars/date-picker';
 import { TimeField } from '@salmonui/calendars/time-picker';
 import { DateRangePicker, getRangeDays } from '@salmonui/calendars/date-range-picker';
 import { TimePicker } from '@salmonui/calendars/time-picker';
+import { TimeRangePicker } from '@salmonui/calendars/time-range-picker';
 import { isoOf } from '../dist/date-picker/DatePicker.js';
 import { offsetAt, toEpoch } from '../../core/dist/internal/dates/zone.js';
 import { wallOf } from '../../core/dist/internal/dates/plain.js';
-import { splitRangeText } from '../dist/date-range-picker/DateRangePicker.js';
+import { splitRangeText } from '../dist/internal/range-text.js';
 import { nearestOption, stepOption, timeListKey, timeOptions, VIRTUAL_THRESHOLD } from '../dist/internal/time-list.js';
 import { chooseTime, timeColumns } from '../dist/internal/time-columns.js';
 
@@ -94,6 +95,16 @@ describe('picker helpers', () => {
 });
 
 describe('picker server rendering', () => {
+  it('TimeRangePicker: allowEmpty keeps one end and asks only for the other', () => {
+    const props = { 'aria-label': 'Hours', defaultValue: { start: '09:00', end: null }, name: 'hours', required: true } as const;
+    const open = render(createElement(TimeRangePicker as never, { ...props, allowEmpty: [false, true] }));
+    assert.match(open, /name="hours"[^>]*value="09:00\/"/);
+    const [start, end] = open.split('aria-label="End time"') as [string, string];
+    assert.match(start, /aria-required="true"/);
+    assert.doesNotMatch(end, /aria-required/);
+    assert.match(render(createElement(TimeRangePicker as never, props)), /name="hours"[^>]*value=""/);
+  });
+
   it('fullWidth: data-full-width on the picker and field root, never a DOM attribute', () => {
     for (const [type, cls] of [[DatePicker, 'salmon-date-picker'], [TimePicker, 'salmon-time-picker'], [DateRangePicker, 'salmon-date-range-picker'], [DateField, 'salmon-date-field'], [TimeField, 'salmon-time-field']] as const) {
       const out = render(createElement(type as never, { label: 'When', fullWidth: true }));

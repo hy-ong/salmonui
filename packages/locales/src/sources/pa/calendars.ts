@@ -57,6 +57,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'ਰੱਦ ਕਰੋ',
   presets: 'ਪਹਿਲਾਂ ਤੋਂ ਤੈਅ ਮਿਆਦਾਂ',
   removeDate: 'ਹਟਾਓ: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -98,6 +99,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'ਲਾਗੂ ਕਰੋ',
   cancel: 'ਰੱਦ ਕਰੋ',
   clear: 'ਸਾਫ਼ ਕਰੋ',
+  now: 'ਹੁਣ',
+  presets: 'ਪਹਿਲਾਂ ਤੋਂ ਤੈਅ ਮਿਆਦਾਂ',
   rangeUnderflow: '{min} ਜਾਂ ਇਸ ਤੋਂ ਬਾਅਦ ਦਾ ਸਮਾਂ ਚੁਣੋ।',
   rangeOverflow: '{max} ਜਾਂ ਇਸ ਤੋਂ ਪਹਿਲਾਂ ਦਾ ਸਮਾਂ ਚੁਣੋ।',
   unavailable: 'ਇਹ ਸਮਾਂ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।',

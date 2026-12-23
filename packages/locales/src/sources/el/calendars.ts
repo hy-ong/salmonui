@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Ακύρωση',
   presets: 'Προκαθορισμένες επιλογές',
   removeDate: 'Κατάργηση: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Εφαρμογή',
   cancel: 'Ακύρωση',
   clear: 'Απαλοιφή',
+  now: 'Τώρα',
+  presets: 'Προκαθορισμένες επιλογές',
   rangeUnderflow: 'Επιλέξτε {min} ή αργότερα.',
   rangeOverflow: 'Επιλέξτε {max} ή νωρίτερα.',
   unavailable: 'Αυτή η ώρα δεν είναι διαθέσιμη.',

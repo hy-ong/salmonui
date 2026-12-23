@@ -14,6 +14,7 @@ import { useControllableState } from '@salmonui/core/internal/controllable';
 import { NULL_CONTROL, useFormControl } from '@salmonui/core/internal/field/form-control';
 import { isoOf, TIME_GRANULARITIES, valueOf, type PickerCalendarProps, type PickerGranularity } from '../internal/picker-values.js';
 import { isPeriod, parsePeriod, periodText, weekSettings } from '../internal/period.js';
+import { splitRangeText } from '../internal/range-text.js';
 import type { TimeColumnsOptions } from '../internal/time-columns.js';
 import {
   adornment,
@@ -30,6 +31,7 @@ import {
   PickerWarning,
   PICKER_CALLBACKS,
   useLazyModule,
+  usePreview,
   sourceOf,
   usePickerField,
   usePickerOpen,
@@ -195,20 +197,6 @@ const sameEnd = (a: PlainDate | null, b: PlainDate | null): boolean => (a && b ?
 export const sameRange = (a: OpenRange | null, b: OpenRange | null): boolean => a === b || (a !== null && b !== null && sameEnd(a.start, b.start) && sameEnd(a.end, b.end));
 /** The range when both ends are set. */
 export const fullRange = (r: OpenRange | null): DateRange | null => (r?.start && r.end ? (r as DateRange) : null);
-// Dates contain '-' and '/': a separator surrounded by space first, then a dash or '~', then '/'.
-const SPLITS: readonly RegExp[] = [/\s+(?:–|—|-|~|\/|to|bis|à|a)\s+/i, /\s*[–—~]\s*/, /\s*\/\s*/];
-
-/** Splits pasted range text on the first separator that leaves exactly two parts. */
-export function splitRangeText(text: string, separator?: string): [string, string] | null {
-  const t = text.trim();
-  const own = separator?.trim();
-  for (const by of own ? [separator as string, own, ...SPLITS] : SPLITS) {
-    const parts = t.split(by);
-    if (parts.length === 2) return [(parts[0] as string).trim(), (parts[1] as string).trim()];
-  }
-  return null;
-}
-
 /**
  * With `allowEmpty`, the value type follows it (`DateRangeValue`). The last
  * signature, without it, is the one `ComponentProps` and `lazy` see.
@@ -305,6 +293,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
 
   const { open, mode, setOpen } = usePickerOpen({ ...props, disabled: allOff }, rootRef);
   const lazy = useLazyModule(loadPopup, open);
+  const [preview, setPreview] = usePreview<OpenRange>(props as PickerFieldProps, open);
   const isoOfEnd = (d: PlainDate | null): string => (d ? isoOf(d, granularity) : '');
   const isoOfRange = (r: OpenRange | null): string => (r ? `${isoOfEnd(r.start)}/${isoOfEnd(r.end)}` : '');
   const valueIso = isoOfRange(value);
@@ -450,6 +439,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
       className: 'salmon-picker__field',
       'aria-label': formatText(which === 'start' ? text.startDate : text.endDate, {}, locale),
       value: which === 'start' ? shownStart : shownEnd,
+      preview: preview?.[which] ?? undefined,
       onValueChange: (d: PlainDate | null, details: FieldChangeDetails) => onEnd(which, d ? dateOf(d, granularity, null, week.firstDay) : null, details),
       granularity,
       id: fieldIds?.[which],
@@ -490,7 +480,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
     const content = marks ? (shown === null ? marks[which === 'start' ? 0 : 1] : null) : which === 'start' && mark && props.startAdornment && empty ? mark : null;
     if (!marks && !(which === 'start' && mark && props.startAdornment)) return input;
     return (
-      <span key={which} className="salmon-picker__cell" data-empty={shown === null ? '' : undefined}>
+      <span key={which} className="salmon-picker__cell" data-empty={shown === null ? '' : undefined} data-preview={(marks ? preview?.[which] : preview) ? '' : undefined}>
         {input}
         {content ? (
           <span className="salmon-picker__placeholder" aria-hidden="true">
@@ -515,6 +505,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
       data-readonly={props.readOnly ? '' : undefined}
       data-invalid={field.bad ? '' : undefined}
       data-empty={empty ? '' : undefined}
+      data-preview={preview ? '' : undefined}
       {...field.attrs}
       onPointerDownCapture={() => {
         focusOpen.current.opened = false;
@@ -549,7 +540,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
           </span>
         ) : null}
         {adornment(props.endAdornment, 'end')}
-        {props.clearable && clearable && !props.readOnly ? (
+        {props.clearable !== false && clearable && !props.readOnly ? (
           <button
             type="button"
             className="salmon-picker__clear"
@@ -619,6 +610,7 @@ export function DateRangePicker(ownProps: DateRangePickerProps<DateRangeAllowEmp
           movable={offStart ? shownEnd : shownStart}
           rangeLabel={rangeLabel}
           side={openedFrom}
+          onHover={setPreview}
           onPending={(range) => {
             pending.current = range;
           }}

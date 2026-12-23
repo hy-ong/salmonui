@@ -57,6 +57,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Откажи',
   presets: 'Подготвени периоди',
   removeDate: 'Отстрани: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -98,6 +99,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Примени',
   cancel: 'Откажи',
   clear: 'Исчисти',
+  now: 'Сега',
+  presets: 'Подготвени периоди',
   rangeUnderflow: 'Најрана дозволена вредност: {min}.',
   rangeOverflow: 'Најдоцна дозволена вредност: {max}.',
   unavailable: 'Ова време не е достапно.',

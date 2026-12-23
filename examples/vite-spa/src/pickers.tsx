@@ -14,11 +14,13 @@ import '@salmonui/core/styles.css';
 import '@salmonui/calendars/date-picker/styles.css';
 import '@salmonui/calendars/date-range-picker/styles.css';
 import '@salmonui/calendars/time-picker/styles.css';
+import '@salmonui/calendars/time-range-picker/styles.css';
 import '@salmonui/data-grid/styles.css';
 import './app.css';
 import { DateField, DatePicker, type PickerHandle } from '@salmonui/calendars/date-picker';
 import { DateRangePicker } from '@salmonui/calendars/date-range-picker';
 import { TimeField, TimePicker } from '@salmonui/calendars/time-picker';
+import { TimeRangePicker } from '@salmonui/calendars/time-range-picker';
 import { DataGrid, type DataGridColumn } from '@salmonui/data-grid';
 import { datePickerEditor } from '@salmonui/calendars/date-picker/data-grid';
 
@@ -102,7 +104,6 @@ function Controlled() {
           log('dp-controlled', 'value')(v, d);
           setValue(v ? v.toString() : null);
         }}
-        clearable
       />
       <button type="button" id="set-controlled" onClick={() => setValue('2026-01-15')}>
         Set 2026-01-15
@@ -148,7 +149,7 @@ function App() {
   return (
     <main style={{ padding: 16 }}>
       <Case id="dp-basic" title="DatePicker">
-        <DatePicker {...events('dp-basic')} label="Arrival" description="Check-in day" defaultValue="2026-11-23" min="2026-11-05" max="2026-12-20" showTodayButton />
+        <DatePicker {...events('dp-basic')} label="Arrival" description="Check-in day" defaultValue="2026-11-23" min="2026-11-05" max="2026-12-20" />
       </Case>
       <Case id="dp-controlled" title="Controlled">
         <Controlled />
@@ -225,7 +226,6 @@ function App() {
           defaultValue={{ start: '2026-11-10', end: '2026-11-14' }}
           minDays={2}
           maxDays={14}
-          clearable
           presets={[
             { label: 'First week of December', value: { start: '2026-12-01', end: '2026-12-07' } },
             { label: 'Next 3 days', value: () => ({ start: '2026-11-24', end: '2026-11-26' }) },
@@ -245,7 +245,7 @@ function App() {
         <DateRangePicker {...events('drp-open')} label="From" confirm allowEmpty={[false, true]} startName="openFrom" endName="openTo" />
       </Case>
       <Case id="tp" title="TimePicker">
-        <TimePicker {...events('tp')} label="Start time" timePanel="list" defaultValue="09:30" min="08:00" max="18:00" isTimeDisabled={(t) => t.hour === 12} clearable />
+        <TimePicker {...events('tp')} label="Start time" timePanel="list" defaultValue="09:30" min="08:00" max="18:00" isTimeDisabled={(t) => t.hour === 12} />
       </Case>
       <Case id="tp-1440" title="Every minute">
         <TimePicker {...events('tp-1440')} label="Minute list" step={1} defaultValue="13:37" />
@@ -259,11 +259,39 @@ function App() {
       <Case id="tp-strict" title="Strict time">
         <TimePicker {...events('tp-strict')} label="Office hours" min="09:00" max="17:00" strict defaultValue="10:00" />
       </Case>
+      <Case id="dp-multiple" title="Several dates">
+        <DatePicker {...events('dp-multiple')} selectionMode="multiple" label="Holidays" placeholder="Choose dates" defaultValue={['2026-12-24']} max="2026-12-31" />
+      </Case>
+      <Case id="dp-multiple-fit" title="Several dates on one line">
+        <DatePicker {...events('dp-multiple-fit')} selectionMode="multiple" label="Shifts" maxVisibleValues="responsive" style={{ inlineSize: 340 }} defaultValue={['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05']} />
+      </Case>
+      <Case id="dp-custom" title="Year buttons, icons and custom actions">
+        <DatePicker
+          {...events('dp-custom')}
+          label="Review"
+          placeholder="Choose a review date"
+          showYearButtons
+          nextIcon={<b>→</b>}
+          defaultFocusedValue="2026-11-10"
+          confirm
+          renderAction={({ action, text, disabled, onClick }) => (
+            <button type="button" data-action={action} disabled={disabled} onClick={onClick}>
+              {text}
+            </button>
+          )}
+        />
+      </Case>
+      <Case id="drp-preview" title="Range preview">
+        <DateRangePicker {...events('drp-preview')} label="Trip" defaultValue={{ start: '2026-11-02', end: '2026-11-04' }} />
+      </Case>
+      <Case id="trp" title="TimeRangePicker">
+        <TimeRangePicker {...events('trp')} label="Hours" hourCycle="h23" allowEmpty={[false, true]} showNowButton presets={[{ label: 'Morning', value: { start: '09:00', end: '12:00' } }]} />
+      </Case>
       {only === 'sizes' ? (
         <Case id="sizes" title="Sizes">
           {(['sm', 'md', 'lg'] as const).map((size) => (
             <div key={size} data-size-row={size} style={{ display: 'flex', gap: 8, alignItems: 'end', marginBlockEnd: 8 }}>
-              <DatePicker label={`Date ${size}`} size={size} defaultValue="2026-11-23" clearable />
+              <DatePicker label={`Date ${size}`} size={size} defaultValue="2026-11-23" />
               <DatePicker label={`Date and time ${size}`} size={size} granularity="minute" defaultValue="2026-11-23T10:30" />
               <DateRangePicker label={`Range ${size}`} size={size} defaultValue={{ start: '2026-11-23', end: '2026-11-27' }} />
               <TimePicker label={`Time ${size}`} size={size} defaultValue="10:30" />

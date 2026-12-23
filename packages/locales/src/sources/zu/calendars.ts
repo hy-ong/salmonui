@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Khansela',
   presets: 'Amabanga asethiwe',
   removeDate: 'Susa: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Sebenzisa',
   cancel: 'Khansela',
   clear: 'Sula',
+  now: 'Manje',
+  presets: 'Amabanga asethiwe',
   rangeUnderflow: 'Okuncane okuvumelekile: {min}.',
   rangeOverflow: 'Okukhulu okuvumelekile: {max}.',
   unavailable: 'Lesi sikhathi asitholakali.',

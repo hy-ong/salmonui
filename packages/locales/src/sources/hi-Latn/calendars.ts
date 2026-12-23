@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Cancel karein',
   presets: 'Pehle se tay ranges',
   removeDate: 'Hataayein: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Lagu karein',
   cancel: 'Cancel karein',
   clear: 'Clear karein',
+  now: 'Abhi',
+  presets: 'Pehle se tay ranges',
   rangeUnderflow: '{min} ya uske baad ka samay chunein.',
   rangeOverflow: '{max} ya usse pehle ka samay chunein.',
   unavailable: 'Yeh samay available nahin hai.',

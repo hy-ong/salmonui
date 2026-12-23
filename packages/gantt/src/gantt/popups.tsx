@@ -121,10 +121,10 @@ function TaskDialog<Row>({ g, api }: { g: GanttInstance<Row>; api: GanttApi<Row>
               <input className="salmon-gantt-dialog__input" value={String(values[f.title] ?? '')} onChange={(e) => set(f.title, e.target.value)} aria-invalid={error === t('required') || undefined} data-autofocus="" />
             </Field>
             <Field label={g.text('columnStart')}>
-              <DatePicker aria-label={g.text('columnStart')} granularity={fine ? 'minute' : 'day'} value={dateValue(f.start)} {...(tz ? { timeZone: tz } : {})} {...(g.props.locale ? { locale: g.props.locale } : {})} onValueChange={(v) => set(f.start, picked('start', v))} />
+              <DatePicker aria-label={g.text('columnStart')} granularity={fine ? 'minute' : 'day'} clearable={false} showTodayButton={false} showNowButton={false} value={dateValue(f.start)} {...(tz ? { timeZone: tz } : {})} {...(g.props.locale ? { locale: g.props.locale } : {})} onValueChange={(v) => set(f.start, picked('start', v))} />
             </Field>
             <Field label={g.text('columnEnd')}>
-              <DatePicker aria-label={g.text('columnEnd')} granularity={fine ? 'minute' : 'day'} value={dateValue(f.end)} {...(tz ? { timeZone: tz } : {})} {...(g.props.locale ? { locale: g.props.locale } : {})} onValueChange={(v) => setValues((x) => ({ ...x, [f.end]: picked('end', v), [f.duration]: undefined }))} />
+              <DatePicker aria-label={g.text('columnEnd')} granularity={fine ? 'minute' : 'day'} clearable={false} showTodayButton={false} showNowButton={false} value={dateValue(f.end)} {...(tz ? { timeZone: tz } : {})} {...(g.props.locale ? { locale: g.props.locale } : {})} onValueChange={(v) => setValues((x) => ({ ...x, [f.end]: picked('end', v), [f.duration]: undefined }))} />
             </Field>
             <Field label={g.text('columnDuration')}>
               <input

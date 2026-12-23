@@ -1,6 +1,6 @@
 ---
 title: Date and time
-description: Picking a date and a time with `DatePicker granularity="minute"`: one popup with the calendar, a time field and time columns or a list, a daily window and time-aware bounds.
+description: Picking a date and a time with `DatePicker granularity="minute"`: one popup with the calendar and time columns, or a time field and a list, a daily window and time-aware bounds.
 category: DatePicker
 order: 21
 demos: [calendar-date-time-picker]
@@ -38,9 +38,9 @@ reports `2026-03-08T03:30-04:00`.
 
 ## The time part
 
-- Choosing a day commits the date (keeping the time, else
-  `placeholderValue`'s, else `minTime`) and moves focus to the time field in
-  the popup. The list has an option every `timeStep` minutes (default 30);
+- Choosing a day keeps the time, else takes `placeholderValue`'s, else
+  `minTime`. With the list it commits and focus moves to the time field in the
+  popup. The list has an option every `timeStep` minutes (default 30);
   Up / Down / Home / End / PageUp / PageDown move the active option.
 - With columns, `confirm` defaults to `true`: choices change a draft until
   Apply (or Enter), and Cancel, Escape or an outside press discard it. With
@@ -48,7 +48,7 @@ reports `2026-03-08T03:30-04:00`.
 - `hourStep`, `minuteStep`, `secondStep` (default 1), `hideDisabledOptions`
   and `changeOnScroll` (default `false`) apply to the columns.
 - `isTimeDisabled(time, date)` disables times.
-- `showNowButton` (default `false`) adds a Now button that commits and
+- `showNowButton` (default `true`) adds a Now button that commits and
   closes; it is disabled when the current time is disabled.
 - `hourCycle: 'h12' | 'h23'` overrides the locale's clock;
   `granularity="second"` adds a seconds segment.

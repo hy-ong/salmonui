@@ -33,10 +33,11 @@ These props and behaviors are the same on `DatePicker`, `DateRangePicker`,
 ## Field
 
 - `disabled`: no tab stops, no popup.
-`readOnly`: focusable, no edits, no popup.
+- `readOnly`: focusable, no edits, no popup.
 - `placeholder` is a watermark shown while the field is empty and not
   focused.
-- `clearable` renders a clear button; clearing fires `onValueChange(null)`
+- `clearable` (default `true`) shows a clear button while there is a value;
+  clearing fires `onValueChange(null)`
   with `reason: 'clear'` and `onClear`.
 - `editable={false}` makes the segments
   read-only; a click on the field opens the popup.
@@ -61,10 +62,18 @@ These props and behaviors are the same on `DatePicker`, `DateRangePicker`,
   Escape and an outside press discard it. The default is `true` for time
   columns, date-time ranges and `TimeRangePicker`, and `false` for lists and
   dates.
-- `showNowButton` (`DatePicker`, `TimePicker`): commits the current value and
-  closes (`reason: 'now'`).
-- `renderFooter()`, `renderPanel(panel)`: content under the panel, or a
-  wrapper around it.
+- `showNowButton` (default `true` on `TimePicker` and a `DatePicker` with a
+  time): commits the current value and closes (`reason: 'now'`). On
+  `TimeRangePicker` (default `false`) it sets one end.
+- `showTodayButton` (default `true` on a `DatePicker` of one day): selects
+  today.
+- `previewValue` (default `'hover'`): the field shows the option under the
+  pointer; `false` keeps the value.
+- `renderAction({ action, text, disabled, onClick })` replaces the Today, Now,
+  Cancel and Apply buttons. Pass the click event to `onClick`, so that
+  `details.source` is known.
+- `renderFooter()`, `renderPanel(panel)`: content under the panel and its
+  buttons, or a wrapper around it.
 - `placement`: `'bottom-start'`, `'bottom-end'`, `'top-start'`, `'top-end'`.
 - `variant` (`'outlined'`, `'filled'`, `'borderless'`, `'underlined'`),
   `warning`, `startAdornment`, `endAdornment` and `triggerIcon` change the
@@ -117,7 +126,7 @@ a fixed minute offset could not follow DST).
 
 The API reference for
 [`@salmonui/calendars/date-picker`](/docs/reference/calendars/date-picker),
-[`@salmonui/calendars/date-range-picker`](/docs/reference/calendars/date-range-picker)
-, [`@salmonui/calendars/time-picker`](/docs/reference/calendars/time-picker)
+[`@salmonui/calendars/date-range-picker`](/docs/reference/calendars/date-range-picker),
+[`@salmonui/calendars/time-picker`](/docs/reference/calendars/time-picker)
 and [`@salmonui/calendars/time-range-picker`](/docs/reference/calendars/time-range-picker) lists
 every prop, method and type.

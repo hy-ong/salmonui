@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'İptal',
   presets: 'Hazır aralıklar',
   removeDate: 'Kaldır: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Uygula',
   cancel: 'İptal',
   clear: 'Temizle',
+  now: 'Şimdi',
+  presets: 'Hazır aralıklar',
   rangeUnderflow: 'En erken şu saati seçin: {min}.',
   rangeOverflow: 'En geç şu saati seçin: {max}.',
   unavailable: 'Bu saat kullanılamıyor.',

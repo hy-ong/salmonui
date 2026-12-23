@@ -61,6 +61,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Atcelt',
   presets: 'Sagatavotie diapazoni',
   removeDate: 'Noņemt: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -110,6 +111,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Lietot',
   cancel: 'Atcelt',
   clear: 'Notīrīt',
+  now: 'Tagad',
+  presets: 'Sagatavotie diapazoni',
   rangeUnderflow: 'Agrākā atļautā vērtība: {min}.',
   rangeOverflow: 'Vēlākā atļautā vērtība: {max}.',
   unavailable: 'Šis laiks nav pieejams.',

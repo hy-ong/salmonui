@@ -16,7 +16,7 @@ export default function CalendarPickerFormsDemo() {
         setPosted(JSON.stringify(Object.fromEntries(new FormData(e.currentTarget).entries()), null, 2));
       }}
     >
-      <DatePicker label="Due" name="due" required clearable defaultValue="2026-11-23" min="2026-11-01" max="2026-11-30" locale="de-DE" />
+      <DatePicker label="Due" name="due" required defaultValue="2026-11-23" min="2026-11-01" max="2026-11-30" locale="de-DE" />
       <DatePicker label="Meeting" name="meeting" granularity="minute" defaultValue="2026-11-23T14:30" />
       <DateRangePicker label="Stay" name="stay" defaultValue={{ start: '2026-11-02', end: '2026-11-06' }} />
       <TimePicker label="Alarm" name="alarm" defaultValue="07:30" />

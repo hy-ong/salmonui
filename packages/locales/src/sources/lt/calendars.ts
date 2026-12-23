@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Atšaukti',
   presets: 'Parengti intervalai',
   removeDate: 'Pašalinti: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -101,6 +102,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Taikyti',
   cancel: 'Atšaukti',
   clear: 'Išvalyti',
+  now: 'Dabar',
+  presets: 'Parengti intervalai',
   rangeUnderflow: 'Anksčiausia galima reikšmė: {min}.',
   rangeOverflow: 'Vėliausia galima reikšmė: {max}.',
   unavailable: 'Šio laiko pasirinkti negalima.',

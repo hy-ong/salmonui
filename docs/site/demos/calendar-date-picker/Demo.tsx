@@ -13,7 +13,7 @@ export default function CalendarDatePickerDemo() {
   const report = (value: PlainDate | null, details: DatePickerValueChangeDetails) => setLast(`${String(value)} (${details.reason}, iso ${details.iso || "''"})`);
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
-      <DatePicker label="Arrival" defaultValue="2026-11-23" min="2026-11-02" max="2026-12-23" isDateDisabled={weekend} errorMessage="Choose a weekday" showTodayButton clearable onValueChange={report} />
+      <DatePicker label="Arrival" defaultValue="2026-11-23" min="2026-11-02" max="2026-12-23" isDateDisabled={weekend} errorMessage="Choose a weekday" onValueChange={report} />
       <DatePicker label="Billing month" granularity="month" defaultValue="2026-11-01" onValueChange={report} />
       <DatePicker label="Pick only" editable={false} placeholder="Choose a date" onValueChange={report} />
       <output style={{ flexBasis: '100%' }}>Last change: {last || 'none'}</output>

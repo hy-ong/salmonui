@@ -57,6 +57,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Hætta við',
   presets: 'Tilbúin tímabil',
   removeDate: 'Fjarlægja: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -98,6 +99,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Nota',
   cancel: 'Hætta við',
   clear: 'Hreinsa',
+  now: 'Núna',
+  presets: 'Tilbúin tímabil',
   rangeUnderflow: 'Veldu {min} eða síðar.',
   rangeOverflow: 'Veldu {max} eða fyrr.',
   unavailable: 'Þessi tími er ekki í boði.',

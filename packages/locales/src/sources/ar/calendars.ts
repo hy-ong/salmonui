@@ -63,6 +63,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'إلغاء',
   presets: 'نطاقات جاهزة',
   removeDate: 'إزالة {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -111,6 +112,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'تطبيق',
   cancel: 'إلغاء',
   clear: 'مسح',
+  now: 'الآن',
+  presets: 'نطاقات جاهزة',
   rangeUnderflow: 'يُرجى اختيار {min} أو وقت لاحق.',
   rangeOverflow: 'يُرجى اختيار {max} أو وقت سابق.',
   unavailable: 'هذا الوقت غير متاح.',

@@ -9,7 +9,7 @@
 .salmon-time-range-picker .salmon-time-range-picker__end { flex: 1 1 auto; }
 
 /* One watermark for the empty range covers the separator too. */
-.salmon-time-range-picker[data-empty] .salmon-picker__control:not(:focus-within):has(> .salmon-picker__placeholder) .salmon-time-range-picker__separator {
+.salmon-time-range-picker[data-empty]:not([data-preview]) .salmon-picker__control:not(:focus-within):has(> .salmon-picker__placeholder) .salmon-time-range-picker__separator {
   opacity: 0;
 }
 
@@ -22,9 +22,18 @@
   transform: none;
 }
 
-.salmon-time-range-picker .salmon-picker__control:not(:focus-within) .salmon-picker__cell:has(> .salmon-picker__placeholder) > .salmon-picker__field {
+.salmon-time-range-picker .salmon-picker__control:not(:focus-within) .salmon-picker__cell:not([data-preview]):has(> .salmon-picker__placeholder) > .salmon-picker__field {
   opacity: 0;
 }
+
+.salmon-time-range-picker__body[data-presets] {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: var(--salmon-space-3);
+}
+
+.salmon-time-range-picker__body[data-presets] > .salmon-picker__actions { grid-column: 1 / -1; padding-block-start: 0; }
+.salmon-picker__popup[data-mode='modal'] .salmon-time-range-picker__body[data-presets] { grid-template-columns: 1fr; }
 
 .salmon-time-range-picker__ends {
   display: flex;

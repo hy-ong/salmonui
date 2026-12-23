@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Peruuta',
   presets: 'Valmiit ajanjaksot',
   removeDate: 'Poista: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Käytä',
   cancel: 'Peruuta',
   clear: 'Tyhjennä',
+  now: 'Nyt',
+  presets: 'Valmiit ajanjaksot',
   rangeUnderflow: 'Aikaisin sallittu kellonaika: {min}.',
   rangeOverflow: 'Viimeinen sallittu kellonaika: {max}.',
   unavailable: 'Tämä kellonaika ei ole valittavissa.',

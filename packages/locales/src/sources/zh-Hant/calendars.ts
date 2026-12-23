@@ -54,6 +54,7 @@ export const datePicker = /* @__PURE__ */ Object.freeze({
   cancel: '取消',
   presets: '快速選擇',
   removeDate: '移除 {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker = /* @__PURE__ */ Object.freeze({
@@ -95,6 +96,8 @@ export const timeRangePicker = /* @__PURE__ */ Object.freeze({
   apply: '套用',
   cancel: '取消',
   clear: '清除',
+  now: '現在',
+  presets: '快速選擇',
   rangeUnderflow: '請選擇 {min} 或之後的時間。',
   rangeOverflow: '請選擇 {max} 或之前的時間。',
   unavailable: '無法選擇此時間。',

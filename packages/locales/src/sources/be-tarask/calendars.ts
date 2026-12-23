@@ -61,6 +61,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Скасаваць',
   presets: 'Гатовыя дыяпазоны',
   removeDate: 'Выдаліць: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -112,6 +113,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Ужыць',
   cancel: 'Скасаваць',
   clear: 'Ачысьціць',
+  now: 'Цяпер',
+  presets: 'Гатовыя дыяпазоны',
   rangeUnderflow: 'Абярыце: {min} ці пазьней.',
   rangeOverflow: 'Абярыце: {max} ці раней.',
   unavailable: 'Гэты час недаступны.',

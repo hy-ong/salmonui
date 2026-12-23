@@ -57,6 +57,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Bekor qilish',
   presets: 'Tayyor oraliqlar',
   removeDate: 'Olib tashlash: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -98,6 +99,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Qoʻllash',
   cancel: 'Bekor qilish',
   clear: 'Tozalash',
+  now: 'Hozir',
+  presets: 'Tayyor oraliqlar',
   rangeUnderflow: 'Eng erta vaqt: {min}.',
   rangeOverflow: 'Eng kech vaqt: {max}.',
   unavailable: 'Bu vaqt mavjud emas.',

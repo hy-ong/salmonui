@@ -58,6 +58,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Cealaigh',
   presets: 'Réamhshocruithe',
   removeDate: 'Bain {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -99,6 +100,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Cuir i bhfeidhm',
   cancel: 'Cealaigh',
   clear: 'Glan',
+  now: 'Anois',
+  presets: 'Réamhshocruithe',
   rangeUnderflow: 'Roghnaigh {min} nó níos déanaí.',
   rangeOverflow: 'Roghnaigh {max} nó níos luaithe.',
   unavailable: 'Níl an t-am seo ar fáil.',

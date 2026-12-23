@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'باس تارتۋ',
   presets: 'دايىن اۋقىمدار',
   removeDate: 'الىپ تاستاۋ: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'قولدانۋ',
   cancel: 'باس تارتۋ',
   clear: 'تازالاۋ',
+  now: 'قازىر',
+  presets: 'دايىن اۋقىمدار',
   rangeUnderflow: '{min} نەمەسە ودان كەيىنگى ٴماندى تاڭداڭىز.',
   rangeOverflow: '{max} نەمەسە ودان بۇرىنعى ٴماندى تاڭداڭىز.',
   unavailable: 'بۇل ۋاقىت قولجەتىمسىز.',

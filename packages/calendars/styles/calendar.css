@@ -68,7 +68,8 @@
 }
 
 /* Chevrons point to the inline start / end (mirrored in RTL). */
-.salmon-calendar__nav::before {
+.salmon-calendar__nav::before,
+.salmon-calendar__nav[data-unit='year']::after {
   content: '';
   display: block;
   width: 7px;
@@ -79,9 +80,29 @@
   transform: rotate(-45deg);
 }
 
-.salmon-calendar__nav[data-dir='next']::before { transform: rotate(135deg); }
-[dir='rtl'] .salmon-calendar__nav::before { transform: rotate(45deg); }
-[dir='rtl'] .salmon-calendar__nav[data-dir='next']::before { transform: rotate(-135deg); }
+.salmon-calendar__nav[data-dir='next']::before,
+.salmon-calendar__nav[data-dir='next'][data-unit='year']::after { transform: rotate(135deg); }
+[dir='rtl'] .salmon-calendar__nav::before,
+[dir='rtl'] .salmon-calendar__nav[data-unit='year']::after { transform: rotate(45deg); }
+[dir='rtl'] .salmon-calendar__nav[data-dir='next']::before,
+[dir='rtl'] .salmon-calendar__nav[data-dir='next'][data-unit='year']::after { transform: rotate(-135deg); }
+
+.salmon-calendar__nav[data-unit='year'],
+.salmon-calendar__nav:not(:empty) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.salmon-calendar__nav[data-unit='year']::before,
+.salmon-calendar__nav[data-unit='year']::after { margin: 0; }
+
+/* Four buttons can make the header wider than the grid. */
+.salmon-calendar__header:has([data-unit='year']) + .salmon-calendar__body { justify-content: center; }
+
+/* A custom icon replaces the chevrons. */
+.salmon-calendar__nav:not(:empty)::before,
+.salmon-calendar__nav:not(:empty)::after { content: none; }
 
 .salmon-calendar__heading {
   flex: 1 1 auto;

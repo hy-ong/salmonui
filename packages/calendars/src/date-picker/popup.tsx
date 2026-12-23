@@ -9,9 +9,9 @@ import { compare, plainTime, toPlainDate, toPlainTime, wallOf, type PlainDate, t
 import { useLocale } from '@salmonui/core/internal/locale';
 import { Calendar, type CalendarSingleProps } from '../calendar.js';
 import { TimeField, type TimeFieldProps } from '../date-field/TimeField.js';
-import { defined, formatText, sourceOf, type ChangeSource } from '../internal/picker.js';
+import { defined, formatText, sourceOf, type ChangeSource, type PickerPanelProps } from '../internal/picker.js';
 import { PickerActions, PickerPopup, useActiveDescendant, type PickerPopupProps } from '../internal/picker-popup.js';
-import { TIME_GRANULARITIES, valueOf } from '../internal/picker-values.js';
+import { headerProps, TIME_GRANULARITIES, valueOf } from '../internal/picker-values.js';
 import { PresetList } from '../internal/PresetList.js';
 import { TimeColumns } from '../internal/TimeColumns.js';
 import type { TimeColumnsOptions } from '../internal/time-columns.js';
@@ -23,7 +23,7 @@ type ContentProps = PopupContentProps;
 
 type Value = PlainDate | PlainDateTime;
 
-interface PopupContentProps extends DatePickerCalendarProps, TimeColumnsOptions {
+interface PopupContentProps extends DatePickerCalendarProps, TimeColumnsOptions, Pick<PickerPanelProps, 'renderAction'> {
   readonly mode: 'popover' | 'modal';
   readonly value: PlainDate | PlainDateTime | null;
   readonly granularity: DatePickerGranularity;
@@ -51,6 +51,11 @@ interface PopupContentProps extends DatePickerCalendarProps, TimeColumnsOptions 
   readonly listId: string;
   readonly timeRef: { current: HTMLDivElement | null };
   readonly formatTime: (t: PlainTime) => string;
+  /** The value under the pointer (`previewValue`). */
+  readonly onHover?: ((value: Value | null) => void) | undefined;
+  /** The value a day of the calendar, or a time, gives. */
+  onDay(date: PlainDate): Value | null;
+  atTime(time: PlainTime): Value | null;
   onDate(date: PlainDate, source: ChangeSource): void;
   onTime(time: PlainTime, source: ChangeSource, close: boolean): void;
   onCommit(value: Value, source: ChangeSource, reason: 'preset' | 'now' | 'apply'): void;
@@ -77,7 +82,7 @@ function DatePickerPopupContent(props: PopupContentProps) {
   const time = withTime && value ? toPlainTime(value as PlainDateTime) : null;
   // Preset functions run once per open, on the client.
   const [presets] = useState(() => (props.presets ?? []).map((preset) => ({ label: preset.label, value: valueOf(typeof preset.value === 'function' ? preset.value() : preset.value, granularity, props.zone, props.firstDay) })));
-  const now = props.showNowButton && withTime ? valueOf(wallOf(Date.now(), props.zone ?? undefined), granularity, null) : null;
+  const now = props.showNowButton !== false && withTime ? valueOf(wallOf(Date.now(), props.zone ?? undefined), granularity, null) : null;
   const timeOff = (t: PlainTime): boolean => (lo !== null && compareTimes(t, lo) < 0) || (hi !== null && compareTimes(t, hi) > 0) || Boolean(props.isTimeDisabled?.(t, day));
   const nearest = (): number => nearestOption(options, time ?? (props.placeholderValue && withTime ? toPlainTime(props.placeholderValue as PlainDateTime) : null));
   const [active, setActive] = useState(nearest);
@@ -112,6 +117,8 @@ function DatePickerPopupContent(props: PopupContentProps) {
       if (t && !timeOff(t)) props.onTime(t, 'keyboard', true);
     } else if (next >= 0) setActive(next);
   };
+  const { onHover } = props;
+  const hoverTime = onHover && ((t: PlainTime | null): void => onHover(t && props.atTime(t)));
   return (
     <div ref={bodyRef} className="salmon-date-picker__body" data-presets={presets.length ? '' : undefined}>
       <PresetList
@@ -121,6 +128,7 @@ function DatePickerPopupContent(props: PopupContentProps) {
           const next = presets[i]?.value;
           if (next) props.onCommit(next, source, 'preset');
         }}
+        onHover={onHover && ((i) => onHover(i === null ? null : (presets[i]?.value ?? null)))}
       />
       <Calendar
         {...(defined({
@@ -139,13 +147,15 @@ function DatePickerPopupContent(props: PopupContentProps) {
           isDateDisabled: props.isDateDisabled,
           renderDay: props.renderDay,
           renderCell: props.renderCell,
-          renderHeader: props.renderHeader,
+          ...headerProps(props),
+          renderAction: props.renderAction,
+          onHover: onHover && ((d: PlainDate | null) => onHover(d && props.onDay(d))),
           getDayProps: props.getDayProps,
           firstDayOfWeek: props.firstDayOfWeek,
           showWeekNumbers: props.showWeekNumbers,
           weekRule: props.weekRule,
           weekdayFormat: props.weekdayFormat,
-          showTodayButton: props.showTodayButton,
+          showTodayButton: props.showTodayButton ?? granularity === 'day',
           showOutsideDays: props.showOutsideDays,
           locale,
           calendar: props.calendar,
@@ -167,8 +177,10 @@ function DatePickerPopupContent(props: PopupContentProps) {
             hideDisabledOptions={props.hideDisabledOptions}
             changeOnScroll={props.changeOnScroll}
             value={time}
+            placeholderValue={props.placeholderValue && toPlainTime(props.placeholderValue as PlainDateTime)}
             isDisabled={timeOff}
             onChange={(t, source) => props.onTime(t, source, false)}
+            onHover={hoverTime}
             onEnter={() => {
               if (!props.confirm) props.onClose('keyboard');
               else if (value && !props.problemOf(value)) props.onCommit(value, 'keyboard', 'apply');
@@ -208,10 +220,12 @@ function DatePickerPopupContent(props: PopupContentProps) {
             aria-label={formatText(props.text.timeList, {}, locale)}
             onActiveChange={setActive}
             onSelect={(t, e) => props.onTime(t, sourceOf(e), true)}
+            onHover={hoverTime}
           />
         </div>
       ) : null}
       <PickerActions
+        renderAction={props.renderAction}
         now={now ? formatText(props.text.now, {}, locale) : undefined}
         nowDisabled={props.problemOf(now) !== ''}
         onNow={(source) => now && props.onCommit(now, source, 'now')}

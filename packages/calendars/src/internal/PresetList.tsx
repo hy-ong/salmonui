@@ -13,6 +13,8 @@ export interface PresetListProps {
   readonly optionClassName?: string | undefined;
   readonly items: readonly { readonly label: ReactNode; readonly selected: boolean; readonly disabled?: boolean | undefined }[];
   readonly onChoose: (index: number, source: ChangeSource) => void;
+  /** The enabled preset under the pointer, `null` when it leaves. */
+  readonly onHover?: ((index: number | null) => void) | undefined;
 }
 
 export function PresetList(props: PresetListProps) {
@@ -36,7 +38,7 @@ export function PresetList(props: PresetListProps) {
     setActive(next);
   };
   return (
-    <div ref={props.ref} role="listbox" tabIndex={0} className={cx('salmon-picker__presets', props.className)} aria-label={props['aria-label']} aria-activedescendant={`${id}-${active}`} onKeyDown={onKeyDown}>
+    <div ref={props.ref} role="listbox" tabIndex={0} className={cx('salmon-picker__presets', props.className)} aria-label={props['aria-label']} aria-activedescendant={`${id}-${active}`} onKeyDown={onKeyDown} onPointerLeave={() => props.onHover?.(null)}>
       {items.map((item, i) => (
         <div
           key={i}
@@ -47,6 +49,7 @@ export function PresetList(props: PresetListProps) {
           aria-disabled={item.disabled || undefined}
           data-active={i === active ? '' : undefined}
           data-selected={item.selected ? '' : undefined}
+          onPointerEnter={() => props.onHover?.(item.disabled ? null : i)}
           onClick={(e) => {
             setActive(i);
             choose(i, sourceOf(e));

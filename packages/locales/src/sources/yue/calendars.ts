@@ -55,6 +55,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: '取消',
   presets: '預設範圍',
   removeDate: '移除 {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -96,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: '套用',
   cancel: '取消',
   clear: '清除',
+  now: '而家',
+  presets: '預設範圍',
   rangeUnderflow: '請揀 {min} 或者之後。',
   rangeOverflow: '請揀 {max} 或者之前。',
   unavailable: '呢個時間揀唔到。',

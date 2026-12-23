@@ -55,6 +55,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Twa mu',
   presets: 'Deɛ wɔahyehyɛ dada',
   removeDate: 'Yi {date} firi hɔ',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -96,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Fa di dwuma',
   cancel: 'Twa mu',
   clear: 'Yi firi mu',
+  now: 'Seesei',
+  presets: 'Deɛ wɔahyehyɛ dada',
   rangeUnderflow: 'Paw {min} anaa deɛ ɛdi akyire.',
   rangeOverflow: 'Paw {max} anaa deɛ ɛdi anim.',
   unavailable: 'Worentumi mpaw saa berɛ yi.',

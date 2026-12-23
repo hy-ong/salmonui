@@ -146,6 +146,16 @@ export interface CalendarBaseProps extends DivProps {
   readonly renderCell?: (ctx: CalendarCellContext) => ReactNode;
   /** Replaces the header (previous, heading, next). */
   readonly renderHeader?: (ctx: CalendarHeaderContext) => ReactNode;
+  /** Previous and next year buttons beside the month buttons. Default `false`. */
+  readonly showYearButtons?: boolean;
+  /** Icon of the previous button. */
+  readonly previousIcon?: ReactNode;
+  /** Icon of the next button. */
+  readonly nextIcon?: ReactNode;
+  /** Icon of the previous year button (`showYearButtons`). */
+  readonly previousYearIcon?: ReactNode;
+  /** Icon of the next year button (`showYearButtons`). */
+  readonly nextYearIcon?: ReactNode;
   /** Extra `className`, `style`, `title` and `data-*` for a day cell. */
   readonly getDayProps?: (ctx: CalendarDayContext) => CalendarDayProps | undefined;
   /** 0 Sunday ... 6 Saturday. Default: the locale's week info. */

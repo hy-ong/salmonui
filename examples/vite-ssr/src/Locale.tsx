@@ -46,7 +46,7 @@ export function LocalePage() {
       <main lang="zh-Hant" style={{ display: 'grid', gap: 16, padding: 16 }}>
         <DataGrid<Order> aria-label="訂單" data={orders} columns={columns} sorting paging={paging} currency="TWD" timeZone="Asia/Taipei" height="auto" />
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-end' }}>
-          <DatePicker label="下單日期" name="placed" defaultValue="2026-11-26" clearable />
+          <DatePicker label="下單日期" name="placed" defaultValue="2026-11-26" />
           <div style={{ display: 'grid', gap: 4 }}>
             <label htmlFor="ssr-status">訂單狀態</label>
             <Select id="ssr-status" data={statuses} defaultValue="unpaid" name="status" clearable />

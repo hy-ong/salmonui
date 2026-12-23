@@ -60,6 +60,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Annulla',
   presets: 'Intervalli predefiniti',
   removeDate: 'Rimuovi {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -101,6 +102,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Applica',
   cancel: 'Annulla',
   clear: 'Cancella',
+  now: 'Adesso',
+  presets: 'Intervalli predefiniti',
   rangeUnderflow: 'Primo orario consentito: {min}.',
   rangeOverflow: 'Ultimo orario consentito: {max}.',
   unavailable: 'Questo orario non è disponibile.',

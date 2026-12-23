@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Жокко чыгаруу',
   presets: 'Даяр аралыктар',
   removeDate: 'Алып салуу: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Колдонуу',
   cancel: 'Жокко чыгаруу',
   clear: 'Тазалоо',
+  now: 'Азыр',
+  presets: 'Даяр аралыктар',
   rangeUnderflow: '{min} же андан кийинкисин тандаңыз.',
   rangeOverflow: '{max} же андан мурункусун тандаңыз.',
   unavailable: 'Бул убакыт жеткиликсиз.',

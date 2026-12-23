@@ -338,6 +338,7 @@ export function StockChart(props: StockChartProps): ReactNode {
                 <DateRangePicker
                   aria-label={text.customRange}
                   className="salmon-stock-chart-range"
+                  clearable={false}
                   min={isoDay(extent[0])}
                   max={isoDay(extent[1])}
                   value={{ start: isoDay(range[0]), end: isoDay(range[1]) }}

@@ -57,6 +57,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'ይቅር',
   presets: 'ቅድመ-ቅምጦች',
   removeDate: 'አስወግድ፦ {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -98,6 +99,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'ተግብር',
   cancel: 'ይቅር',
   clear: 'አጽዳ',
+  now: 'አሁን',
+  presets: 'ቅድመ-ቅምጦች',
   rangeUnderflow: '{min} ወይም ከዚያ በኋላ ያለ ይምረጡ።',
   rangeOverflow: '{max} ወይም ከዚያ በፊት ያለ ይምረጡ።',
   unavailable: 'ይህ ሰዓት አይገኝም።',

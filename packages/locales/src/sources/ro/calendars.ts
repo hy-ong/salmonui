@@ -59,6 +59,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Anulează',
   presets: 'Intervale predefinite',
   removeDate: 'Elimină {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -100,6 +101,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Aplică',
   cancel: 'Anulează',
   clear: 'Golește',
+  now: 'Acum',
+  presets: 'Intervale predefinite',
   rangeUnderflow: 'Alegeți {min} sau o oră ulterioară.',
   rangeOverflow: 'Alegeți {max} sau o oră anterioară.',
   unavailable: 'Această oră nu este disponibilă.',

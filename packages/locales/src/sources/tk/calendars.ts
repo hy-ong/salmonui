@@ -57,6 +57,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Ýatyr',
   presets: 'Taýýar aralyklar',
   removeDate: 'Aýyr: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -98,6 +99,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Ulan',
   cancel: 'Ýatyr',
   clear: 'Arassala',
+  now: 'Häzir',
+  presets: 'Taýýar aralyklar',
   rangeUnderflow: '{min} ýa-da ondan soňky bahany saýlaň.',
   rangeOverflow: '{max} ýa-da ondan öňki bahany saýlaň.',
   unavailable: 'Bu wagty saýlap bolmaýar.',

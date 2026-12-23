@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'අවලංගු කරන්න',
   presets: 'පෙරසැකසුම්',
   removeDate: 'ඉවත් කරන්න: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'යොදන්න',
   cancel: 'අවලංගු කරන්න',
   clear: 'හිස් කරන්න',
+  now: 'දැන්',
+  presets: 'පෙරසැකසුම්',
   rangeUnderflow: '{min} හෝ ඊට පසු අගයක් තෝරන්න.',
   rangeOverflow: '{max} හෝ ඊට පෙර අගයක් තෝරන්න.',
   unavailable: 'මෙම වේලාව තෝරාගත නොහැක.',

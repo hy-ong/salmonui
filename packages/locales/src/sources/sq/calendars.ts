@@ -58,6 +58,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Anulo',
   presets: 'Periudha të gatshme',
   removeDate: 'Hiq: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -99,6 +100,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Zbato',
   cancel: 'Anulo',
   clear: 'Pastro',
+  now: 'Tani',
+  presets: 'Periudha të gatshme',
   rangeUnderflow: 'Zgjidhni {min} ose më vonë.',
   rangeOverflow: 'Zgjidhni {max} ose më herët.',
   unavailable: 'Kjo orë nuk është e disponueshme.',

@@ -55,6 +55,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Batal',
   presets: 'Pilihan cepet',
   removeDate: 'Copot {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -96,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Trapake',
   cancel: 'Batal',
   clear: 'Kothongake',
+  now: 'Saiki',
+  presets: 'Pilihan cepet',
   rangeUnderflow: 'Pilih {min} utawa sawise.',
   rangeOverflow: 'Pilih {max} utawa sadurunge.',
   unavailable: 'Wektu iki ora bisa dipilih.',

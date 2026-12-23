@@ -61,4 +61,5 @@
         - gridcell
         - gridcell
         - gridcell
+  - button "Today"
   - button "Close"

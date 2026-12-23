@@ -57,6 +57,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Zrušiť',
   presets: 'Predvoľby',
   removeDate: 'Odstrániť: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -98,6 +99,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Použiť',
   cancel: 'Zrušiť',
   clear: 'Vymazať',
+  now: 'Teraz',
+  presets: 'Predvoľby',
   rangeUnderflow: 'Najskoršia povolená hodnota: {min}.',
   rangeOverflow: 'Najneskoršia povolená hodnota: {max}.',
   unavailable: 'Tento čas nie je k dispozícii.',

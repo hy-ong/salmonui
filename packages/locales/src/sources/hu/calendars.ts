@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Mégse',
   presets: 'Előre megadott tartományok',
   removeDate: 'Eltávolítás: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Alkalmaz',
   cancel: 'Mégse',
   clear: 'Törlés',
+  now: 'Most',
+  presets: 'Előre megadott tartományok',
   rangeUnderflow: 'Legkorábbi választható időpont: {min}',
   rangeOverflow: 'Legkésőbbi választható időpont: {max}',
   unavailable: 'Ez az időpont nem választható.',

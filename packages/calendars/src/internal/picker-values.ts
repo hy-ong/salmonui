@@ -18,12 +18,19 @@ export interface PickerCalendarProps {
   readonly weekdayFormat?: WeekdayFormat | undefined;
   /** `Intl` calendar id (`'gregory'`, `'islamic-umalqura'`, `'japanese'`, ...). */
   readonly calendar?: string | undefined;
+  /** A Today button under the calendar. Default `true` for one date (`DatePicker` with `granularity="day"`), else `false`. */
   readonly showTodayButton?: boolean | undefined;
   readonly showOutsideDays?: boolean | undefined;
   readonly isDateDisabled?: ((date: PlainDate) => boolean) | undefined;
   readonly renderDay?: CalendarBaseProps['renderDay'] | undefined;
   readonly renderCell?: CalendarBaseProps['renderCell'] | undefined;
   readonly renderHeader?: CalendarBaseProps['renderHeader'] | undefined;
+  /** Previous and next year buttons beside the month buttons. Default `false`. */
+  readonly showYearButtons?: boolean | undefined;
+  readonly previousIcon?: CalendarBaseProps['previousIcon'];
+  readonly nextIcon?: CalendarBaseProps['nextIcon'];
+  readonly previousYearIcon?: CalendarBaseProps['previousYearIcon'];
+  readonly nextYearIcon?: CalendarBaseProps['nextYearIcon'];
   readonly getDayProps?: CalendarBaseProps['getDayProps'] | undefined;
   readonly view?: CalendarView | undefined;
   readonly defaultView?: CalendarView | undefined;
@@ -35,6 +42,16 @@ export interface PickerCalendarProps {
 
 const p2 = (n: number): string => String(n).padStart(2, '0');
 const yearText = (y: number): string => (y < 0 || y > 9999 ? `${y < 0 ? '-' : '+'}${String(Math.abs(y)).padStart(6, '0')}` : String(y).padStart(4, '0'));
+
+/** The header props a picker passes to its calendar. */
+export const headerProps = (props: PickerCalendarProps) => ({
+  renderHeader: props.renderHeader,
+  showYearButtons: props.showYearButtons,
+  previousIcon: props.previousIcon,
+  nextIcon: props.nextIcon,
+  previousYearIcon: props.previousYearIcon,
+  nextYearIcon: props.nextYearIcon,
+});
 
 /** The ISO form value of a picker value. */
 export function isoOf(value: (PlainDate & Partial<PlainTime>) | null, granularity: PickerGranularity, offsetMinutes?: number): string {

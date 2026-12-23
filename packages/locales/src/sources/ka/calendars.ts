@@ -55,6 +55,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'გაუქმება',
   presets: 'მზა ვარიანტები',
   removeDate: 'მოცილება: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -96,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'გამოყენება',
   cancel: 'გაუქმება',
   clear: 'გასუფთავება',
+  now: 'ახლა',
+  presets: 'მზა ვარიანტები',
   rangeUnderflow: 'აირჩიეთ {min} ან უფრო გვიანდელი.',
   rangeOverflow: 'აირჩიეთ {max} ან უფრო ადრეული.',
   unavailable: 'ეს დრო მიუწვდომელია.',

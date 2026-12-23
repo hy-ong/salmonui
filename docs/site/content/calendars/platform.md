@@ -7,7 +7,8 @@ demos: [calendar-pickers-platform, control-sizes]
 ---
 
 These guarantees hold for `Calendar`, `RangeCalendar`, `DateField`,
-`TimeField`, `DatePicker`, `DateRangePicker` and `TimePicker`.
+`TimeField`, `DatePicker`, `DateRangePicker`, `TimePicker` and
+`TimeRangePicker`.
 
 ## Server rendering and hydration
 
@@ -61,8 +62,8 @@ the components are safe under the React Compiler and concurrent rendering.
 
 The trigger (calendar or clock) and the clear button carry built-in icons
 drawn in each `styles.css` with `currentColor`, so they follow the theme
-colors, the dark scheme and forced colors. There is no icon markup: the
-buttons are labelled by `localeText` (`'Choose date'`, `'Choose date range'`, `'Choose time'`,
+colors, the dark scheme and forced colors; `triggerIcon` replaces the one of
+the trigger. The buttons are labelled by `localeText` (`'Choose date'`, `'Choose date range'`, `'Choose time'`,
 `'Clear'`), and `className` on the picker can restyle the
 `.salmon-picker__trigger[data-icon]` and `.salmon-picker__clear` parts.
 
@@ -74,7 +75,7 @@ buttons are labelled by `localeText` (`'Choose date'`, `'Choose date range'`, `'
   use `className`, `style` and the `.salmon-*` parts for local
   adjustments.
 - **Control sizes.** `DatePicker` (and the date-time picker),
-  `DateRangePicker`, `TimePicker`, `DateField` and `TimeField` take
+  `DateRangePicker`, `TimePicker`, `TimeRangePicker`, `DateField` and `TimeField` take
   `size` (`'sm' | 'md' | 'lg'`, default `'md'`), the same prop as
   `Button`, `TextField` and the dropdowns: 24, 32 or 40 px tall, 8, 12 or
   16 px of inline padding and 14, 16 or 20 px icons. The pickers carry
@@ -124,8 +125,9 @@ chunk preloaded when the browser is idle.
 | Entry | First load | All chunks |
 | --- | --- | --- |
 | `@salmonui/calendars/calendar` | ≤ 9 KB | ≤ 9 KB |
-| `@salmonui/calendars/date-picker` | ≤ 22 KB | ≤ 35.5 KB |
-| `@salmonui/calendars/date-range-picker` | ≤ 19.5 KB | ≤ 30.5 KB |
-| `@salmonui/calendars/time-picker` | ≤ 19 KB | ≤ 24 KB |
-| All four together | | ≤ 47.5 KB |
+| `@salmonui/calendars/date-picker` | ≤ 23 KB | ≤ 37 KB |
+| `@salmonui/calendars/date-range-picker` | ≤ 19.5 KB | ≤ 31 KB |
+| `@salmonui/calendars/time-picker` | ≤ 19 KB | ≤ 24.5 KB |
+| `@salmonui/calendars/time-range-picker` | ≤ 20 KB | ≤ 24.5 KB |
+| `calendar`, `date-picker`, `date-range-picker` and `time-picker` together | | ≤ 49 KB |
 | Each `styles.css` | ≤ 5 KB | |

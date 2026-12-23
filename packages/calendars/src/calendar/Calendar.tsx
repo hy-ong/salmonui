@@ -41,6 +41,7 @@ import { formatText } from '../internal/text.js';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { useClientValue, useHydrated } from '@salmonui/core/internal/hydrated';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
+import type { PickerPanelProps } from '../internal/picker.js';
 import type {
   CalendarBaseProps,
   CalendarCellContext,
@@ -89,6 +90,10 @@ interface RootProps extends CalendarBaseProps {
   readonly rangeOverDisabled?: 'block' | 'allow';
   /** Internal (DateRangePicker popup with `allowEmpty`): the first day of a range is chosen. */
   readonly onRangeStart?: (date: PlainDate, source: Source) => void;
+  /** Internal (`previewValue` of the pickers): the enabled day under the pointer with the first day of a range being chosen; `null` when it leaves. */
+  readonly onHover?: ((date: PlainDate | null, anchor: PlainDate | null) => void) | undefined;
+  /** Internal: replaces the Today button. */
+  readonly renderAction?: PickerPanelProps['renderAction'];
   /** Internal: the first day alone is the end of an open-ended range (announced as the end). */
   readonly firstIsEnd?: boolean;
   /** Internal (DateRangePicker with one disabled end): that end stays, and one selection moves the other. */
@@ -119,6 +124,11 @@ function CalendarRoot(props: RootProps) {
     renderDay,
     renderCell,
     renderHeader,
+    showYearButtons = false,
+    previousIcon,
+    nextIcon,
+    previousYearIcon,
+    nextYearIcon,
     getDayProps,
     firstDayOfWeek,
     showWeekNumbers = granularity === 'week',
@@ -137,6 +147,8 @@ function CalendarRoot(props: RootProps) {
     maxDays,
     rangeOverDisabled = 'block',
     onRangeStart,
+    onHover,
+    renderAction,
     firstIsEnd = false,
     fixedEnd,
     className,
@@ -421,6 +433,15 @@ function CalendarRoot(props: RootProps) {
     // Month view: the whole window moves, also when the new focus is still inside the old one.
     moveFocus(stepOf(view, focus, delta), false, view === 'month' ? addCalendarMonths(sys, first, delta) : first);
   };
+  const navYear = (delta: number): void => {
+    if (focus !== null && first !== null) moveFocus(stepOf('year', focus, delta), false, addCalendarMonths(sys, first, delta * 12));
+  };
+  /** The pointer is on a cell of the deepest view. */
+  const point = (n: number, off: boolean): void => {
+    if (kind === 'range' && anchor !== null) setPreview(n);
+    onHover?.(off ? null : fromDays(low(n)), anchor === null ? null : fromDays(anchor));
+  };
+  const pointable = onHover !== undefined || (kind === 'range' && anchor !== null);
   // Today, or the first day of its month, quarter or year in coarser granularities (the day `activate` selects).
   const todayDay = today === null || minView === 'month' ? today : unitDay(cellStart(today, minView));
 
@@ -524,7 +545,7 @@ function CalendarRoot(props: RootProps) {
                         moveFocus(n, true);
                         if (!off) select(n, 'pointer');
                       }}
-                      onPointerEnter={kind === 'range' && anchor !== null ? () => setPreview(n) : undefined}
+                      onPointerEnter={pointable ? () => point(n, off) : undefined}
                       onFocus={kind === 'range' && anchor !== null && preview !== n ? () => setPreview(n) : undefined}
                     >
                       {renderDay ? renderDay(ctx) : ctx.text}
@@ -572,7 +593,7 @@ function CalendarRoot(props: RootProps) {
                     data-outside={edge || undefined}
                     data-today={isToday ? '' : undefined}
                     data-in-range={inRange || undefined}
-                    onPointerEnter={kind === 'range' && anchor !== null && view === minView && !off ? () => setPreview(unitDay(start)) : undefined}
+                    onPointerEnter={pointable && view === minView && !off ? () => point(unitDay(start), false) : undefined}
                     onClick={() => {
                       if (disabled) return;
                       moveFocus(target, true);
@@ -609,6 +630,15 @@ function CalendarRoot(props: RootProps) {
         setView: (v) => changeView(v, false),
       }
     : null;
+  // In the year and decade views the plain buttons already move by a year or more.
+  const years = showYearButtons && view === 'month';
+  const todayOff = todayDay === null || readOnly || cellDisabled(todayDay);
+  const goToday = (): void => {
+    if (todayDay === null) return;
+    changeView(minView, false);
+    select(todayDay, 'pointer', 'today');
+    moveFocus(todayDay, true);
+  };
   const classes = className ? `salmon-calendar ${className}` : 'salmon-calendar';
   return (
     <div
@@ -631,7 +661,14 @@ function CalendarRoot(props: RootProps) {
         </div>
       ) : (
         <div className="salmon-calendar__header">
-          <button type="button" className="salmon-calendar__nav" data-dir="previous" aria-label={text(`previous${navUnit}`)} disabled={busy || navDisabled(-1)} onClick={() => nav(-1)} />
+          {years ? (
+            <button type="button" className="salmon-calendar__nav" data-dir="previous" data-unit="year" aria-label={text('previousYear')} disabled={busy || navDisabled(-1)} onClick={() => navYear(-1)}>
+              {previousYearIcon}
+            </button>
+          ) : null}
+          <button type="button" className="salmon-calendar__nav" data-dir="previous" aria-label={text(`previous${navUnit}`)} disabled={busy || navDisabled(-1)} onClick={() => nav(-1)}>
+            {previousIcon}
+          </button>
           <button
             type="button"
             id={headingId}
@@ -645,10 +682,17 @@ function CalendarRoot(props: RootProps) {
             {shownText}
             {months > 1 && view === 'month' && first !== null ? <span>{` – ${labels.month(addCalendarMonths(sys, first, months - 1))}`}</span> : null}
           </button>
-          <button type="button" className="salmon-calendar__nav" data-dir="next" aria-label={text(`next${navUnit}`)} disabled={busy || navDisabled(1)} onClick={() => nav(1)} />
+          <button type="button" className="salmon-calendar__nav" data-dir="next" aria-label={text(`next${navUnit}`)} disabled={busy || navDisabled(1)} onClick={() => nav(1)}>
+            {nextIcon}
+          </button>
+          {years ? (
+            <button type="button" className="salmon-calendar__nav" data-dir="next" data-unit="year" aria-label={text('nextYear')} disabled={busy || navDisabled(1)} onClick={() => navYear(1)}>
+              {nextYearIcon}
+            </button>
+          ) : null}
         </div>
       )}
-      <div className="salmon-calendar__body">
+      <div className="salmon-calendar__body" onPointerLeave={onHover && (() => onHover(null, null))}>
         {busy ? (
           <table role="grid" className="salmon-calendar__grid" aria-labelledby={headingId}>
             <tbody>
@@ -669,19 +713,13 @@ function CalendarRoot(props: RootProps) {
       </div>
       {showTodayButton ? (
         <div className="salmon-calendar__footer">
-          <button
-            type="button"
-            className="salmon-calendar__today"
-            disabled={todayDay === null || readOnly || cellDisabled(todayDay)}
-            onClick={() => {
-              if (todayDay === null) return;
-              changeView(minView, false);
-              select(todayDay, 'pointer', 'today');
-              moveFocus(todayDay, true);
-            }}
-          >
-            {text('today')}
-          </button>
+          {renderAction ? (
+            renderAction({ action: 'today', text: text('today'), disabled: todayOff, onClick: goToday })
+          ) : (
+            <button type="button" className="salmon-calendar__today" disabled={todayOff} onClick={goToday}>
+              {text('today')}
+            </button>
+          )}
         </div>
       ) : null}
       {kind === 'range' ? (

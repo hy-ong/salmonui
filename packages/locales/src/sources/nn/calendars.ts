@@ -55,6 +55,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Avbryt',
   presets: 'Faste periodar',
   removeDate: 'Fjern {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -96,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Bruk',
   cancel: 'Avbryt',
   clear: 'Tøm',
+  now: 'No',
+  presets: 'Faste periodar',
   rangeUnderflow: 'Vel {min} eller seinare.',
   rangeOverflow: 'Vel {max} eller tidlegare.',
   unavailable: 'Dette klokkeslettet er ikkje tilgjengeleg.',

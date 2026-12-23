@@ -55,6 +55,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Ghairi',
   presets: 'Vipindi vilivyowekwa tayari',
   removeDate: 'Ondoa {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -96,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Tumia',
   cancel: 'Ghairi',
   clear: 'Safisha',
+  now: 'Sasa',
+  presets: 'Vipindi vilivyowekwa tayari',
   rangeUnderflow: 'Chagua {min} au baadaye.',
   rangeOverflow: 'Chagua {max} au mapema zaidi.',
   unavailable: 'Saa hii haipatikani.',

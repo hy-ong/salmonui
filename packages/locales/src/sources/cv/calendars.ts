@@ -55,6 +55,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Пӑрахӑҫла',
   presets: 'Хатӗр тапхӑрсем',
   removeDate: 'Кӑлар: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -96,6 +97,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Усӑ кур',
   cancel: 'Пӑрахӑҫла',
   clear: 'Тасат',
+  now: 'Халӗ',
+  presets: 'Хатӗр тапхӑрсем',
   rangeUnderflow: 'Ҫак вӑхӑта е кайрахрине суйлӑр: {min}.',
   rangeOverflow: 'Ҫак вӑхӑта е маларахрине суйлӑр: {max}.',
   unavailable: 'Ку вӑхӑта суйлама май ҫук.',

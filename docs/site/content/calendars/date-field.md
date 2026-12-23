@@ -38,7 +38,8 @@ deepest segment:
 | `'day'` (default) | month, day, year | `PlainDate` |
 | `'hour'`, `'minute'`, `'second'` | the date plus the time segments | `PlainDateTime` |
 
-Weeks follow `firstDayOfWeek` and `weekRule` (else the locale). A `format`
+Pasting on a week or quarter field takes `2026-W12` or `2026-Q1`, or any date
+of the period. Weeks follow `firstDayOfWeek` and `weekRule` (else the locale). A `format`
 pattern can place `yyyy`, `ww` and `Q`; the defaults show `2026-W12` and
 `2026-Q1`. The form value of both is the `YYYY-MM-DD` of the first day.
 
@@ -57,7 +58,7 @@ caret or IME side effect.
 | Key | Action |
 | --- | --- |
 | Up / Down | Increment / decrement, wrapping within the segment; an empty segment starts at `placeholderValue` (else now) |
-| PageUp / PageDown | Larger steps (10 years, 3 months, 7 days, 2 hours, 15 minutes or seconds) |
+| PageUp / PageDown | Larger steps (10 years, 3 months, 4 weeks, 7 days, 2 hours, 15 minutes or seconds) |
 | Home / End | The segment's minimum / maximum |
 | Digits | Type the value; the field moves to the next segment when no further digit fits. Latin and locale digits both work |
 | Backspace / Delete | Remove the last typed digit, then clear the segment |
@@ -79,8 +80,8 @@ typing and paste cover it with per-segment semantics.
 
 ## Partial and invalid values
 
-While any segment is empty, the value is `null`; typed segments keep their
-state until blur. Segment placeholders come from `localeText`
+While any segment is empty, the value is `null`; the typed segments stay,
+also after blur unless `strict` is set. Segment placeholders come from `localeText`
 (`yearPlaceholder`, `monthPlaceholder`, ...).
 
 A complete value outside `min` / `max` or rejected by `isDateDisabled`

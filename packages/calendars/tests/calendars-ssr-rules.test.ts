@@ -24,10 +24,10 @@ const everything = (): ReactElement[] => [
   h(RangeCalendar, { defaultValue: { start: '2026-11-02', end: '2026-11-06' }, visibleMonths: 2 }),
   h(DateField, { label: 'Day', defaultValue: '2026-11-23' }),
   h(TimeField, { label: 'Time', defaultValue: '07:30' }),
-  h(DatePicker, { label: 'Date', defaultValue: '2026-11-23', clearable: true, name: 'date' }),
+  h(DatePicker, { label: 'Date', defaultValue: '2026-11-23', name: 'date' }),
   h(DatePicker, { label: 'Meeting', granularity: 'minute', defaultValue: '2026-11-23T14:30', timeZone: 'Europe/Berlin' }),
-  h(DateRangePicker, { label: 'Stay', defaultValue: { start: '2026-11-02', end: '2026-11-06' }, clearable: true }),
-  h(TimePicker, { label: 'Alarm', defaultValue: '07:30', clearable: true }),
+  h(DateRangePicker, { label: 'Stay', defaultValue: { start: '2026-11-02', end: '2026-11-06' } }),
+  h(TimePicker, { label: 'Alarm', defaultValue: '07:30' }),
 ];
 const renderAll = (): string[] => everything().map((el) => renderToString(el));
 
@@ -181,7 +181,7 @@ describe('built-in icons', () => {
     );
     for (const t of triggers) assert.match(t, /aria-label="[^"]+"/);
     const clears = [...html.matchAll(/<button[^>]*class="salmon-picker__clear"[^>]*>/g)].map((m) => m[0]);
-    assert.equal(clears.length, 3);
+    assert.equal(clears.length, 4);
     for (const c of clears) assert.match(c, /aria-label="Clear"/);
     assert.doesNotMatch(html, /<svg|<img/);
     // The icons are drawn by the shared picker shell (styles/picker.css) with currentColor (and

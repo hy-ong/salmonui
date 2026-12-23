@@ -60,6 +60,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Sguir dheth',
   presets: 'Raointean deiseil',
   removeDate: 'Thoir air falbh {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -111,6 +112,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Cuir an sàs',
   cancel: 'Sguir dheth',
   clear: 'Falamhaich',
+  now: 'An-dràsta',
+  presets: 'Raointean deiseil',
   rangeUnderflow: 'Tagh {min} no nas anmoiche.',
   rangeOverflow: 'Tagh {max} no nas tràithe.',
   unavailable: 'Chan eil an t-àm seo ri fhaighinn.',

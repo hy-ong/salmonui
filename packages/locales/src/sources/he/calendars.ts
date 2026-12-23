@@ -61,6 +61,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'ביטול',
   presets: 'טווחים מוגדרים מראש',
   removeDate: 'הסרה: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -102,6 +103,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'החלה',
   cancel: 'ביטול',
   clear: 'ניקוי',
+  now: 'עכשיו',
+  presets: 'טווחים מוגדרים מראש',
   rangeUnderflow: 'יש לבחור {min} או שעה מאוחרת יותר.',
   rangeOverflow: 'יש לבחור {max} או שעה מוקדמת יותר.',
   unavailable: 'השעה הזו אינה זמינה.',

@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Չեղարկել',
   presets: 'Պատրաստի միջակայքեր',
   removeDate: 'Հեռացնել «{date}»',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Կիրառել',
   cancel: 'Չեղարկել',
   clear: 'Մաքրել',
+  now: 'Հիմա',
+  presets: 'Պատրաստի միջակայքեր',
   rangeUnderflow: 'Ամենավաղ հասանելի ժամը՝ {min}',
   rangeOverflow: 'Ամենաուշ հասանելի ժամը՝ {max}',
   unavailable: 'Այս ժամը հասանելի չէ։',

@@ -60,6 +60,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Otkaži',
   presets: 'Ponuđeni periodi',
   removeDate: 'Ukloni: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -109,6 +110,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Primeni',
   cancel: 'Otkaži',
   clear: 'Obriši',
+  now: 'Sada',
+  presets: 'Ponuđeni periodi',
   rangeUnderflow: 'Izaberite {min} ili kasnije.',
   rangeOverflow: 'Izaberite {max} ili ranije.',
   unavailable: 'Ovo vreme nije dostupno.',

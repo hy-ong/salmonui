@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Loobu',
   presets: 'Valmisvahemikud',
   removeDate: 'Eemalda: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Rakenda',
   cancel: 'Loobu',
   clear: 'Tühjenda',
+  now: 'Praegu',
+  presets: 'Valmisvahemikud',
   rangeUnderflow: 'Varaseim lubatud kellaaeg: {min}.',
   rangeOverflow: 'Hiliseim lubatud kellaaeg: {max}.',
   unavailable: 'See kellaaeg pole saadaval.',

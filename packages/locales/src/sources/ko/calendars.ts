@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: '취소',
   presets: '빠른 선택',
   removeDate: '{date} 제거',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: '적용',
   cancel: '취소',
   clear: '지우기',
+  now: '지금',
+  presets: '빠른 선택',
   rangeUnderflow: '{min} 또는 그 이후 시간을 선택하세요.',
   rangeOverflow: '{max} 또는 그 이전 시간을 선택하세요.',
   unavailable: '선택할 수 없는 시간입니다.',

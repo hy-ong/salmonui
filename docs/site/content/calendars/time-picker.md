@@ -29,7 +29,7 @@ locale's order) or `'list'`. It defaults to `'columns'`, or to `'list'` when
 `step` or `renderOption` is given.
 
 ```tsx
-<TimePicker label="Alarm" minuteStep={5} showNowButton />
+<TimePicker label="Alarm" minuteStep={5} />
 ```
 
 - `hourStep`, `minuteStep`, `secondStep` (default 1) set the column
@@ -39,9 +39,9 @@ locale's order) or `'list'`. It defaults to `'columns'`, or to `'list'` when
 - `confirm` defaults to `true` with columns: choices change a draft until
   Apply, and Cancel, Escape or an outside press discard it. It defaults to
   `false` with the list.
-- `showNowButton` (default `false`) adds a Now button that commits and
+- `showNowButton` (default `true`) adds a Now button that commits and
   closes; it is disabled when the current time is disabled.
-- `renderFooter`, `renderPanel`, `placement`, `variant`, `warning`, `startAdornment`,
+- `previewValue`, `renderAction`, `renderFooter`, `renderPanel`, `placement`, `variant`, `warning`, `startAdornment`,
   `endAdornment` and `triggerIcon` work as in `DatePicker`.
 
 In the columns, Up / Down choose within a column, Left / Right move between
@@ -57,7 +57,7 @@ columns, Enter applies and Escape cancels.
 - `placeholderValue` positions the list (and seeds the segments) without a
   value.
 - `renderOption(ctx)` renders an option's content (`ctx.time`, `ctx.text`,
-  `ctx.selected`, `ctx.disabled`).
+  `ctx.selected`, `ctx.disabled`, `ctx.index`).
 - `isTimeDisabled(time)` disables options (skipped by the keys) and makes a
   typed disabled time invalid.
 - The popup is at least as wide as the field; size the field with `style`

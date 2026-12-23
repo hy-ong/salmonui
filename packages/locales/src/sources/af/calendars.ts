@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Kanselleer',
   presets: 'Voorafgestelde keuses',
   removeDate: 'Verwyder {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Pas toe',
   cancel: 'Kanselleer',
   clear: 'Vee uit',
+  now: 'Nou',
+  presets: 'Voorafgestelde keuses',
   rangeUnderflow: 'Kies {min} of later.',
   rangeOverflow: 'Kies {max} of vroeër.',
   unavailable: 'Hierdie tyd is nie beskikbaar nie.',

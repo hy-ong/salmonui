@@ -54,7 +54,7 @@ test.describe('DatePicker', () => {
     expect(problems).toEqual([]);
   });
 
-  test('min, max and showTodayButton reach the popup calendar', async ({ page }) => {
+  test('min and max reach the popup calendar, which has a Today button', async ({ page }) => {
     await load(page);
     const popup = await openDate(page, 'dp-basic');
     await expect(day(popup, '2026-11-04')).toHaveAttribute('aria-disabled', 'true');
@@ -189,6 +189,113 @@ test.describe('DatePicker', () => {
     await page.locator('#outside').click();
     await expect(popupOf(page, 'dp-basic')).toHaveCount(0);
     expect((await logOf(page, 'dp-basic', 'open')).at(-1)).toMatchObject({ value: false, details: { reason: 'outside' } });
+  });
+});
+
+test.describe('DatePicker with several dates', () => {
+  test('typing the last digit or Enter adds a date; Backspace in the empty field removes the last one', async ({ page }) => {
+    const problems = await load(page);
+    const s = section(page, 'dp-multiple');
+    const tags = s.getByRole('listitem');
+    await segments(s).first().focus();
+    await page.keyboard.type('12252026');
+    await expect(tags).toHaveText(['12/24/2026', '12/25/2026']);
+    await expect(segments(s).first()).toBeFocused();
+    await expect(s.locator('[aria-valuenow]')).toHaveCount(0);
+    // Past `max`: the entry stays, invalid, and leaving the picker drops it.
+    await page.keyboard.type('01012027');
+    await expect(segments(s).first()).toHaveAttribute('aria-invalid', 'true');
+    await expect(tags).toHaveCount(2);
+    await page.locator('#outside').click();
+    await expect(s.locator('[aria-valuenow]')).toHaveCount(0);
+    await segments(s).first().focus();
+    await page.keyboard.press('Backspace');
+    await expect(tags).toHaveText(['12/24/2026']);
+    expect((await logOf(page, 'dp-multiple', 'value')).map((e) => [e.details?.iso, e.details?.reason])).toEqual([
+      ['2026-12-24,2026-12-25', 'input'],
+      ['2026-12-24', 'clear'],
+    ]);
+    expect(problems).toEqual([]);
+  });
+
+  test('maxVisibleValues="responsive" keeps one line and counts the rest', async ({ page }) => {
+    await load(page);
+    const s = section(page, 'dp-multiple-fit');
+    await expect(s.locator('.salmon-date-picker__more')).toHaveText(/^\+[1-4]$/);
+    await expect(s.locator('.salmon-picker__control')).toHaveJSProperty('offsetHeight', 32);
+  });
+});
+
+test.describe('preview, year buttons and custom actions', () => {
+  test('the field shows the option under the pointer; leaving or closing brings the value back', async ({ page }) => {
+    const problems = await load(page);
+    const s = section(page, 'dp-custom');
+    const field = s.locator('.salmon-picker__field');
+    const watermark = s.locator('.salmon-picker__placeholder');
+    const popup = await openDate(page, 'dp-custom');
+    await expect(watermark).toBeVisible();
+    await popup.locator('[data-day="2026-11-12"]').hover();
+    await expect(field).toHaveText('11/12/2026');
+    await expect(watermark).toBeHidden();
+    await expect(field.locator('[aria-valuenow]')).toHaveCount(0);
+    await page.mouse.move(0, 0);
+    await expect(watermark).toBeVisible();
+    // Year step, custom icon and custom action buttons.
+    await popup.getByRole('button', { name: 'Next year' }).click();
+    await expect(popup.locator('.salmon-calendar__heading')).toHaveText('November 2027');
+    await expect(popup.getByRole('button', { name: 'Next month' })).toHaveText('→');
+    await popup.locator('[data-day="2027-11-12"]').click();
+    await popup.locator('[data-action="apply"]').click();
+    await expect(field).toHaveText('11/12/2027');
+    expect((await logOf(page, 'dp-custom', 'value')).map((e) => [e.details?.iso, e.details?.source, e.details?.reason])).toEqual([['2027-11-12', 'pointer', 'apply']]);
+
+    const range = section(page, 'drp-preview');
+    const fields = range.locator('.salmon-picker__field');
+    const panel = await openDate(page, 'drp-preview');
+    await panel.locator('[data-day="2026-11-20"]').hover();
+    await expect(fields).toHaveText(['11/20/2026', '11/04/2026']);
+    await panel.locator('[data-day="2026-11-20"]').click();
+    await panel.locator('[data-day="2026-11-17"]').hover();
+    await expect(fields).toHaveText(['11/17/2026', '11/20/2026']);
+    await page.keyboard.press('Escape');
+    await expect(fields).toHaveText(['11/02/2026', '11/04/2026']);
+    expect(problems).toEqual([]);
+  });
+});
+
+test.describe('TimeRangePicker', () => {
+  const paste = (page: Page, text: string) =>
+    page.evaluate((t) => {
+      const data = new DataTransfer();
+      data.setData('text', t);
+      document.activeElement!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    }, text);
+
+  test('a pasted range fills both ends; an open end, presets and Now', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 10, 23, 14, 5));
+    const problems = await load(page);
+    const s = section(page, 'trp');
+    await segments(s).first().focus();
+    await paste(page, '09:00 - 17:30');
+    await paste(page, '08:00/16:15');
+    await s.getByRole('button', { name: 'Clear' }).click();
+    await page.keyboard.type('1000');
+    const popup = await openDate(page, 'trp');
+    await popup.getByRole('option', { name: 'Morning' }).click();
+    await expect(popup).toHaveCount(0);
+    await segments(s).nth(2).focus();
+    await page.keyboard.press('Alt+ArrowDown');
+    await popup.getByRole('button', { name: 'Now' }).click();
+    await popup.getByRole('button', { name: 'Apply' }).click();
+    expect((await logOf(page, 'trp', 'value')).map((e) => [e.details?.iso, e.details?.reason])).toEqual([
+      ['09:00/17:30', 'input'],
+      ['08:00/16:15', 'input'],
+      ['', 'clear'],
+      ['10:00/', 'input'],
+      ['09:00/12:00', 'preset'],
+      ['09:00/14:05', 'apply'],
+    ]);
+    expect(problems).toEqual([]);
   });
 });
 

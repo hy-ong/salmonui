@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'لغو',
   presets: 'بازه‌های آماده',
   removeDate: 'برداشتن {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'اعمال',
   cancel: 'لغو',
   clear: 'پاک کردن',
+  now: 'اکنون',
+  presets: 'بازه‌های آماده',
   rangeUnderflow: 'لطفاً {min} یا بعد از آن را انتخاب کنید.',
   rangeOverflow: 'لطفاً {max} یا قبل از آن را انتخاب کنید.',
   unavailable: 'این زمان در دسترس نیست.',

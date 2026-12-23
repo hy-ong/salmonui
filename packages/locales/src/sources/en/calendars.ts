@@ -55,6 +55,7 @@ export const datePicker = /* @__PURE__ */ Object.freeze({
   cancel: 'Cancel',
   presets: 'Presets',
   removeDate: 'Remove {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker = /* @__PURE__ */ Object.freeze({
@@ -96,6 +97,8 @@ export const timeRangePicker = /* @__PURE__ */ Object.freeze({
   apply: 'Apply',
   cancel: 'Cancel',
   clear: 'Clear',
+  now: 'Now',
+  presets: 'Presets',
   rangeUnderflow: 'Choose {min} or later.',
   rangeOverflow: 'Choose {max} or earlier.',
   unavailable: 'This time is not available.',

@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'रद्द करात',
   presets: 'तयार पर्याय',
   removeDate: 'काडात: {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'लागू करात',
   cancel: 'रद्द करात',
   clear: 'पुसात',
+  now: 'आतां',
+  presets: 'तयार पर्याय',
   rangeUnderflow: '{min} वा ताचे उपरांतची वेंचणी करात.',
   rangeOverflow: '{max} वा ताचे आदली वेंचणी करात.',
   unavailable: 'हो वेळ उपलब्ध ना.',

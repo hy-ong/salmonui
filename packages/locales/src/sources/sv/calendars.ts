@@ -56,6 +56,7 @@ export const datePicker: LocalePack['datePicker'] = /* @__PURE__ */ Object.freez
   cancel: 'Avbryt',
   presets: 'Förval',
   removeDate: 'Ta bort {date}',
+  moreDates: '+{count}',
 });
 
 export const dateRangePicker: LocalePack['dateRangePicker'] = /* @__PURE__ */ Object.freeze({
@@ -97,6 +98,8 @@ export const timeRangePicker: LocalePack['timeRangePicker'] = /* @__PURE__ */ Ob
   apply: 'Använd',
   cancel: 'Avbryt',
   clear: 'Rensa',
+  now: 'Nu',
+  presets: 'Förval',
   rangeUnderflow: 'Välj {min} eller senare.',
   rangeOverflow: 'Välj {max} eller tidigare.',
   unavailable: 'Tiden är inte tillgänglig.',
