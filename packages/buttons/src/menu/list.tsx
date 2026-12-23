@@ -5,6 +5,7 @@
 // intent in refs, and, for popups, placement and outside-press dismissal.
 
 import { use, useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref, type RefObject } from 'react';
+import { ConfigContext } from '@salmonui/core/internal/config';
 import { useDismiss } from '@salmonui/core/internal/dismiss';
 import { Portal, themeScopeOf, useOverlayPosition, useTopLayer } from '@salmonui/core/internal/overlay';
 import { isRtl, pointRect, type AnchorRect } from '@salmonui/core/internal/position';
@@ -69,13 +70,14 @@ function focusItem(el: HTMLElement): void {
 
 export function MenuList(props: MenuListProps) {
   const root = use(MenuRootContext);
+  const config = use(ConfigContext);
   const anchorRef = props.popup?.anchorRef;
   // The portal wraps the list so the list's layout effects run once its element is mounted. The
   // popup portals into the anchor's nearest open modal dialog (everything outside is inert;
   // modal-host.ts) or ThemeProvider scope (so the theme variables apply), else the body; the
   // anchor ref is read in the portal's store snapshot, not during render.
   return props.popup ? (
-    <Portal container={() => root?.container ?? themeScopeOf(anchorRef?.current)}>
+    <Portal container={() => root?.container ?? themeScopeOf(anchorRef?.current, config)}>
       <MenuListElement {...props} />
     </Portal>
   ) : (

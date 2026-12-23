@@ -1,6 +1,7 @@
 'use client';
 
 import { use, useId, useRef, type CSSProperties, type ReactElement, type ReactNode, type Ref } from 'react';
+import { useDisabled } from '@salmonui/core/internal/config';
 import { LocaleContext } from '@salmonui/core/internal/locale';
 import { Button, type ButtonBaseProps } from '../button/Button.js';
 import { ButtonGroup } from '../button/ButtonGroup.js';
@@ -53,7 +54,7 @@ export function SplitButton(props: SplitButtonProps): ReactElement {
   const popup = useMenuPopup(props, triggerRef, 'SplitButton');
   // Inside an outer ButtonGroup the outer defaults still apply; own props win.
   const outer = use(ButtonGroupContext);
-  const isDisabled = disabled ?? outer?.disabled;
+  const isDisabled = useDisabled(disabled ?? outer?.disabled);
   return (
     <ButtonGroup
       attached

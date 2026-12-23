@@ -1,6 +1,7 @@
 'use client';
 
 import { use, useEffect, useRef, type MouseEvent, type ReactElement } from 'react';
+import { useDisabled } from '@salmonui/core/internal/config';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { Button, type ButtonAccessibleName, type ButtonBaseProps, type ButtonProps } from './Button.js';
 import { ButtonGroupContext, compose } from './context.js';
@@ -78,7 +79,7 @@ export function ToggleButton(props: ToggleButtonProps): ReactElement {
     );
   }
   // As the Button resolves it: a disabled group disables the field too.
-  const disabled = rest.disabled ?? use(ButtonGroupContext)?.disabled;
+  const disabled = useDisabled(rest.disabled ?? use(ButtonGroupContext)?.disabled);
   return (
     <>
       <Button

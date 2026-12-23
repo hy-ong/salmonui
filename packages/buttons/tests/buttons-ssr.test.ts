@@ -7,6 +7,7 @@ import { describe, it } from 'node:test';
 import { createElement as h, type ReactElement, type ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { Button, ButtonGroup, SegmentedControl, ToggleButton, ToggleButtonGroup, type ButtonProps, type ToggleButtonGroupProps } from '@salmonui/buttons/button';
+import { ConfigProvider } from '@salmonui/core/config';
 import { MenuButton, type MenuItemData } from '@salmonui/buttons/menu';
 import { assertBudget } from '../../../tooling/bench/budget.mjs';
 
@@ -24,6 +25,15 @@ describe('Button markup', () => {
     assert.match(out, /<span class="salmon-button__label"><b>Save<\/b><\/span>/);
     assert.equal(attr(button({ type: 'submit', children: 'Send' }), 'type'), 'submit');
     assert.equal(attr(button({ type: 'reset', children: 'Clear' }), 'type'), 'reset');
+  });
+
+  it('takes the size and the disabled state of ConfigProvider; own and group props win', () => {
+    const wrap = (child: ReactElement) => html(h(ConfigProvider, { size: 'lg', disabled: true }, child));
+    const out = wrap(h(Button, null, 'x'));
+    assert.equal(attr(out, 'data-size'), 'lg');
+    assert.match(out, / disabled=""/);
+    assert.doesNotMatch(wrap(h(Button, { disabled: false }, 'x')), / disabled=""/);
+    assert.equal(attr(wrap(h(ButtonGroup, { size: 'sm' }, h(Button, null, 'x'))), 'data-size'), 'sm');
   });
 
   it('tone defaults to neutral; every tone is a data-tone hook', () => {

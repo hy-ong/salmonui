@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { useDisabled } from '@salmonui/core/internal/config';
 import { useControllableState } from '@salmonui/core/internal/controllable';
 import { applyRovingMove, rovingMove } from '@salmonui/core/internal/roving';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
@@ -126,7 +127,7 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
     size,
     shape,
     fullWidth = false,
-    disabled = false,
+    disabled: ownDisabled,
     disallowEmpty = false,
     name,
     className,
@@ -135,6 +136,7 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
     ref,
     ...rest
   } = props;
+  const disabled = useDisabled(ownDisabled);
   const multiple = selectionMode === 'multiple';
   const [current, propose] = useControllableState<Value, [ToggleChangeEvent]>(
     value,
@@ -227,7 +229,7 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): ReactElement {
         if (!multiple && !event.currentTarget.contains(event.relatedTarget)) setFocusValue(null);
       }}
     >
-      <ButtonGroupContext value={{ variant, tone, size, shape, disabled: disabled || undefined }}>
+      <ButtonGroupContext value={{ variant, tone, size, shape, disabled }}>
         <ToggleGroupContext value={state}>{children ?? (options && renderOptions(options))}</ToggleGroupContext>
       </ButtonGroupContext>
       {name && !disabled ? selected.map((item) => <input key={item} type="hidden" name={name} value={item} />) : null}

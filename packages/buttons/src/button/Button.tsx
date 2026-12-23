@@ -1,6 +1,7 @@
 'use client';
 
 import { use, useEffect, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { useDisabled, useSize } from '@salmonui/core/internal/config';
 import { DEV, warnOnce } from '@salmonui/core/internal/dev';
 import { LocaleContext } from '@salmonui/core/internal/locale';
 import { usePressRepeat } from '@salmonui/core/internal/press';
@@ -168,7 +169,8 @@ export function Button(props: ButtonProps): ReactElement {
     };
   }, [delayed, loadingDelay]);
   const loading = loadingProp && (!delayed || waited);
-  const isDisabled = disabled ?? group?.disabled ?? false;
+  const sized = useSize(size ?? group?.size);
+  const isDisabled = useDisabled(disabled ?? group?.disabled);
   const repeating = Boolean(repeat) && !loading && !isDisabled;
   const options = typeof repeat === 'object' ? repeat : {};
   const count = useRef(0);
@@ -199,7 +201,7 @@ export function Button(props: ButtonProps): ReactElement {
     style: value === undefined ? style : ({ ...style, '--salmon-button-progress': `${value}%` } as CSSProperties),
     'data-variant': variant ?? group?.variant ?? 'solid',
     'data-tone': tone ?? group?.tone ?? (position ? 'primary' : 'neutral'),
-    'data-size': size ?? group?.size ?? 'md',
+    'data-size': sized ?? 'md',
     'data-shape': shape ?? group?.shape,
     'data-icon-only': iconOnly ? '' : undefined,
     'data-full-width': fullWidth ? '' : undefined,
