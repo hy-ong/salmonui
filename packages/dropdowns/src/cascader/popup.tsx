@@ -7,12 +7,12 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { preventFocusLoss, type PopupContext } from '../dropdown/core.js';
-import { Popup } from '../dropdown/overlay.js';
+import { Popup, useListScroll } from '../dropdown/overlay.js';
 import type { DropdownEventSource } from '../dropdown/types.js';
 import { matchRanges } from '../internal/collection/search.js';
 import { useLocale } from '@salmonui/core/internal/locale';
 import { pressSource } from '@salmonui/core/internal/press';
-import { cascaderClass, CascaderColumns, onColumnsKey } from './columns.js';
+import { cascaderClass, CascaderColumns, onColumnsKey, pageRow } from './columns.js';
 import { pathNodes, searchPaths } from './search.js';
 import type { CascaderProps } from './types.js';
 import type { CascaderEntry, CascaderModel } from './use-cascader.js';
@@ -136,6 +136,7 @@ export function CascaderPopup(popup: CascaderPopupProps): ReactNode {
     };
   });
 
+  const onResultsScroll = useListScroll(count, { onPopupScroll: p.onPopupScroll }, undefined);
   const separator = p.pathSeparator ?? ' / ';
   const named = typeof operator === 'function' ? 'contains' : (operator ?? 'contains');
   const maxBlockSize = `calc(${Math.max(1, p.maxVisibleItems ?? 8)} * var(--salmon-control-height-md, 32px))`;
@@ -186,7 +187,7 @@ export function CascaderPopup(popup: CascaderPopupProps): ReactNode {
     <Popup
       anchorRef={popup.anchorRef}
       context={context}
-      control={{ placement: p.placement }}
+      control={{ placement: p.placement, matchTriggerWidth: p.matchTriggerWidth }}
       className={cascaderClass('salmon-cascader-popup salmon-dropdown-popup', p.classNames?.popup)}
       style={p.styles?.popup}
       onOutsidePress={popup.onOutsidePress}
@@ -206,6 +207,7 @@ export function CascaderPopup(popup: CascaderPopupProps): ReactNode {
           className="salmon-cascader-results salmon-dropdown-list"
           style={{ maxBlockSize }}
           onPointerDown={preventFocusLoss}
+          onScroll={onResultsScroll}
         >
           {found.map(result)}
         </div>
@@ -266,6 +268,11 @@ export function onPopupKey(model: CascaderModel<unknown>, event: ReactKeyboardEv
         view.set({ active: store.model.ids[n] as string, reveal: reveal + 1 });
         break;
       }
+      return true;
+    }
+    if (event.key === 'PageDown' || event.key === 'PageUp') {
+      const q = pageRow(found.length, at, event.key === 'PageDown' ? 1 : -1, model.props.maxVisibleItems, (i) => !model.isDisabled(found[i] as number));
+      if (q >= 0) view.set({ active: store.model.ids[found[q] as number] as string, reveal: reveal + 1 });
       return true;
     }
     if (event.key === 'Enter') {

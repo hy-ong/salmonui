@@ -12,6 +12,7 @@ export type {
   CascaderCheckedStrategy,
   CascaderDataProps,
   CascaderItemRenderProps,
+  CascaderMoreValuesRenderProps,
   CascaderMultipleProps,
   CascaderPanelMultipleProps,
   CascaderPanelProps,

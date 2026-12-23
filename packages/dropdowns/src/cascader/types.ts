@@ -45,6 +45,12 @@ export interface CascaderPathProps<Item> {
   readonly labels: readonly string[];
 }
 
+/** `renderMoreValues` argument. */
+export interface CascaderMoreValuesRenderProps<Item> {
+  readonly count: number;
+  readonly paths: readonly CascaderPathProps<Item>[];
+}
+
 /** Data, selection behaviour and item templates, shared by `Cascader` and `CascaderPanel`. */
 export interface CascaderDataProps<Item> {
   /** Nested items. */
@@ -104,11 +110,13 @@ export interface CascaderMultipleValueProps<Item> {
 
 interface CascaderOwnProps<Item>
   extends CascaderDataProps<Item>,
-    Omit<DropdownControlProps, 'onPopupScroll' | 'onScrollToEnd' | 'matchTriggerWidth' | 'icons'>,
+    Omit<DropdownControlProps, 'onScrollToEnd' | 'icons'>,
     DropdownFieldProps,
     DropdownDomProps {
   /** Replacements of the built-in icons. */
-  readonly icons?: Pick<DropdownIcons, 'trigger' | 'clear' | 'loading'> | undefined;
+  readonly icons?: Pick<DropdownIcons, 'trigger' | 'clear' | 'remove' | 'loading'> | undefined;
+  /** A column was scrolled to its end; once per column length. `path` leads to the parent of the column, empty for the first one. */
+  readonly onScrollToEnd?: ((path: CascaderPath) => void) | undefined;
   readonly open?: boolean;
   readonly defaultOpen?: boolean;
   readonly onOpenChange?: (open: boolean, event: DropdownOpenChangeEvent) => void;
@@ -119,6 +127,8 @@ interface CascaderOwnProps<Item>
   readonly renderValue?: (props: CascaderPathProps<Item>) => ReactNode;
   /** One path of a multiple value (a chip or a text entry). Default: the labels joined with `pathSeparator`. */
   readonly renderPath?: (props: CascaderPathProps<Item>) => ReactNode;
+  /** Replaces "+N" (`localeText.moreValues`) of `maxVisibleValues`; `paths` are the values left out. */
+  readonly renderMoreValues?: ((props: CascaderMoreValuesRenderProps<Item>) => ReactNode) | undefined;
   /** Default `' / '`. */
   readonly pathSeparator?: string;
   /** Display of a multiple value. Default `'chips'`. */

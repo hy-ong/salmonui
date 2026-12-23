@@ -4,13 +4,15 @@
 // `role="tree"`, a `role="group"` per column, rows driven by
 // `aria-activedescendant`, and the keyboard of both.
 
-import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref, type RefObject } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref, type RefObject, type UIEvent } from 'react';
 import { preventFocusLoss, Spinner } from '../dropdown/core.js';
+import { listScroll } from '../dropdown/list-scroll.js';
 import type { DropdownIcons } from '../dropdown/types.js';
 import { useMergedRef } from '@salmonui/core/internal/merge-ref';
 import { pressSource } from '@salmonui/core/internal/press';
 import { createTypeahead, isTypeaheadKey, typeahead as typeaheadMatch } from '@salmonui/core/internal/typeahead';
-import { childNodes, columnsOf, type CascaderEntry, type CascaderModel } from './use-cascader.js';
+import type { CascaderProps } from './types.js';
+import { childNodes, columnsOf, type CascaderColumn, type CascaderEntry, type CascaderModel } from './use-cascader.js';
 
 const HOVER_DELAY = 150;
 
@@ -252,6 +254,18 @@ export function CascaderColumns({ model, rootProps, rootRef, ownsFocus, columnCl
   const maxBlockSize = `calc(${Math.max(1, props.maxVisibleItems ?? 8)} * var(--salmon-control-height-md, 32px))`;
   const empty = store.model.count === 0;
   const styles = (props as { styles?: { column?: CSSProperties } }).styles;
+  const { onPopupScroll, onScrollToEnd } = props as Pick<CascaderProps, 'onPopupScroll' | 'onScrollToEnd'>;
+  const [reported] = useState(() => new Map<string, { current: number }>());
+  const scrollOf = (column: CascaderColumn): ((event: UIEvent<HTMLElement>) => void) | undefined => {
+    if (!onPopupScroll && !onScrollToEnd) return undefined;
+    const entry = column.parent < 0 ? undefined : (store.model.items[column.parent] as CascaderEntry<unknown>);
+    return (event) => {
+      const key = entry?.key ?? '';
+      let last = reported.get(key);
+      if (!last) reported.set(key, (last = { current: -1 }));
+      listScroll(last, column.nodes.length, { onPopupScroll, onScrollToEnd: onScrollToEnd && (() => onScrollToEnd(entry?.path ?? [])) })?.(event);
+    };
+  };
   let activeId: string | undefined;
   const rendered = columns.map((column, level) => (
     <div
@@ -260,6 +274,7 @@ export function CascaderColumns({ model, rootProps, rootRef, ownsFocus, columnCl
       role="group"
       className={cascaderClass('salmon-cascader-column salmon-dropdown-list', columnClass)}
       style={{ maxBlockSize, ...styles?.column }}
+      onScroll={scrollOf(column)}
     >
       {column.nodes.map((node, i) => {
         const entry = store.model.items[node] as CascaderEntry<unknown>;
@@ -319,6 +334,15 @@ export function CascaderColumns({ model, rootProps, rootRef, ownsFocus, columnCl
   );
 }
 
+/** The enabled row a page (`maxVisibleItems` rows) below or above `at`; the last or first one near the ends, -1 when no row is enabled. */
+export function pageRow(count: number, at: number, step: 1 | -1, page = 8, enabled: (row: number) => boolean): number {
+  const goal = Math.min(count - 1, Math.max(0, Math.max(at, 0) + step * Math.max(1, page)));
+  // From the goal back towards `at`, then past the goal.
+  for (let q = goal; q >= 0 && q < count && q !== at; q -= step) if (enabled(q)) return q;
+  for (let q = goal; q >= 0 && q < count; q += step) if (enabled(q)) return q;
+  return at;
+}
+
 /**
  * Keyboard of the columns. Returns true when the key was handled. `inSearch`:
  * the key came from the (empty) search field.
@@ -353,6 +377,10 @@ export function onColumnsKey(model: CascaderModel<unknown>, event: ReactKeyboard
       return true;
     case 'End':
       go(find(siblings.length - 1, -1));
+      return true;
+    case 'PageDown':
+    case 'PageUp':
+      go(pageRow(siblings.length, at, key === 'PageDown' ? 1 : -1, model.props.maxVisibleItems, enabled));
       return true;
     case 'ArrowRight':
       if (node >= 0 && model.isParent(node)) model.expand(node, true);

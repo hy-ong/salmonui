@@ -185,9 +185,33 @@
   background: var(--salmon-surface-sunken);
   font-size: var(--salmon-font-size-sm);
   line-height: calc(var(--salmon-control-box, 24px) - 4px);
+  white-space: nowrap;
+}
+
+.salmon-cascader-chip:has(> .salmon-cascader-chip-remove) {
+  padding-inline-end: var(--salmon-space-1);
+}
+
+.salmon-cascader-chip-label {
+  min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.salmon-cascader-chip-remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: calc(var(--salmon-control-box, 24px) - 4px);
+  block-size: calc(var(--salmon-control-box, 24px) - 4px);
+  border-radius: var(--salmon-radius-sm);
+  color: var(--salmon-text-secondary);
+}
+
+.salmon-cascader-chip-remove:hover {
+  background: var(--salmon-surface-hover);
+  color: var(--salmon-text-primary);
 }
 
 .salmon-cascader[data-responsive]:not([data-empty]) .salmon-cascader-value {

@@ -20,6 +20,7 @@ import { useDismiss } from '@salmonui/core/internal/dismiss';
 import { useOverlayPosition, useTopLayer } from '@salmonui/core/internal/overlay';
 
 import type { PopupContext } from './core.js';
+import { listScroll } from './list-scroll.js';
 import type { DropdownControlProps } from './types.js';
 
 export interface PopupProps {
@@ -46,24 +47,9 @@ function widthStyle(match: boolean | number | undefined): CSSProperties | undefi
   return match === true ? { inlineSize: anchor, minInlineSize: 0, maxInlineSize: 'none' } : { inlineSize: match, minInlineSize: anchor, maxInlineSize: 'calc(100vw - 16px)' };
 }
 
-/** Within this distance of the end the list counts as scrolled to its end (one row). */
-const END_DISTANCE = 32;
-
-/** Scroll handler of a popup list: the window update, `onPopupScroll` and `onScrollToEnd` (once per list length until it is scrolled away). */
+/** `listScroll` of a list that is one component. */
 export function useListScroll(count: number, control: DropdownControlProps, own: (() => void) | undefined): ((event: UIEvent<HTMLElement>) => void) | undefined {
-  const reported = useRef(-1);
-  const { onPopupScroll, onScrollToEnd } = control;
-  if (!own && !onPopupScroll && !onScrollToEnd) return undefined;
-  return (event) => {
-    own?.();
-    onPopupScroll?.(event);
-    const el = event.currentTarget;
-    if (el.scrollHeight - el.scrollTop - el.clientHeight > END_DISTANCE) reported.current = -1;
-    else if (reported.current !== count) {
-      reported.current = count;
-      onScrollToEnd?.();
-    }
-  };
+  return listScroll(useRef(-1), count, control, own);
 }
 
 export function Popup(props: PopupProps) {

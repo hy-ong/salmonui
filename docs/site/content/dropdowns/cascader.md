@@ -56,7 +56,10 @@ value: `'parent'` (default) reports a fully checked branch as its topmost
 node, `'child'` the checked leaves, `'all'` every checked node. A check that
 would exceed `maxSelected` changes nothing. `valueDisplay` is `'chips'`
 (default), `'text'` or `'count'`; `maxVisibleValues` takes a number or
-`'responsive'`, and `renderPath({ items, labels })` renders one path.
+`'responsive'`, `renderPath({ items, labels })` renders one path and
+`renderMoreValues({ count, paths })` the "+N" of the paths left out. Each
+chip has a remove icon for the pointer (`reason: 'remove'`); with the
+keyboard, uncheck the path in the popup.
 
 ## Search
 
@@ -89,6 +92,7 @@ columns of the value.
 | Arrow Down / Up | Move within the column |
 | Arrow Right / Left | Open and enter the next column / go back (mirrored in RTL) |
 | Home / End | First / last row of the column |
+| Page Down / Page Up | `maxVisibleItems` rows down / up, also in search results |
 | Enter | Choose; a parent that cannot be chosen opens |
 | Space | Toggle the checkbox (`multiple`) |
 | Letters | Move to the next matching row of the column |
@@ -112,8 +116,11 @@ column it opens (`aria-owns`). Rows are `treeitem`s with `aria-level`,
 ## Appearance
 
 `size`, `variant`, `warning`, `fullWidth`, `startAdornment`, `endAdornment`,
-`placement` and `icons` (`trigger`, `clear`, `loading`) work as on
-[Select](/docs/dropdowns/select).
+`placement`, `matchTriggerWidth` and `icons` (`trigger`, `clear`, `remove`,
+`loading`) work as on [Select](/docs/dropdowns/select).
+`onPopupScroll(event)` reports the scrolling of a column or of the search
+results, and `onScrollToEnd(path)` the column that reached its end: `path`
+leads to its parent and is empty for the first column.
 `classNames` / `styles` reach `root`, `trigger`, `value`, `chip`, `popup`,
 `columns`, `column`, `item` and `search`. Texts come from `localeText` over
 `CASCADER_DEFAULT_LOCALE_TEXT`.

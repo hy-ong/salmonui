@@ -180,6 +180,10 @@ export interface CascaderModel<Item> {
   choose(node: number, source: DropdownEventSource): void;
   /** Multiple: toggles the check of `node`. */
   toggle(node: number, source: DropdownEventSource): void;
+  /** Multiple: whether the chip of `path` can be removed (a disabled item keeps its check). */
+  canRemove(path: CascaderPath): boolean;
+  /** Multiple: takes `path` out of the value. */
+  remove(path: CascaderPath, source: DropdownEventSource): void;
   clear(source: DropdownEventSource): void;
   reset(): void;
   /** Shows the first value, or the first row. */
@@ -378,9 +382,8 @@ export function useCascader<Item>(props: CascaderModelProps<Item>, { listId, sho
     if (values[0] && pathKey(values[0]) === key) return;
     commit([path], 'select', source);
   };
-  const toggle = (node: number, source: DropdownEventSource): void => {
+  const check = (node: number, on: boolean, reason: DropdownValueChangeReason, source: DropdownEventSource): void => {
     if (readOnly || isDisabled(node)) return;
-    const on = store.checkState(node) !== 1;
     const { path } = entryOf(node);
     store.setChecked(node, on);
     // Values that are not loaded stay, except those under the toggled node.
@@ -392,7 +395,15 @@ export function useCascader<Item>(props: CascaderModelProps<Item>, { listId, sho
       onLimit.current?.(max);
       return;
     }
-    commit(next, on ? 'select' : 'deselect', source);
+    commit(next, reason, source);
+  };
+  const toggle = (node: number, source: DropdownEventSource): void => {
+    const on = store.checkState(node) !== 1;
+    check(node, on, on ? 'select' : 'deselect', source);
+  };
+  const canRemove = (path: CascaderPath): boolean => {
+    const node = store.nodeOf(pathKey(path));
+    return !disabled && !readOnly && (node < 0 || !isDisabled(node));
   };
 
   return {
@@ -417,6 +428,15 @@ export function useCascader<Item>(props: CascaderModelProps<Item>, { listId, sho
     expand,
     choose,
     toggle,
+    canRemove,
+    remove(path, source) {
+      if (!canRemove(path)) return;
+      const key = pathKey(path);
+      const node = store.nodeOf(key);
+      // A path that is not loaded has no check to take away.
+      if (node < 0) commit(values.filter((p) => pathKey(p) !== key), 'remove', source);
+      else check(node, false, 'remove', source);
+    },
     press(node, source) {
       if (isDisabled(node)) return;
       const keyboard = source === 'keyboard';

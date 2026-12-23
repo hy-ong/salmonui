@@ -87,11 +87,11 @@ export function partStyle(props: DropdownCommonProps<unknown>, part: DropdownPar
 }
 
 /** Class of the element that carries the frame; the `variant` and `warning` rules are in control.css. */
-export function controlClass(base: string, props: DropdownControlProps): string {
+export function controlClass(base: string, props: Pick<DropdownControlProps, 'variant' | 'warning'>): string {
   return props.variant || props.warning ? `${base} salmon-dropdown-control` : base;
 }
 
-export function controlData(props: DropdownControlProps): { 'data-variant': string | undefined; 'data-warning': '' | undefined } {
+export function controlData(props: Pick<DropdownControlProps, 'variant' | 'warning'>): { 'data-variant': string | undefined; 'data-warning': '' | undefined } {
   return { 'data-variant': props.variant, 'data-warning': props.warning ? '' : undefined };
 }
 

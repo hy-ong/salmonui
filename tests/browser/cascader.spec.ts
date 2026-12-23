@@ -75,6 +75,22 @@ test.describe('Cascader', () => {
     expect((await values(page, 'multi')).at(-1)).toEqual([['fruit']]);
   });
 
+  test('a chip removes its path without opening the popup; Page Down and Page Up move within the column', async ({ page }) => {
+    await load(page);
+    await openBy(page, 'multi');
+    await page.keyboard.press('PageDown');
+    await expect(row(page, 'Nuts')).toHaveAttribute('data-active', '');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('PageUp');
+    await expect(row(page, 'Fruit')).toHaveAttribute('data-active', '');
+    await page.keyboard.press('Space');
+    expect((await values(page, 'multi')).at(-1)).toEqual([['fruit'], ['nuts']]);
+    await page.keyboard.press('Escape');
+    await trigger(page, 'multi').locator('.salmon-cascader-chip-remove').first().click();
+    expect((await values(page, 'multi')).at(-1)).toEqual([['nuts']]);
+    await expect(popup(page)).toHaveCount(0);
+  });
+
   test('search lists matching paths and picks one', async ({ page }) => {
     await load(page);
     await openBy(page, 'search');
