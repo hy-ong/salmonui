@@ -272,7 +272,11 @@ export class DataGridLayout<Row> {
    * `null` outside the auto mode.
    */
   previewResize(widths: ReadonlyMap<ColumnId, number>): ColumnLayout | null {
-    if (!this.isFitting()) return null;
+    return this.isFitting() ? this.previewLayout(widths) : null;
+  }
+
+  /** The whole layout with the given columns at the given widths. */
+  previewLayout(widths: ReadonlyMap<ColumnId, number>): ColumnLayout {
     const snap = this.engine.getSnapshot();
     return this.buildColumnLayout(snap.columns, snap.modules['columns'] as ColumnsState, this.viewportWidth, false, this.indent, widths);
   }

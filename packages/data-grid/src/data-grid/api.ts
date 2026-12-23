@@ -195,7 +195,7 @@ export function createReactDataGridApi<Row>(instance: DataGridInstance<Row>, sec
     const current = Math.abs(viewport.scrollLeft);
     const aligned = alignOffset(metrics.offsetOf(index), metrics.widthOf(index), current, extent, options?.align);
     if (aligned === null) return;
-    const value = revealPastFixed(engine.getSnapshot().columns, metrics, index, Math.max(0, aligned), current, extent);
+    const value = revealPastFixed(engine.getSnapshot().columns, metrics, index, metrics.widthOf(index), Math.max(0, aligned), current, extent);
     viewport.scrollLeft = instance.rtl ? -value : value;
   };
 

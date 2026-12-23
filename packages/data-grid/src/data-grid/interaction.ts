@@ -487,7 +487,7 @@ export class DataGridInteraction<Row> {
       const size = last === ci ? metrics.widthOf(ci) : Math.min(metrics.offsetOf(last) + metrics.widthOf(last) - offset, extent);
       if (offset < left) left = offset;
       else if (offset + size > left + extent) left = Math.max(0, offset + size - extent);
-      left = revealPastFixed(this.engine.getSnapshot().columns, metrics, ci, left, scroll.left, extent);
+      left = revealPastFixed(this.engine.getSnapshot().columns, metrics, ci, size, left, scroll.left, extent);
     }
     if (top === scroll.top && left === scroll.left) return null;
     layout.setScroll(top, left);

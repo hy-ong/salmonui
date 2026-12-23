@@ -142,19 +142,27 @@ const columns: DataGridColumn<Contact>[] = [
 ];
 ```
 
-- The covered columns are the next ones in definition order (0 on them is
-  optional). A heading covers them while they directly follow it in the same
-  pinned zone and column group: the span ends at a pinned edge, at a column
-  with `pinned: 'center'` and at a column moved in between.
+- The covered columns are the next ones in the `columns` array (0 on them is
+  optional); a reordered array covers the ones that are next now. A heading
+  covers them while they directly follow it in the same pinned zone and column
+  group: the span ends at a pinned edge, at a column with `pinned: 'center'`
+  and at a column moved in between. Moves in the grid and restored states
+  change the order shown, not which columns the heading belongs to.
 - Hiding, pinning or moving a covered column takes it out of the span; outside
   it the column shows its own `header`. That text also names the column in the
   column chooser, the filter row, menus and exports. Moved
   back next to the heading's other columns, in any order, it is covered again.
 - Arrow keys, `Home`, `End` and `F6` treat the heading as one stop, and
   `ArrowDown` goes back to the column `ArrowUp` came from.
-- Sorting, filtering, the column menu and the resize edge of the heading belong
-  to its own column. A covered column has none of them and cannot be dragged
-  alone; set its width with `width` or `api.setColumnWidth()`.
+- Sorting, filtering and the column menu of the heading belong to its own
+  column. A covered column has none of them and cannot be dragged alone.
+- The resize edge and the keyboard resize keys resize all the heading's
+  columns, in proportion to their widths. A column that reaches its `minWidth`
+  or `maxWidth` keeps it and the others share the rest; `resizable: false`
+  leaves a column out. A double-click on the edge, or `Ctrl+Alt+Enter`,
+  auto-sizes each of them. The resize events are raised once per column, and
+  `preventDefault()` in one `onColumnResizeStart` cancels the whole resize. To
+  set one width, use `width` or `api.setColumnWidth()`.
 - Dragging the heading, or `Alt+ArrowLeft` / `Alt+ArrowRight`, moves all its
   columns, with `onBeforeColumnReorder` and `onColumnReorder` raised once per
   column, and other columns move past it as a whole. `api.moveColumn()` moves

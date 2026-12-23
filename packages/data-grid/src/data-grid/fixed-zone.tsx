@@ -157,9 +157,9 @@ export function pinOfColumn<Row>(columns: ColumnSnapshot<Row>, columnId: ColumnI
  * right of the fixed columns before it (they may be stacked at the start
  * edge) and end left of the fixed columns after it (stacked at the end edge).
  * `left` is the scroll a plain reveal computed; returned unchanged without
- * fixed columns.
+ * fixed columns. `size` is the width to reveal: the column, or its whole heading.
  */
-export function revealPastFixed<Row>(columns: ColumnSnapshot<Row>, metrics: ColumnMetrics, ci: number, left: number, current: number, extent: number): number {
+export function revealPastFixed<Row>(columns: ColumnSnapshot<Row>, metrics: ColumnMetrics, ci: number, size: number, left: number, current: number, extent: number): number {
   if (!columns.fixed.length) return left;
   const center = columns.center;
   const target = center[ci];
@@ -174,7 +174,7 @@ export function revealPastFixed<Row>(columns: ColumnSnapshot<Row>, metrics: Colu
   }
   const offset = metrics.offsetOf(ci);
   let next = left;
-  if (offset + metrics.widthOf(ci) - next > extent - after) next = offset + metrics.widthOf(ci) - (extent - after);
+  if (offset + size - next > extent - after) next = offset + size - (extent - after);
   if (offset - next < before) next = offset - before;
   return Math.max(0, next);
 }

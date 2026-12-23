@@ -2,7 +2,8 @@
 // registration of the `lookup` render feature (features/feature-lookup.ts).
 // The `lookup` core module is registered automatically when a declared
 // column (nested and hidden ones included) has `lookup: { data, keyField,
-// displayField }` (no module injection). It is creation-only; the header
+// displayField }` (no module injection), also when that column is added after
+// creation (instance.ts `enableLate`); the header
 // load status is a static structural read (`lookup-status.ts`).
 
 import { createLookupModule } from '@salmonui/data-grid/engine/lookup';

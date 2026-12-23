@@ -18,6 +18,7 @@
 
 import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
 import type { DataGridCommand } from '@salmonui/data-grid/engine';
+import { PROP_POSITION } from './header-spans.js';
 import type { DataGridAggregate as DataGridAggregateProps, DataGridAggregateRow as DataGridAggregateRowProps, DataGridColumn as DataGridColumnProps } from './types.js';
 
 /** JSX column. Renders nothing; nested `<DataGridColumn>` children form a stacked header. */
@@ -134,6 +135,8 @@ export interface ResolvedColumns {
   readonly commands: readonly DataGridCommand[];
   /** Columns whose render-time fields (`RENDER_FIELDS`) changed without a recompile; their mounted cells re-render. */
   readonly renderChanged: readonly string[];
+  /** The leaves are not the ones of the previous input in the same order. */
+  readonly reordered: boolean;
 }
 
 const NONE: readonly string[] = Object.freeze([]);
@@ -163,7 +166,7 @@ export class ColumnResolver {
 
   /** Stable engine definitions for `input`; `commands` is empty on the first call. */
   resolve(input: readonly AnyColumn[], prepare: (column: AnyColumn) => AnyColumn): ResolvedColumns {
-    if (input === this.lastInput && !this.stale) return { columns: this.lastOutput, commands: [], renderChanged: NONE };
+    if (input === this.lastInput && !this.stale) return { columns: this.lastOutput, commands: [], renderChanged: NONE, reordered: false };
     this.stale = false;
     const first = this.lastInput === null;
     const next = new Map<string, Entry>();
@@ -235,7 +238,10 @@ export class ColumnResolver {
             commands.push({ type: 'columns.setFreeze', columnId: id, freeze: user.pinned === 'start' ? 'left' : user.pinned === 'end' ? 'right' : user.pinned === 'center' ? 'fixed' : null });
           }
         }
-        if (!children) leafOrder.push(key);
+        if (!children) {
+          (stable as { [PROP_POSITION]?: number })[PROP_POSITION] = leafOrder.length;
+          leafOrder.push(key);
+        }
         next.set(key, { user, stable });
         return stable;
       });
@@ -252,6 +258,6 @@ export class ColumnResolver {
     if (!first && reordered) commands.push({ type: 'columns.setOrder', order: leafOrder });
     this.lastLeafOrder = leafOrder;
     if (structural || first) this.lastOutput = Object.freeze(output);
-    return { columns: this.lastOutput, commands, renderChanged: renderChanged.length ? renderChanged : NONE };
+    return { columns: this.lastOutput, commands, renderChanged: renderChanged.length ? renderChanged : NONE, reordered: !first && reordered };
   }
 }

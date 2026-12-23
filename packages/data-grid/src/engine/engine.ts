@@ -239,6 +239,15 @@ export function orderModules<M extends { readonly name: string; readonly depende
 
 type AnyModule<Row> = DataGridModule<Row, unknown, never>;
 
+/**
+ * @internal The `lateModule` option: the name of one module a renderer may add after creation. The engine sets
+ * `install`. Only for a module whose hooks are `extendColumns` and `onConnect`: no pipeline stage, no query hook.
+ */
+export interface LateModuleSlot<Row> {
+  readonly name: string;
+  install?: (module: DataGridModule<Row>) => void;
+}
+
 /** Format environment (locale, currency, time zone) per module context and per stage context. */
 const formatEnvironments = new WeakMap<object, FormatEnvironment>();
 
@@ -289,7 +298,7 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
   const userModules = (options.modules ?? []) as readonly AnyModule<Row>[];
   const modules = orderModules<AnyModule<Row>>([columnsModule, ...userModules]);
   const commandIndex = new Map<string, AnyModule<Row>>();
-  for (const module of modules) {
+  const indexCommands = (module: AnyModule<Row>): void => {
     for (const type of module.commands as readonly string[]) {
       if (!type.startsWith(`${module.name}.`) || type.length === module.name.length + 1) {
         throw new Error(`DataGrid module "${module.name}" declares command "${type}"; command types must be "${module.name}.<action>".`);
@@ -298,7 +307,8 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
       if (owner) throw new Error(`Command type "${type}" is declared by both "${owner.name}" and "${module.name}".`);
       commandIndex.set(type, module);
     }
-  }
+  };
+  for (const module of modules) indexCommands(module);
   const stages: RegisteredStage<Row>[] = collectStages(modules);
   const stageNames = new Set<PipelineStageName>(stages.map((s) => s.stage.name));
   const stageModules = new Set(stages.map((s) => s.module.name));
@@ -1763,7 +1773,7 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
     if (module.name in engine) throw new Error(`DataGrid module name "${module.name}" collides with an engine member.`);
   }
   const facade: Record<string, Record<string, (...args: any[]) => unknown>> = {};
-  for (const module of modules) {
+  const expose = (module: AnyModule<Row>): void => {
     const methods: Record<string, (...args: any[]) => unknown> = {};
     for (const type of module.commands as readonly string[]) {
       const action = type.slice(module.name.length + 1);
@@ -1776,8 +1786,28 @@ export function createDataGridEngine<Row, const Modules extends readonly DataGri
       methods[name] = (...args: unknown[]) => read(ctx, ...args);
     }
     facade[module.name] = Object.freeze(methods);
-  }
+  };
+  for (const module of modules) expose(module);
   Object.assign(engine, facade);
+
+  // A renderer's slot for a column module it loads later: free unless the module is registered already.
+  const slot = options['lateModule'] as LateModuleSlot<Row> | undefined;
+  if (slot && !moduleStates.has(slot.name)) {
+    Object.defineProperty(engine, slot.name, { get: () => facade[slot.name] });
+    slot.install = (late) => {
+      const module = late as unknown as AnyModule<Row>;
+      if (disposed || moduleStates.has(module.name)) return;
+      indexCommands(module);
+      expose(module);
+      modules.push(module);
+      columnModules.push(module);
+      moduleStates.set(module.name, module.initialState(options));
+      modulesDirty = true;
+      applyColumnExtensions();
+      if (connected) module.onConnect?.(ctx);
+      flush();
+    };
+  }
 
   // --- initial load -------------------------------------------------------
   updateQueryInitial();

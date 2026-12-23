@@ -39,11 +39,13 @@ interface HeaderCellProps<Row> {
   rowSpan: number;
   /** `leafIndex` list of the columns the heading covers, itself included (`headerColSpan`). */
   covers?: string | undefined;
+  /** A column under the heading can be resized. */
+  resizes: boolean;
   /** Render key of the column's render-only fields (`renderHeader`, `headerProps`); see `DataGridCellProps.renderKey`. */
   renderKey?: number | undefined;
 }
 
-function DataGridHeaderCellImpl<Row>({ column, colIndex, rowSpan, covers }: HeaderCellProps<Row>) {
+function DataGridHeaderCellImpl<Row>({ column, colIndex, rowSpan, covers, resizes }: HeaderCellProps<Row>) {
   const instance = useDataGridInstance<Row>();
   const render = useDataGridRender<Row>();
   const icons = useDataGridIcons();
@@ -72,7 +74,7 @@ function DataGridHeaderCellImpl<Row>({ column, colIndex, rowSpan, covers }: Head
   const [direction, index, multi] = sort ? (sort.split(':') as ['asc' | 'desc', string, string]) : [null, '-1', '0'];
   const sortIndex = Number(index);
   const sortable = instance.sortable && column.flags.allowSorting;
-  const resizable = render.resizable && column.flags.allowResizing;
+  const resizable = render.resizable && resizes;
   const reorderable = render.reorderable && column.flags.allowReordering && !column.flags.lockColumn;
   const tip = sortable ? (def.sortTooltip ?? render.sortTooltip) : false;
   const nextSort = tip === true ? nextSortDirection(def.sortOrder ?? (render.sortOrder ? render.sortOrder.split(',').map((d) => (d as 'asc' | 'desc') || null) : undefined), direction) : null;
@@ -299,8 +301,9 @@ function zoneCells(
     const leaf = leaves[i] as CompiledColumn<unknown>;
     if (leaf.depth === level) {
       const span = headerSpanAt(leaves, i, fixed);
-      const covers = span > 1 ? leaves.slice(i, i + span).map((c) => c.leafIndex).join(',') : undefined;
-      out.push(<DataGridHeaderCell key={leaf.columnId} column={leaf} colIndex={base + i} rowSpan={depth - level} covers={covers} renderKey={renderKey(leaf.columnId)} />);
+      const block = leaves.slice(i, i + span);
+      const covers = span > 1 ? block.map((c) => c.leafIndex).join(',') : undefined;
+      out.push(<DataGridHeaderCell key={leaf.columnId} column={leaf} colIndex={base + i} rowSpan={depth - level} covers={covers} resizes={block.some((c) => c.flags.allowResizing)} renderKey={renderKey(leaf.columnId)} />);
       owners?.push(leaf);
       i += span;
     } else if (leaf.depth < level) {
