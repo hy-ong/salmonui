@@ -167,7 +167,7 @@ export const BUDGETS = [
   // 9.55 KB (2026-12-10): the public data-salmon-overlay marker on the popup, measured 9.50 KB.
   { name: '@salmonui/dropdowns/transfer', exports: ['@salmonui/dropdowns/transfer'], budget: 18.27 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 18.22 KB.
   { name: '@salmonui/dropdowns/transfer/styles.css', css: ['@salmonui/dropdowns/transfer/styles.css'], budget: 3.5 * KB, external: [] },
-  { name: '@salmonui/dropdowns/cascader', exports: ['@salmonui/dropdowns/cascader'], scope: 'initial', budget: 18.29 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 18.24 KB.
+  { name: '@salmonui/dropdowns/cascader', exports: ['@salmonui/dropdowns/cascader'], scope: 'initial', budget: 16.99 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 16.93 KB.
   { name: '@salmonui/dropdowns/cascader/styles.css', css: ['@salmonui/dropdowns/cascader/styles.css'], budget: 5 * KB, external: [] },
   { name: '@salmonui/dropdowns/mention', exports: ['@salmonui/dropdowns/mention'], budget: 9.79 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 9.73 KB.
   { name: '@salmonui/dropdowns/mention/styles.css', css: ['@salmonui/dropdowns/mention/styles.css'], budget: 1 * KB, external: [] },
@@ -201,9 +201,9 @@ export const BUDGETS = [
   // 3.29 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 3.13 KB + 5 %.
   { name: '@salmonui/editors/inline-edit/styles.css', css: ['@salmonui/editors/inline-edit/styles.css'], budget: 3.79 * KB, external: [] }, // Component parity (2026-12-22): measured 3.74 KB.
   // 12.8 KB (2026-12-22): component review fixes, measured 12.76 KB.
-  { name: '@salmonui/editors/markdown-editor', exports: ['@salmonui/editors/markdown-editor'], scope: 'initial', budget: 13.08 * KB, external: REACT }, // Component parity (2026-12-22): measured 13.02 KB.
+  { name: '@salmonui/editors/markdown-editor', exports: ['@salmonui/editors/markdown-editor'], scope: 'initial', budget: 12.24 * KB, external: REACT }, // Lazy hint and position code (2026-12-23): measured 12.18 KB.
   // 21.15 KB (2026-12-22): component review fixes, measured 21.11 KB.
-  { name: '@salmonui/editors/markdown-editor, all chunks', exports: ['@salmonui/editors/markdown-editor'], budget: 21.59 * KB, external: REACT }, // Component parity (2026-12-22): measured 21.54 KB.
+  { name: '@salmonui/editors/markdown-editor, all chunks', exports: ['@salmonui/editors/markdown-editor'], budget: 21.5 * KB, external: REACT }, // Lazy hint and position code (2026-12-23): measured 21.44 KB.
   // 4.43 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 4.21 KB + 5 %.
   { name: '@salmonui/editors/markdown-editor/styles.css', css: ['@salmonui/editors/markdown-editor/styles.css'], budget: 5.18 * KB, external: [] }, // Component parity (2026-12-22): measured 5.12 KB.
   // ImageEditor (budget: <= 12 KB initial, <= 35 KB all chunks, excluding
@@ -226,30 +226,33 @@ export const BUDGETS = [
   // 12 / 14 KB caps. Combobox all chunks measured 20.0 KB against the 18 KB cap: reported, not raised.
   // 12 KB (2026-12-08): the trigger sizer (widest option width), measured 11.79 KB; measured + 5 % exceeds the 12 KB cap, so the row is the cap.
   // 12.1 KB (2026-12-22): component review fixes, measured 12.06 KB.
-  { name: '@salmonui/dropdowns/select', exports: ['@salmonui/dropdowns/select'], scope: 'initial', budget: 14.48 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 14.42 KB.
+  { name: '@salmonui/dropdowns/select', exports: ['@salmonui/dropdowns/select'], scope: 'initial', budget: 13.15 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 13.10 KB.
   // Combobox initial 12.9 KB (2026-12-10): server errors for a named field without validation, measured 12.87 KB.
   // 13.25 KB (2026-12-22): component review fixes, measured 13.23 KB.
-  { name: '@salmonui/dropdowns/combobox', exports: ['@salmonui/dropdowns/combobox'], scope: 'initial', budget: 16.91 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 16.85 KB.
+  { name: '@salmonui/dropdowns/combobox', exports: ['@salmonui/dropdowns/combobox'], scope: 'initial', budget: 15.6 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 15.55 KB.
   // All chunks 21.35 KB (2026-12-02): controlled form reset (measured 21813 B).
   // 21.4 KB (2026-12-10): highlightMatches with a function searchOperator, measured 21.38 KB.
   // 21.45 KB (2026-12-10): server errors without validation and the popup's overlay marker, measured 21.40 KB.
   // 21.9 KB (2026-12-22): component review fixes, measured 21.89 KB.
-  { name: '@salmonui/dropdowns/combobox, all chunks', exports: ['@salmonui/dropdowns/combobox'], budget: 25.26 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 25.20 KB.
-  { name: '@salmonui/dropdowns/auto-complete', exports: ['@salmonui/dropdowns/auto-complete'], scope: 'initial', budget: 17.21 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 17.16 KB.
+  { name: '@salmonui/dropdowns/combobox, all chunks', exports: ['@salmonui/dropdowns/combobox'], budget: 26.06 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 26.00 KB.
+  { name: '@salmonui/dropdowns/auto-complete', exports: ['@salmonui/dropdowns/auto-complete'], scope: 'initial', budget: 15.9 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 15.84 KB.
   { name: '@salmonui/dropdowns/auto-complete/styles.css', css: ['@salmonui/dropdowns/auto-complete/styles.css'], budget: 5 * KB, external: [] },
   { name: '@salmonui/dropdowns/select/styles.css', css: ['@salmonui/dropdowns/select/styles.css'], budget: 5 * KB, external: [] },
   { name: '@salmonui/dropdowns/combobox/styles.css', css: ['@salmonui/dropdowns/combobox/styles.css'], budget: 5 * KB, external: [] },
   // Inputs and Forms: @salmonui/data-grid/engine is counted where used.
   // 6.25 KB (2026-12-10): requiredMark without validation, Field fullWidth, Form.Section error and the standalone FieldError, measured 6.23 KB.
   // 6.5 KB (2026-12-22): component review fixes, measured 6.45 KB.
-  { name: '@salmonui/inputs/form', exports: ['@salmonui/inputs/form'], budget: 14.78 * KB, external: REACT }, // Component parity (2026-12-22): measured 14.73 KB.
+  { name: '@salmonui/inputs/form', exports: ['@salmonui/inputs/form'], scope: 'initial', budget: 13.84 * KB, external: REACT }, // Lazy hint and position code (2026-12-23): measured 13.79 KB.
+  // The hint box of a field label (`tooltip`), loaded when it first opens and shared by every field: the field rows
+  // gate their initial JS, this row the rest.
+  { name: 'field label hint chunk (lazy)', source: `export * from '${root}packages/core/dist/internal/field/label-hint.js';\n`, budget: 2.03 * KB, external: REACT },
   { name: '@salmonui/inputs/form/styles.css', css: ['@salmonui/inputs/form/styles.css'], budget: 2.33 * KB, external: [] }, // Component parity (2026-12-22): measured 2.27 KB.
   // useFormState: its own subpath, so the /form row does not carry it. Measured 0.79 KB (2026-11-26).
   { name: '@salmonui/inputs/form/state', exports: ['@salmonui/inputs/form/state'], budget: 0.85 * KB, external: REACT },
   // 4.14 KB (2026-12-10): requiredMark (mark and aria-required without the native constraint), measured 4.12 KB.
   // 4.17 KB (2026-12-10): autoResize keeps rows as the minimum height, measured 4.15 KB.
   // 4.35 KB (2026-12-22): component review fixes, measured 4.32 KB.
-  { name: '@salmonui/inputs/text-field', exports: ['@salmonui/inputs/text-field'], budget: 8.22 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 8.17 KB.
+  { name: '@salmonui/inputs/text-field', exports: ['@salmonui/inputs/text-field'], scope: 'initial', budget: 7.33 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 7.28 KB.
   // Text suggestions: `useTextSuggest`, an explicit
   // composition with the controller imported statically (no loader in /text-field); measured 2.63 KB + ~5 % (3 KB proposal), CSS 0.48 KB + ~5 %.
   { name: '@salmonui/chat/text-suggest', exports: ['@salmonui/chat/text-suggest'], budget: 2.75 * KB, external: REACT },
@@ -259,16 +262,16 @@ export const BUDGETS = [
   { name: '@salmonui/inputs/text-field/styles.css', css: ['@salmonui/inputs/text-field/styles.css'], budget: 2.46 * KB, external: [] }, // Component parity (2026-12-22): measured 2.41 KB.
   // 5.05 KB (2026-12-02): controlled form reset (measured 5125 B).
   // 5.5 KB (2026-12-22): component review fixes, measured 5.49 KB.
-  { name: '@salmonui/inputs/masked-field', exports: ['@salmonui/inputs/masked-field'], budget: 8.85 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 8.79 KB.
+  { name: '@salmonui/inputs/masked-field', exports: ['@salmonui/inputs/masked-field'], scope: 'initial', budget: 7.94 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 7.89 KB.
   { name: '@salmonui/inputs/masked-field/styles.css', css: ['@salmonui/inputs/masked-field/styles.css'], budget: 1.9 * KB, external: [] }, // Component parity (2026-12-22): measured 1.85 KB.
-  { name: '@salmonui/inputs/number-field', exports: ['@salmonui/inputs/number-field'], budget: 9.97 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 9.92 KB.
+  { name: '@salmonui/inputs/number-field', exports: ['@salmonui/inputs/number-field'], scope: 'initial', budget: 9.08 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 9.03 KB.
   // Re-measured 2026-12-08 at 1.51 KB after the autofill rule on the shared input: + 5 %.
   // 1.65 KB (2026-12-22): component review fixes, measured 1.62 KB.
   { name: '@salmonui/inputs/number-field/styles.css', css: ['@salmonui/inputs/number-field/styles.css'], budget: 2.35 * KB, external: [] }, // Component parity (2026-12-22): measured 2.30 KB.
   // FileUpload (caps 6 KB / 1.5 KB / 1.5 KB; the stylesheet includes field.css; plain styled buttons, no
   // /button). Measured 2026-11-24: 6.52 KB JS (over the 6 KB cap: reported, not raised), 1.49 KB CSS, xhr 0.71 KB.
   // file-upload: optimized, still over the 6 KB design cap (shared field primitive ~2.4 KB); measured 6.47 KB + ~5 % (2026-11-24).
-  { name: '@salmonui/inputs/file-upload', exports: ['@salmonui/inputs/file-upload'], budget: 11.22 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 11.17 KB.
+  { name: '@salmonui/inputs/file-upload', exports: ['@salmonui/inputs/file-upload'], scope: 'initial', budget: 10.26 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 10.21 KB.
   { name: '@salmonui/inputs/file-upload/styles.css', css: ['@salmonui/inputs/file-upload/styles.css'], budget: 1.96 * KB, external: [] }, // Component parity (2026-12-22): measured 1.90 KB.
   { name: '@salmonui/inputs/file-upload/xhr', exports: ['@salmonui/inputs/file-upload/xhr'], budget: 0.75 * KB, external: [...CORE, ...REACT] },
   // Choice fields: CSS rows are measured + ~5 % under the 1 KB cap
@@ -278,12 +281,12 @@ export const BUDGETS = [
   // otp-field 3.79 KB. Reported, not raised (the caps predate the shared field primitive).
   // checkbox: optimized, still over the 2 KB design cap (shared field primitive ~2.4 KB); measured 4.05 KB + ~5 % (2026-11-24).
   // 4.5 KB (2026-12-22): component review fixes, measured 4.49 KB.
-  { name: '@salmonui/inputs/checkbox', exports: ['@salmonui/inputs/checkbox'], budget: 7.88 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 7.83 KB.
+  { name: '@salmonui/inputs/checkbox', exports: ['@salmonui/inputs/checkbox'], scope: 'initial', budget: 6.96 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 6.91 KB.
   // 1.12 KB (2026-12-11): the field reads --salmon-control-font-size-md (shared field.css), measured 1.09 KB.
   { name: '@salmonui/inputs/checkbox/styles.css', css: ['@salmonui/inputs/checkbox/styles.css'], budget: 1.19 * KB, external: [] }, // Component parity (2026-12-22): measured 1.13 KB.
   // radio-group: optimized, still over the 2 KB design cap (shared field primitive ~2.4 KB); measured 3.63 KB + ~5 % (2026-11-24).
   // 4.05 KB (2026-12-22): component review fixes, measured 4.04 KB.
-  { name: '@salmonui/inputs/radio-group', exports: ['@salmonui/inputs/radio-group'], budget: 7.44 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 7.39 KB.
+  { name: '@salmonui/inputs/radio-group', exports: ['@salmonui/inputs/radio-group'], scope: 'initial', budget: 6.53 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 6.47 KB.
   // 0.92 KB (2026-12-10): the field error sets its own font (shared field.css), measured 0.90 KB.
   { name: '@salmonui/inputs/radio-group/styles.css', css: ['@salmonui/inputs/radio-group/styles.css'], budget: 1.68 * KB, external: [] }, // Component parity (2026-12-22): measured 1.62 KB.
   // switch: optimized, still over the 1.5 KB design cap (shared field primitive ~2.4 KB); measured 3.28 KB + ~5 % (2026-11-24).
@@ -293,12 +296,12 @@ export const BUDGETS = [
   { name: '@salmonui/inputs/switch/styles.css', css: ['@salmonui/inputs/switch/styles.css'], budget: 1.38 * KB, external: [] }, // Component parity (2026-12-22): measured 1.32 KB.
   // rating: optimized, still over the 2.5 KB design cap (shared field primitive ~2.4 KB); measured 4.30 KB + ~5 % (2026-11-24).
   // 4.85 KB (2026-12-22): component review fixes, measured 4.83 KB.
-  { name: '@salmonui/inputs/rating', exports: ['@salmonui/inputs/rating'], budget: 8.2 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 8.14 KB.
+  { name: '@salmonui/inputs/rating', exports: ['@salmonui/inputs/rating'], scope: 'initial', budget: 7.31 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 7.26 KB.
   // Cascade layers (2026-11-26): measured with layers + 5 %.
   { name: '@salmonui/inputs/rating/styles.css', css: ['@salmonui/inputs/rating/styles.css'], budget: 1.15 * KB, external: [] }, // Component parity (2026-12-22): measured 1.10 KB.
   // otp-field: optimized, still over the 2.5 KB design cap (shared field primitive ~2.4 KB); measured 3.72 KB + ~5 % (2026-11-24).
   // 4.1 KB (2026-12-22): component review fixes, measured 4.07 KB.
-  { name: '@salmonui/inputs/otp-field', exports: ['@salmonui/inputs/otp-field'], budget: 7.29 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 7.23 KB.
+  { name: '@salmonui/inputs/otp-field', exports: ['@salmonui/inputs/otp-field'], scope: 'initial', budget: 6.39 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 6.33 KB.
   // Cascade layers (2026-11-26): measured with layers + 5 %.
   { name: '@salmonui/inputs/otp-field/styles.css', css: ['@salmonui/inputs/otp-field/styles.css'], budget: 0.92 * KB, external: [] }, // Component parity (2026-12-22): measured 0.86 KB.
   // Pointer controls (caps: slider 5 KB / 1.5 KB, signature-pad 6 KB / 1 KB; CSS rows include
@@ -306,12 +309,12 @@ export const BUDGETS = [
   // rows sit at the caps and fail (useField and the form bridge are about 3 KB of each): reported, not raised.
   // slider: optimized, still over the 5 KB design cap (shared field primitive ~2.4 KB); measured 6.40 KB + ~5 % (2026-11-24).
   // 6.9 KB (2026-12-22): component review fixes, measured 6.85 KB.
-  { name: '@salmonui/inputs/slider', exports: ['@salmonui/inputs/slider'], budget: 11.55 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 11.49 KB.
+  { name: '@salmonui/inputs/slider', exports: ['@salmonui/inputs/slider'], scope: 'initial', budget: 10.7 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 10.65 KB.
   // 1.47 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 1.4 KB + 5 %.
   { name: '@salmonui/inputs/slider/styles.css', css: ['@salmonui/inputs/slider/styles.css'], budget: 1.78 * KB, external: [] }, // Component parity (2026-12-22): measured 1.72 KB.
   // signature-pad: optimized, still over the 6 KB design cap (shared field primitive ~2.4 KB); measured 7.01 KB + ~5 % (2026-11-24).
   // 7.4 KB (2026-12-22): component review fixes, measured 7.35 KB.
-  { name: '@salmonui/inputs/signature-pad', exports: ['@salmonui/inputs/signature-pad'], budget: 10.5 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 10.44 KB.
+  { name: '@salmonui/inputs/signature-pad', exports: ['@salmonui/inputs/signature-pad'], scope: 'initial', budget: 9.6 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 9.54 KB.
   // Cascade layers (2026-11-26): measured with layers + 5 %.
   // 936 B (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 0.87 KB + 5 %.
   { name: '@salmonui/inputs/signature-pad/styles.css', css: ['@salmonui/inputs/signature-pad/styles.css'], budget: 0.99 * KB, external: [] }, // Component parity (2026-12-22): measured 0.93 KB.
@@ -321,7 +324,7 @@ export const BUDGETS = [
   // 2.93 KB), 2.00 KB CSS.
   // color-picker: optimized, still over the 9 KB design cap (shared field primitive ~2.4 KB); measured 11.27 KB + ~5 % (2026-11-24).
   // 12.15 KB (2026-12-22): component review fixes, measured 12.14 KB.
-  { name: '@salmonui/inputs/color-picker', exports: ['@salmonui/inputs/color-picker'], scope: 'initial', budget: 19.76 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 19.71 KB.
+  { name: '@salmonui/inputs/color-picker', exports: ['@salmonui/inputs/color-picker'], scope: 'initial', budget: 16.42 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 16.37 KB.
   // Cascade layers (2026-11-26): measured with layers + 5 %. Re-measured 2026-12-08 at 2401 B after
   // the subtle popup border (TextField's reveal button had used the headroom): + 5 %.
   // 2656 B (2026-12-08): 0.6.0 surfaces (inline panel, fills), measured 2.47 KB + 5 %.
@@ -339,7 +342,7 @@ export const BUDGETS = [
     // + fullWidth routed to the text, number, select and combobox editors: measured 11.36 KB (2026-12-10).
     // + requiredMark routed to the text editor: measured 11.38 KB (2026-12-10).
     // 11.85 KB (2026-12-22): component review fixes, measured 11.81 KB.
-    budget: 12.35 * KB, // Component parity (2026-12-22): measured 12.30 KB.
+    budget: 12.09 * KB, // Lazy hint and position code (2026-12-23): measured 12.03 KB.
     external: REACT,
   },
   // The stylesheet contains the composed families' stylesheets verbatim (isolation:check); its own rules are gated.
@@ -364,7 +367,7 @@ export const BUDGETS = [
   { name: '@salmonui/inputs/form-renderer/styles.css (own rules)', css: ['@salmonui/inputs/form-renderer/styles.css'], without: cssOf(FORM_RENDERER_FAMILIES), budget: 0.38 * KB, external: [] }, // Component parity (2026-12-22): measured 0.33 KB.
   // TreeSelect: measured + 5 % (10.30 KB, CSS 2.28 KB) under the 12 KB cap; the tree popup and its keyboard are a lazy chunk.
   // 11 KB (2026-12-22): component review fixes, measured 10.95 KB.
-  { name: '@salmonui/dropdowns/tree-select', exports: ['@salmonui/dropdowns/tree-select'], scope: 'initial', budget: 13.1 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 13.04 KB.
+  { name: '@salmonui/dropdowns/tree-select', exports: ['@salmonui/dropdowns/tree-select'], scope: 'initial', budget: 12.35 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 12.30 KB.
   // 0.5.0 (2026-12-08): field focus, clear focus and disabled border, measured 2.42 KB + 5 %.
   // 2.7 KB (2026-12-08): 0.6.0 surfaces (fills, prefers-contrast edges), measured 2.57 KB + 5 %.
   // 2.75 KB (2026-12-22): component review fixes, measured 2.70 KB.
@@ -453,23 +456,23 @@ export const BUDGETS = [
   // what a page pays before opening; the all-chunks rows were set to the measured size plus about 5 % per the
   // optimize-first rule (optimize first, then measured + 5 %).
   // 14.15 KB (2026-12-22): component review fixes, measured 14.14 KB.
-  { name: '@salmonui/calendars/date-picker', exports: ['@salmonui/calendars/date-picker'], scope: 'initial', budget: 21.7 * KB, external: REACT }, // Component parity (2026-12-22): measured 21.64 KB.
+  { name: '@salmonui/calendars/date-picker', exports: ['@salmonui/calendars/date-picker'], scope: 'initial', budget: 19.97 * KB, external: REACT }, // Lazy hint and position code (2026-12-23): measured 19.92 KB.
   // 25.35 KB (2026-12-22): component review fixes, measured 25.32 KB.
-  { name: '@salmonui/calendars/date-picker, all chunks', exports: ['@salmonui/calendars/date-picker'], budget: 35.05 * KB, external: REACT }, // Component parity (2026-12-22): measured 34.99 KB.
+  { name: '@salmonui/calendars/date-picker, all chunks', exports: ['@salmonui/calendars/date-picker'], budget: 35.5 * KB, external: REACT }, // Lazy hint and position code (2026-12-23): measured 35.45 KB.
   // the opt-in Data Grid editor over the date-picker entry it wraps.
   { name: '@salmonui/calendars/date-picker/data-grid (over date-picker)', over: ['@salmonui/calendars/date-picker'], exports: ['@salmonui/calendars/date-picker/data-grid'], budget: 0.6 * KB, external: REACT },
-  { name: '@salmonui/calendars/date-range-picker', exports: ['@salmonui/calendars/date-range-picker'], scope: 'initial', budget: 19.16 * KB, external: REACT }, // Component parity (2026-12-22): measured 19.10 KB.
+  { name: '@salmonui/calendars/date-range-picker', exports: ['@salmonui/calendars/date-range-picker'], scope: 'initial', budget: 17.6 * KB, external: REACT }, // Lazy hint and position code (2026-12-23): measured 17.54 KB.
   // 24.2 KB (2026-12-22): component review fixes, measured 24.16 KB.
-  { name: '@salmonui/calendars/date-range-picker, all chunks', exports: ['@salmonui/calendars/date-range-picker'], budget: 30.25 * KB, external: REACT }, // Component parity (2026-12-22): measured 30.20 KB.
+  { name: '@salmonui/calendars/date-range-picker, all chunks', exports: ['@salmonui/calendars/date-range-picker'], budget: 30.84 * KB, external: REACT }, // Lazy hint and position code (2026-12-23): measured 30.78 KB.
   // 13.2 KB (2026-12-22): component review fixes, measured 13.19 KB.
-  { name: '@salmonui/calendars/time-picker', exports: ['@salmonui/calendars/time-picker'], scope: 'initial', budget: 18.59 * KB, external: REACT }, // Component parity (2026-12-22): measured 18.53 KB.
+  { name: '@salmonui/calendars/time-picker', exports: ['@salmonui/calendars/time-picker'], scope: 'initial', budget: 16.99 * KB, external: REACT }, // Lazy hint and position code (2026-12-23): measured 16.94 KB.
   // 18.05 KB (2026-12-22): component review fixes, measured 18.04 KB.
-  { name: '@salmonui/calendars/time-picker, all chunks', exports: ['@salmonui/calendars/time-picker'], budget: 23.81 * KB, external: REACT }, // Component parity (2026-12-22): measured 23.75 KB.
-  { name: '@salmonui/calendars/time-range-picker', exports: ['@salmonui/calendars/time-range-picker'], scope: 'initial', budget: 18.65 * KB, external: REACT }, // Component parity (2026-12-22): measured 18.59 KB.
-  { name: '@salmonui/calendars/time-range-picker, all chunks', exports: ['@salmonui/calendars/time-range-picker'], budget: 22.93 * KB, external: REACT }, // Component parity (2026-12-22): measured 22.88 KB.
+  { name: '@salmonui/calendars/time-picker, all chunks', exports: ['@salmonui/calendars/time-picker'], budget: 24.39 * KB, external: REACT }, // Lazy hint and position code (2026-12-23): measured 24.34 KB.
+  { name: '@salmonui/calendars/time-range-picker', exports: ['@salmonui/calendars/time-range-picker'], scope: 'initial', budget: 17.05 * KB, external: REACT }, // Lazy hint and position code (2026-12-23): measured 17.00 KB.
+  { name: '@salmonui/calendars/time-range-picker, all chunks', exports: ['@salmonui/calendars/time-range-picker'], budget: 23.51 * KB, external: REACT }, // Lazy hint and position code (2026-12-23): measured 23.45 KB.
   // 33.12 KB (2026-12-10): the StrictMode-safe focus return (core focus-return.ts), measured 33.09 KB.
   // 34.3 KB (2026-12-22): component review fixes, measured 34.26 KB.
-  { name: 'Calendars together (calendar, date-picker, date-range-picker, time-picker)', exports: ['@salmonui/calendars/calendar', '@salmonui/calendars/date-picker', '@salmonui/calendars/date-range-picker', '@salmonui/calendars/time-picker'], budget: 47.01 * KB, external: REACT }, // Component parity (2026-12-22): measured 46.95 KB.
+  { name: 'Calendars together (calendar, date-picker, date-range-picker, time-picker)', exports: ['@salmonui/calendars/calendar', '@salmonui/calendars/date-picker', '@salmonui/calendars/date-range-picker', '@salmonui/calendars/time-picker'], budget: 47.63 * KB, external: REACT }, // Lazy hint and position code (2026-12-23): measured 47.57 KB.
   // `shareOf`: the gzip bytes the private imports add to the entry (the entry measured with and without them external).
   // date-picker 5.65 -> 5.85 KB, time-picker 4.35 -> 4.65 KB (2026-12-22): component parity features, measured 5.79 and 4.59 KB.
   ...['calendar', 'date-picker', 'date-range-picker', 'time-picker', 'time-range-picker'].map((e) => ({ name: `#dates share of ${familyEntry(e)}`, exports: [familyEntry(e)], shareOf: ['@salmonui/core/dates', '@salmonui/core/internal/dates'], budget: e === 'calendar' ? 4 * KB : e === 'time-picker' ? 4.65 * KB : e === 'time-range-picker' ? 5 * KB : 5.85 * KB, external: REACT })),
@@ -484,13 +487,13 @@ export const BUDGETS = [
   // 60.6 KB (2026-12-08): Select's trigger sizer (measured 60.52 KB).
   // 60.64 KB (2026-12-10): fullWidth on the composed pickers and Select (measured 60.62 KB).
   // 61.7 KB (2026-12-22): component review fixes, measured 61.65 KB.
-  { name: '@salmonui/scheduler', exports: ['@salmonui/scheduler'], scope: 'initial', budget: 69.83 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 69.78 KB.
+  { name: '@salmonui/scheduler', exports: ['@salmonui/scheduler'], scope: 'initial', budget: 66.59 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 66.53 KB.
   // All chunks and the stylesheet re-set 2026-11-24 after the interaction features (drag, context menu, tooltip, print, keyboard, clipboard, adaptive,
   // the public Dialog core and Popover in scheduler.css): measured 115.97 KB / 8.91 KB after optimizing, plus about 5 %.
-  { name: '@salmonui/scheduler, all chunks', exports: ['@salmonui/scheduler'], budget: 131.98 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 131.93 KB.
-  { name: "import { Scheduler } from '@salmonui/scheduler'", source: "export { Scheduler } from '@salmonui/scheduler';\n", scope: 'initial', budget: 41.5 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 41.45 KB.
+  { name: '@salmonui/scheduler, all chunks', exports: ['@salmonui/scheduler'], budget: 132.71 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 132.65 KB.
+  { name: "import { Scheduler } from '@salmonui/scheduler'", source: "export { Scheduler } from '@salmonui/scheduler';\n", scope: 'initial', budget: 37.83 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 37.77 KB.
   // 32.5 KB (2026-12-22): component review fixes, measured 32.46 KB.
-  { name: "import { RecurrenceEditor } from '@salmonui/scheduler'", source: "export { RecurrenceEditor } from '@salmonui/scheduler';\n", scope: 'initial', budget: 39.49 * KB, external: [...CORE, ...REACT] }, // Component parity (2026-12-22): measured 39.44 KB.
+  { name: "import { RecurrenceEditor } from '@salmonui/scheduler'", source: "export { RecurrenceEditor } from '@salmonui/scheduler';\n", scope: 'initial', budget: 38.07 * KB, external: [...CORE, ...REACT] }, // Lazy hint and position code (2026-12-23): measured 38.02 KB.
   // 0.5.0 (2026-12-08): field focus and hover rules, measured 9.49 KB + 5 %.
   // 10.6 KB (2026-12-10): the carried dialog core (safe area, Spacer, form flex), Button and picker fullWidth
   // and the ButtonGroup gap token, measured 10.09 KB + 5 %.

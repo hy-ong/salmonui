@@ -2,12 +2,16 @@
 
 // The hint of a field label (`tooltip` on the fields): a button after the
 // label that shows it on hover, keyboard focus or press. Its text names the
-// button, so assistive technology reads it without opening anything. Styles:
+// button, so assistive technology reads it without opening anything. The box
+// (`label-hint.tsx`) is a lazy chunk, loaded when the hint first opens; the
+// button and its text are in the server output. Styles:
 // `@salmonui/inputs/form/styles.css`.
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { themeScopeOf, useOverlayPosition, usePortalTarget, useTopLayer } from '../overlay.js';
+import { loadOnce } from '../load-once.js';
+
+type HintModule = typeof import('./label-hint.js');
+const loadHint = loadOnce((): Promise<HintModule> => import('./label-hint.js'));
 
 const CLOSE_DELAY = 100;
 
@@ -16,6 +20,19 @@ export function LabelTooltip({ children }: { readonly children: ReactNode }): Re
   const button = useRef<HTMLButtonElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  const [hint, setHint] = useState<HintModule | null>(null);
+  useEffect(() => {
+    if (!open || hint) return;
+    let live = true;
+    // A failed load leaves the hint closed; the next open tries again.
+    loadHint().then(
+      (m) => live && setHint(m),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [open, hint]);
   const show = (): void => {
     clearTimeout(timer.current);
     setOpen(true);
@@ -45,25 +62,11 @@ export function LabelTooltip({ children }: { readonly children: ReactNode }): Re
       >
         <span className="salmon-label-tooltip-name">{children}</span>
       </button>
-      {open ? (
-        <Hint anchor={button} onEnter={show} onLeave={hide}>
+      {open && hint ? (
+        <hint.LabelHint anchor={button} onEnter={show} onLeave={hide}>
           {children}
-        </Hint>
+        </hint.LabelHint>
       ) : null}
     </>
-  );
-}
-
-function Hint({ anchor, children, onEnter, onLeave }: { readonly anchor: { readonly current: HTMLButtonElement | null }; readonly children: ReactNode; readonly onEnter: () => void; readonly onLeave: () => void }): ReactNode {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const target = usePortalTarget(() => themeScopeOf(anchor.current));
-  useTopLayer(ref, true, 'hint');
-  useOverlayPosition(ref, () => anchor.current, { placement: 'top', offset: 6 });
-  if (!target) return null;
-  return createPortal(
-    <div ref={ref} className="salmon-label-tooltip-popup" style={{ position: 'fixed', top: 0, left: 0, margin: 0 }} aria-hidden="true" data-salmon-overlay="" onPointerEnter={onEnter} onPointerLeave={onLeave}>
-      {children}
-    </div>,
-    target,
   );
 }

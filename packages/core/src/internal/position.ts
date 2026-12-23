@@ -210,10 +210,5 @@ export function viewportOf(doc: Document): Size {
   return { width: root.clientWidth || win?.innerWidth || 1024, height: root.clientHeight || win?.innerHeight || 768 };
 }
 
-/** Writing direction of an element, read from the DOM at call time. */
-export function isRtl(el: Element | null | undefined): boolean {
-  if (!el) return false;
-  const win = el.ownerDocument.defaultView;
-  const style = win?.getComputedStyle(el);
-  return style ? style.direction === 'rtl' : el.closest('[dir]')?.getAttribute('dir') === 'rtl';
-}
+// Its own module: components read the direction without loading the placement code.
+export { isRtl } from './rtl.js';
