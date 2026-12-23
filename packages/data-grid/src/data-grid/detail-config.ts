@@ -224,10 +224,25 @@ export class DataGridDetailUi<Row> {
     return out;
   }
 
-  /** Every row of the page that has a detail is expanded (the header's expand-all button). */
+  private all: { readonly model: unknown; readonly detail: unknown; readonly hasDetail: unknown; readonly expanded: boolean } | null = null;
+
+  /**
+   * Every row of the page that has a detail is expanded (the header's expand-all button). The button asks on every
+   * engine notification: the rows are read again only for new rows, detail state or `hasDetail`.
+   */
   allExpanded(): boolean {
+    const { engine, props } = this.instance;
+    const model = engine.getSnapshot().rows;
+    const detail = engine.getModuleState('detail');
+    const { hasDetail } = props;
+    if (this.all?.model !== model || this.all.detail !== detail || this.all.hasDetail !== hasDetail) {
+      this.all = { model, detail, hasDetail, expanded: this.readAllExpanded(model.count) };
+    }
+    return this.all.expanded;
+  }
+
+  private readAllExpanded(count: number): boolean {
     const engine = this.instance.engine;
-    const { count } = engine.getSnapshot().rows;
     let any = false;
     for (let i = 0; i < count; i++) {
       const id = engine.getRowIdAt(i);
