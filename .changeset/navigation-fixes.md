@@ -8,7 +8,7 @@ Navigation fixes.
 - TreeView: disabled items render no link, following a row's link no longer fires `onItemClick` twice, Alt+Arrow no longer loses items of a multiple selection, a rename committed by blur leaves the focus where it went, and a tree that grows or was hidden at mount shows its rows.
 - Stepper: `null` and `false` children no longer shift the numbering, and a value past the last step keeps a tab stop.
 - Accordion: find-in-page works again on items that were hidden and shown.
-- Carousel: auto-play goes on after a prevented change.
+- Carousel: auto-play goes on after a prevented change, and a finger resting half way no longer changes the slide in browsers without `scrollend`.
 - Toolbar: labelled groups no longer clip the last item, and scroll icons follow the nearest `dir`.
 - SidebarMenu: choosing a flyout item returns focus to its trigger, and a new `items` array keeps the branches the user closed.
 - Breadcrumbs: collapsed items keep their `onClick` and `rel`. Pager: Enter in the page field no longer submits an outer form.
