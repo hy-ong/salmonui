@@ -24,7 +24,7 @@ demos: []
 | `classNames`, `styles` | `classNames`, `styles` |
 | `rowClassName={(record, index) => …}` | `rowClassName={(row, rowIndex) => …}` |
 | `onRow` | `getRowProps` |
-| `onHeaderRow` | `getHeaderRowProps` |
+| `onHeaderRow` | `getHeaderRowProps` (the filter row too) |
 | `title={(data) => …}` | `renderTitle` |
 | `footer={(data) => …}` | `renderFooter` |
 | `showHeader` | `showHeader` |
@@ -58,13 +58,13 @@ demos: []
 | `onCell` | `cellProps` |
 | `onCell` `colSpan` / `rowSpan` | `colSpan` / `rowSpan` |
 | `onHeaderCell` | `headerProps` (object or function) |
-| `colSpan` (header) | A column group (`columns`) |
+| `colSpan` (header) | `headerColSpan` (0 on a covered column is optional) |
 | `rowScope` | `rowHeader` |
 | `children` (column group) | `columns` |
 | `width` | `width` |
 | `minWidth` | `minWidth` |
 | `hidden` | `hidden` |
-| `responsive` | `visibleFrom` |
+| `responsive` | `visibleFrom` (one breakpoint; a column the user shows stays shown) |
 | `fixed: 'start' \| 'end'` | `pinned: 'start' \| 'end'` |
 | `ellipsis` | `overflow: 'ellipsis'` |
 | `ellipsis: { showTitle: true }` | `overflow: 'ellipsisWithTooltip'` |

@@ -5,6 +5,7 @@ import { getColumnFilters, type ColumnId, type CompiledColumn, type DataGridSnap
 import { warnOnce } from '@salmonui/core/internal/dev';
 import { alignOf, clipOf, columnWidthStyle, joinClass } from './Cell.js';
 import { centerZone } from './fixed-zone.js';
+import { headerSpanAt } from './header-spans.js';
 import { columnInfo } from './column-info.js';
 import { useEngineSelector, useDataGridInstance, useDataGridRender, useRenderRecord } from './context.js';
 import { lookupStatusOf } from './lookup-status.js';
@@ -36,11 +37,13 @@ interface HeaderCellProps<Row> {
   colIndex: number;
   /** Header rows the leaf spans (stacked headers above a shallow leaf). */
   rowSpan: number;
+  /** `leafIndex` list of the columns the heading covers, itself included (`headerColSpan`). */
+  covers?: string | undefined;
   /** Render key of the column's render-only fields (`renderHeader`, `headerProps`); see `DataGridCellProps.renderKey`. */
   renderKey?: number | undefined;
 }
 
-function DataGridHeaderCellImpl<Row>({ column, colIndex, rowSpan }: HeaderCellProps<Row>) {
+function DataGridHeaderCellImpl<Row>({ column, colIndex, rowSpan, covers }: HeaderCellProps<Row>) {
   const instance = useDataGridInstance<Row>();
   const render = useDataGridRender<Row>();
   const icons = useDataGridIcons();
@@ -91,7 +94,7 @@ function DataGridHeaderCellImpl<Row>({ column, colIndex, rowSpan }: HeaderCellPr
   const extra = typeof def.headerProps === 'function' ? def.headerProps(context()) : def.headerProps;
   const { className: extraClass, style: extraStyle, ...extraRest } = extra ?? {};
   const partStyle = render.styles?.headerCell;
-  const base = columnWidthStyle(column as CompiledColumn<unknown>);
+  const base = covers ? spanWidthStyle(covers) : columnWidthStyle(column as CompiledColumn<unknown>);
   let style = partStyle || extraStyle ? { ...partStyle, ...extraStyle, ...base } : base;
   if (rowSpan > 1) style = { ...style, height: `calc(var(--salmon-data-grid-header-height) * ${rowSpan})` };
   // The accessible name comes from the label content (and the lookup status) only: without
@@ -103,6 +106,7 @@ function DataGridHeaderCellImpl<Row>({ column, colIndex, rowSpan }: HeaderCellPr
       {...extraRest}
       role="columnheader"
       aria-colindex={colIndex}
+      aria-colspan={covers ? covers.split(',').length : undefined}
       aria-rowspan={rowSpan > 1 ? rowSpan : undefined}
       aria-sort={sortable ? (direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none') : undefined}
       aria-labelledby={lookupStatus ? `${nameId} ${nameId}-status` : nameId}
@@ -287,15 +291,18 @@ function zoneCells(
   byId: ReadonlyMap<ColumnId, CompiledColumn<unknown>>,
   renderKey: (columnId: ColumnId) => number | undefined,
   owners?: (CompiledColumn<unknown> | null)[],
+  fixed?: ReadonlySet<ColumnId>,
 ): ReactNode[] {
   const out: ReactNode[] = [];
   let i = 0;
   while (i < leaves.length) {
     const leaf = leaves[i] as CompiledColumn<unknown>;
     if (leaf.depth === level) {
-      out.push(<DataGridHeaderCell key={leaf.columnId} column={leaf} colIndex={base + i} rowSpan={depth - level} renderKey={renderKey(leaf.columnId)} />);
+      const span = headerSpanAt(leaves, i, fixed);
+      const covers = span > 1 ? leaves.slice(i, i + span).map((c) => c.leafIndex).join(',') : undefined;
+      out.push(<DataGridHeaderCell key={leaf.columnId} column={leaf} colIndex={base + i} rowSpan={depth - level} covers={covers} renderKey={renderKey(leaf.columnId)} />);
       owners?.push(leaf);
-      i++;
+      i += span;
     } else if (leaf.depth < level) {
       out.push(<div key={`s:${leaf.columnId}`} className="salmon-data-grid-header-spacer" style={columnWidthStyle(leaf)} aria-hidden="true" />);
       owners?.push(leaf);
@@ -324,7 +331,7 @@ function fixedHeaderCenter(
   renderKey: (columnId: ColumnId) => number | undefined,
 ): ReactNode {
   const owners: (CompiledColumn<unknown> | null)[] = [];
-  const nodes = zoneCells(view.center, centerBase, level, depth, byId, renderKey, owners);
+  const nodes = zoneCells(view.center, centerBase, level, depth, byId, renderKey, owners, view.fixed?.ids);
   return centerZone(view, nodes, owners, (column, colIndex) => zoneCells([column], colIndex, level, depth, byId, renderKey));
 }
 

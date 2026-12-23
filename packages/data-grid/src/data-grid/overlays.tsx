@@ -1467,12 +1467,18 @@ function ColumnChooser({ instance, anchor, container }: { instance: DataGridInst
   }, [nodes, query, operator, ignoreAccents]);
 
   const commit = (next: Readonly<Record<ColumnId, boolean>>): void => {
-    const changes: Record<ColumnId, boolean> = {};
+    const changes: Record<ColumnId, boolean | null> = {};
+    const live = engine.getModuleState<ColumnsState>('columns') as ColumnsState;
     let any = false;
     for (const id of leafIds) {
       const col = columns.byId.get(id) as CompiledColumn<unknown>;
-      const now = isColumnVisible(col, engine.getModuleState<ColumnsState>('columns') as ColumnsState);
-      if ((next[id] ?? now) !== now) {
+      const now = isColumnVisible(col, live);
+      if (resetIds.current.has(id)) {
+        if (id in live.visibility || live.keepShown?.includes(id)) {
+          changes[id] = null;
+          any = true;
+        }
+      } else if ((next[id] ?? now) !== now) {
         changes[id] = next[id] as boolean;
         any = true;
       }
@@ -1485,9 +1491,12 @@ function ColumnChooser({ instance, anchor, container }: { instance: DataGridInst
     }
   };
   const touched = useRef(false);
+  /** Columns that Reset returned to their definition and no checkbox changed since. */
+  const resetIds = useRef<Set<ColumnId>>(new Set());
   // Stable for the memoized rows: a search keystroke re-renders only rows whose `hidden` flips.
   const update = useCallback((ids: readonly ColumnId[], value: boolean): void => {
     touched.current = true;
+    for (const id of ids) resetIds.current.delete(id);
     setDraft((prev) => {
       const next = { ...prev };
       for (const id of ids) next[id] = value;
@@ -1510,11 +1519,13 @@ function ColumnChooser({ instance, anchor, container }: { instance: DataGridInst
     commit(draft);
     chrome.close();
   };
-  // `showResetButton`: the definition visibility (`!column.hidden`), the state without runtime overrides.
+  // `showResetButton`: the definition visibility (`!column.hidden`) at the current breakpoint, the state without runtime overrides.
   const reset = (): void => {
-    const shownByDefault = leafIds.filter((id) => !(columns.byId.get(id) as CompiledColumn<unknown>).def.hidden);
+    const narrow = (engine.getModuleState<ColumnsState>('columns') as ColumnsState).narrow;
+    const shownByDefault = leafIds.filter((id) => !(columns.byId.get(id) as CompiledColumn<unknown>).def.hidden && !narrow?.includes(id));
     update(shownByDefault, true);
     update(leafIds.filter((id) => !shownByDefault.includes(id)), false);
+    resetIds.current = new Set(leafIds);
   };
   const resetButton: ReactNode = settings.showResetButton ? (
     <button type="button" className="salmon-data-grid-button salmon-data-grid-column-chooser__reset" onClick={reset}>

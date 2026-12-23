@@ -35,8 +35,10 @@ export type FocusIntent = { readonly axis: 'column'; readonly columnId: ColumnId
 export interface FocusOptions {
   /** Rows per PageUp/PageDown when the command carries no `pageSize`. Default 10. */
   readonly pageSize?: number;
-  /** Whether ArrowUp from the first row enters the header. Default true. */
-  readonly headerNavigation?: boolean;
+  /** Whether ArrowUp from the first row enters the header; a function is asked on every move. Default true. */
+  readonly headerNavigation?: boolean | (() => boolean);
+  /** The column whose heading stands for a column: itself, or the one whose heading covers it. Default: itself. */
+  readonly headingOf?: (columnId: ColumnId) => ColumnId;
 }
 
 export type FocusSetCommand = { type: 'focus.set'; target: FocusTarget | null };
@@ -108,6 +110,9 @@ function defaultTarget<Row>(ctx: ModuleContext<Row>): FocusTarget | null {
   return rowId === undefined ? header(first.columnId) : cell(rowId, first.columnId);
 }
 
+type HeadingOf = NonNullable<FocusOptions['headingOf']>;
+const OWN_HEADING: HeadingOf = (columnId) => columnId;
+
 /** A move result: the new target and the span intent it leaves. */
 interface Landing {
   readonly target: FocusTarget | null;
@@ -133,7 +138,7 @@ export function spanAnchorOf<Row>(ctx: ModuleContext<Row>, spans: CellSpanResolv
   return anchorRow === undefined || !anchorCol ? null : { rowId: anchorRow, columnId: anchorCol.columnId };
 }
 
-function move<Row>(state: FocusState, ctx: ModuleContext<Row>, direction: FocusDirection, pageSize: number, headerNavigation: boolean, spans: CellSpanResolver | null): Landing | null {
+function move<Row>(state: FocusState, ctx: ModuleContext<Row>, direction: FocusDirection, pageSize: number, headerNavigation: boolean, spans: CellSpanResolver | null, headingOf: HeadingOf): Landing | null {
   const columns = ctx.getColumns();
   const visible = columns.visible;
   const lastCol = visible.length - 1;
@@ -165,16 +170,28 @@ function move<Row>(state: FocusState, ctx: ModuleContext<Row>, direction: FocusD
   };
   let c = visibleColumnIndex(columns, target.columnId);
   if (c < 0) c = 0;
+  const idAt = (i: number): ColumnId => (visible[i] as { columnId: ColumnId }).columnId;
+  // The heading over column `i`; a covered column stays the intent, so moving back down returns to it.
+  const heading = (i: number, level = 0): Landing => {
+    const id = idAt(i);
+    const owner = headingOf(id);
+    return { target: header(owner, level), intent: owner === id ? null : Object.freeze({ axis: 'column', columnId: id }) };
+  };
 
   if (target.kind === 'header') {
     switch (direction) {
       case 'left':
-      case 'right':
-        return plain(header((visible[clamp(c + step(direction === 'right' ? 1 : -1), 0, lastCol)] as { columnId: ColumnId }).columnId, target.level));
+      case 'right': {
+        const by = step(direction === 'right' ? 1 : -1);
+        const own = headingOf(idAt(c));
+        let i = c + by;
+        while (i >= 0 && i <= lastCol && headingOf(idAt(i)) === own) i += by;
+        return plain(header(i < 0 || i > lastCol ? own : headingOf(idAt(i)), target.level));
+      }
       case 'home':
-        return plain(header((visible[0] as { columnId: ColumnId }).columnId, target.level));
+        return plain(header(headingOf(idAt(0)), target.level));
       case 'end':
-        return plain(header((visible[lastCol] as { columnId: ColumnId }).columnId, target.level));
+        return plain(header(headingOf(idAt(lastCol)), target.level));
       case 'down':
       case 'pageDown':
       case 'nextRegion':
@@ -183,7 +200,8 @@ function move<Row>(state: FocusState, ctx: ModuleContext<Row>, direction: FocusD
         if (direction !== 'down' && direction !== 'pageDown' && state.lastCell && ctx.getRowIndex(state.lastCell.rowId) >= 0 && visibleColumnIndex(columns, state.lastCell.columnId) >= 0) {
           return plain(cell(state.lastCell.rowId, state.lastCell.columnId));
         }
-        return at(0, c, 'column') ?? plain(target);
+        const aimed = state.intent?.axis === 'column' && headingOf(state.intent.columnId) === target.columnId ? visibleColumnIndex(columns, state.intent.columnId) : c;
+        return at(0, Math.max(aimed, 0), 'column') ?? plain(target);
       }
       case 'firstCell':
         return count === 0 ? plain(target) : at(0, 0);
@@ -196,7 +214,7 @@ function move<Row>(state: FocusState, ctx: ModuleContext<Row>, direction: FocusD
 
   let r = ctx.getRowIndex(target.rowId);
   if (count === 0) {
-    return headerNavigation ? plain(header((visible[c] as { columnId: ColumnId }).columnId)) : null;
+    return headerNavigation ? heading(c) : null;
   }
   // The focused row left the view (filtered out, removed): continue from the top.
   if (r < 0) r = 0;
@@ -222,7 +240,7 @@ function move<Row>(state: FocusState, ctx: ModuleContext<Row>, direction: FocusD
   const stay = (): Landing => ({ target, intent });
   switch (direction) {
     case 'up':
-      if (top === 0) return headerNavigation ? plain(header((visible[ic] as { columnId: ColumnId }).columnId)) : at(0, ic, 'column');
+      if (top === 0) return headerNavigation ? heading(ic) : at(0, ic, 'column');
       return at(top - 1, ic, 'column');
     case 'down':
       return bottom >= lastRow ? stay() : at(bottom + 1, ic, 'column');
@@ -246,7 +264,7 @@ function move<Row>(state: FocusState, ctx: ModuleContext<Row>, direction: FocusD
       return at(lastRow, lastCol);
     case 'nextRegion':
     case 'previousRegion':
-      return headerNavigation ? plain(header((visible[c] as { columnId: ColumnId }).columnId)) : plain(target);
+      return headerNavigation ? heading(c) : plain(target);
     default:
       return plain(target);
   }
@@ -264,11 +282,12 @@ function withTarget(state: FocusState, target: FocusTarget | null, intent: Focus
  */
 export function createFocusModule<Row>(): FocusModule<Row> {
   let pageSizeDefault = 10;
-  let headerNavigation = true;
+  let headerNavigation = (): boolean => true;
   let spans: CellSpanResolver | null = null;
+  let headingOf = OWN_HEADING;
   const methods: FocusMethods<Row> = {
     getTarget: (ctx) => (ctx.getModuleState<FocusState>('focus') as FocusState).target,
-    resolveMove: (ctx, direction, pageSize) => move(ctx.getModuleState<FocusState>('focus') as FocusState, ctx, direction, pageSize ?? pageSizeDefault, headerNavigation, spans)?.target ?? null,
+    resolveMove: (ctx, direction, pageSize) => move(ctx.getModuleState<FocusState>('focus') as FocusState, ctx, direction, pageSize ?? pageSizeDefault, headerNavigation(), spans, headingOf)?.target ?? null,
     getDefaultTarget: (ctx) => defaultTarget(ctx),
   };
   return defineDataGridModule<Row, FocusState, FocusCommand, 'focus', FocusMethods<Row>>({
@@ -279,7 +298,9 @@ export function createFocusModule<Row>(): FocusModule<Row> {
     initialState(options: DataGridOptions<Row>): FocusState {
       const o = (options['focus'] ?? {}) as FocusOptions;
       if (typeof o.pageSize === 'number' && o.pageSize >= 1) pageSizeDefault = Math.floor(o.pageSize);
-      headerNavigation = o.headerNavigation ?? true;
+      const nav = o.headerNavigation ?? true;
+      headerNavigation = typeof nav === 'function' ? nav : () => nav;
+      headingOf = o.headingOf ?? OWN_HEADING;
       spans = spanResolverOf(options);
       return Object.freeze({ target: null, mode: 'navigate', direction: options.direction ?? 'ltr', lastCell: null, intent: null });
     },
@@ -288,7 +309,7 @@ export function createFocusModule<Row>(): FocusModule<Row> {
         case 'focus.set': {
           if (!validTarget(command.target)) return ctx.reject('invalidTarget');
           const t = command.target;
-          if (t === null || t.kind === 'header') return withTarget(state, t === null ? null : header(t.columnId, t.level ?? 0));
+          if (t === null || t.kind === 'header') return withTarget(state, t === null ? null : header(headingOf(t.columnId), t.level ?? 0));
           // A cell covered by a span focuses the span's anchor.
           const anchor = spanAnchorOf(ctx, spans, t.rowId, t.columnId);
           return withTarget(state, anchor ? cell(anchor.rowId, anchor.columnId) : cell(t.rowId, t.columnId));
@@ -296,7 +317,7 @@ export function createFocusModule<Row>(): FocusModule<Row> {
         case 'focus.move': {
           if (!DIRECTIONS.has(command.direction)) return ctx.reject('invalidDirection');
           const size = typeof command.pageSize === 'number' && command.pageSize >= 1 ? Math.floor(command.pageSize) : pageSizeDefault;
-          const next = move(state, ctx, command.direction, size, headerNavigation, spans);
+          const next = move(state, ctx, command.direction, size, headerNavigation(), spans, headingOf);
           return next ? withTarget(state, next.target, next.intent) : state;
         }
         case 'focus.setMode':

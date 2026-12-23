@@ -19,6 +19,7 @@ export type {
   ColumnsSetFrozenCountCommand,
   ColumnsSetPinningCommand,
   ColumnsSetOrderCommand,
+  ColumnsSetResponsiveCommand,
   ColumnsSetVisibilityCommand,
   ColumnsSetWidthCommand,
   ColumnsSetWidthsCommand,

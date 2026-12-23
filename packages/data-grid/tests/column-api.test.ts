@@ -108,6 +108,23 @@ describe('defaultColumn and visibleFrom', () => {
       const width = (id: string) => m.instance.engine.getSnapshot().columns.byId.get(id)?.def.width;
       assert.deepEqual([width('name'), width('age')], [160, 70]);
       assert.equal(calls, 0);
+      // Not a choice of the user: the state does not hold it.
+      matches = false;
+      change();
+      assert.deepEqual(m.visible(), ['id', 'name', 'active']);
+      assert.equal(m.api.getState().columns?.some((c) => c.hidden), false);
+      // A column shown below its breakpoint stays shown, also from a stored state; a hidden one stays hidden.
+      m.api.showColumns('age');
+      const stored = m.api.getState();
+      assert.deepEqual(m.visible(), ['id', 'name', 'age', 'active']);
+      m.api.hideColumns('age');
+      matches = true;
+      change();
+      assert.deepEqual(m.visible(), ['id', 'name', 'active']);
+      matches = false;
+      change();
+      m.api.restoreState(stored);
+      assert.deepEqual(m.visible(), ['id', 'name', 'age', 'active']);
       m.unmount();
     } finally {
       globalThis.matchMedia = original;

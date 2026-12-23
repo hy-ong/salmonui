@@ -45,8 +45,9 @@ import { normalizeProps } from './normalize-props.js';
 import { BreakpointWatcher, inheritVisibleFrom } from './breakpoints.js';
 import { FEATURE_TRIGGERS } from './features/detect.js';
 import { readFeatures } from '#data-grid-features';
+import { headerBlockOf, headerSpans, headingOf } from './header-spans.js';
 import { featureSet, INERT_EDITING, INERT_ROW_DRAG, NO_FEATURES, type DataGridFeatureSet } from './features/inert.js';
-import type { DataGridFeature, DataGridFeatureParts, DataGridFeatureUi, DataGridSpanPlanner, NormalizedProps } from './features/types.js';
+import type { DataGridFeature, DataGridFeatureName, DataGridFeatureUi, DataGridSpanPlanner, NormalizedProps } from './features/types.js';
 import { gridEvent, type DataGridEventSource } from '@salmonui/core/internal/events';
 import { DataGridInteraction, SELECTION_COLUMN_ID } from './interaction.js';
 import { DataGridChrome } from './chrome.js';
@@ -268,23 +269,15 @@ export class DataGridInstance<Row> {
   readonly initialProvided: readonly DataGridFeature[] | undefined;
   /** @internal Development only (null in production builds): render records and development warnings. */
   readonly dev: DataGridInstanceDev<Row> | null;
-  /**
-   * Span planner of the `spans` feature: the
-   * creation one, or the one installed after spans appear on the client
-   * (`syncProps`). Null: nothing spans, the default path.
-   */
-  private spanPlanner: DataGridSpanPlanner | null = null;
-  private spansRequested = false;
-  /** The toolbar part: the creation one, or the one installed after a toolbar appears on the client. */
-  private toolbarPart: DataGridFeatureParts['Toolbar'] = null;
-  private toolbarRequested = false;
+  /** `features` plus the ones installed after creation (`enableLate`): spans, the toolbar and the summary rows. */
+  private live: DataGridFeatureSet;
+  private readonly lateRequested = new Set<DataGridFeatureName>();
 
   constructor(rawProps: AnyProps<Row>, reactId: string, features: readonly DataGridFeature[] = NO_FEATURES) {
     const props = normalizeProps(rawProps);
     this.props = props;
     this.features = featureSet(features);
-    this.spanPlanner = this.features.parts.spans;
-    this.toolbarPart = this.features.parts.Toolbar;
+    this.live = this.features;
     this.initialProvided = rawProps.features;
     this.dev = DEV ? new DataGridInstanceDev(this, props) : null;
     const featureProps = props as NormalizedProps;
@@ -340,7 +333,7 @@ export class DataGridInstance<Row> {
       currency: props.currency,
       direction: dir,
       // Without header cells the arrow keys stay in the body.
-      focus: props.showHeader === false ? { headerNavigation: false } : undefined,
+      focus: { headerNavigation: () => this.props.showHeader !== false, headingOf: (id: ColumnId) => headingOf(this.engine.getSnapshot().columns, id) },
       localeText: props.localeText ? localeTextOverrides(props.localeText) : undefined,
       rowHeight,
       estimatedRowHeight: props.estimatedRowHeight,
@@ -351,7 +344,7 @@ export class DataGridInstance<Row> {
       initialColumnState,
       onWarning: (warning: DataGridWarning) => this.queueWarning(warning),
       // Span-aware focus, selection, and editing; read lazily, so it sees the engine and current props.
-      cellSpans: Object.assign((rowIndex: number, columnIndex: number) => this.spanPlanner?.block(this, rowIndex, columnIndex) ?? null, { active: () => this.spansActive() }),
+      cellSpans: Object.assign((rowIndex: number, columnIndex: number) => this.live.parts.spans?.block(this, rowIndex, columnIndex) ?? null, { active: () => this.spansActive() }),
       dev: DEV,
       // Dev tooling (initial only): off, the engine keeps no log and no counters.
       recordCommands: props.recordCommands || undefined,
@@ -458,9 +451,8 @@ export class DataGridInstance<Row> {
       return from ? { ...column, columns: column.columns.map((c) => inheritVisibleFrom(c, from)) } : column;
     }
     const prepared = this.prepareBuiltIn(this.withDefaultColumn(column));
-    if (!prepared.visibleFrom) return prepared;
-    this.usesBreakpoints = true;
-    return !prepared.hidden && this.breakpoints?.isBelow(prepared.visibleFrom) ? { ...prepared, hidden: true } : prepared;
+    if (prepared.visibleFrom) this.usesBreakpoints = true;
+    return prepared;
   };
 
   private withDefaultColumn(column: DataGridColumn<Row>): DataGridColumn<Row> {
@@ -469,13 +461,15 @@ export class DataGridInstance<Row> {
     return { ...definedEntries(defaults), ...definedEntries(column) } as DataGridColumn<Row>;
   }
 
-  /** Re-prepares the columns for the current breakpoints: commands without events. */
+  /** Tells the engine which columns are below their breakpoint, apart from the user's own choices: a command without events. */
   private readonly applyBreakpoints = (): void => {
-    this.columnResolver.invalidate();
-    const resolved = this.resolveColumns(this.props);
-    this.engine.setColumns(resolved.columns);
-    if (resolved.renderChanged.length) this.bumpColumnRender(resolved.renderChanged);
-    for (const command of resolved.commands) this.syncDispatch(command);
+    const breakpoints = this.breakpoints;
+    if (!breakpoints || !this.usesBreakpoints) return;
+    const narrow = this.engine.getSnapshot().columns.leaves.filter((c) => {
+      const from = (c.def as DataGridColumn<Row>).visibleFrom;
+      return from !== undefined && breakpoints.isBelow(from);
+    });
+    this.syncDispatch({ type: 'columns.setResponsive', narrow: narrow.map((c) => c.columnId) });
   };
 
   /** Selection column defaults (header text, width, no sort/filter/group/edit/resize/reorder, locked, not hideable). */
@@ -570,7 +564,7 @@ export class DataGridInstance<Row> {
     rowSpans: RowSpanInfo | null = null,
     merge: DataGridMergeCells | undefined = this.props.mergeCells,
   ): RowSpanPlans<Row> | null {
-    const planner = this.spanPlanner;
+    const planner = this.live.parts.spans;
     if (!planner) return null;
     const flags = spanFlags(this.engine.getSnapshot().columns.visible, merge);
     if (!flags.col && !rowSpans) return null;
@@ -593,64 +587,39 @@ export class DataGridInstance<Row> {
     return clamped ? { left, center, right, clamped } : { left, center, right };
   }
 
-  /** The span planner the body renders with (`useSyncExternalStore` over the column render version). */
-  readonly getSpanPlanner = (): DataGridSpanPlanner | null => this.spanPlanner;
-  /** The server and hydration snapshot: the creation planner (a late one is client-only). */
+  /** The features the view renders with (`useSyncExternalStore` over the column render version). */
+  readonly getLiveFeatures = (): DataGridFeatureSet => this.live;
+  /** The server and hydration snapshot: the creation set (a late feature is client-only). */
+  readonly getServerFeatures = (): DataGridFeatureSet => this.features;
+  /** The span planner the body renders with; null: nothing spans, the default path. */
+  readonly getSpanPlanner = (): DataGridSpanPlanner | null => this.live.parts.spans;
   readonly getServerSpanPlanner = (): DataGridSpanPlanner | null => this.features.parts.spans;
 
   private spansActive(): boolean {
-    if (!this.spanPlanner) return false;
+    if (!this.live.parts.spans) return false;
     const flags = spanFlags(this.engine.getSnapshot().columns.visible, this.props.mergeCells);
     return flags.col || flags.row;
   }
 
   /**
-   * Late enable of `spans`: spans that appear
-   * after creation load the feature through the registry on the client and
-   * install it, then bump the column render version so the body, rows and
-   * cells re-render once. Until then the grid renders as if nothing spans.
+   * Late enable: a feature made of parts and selectors only, whose prop
+   * appears after creation, loads through the registry on the client, joins
+   * the live set and bumps the column render version so the view re-renders
+   * once. Until then the grid renders as without it.
    */
-  private enableSpansLate(): void {
-    if (this.spansRequested) return;
-    this.spansRequested = true;
+  private enableLate(name: DataGridFeatureName, props: AnyProps<Row>): void {
+    if (this.live.names.has(name) || this.lateRequested.has(name) || !FEATURE_TRIGGERS[name]?.(props as NormalizedProps)) return;
+    this.lateRequested.add(name);
     const install = (list: readonly DataGridFeature[]): void => {
-      const planner = list.find((f) => f.name === 'spans')?.parts?.spans;
-      if (!planner || this.spanPlanner || this.engine.disposed) return;
-      this.spanPlanner = planner;
+      const feature = list.find((f) => f.name === name);
+      if (!feature || this.engine.disposed) return;
+      this.live = featureSet([...this.live.list, feature]);
       this.bumpColumnRender([]);
     };
-    const read = readFeatures(['spans'], this.initialProvided);
+    const read = readFeatures([name], this.initialProvided);
     if ('then' in read) {
       read.then(install, () => {
-        this.spansRequested = false; // the next column change retries
-      });
-    } else install(read);
-  }
-
-  /** The toolbar part the view renders (`useSyncExternalStore` over the column render version). */
-  readonly getToolbarPart = (): DataGridFeatureParts['Toolbar'] => this.toolbarPart;
-  /** The server and hydration snapshot: the creation part (a late one is client-only). */
-  readonly getServerToolbarPart = (): DataGridFeatureParts['Toolbar'] => this.features.parts.Toolbar;
-
-  /**
-   * Late enable of `toolbar`, as for `spans`: a
-   * toolbar that appears after creation loads the feature through the
-   * registry on the client, installs its part and bumps the column render
-   * version so the view re-renders once. Until then no toolbar renders.
-   */
-  private enableToolbarLate(): void {
-    if (this.toolbarRequested) return;
-    this.toolbarRequested = true;
-    const install = (list: readonly DataGridFeature[]): void => {
-      const part = list.find((f) => f.name === 'toolbar')?.parts?.Toolbar;
-      if (!part || this.toolbarPart || this.engine.disposed) return;
-      this.toolbarPart = part;
-      this.bumpColumnRender([]);
-    };
-    const read = readFeatures(['toolbar'], this.initialProvided);
-    if ('then' in read) {
-      read.then(install, () => {
-        this.toolbarRequested = false; // the next props change retries
+        this.lateRequested.delete(name); // the next props change retries
       });
     } else install(read);
   }
@@ -720,9 +689,8 @@ export class DataGridInstance<Row> {
     const offUrl = (): void => {
       for (const off of offFeatures) off();
     };
-    // After the features: a restored state does not show a column below its breakpoint.
     this.breakpoints = new BreakpointWatcher(this.applyBreakpoints);
-    if (this.usesBreakpoints) this.applyBreakpoints();
+    this.applyBreakpoints();
     const offBreakpoints = (): void => {
       this.breakpoints?.dispose();
       this.breakpoints = null;
@@ -805,6 +773,10 @@ export class DataGridInstance<Row> {
     if (!shallowEqual(prev.defaultColumn, props.defaultColumn)) this.columnResolver.invalidate();
     this.layout.setResizeMode(props.resizeMode);
     this.interaction.syncKeyBindings(prev.keyBindings, props.keyBindings);
+    if (props.showHeader === false && prev.showHeader !== false && this.interaction.headerColumnId() !== null) {
+      // The focused heading is gone: the focus goes on in the body.
+      this.syncDispatch({ type: 'focus.set', target: this.interaction.bodyTarget() });
+    }
     const hadSelectionColumn = this.hasSelectionColumn;
     const dir = this.resolvedDir(props);
     if (dir !== undefined && dir !== this.resolvedDir(prev) && (dir === 'rtl') !== this.rtl) this.setDirection(dir);
@@ -814,6 +786,7 @@ export class DataGridInstance<Row> {
     if (resolved.commands.length) this.withSync(() => {
       for (const command of resolved.commands) this.engine.dispatch(command);
     });
+    this.applyBreakpoints();
     if (this.source && props.data !== prev.data && !isDataSource(props.data)) this.source.setRows(props.data ?? []);
     if (DEV) this.dev?.checkTemplateIdentity(prev, props);
     // One batch: query props that change together (filters and the page) read the source once.
@@ -821,8 +794,9 @@ export class DataGridInstance<Row> {
       this.query.sync(prev, props);
       for (const ui of this.featureUis) ui.sync?.(props as NormalizedProps, prev as NormalizedProps);
     });
-    if (!this.spanPlanner && FEATURE_TRIGGERS.spans?.(props as NormalizedProps)) this.enableSpansLate();
-    if (!this.toolbarPart && FEATURE_TRIGGERS.toolbar?.(props as NormalizedProps)) this.enableToolbarLate();
+    this.enableLate('spans', props);
+    this.enableLate('toolbar', props);
+    this.enableLate('summary', props);
     if (DEV) this.dev?.checkFeatureSet(rawProps, props);
     this.dataUi.sync();
     this.dataUi.syncLoading(prev);
@@ -910,7 +884,7 @@ export class DataGridInstance<Row> {
       this.pendingColumnEvent = { kind: 'reorder', event };
       return;
     }
-    if (next.visibility === state.visibility) return;
+    if (next.visibility === state.visibility && next.keepShown === state.keepShown) return;
     const hidden: string[] = [];
     const shown: string[] = [];
     for (const col of snap.columns.leaves) {
@@ -1108,6 +1082,35 @@ export class DataGridInstance<Row> {
     return (this.props.reorderable ?? false) && column.flags.allowReordering && !column.flags.lockColumn;
   }
 
+  /** The columns that move with a heading: itself and the ones it covers. */
+  private blockOf(column: CompiledColumn<Row>): readonly ColumnId[] {
+    return headerBlockOf(this.engine.getSnapshot().columns, column.columnId);
+  }
+
+  private canMove(column: CompiledColumn<Row>): boolean {
+    return this.blockOf(column).every((id) => {
+      const c = this.column(id);
+      return c !== undefined && this.canReorder(c);
+    });
+  }
+
+  /** The first `columns.move` that brings a heading's columns to `toIndex` (the index of the first one). */
+  private firstMove(column: CompiledColumn<Row>, from: number, toIndex: number): ColumnsCommand & { readonly type: 'columns.move' } {
+    return { type: 'columns.move', columnId: column.columnId, toIndex: toIndex > from ? toIndex + this.blockOf(column).length - 1 : toIndex };
+  }
+
+  /** Moves a heading with the columns it covers: one `columns.move` per column, in one update; a rejected or cancelled one ends it. */
+  private moveHeading(source: DataGridEventSource, column: CompiledColumn<Row>, from: number, toIndex: number): void {
+    const block = this.blockOf(column);
+    let moved = true;
+    this.engine.batch(() => {
+      block.forEach((columnId, i) => {
+        if (!moved) return;
+        moved = this.dispatchFrom(source, { type: 'columns.move', columnId, toIndex: toIndex > from ? toIndex + block.length - 1 : toIndex + i }).status === 'applied';
+      });
+    });
+  }
+
   private zoneOf(column: CompiledColumn<Row>): 'left' | 'center' | 'right' {
     return columnZone(this.engine.getSnapshot().columns, column.columnId);
   }
@@ -1128,7 +1131,7 @@ export class DataGridInstance<Row> {
       if (this.canResize(column)) this.startResize(event, handle, column);
       return;
     }
-    if (this.canReorder(column) || canGroupColumn(this, column)) this.startReorder(event, cell, column);
+    if (this.canMove(column) || canGroupColumn(this, column)) this.startReorder(event, cell, column);
   };
 
   private startResize(event: ReactPointerEvent<HTMLElement>, handle: HTMLElement, column: CompiledColumn<Row>): void {
@@ -1242,7 +1245,7 @@ export class DataGridInstance<Row> {
           else delete target.dataset['dropActive'];
         }
       }
-      if (!this.canReorder(column) || overPanel) {
+      if (!this.canMove(column) || overPanel) {
         toIndex = -1;
         if (this.preview) this.preview.style.transform = this.previewTransform(e, rootRect);
         if (this.indicator) this.indicator.dataset['invalid'] = 'true';
@@ -1257,11 +1260,11 @@ export class DataGridInstance<Row> {
       if (target && targetCell) {
         const rect = targetCell.getBoundingClientRect();
         const before = (e.clientX < rect.left + rect.width / 2) !== this.rtl;
-        let index = visible.indexOf(target) + (before ? 0 : 1);
-        if (index > from) index -= 1;
+        let index = visible.indexOf(target) + (before ? 0 : this.blockOf(target).length);
+        if (index > from) index -= this.blockOf(column).length;
         toIndex = index;
         const state = this.columnsState();
-        valid = index !== from && previewColumnsCommand(this.engine.getSnapshot().columns, state, { type: 'columns.move', columnId: column.columnId, toIndex: index }) !== null;
+        valid = index !== from && previewColumnsCommand(this.engine.getSnapshot().columns, state, this.firstMove(column, from, index)) !== null;
         x = (before !== this.rtl ? rect.left : rect.right) - rootRect.left;
       } else {
         toIndex = -1;
@@ -1296,7 +1299,7 @@ export class DataGridInstance<Row> {
       delete root.dataset['reordering'];
       this.suppressClick = true;
       this.dragEvent('onColumnDrop', column, from, toIndex);
-      if (toIndex >= 0 && toIndex !== from) this.dispatchFrom('pointer', { type: 'columns.move', columnId: column.columnId, toIndex });
+      if (toIndex >= 0 && toIndex !== from) this.moveHeading('pointer', column, from, toIndex);
     };
     root.addEventListener('pointermove', move);
     root.addEventListener('pointerup', end);
@@ -1392,14 +1395,18 @@ export class DataGridInstance<Row> {
         return true;
       case 'moveLeft':
       case 'moveRight': {
-        if (!this.canReorder(column)) return false;
+        if (!this.canMove(column)) return false;
         const visualStep = kind === 'moveRight' ? 1 : -1;
         const step = this.rtl ? -visualStep : visualStep;
-        const visible = this.engine.getSnapshot().columns.visible;
-        const toIndex = visible.indexOf(column) + step;
-        if (toIndex < 0 || toIndex >= visible.length) return true;
+        const { columns } = this.engine.getSnapshot();
+        const { visible } = columns;
+        const from = visible.indexOf(column);
+        // Past the whole neighboring heading, never into the columns it covers.
+        const beside = visible[step > 0 ? from + this.blockOf(column).length : from - 1];
+        if (!beside) return true;
+        const neighbor = headerBlockOf(columns, headingOf(columns, beside.columnId));
         this.focusAfterCommit = column.columnId;
-        this.dispatchFrom('keyboard', { type: 'columns.move', columnId: column.columnId, toIndex });
+        this.moveHeading('keyboard', column, from, from + step * neighbor.length);
         // Cancelled or without effect: no commit follows, and a later one must not take the focus.
         if (this.engine.getSnapshot().columns.visible === visible) this.focusAfterCommit = null;
         return true;
@@ -1444,8 +1451,14 @@ export class DataGridInstance<Row> {
 
   /** Restores header focus after a keyboard reorder moved the element. */
   restoreHeaderFocus(): void {
-    const id = this.focusAfterCommit;
-    if (id === null || !this.root) return;
+    const { columns } = this.engine.getSnapshot();
+    const focused = this.interaction.headerColumnId();
+    if (focused !== null && headingOf(columns, focused) !== focused) {
+      // Another heading covers the focused one since a move or a visibility change; the focus module resolves it.
+      this.syncDispatch({ type: 'focus.set', target: { kind: 'header', columnId: focused, level: 0 } });
+    }
+    if (this.focusAfterCommit === null || !this.root) return;
+    const id = headingOf(columns, this.focusAfterCommit);
     this.focusAfterCommit = null;
     const el = this.root.querySelector<HTMLElement>(`.salmon-data-grid-header-cell[data-column-id="${CSS.escape(id)}"]`);
     el?.focus({ preventScroll: true });
@@ -1487,8 +1500,11 @@ export class DataGridInstance<Row> {
     const root = this.root;
     if (!root || columnIds.length === 0) return out;
     const own = (el: Element): boolean => el.closest('.salmon-data-grid') === root;
+    const { columns } = this.engine.getSnapshot();
+    const spans = headerSpans(columns);
+    // A covered column renders with the heading that covers it.
     const headersOf = (columnId: ColumnId): HTMLElement[] =>
-      [...root.querySelectorAll<HTMLElement>(`.salmon-data-grid-header-cell[data-column-id="${CSS.escape(columnId)}"]`)].filter(own);
+      [...root.querySelectorAll<HTMLElement>(`.salmon-data-grid-header-cell[data-column-id="${CSS.escape(headingOf(columns, columnId))}"]`)].filter(own);
     let range: { start: number; end: number } | null = null;
     if (render) {
       let indexes: Map<ColumnId, number> | null = null;
@@ -1513,7 +1529,9 @@ export class DataGridInstance<Row> {
         if (headers.length === 0) continue;
         const cells = root.querySelectorAll<HTMLElement>(`.salmon-data-grid-cell[data-column-id="${CSS.escape(column.columnId)}"]:not([aria-colspan], [data-editing])`);
         const list: HTMLElement[] = [];
-        for (const el of [...headers, ...cells]) {
+        // A heading over several columns is no measure of one of them.
+        const spanned = spans !== null && (spans.owners.has(id) || spans.blocks.has(id));
+        for (const el of spanned ? cells : [...headers, ...cells]) {
           if (!own(el) || !el.parentElement) continue;
           const clone = el.cloneNode(true) as HTMLElement;
           clone.removeAttribute('id');
@@ -1530,7 +1548,7 @@ export class DataGridInstance<Row> {
           el.parentElement.appendChild(clone);
           list.push(clone);
         }
-        clones.push([column, list]);
+        if (list.length > 0) clones.push([column, list]);
       }
       for (const [column, list] of clones) {
         let width = 0;

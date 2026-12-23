@@ -12,36 +12,28 @@ import { useDataGridInstance, useDataGridRender, useEngineSelector } from './con
 import { centerZone } from './fixed-zone.js';
 import type { DataGridInstance } from './instance.js';
 import { widthVar, type ColumnView } from './layout.js';
+import { pageRows } from './page-rows.js';
 import { dataErrorView } from './view-events.js';
 
 type Position = 'top' | 'bottom';
 
 const NO_ROWS: readonly never[] = [];
-const NO_SUMMARY: readonly DataGridSummaryRow[] = [];
 
-interface PageRows {
-  readonly snapshot: unknown;
-  readonly rows: readonly unknown[];
+interface SummaryResult {
+  readonly summary: unknown;
+  readonly data: readonly unknown[];
+  readonly rows: readonly DataGridSummaryRow[];
 }
-const pages = new WeakMap<object, PageRows>();
+const results = new WeakMap<object, SummaryResult>();
 
-/** The current page's data rows; the same array while its rows are the same. */
-function pageRows<Row>(instance: DataGridInstance<Row>): readonly Row[] {
-  const engine = instance.engine;
-  const snapshot = engine.getSnapshot();
-  const last = pages.get(instance);
-  if (last?.snapshot === snapshot) return last.rows as readonly Row[];
-  const rows: Row[] = [];
-  for (let i = 0; i < snapshot.rows.count; i++) {
-    const id = engine.getRowIdAt(i);
-    if (id === undefined || engine.getRowSnapshot(id)?.kind !== 'data') continue;
-    const row = engine.getRow(id);
-    if (row !== undefined) rows.push(row);
-  }
-  const same = last !== undefined && rows.length === last.rows.length && rows.every((row, i) => row === last.rows[i]);
-  const next: PageRows = { snapshot, rows: same ? last.rows : rows };
-  pages.set(instance, next);
-  return next.rows as readonly Row[];
+/** The summary rows; the function form runs once per function and page rows, for the counts and both positions. */
+function summaryRowsOf(instance: DataGridInstance<unknown>, summary: DataGridSummary<unknown>, data: readonly unknown[]): readonly DataGridSummaryRow[] {
+  if (typeof summary !== 'function') return summary;
+  const last = results.get(instance);
+  if (last?.summary === summary && last.data === data) return last.rows;
+  const rows = summary({ rows: data });
+  results.set(instance, { summary, data, rows });
+  return rows;
 }
 
 function rowsAt(summary: readonly DataGridSummaryRow[], position: Position): readonly DataGridSummaryRow[] {
@@ -50,7 +42,8 @@ function rowsAt(summary: readonly DataGridSummaryRow[], position: Position): rea
 
 /** `top,bottom` row counts, for `aria-rowcount`, sticky offsets and the body extent: a string, so the grid view re-renders only when one changes. */
 export function summaryCounts(instance: DataGridInstance<unknown>, summary: DataGridSummary<unknown> | undefined): string {
-  const rows = typeof summary === 'function' ? summary({ rows: pageRows(instance) }) : (summary ?? NO_SUMMARY);
+  if (!summary) return '0,0';
+  const rows = summaryRowsOf(instance, summary, typeof summary === 'function' ? pageRows(instance) : NO_ROWS);
   return `${rowsAt(rows, 'top').length},${rowsAt(rows, 'bottom').length}`;
 }
 
@@ -136,7 +129,7 @@ function DataGridSummaryRowsImpl({ position, summary }: { readonly position: Pos
   const view = useSyncExternalStore(layout.subscribe, layout.getColumnView, layout.getServerColumnView);
   // Page rows are read (and subscribed to) only by the function form.
   const data = useEngineSelector(instance, () => (typeof summary === 'function' ? pageRows(instance) : NO_ROWS));
-  const rows = rowsAt(typeof summary === 'function' ? summary({ rows: data }) : summary, position);
+  const rows = rowsAt(summaryRowsOf(instance, summary, data), position);
   const rowCount = useEngineSelector(instance, (s) => s.rows.count);
   const errorBar = useEngineSelector(instance, dataErrorView) === 'bar';
   if (!rows.length) return null;

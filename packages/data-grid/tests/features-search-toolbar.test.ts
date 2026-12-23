@@ -96,15 +96,15 @@ describe('toolbar late enable', () => {
     quiet((warnings) => {
       const props = { data: people(5), columns: personColumns, 'aria-label': 'P' };
       const instance = newInstance<Person>(props, ':late1:');
-      assert.equal(instance.getToolbarPart(), null);
+      assert.equal(instance.getLiveFeatures().parts.Toolbar, null);
       let notified = 0;
       instance.subscribeColumnRender(() => notified++);
       const version = instance.getColumnRenderVersion();
       instance.syncProps({ ...props, toolbar: ['print'] } as never);
       // The server registry answers synchronously; the browser one installs when the chunk arrives.
       assert.equal(notified, 1);
-      assert.ok(instance.getToolbarPart());
-      assert.equal(instance.getServerToolbarPart(), null, 'the server snapshot stays the creation part');
+      assert.ok(instance.getLiveFeatures().parts.Toolbar);
+      assert.equal(instance.getServerFeatures().parts.Toolbar, null, 'the server snapshot stays the creation part');
       assert.equal(instance.getColumnRenderVersion(), version + 1, 'headers and cells re-render once');
       // Later syncs do not reinstall it; turning it off keeps it loaded.
       instance.syncProps({ ...props, toolbar: [] } as never);

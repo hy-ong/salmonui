@@ -542,7 +542,7 @@ export interface DataGridStickyHeader {
   readonly offset?: number;
   /** Distance of the horizontal scrollbar from the bottom edge in px. Default 0. */
   readonly offsetScrollbar?: number;
-  /** Scroll container the grid sticks to. Read on mount. Default: the window. */
+  /** Scroll container the grid sticks to; a function is read after every render of the grid. Default: the window. */
   readonly container?: HTMLElement | null | (() => HTMLElement | null);
 }
 
@@ -668,7 +668,7 @@ export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQu
   rowClassName?: (row: Row, rowIndex: number) => string | undefined;
   /** Called for rendered cells only. */
   getCellProps?: (ctx: DataGridCellContext<Row>) => DataGridElementProps | undefined;
-  /** `false` hides the header rows and the filter row. Give the grid an `aria-label`: its columns have no names then. Default true; the arrow keys follow the first value. */
+  /** `false` hides the header rows and the filter row. Give the grid an `aria-label`: its columns have no names then. Default true. */
   showHeader?: boolean;
   /**
    * Keeps the header in view while the page scrolls through a tall grid (`height: 'auto'`), with a horizontal
@@ -676,7 +676,7 @@ export interface DataGridProps<Row> extends DataGridChromeProps<Row>, DataGridQu
    */
   stickyHeader?: boolean | DataGridStickyHeader;
   /**
-   * Extra props on each header row (`role="row"`); `rowIndex` is 0-based from the top.
+   * Extra props on each header row and the filter row (`role="row"`); `rowIndex` is 0-based from the top.
    * Handlers run after the grid's own handler of the same name.
    */
   getHeaderRowProps?: (ctx: { readonly rowIndex: number }) => DataGridElementProps | undefined;

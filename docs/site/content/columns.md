@@ -124,11 +124,42 @@ it defaults `editable` to `false`.
 attributes and DOM event handlers; the grid keeps its own `role`, `tabIndex`
 and positional ARIA attributes. `headerProps` also takes a function of the
 header context, for leaf and stacked group headers. The grid prop
-`getHeaderRowProps({ rowIndex })` sets attributes on each header row; its
-handlers run after the grid's own.
+`getHeaderRowProps({ rowIndex })` sets attributes on each header row and on
+the filter row, which comes last; its handlers run after the grid's own.
 
 `rowHeader: true` gives the column's body cells `role="rowheader"`, so screen
 readers announce them as the name of their row.
+
+## Headings over several columns
+
+`headerColSpan` lets one heading cover the next columns, itself included,
+without a second header row (for that, see the nested `columns`).
+
+```tsx
+const columns: DataGridColumn<Contact>[] = [
+  { field: 'mobile', header: 'Phone', headerColSpan: 2 },
+  { field: 'office', header: 'Office phone', headerColSpan: 0 },
+];
+```
+
+- The covered columns are the next ones in definition order (0 on them is
+  optional). A heading covers them while they directly follow it in the same
+  pinned zone and column group: the span ends at a pinned edge, at a column
+  with `pinned: 'center'` and at a column moved in between.
+- Hiding, pinning or moving a covered column takes it out of the span; outside
+  it the column shows its own `header`. That text also names the column in the
+  column chooser, the filter row, menus and exports. Moved
+  back next to the heading's other columns, in any order, it is covered again.
+- Arrow keys, `Home`, `End` and `F6` treat the heading as one stop, and
+  `ArrowDown` goes back to the column `ArrowUp` came from.
+- Sorting, filtering, the column menu and the resize edge of the heading belong
+  to its own column. A covered column has none of them and cannot be dragged
+  alone; set its width with `width` or `api.setColumnWidth()`.
+- Dragging the heading, or `Alt+ArrowLeft` / `Alt+ArrowRight`, moves all its
+  columns, with `onBeforeColumnReorder` and `onColumnReorder` raised once per
+  column, and other columns move past it as a whole. `api.moveColumn()` moves
+  one column.
+- Auto-size reads only the cells of these columns, not the heading.
 
 ## Row numbers
 

@@ -526,7 +526,18 @@ export type ColumnsShowCommand = { readonly type: 'columns.show'; readonly keys:
 export type ColumnsHideCommand = { readonly type: 'columns.hide'; readonly keys: readonly string[]; readonly by?: ColumnKeyKind };
 export type ColumnsSetVisibilityCommand = {
   readonly type: 'columns.setVisibility';
-  readonly visibility: Readonly<Record<ColumnId, boolean>>;
+  /** `null` drops the runtime choice: the column returns to its definition and its breakpoint. */
+  readonly visibility: Readonly<Record<ColumnId, boolean | null>>;
+  /** The values come from definitions or a stored state, not from a user: they do not keep a column shown below its breakpoint. */
+  readonly declared?: boolean;
+};
+/** Breakpoint visibility, separate from the runtime `visibility`; an absent field keeps its list. */
+export type ColumnsSetResponsiveCommand = {
+  readonly type: 'columns.setResponsive';
+  /** Columns the viewport is too narrow for. */
+  readonly narrow?: readonly ColumnId[];
+  /** Columns the user showed below their breakpoint. */
+  readonly keepShown?: readonly ColumnId[];
 };
 /** Sets one leaf width in px, clamped to `minWidth`/`maxWidth`. */
 export type ColumnsSetWidthCommand = { readonly type: 'columns.setWidth'; readonly columnId: ColumnId; readonly width: number };
@@ -567,6 +578,7 @@ export type ColumnsCommand =
   | ColumnsShowCommand
   | ColumnsHideCommand
   | ColumnsSetVisibilityCommand
+  | ColumnsSetResponsiveCommand
   | ColumnsSetWidthCommand
   | ColumnsSetWidthsCommand
   | ColumnsMoveCommand
@@ -581,6 +593,10 @@ export type ColumnZone = 'left' | 'center' | 'right';
 export interface ColumnsState {
   /** Runtime visibility overrides keyed by columnId; absent ids use `!column.def.hidden`. */
   readonly visibility: Readonly<Record<ColumnId, boolean>>;
+  /** Columns hidden because the viewport is too narrow (a renderer's breakpoints); never persisted. */
+  readonly narrow?: readonly ColumnId[];
+  /** Columns the user showed while they were in `narrow`; they stay shown at every width. */
+  readonly keepShown?: readonly ColumnId[];
   /** Runtime widths in px keyed by columnId (resize, autofit, restore); absent ids use `column.width`. */
   readonly widths: Readonly<Record<ColumnId, number>>;
   /** Runtime leaf order; null keeps definition order. */
@@ -604,9 +620,14 @@ function isFixed<Row>(column: CompiledColumn<Row>, state: Pick<ColumnsState, 'fr
   return (override !== undefined ? override : column.freeze) === 'fixed';
 }
 
+/** Visibility from the definition and the runtime choice, without the breakpoints (what a stored state holds). */
+export function isColumnChosen<Row>(column: CompiledColumn<Row>, state: ColumnsState): boolean {
+  return state.visibility[column.columnId] ?? !(column.def.hidden ?? false);
+}
+
 export function isColumnVisible<Row>(column: CompiledColumn<Row>, state: ColumnsState): boolean {
-  const override = state.visibility[column.columnId];
-  return override ?? !(column.def.hidden ?? false);
+  const id = column.columnId;
+  return isColumnChosen(column, state) && (!state.narrow?.includes(id) || state.keepShown?.includes(id) === true);
 }
 
 /** Resolves column keys (by id, field, or header text) to leaf column ids. */
@@ -639,6 +660,7 @@ export function resolveColumnKeys<Row>(
 }
 
 const EMPTY_VISIBILITY: Readonly<Record<ColumnId, boolean>> = Object.freeze({});
+const NO_IDS: readonly ColumnId[] = Object.freeze([]);
 const EMPTY_WIDTHS: Readonly<Record<ColumnId, number>> = Object.freeze({});
 
 function withState(state: ColumnsState, patch: Partial<ColumnsState>): ColumnsState {
@@ -647,18 +669,30 @@ function withState(state: ColumnsState, patch: Partial<ColumnsState>): ColumnsSt
 
 function applyVisibility<Row>(
   state: ColumnsState,
-  changes: Iterable<readonly [ColumnId, boolean]>,
+  changes: Iterable<readonly [ColumnId, boolean | null]>,
   columns: ColumnSnapshot<Row>,
+  declared = false,
 ): ColumnsState {
   let next: Record<ColumnId, boolean> | null = null;
+  let kept = state.keepShown;
   for (const [id, visible] of changes) {
     const col = columns.byId.get(id);
     if (!col) continue;
-    if (isColumnVisible(col, next ? { ...state, visibility: next } : state) === visible) continue;
-    next ??= { ...state.visibility };
-    next[id] = visible;
+    const current: Readonly<Record<ColumnId, boolean>> = next ?? state.visibility;
+    if (visible === null) {
+      if (id in current) {
+        next = { ...current };
+        delete next[id];
+      }
+    } else if ((current[id] ?? !(col.def.hidden ?? false)) !== visible) {
+      next = { ...current, [id]: visible };
+    }
+    if (visible === true) {
+      if (!declared && state.narrow?.includes(id) && !kept?.includes(id)) kept = Object.freeze([...(kept ?? []), id]);
+    } else if (kept?.includes(id)) kept = Object.freeze(kept.filter((k) => k !== id));
   }
-  return next ? withState(state, { visibility: Object.freeze(next) }) : state;
+  if (!next && kept === state.keepShown) return state;
+  return withState(state, { ...(next ? { visibility: Object.freeze(next) } : {}), ...(kept ? { keepShown: kept } : {}) });
 }
 
 /** Clamps a px width to the column's `minWidth`/`maxWidth` (and at least 1px). */
@@ -875,7 +909,13 @@ function reduceColumns<Row>(state: ColumnsState, command: ColumnsCommand, column
       const entries = Object.entries(command.visibility);
       const unknown = entries.filter(([id]) => !columns.byId.get(id)?.leaf).map(([id]) => id);
       if (unknown.length) ctx.warn('column-unknown', `columns.setVisibility: unknown column ids ${unknown.join(', ')}.`);
-      return applyVisibility(state, entries, columns);
+      return applyVisibility(state, entries, columns, command.declared === true);
+    }
+    case 'columns.setResponsive': {
+      const narrow = command.narrow ?? state.narrow ?? NO_IDS;
+      const keepShown = command.keepShown ?? state.keepShown ?? NO_IDS;
+      if (sameOrder(narrow, state.narrow ?? NO_IDS) && sameOrder(keepShown, state.keepShown ?? NO_IDS)) return state;
+      return withState(state, { narrow: Object.freeze([...narrow]), keepShown: Object.freeze([...keepShown]) });
     }
     case 'columns.setWidth':
       if (!columns.byId.get(command.columnId)?.leaf) return ctx.reject('unknownColumn');
@@ -942,6 +982,7 @@ export function createColumnsModule<Row>(): DataGridModule<Row, ColumnsState, Co
       'columns.show',
       'columns.hide',
       'columns.setVisibility',
+      'columns.setResponsive',
       'columns.setWidth',
       'columns.setWidths',
       'columns.move',

@@ -6,7 +6,7 @@
 // the root, written once per frame from the scroll events; no React state. A
 // lazy chunk, loaded after mount by sticky-slot.tsx.
 
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { DataGridInstance } from './instance.js';
 import type { DataGridStickyHeader } from './types.js';
 
@@ -15,24 +15,26 @@ const VAR = '--salmon-data-grid-stick';
 export function DataGridStickyLayer({ instance, settings }: { readonly instance: DataGridInstance<unknown>; readonly settings: DataGridStickyHeader }) {
   const barRef = useRef<HTMLDivElement | null>(null);
   const { offset = 0, offsetScrollbar = 0 } = settings;
-  // Read once per mount or offset change; an inline function must not attach the listeners again on every render.
-  const container = useRef(settings.container);
+  const { container } = settings;
+  // The element, not the prop: an inline function must not attach the listeners again on every render.
+  const [scroller, setScroller] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    setScroller((typeof container === 'function' ? container() : container) ?? null);
+  });
   useLayoutEffect(() => {
     const root = instance.root;
     const viewport = instance.getViewport();
     const bar = barRef.current;
     const win = root?.ownerDocument.defaultView;
     if (!root || !viewport || !bar || !win) return;
-    const own = container.current;
-    const scroller = typeof own === 'function' ? own() : own;
     let frame = 0;
     let stick = -1;
     const update = (): void => {
       frame = 0;
       const box = viewport.getBoundingClientRect();
       const edge = scroller?.getBoundingClientRect();
-      const top = (edge ? edge.top + scroller!.clientTop : 0) + offset;
-      const bottom = (edge ? edge.top + scroller!.clientTop + scroller!.clientHeight : win.innerHeight) - offsetScrollbar;
+      const top = (scroller && edge ? edge.top + scroller.clientTop : 0) + offset;
+      const bottom = (scroller && edge ? edge.top + scroller.clientTop + scroller.clientHeight : win.innerHeight) - offsetScrollbar;
       const header = viewport.querySelector<HTMLElement>('.salmon-data-grid-header');
       const next = Math.round(Math.max(0, Math.min(top - box.top, box.height - (header?.offsetHeight ?? 0))));
       const shown = viewport.scrollWidth > viewport.clientWidth + 1 && box.bottom > bottom && box.top < bottom;
@@ -73,7 +75,7 @@ export function DataGridStickyLayer({ instance, settings }: { readonly instance:
       off();
       root.style.removeProperty(VAR);
     };
-  }, [instance, offset, offsetScrollbar]);
+  }, [instance, scroller, offset, offsetScrollbar]);
   // Pointer users only: the keyboard scrolls the grid itself.
   return (
     <div ref={barRef} className="salmon-data-grid-sticky-scrollbar" aria-hidden="true" tabIndex={-1} hidden>

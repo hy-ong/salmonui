@@ -18,7 +18,7 @@ export interface DataGridSummaryCell {
   /** Column (field or id) the cell starts at. */
   readonly field: string;
   readonly content: ReactNode;
-  /** Visible columns covered, within one frozen zone. */
+  /** Visible columns covered; the span ends at the edge of the frozen zone and before a `pinned: 'center'` column. */
   readonly colSpan?: number;
   readonly align?: 'start' | 'center' | 'end';
   readonly className?: string;
@@ -94,6 +94,11 @@ export interface DataGridSpanColumn<Row> {
   readonly colSpan?: DataGridSpan<Row>;
   /** Covers following rows, also under row virtualization; in tree mode a span ends at a parent boundary. */
   readonly rowSpan?: DataGridSpan<Row>;
+  /**
+   * Columns the heading covers, itself included: the next ones in definition order, while they directly follow it
+   * in its pin zone and header group. A covered column has no heading of its own; 0 on it is accepted and changes nothing.
+   */
+  readonly headerColSpan?: number;
 }
 
 /** Chrome fields of `DataGridColumn`. */
@@ -103,8 +108,8 @@ export interface DataGridChromeColumn<Row> extends DataGridSpanColumn<Row> {
   /**
    * Hide the column while the viewport is narrower than this breakpoint
    * (640 / 768 / 1024 / 1280 / 1536 px). Applied after mount: the server
-   * renders every column. On a group it applies to all its columns. Needs
-   * an `id` or `field`.
+   * renders every column. On a group it applies to all its columns. A column
+   * the user shows below its breakpoint stays shown.
    */
   readonly visibleFrom?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 }

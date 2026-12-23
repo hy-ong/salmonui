@@ -8,7 +8,6 @@ import {
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
-  useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
@@ -34,6 +33,7 @@ import { DataGridOverlays } from './overlay-slot.js';
 import { DataGridOutputStatus } from './OutputStatus.js';
 import type { DataGridPagerProps } from './Pager.js';
 import { isGroupedView } from './layout.js';
+import { pageRows } from './page-rows.js';
 import { DataGridSheetContext } from './sheet.js';
 import { DataGridStickySlot } from './sticky-slot.js';
 import { DataGridDataErrorBar, DataGridViewEvents, dataErrorView } from './view-events.js';
@@ -144,7 +144,8 @@ function DataGridFeatureGate<Row>({ props, needed, reactId }: { readonly props: 
  * Sized stand-in while a client-only grid waits for its render feature chunk:
  * the grid root class, `className` / `style`,
  * the resolved height and width, `dir`, the label, `aria-busy` and
- * `data-salmon-pending`. No role, rows, chrome or focusable element; the
+ * `data-salmon-pending`. `role="status"`, the role of the other loading states,
+ * so the label is allowed; no rows, chrome or focusable element. The
  * server never renders it, and hydration never shows it.
  */
 export function DataGridPlaceholder({ props }: { readonly props: DataGridProps<unknown> }) {
@@ -156,6 +157,7 @@ export function DataGridPlaceholder({ props }: { readonly props: DataGridProps<u
   if (typeof height === 'string' && height.includes('%') && props.minHeight !== undefined) style.minBlockSize = cssLength(props.minHeight);
   return (
     <div
+      role="status"
       className={joinClass('salmon-data-grid', props.classNames?.root, props.className)}
       style={style}
       dir={resolveDir(props.dir, props.locale)}
@@ -167,31 +169,9 @@ export function DataGridPlaceholder({ props }: { readonly props: DataGridProps<u
   );
 }
 
-const NO_ROWS: readonly never[] = [];
-
-/** The data rows of the current page, the same array while its rows are the same. */
-function usePageRows<Row>(instance: DataGridInstance<Row>): readonly Row[] {
-  const cache = useRef<{ snapshot: unknown; rows: readonly Row[] }>({ snapshot: null, rows: NO_ROWS });
-  return useEngineSelector(instance, (snapshot) => {
-    const last = cache.current;
-    if (last.snapshot === snapshot) return last.rows;
-    const engine = instance.engine;
-    const rows: Row[] = [];
-    for (let i = 0; i < snapshot.rows.count; i++) {
-      const id = engine.getRowIdAt(i);
-      if (id === undefined || engine.getRowSnapshot(id)?.kind !== 'data') continue;
-      const row = engine.getRow(id);
-      if (row !== undefined) rows.push(row);
-    }
-    const same = rows.length === last.rows.length && rows.every((row, i) => row === last.rows[i]);
-    cache.current = { snapshot, rows: same ? last.rows : rows };
-    return cache.current.rows;
-  });
-}
-
 /** `renderTitle` / `renderFooter`: a sibling of the grid root that alone subscribes to the page rows. */
 function PageRowsSlot<Row>({ instance, render, className, width, dir }: { readonly instance: DataGridInstance<Row>; render(ctx: { readonly rows: readonly Row[] }): ReactNode; readonly className: string; readonly width: string | undefined; readonly dir: 'ltr' | 'rtl' | undefined }) {
-  const rows = usePageRows(instance);
+  const rows = useEngineSelector(instance, () => pageRows(instance));
   return (
     <div className={className} style={{ width }} dir={dir}>
       {render({ rows })}
@@ -252,9 +232,10 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
     () => (searchDescriptor && searchLeaves ? searchHighlighter(searchDescriptor, instance.engine.getSnapshot().columns as never) : null),
     [instance, searchHighlighter, searchDescriptor, searchLeaves],
   );
-  // The toolbar part, installed late too; the server snapshot is the creation part, so
+  // The toolbar and the summary rows are installed late too; the server snapshot is the creation set, so
   // hydration renders what the server rendered.
-  const Toolbar = useSyncExternalStore(instance.subscribeColumnRender, instance.getToolbarPart, instance.getServerToolbarPart);
+  const live = useSyncExternalStore(instance.subscribeColumnRender, instance.getLiveFeatures, instance.getServerFeatures);
+  const { Toolbar, SummaryRows } = live.parts;
   const direction = instance.resolvedDir(props);
   const { columnMenu, filtering, toolbar } = props;
   const filterBar = instance.chrome.filterBarEnabled(props);
@@ -262,7 +243,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   const headerBand = showHeader ? headerDepth + (filterBar ? 1 : 0) : 0;
   // The `summary` render feature owns the summary rows (inert: none). The top ones count as header rows, the bottom ones as footer rows.
   const summary = props.summary as DataGridProps<unknown>['summary'];
-  const summaryCounts = instance.features.selectors.summaryCounts;
+  const summaryCounts = live.selectors.summaryCounts;
   const [summaryTop, summaryBottom] = useEngineSelector(instance, () => summaryCounts(instance as unknown as DataGridInstance<unknown>, summary)).split(',').map(Number) as [number, number];
   const headerRows = headerBand + summaryTop;
   const frozenTop = Math.max(0, Math.floor(props.stickyRows ?? 0));
@@ -350,7 +331,7 @@ function DataGridView<Row>({ props, features, reactId, gated }: { readonly props
   const { EditSlot, RowDragLayer } = instance.features.parts;
 
   // The `aggregates` render feature owns the footer rows (inert `null` without it).
-  const { FooterRows, SummaryRows } = instance.features.parts;
+  const { FooterRows } = instance.features.parts;
   const grid: ReactNode = (
     <div
       ref={rootRef}

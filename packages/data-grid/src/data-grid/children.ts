@@ -246,7 +246,7 @@ export class ColumnResolver {
     this.entries = next;
     this.lastInput = input;
     this.renderChanges = renderChanges;
-    if (changedVisibility) commands.unshift({ type: 'columns.setVisibility', visibility });
+    if (changedVisibility) commands.unshift({ type: 'columns.setVisibility', visibility, declared: true });
     const reordered = leafOrder.length !== this.lastLeafOrder.length || leafOrder.some((id, i) => id !== this.lastLeafOrder[i]);
     // Same definitions in a new order: reorder at runtime and keep the compiled columns.
     if (!first && reordered) commands.push({ type: 'columns.setOrder', order: leafOrder });
