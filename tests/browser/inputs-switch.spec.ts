@@ -52,7 +52,8 @@ test.describe('Switch', () => {
     await expect(saving).toHaveAttribute('aria-busy', 'true');
     await expect(saving).toBeFocused();
     await page.keyboard.press('Space');
-    await page.getByText('Saving', { exact: true }).click();
+    // Forced: Playwright waits for the label of an `aria-disabled` control to be enabled; the press itself is real.
+    await page.getByText('Saving', { exact: true }).click({ force: true });
     await expect(saving).toBeChecked();
     expect(await events(page, 'saving')).toEqual([{ kind: 'saving', checked: true }]);
     await page.locator('#swt-loading-submit').click();
