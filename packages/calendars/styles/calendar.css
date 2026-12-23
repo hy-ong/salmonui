@@ -97,6 +97,9 @@
 .salmon-calendar__nav[data-unit='year']::before,
 .salmon-calendar__nav[data-unit='year']::after { margin: 0; }
 
+/* Four buttons can make the header wider than the grid. */
+.salmon-calendar__header:has([data-unit='year']) + .salmon-calendar__body { justify-content: center; }
+
 /* A custom icon replaces the chevrons. */
 .salmon-calendar__nav:not(:empty)::before,
 .salmon-calendar__nav:not(:empty)::after { content: none; }
