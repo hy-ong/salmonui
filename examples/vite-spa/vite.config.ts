@@ -112,6 +112,7 @@ export default defineConfig({
         'chart-features': fileURLToPath(new URL('chart-features.html', import.meta.url)),
         // Layout category: one page per family (tests/browser/<family>.spec.ts).
         popover: fileURLToPath(new URL('popover.html', import.meta.url)),
+        tour: fileURLToPath(new URL('tour.html', import.meta.url)),
         // TagGroup (tests/browser/tag-group.spec.ts).
         'tag-group': fileURLToPath(new URL('tag-group.html', import.meta.url)),
         dialog: fileURLToPath(new URL('dialog.html', import.meta.url)),
