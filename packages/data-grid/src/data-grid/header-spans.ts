@@ -1,7 +1,7 @@
 // Column headings that cover the following headings (`column.headerColSpan`).
 // The covered columns are named by the definition order: a span of 3 covers
 // the next two columns as defined, and only while they directly follow the
-// heading in its pin zone. A covered column that is hidden, moved away or
+// heading in its pin zone, in any order. A covered column that is hidden, moved away or
 // pinned elsewhere drops out, and a column that gets in between ends the
 // span, so a heading never covers a column it was not defined for.
 

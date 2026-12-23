@@ -148,7 +148,8 @@ const columns: DataGridColumn<Contact>[] = [
   with `pinned: 'center'` and at a column moved in between.
 - Hiding, pinning or moving a covered column takes it out of the span; outside
   it the column shows its own `header`. That text also names the column in the
-  column chooser, the filter row, menus and exports.
+  column chooser, the filter row, menus and exports. Moved
+  back next to the heading's other columns, in any order, it is covered again.
 - Arrow keys, `Home`, `End` and `F6` treat the heading as one stop, and
   `ArrowDown` goes back to the column `ArrowUp` came from.
 - Sorting, filtering, the column menu and the resize edge of the heading belong
