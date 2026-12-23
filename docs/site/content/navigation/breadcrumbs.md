@@ -73,7 +73,7 @@ an unknown key stays.
 links in the ellipsis menu). It receives `item`, `index`, `href`, `paths`
 (the segments up to that item; empty with JSX children), `params`, `current`
 and `props`, which must be spread onto the returned element. An item's own
-`render` wins.
+`render` wins, also on the current page.
 
 ```tsx
 <Breadcrumbs
