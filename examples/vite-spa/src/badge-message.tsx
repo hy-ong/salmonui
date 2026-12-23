@@ -3,6 +3,7 @@
 //   ?scheme=light|dark   theme color scheme (default light)
 //   ?dir=rtl             renders everything inside dir="rtl"
 //   ?hydrate             renders the page to a string first and hydrates it
+//   ?dismiss-live        adds a live dismissible message with a hidden toggle
 //
 // window.__messageEvents records every onDismiss call as a plain object.
 import { StrictMode, useState, type ReactNode } from 'react';
@@ -84,6 +85,28 @@ function LiveMessage() {
   );
 }
 
+// Behind `?dismiss-live`: a second live region would change what the other tests see.
+function LiveDismissible() {
+  const [hidden, setHidden] = useState(false);
+  return (
+    <>
+      <Message
+        id="live-dismissible"
+        live="polite"
+        dismissible
+        hidden={hidden}
+        onDismiss={() => setHidden(true)}
+        onAfterClose={() => window.__messageEvents?.push({ kind: 'afterClose' })}
+      >
+        Draft saved.
+      </Message>
+      <button id="toggle-hidden" type="button" onClick={() => setHidden((h) => !h)}>
+        Toggle hidden
+      </button>
+    </>
+  );
+}
+
 function OverlayBadges() {
   const [invisible, setInvisible] = useState(false);
   return (
@@ -155,6 +178,7 @@ function Page() {
             )}
             <Dismissible />
             <LiveMessage />
+            {params.has('dismiss-live') ? <LiveDismissible /> : null}
             <Message align="center" action={<button type="button">Undo</button>}>
               Centered with an action.
             </Message>

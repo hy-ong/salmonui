@@ -107,7 +107,7 @@ export function Message(props: MessageProps): ReactElement {
     </>
   );
   const message = dismissible ? (
-    <DismissibleMessage root={root} text={localeText} icon={dismissIcon} onDismiss={onDismiss} onAfterClose={onAfterClose}>
+    <DismissibleMessage root={root} absent={live ? hidden : false} text={localeText} icon={dismissIcon} onDismiss={onDismiss} onAfterClose={onAfterClose}>
       {content}
     </DismissibleMessage>
   ) : (
@@ -121,7 +121,8 @@ export function Message(props: MessageProps): ReactElement {
   // `liveRegionProps`, written inline to fit the budget).
   return live ? (
     <div className="salmon-message-live" role={live === 'assertive' ? 'alert' : 'status'} aria-live={live} aria-atomic="true">
-      {hidden ? null : message}
+      {/* A dismissible message stays in the tree: it holds the closed state. */}
+      {hidden && !dismissible ? null : message}
     </div>
   ) : (
     message
