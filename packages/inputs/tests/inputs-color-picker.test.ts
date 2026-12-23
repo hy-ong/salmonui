@@ -147,9 +147,10 @@ describe('ColorPicker markup', () => {
 
   it('gradient parses a linear-gradient value and edits its stops', () => {
     const value = 'linear-gradient(90deg, #ff0000ff 0%, #0000ffff 100%)';
-    assert.equal(formatGradient(parseGradient('linear-gradient(to right, #ff0000ff, #0000ffff)')!), value);
+    assert.equal(formatGradient(parseGradient('linear-gradient(90deg, #ff0000ff, #0000ffff)')!), value);
     assert.equal(parseGradient('#ff0000'), null);
-    assert.equal(formatGradient(parseGradient('linear-gradient(to top right, red, Blue 40% 60%, rgb(0 0 0 / 50%))')!), 'linear-gradient(45deg, #ff0000 0%, #0000ff 40%, #0000ff 60%, rgb(0 0 0 / 50%) 100%)');
+    assert.equal(formatGradient(parseGradient('linear-gradient(to top right, red, Blue 40% 60%, rgb(0 0 0 / 50%))')!), 'linear-gradient(to top right, #ff0000 0%, #0000ff 40%, #0000ff 60%, rgb(0 0 0 / 50%) 100%)');
+    assert.equal(formatGradient({ ...parseGradient('linear-gradient(to top right, #ff0000, #0000ff)')!, angle: 30 }), 'linear-gradient(30deg, #ff0000 0%, #0000ff 100%)');
     assert.equal(parseGradient('linear-gradient(0.25turn, red, blue)')!.angle, 90);
     assert.equal(parseGradient('linear-gradient(3.14159265rad, red, blue)')!.angle, 180);
     assert.equal(parseGradient('linear-gradient(to top bottom, red, blue)'), null);
