@@ -80,7 +80,7 @@ describe('lookup render feature', () => {
     assert.equal(renderSales({ columns: saleColumns({ lookup: DEPTS }), features: [lookup] }), html.replace(PENDING, ''));
   });
 
-  it('a lookup column added after creation shows display values without a warning when the module is registered', async () => {
+  it('a lookup column added after creation shows display values without a warning', async () => {
     const { createLookupModule } = await import('@salmonui/data-grid/engine/lookup');
     const warnings: string[] = [];
     const original = console.warn;
@@ -90,12 +90,20 @@ describe('lookup render feature', () => {
       withModule.syncProps({ id: 'late-lookup-1', data: sales, columns: saleColumns({ lookup: DEPTS }), modules: [createLookupModule()] } as never);
       const column = withModule.engine.getSnapshot().columns.byId.get('dept');
       assert.equal(column?.accessor(sales[0] as never), 'Sales');
+      // Without the module, the column brings it: from its own `lookup` or from `defaultColumn`.
+      for (const late of [{ columns: saleColumns({ lookup: DEPTS }) }, { columns: saleColumns(), defaultColumn: { lookup: DEPTS } }]) {
+        const bare = newInstance<Sale>({ id: 'late-lookup-2', data: sales, columns: saleColumns() }, ':lk2:');
+        const { engine } = bare;
+        const lookupMethods = () => (engine as { lookup?: { getDisplayValue(columnId: string, key: unknown): unknown } }).lookup;
+        assert.equal(lookupMethods(), undefined);
+        bare.syncProps({ id: 'late-lookup-2', data: sales, ...late } as never);
+        const dept = engine.getSnapshot().columns.byId.get('dept');
+        assert.equal(dept?.accessor(sales[0] as never), 'Sales');
+        assert.equal(engine.getCellValue('s1', 'dept'), 'd1');
+        assert.equal(lookupMethods()?.getDisplayValue('dept', 'd2'), 'Support');
+        assert.equal(engine.hasCommand('lookup.reload'), true);
+      }
       assert.deepEqual(warnings.filter((w) => w.includes('lookup')), []);
-      // Without the module (creation-only) the late column has no display values, and development builds say so.
-      const bare = newInstance<Sale>({ id: 'late-lookup-2', data: sales, columns: saleColumns() }, ':lk2:');
-      bare.syncProps({ id: 'late-lookup-2', data: sales, columns: saleColumns({ lookup: DEPTS }) } as never);
-      assert.equal(bare.engine.getSnapshot().columns.byId.get('dept')?.accessor(sales[0] as never), 'd1');
-      assert.equal(warnings.filter((w) => w.includes('lookup column was added after')).length, 1);
     } finally {
       console.warn = original;
     }

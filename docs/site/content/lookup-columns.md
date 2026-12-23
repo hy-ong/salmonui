@@ -20,7 +20,9 @@ const columns: DataGridColumn<Order>[] = [
 `keyField` is the field of the lookup rows matched against the cell value
 (default: the column `field`); `displayField` is the field shown. Both accept
 dot paths. All lookup settings live in `column.lookup`. The React `DataGrid` registers the lookup module automatically as soon
-as a column declares `lookup`; there is nothing to import or inject.
+as a column declares `lookup`; there is nothing to import or inject. That
+includes a column, or `defaultColumn.lookup`, that gets its `lookup` after the grid was
+created: the grid keeps its state and shows the keys until the module has loaded.
 
 The display text is what the user sees, so it is also what the grid works
 with: sorting orders by the name, not the key; the filter row, the

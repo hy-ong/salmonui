@@ -11,11 +11,7 @@ import type { NormalizedProps } from './features/types.js';
 import type { DataGridDevtoolsCommit, DataGridInstance } from './instance.js';
 import type { DataGridProps } from './types.js';
 
-/**
- * Render features that turn on after creation (late enable); the others warn once in development.
- * `lookup`: its display part needs no chunk (the core module computes display values, the header status is a static
- * structural read), so a lookup column added later works whenever the engine has the creation-only `lookup` module.
- */
+/** Render features that turn on after creation (late enable); the others warn once in development. */
 const LATE_ENABLE: ReadonlySet<string> = new Set(['spans', 'toolbar', 'summary', 'lookup']);
 
 /** DataGrid-level templates that feed the render context (identity check). */
@@ -128,14 +124,10 @@ export class DataGridInstanceDev<Row> {
    * changed after creation. Both need a remount (a `key`) to take effect.
    */
   checkFeatureSet(rawProps: DataGridProps<Row>, props: DataGridProps<Row>): void {
-    const { gridId, engine, initialProvided } = this.instance;
+    const { gridId, initialProvided } = this.instance;
     const atCreation = (this.requiredAtCreation ??= new Set(requiredFeatures(this.createdWith as NormalizedProps)));
     for (const name of requiredFeatures(props as NormalizedProps)) {
       if (!atCreation.has(name) && !LATE_ENABLE.has(name)) warnOnce(`${gridId}:late-feature:${name}`, `DataGrid "${gridId}": the "${name}" feature was turned on after the grid was created; it applies only at creation. Remount the grid with a new \`key\` to turn it on.`);
-      // A late lookup column displays its keys when the engine has no `lookup` module (it registers at creation only).
-      if (name === 'lookup' && !atCreation.has(name) && engine.getModuleState('lookup') === undefined) {
-        warnOnce(`${gridId}:late-lookup`, `DataGrid "${gridId}": a lookup column was added after the grid was created without the lookup module; it shows its raw keys. Declare a lookup column at creation, pass the module in \`modules\`, or remount the grid with a new \`key\`.`);
-      }
     }
     const provided = rawProps.features;
     if (provided !== initialProvided) {

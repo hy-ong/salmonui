@@ -277,9 +277,11 @@ export class DataGridInstance<Row> {
   readonly initialProvided: readonly DataGridFeature[] | undefined;
   /** @internal Development only (null in production builds): render records and development warnings. */
   readonly dev: DataGridInstanceDev<Row> | null;
-  /** `features` plus the ones installed after creation (`enableLate`): spans, the toolbar and the summary rows. */
+  /** `features` plus the ones installed after creation (`enableLate`): spans, the toolbar, the summary rows and lookup columns. */
   private live: DataGridFeatureSet;
   private readonly lateRequested = new Set<DataGridFeatureName>();
+  /** The engine's slot for the `lookup` module, which a lookup column added after creation brings. */
+  private readonly lateModule: { readonly name: 'lookup'; install?: (module: DataGridModule<Row>) => void } = { name: 'lookup' };
 
   constructor(rawProps: AnyProps<Row>, reactId: string, features: readonly DataGridFeature[] = NO_FEATURES) {
     const props = normalizeProps(rawProps);
@@ -332,6 +334,7 @@ export class DataGridInstance<Row> {
       columns,
       dataSource: (isDataSource(data) ? data : this.source) as DataSource<Row>,
       modules,
+      lateModule: this.lateModule,
       selection: { ...selectionOptions(selection, this.hasSelectionColumn), rowSelectable: () => selectionOf(this.props.selection)?.isRowSelectable ?? null, ...(selection?.rowIds ? { defaultSelectedRowIds: [...selection.rowIds] } : {}) },
       defaultQuery: queryDefaultQuery(props, featureQuery),
       ...queryEngineOptions(props),
@@ -610,8 +613,8 @@ export class DataGridInstance<Row> {
   }
 
   /**
-   * Late enable: a feature made of parts and selectors only, whose prop
-   * appears after creation, loads through the registry on the client, joins
+   * Late enable: a feature made of parts and selectors only, or of the one
+   * module the engine has a slot for (`lookup`), whose prop appears after creation, loads through the registry on the client, joins
    * the live set and bumps the column render version so the view re-renders
    * once. Until then the grid renders as without it.
    */
@@ -622,6 +625,7 @@ export class DataGridInstance<Row> {
       const feature = list.find((f) => f.name === name);
       if (!feature || this.engine.disposed) return;
       this.live = featureSet([...this.live.list, feature]);
+      for (const module of feature.modules?.(props as NormalizedProps, { modules: [], deferred: [] }) ?? []) this.lateModule.install?.(module as DataGridModule<Row>);
       this.bumpColumnRender([]);
     };
     const read = readFeatures([name], this.initialProvided);
@@ -807,6 +811,8 @@ export class DataGridInstance<Row> {
     this.enableLate('spans', props);
     this.enableLate('toolbar', props);
     this.enableLate('summary', props);
+    // Not when the app passed the module: the columns have their display values already.
+    if (this.engine.getModuleState('lookup') === undefined) this.enableLate('lookup', props);
     if (DEV) this.dev?.checkFeatureSet(rawProps, props);
     this.dataUi.sync();
     this.dataUi.syncLoading(prev);
